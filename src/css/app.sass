@@ -408,20 +408,60 @@
 .itta-bottom-nav .q-tab__indicator
   display: none
 
-.itta-back-sticky
+.itta-page-container--nested
+  padding-top: calc(env(safe-area-inset-top) + 62px)
+
+.itta-nested-header-sticky
   z-index: 30
-  padding-top: calc(env(safe-area-inset-top) + 2px)
+  position: fixed
+  top: 0
+  left: 0
+  right: 0
+  width: 100%
+  max-width: 100%
+  background: #ffffff
+  border-bottom: none
+
+.itta-nested-header
+  width: 100%
+  max-width: 100%
+  border-radius: 0
+  background: transparent
+  box-shadow: none
+  border-bottom: none
+  display: flex
+  align-items: center
+  gap: 8px
+  padding: calc(env(safe-area-inset-top) + 18px) 16px 18px 12px
+
+.itta-nested-header__title
+  color: #0b1b3a
+  font-size: 14px
+  font-weight: 600
+  line-height: 1.2
+
+.itta-nested-header__action
+  margin-left: auto
+  border-radius: 0
+  background: transparent !important
+  color: #0b1b3a
+  padding: 0 4px
+  min-height: 30px
+  text-transform: none
+
+.itta-nested-header__action .q-btn__content
+  text-transform: none
 
 .itta-back-btn
-  width: 36px
-  height: 36px
-  min-width: 36px
-  min-height: 36px
+  width: 30px
+  height: 30px
+  min-width: 30px
+  min-height: 30px
   border-radius: 999px
-  background: rgba(11, 27, 58, 0.16)
+  background: transparent !important
   color: #0b1b3a
-  backdrop-filter: blur(6px)
-  box-shadow: 0 4px 12px rgba(11, 27, 58, 0.12)
+  backdrop-filter: none
+  box-shadow: none
 
 .itta-btn
   border-radius: 12px
@@ -538,6 +578,41 @@
   justify-content: flex-start
   gap: 8px
   text-align: left
+
+.itta-profile-detail-row
+  border-radius: 0
+  padding: 10px 0
+  min-height: 44px
+
+.itta-profile-detail-row .q-btn__content
+  width: 100%
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 12px
+  text-align: left
+
+.itta-profile-detail-row__main
+  display: flex
+  flex-direction: column
+  align-items: flex-start
+  gap: 2px
+
+.itta-profile-detail-row__value
+  display: inline-flex
+  align-items: center
+  justify-content: center
+
+.itta-profile-detail-preview
+  padding: 8px 0 4px
+
+.itta-bottom-sheet
+  width: 100%
+  max-width: 640px
+  border-top-left-radius: 18px
+  border-top-right-radius: 18px
+  max-height: 62vh
+  overflow-y: auto
 
 .itta-dashboard-kpi
   padding: 10px

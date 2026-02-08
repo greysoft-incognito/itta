@@ -17,10 +17,10 @@
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
+import { useRouter } from 'vue-router';
 import BaseCard from 'components/base/BaseCard.vue';
 
-const $q = useQuasar();
+const router = useRouter();
 
 const serviceItems = [
   { icon: 'payments', label: 'Payment' },
@@ -30,12 +30,15 @@ const serviceItems = [
 ];
 
 function openItem(label: string) {
-  // TODO: link these shortcuts to backend-powered profile modules.
-  $q.notify({
-    message: `${label} settings coming soon`,
-    color: 'primary',
-    textColor: 'white',
-    position: 'bottom',
-  });
+  const routeByLabel: Record<string, string> = {
+    Payment: '/customer/profile/payment',
+    'Shipping Address': '/customer/profile/shipping-address',
+    'Help Center': '/customer/profile/help-center',
+    Suggestion: '/customer/profile/suggestion',
+  };
+  const target = routeByLabel[label];
+  if (target) {
+    void router.push(target);
+  }
 }
 </script>

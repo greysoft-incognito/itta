@@ -98,6 +98,7 @@ export async function registerLocal(credentials: AuthCredentials) {
     id: user.id,
     name: user.name,
     location: '',
+    email: user.email,
   };
 
   return { session, user: profile };
@@ -126,6 +127,7 @@ export async function loginLocal(credentials: AuthCredentials) {
     id: user.id,
     name: user.name,
     location: '',
+    email: user.email,
   };
 
   return { session, user: profile };
@@ -145,6 +147,7 @@ export function hydrateSession() {
     id: user.id,
     name: user.name,
     location: '',
+    email: user.email,
   };
   return { session, user: profile };
 }

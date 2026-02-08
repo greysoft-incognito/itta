@@ -39,41 +39,24 @@
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
 import { useRouter } from 'vue-router';
 import BaseCard from 'components/base/BaseCard.vue';
 
 const router = useRouter();
-const $q = useQuasar();
 
 function goToHistory() {
-  void router.push('/customer/orders');
+  void router.push('/customer/profile/orders');
 }
 
 function openFollowedStores() {
-  // TODO: replace with dedicated followed stores module.
-  $q.notify({
-    message: 'Followed stores coming soon',
-    color: 'primary',
-    textColor: 'white',
-    position: 'bottom',
-  });
+  void router.push('/customer/profile/followed-stores');
 }
 
 function openFollowedFashioneers() {
-  // TODO: replace with dedicated followed fashioneers module.
-  $q.notify({
-    message: 'Followed fashioneers coming soon',
-    color: 'primary',
-    textColor: 'white',
-    position: 'bottom',
-  });
+  void router.push('/customer/profile/followed-fashioneers');
 }
 
 function scrollToSaved() {
-  const target =
-    document.querySelector('[data-ui="card:profile-saved"]') ??
-    document.querySelector('[data-ui="card:profile-saved-fabrics"]');
-  target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  void router.push('/customer/profile/saved');
 }
 </script>

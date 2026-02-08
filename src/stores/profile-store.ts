@@ -25,6 +25,11 @@ export const useProfileStore = defineStore('profile', {
         id: user.id,
         name: user.name,
         location: user.location ?? '',
+        email: user.email ?? '',
+        avatarUrl: user.avatarUrl,
+        gender: '',
+        birthday: '',
+        countryRegion: '',
       };
     },
     ensureFashioneerProfile(user: UserProfile | null) {

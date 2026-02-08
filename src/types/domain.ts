@@ -12,12 +12,16 @@ export interface UserProfile {
   id: string;
   name: string;
   location: string;
+  email?: string;
   avatarUrl?: string;
   rating?: number;
 }
 
 export interface CustomerProfile extends UserProfile {
   measurementCode?: string;
+  gender?: string;
+  birthday?: string;
+  countryRegion?: string;
 }
 
 export interface FashioneerProfile extends UserProfile {

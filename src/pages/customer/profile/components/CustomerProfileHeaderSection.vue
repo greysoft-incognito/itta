@@ -6,8 +6,10 @@
           {{ initials }}
         </q-avatar>
         <div>
-          <div class="text-subtitle1 text-weight-medium">{{ name }}</div>
-          <div class="text-caption text-grey-7">Sewee · {{ location || '—' }}</div>
+          <q-btn flat no-caps class="q-pa-none" @click="openProfileDetails">
+            <div class="text-subtitle1 text-weight-medium">{{ name }}</div>
+          </q-btn>
+          <div class="text-caption text-grey-7">Sewee - {{ location || '--' }}</div>
         </div>
       </div>
       <q-btn flat dense round icon="settings" @click="openSettings" />
@@ -17,12 +19,14 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 import BaseCard from 'components/base/BaseCard.vue';
 import { useAuthStore } from 'src/stores/auth-store';
 import { useProfileStore } from 'src/stores/profile-store';
 
 const emit = defineEmits<{ (e: 'open-settings'): void }>();
 
+const router = useRouter();
 const authStore = useAuthStore();
 const profileStore = useProfileStore();
 profileStore.ensureCustomerProfile(authStore.user);
@@ -40,5 +44,9 @@ const initials = computed(() =>
 
 function openSettings() {
   emit('open-settings');
+}
+
+function openProfileDetails() {
+  void router.push('/customer/profile/details');
 }
 </script>
