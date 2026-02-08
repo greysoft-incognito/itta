@@ -13,6 +13,7 @@
       <div class="q-pa-md">
         <div class="text-subtitle1 text-weight-medium">Settings</div>
         <CustomerProfileFormSection class="q-mt-md" />
+        <AppSettingsLinksSection />
       </div>
     </q-drawer>
   </q-page>
@@ -30,6 +31,7 @@ import CustomerProfileSavedDesignsSection from 'src/pages/customer/profile/compo
 import CustomerProfileSavedFabricsSection from 'src/pages/customer/profile/components/CustomerProfileSavedFabricsSection.vue';
 import CustomerProfileDiscoverSection from 'src/pages/customer/profile/components/CustomerProfileDiscoverSection.vue';
 import CustomerProfileFormSection from 'src/pages/customer/profile/components/CustomerProfileFormSection.vue';
+import AppSettingsLinksSection from 'src/components/app/AppSettingsLinksSection.vue';
 
 const showSettings = ref(false);
 </script>

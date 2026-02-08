@@ -5,17 +5,15 @@
     <LandingSplitBannerSection />
     <LandingTopFashioneersSection />
     <LandingTrendingDesignsSection />
-    <LandingCategoriesSection />
     <LandingFabricMarketSection />
     <LandingQuickRequestSection />
     <LandingWeeklyThemesSection />
     <LandingPublicRequestsSection />
-    <LandingFooterSection />
+    <LandingCategoriesSection />
   </q-page>
 </template>
 
 <script setup lang="ts">
-import LandingFooterSection from 'src/pages/landing/components/LandingFooterSection.vue';
 import LandingTopNavSection from 'src/pages/landing/components/LandingTopNavSection.vue';
 import LandingHeroCarouselSection from 'src/pages/landing/components/LandingHeroCarouselSection.vue';
 import LandingSplitBannerSection from 'src/pages/landing/components/LandingSplitBannerSection.vue';
