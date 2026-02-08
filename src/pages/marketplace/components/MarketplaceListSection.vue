@@ -34,12 +34,13 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import DesignCard from 'components/domain/DesignCard.vue';
 import { useDesignsStore } from 'src/stores/designs-store';
 import type { DesignItem } from 'src/types/domain';
 
 const router = useRouter();
+const route = useRoute();
 const designsStore = useDesignsStore();
 
 const filteredDesigns = computed(() =>
@@ -93,11 +94,18 @@ watch(filteredDesigns, () => {
 });
 
 function goToDetail(id: string) {
-  router.push(`/marketplace/${id}`);
+  if (route.path.startsWith('/customer/profile/designs')) {
+    void router.push(`/customer/profile/designs/${id}`);
+    return;
+  }
+  void router.push(`/marketplace/${id}`);
 }
 
 function requestFromDesign(id: string) {
-  router.push({ path: '/customer/sew-request', query: { designId: id } });
+  const sewPath = route.path.startsWith('/customer/profile/')
+    ? '/customer/profile/sew-request'
+    : '/customer/sew-request';
+  void router.push({ path: sewPath, query: { designId: id } });
 }
 
 function toggleBookmark(id: string) {

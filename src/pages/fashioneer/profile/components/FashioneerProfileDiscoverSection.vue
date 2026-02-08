@@ -76,7 +76,7 @@ function handleLoad(_index: number, done: () => void) {
 }
 
 function goToDesign(id: string) {
-  void router.push(`/marketplace/${id}`);
+  void router.push(`/fashioneer/profile/designs/${id}`);
 }
 
 onMounted(() => {

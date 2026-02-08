@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import RequestCard from 'components/domain/RequestCard.vue';
 import { useRequestsStore } from 'src/stores/requests-store';
 
@@ -29,8 +29,12 @@ const requests = computed(() => requestsStore.requests.filter((item) => item.sta
 const isLoading = ref(false);
 const error = ref('');
 const router = useRouter();
+const route = useRoute();
 
 function openRequest(id: string) {
-  router.push(`/fashioneer/requests/${id}`);
+  const basePath = route.path.startsWith('/fashioneer/profile/')
+    ? '/fashioneer/profile/requests'
+    : '/fashioneer/requests';
+  void router.push(`${basePath}/${id}`);
 }
 </script>

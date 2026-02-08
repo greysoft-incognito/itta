@@ -56,6 +56,6 @@ const previewEntries = computed(() => {
 });
 
 function edit() {
-  void router.push('/customer/measurements');
+  void router.push('/customer/profile/measurements');
 }
 </script>

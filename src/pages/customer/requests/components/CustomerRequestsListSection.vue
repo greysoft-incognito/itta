@@ -41,7 +41,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import BaseCard from 'components/base/BaseCard.vue';
 import RequestCard from 'components/domain/RequestCard.vue';
 import { useRequestsStore } from 'src/stores/requests-store';
@@ -51,6 +51,7 @@ const requestsStore = useRequestsStore();
 const bidsStore = useBidsStore();
 const selectedRequestId = ref('');
 const router = useRouter();
+const route = useRoute();
 const isLoading = ref(false);
 const error = ref('');
 
@@ -64,6 +65,9 @@ const bidCount = computed(() =>
 
 function openRequest(id: string) {
   selectedRequestId.value = id;
-  router.push(`/customer/requests/${id}`);
+  const basePath = route.path.startsWith('/customer/profile/')
+    ? '/customer/profile/requests'
+    : '/customer/requests';
+  void router.push(`${basePath}/${id}`);
 }
 </script>

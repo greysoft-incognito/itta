@@ -80,6 +80,7 @@ import { useDesignsStore } from 'src/stores/designs-store';
 import { useFabricsStore } from 'src/stores/fabrics-store';
 import { useRequestsStore } from 'src/stores/requests-store';
 import { useActivityStore } from 'src/stores/activity-store';
+import type { RequestItem } from 'src/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -197,7 +198,10 @@ function setFabricFiles(files: File[]) {
 }
 
 function goToFabricMarket() {
-  router.push('/fabrics');
+  const fabricsPath = route.path.startsWith('/customer/profile/')
+    ? '/customer/profile/fabrics'
+    : '/fabrics';
+  void router.push(fabricsPath);
 }
 
 function submitRequest() {
@@ -219,7 +223,7 @@ function submitRequest() {
     attachedFabricImage: fabricFiles.value[0]
       ? URL.createObjectURL(fabricFiles.value[0])
       : undefined,
-    fabricIntent: form.fabricIntent as any,
+    fabricIntent: form.fabricIntent as RequestItem['fabricIntent'],
   });
   activityStore.addEvent('REQUEST_CREATED', 'Request created', form.title, 'assignment');
   if (formDesignIds.value.length) {
@@ -228,6 +232,9 @@ function submitRequest() {
   if (fabricTag.value || selectedFabricId.value || fabricFiles.value.length) {
     activityStore.addEvent('FABRIC_ATTACHED', 'Fabric attached', 'Fabric linked', 'texture');
   }
-  router.push('/customer/requests');
+  const requestsPath = route.path.startsWith('/customer/profile/')
+    ? '/customer/profile/requests'
+    : '/customer/requests';
+  void router.push(requestsPath);
 }
 </script>

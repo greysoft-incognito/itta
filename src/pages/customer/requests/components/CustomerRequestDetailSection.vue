@@ -114,6 +114,9 @@ function acceptBid(bid: Bid) {
     { bidId: bid.id, requestId: request.value.id }
   );
   showBid.value = false;
-  router.push('/customer/jobs');
+  const jobsPath = route.path.startsWith('/customer/profile/')
+    ? '/customer/profile/jobs'
+    : '/customer/jobs';
+  void router.push(jobsPath);
 }
 </script>

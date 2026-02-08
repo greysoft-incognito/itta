@@ -57,6 +57,9 @@ async function copyTag() {
 
 function requestDesign() {
   if (!design.value) return;
-  router.push({ path: '/customer/sew-request', query: { designId: design.value.id } });
+  const sewPath = route.path.startsWith('/customer/profile/')
+    ? '/customer/profile/sew-request'
+    : '/customer/sew-request';
+  void router.push({ path: sewPath, query: { designId: design.value.id } });
 }
 </script>

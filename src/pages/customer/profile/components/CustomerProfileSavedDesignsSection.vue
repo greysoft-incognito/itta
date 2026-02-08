@@ -34,6 +34,6 @@ const railItems = computed(() => {
 });
 
 function viewAll() {
-  void router.push('/marketplace');
+  void router.push('/customer/profile/designs');
 }
 </script>

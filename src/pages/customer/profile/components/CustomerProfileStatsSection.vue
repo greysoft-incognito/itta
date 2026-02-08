@@ -63,18 +63,18 @@ const activeJobsCount = computed(
 );
 
 function goToRequests() {
-  void router.push('/customer/requests');
+  void router.push('/customer/profile/requests');
 }
 
 function goToJobs() {
-  void router.push('/customer/jobs');
+  void router.push('/customer/profile/jobs');
 }
 
 function goToNewRequest() {
-  void router.push('/customer/sew-request');
+  void router.push('/customer/profile/sew-request');
 }
 
 function goToMeasurements() {
-  void router.push('/customer/measurements');
+  void router.push('/customer/profile/measurements');
 }
 </script>

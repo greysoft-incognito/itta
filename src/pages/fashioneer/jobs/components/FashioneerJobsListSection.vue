@@ -20,17 +20,21 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import JobCard from 'components/domain/JobCard.vue';
 import { useJobsStore } from 'src/stores/jobs-store';
 
 const router = useRouter();
+const route = useRoute();
 const jobsStore = useJobsStore();
 const jobs = computed(() => jobsStore.jobs);
 const isLoading = ref(false);
 const error = ref('');
 
 function goToJob(id: string) {
-  router.push(`/fashioneer/jobs/${id}`);
+  const basePath = route.path.startsWith('/fashioneer/profile/')
+    ? '/fashioneer/profile/jobs'
+    : '/fashioneer/jobs';
+  void router.push(`${basePath}/${id}`);
 }
 </script>

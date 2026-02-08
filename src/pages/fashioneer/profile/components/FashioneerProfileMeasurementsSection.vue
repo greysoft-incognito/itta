@@ -15,6 +15,6 @@ import BaseCard from 'components/base/BaseCard.vue';
 const router = useRouter();
 
 function lookup() {
-  router.push('/fashioneer/measurements/lookup');
+  void router.push('/fashioneer/profile/measurements/lookup');
 }
 </script>

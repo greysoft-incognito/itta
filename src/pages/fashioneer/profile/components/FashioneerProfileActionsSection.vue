@@ -15,10 +15,10 @@ import BaseCard from 'components/base/BaseCard.vue';
 const router = useRouter();
 
 function goToRequests() {
-  router.push('/fashioneer/requests');
+  void router.push('/fashioneer/profile/requests');
 }
 
 function goToDashboard() {
-  router.push('/fashioneer/profile/dashboard');
+  void router.push('/fashioneer/profile/dashboard');
 }
 </script>
