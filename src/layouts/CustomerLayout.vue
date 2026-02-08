@@ -1,16 +1,15 @@
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-page-container>
+    <q-page-container :class="{ 'itta-page-container--nested': showNestedHeader }">
       <router-view />
     </q-page-container>
-    <q-page-sticky
-      v-if="showBack"
-      position="top-left"
-      :offset="[8, 8]"
-      class="itta-back-sticky"
-    >
-      <AppBackButton @click="handleBack" />
-    </q-page-sticky>
+    <AppNestedHeader
+      v-if="showNestedHeader"
+      :title="nestedPageTitle"
+      :action-label="headerActionLabel"
+      @back="handleBack"
+      @action="handleHeaderAction"
+    />
     <AppBottomNav v-if="showBottomNav" :items="navItems" />
   </q-layout>
 </template>
@@ -19,8 +18,9 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppBottomNav from 'components/app/AppBottomNav.vue';
-import AppBackButton from 'components/app/AppBackButton.vue';
+import AppNestedHeader from 'components/app/AppNestedHeader.vue';
 import { customerNavItems } from 'components/app/nav-items';
+import { resolveNestedPageTitle } from 'components/app/nested-page-title';
 
 const route = useRoute();
 const router = useRouter();
@@ -36,13 +36,23 @@ const topLevelRoutes = [
   '/customer/measurements',
 ];
 
-const showBack = computed(() => !topLevelRoutes.includes(route.path));
+const showNestedHeader = computed(() => route.path.startsWith('/customer/profile/'));
 const showBottomNav = computed(() => topLevelRoutes.includes(route.path));
+const nestedPageTitle = computed(() => resolveNestedPageTitle(route));
+const headerActionLabel = computed(() =>
+  route.path === '/customer/profile/dashboard' ? 'New request' : undefined
+);
 
 function handleBack() {
   router.back();
   if (router.options.history.state.back === null) {
     void router.replace('/customer/profile');
+  }
+}
+
+function handleHeaderAction() {
+  if (route.path === '/customer/profile/dashboard') {
+    void router.push('/customer/profile/sew-request');
   }
 }
 </script>

@@ -1,11 +1,6 @@
 <template>
   <BaseCard ui-key="card:dashboard-overview">
-    <div class="row items-center justify-between">
-      <div class="text-subtitle1 text-weight-medium">Dashboard overview</div>
-      <BaseButton type="text" label="New request" @click="goToRequest" />
-    </div>
-
-    <div class="row q-col-gutter-sm q-mt-sm">
+    <div class="row q-col-gutter-sm">
       <div class="col-6">
         <div class="itta-dashboard-kpi">
           <div class="text-caption text-grey-7">Active Requests</div>
@@ -50,14 +45,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
-import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
 import { useBidsStore } from 'src/stores/bids-store';
 import { useJobsStore } from 'src/stores/jobs-store';
 import { useRequestsStore } from 'src/stores/requests-store';
 
-const router = useRouter();
 const requestsStore = useRequestsStore();
 const jobsStore = useJobsStore();
 const bidsStore = useBidsStore();
@@ -73,8 +65,4 @@ const averageJobProgress = computed(() => {
   return Math.round(total / activeJobs.value.length);
 });
 const unreadBidsCount = computed(() => bidsStore.bids.filter((bid) => !bid.viewedBySewee).length);
-
-function goToRequest() {
-  void router.push('/customer/sew-request');
-}
 </script>
