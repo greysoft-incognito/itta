@@ -1,6 +1,9 @@
 <template>
   <section class="itta-section">
-    <div class="text-subtitle1 text-weight-medium">Public request previews</div>
+    <div class="row items-center justify-between">
+      <div class="text-subtitle1 text-weight-medium">Public request previews</div>
+      <BaseButton type="text" label="Explore requests" to="/auth" />
+    </div>
     <div class="itta-rail-wrap">
       <div class="row no-wrap scroll q-gutter-sm q-mt-sm itta-rail">
         <BaseCard v-for="request in requests" :key="request.title" ui-key="card:request-preview" class="itta-rail-card">
@@ -17,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
 
 const requests = [

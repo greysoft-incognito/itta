@@ -22,7 +22,7 @@
                 <q-icon v-if="fashioneer.verified" name="verified" color="primary" size="16px" />
               </div>
               <div class="text-caption text-grey-7">
-                {{ fashioneer.rating }} Â· {{ fashioneer.location }}
+                {{ fashioneer.rating }} - {{ fashioneer.location }}
               </div>
             </div>
           </div>
