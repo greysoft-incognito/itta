@@ -1,32 +1,255 @@
 <template>
-  <section class="itta-section">
-    <div class="text-subtitle1 text-weight-medium">Categories</div>
-    <div class="row q-col-gutter-xs q-mt-sm">
-      <div v-for="item in categories" :key="item" class="col-6 col-sm-3">
-        <BaseCard :title="item" ui-key="card:category" :clickable="true" @click="goToCategory(item)" />
+  <section class="itta-section itta-section--tight">
+    <div class="itta-home-categories-tabs-wrap">
+      <q-btn
+        flat
+        dense
+        round
+        icon="chevron_left"
+        class="itta-home-categories-arrow itta-home-categories-arrow--left"
+        :class="{ 'itta-home-categories-arrow--active': canScrollLeft }"
+        :disable="!canScrollLeft"
+        @click="scrollTabs('left')"
+      />
+      <div
+        ref="tabsScroller"
+        class="itta-home-categories-tabs-scroll"
+        @scroll="updateTabArrows"
+      >
+        <q-btn
+          v-for="item in categories"
+          :key="item"
+          flat
+          dense
+          no-caps
+          class="itta-home-category-chip"
+          :class="{ 'itta-home-category-chip--active': activeCategory === item }"
+          :label="item"
+          @click="setCategory(item)"
+        />
       </div>
+      <q-btn
+        flat
+        dense
+        round
+        icon="chevron_right"
+        class="itta-home-categories-arrow itta-home-categories-arrow--right"
+        :class="{ 'itta-home-categories-arrow--active': canScrollRight }"
+        :disable="!canScrollRight"
+        @click="scrollTabs('right')"
+      />
+    </div>
+
+    <q-infinite-scroll
+      :offset="80"
+      @load="handleLoad"
+      class="itta-product-feed itta-product-feed--stacked"
+    >
+      <div class="marketplace-masonry">
+        <div
+          v-for="(item, index) in feedItems"
+          :key="`${item.id}-${index}`"
+          class="marketplace-item"
+        >
+          <DesignCard
+            v-if="item.type === 'design'"
+            :design="item.design"
+            :show-action="false"
+            :show-bookmark="true"
+            :clickable="true"
+            @click="goToDesign"
+            @bookmark="toggleBookmark"
+          />
+          <FabricCard
+            v-else
+            :fabric="item.fabric"
+            :show-action="false"
+          />
+        </div>
+      </div>
+      <template #loading>
+        <div class="row justify-center q-my-sm">
+          <q-spinner size="20px" color="primary" />
+        </div>
+      </template>
+    </q-infinite-scroll>
+
+    <div v-if="!sourceItems.length" class="text-caption text-grey-7 q-mt-sm">
+      No items found for this category.
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import BaseCard from 'components/base/BaseCard.vue';
+import DesignCard from 'components/domain/DesignCard.vue';
+import FabricCard from 'components/domain/FabricCard.vue';
+import { useDesignsStore } from 'src/stores/designs-store';
+import { useFabricsStore } from 'src/stores/fabrics-store';
+import type { DesignItem, FabricItem } from 'src/types/domain';
+
+type FeedEntry =
+  | { id: string; type: 'design'; design: DesignItem }
+  | { id: string; type: 'fabric'; fabric: FabricItem };
 
 const router = useRouter();
+const designsStore = useDesignsStore();
+const fabricsStore = useFabricsStore();
+
 const categories = [
+  'All',
+  'Men',
+  'Women',
+  'Kids',
+  'Casual',
+  'Bridal',
   'Ankara',
   'Lace',
-  'Bridal',
-  'Casual',
   'Corporate',
-  'Kids',
   'Traditional',
   'Ready-to-wear',
+  'Fabrics',
 ];
 
-function goToCategory(category: string) {
-  void category;
-  router.push('/marketplace');
+const activeCategory = ref('All');
+const feedItems = ref<FeedEntry[]>([]);
+const cursor = ref(0);
+const chunkSize = 8;
+const tabsScroller = ref<HTMLElement | null>(null);
+const canScrollLeft = ref(false);
+const canScrollRight = ref(false);
+let resizeObserver: ResizeObserver | null = null;
+
+const designItems = computed(() => designsStore.items);
+const fabricItems = computed(() => fabricsStore.items);
+
+const filteredDesigns = computed(() => {
+  const selected = activeCategory.value.toLowerCase();
+  if (selected === 'all' || selected === 'fabrics') {
+    return selected === 'fabrics' ? [] : designItems.value;
+  }
+  if (selected === 'men') {
+    return designItems.value.filter((item) => ['men', 'unisex'].includes(item.audience ?? ''));
+  }
+  if (selected === 'women') {
+    return designItems.value.filter((item) => ['women', 'unisex'].includes(item.audience ?? ''));
+  }
+  if (selected === 'kids') {
+    return designItems.value.filter((item) => item.audience === 'kids');
+  }
+  return designItems.value.filter((item) => (item.category ?? '').toLowerCase() === selected);
+});
+
+const filteredFabrics = computed(() => {
+  const selected = activeCategory.value.toLowerCase();
+  if (selected === 'all' || selected === 'fabrics') {
+    return fabricItems.value;
+  }
+  return fabricItems.value.filter((item) => {
+    const tags = item.tags ?? [];
+    return (
+      item.name.toLowerCase().includes(selected) ||
+      item.tag.toLowerCase().includes(selected) ||
+      tags.some((tag) => tag.toLowerCase().includes(selected))
+    );
+  });
+});
+
+const sourceItems = computed<FeedEntry[]>(() => {
+  const selected = activeCategory.value.toLowerCase();
+  const designs = filteredDesigns.value.map((design) => ({
+    id: `design-${design.id}`,
+    type: 'design' as const,
+    design,
+  }));
+  const fabrics = filteredFabrics.value.map((fabric) => ({
+    id: `fabric-${fabric.id}`,
+    type: 'fabric' as const,
+    fabric,
+  }));
+
+  if (selected === 'fabrics') return fabrics;
+  if (selected === 'all') {
+    return [...designs, ...fabrics];
+  }
+  return [...designs, ...fabrics];
+});
+
+function appendBatch() {
+  const source = sourceItems.value;
+  if (!source.length) return;
+
+  const batch: FeedEntry[] = [];
+  for (let i = 0; i < chunkSize; i += 1) {
+    const idx = (cursor.value + i) % source.length;
+    batch.push(source[idx]);
+  }
+  cursor.value = (cursor.value + chunkSize) % source.length;
+  feedItems.value = [...feedItems.value, ...batch];
 }
+
+function handleLoad(_index: number, done: () => void) {
+  appendBatch();
+  done();
+}
+
+function setCategory(category: string) {
+  activeCategory.value = category;
+}
+
+function goToDesign(id: string) {
+  void router.push(`/marketplace/${id}`);
+}
+
+function toggleBookmark(id: string) {
+  designsStore.toggleBookmark(id);
+}
+
+function updateTabArrows() {
+  const el = tabsScroller.value;
+  if (!el) {
+    canScrollLeft.value = false;
+    canScrollRight.value = false;
+    return;
+  }
+  const maxScroll = el.scrollWidth - el.clientWidth;
+  canScrollLeft.value = el.scrollLeft > 2;
+  canScrollRight.value = maxScroll - el.scrollLeft > 2;
+}
+
+function scrollTabs(direction: 'left' | 'right') {
+  const el = tabsScroller.value;
+  if (!el) return;
+  const delta = direction === 'left' ? -170 : 170;
+  el.scrollBy({ left: delta, behavior: 'smooth' });
+}
+
+onMounted(() => {
+  appendBatch();
+  void nextTick(() => {
+    updateTabArrows();
+  });
+  window.addEventListener('resize', updateTabArrows);
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(() => updateTabArrows());
+    if (tabsScroller.value) {
+      resizeObserver.observe(tabsScroller.value);
+    }
+  }
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateTabArrows);
+  resizeObserver?.disconnect();
+});
+
+watch([activeCategory, sourceItems], () => {
+  feedItems.value = [];
+  cursor.value = 0;
+  appendBatch();
+  void nextTick(() => {
+    updateTabArrows();
+  });
+});
 </script>

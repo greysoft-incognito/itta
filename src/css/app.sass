@@ -154,6 +154,18 @@
   padding: 12px 14px
   margin: 2px 0
 
+.itta-landing-page .text-subtitle1
+  font-size: 13px
+  line-height: 1.3
+
+.itta-landing-page .text-body2
+  font-size: 12px
+  line-height: 1.3
+
+.itta-landing-page .text-caption
+  font-size: 11px
+  line-height: 1.3
+
 .itta-landing-page .itta-section:first-child
   margin-top: 0
 
@@ -289,10 +301,58 @@
   box-shadow: 0 4px 12px rgba(11, 27, 58, 0.18)
 
 .itta-rail-card
-  min-width: 180px
+  min-width: 170px
 
 .itta-rail-image
   border-radius: 10px
+
+.itta-home-categories-tabs-wrap
+  display: grid
+  grid-template-columns: 30px 1fr 30px
+  align-items: center
+  column-gap: 2px
+
+.itta-home-categories-tabs-scroll
+  overflow-x: auto
+  overflow-y: hidden
+  white-space: nowrap
+  scrollbar-width: none
+  -ms-overflow-style: none
+  padding: 1px 0
+
+.itta-home-categories-tabs-scroll::-webkit-scrollbar
+  display: none
+
+.itta-home-category-chip
+  border-radius: 999px
+  min-height: 28px
+  padding: 0 10px
+  margin-right: 6px
+  font-size: 11px
+  font-weight: 500
+  color: #697487
+  background: #f3f5f9
+
+.itta-home-category-chip--active
+  color: #0b1b3a
+  background: #e8edf7
+  font-weight: 600
+
+.itta-home-categories-arrow
+  width: 24px
+  height: 24px
+  min-width: 24px
+  min-height: 24px
+  border-radius: 999px
+  color: #0b1b3a
+  background: #eef2f8
+  opacity: 0
+  pointer-events: none
+  transition: opacity 0.18s ease
+
+.itta-home-categories-arrow--active
+  opacity: 1
+  pointer-events: auto
 
 .itta-related-grid
   display: grid
@@ -335,13 +395,17 @@
 .itta-design-card .q-card__section
   padding: 10px
   color: #1f2933
-  font-size: 12px
+  font-size: 11px
 
 .itta-design-card .text-subtitle1,
 .itta-design-card .text-subtitle2
+  font-size: 12px
+  line-height: 1.3
   color: #1f2933
 
 .itta-design-card .text-caption
+  font-size: 10.5px
+  line-height: 1.3
   color: #1f2933
 
 .itta-design-card .itta-card__media
@@ -358,6 +422,15 @@
   border: none
   background: #fff5ea
   border-radius: 10px
+
+.itta-fabric-card .text-subtitle1,
+.itta-fabric-card .text-subtitle2
+  font-size: 12px
+  line-height: 1.3
+
+.itta-fabric-card .text-caption
+  font-size: 10.5px
+  line-height: 1.3
 
 .marketplace-masonry
   column-count: 2
