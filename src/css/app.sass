@@ -264,13 +264,89 @@
   border-radius: 10px
 
 .itta-split-banner
-  border: 1px solid #eef0f5
-  border-radius: 12px
-  padding: 10px
+  border: 1px solid #e8ecf3
+  border-radius: 0
+  padding: 6px 8px
+  background: linear-gradient(180deg, #ffffff, #f9fbff)
 
-.itta-mini-carousel
-  border-left: 1px solid #eef0f5
-  padding-left: 8px
+.itta-feature-title-wrap
+  width: 35%
+  min-width: 96px
+  padding: 2px 6px 2px 0
+  display: flex
+  flex-direction: column
+  justify-content: center
+  border-right: 1px solid #eef2f8
+
+.itta-feature-title
+  font-size: 11px
+  line-height: 1.2
+  font-weight: 700
+  color: #0b1b3a
+
+.itta-feature-carousel-wrap
+  width: 65%
+  padding-left: 6px
+
+.itta-feature-carousel
+  background: transparent
+  border-radius: 0
+
+.itta-feature-slide
+  padding: 0
+
+.itta-feature-card
+  height: 100%
+  display: flex
+  align-items: center
+  gap: 6px
+  border: 1px solid #eaf0f8
+  background: #ffffff
+  padding: 6px
+  position: relative
+  overflow: hidden
+
+.itta-feature-card::before
+  content: ''
+  position: absolute
+  left: 0
+  top: 0
+  bottom: 0
+  width: 3px
+  background: var(--feature-accent)
+
+.itta-feature-icon
+  width: 22px
+  height: 22px
+  border-radius: 999px
+  display: flex
+  align-items: center
+  justify-content: center
+  color: #ffffff
+  background: var(--feature-accent)
+  flex-shrink: 0
+
+.itta-feature-content
+  min-width: 0
+  flex: 1
+
+.itta-feature-name
+  font-size: 10px
+  font-weight: 700
+  line-height: 1.2
+  color: #0f1f3f
+  white-space: nowrap
+  overflow: hidden
+  text-overflow: ellipsis
+
+.itta-feature-text
+  margin-top: 1px
+  font-size: 9px
+  line-height: 1.2
+  color: #6d7b91
+  white-space: nowrap
+  overflow: hidden
+  text-overflow: ellipsis
 
 .itta-rail
   overflow-x: auto
@@ -678,6 +754,142 @@
 
 .itta-profile-detail-preview
   padding: 8px 0 4px
+
+.itta-settings-list
+  background: #ffffff
+  border-radius: 0
+
+.itta-settings-panel
+  width: 100%
+  margin: 2px 0
+  background: transparent
+  padding: 0
+
+.itta-settings-title-wrap
+  background: #ffffff
+  border-bottom: 1px solid #f3f5f8
+  width: 100%
+  position: relative
+  padding: 10px 12px 12px
+
+.itta-settings-title
+  text-align: center
+  padding: 0
+
+.itta-settings-close-btn
+  position: absolute
+  left: 8px
+  top: 8px
+  color: #0b1b3a
+  min-height: 28px
+  padding: 0 8px
+
+.itta-settings-security-title
+  margin-top: 8px
+  font-size: 13px
+  font-weight: 600
+  color: #15803d
+  text-align: center
+
+.itta-settings-security-text
+  margin-top: 2px
+  font-size: 11px
+  line-height: 1.35
+  color: #607086
+  text-align: center
+
+.itta-settings-drawer
+  --q-drawer-width: 100vw
+  width: 100vw !important
+  max-width: 100vw
+  padding: 0
+  background: #f2f3f5
+
+.itta-settings-drawer .q-drawer__content
+  background: #f2f3f5
+
+.q-drawer__backdrop
+  background: transparent !important
+
+.itta-settings-card
+  border-radius: 0
+  box-shadow: none
+  border: none
+
+.itta-settings-card--flush
+  width: 100%
+
+.itta-settings-card + .itta-settings-card
+  margin-top: 8px
+
+.itta-settings-signout
+  text-transform: none
+  justify-content: center
+  padding: 10px 10px
+  background: #b42318 !important
+  color: #ffffff !important
+  border: none !important
+  border-radius: 8px !important
+  box-shadow: none !important
+
+.itta-settings-signout:hover
+  background: #981b1b !important
+
+.itta-settings-signout-wrap
+  margin: 8px 10px 2px
+  background: transparent
+
+.itta-settings-footer
+  display: flex
+  flex-direction: column
+  align-items: center
+  justify-content: center
+  padding: 2px 0 12px
+  gap: 1px
+
+.itta-settings-logo-wrap
+  width: 220px
+  height: 36px
+  display: flex
+  justify-content: center
+  align-items: center
+  overflow: hidden
+
+.itta-settings-logo
+  height: 160%
+
+.itta-settings-logo .q-img__image
+  object-fit: contain
+  transform: scale(1.35) !important
+  transform-origin: center
+
+.itta-settings-card .q-card__section
+  padding: 0
+
+.itta-settings-header
+  font-weight: 600
+  color: #0b1b3a
+
+.itta-settings-group-label
+  font-size: 11px
+  text-transform: uppercase
+  letter-spacing: 0.4px
+  color: #7b8596
+
+.itta-settings-value
+  font-size: 11px
+  color: #7b8596
+
+.itta-settings-chevron
+  font-size: 14px
+  color: #8b95a5
+  font-weight: 500
+
+.itta-settings-list .q-item
+  border-bottom: 1px solid #f3f5f8
+
+.itta-settings-list .q-item:last-child
+  border-bottom: none
 
 .itta-bottom-sheet
   width: 100%
