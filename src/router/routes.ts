@@ -134,6 +134,51 @@ const routes: RouteRecordRaw[] = [
         component: () => import('pages/customer/profile/help-center/CustomerHelpCenterPage.vue'),
       },
       {
+        path: 'profile/settings',
+        meta: { title: 'Profile' },
+        component: () => import('pages/settings/ProfileSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/preferences',
+        meta: { title: 'Preferences' },
+        component: () => import('pages/settings/PreferencesSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/notifications',
+        meta: { title: 'Notifications' },
+        component: () => import('pages/settings/NotificationsSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/help-center',
+        meta: { title: 'Help Center' },
+        component: () => import('pages/settings/HelpCenterSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/suggestion',
+        meta: { title: 'Suggestion' },
+        component: () => import('pages/settings/SuggestionSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/report-problem',
+        meta: { title: 'Report a Problem' },
+        component: () => import('pages/settings/ReportProblemSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/rate-itta',
+        meta: { title: 'Rate Itta' },
+        component: () => import('pages/settings/RateIttaSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/terms',
+        meta: { title: 'Terms & Conditions' },
+        component: () => import('pages/settings/TermsSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/privacy',
+        meta: { title: 'Privacy Policy' },
+        component: () => import('pages/settings/PrivacySettingsPage.vue'),
+      },
+      {
         path: 'profile/suggestion',
         meta: { title: 'Suggestion' },
         component: () => import('pages/customer/profile/suggestion/CustomerSuggestionPage.vue'),
@@ -220,6 +265,51 @@ const routes: RouteRecordRaw[] = [
         meta: { title: 'Measurement Lookup' },
         component: () =>
           import('pages/fashioneer/measurements/FashioneerMeasurementLookupPage.vue'),
+      },
+      {
+        path: 'profile/settings',
+        meta: { title: 'Profile' },
+        component: () => import('pages/settings/ProfileSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/preferences',
+        meta: { title: 'Preferences' },
+        component: () => import('pages/settings/PreferencesSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/notifications',
+        meta: { title: 'Notifications' },
+        component: () => import('pages/settings/NotificationsSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/help-center',
+        meta: { title: 'Help Center' },
+        component: () => import('pages/settings/HelpCenterSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/suggestion',
+        meta: { title: 'Suggestion' },
+        component: () => import('pages/settings/SuggestionSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/report-problem',
+        meta: { title: 'Report a Problem' },
+        component: () => import('pages/settings/ReportProblemSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/rate-itta',
+        meta: { title: 'Rate Itta' },
+        component: () => import('pages/settings/RateIttaSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/terms',
+        meta: { title: 'Terms & Conditions' },
+        component: () => import('pages/settings/TermsSettingsPage.vue'),
+      },
+      {
+        path: 'profile/settings/privacy',
+        meta: { title: 'Privacy Policy' },
+        component: () => import('pages/settings/PrivacySettingsPage.vue'),
       },
       {
         path: 'profile/designs/:id',
