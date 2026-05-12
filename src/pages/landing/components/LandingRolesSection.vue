@@ -1,6 +1,11 @@
 <template>
   <section class="itta-section">
-    <div class="text-subtitle1 text-weight-medium">Two roles, one flow</div>
+    <div class="itta-section-head">
+      <div>
+        <div class="itta-section-kicker">Two-sided platform</div>
+        <div class="text-h6 text-weight-bold">Two roles, one flow</div>
+      </div>
+    </div>
     <div class="row q-col-gutter-md q-mt-sm">
       <div class="col-12 col-sm-6">
         <BaseCard title="Customer" subtitle="Save measurements, request outfits">

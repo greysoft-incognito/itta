@@ -1,6 +1,11 @@
 <template>
   <section class="itta-section">
-    <div class="text-subtitle1 text-weight-medium">FAQ</div>
+    <div class="itta-section-head">
+      <div>
+        <div class="itta-section-kicker">Need-to-know</div>
+        <div class="text-h6 text-weight-bold">FAQ</div>
+      </div>
+    </div>
     <div class="q-mt-sm">
       <BaseCard
         v-for="item in faqs"

@@ -1,5 +1,11 @@
 <template>
   <section class="itta-section">
+    <div class="itta-section-head">
+      <div>
+        <div class="itta-section-kicker">Trust layer</div>
+        <div class="text-h6 text-weight-bold">Trust and confidence</div>
+      </div>
+    </div>
     <BaseCard title="Trust and confidence" ui-key="card:trust">
       <div class="row q-col-gutter-sm">
         <div class="col-12 col-sm-4">

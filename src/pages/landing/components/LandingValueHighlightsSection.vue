@@ -1,6 +1,11 @@
 <template>
   <section class="itta-section">
-    <div class="text-subtitle1 text-weight-medium">Why Itta</div>
+    <div class="itta-section-head">
+      <div>
+        <div class="itta-section-kicker">Conversion reasons</div>
+        <div class="text-h6 text-weight-bold">Why Itta</div>
+      </div>
+    </div>
     <div class="row q-col-gutter-sm q-mt-sm">
       <div v-for="item in items" :key="item.title" class="col-12 col-sm-6">
         <BaseCard :title="item.title" :subtitle="item.subtitle" ui-key="card:highlight" />

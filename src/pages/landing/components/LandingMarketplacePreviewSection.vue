@@ -1,7 +1,10 @@
 <template>
   <section class="itta-section">
-    <div class="row items-center justify-between">
-      <div class="text-subtitle1 text-weight-medium">Marketplace</div>
+    <div class="itta-section-head">
+      <div>
+        <div class="itta-section-kicker">Browse first</div>
+        <div class="text-h6 text-weight-bold">Marketplace</div>
+      </div>
       <BaseButton type="text" label="Browse" to="/marketplace" />
     </div>
     <div class="row q-col-gutter-md q-mt-sm">

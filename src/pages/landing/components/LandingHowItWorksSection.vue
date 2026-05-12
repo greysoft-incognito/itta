@@ -1,6 +1,11 @@
 <template>
   <section class="itta-section">
-    <div class="text-subtitle1 text-weight-medium">How it works</div>
+    <div class="itta-section-head">
+      <div>
+        <div class="itta-section-kicker">Simple loop</div>
+        <div class="text-h6 text-weight-bold">How it works</div>
+      </div>
+    </div>
     <div class="row q-col-gutter-md q-mt-sm">
       <div class="col-12 col-sm-6">
         <BaseCard title="Sewee flow" ui-key="card:flow-sewee">

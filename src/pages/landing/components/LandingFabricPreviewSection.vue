@@ -1,7 +1,10 @@
 <template>
   <section class="itta-section">
-    <div class="row items-center justify-between">
-      <div class="text-subtitle1 text-weight-medium">Fabric market</div>
+    <div class="itta-section-head">
+      <div>
+        <div class="itta-section-kicker">Source smarter</div>
+        <div class="text-h6 text-weight-bold">Fabric market</div>
+      </div>
       <BaseButton type="text" label="Browse Fabric Market" to="/fabrics" />
     </div>
     <div class="text-caption text-grey-7 q-mt-xs">
