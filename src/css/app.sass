@@ -945,3 +945,644 @@
 .itta-vertical-slide-leave-to
   opacity: 0
   transform: translateY(-14px)
+
+.itta-landing-page
+  min-height: 100vh
+  overflow-x: hidden
+  background: radial-gradient(circle at top left, rgba(255, 197, 155, 0.34), transparent 32%), radial-gradient(circle at top right, rgba(11, 27, 58, 0.1), transparent 24%), linear-gradient(180deg, #f6efe7 0%, #f4f6fb 24%, #edf2f8 100%)
+
+.itta-home-shell
+  max-width: 1320px
+  margin: 0 auto
+  padding: 18px 12px calc(env(safe-area-inset-bottom) + 22px)
+
+.itta-landing-page .itta-section
+  position: relative
+  margin: 0 0 14px
+  padding: 18px
+  border-radius: 28px
+  border: 1px solid rgba(11, 27, 58, 0.07)
+  background: rgba(255, 255, 255, 0.94)
+  box-shadow: 0 18px 54px rgba(15, 23, 42, 0.08)
+  backdrop-filter: blur(18px)
+
+.itta-section-head
+  display: flex
+  align-items: flex-end
+  justify-content: space-between
+  gap: 14px
+  margin-bottom: 12px
+
+.itta-section-kicker
+  display: inline-flex
+  align-items: center
+  gap: 6px
+  margin-bottom: 6px
+  font-size: 10px
+  font-weight: 700
+  letter-spacing: 0.18em
+  text-transform: uppercase
+  color: #ff6a3d
+
+.itta-section-kicker::before
+  content: ''
+  width: 16px
+  height: 2px
+  border-radius: 999px
+  background: currentColor
+
+.itta-landing-page .itta-card
+  border-radius: 24px
+  border: 1px solid rgba(11, 27, 58, 0.07)
+  background: #ffffff
+  box-shadow: 0 14px 38px rgba(15, 23, 42, 0.06)
+
+.itta-landing-page .itta-card__media
+  border-radius: 20px
+
+.itta-landing-page .itta-card .q-img,
+.itta-landing-page .itta-card .q-img__image
+  border-radius: 20px
+
+.itta-landing-page .itta-btn
+  border-radius: 14px
+  min-height: 42px
+  padding-left: 14px
+  padding-right: 14px
+  font-weight: 600
+
+.itta-topnav--commerce
+  position: sticky
+  top: 10px
+  z-index: 25
+  padding: 0
+  background: rgba(255, 255, 255, 0.88)
+  border: 1px solid rgba(255, 255, 255, 0.65)
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12)
+
+.itta-topnav__promo
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: 8px
+  padding: 10px 16px
+  border-bottom: 1px solid rgba(11, 27, 58, 0.08)
+  background: linear-gradient(90deg, #0b1b3a, #1e3768)
+  color: #ffffff
+
+.itta-topnav__promo-badge
+  padding: 4px 10px
+  border-radius: 999px
+  background: rgba(255, 255, 255, 0.16)
+  font-size: 10px
+  font-weight: 700
+  letter-spacing: 0.14em
+  text-transform: uppercase
+
+.itta-topnav__promo-text
+  flex: 1
+  min-width: 180px
+  font-size: 12px
+  line-height: 1.4
+
+.itta-topnav__promo-meta
+  display: flex
+  flex-wrap: wrap
+  gap: 6px
+
+.itta-topnav__promo-meta span
+  padding: 4px 8px
+  border-radius: 999px
+  background: rgba(255, 255, 255, 0.1)
+  font-size: 10px
+  white-space: nowrap
+
+.itta-topnav__main
+  padding: 14px
+
+.itta-topnav__brand-row
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 12px
+  margin-bottom: 12px
+
+.itta-topnav__actions
+  display: flex
+  align-items: center
+  gap: 6px
+
+.itta-topnav__actions .q-btn
+  background: #f4f6fa
+  color: #0b1b3a
+
+.itta-topnav__signin
+  background: linear-gradient(135deg, #ff6a3d, #ff9058) !important
+  color: #ffffff !important
+  box-shadow: 0 10px 24px rgba(255, 106, 61, 0.26)
+
+.itta-topnav__chips
+  display: flex
+  flex-wrap: wrap
+  gap: 8px
+  margin-top: 12px
+
+.itta-topnav__chip
+  margin: 0
+  padding: 0 10px
+  min-height: 30px
+  border-radius: 999px
+  background: #f5f7fb
+  color: #41506a
+  border: 1px solid #e9edf5
+
+.itta-topnav__search .q-field__control
+  min-height: 52px
+  border-radius: 18px
+  background: #f8fafc
+  border: 1px solid #e8edf5
+
+.itta-topnav__search .q-field__native,
+.itta-topnav__search .q-field__label
+  font-size: 13px
+
+.itta-search-btn
+  border-radius: 14px
+  padding: 6px 14px
+  box-shadow: 0 10px 22px rgba(11, 27, 58, 0.18)
+
+.itta-section--hero-carousel
+  padding: 8px
+  overflow: hidden
+
+.itta-hero-carousel
+  background: linear-gradient(135deg, #0d1c3d 0%, #18366f 52%, #ffefe7 100%)
+  border-radius: 32px
+  overflow: hidden
+  box-shadow: 0 28px 60px rgba(15, 23, 42, 0.18)
+
+.itta-hero-slide
+  min-height: 100%
+  padding: 22px 18px 30px
+  box-sizing: border-box
+  color: #ffffff
+
+.itta-hero-kicker
+  display: inline-flex
+  align-items: center
+  gap: 8px
+  padding: 6px 10px
+  border-radius: 999px
+  background: rgba(255, 255, 255, 0.14)
+  font-size: 10px
+  font-weight: 700
+  letter-spacing: 0.14em
+  text-transform: uppercase
+
+.itta-hero-headline
+  margin-top: 14px
+  font-family: 'Playfair Display', 'Times New Roman', serif
+  font-size: 32px
+  line-height: 1.04
+  font-weight: 700
+  max-width: 620px
+
+.itta-hero-copy
+  max-width: 560px
+  color: rgba(255, 255, 255, 0.82)
+  font-size: 14px
+  line-height: 1.65
+
+.itta-hero-pills
+  display: flex
+  flex-wrap: wrap
+  gap: 8px
+  margin-top: 14px
+
+.itta-hero-pill
+  margin: 0
+  border-radius: 999px
+  background: rgba(255, 255, 255, 0.12)
+  color: #ffffff
+  border: 1px solid rgba(255, 255, 255, 0.14)
+
+.itta-hero-stats
+  display: grid
+  grid-template-columns: repeat(3, minmax(0, 1fr))
+  gap: 10px
+  margin-top: 18px
+
+.itta-hero-stat
+  padding: 12px
+  border-radius: 18px
+  background: rgba(255, 255, 255, 0.08)
+  border: 1px solid rgba(255, 255, 255, 0.1)
+  backdrop-filter: blur(10px)
+
+.itta-hero-stat__value
+  font-size: 18px
+  font-weight: 700
+
+.itta-hero-stat__label
+  margin-top: 4px
+  color: rgba(255, 255, 255, 0.72)
+  font-size: 11px
+  line-height: 1.35
+
+.itta-hero-visual
+  position: relative
+  max-width: 360px
+  margin: 0 auto
+  padding-top: 24px
+  padding-bottom: 28px
+
+.itta-hero-image
+  border-radius: 26px
+  overflow: hidden
+  box-shadow: 0 22px 48px rgba(8, 15, 30, 0.35)
+
+.itta-hero-floating-card
+  position: absolute
+  z-index: 2
+  max-width: 180px
+  padding: 12px 14px
+  border-radius: 18px
+  background: rgba(255, 255, 255, 0.92)
+  color: #102140
+  box-shadow: 0 18px 34px rgba(15, 23, 42, 0.18)
+
+.itta-hero-floating-card--top
+  top: 0
+  left: -10px
+
+.itta-hero-floating-card--bottom
+  right: -10px
+  bottom: 0
+
+.itta-hero-floating-card__label
+  font-size: 10px
+  text-transform: uppercase
+  letter-spacing: 0.12em
+  color: #6f7c93
+
+.itta-hero-floating-card__value
+  margin-top: 4px
+  font-size: 13px
+  font-weight: 700
+  line-height: 1.35
+
+.itta-split-banner
+  padding: 14px
+  background: linear-gradient(135deg, #fff9f4, #ffffff)
+
+.itta-split-banner__grid
+  display: grid
+  gap: 12px
+
+.itta-split-banner__main
+  display: grid
+  gap: 10px
+  padding: 14px
+  border-radius: 24px
+  background: #ffffff
+  border: 1px solid rgba(11, 27, 58, 0.06)
+
+.itta-split-banner__deal
+  padding: 18px
+  border-radius: 24px
+  background: linear-gradient(135deg, #ff6a3d, #ff996a)
+  color: #ffffff
+  box-shadow: 0 18px 36px rgba(255, 106, 61, 0.2)
+
+.itta-split-banner__deal-kicker
+  font-size: 10px
+  font-weight: 700
+  letter-spacing: 0.14em
+  text-transform: uppercase
+  opacity: 0.88
+
+.itta-split-banner__deal-title
+  margin-top: 8px
+  font-size: 24px
+  line-height: 1.08
+  font-weight: 700
+
+.itta-split-banner__deal-copy
+  margin-top: 8px
+  color: rgba(255, 255, 255, 0.86)
+  font-size: 13px
+  line-height: 1.55
+
+.itta-split-banner__deal-tags
+  display: flex
+  flex-wrap: wrap
+  gap: 8px
+  margin-top: 16px
+
+.itta-split-banner__deal-tags span
+  padding: 6px 10px
+  border-radius: 999px
+  background: rgba(255, 255, 255, 0.16)
+  font-size: 11px
+
+.itta-feature-title-wrap
+  width: auto
+  min-width: 0
+  padding: 0
+  border-right: none
+
+.itta-feature-title
+  font-size: 12px
+  letter-spacing: 0.14em
+  text-transform: uppercase
+  color: #ff6a3d
+
+.itta-feature-subtitle
+  margin-top: 6px
+  color: #697487
+  font-size: 12px
+  line-height: 1.45
+
+.itta-feature-carousel-wrap
+  width: auto
+  padding-left: 0
+
+.itta-feature-card
+  min-height: 70px
+  border-radius: 18px
+  border: 1px solid rgba(11, 27, 58, 0.06)
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06)
+
+.itta-home-rail-section .itta-rail
+  padding-right: 44px
+
+.itta-landing-page .itta-rail-card
+  min-width: 248px
+  border-radius: 24px
+
+.itta-landing-page .itta-rail-card .q-card__section
+  padding: 14px
+
+.itta-rail-card--commerce
+  background: linear-gradient(180deg, #ffffff, #f8fafc)
+
+.itta-rail-card--promo
+  background: linear-gradient(135deg, #0b1b3a, #21417a)
+  color: #ffffff
+
+.itta-rail-card--promo .text-caption,
+.itta-rail-card--promo .text-body2,
+.itta-rail-card--promo .text-subtitle1
+  color: rgba(255, 255, 255, 0.92) !important
+
+.itta-rail-card--profile
+  background: linear-gradient(180deg, #ffffff, #fff7f3)
+
+.itta-rail-card--theme
+  background: linear-gradient(180deg, #ffffff, #faf6ff)
+
+.itta-rail-card--request
+  background: linear-gradient(180deg, #ffffff, #fff7f3)
+
+.itta-rail-score
+  display: inline-flex
+  align-items: center
+  gap: 4px
+  font-size: 11px
+  font-weight: 600
+  color: #22324d
+
+.itta-fashioneer-avatar
+  background: linear-gradient(135deg, #0b1b3a, #ff7b4c)
+  color: #ffffff
+  font-weight: 700
+
+.itta-fashioneer-tags,
+.itta-request-tags
+  display: flex
+  flex-wrap: wrap
+  gap: 8px
+
+.itta-fashioneer-tag,
+.itta-request-tag
+  margin: 0
+  border-radius: 999px
+  background: #f8ede8
+  color: #8a4b2d
+
+.itta-landing-page .itta-home-categories-tabs-wrap
+  grid-template-columns: 34px 1fr 34px
+  padding: 6px
+  border-radius: 22px
+  background: #f7f9fc
+  border: 1px solid #ebeff6
+
+.itta-landing-page .itta-home-category-chip
+  min-height: 32px
+  padding: 0 12px
+  font-size: 11px
+  border: 1px solid #e7ebf3
+  background: #ffffff
+  color: #55627a
+
+.itta-landing-page .itta-home-category-chip--active
+  background: linear-gradient(135deg, #0b1b3a, #284780)
+  color: #ffffff
+  border-color: transparent
+
+.itta-landing-page .itta-home-categories-arrow
+  width: 28px
+  height: 28px
+  min-width: 28px
+  min-height: 28px
+  background: #ffffff
+  border: 1px solid #e4e9f2
+
+.itta-landing-page .marketplace-masonry
+  column-gap: 10px
+
+.itta-landing-page .marketplace-item
+  margin-bottom: 10px
+
+.itta-landing-page .itta-design-card,
+.itta-landing-page .itta-fabric-card
+  border-radius: 24px
+  overflow: hidden
+
+.itta-quick-request
+  display: grid
+  gap: 14px
+
+.itta-quick-request__intro
+  padding: 18px
+  border-radius: 24px
+  background: linear-gradient(145deg, #fff6f0, #ffffff)
+  border: 1px solid rgba(255, 106, 61, 0.12)
+
+.itta-quick-request__steps
+  display: grid
+  gap: 10px
+  margin-top: 16px
+
+.itta-quick-request__step
+  display: flex
+  align-items: flex-start
+  gap: 12px
+  padding: 12px
+  border-radius: 18px
+  background: rgba(255, 255, 255, 0.84)
+  border: 1px solid rgba(11, 27, 58, 0.06)
+
+.itta-quick-request__step-icon
+  width: 42px
+  height: 42px
+  border-radius: 14px
+  display: flex
+  align-items: center
+  justify-content: center
+  flex-shrink: 0
+  background: linear-gradient(135deg, #0b1b3a, #ff7b4c)
+  color: #ffffff
+
+.itta-quick-request__card
+  background: linear-gradient(180deg, #ffffff, #fbfcff)
+
+.itta-cta
+  overflow: hidden
+  background: linear-gradient(135deg, #102446, #1c3972 54%, #fff2eb 100%)
+  color: #ffffff
+
+.itta-cta .text-grey-7
+  color: rgba(255, 255, 255, 0.76) !important
+
+.itta-cta__stats
+  display: grid
+  grid-template-columns: repeat(3, minmax(0, 1fr))
+  gap: 10px
+  margin-top: 18px
+
+.itta-cta__stat
+  padding: 14px
+  border-radius: 18px
+  background: rgba(255, 255, 255, 0.08)
+  border: 1px solid rgba(255, 255, 255, 0.12)
+
+.itta-cta__stat-value
+  font-size: 16px
+  font-weight: 700
+
+.itta-cta__stat-label
+  margin-top: 4px
+  font-size: 11px
+  color: rgba(255, 255, 255, 0.74)
+
+.itta-footer-section
+  background: #0d1730 !important
+  border-color: rgba(255, 255, 255, 0.08) !important
+  box-shadow: 0 20px 60px rgba(8, 12, 24, 0.28) !important
+
+.itta-footer
+  color: #ffffff
+
+.itta-footer__brand
+  width: 160px
+  height: 34px
+
+.itta-footer__logo
+  width: 100%
+  height: 100%
+
+.itta-footer__trust-row
+  display: flex
+  flex-wrap: wrap
+  gap: 8px
+
+.itta-footer__trust-row span
+  padding: 6px 10px
+  border-radius: 999px
+  background: rgba(255, 255, 255, 0.08)
+  color: rgba(255, 255, 255, 0.82)
+  font-size: 11px
+
+.itta-footer__socials
+  display: flex
+  gap: 8px
+
+.itta-footer__socials .q-btn
+  background: rgba(255, 255, 255, 0.08)
+  color: #ffffff
+
+.itta-footer__bottom
+  display: flex
+  flex-direction: column
+  gap: 6px
+  padding-top: 16px
+  border-top: 1px solid rgba(255, 255, 255, 0.08)
+  color: rgba(255, 255, 255, 0.64)
+  font-size: 11px
+
+@media (min-width: 900px)
+  .itta-home-shell
+    padding: 24px 18px calc(env(safe-area-inset-bottom) + 28px)
+
+  .itta-landing-page .itta-section
+    padding: 22px
+
+  .itta-split-banner__grid
+    grid-template-columns: 1.4fr 0.85fr
+    align-items: stretch
+
+  .itta-quick-request
+    grid-template-columns: 1.15fr 0.85fr
+
+  .itta-footer__bottom
+    flex-direction: row
+    align-items: center
+    justify-content: space-between
+
+  .itta-hero-slide
+    padding: 28px 30px 34px
+
+  .itta-hero-headline
+    font-size: 46px
+
+@media (max-width: 899px)
+  .itta-hero-stats,
+  .itta-cta__stats
+    grid-template-columns: 1fr
+
+  .itta-hero-floating-card--top
+    left: 0
+
+  .itta-hero-floating-card--bottom
+    right: 0
+
+@media (max-width: 599px)
+  .itta-home-shell
+    padding-left: 10px
+    padding-right: 10px
+
+  .itta-landing-page .itta-section
+    border-radius: 24px
+    padding: 16px
+
+  .itta-section-head
+    flex-direction: column
+    align-items: flex-start
+
+  .itta-topnav__brand-row
+    align-items: flex-start
+    flex-direction: column
+
+  .itta-topnav__actions
+    width: 100%
+    justify-content: space-between
+
+  .itta-hero-headline
+    font-size: 28px
+
+  .itta-split-banner__deal-title
+    font-size: 22px
+
+  .itta-landing-page .itta-rail-card
+    min-width: 224px
