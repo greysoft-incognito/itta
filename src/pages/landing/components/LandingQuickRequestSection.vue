@@ -1,16 +1,45 @@
 <template>
-  <section class="itta-section">
-    <BaseCard title="Sew Me This (Quick)" ui-key="card:quick-request">
-      <div class="text-caption text-grey-7">
-        Upload one reference or paste a design tag to start a request.
+  <section class="itta-section itta-quick-request-section">
+    <div class="itta-quick-request">
+      <div class="itta-quick-request__intro">
+        <div class="itta-section-kicker">Service shortcut</div>
+        <div class="text-h6 text-weight-bold">
+          Start a tailored order from one image, one tag, or one idea.
+        </div>
+        <div class="text-body2 text-grey-7 q-mt-sm">
+          This is where Itta stops behaving like a normal catalog and starts behaving like a real fashion service layer.
+        </div>
+
+        <div class="itta-quick-request__steps">
+          <div v-for="item in steps" :key="item.title" class="itta-quick-request__step">
+            <div class="itta-quick-request__step-icon">
+              <q-icon :name="item.icon" size="18px" />
+            </div>
+            <div>
+              <div class="text-body2 text-weight-medium">{{ item.title }}</div>
+              <div class="text-caption text-grey-7">{{ item.text }}</div>
+            </div>
+          </div>
+        </div>
       </div>
-      <MediaUploader class="q-mt-sm" :multiple="false" @update:files="setFiles" />
-      <BaseInput v-model="tag" label="Paste design tag" class="q-mt-sm" />
-      <div class="row q-gutter-sm q-mt-sm">
-        <BaseButton label="Continue" type="primary" @click="goToContinue" />
-        <BaseButton v-if="!isAuthenticated" label="Sign in" type="ghost" @click="goToAuth" />
-      </div>
-    </BaseCard>
+
+      <BaseCard
+        title="Sew Me This"
+        subtitle="Public teaser form"
+        ui-key="card:quick-request"
+        class="itta-quick-request__card"
+      >
+        <div class="text-caption text-grey-7">
+          Upload one reference or paste a design tag to start a request.
+        </div>
+        <MediaUploader class="q-mt-sm" :multiple="false" @update:files="setFiles" />
+        <BaseInput v-model="tag" label="Paste design tag" class="q-mt-sm" />
+        <div class="row q-gutter-sm q-mt-sm">
+          <BaseButton label="Continue" type="primary" @click="goToContinue" />
+          <BaseButton v-if="!isAuthenticated" label="Sign in" type="ghost" @click="goToAuth" />
+        </div>
+      </BaseCard>
+    </div>
   </section>
 </template>
 
@@ -27,24 +56,41 @@ const router = useRouter();
 const authStore = useAuthStore();
 const tag = ref('');
 const isAuthenticated = computed(() => authStore.isAuthenticated);
+const steps = [
+  {
+    icon: 'add_photo_alternate',
+    title: 'Drop inspiration',
+    text: 'Use a saved image, a screenshot, or a design tag.',
+  },
+  {
+    icon: 'gavel',
+    title: 'Receive bids',
+    text: 'Compare pricing, turnaround, and maker confidence.',
+  },
+  {
+    icon: 'monitoring',
+    title: 'Track the job',
+    text: 'Follow progress until fitting and final delivery.',
+  },
+];
 
 function setFiles() {
   // public teaser only
 }
 
 function goToAuth() {
-  router.push('/auth');
+  void router.push('/auth');
 }
 
 function goToContinue() {
   if (!authStore.isAuthenticated) {
-    router.push('/auth');
+    void router.push('/auth');
     return;
   }
   if (authStore.role === 'fashioneer') {
-    router.push('/fashioneer/requests');
+    void router.push('/fashioneer/requests');
     return;
   }
-  router.push('/customer/sew-request');
+  void router.push('/customer/sew-request');
 }
 </script>
