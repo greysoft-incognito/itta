@@ -1,7 +1,10 @@
 <template>
   <section class="itta-section">
-    <div class="row items-center justify-between">
-      <div class="text-subtitle1 text-weight-medium">Featured designs</div>
+    <div class="itta-section-head">
+      <div>
+        <div class="itta-section-kicker">Featured drop</div>
+        <div class="text-h6 text-weight-bold">Featured designs</div>
+      </div>
       <BaseButton type="text" label="View all designs" to="/marketplace" />
     </div>
     <div class="row q-col-gutter-sm q-mt-sm">
@@ -35,6 +38,6 @@ const designsStore = useDesignsStore();
 const featured = computed(() => designsStore.items.slice(0, 4));
 
 function goToDetail(id: string) {
-  router.push(`/marketplace/${id}`);
+  void router.push(`/marketplace/${id}`);
 }
 </script>

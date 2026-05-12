@@ -1,7 +1,13 @@
 <template>
-  <section class="itta-section">
-    <div class="row items-center justify-between">
-      <div class="text-subtitle1 text-weight-medium">Top fashioneers</div>
+  <section class="itta-section itta-home-rail-section">
+    <div class="itta-section-head">
+      <div>
+        <div class="itta-section-kicker">Trusted makers</div>
+        <div class="text-h6 text-weight-bold">Top fashioneers</div>
+        <div class="text-body2 text-grey-7">
+          Strong portfolios, recognizable specialties, and the kind of profiles that convert browsers into request starters.
+        </div>
+      </div>
       <BaseButton type="text" label="Browse all" to="/auth" />
     </div>
     <div class="itta-rail-wrap">
@@ -10,10 +16,10 @@
           v-for="fashioneer in fashioneers"
           :key="fashioneer.id"
           ui-key="card:fashioneer"
-          class="itta-rail-card"
+          class="itta-rail-card itta-rail-card--profile"
         >
           <div class="row items-center q-gutter-sm">
-            <q-avatar size="40px" color="grey-3" text-color="primary">
+            <q-avatar size="48px" class="itta-fashioneer-avatar">
               {{ fashioneer.name.split(' ').map((part) => part[0]).join('') }}
             </q-avatar>
             <div>
@@ -22,13 +28,31 @@
                 <q-icon v-if="fashioneer.verified" name="verified" color="primary" size="16px" />
               </div>
               <div class="text-caption text-grey-7">
-                {{ fashioneer.rating }} - {{ fashioneer.location }}
+                {{ fashioneer.rating }} rating · {{ fashioneer.location }}
               </div>
             </div>
           </div>
-          <BaseButton class="q-mt-sm" type="ghost" label="Check me out" to="/auth" />
+          <div class="text-caption text-grey-7 q-mt-sm">
+            {{ fashioneer.serviceInfo }}
+          </div>
+          <div class="itta-fashioneer-tags q-mt-sm">
+            <q-chip
+              v-for="item in fashioneer.specialties ?? []"
+              :key="item"
+              dense
+              class="itta-fashioneer-tag"
+            >
+              {{ item }}
+            </q-chip>
+          </div>
+          <BaseButton class="q-mt-sm" type="ghost" label="Open profile" to="/auth" />
         </BaseCard>
-        <BaseCard title="Browse all fashioneers" ui-key="card:browse-fashioneer" class="itta-rail-card">
+        <BaseCard
+          title="Browse all fashioneers"
+          subtitle="Compare specialties before you request."
+          ui-key="card:browse-fashioneer"
+          class="itta-rail-card itta-rail-card--promo"
+        >
           <BaseButton type="text" label="Explore" to="/auth" />
         </BaseCard>
       </div>
