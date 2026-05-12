@@ -183,7 +183,10 @@ function appendBatch() {
   const batch: FeedEntry[] = [];
   for (let i = 0; i < chunkSize; i += 1) {
     const idx = (cursor.value + i) % source.length;
-    batch.push(source[idx]);
+    const item = source[idx];
+    if (item) {
+      batch.push(item);
+    }
   }
   cursor.value = (cursor.value + chunkSize) % source.length;
   feedItems.value = [...feedItems.value, ...batch];
