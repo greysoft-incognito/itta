@@ -51,7 +51,8 @@ function appendBatch() {
   const batch: FabricItem[] = [];
   for (let i = 0; i < chunkSize; i += 1) {
     const idx = (cursor.value + i) % source.length;
-    batch.push(source[idx]);
+    const fabric = source[idx];
+    if (fabric) batch.push(fabric);
   }
   cursor.value = (cursor.value + chunkSize) % source.length;
   feedItems.value = [...feedItems.value, ...batch];

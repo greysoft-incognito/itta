@@ -47,12 +47,12 @@ type ButtonType = 'primary' | 'secondary' | 'ghost' | 'text' | 'danger';
 
 interface Props {
   type?: CardType;
-  title?: string;
-  subtitle?: string;
-  media?: string;
+  title?: string | undefined;
+  subtitle?: string | undefined;
+  media?: string | undefined;
   mediaRatio?: number | string;
-  mediaHeight?: string;
-  meta?: string;
+  mediaHeight?: string | undefined;
+  meta?: string | undefined;
   button?: boolean;
   buttonLabel?: string;
   buttonType?: ButtonType;
@@ -61,7 +61,7 @@ interface Props {
   flat?: boolean;
   bordered?: boolean;
   clickable?: boolean;
-  uiKey?: string;
+  uiKey?: string | undefined;
 }
 
 const props = withDefaults(defineProps<Props>(), {

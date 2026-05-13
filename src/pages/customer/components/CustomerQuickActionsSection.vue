@@ -25,18 +25,18 @@ import BaseCard from 'components/base/BaseCard.vue';
 const router = useRouter();
 
 function goToSewRequest() {
-  router.push('/customer/sew-request');
+  void router.push('/customer/sew-request');
 }
 
 function goToMeasurements() {
-  router.push('/customer/measurements');
+  void router.push('/customer/measurements');
 }
 
 function goToJobs() {
-  router.push('/customer/jobs');
+  void router.push('/customer/jobs');
 }
 
 function goToMarketplace() {
-  router.push('/marketplace');
+  void router.push('/marketplace');
 }
 </script>

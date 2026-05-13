@@ -20,7 +20,7 @@ import AppBackButton from 'components/app/AppBackButton.vue';
 
 interface Props {
   title: string;
-  actionLabel?: string;
+  actionLabel?: string | undefined;
 }
 
 defineProps<Props>();

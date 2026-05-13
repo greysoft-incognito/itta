@@ -28,6 +28,6 @@ const notificationsStore = useNotificationsStore();
 const notifications = computed(() => notificationsStore.notifications);
 
 function markRead(id: string) {
-  notificationsStore.markRead(id);
+  void notificationsStore.markRead(id);
 }
 </script>

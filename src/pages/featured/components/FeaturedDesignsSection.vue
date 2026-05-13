@@ -20,6 +20,6 @@ const designsStore = useDesignsStore();
 const featured = computed(() => designsStore.featured);
 
 function goToDetail(id: string) {
-  router.push(`/marketplace/${id}`);
+  void router.push(`/marketplace/${id}`);
 }
 </script>

@@ -51,6 +51,6 @@ const serviceInfo = computed({
 
 function logout() {
   authStore.logout();
-  router.push('/');
+  void router.push('/');
 }
 </script>

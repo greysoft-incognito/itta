@@ -50,8 +50,10 @@ const items = computed(() => {
   const mixed: Array<(typeof designs)[number] | (typeof fabrics)[number]> = [];
   const max = Math.max(designs.length, fabrics.length);
   for (let i = 0; i < max; i += 1) {
-    if (designs[i]) mixed.push(designs[i]);
-    if (fabrics[i]) mixed.push(fabrics[i]);
+    const design = designs[i];
+    const fabric = fabrics[i];
+    if (design) mixed.push(design);
+    if (fabric) mixed.push(fabric);
   }
   return mixed;
 });
@@ -65,7 +67,8 @@ function appendBatch() {
   const batch = [];
   for (let i = 0; i < chunkSize; i += 1) {
     const idx = Math.floor(Math.random() * source.length);
-    batch.push(source[idx]);
+    const item = source[idx];
+    if (item) batch.push(item);
   }
   feedItems.value = [...feedItems.value, ...batch];
 }

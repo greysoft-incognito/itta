@@ -40,6 +40,7 @@ import { useDesignsStore } from 'src/stores/designs-store';
 import { useRequestsStore } from 'src/stores/requests-store';
 import { useBidsStore } from 'src/stores/bids-store';
 import { useActivityStore } from 'src/stores/activity-store';
+import type { Bid } from 'src/types/domain';
 
 const route = useRoute();
 const requestsStore = useRequestsStore();
@@ -60,7 +61,7 @@ const message = ref('');
 
 async function submitBid() {
   if (!request.value) return;
-  const bid = {
+  const bid: Bid = {
     id: `bid-${Date.now()}`,
     requestId: request.value.id,
     fashioneerId: 'fash-101',
@@ -70,7 +71,7 @@ async function submitBid() {
     message: message.value,
     createdAt: new Date().toISOString().slice(0, 10),
   };
-  await bidsStore.createBid(bid as any);
+  await bidsStore.createBid(bid);
   activityStore.addEvent('BID_RECEIVED', 'Bid submitted', request.value.title, 'local_offer');
   amount.value = '';
   durationDays.value = '';

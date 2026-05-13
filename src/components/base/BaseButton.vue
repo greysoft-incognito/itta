@@ -21,14 +21,14 @@ import { computed } from 'vue';
 type ButtonType = 'primary' | 'secondary' | 'ghost' | 'text' | 'danger';
 
 interface Props {
-  label?: string;
-  icon?: string;
+  label?: string | undefined;
+  icon?: string | undefined;
   loading?: boolean;
   disabled?: boolean;
   type?: ButtonType;
-  to?: string;
-  href?: string;
-  uiKey?: string;
+  to?: string | undefined;
+  href?: string | undefined;
+  uiKey?: string | undefined;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -37,7 +37,7 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
 });
 
-const emit = defineEmits<{ (e: 'click', event: MouseEvent): void }>();
+const emit = defineEmits<{ (e: 'click', event: Event): void }>();
 
 const computedColor = computed(() => {
   if (props.type === 'primary') return 'primary';
@@ -51,7 +51,7 @@ const computedFlat = computed(() => props.type === 'text');
 
 const dataUi = computed(() => props.uiKey ?? `btn:${props.type}`);
 
-function onClick(event: MouseEvent) {
+function onClick(event: Event) {
   emit('click', event);
 }
 </script>

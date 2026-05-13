@@ -4,7 +4,7 @@ export interface AuthCredentials {
   email: string;
   password: string;
   role?: UserRole;
-  name?: string;
+  name?: string | undefined;
 }
 
 interface LocalUser {

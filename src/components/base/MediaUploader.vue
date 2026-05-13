@@ -1,7 +1,7 @@
 <template>
   <div class="itta-uploader" :data-ui="dataUi">
     <q-uploader
-      :url="null"
+      url=""
       :auto-upload="false"
       :multiple="multiple"
       :label="label"
@@ -22,9 +22,9 @@ import { computed, ref } from 'vue';
 import BaseButton from './BaseButton.vue';
 
 interface Props {
-  label?: string;
+  label?: string | undefined;
   multiple?: boolean;
-  uiKey?: string;
+  uiKey?: string | undefined;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -39,7 +39,7 @@ const files = ref<File[]>([]);
 
 const dataUi = computed(() => props.uiKey ?? 'uploader:media');
 
-function handleFiles(added: File[]) {
+function handleFiles(added: readonly File[]) {
   files.value = [...files.value, ...added];
   previews.value = files.value.map((file) => URL.createObjectURL(file));
   emit('update:files', files.value);

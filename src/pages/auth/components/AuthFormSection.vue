@@ -112,9 +112,9 @@ async function handleSubmit() {
     }
     const redirect = route.query.redirect as string | undefined;
     if (redirect) {
-      router.push(redirect);
+      await router.push(redirect);
     } else {
-      router.push(authStore.getDashboardRoute());
+      await router.push(authStore.getDashboardRoute());
     }
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Unable to authenticate';
