@@ -30,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BaseCard from 'components/base/BaseCard.vue';
 import BaseModal from 'components/base/BaseModal.vue';
@@ -67,6 +67,21 @@ const activeBidId = ref('');
 
 const activeBid = computed(() => bids.value.find((item) => item.id === activeBidId.value));
 
+async function loadBids() {
+  await bidsStore.fetchBidsForRequest(route.params.id as string);
+}
+
+onMounted(() => {
+  void loadBids();
+});
+
+watch(
+  () => route.params.id,
+  () => {
+    void loadBids();
+  }
+);
+
 async function openBid(bidId: string) {
   activeBidId.value = bidId;
   showBid.value = true;
@@ -84,14 +99,14 @@ function closeBid() {
   showBid.value = false;
 }
 
-function acceptBid(bid: Bid) {
+async function acceptBid(bid: Bid) {
   if (!request.value) return;
   request.value.status = 'matched';
   const startDate = new Date().toISOString().slice(0, 10);
   const endDate = new Date(Date.now() + bid.durationDays * 86400000)
     .toISOString()
     .slice(0, 10);
-  jobsStore.createJob({
+  await jobsStore.createJobRemote({
     id: `job-${Date.now()}`,
     title: request.value.title,
     status: 'pending',
@@ -117,6 +132,6 @@ function acceptBid(bid: Bid) {
   const jobsPath = route.path.startsWith('/customer/profile/')
     ? '/customer/profile/jobs'
     : '/customer/jobs';
-  void router.push(jobsPath);
+  await router.push(jobsPath);
 }
 </script>

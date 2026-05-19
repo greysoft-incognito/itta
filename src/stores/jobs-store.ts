@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia';
 import type { Job, JobStatus, ProgressUpdate } from 'src/types/domain';
-import { mockJobs, mockProgressUpdates } from 'src/data/mock-data';
 import { progressPresets } from 'src/utils/progress-presets';
 import { jobsApi } from 'src/services/api/jobsApi';
 
@@ -12,7 +11,7 @@ interface JobsState {
 
 export const useJobsStore = defineStore('jobs', {
   state: (): JobsState => ({
-    jobs: mockJobs,
+    jobs: [],
     extensionRequests: {},
     progressPresets: [...progressPresets],
   }),
@@ -21,7 +20,6 @@ export const useJobsStore = defineStore('jobs', {
       this.jobs.unshift(job);
     },
     async createJobRemote(job: Job) {
-      // TODO: replace mock with backend response
       const response = await jobsApi.createJob(job);
       this.createJob(response.data);
     },
@@ -32,7 +30,6 @@ export const useJobsStore = defineStore('jobs', {
       }
     },
     async updateStatusRemote(jobId: string, status: JobStatus) {
-      // TODO: replace mock with backend response
       const response = await jobsApi.updateJobStatus(jobId, status);
       this.updateStatus(jobId, response.data.status);
     },
@@ -40,7 +37,6 @@ export const useJobsStore = defineStore('jobs', {
       this.extensionRequests[jobId] = newDate;
     },
     async requestExtensionRemote(jobId: string, newDate: string) {
-      // TODO: replace mock with backend response
       const response = await jobsApi.requestExtension(jobId, newDate);
       this.requestExtension(jobId, response.data.dueDate ?? newDate);
     },
@@ -61,13 +57,14 @@ export const useJobsStore = defineStore('jobs', {
       }
     },
     seedProgressUpdates() {
-      const job = this.jobs[0];
-      if (job && (!job.progressUpdates || job.progressUpdates.length === 0)) {
-        job.progressUpdates = mockProgressUpdates.filter((item) => item.jobId === job.id);
-      }
+      return;
+    },
+    async addProgressUpdateRemote(jobId: string, update: ProgressUpdate) {
+      const response = await jobsApi.addProgressUpdate(jobId, update);
+      const index = this.jobs.findIndex((item) => item.id === jobId);
+      if (index >= 0) this.jobs[index] = response.data;
     },
     async fetchJobs() {
-      // TODO: replace mock with backend response
       const response = await jobsApi.fetchJobs();
       this.jobs = response.data;
     },

@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia';
 import type { MeasurementRecord, MeasurementCodeLookup } from 'src/types/domain';
-import { mockMeasurements } from 'src/data/mock-data';
 import { measurementsApi } from 'src/services/api/measurementsApi';
 
 interface MeasurementsState {
@@ -10,7 +9,7 @@ interface MeasurementsState {
 
 export const useMeasurementsStore = defineStore('measurements', {
   state: (): MeasurementsState => ({
-    measurements: mockMeasurements,
+    measurements: [],
     selectedCode: null,
   }),
   actions: {
@@ -36,17 +35,14 @@ export const useMeasurementsStore = defineStore('measurements', {
         : null;
     },
     async fetchMeasurements() {
-      // TODO: replace mock with backend response
       const response = await measurementsApi.fetchMeasurements();
       this.measurements = response.data;
     },
     async updateMeasurementRemote(record: MeasurementRecord) {
-      // TODO: replace mock with backend response
       const response = await measurementsApi.updateMeasurements(record);
       this.updateMeasurement(response.data);
     },
     async lookupCodeRemote(code: string) {
-      // TODO: replace mock with backend response
       const response = await measurementsApi.lookupMeasurementCode(code);
       this.selectedCode = response.data;
     },

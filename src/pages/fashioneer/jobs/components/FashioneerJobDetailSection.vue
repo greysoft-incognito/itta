@@ -70,13 +70,13 @@ const presetOptions = computed(() =>
   jobsStore.progressPresets.map((preset) => ({ label: preset, value: preset }))
 );
 
-function updateStatus() {
-  jobsStore.updateStatus(route.params.id as string, status.value);
+async function updateStatus() {
+  await jobsStore.updateStatusRemote(route.params.id as string, status.value);
 }
 
-function requestExtension() {
+async function requestExtension() {
   if (extensionDate.value) {
-    jobsStore.requestExtension(route.params.id as string, extensionDate.value);
+    await jobsStore.requestExtensionRemote(route.params.id as string, extensionDate.value);
   }
 }
 
@@ -84,9 +84,9 @@ function setProgressFiles(files: File[]) {
   progressFiles.value = files;
 }
 
-function addProgress() {
+async function addProgress() {
   if (!job.value || !progressPreset.value) return;
-  jobsStore.addProgressUpdate(job.value.id, {
+  await jobsStore.addProgressUpdateRemote(job.value.id, {
     id: `prog-${Date.now()}`,
     jobId: job.value.id,
     preset: progressPreset.value,

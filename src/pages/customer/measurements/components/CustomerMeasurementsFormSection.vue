@@ -30,14 +30,15 @@ const values = reactive({
   trouserLength: '',
 });
 
-function saveMeasurements() {
+async function saveMeasurements() {
+  const code = measurementsStore.generateCode();
   const updated = {
     id: 'msr-001',
     label: 'Default Set',
     updatedAt: new Date().toISOString().slice(0, 10),
     values: { ...values },
+    code,
   };
-  measurementsStore.updateMeasurement(updated);
-  measurementsStore.generateCode();
+  await measurementsStore.updateMeasurementRemote(updated);
 }
 </script>

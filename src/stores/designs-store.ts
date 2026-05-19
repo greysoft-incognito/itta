@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia';
 import type { DesignItem } from 'src/types/domain';
-import { mockDesigns } from 'src/data/mock-data';
 import { designsApi } from 'src/services/api/designsApi';
 
 interface DesignsState {
@@ -21,10 +20,10 @@ interface DesignsState {
 
 export const useDesignsStore = defineStore('designs', {
   state: (): DesignsState => ({
-    items: mockDesigns,
-    featured: mockDesigns,
+    items: [],
+    featured: [],
     filters: {},
-    hasLoaded: true,
+    hasLoaded: false,
   }),
   actions: {
     setFilters(filters: DesignsState['filters']) {
@@ -34,27 +33,31 @@ export const useDesignsStore = defineStore('designs', {
       this.items = items;
     },
     async fetchDesigns() {
-      // TODO: replace mock with backend response
       if (this.hasLoaded) return;
       const response = await designsApi.fetchDesigns(this.filters);
       this.items = response.data;
+      if (!this.featured.length) {
+        this.featured = response.data;
+      }
       this.hasLoaded = true;
     },
     async fetchFeatured() {
-      // TODO: replace mock with backend response
       const response = await designsApi.fetchDesigns();
       this.featured = response.data;
     },
     async lookupByTag(tag: string) {
-      // TODO: replace mock with backend response
       const response = await designsApi.lookupByTag(tag);
       return response.data;
     },
-    toggleBookmark(id: string) {
+    async toggleBookmark(id: string) {
       const design = this.items.find((item) => item.id === id);
       if (design) {
         design.isBookmarked = !design.isBookmarked;
       }
+      const response = await designsApi.bookmark(id);
+      const updated = response.data;
+      const index = this.items.findIndex((item) => item.id === id);
+      if (index >= 0) this.items[index] = updated;
     },
   },
 });

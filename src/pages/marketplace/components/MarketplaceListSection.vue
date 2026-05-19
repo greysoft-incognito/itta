@@ -110,7 +110,7 @@ function requestFromDesign(id: string) {
 }
 
 function toggleBookmark(id: string) {
-  designsStore.toggleBookmark(id);
+  void designsStore.toggleBookmark(id);
 }
 
 </script>

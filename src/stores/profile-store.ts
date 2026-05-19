@@ -41,13 +41,19 @@ export const useProfileStore = defineStore('profile', {
       };
     },
     async fetchCustomerProfile() {
-      // TODO: replace mock with backend response
       const response = await profileApi.fetchCustomerProfile();
       this.customerProfile = response.data;
     },
     async fetchFashioneerProfile() {
-      // TODO: replace mock with backend response
       const response = await profileApi.fetchFashioneerProfile();
+      this.fashioneerProfile = response.data;
+    },
+    async updateCustomerProfile(payload: Partial<CustomerProfile>) {
+      const response = await profileApi.updateCustomerProfile(payload);
+      this.customerProfile = response.data;
+    },
+    async updateFashioneerProfile(payload: Partial<FashioneerProfile>) {
+      const response = await profileApi.updateFashioneerProfile(payload);
       this.fashioneerProfile = response.data;
     },
   },

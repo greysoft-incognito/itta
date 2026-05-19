@@ -204,8 +204,8 @@ function goToFabricMarket() {
   void router.push(fabricsPath);
 }
 
-function submitRequest() {
-  requestsStore.createRequest({
+async function submitRequest() {
+  await requestsStore.createRequestRemote({
     id: `req-${Date.now()}`,
     title: form.title || 'Custom outfit',
     notes: form.notes,
@@ -235,6 +235,6 @@ function submitRequest() {
   const requestsPath = route.path.startsWith('/customer/profile/')
     ? '/customer/profile/requests'
     : '/customer/requests';
-  void router.push(requestsPath);
+  await router.push(requestsPath);
 }
 </script>

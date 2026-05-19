@@ -3,15 +3,12 @@ import type { Bid } from 'src/types/domain';
 
 export const bidsApi = {
   async createBid(payload: Bid) {
-    // TODO: connect backend
     return httpClient.post<Bid>('/bids', payload);
   },
   async listBids(requestId: string) {
-    // TODO: connect backend
-    return httpClient.get<Bid[]>(`/requests/${requestId}/bids`);
+    return httpClient.get<Bid[]>(`/bids?requestId=${encodeURIComponent(requestId)}`);
   },
   async markViewed(bidId: string) {
-    // TODO: connect backend
-    return httpClient.post<Bid>(`/bids/${bidId}/viewed`, {});
+    return httpClient.put<Bid>(`/bids/${bidId}`, { viewedBySewee: true });
   },
 };

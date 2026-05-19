@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia';
 import type { NotificationItem, NotificationType } from 'src/types/domain';
-import { mockNotifications } from 'src/data/mock-data';
 import { notificationsApi } from 'src/services/api/notificationsApi';
 
 interface NotificationsState {
@@ -9,14 +8,13 @@ interface NotificationsState {
 
 export const useNotificationsStore = defineStore('notifications', {
   state: (): NotificationsState => ({
-    notifications: mockNotifications,
+    notifications: [],
   }),
   getters: {
     unreadCount: (state) => state.notifications.filter((item) => !item.read).length,
   },
   actions: {
     async fetchNotifications() {
-      // TODO: replace mock with backend response
       const response = await notificationsApi.listNotifications();
       this.notifications = response.data;
     },
@@ -32,7 +30,6 @@ export const useNotificationsStore = defineStore('notifications', {
       });
     },
     async markRead(id: string) {
-      // TODO: replace mock with backend response
       const notification = this.notifications.find((item) => item.id === id);
       if (notification) notification.read = true;
       await notificationsApi.markRead(id);

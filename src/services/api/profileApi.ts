@@ -3,19 +3,23 @@ import type { CustomerProfile, FashioneerProfile } from 'src/types/domain';
 
 export const profileApi = {
   async fetchCustomerProfile() {
-    // TODO: connect backend
-    return httpClient.get<CustomerProfile>('/profiles/customer');
+    const response = await httpClient.get<CustomerProfile[]>('/customer-profiles');
+    return {
+      ...response,
+      data: response.data[0] ?? null,
+    };
   },
   async fetchFashioneerProfile() {
-    // TODO: connect backend
-    return httpClient.get<FashioneerProfile>('/profiles/fashioneer');
+    const response = await httpClient.get<FashioneerProfile[]>('/fashioneer-profiles');
+    return {
+      ...response,
+      data: response.data[0] ?? null,
+    };
   },
   async updateCustomerProfile(payload: Partial<CustomerProfile>) {
-    // TODO: connect backend
-    return httpClient.put<CustomerProfile>('/profiles/customer', payload);
+    return httpClient.put<CustomerProfile>(`/customer-profiles/${payload.id}`, payload);
   },
   async updateFashioneerProfile(payload: Partial<FashioneerProfile>) {
-    // TODO: connect backend
-    return httpClient.put<FashioneerProfile>('/profiles/fashioneer', payload);
+    return httpClient.put<FashioneerProfile>(`/fashioneer-profiles/${payload.id}`, payload);
   },
 };

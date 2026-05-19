@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia';
 import type { FabricItem } from 'src/types/domain';
-import { mockFabrics } from 'src/data/mock-data';
 import { fabricsApi } from 'src/services/api/fabricsApi';
 
 interface FabricsState {
@@ -10,17 +9,15 @@ interface FabricsState {
 
 export const useFabricsStore = defineStore('fabrics', {
   state: (): FabricsState => ({
-    items: mockFabrics,
+    items: [],
     selected: null,
   }),
   actions: {
     async fetchFabrics() {
-      // TODO: replace mock with backend response
       const response = await fabricsApi.fetchFabrics();
       this.items = response.data;
     },
     async lookupByTag(tag: string) {
-      // TODO: replace mock with backend response
       const response = await fabricsApi.lookupByTag(tag);
       this.selected = response.data;
       return response.data;

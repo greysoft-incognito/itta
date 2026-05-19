@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import type { UserRole, UserProfile } from 'src/types/domain';
-import { hydrateSession, loginLocal, logoutLocal, registerLocal } from 'src/services/localAuth';
+import { authApi } from 'src/services/api/authApi';
+import { httpClient } from 'src/services/api/httpClient';
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -9,6 +10,8 @@ interface AuthState {
   token: string | null;
   initialized: boolean;
 }
+
+const sessionKey = 'itta_api_session';
 
 export const useAuthStore = defineStore('auth', {
   state: (): AuthState => ({
@@ -28,27 +31,45 @@ export const useAuthStore = defineStore('auth', {
       this.role = role;
       this.user = user;
       this.token = token ?? null;
+      httpClient.setAuthToken(this.token);
+      localStorage.setItem(sessionKey, JSON.stringify({ role, user, token: this.token }));
     },
     logout() {
+      if (this.token) {
+        void authApi.logout().catch(() => undefined);
+      }
       this.isAuthenticated = false;
       this.role = null;
       this.user = null;
       this.token = null;
-      logoutLocal();
+      httpClient.setAuthToken(null);
+      localStorage.removeItem(sessionKey);
     },
     async loginWithCredentials(email: string, password: string) {
-      const { session, user } = await loginLocal({ email, password });
-      this.login(session.role, user, session.token);
+      const response = await authApi.login({ email, password });
+      if (!response.data) {
+        throw new Error(response.message ?? 'Unable to authenticate');
+      }
+      this.login(response.data.role, response.data.user, response.data.token);
     },
     async registerWithCredentials(email: string, password: string, role: UserRole, name?: string) {
-      const { session, user } = await registerLocal({ email, password, role, name });
-      this.login(session.role, user, session.token);
+      const response = await authApi.register({ email, password, role, name });
+      this.login(response.data.role, response.data.user, response.data.token);
     },
     initialize() {
       if (this.initialized) return;
-      const data = hydrateSession();
-      if (data) {
-        this.login(data.session.role, data.user, data.session.token);
+      const rawSession = localStorage.getItem(sessionKey);
+      if (rawSession) {
+        const data = JSON.parse(rawSession) as {
+          role: UserRole;
+          user: UserProfile;
+          token: string | null;
+        };
+        this.isAuthenticated = true;
+        this.role = data.role;
+        this.user = data.user;
+        this.token = data.token;
+        httpClient.setAuthToken(data.token);
       }
       this.initialized = true;
     },

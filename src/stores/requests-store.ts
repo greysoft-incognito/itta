@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia';
 import type { SewRequest } from 'src/types/domain';
-import { mockSewRequests } from 'src/data/mock-data';
 import { requestsApi } from 'src/services/api/requestsApi';
 
 interface RequestsState {
@@ -10,17 +9,14 @@ interface RequestsState {
 
 export const useRequestsStore = defineStore('requests', {
   state: (): RequestsState => ({
-    requests: mockSewRequests,
-    interestedFashioneers: {
-      'req-001': ['Esther Adebayo', 'Kelechi Anozie'],
-    },
+    requests: [],
+    interestedFashioneers: {},
   }),
   actions: {
     createRequest(request: SewRequest) {
       this.requests.unshift(request);
     },
     async createRequestRemote(request: SewRequest) {
-      // TODO: replace mock with backend response
       const response = await requestsApi.createRequest(request);
       this.createRequest(response.data);
     },
@@ -31,7 +27,6 @@ export const useRequestsStore = defineStore('requests', {
       this.interestedFashioneers[requestId].push(fashioneerName);
     },
     async fetchRequests() {
-      // TODO: replace mock with backend response
       const response = await requestsApi.fetchRequests();
       this.requests = response.data;
     },

@@ -27,7 +27,7 @@ const measurementsStore = useMeasurementsStore();
 const code = ref('');
 const lookupResult = computed(() => measurementsStore.selectedCode);
 
-function lookup() {
-  measurementsStore.lookupCode(code.value);
+async function lookup() {
+  await measurementsStore.lookupCodeRemote(code.value);
 }
 </script>
