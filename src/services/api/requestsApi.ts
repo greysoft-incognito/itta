@@ -1,17 +1,39 @@
-import { httpClient } from './httpClient';
+import { alova, type ApiResponse } from 'src/services/alova';
 import type { SewRequest } from 'src/types/domain';
 
+export interface RequestsQuery {
+  status?: SewRequest['status'];
+  excludeStatus?: SewRequest['status'];
+  limit?: number;
+}
+
+export function buildRequestsQueryString(query?: RequestsQuery) {
+  const params = new URLSearchParams();
+
+  Object.entries(query ?? {}).forEach(([key, value]) => {
+    if (value !== undefined && value !== '') {
+      params.set(key, String(value));
+    }
+  });
+
+  const queryString = params.toString();
+  return queryString ? `?${queryString}` : '';
+}
+
 export const requestsApi = {
-  async createRequest(payload: SewRequest) {
-    // TODO: connect backend
-    return httpClient.post<SewRequest>('/requests', payload);
+  createRequest(payload: SewRequest) {
+    return alova.Post<SewRequest, ApiResponse<SewRequest>>('/requests', payload, {
+      transform: (response) => response.data,
+    });
   },
-  async fetchRequests() {
-    // TODO: connect backend
-    return httpClient.get<SewRequest[]>('/requests');
+  fetchRequests(query?: RequestsQuery) {
+    return alova.Get<SewRequest[], ApiResponse<SewRequest[]>>(`/requests${buildRequestsQueryString(query)}`, {
+      transform: (response) => response.data,
+    });
   },
-  async fetchRequestDetail(id: string) {
-    // TODO: connect backend
-    return httpClient.get<SewRequest>(`/requests/${id}`);
+  fetchRequestDetail(id: string) {
+    return alova.Get<SewRequest, ApiResponse<SewRequest>>(`/requests/${id}`, {
+      transform: (response) => response.data,
+    });
   },
 };

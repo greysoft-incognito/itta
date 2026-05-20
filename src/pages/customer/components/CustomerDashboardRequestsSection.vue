@@ -36,19 +36,27 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useBidsStore } from 'src/stores/bids-store';
-import { useRequestsStore } from 'src/stores/requests-store';
+import { bidsApi } from 'src/services/api/bidsApi';
+import { requestsApi } from 'src/services/api/requestsApi';
+import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { Bid, SewRequest } from 'src/types/domain';
 
 const router = useRouter();
-const requestsStore = useRequestsStore();
-const bidsStore = useBidsStore();
+const { data: requestsResponse } = useRequest(requestsApi.fetchRequests(), {
+  middleware: authRequiredMiddleware,
+  initialData: [],
+});
+const { data: bidsResponse } = useRequest(bidsApi.fetchBids(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
 
 const requestRows = computed(() =>
-  requestsStore.requests
+  (requestsResponse.value as SewRequest[])
     .filter((request) => request.status !== 'closed')
     .slice(0, 4)
     .map((request) => {
-      const bids = bidsStore.bidsByRequest(request.id).length;
+      const bids = (bidsResponse.value as Bid[]).filter((bid) => bid.requestId === request.id).length;
       const progress =
         request.status === 'matched'
           ? 0.85

@@ -13,11 +13,15 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import DesignCard from 'components/domain/DesignCard.vue';
-import { useDesignsStore } from 'src/stores/designs-store';
+import { designsApi } from 'src/services/api/designsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
 
 const router = useRouter();
-const designsStore = useDesignsStore();
-const featured = computed(() => designsStore.featured);
+const { data: designsResponse } = useRequest(designsApi.fetchDesigns({ limit: 8 }), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const featured = computed(() => designsResponse.value);
 
 function goToDetail(id: string) {
   void router.push(`/marketplace/${id}`);

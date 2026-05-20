@@ -6,10 +6,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import BaseTabs from 'components/base/BaseTabs.vue';
-import { useDesignsStore } from 'src/stores/designs-store';
 
-const designsStore = useDesignsStore();
+const route = useRoute();
+const router = useRouter();
 const tabs = [
   { name: 'all', label: 'All' },
   { name: 'men', label: 'Men' },
@@ -21,7 +22,14 @@ const tabs = [
 ];
 
 const category = computed({
-  get: () => (designsStore.filters.category ?? 'all'),
-  set: (value) => designsStore.setFilters({ category: value === 'all' ? '' : value }),
+  get: () => String(route.query.category ?? 'all'),
+  set: (value) => {
+    void router.replace({
+      query: {
+        ...route.query,
+        category: value === 'all' ? undefined : value,
+      },
+    });
+  },
 });
 </script>

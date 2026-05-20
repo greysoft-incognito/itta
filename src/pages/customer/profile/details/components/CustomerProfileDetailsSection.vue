@@ -144,19 +144,25 @@ import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
 import BaseInput from 'components/base/BaseInput.vue';
 import { useAuthStore } from 'src/stores/auth-store';
-import { useMeasurementsStore } from 'src/stores/measurements-store';
-import { useProfileStore } from 'src/stores/profile-store';
+import { measurementsApi } from 'src/services/api/measurementsApi';
+import { authRequiredMiddleware, useRequest } from 'src/services/alova';
+import type { CustomerProfile } from 'src/types/domain';
 
 type EditableField = 'photo' | 'name' | 'gender' | 'birthday' | 'countryRegion';
 
 const router = useRouter();
 const authStore = useAuthStore();
-const profileStore = useProfileStore();
-const measurementsStore = useMeasurementsStore();
-
-profileStore.ensureCustomerProfile(authStore.user);
-
-const profile = computed(() => profileStore.customerProfile);
+const profile = ref<Partial<CustomerProfile>>({
+  ...(authStore.user?.id ? { id: authStore.user.id } : {}),
+  ...(authStore.user?.name ? { name: authStore.user.name } : {}),
+  ...(authStore.user?.email ? { email: authStore.user.email } : {}),
+  ...(authStore.user?.location ? { location: authStore.user.location } : {}),
+  ...(authStore.user?.avatarUrl ? { avatarUrl: authStore.user.avatarUrl } : {}),
+});
+const { data: measurementsResponse } = useRequest(measurementsApi.fetchMeasurements(), {
+  middleware: authRequiredMiddleware,
+  initialData: [],
+});
 const accountEmail = computed(() => profile.value?.email ?? authStore.user?.email ?? '--');
 const profileName = computed(() => profile.value?.name ?? '--');
 const profileGender = computed(() => profile.value?.gender ?? '');
@@ -172,7 +178,7 @@ const initials = computed(() =>
 );
 
 const measurementPreview = computed(() => {
-  const values = measurementsStore.measurements[0]?.values ?? {};
+  const values = measurementsResponse.value[0]?.values ?? {};
   const entries = Object.entries(values).slice(0, 3);
   if (!entries.length) return 'No measurements yet.';
   return entries
@@ -232,13 +238,12 @@ function closeEditor() {
 }
 
 function saveEditor() {
-  if (!profileStore.customerProfile) return;
   const value = editorValue.value.trim();
-  if (editorField.value === 'photo') profileStore.customerProfile.avatarUrl = value;
-  if (editorField.value === 'name') profileStore.customerProfile.name = value;
-  if (editorField.value === 'gender') profileStore.customerProfile.gender = value;
-  if (editorField.value === 'birthday') profileStore.customerProfile.birthday = value;
-  if (editorField.value === 'countryRegion') profileStore.customerProfile.countryRegion = value;
+  if (editorField.value === 'photo') profile.value.avatarUrl = value;
+  if (editorField.value === 'name') profile.value.name = value;
+  if (editorField.value === 'gender') profile.value.gender = value;
+  if (editorField.value === 'birthday') profile.value.birthday = value;
+  if (editorField.value === 'countryRegion') profile.value.countryRegion = value;
   showEditor.value = false;
 }
 </script>

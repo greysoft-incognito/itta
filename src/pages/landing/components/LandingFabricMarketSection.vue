@@ -53,10 +53,14 @@ import { computed } from 'vue';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
 import TagPill from 'components/base/TagPill.vue';
-import { useFabricsStore } from 'src/stores/fabrics-store';
+import { fabricsApi } from 'src/services/api/fabricsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
 
-const fabricsStore = useFabricsStore();
-const fabrics = computed(() => fabricsStore.items.slice(0, 6));
+const { data: fabricsResponse } = useRequest(fabricsApi.fetchFabrics({ limit: 6 }), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const fabrics = computed(() => fabricsResponse.value.slice(0, 6));
 
 function resolveImage(imageUrl?: string) {
   return imageUrl ?? 'https://picsum.photos/id/103/600/800';

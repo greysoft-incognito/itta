@@ -20,8 +20,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useActivityStore } from 'src/stores/activity-store';
+import { activityApi } from 'src/services/api/activityApi';
+import { authRequiredMiddleware, useRequest } from 'src/services/alova';
 
-const activityStore = useActivityStore();
-const events = computed(() => activityStore.events);
+const { data: activitiesResponse } = useRequest(activityApi.fetchActivities(), {
+  middleware: authRequiredMiddleware,
+  initialData: [],
+});
+const events = computed(() => activitiesResponse.value);
 </script>

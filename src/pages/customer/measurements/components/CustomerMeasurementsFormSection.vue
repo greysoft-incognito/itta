@@ -17,9 +17,17 @@
 import { reactive } from 'vue';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseInput from 'components/base/BaseInput.vue';
-import { useMeasurementsStore } from 'src/stores/measurements-store';
+import { measurementsApi } from 'src/services/api/measurementsApi';
+import { authRequiredMiddleware, useRequest } from 'src/services/alova';
+import type { MeasurementRecord } from 'src/types/domain';
 
-const measurementsStore = useMeasurementsStore();
+const { send: updateMeasurements } = useRequest(
+  (record: MeasurementRecord) => measurementsApi.updateMeasurements(record),
+  {
+    immediate: false,
+    middleware: authRequiredMiddleware,
+  },
+);
 
 const values = reactive({
   chest: '',
@@ -31,7 +39,7 @@ const values = reactive({
 });
 
 async function saveMeasurements() {
-  const code = measurementsStore.generateCode();
+  const code = `ITT-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
   const updated = {
     id: 'msr-001',
     label: 'Default Set',
@@ -39,6 +47,6 @@ async function saveMeasurements() {
     values: { ...values },
     code,
   };
-  await measurementsStore.updateMeasurementRemote(updated);
+  await updateMeasurements(updated);
 }
 </script>

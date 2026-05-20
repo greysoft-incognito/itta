@@ -19,15 +19,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import RequestCard from 'components/domain/RequestCard.vue';
-import { useRequestsStore } from 'src/stores/requests-store';
+import { requestsApi } from 'src/services/api/requestsApi';
+import { authRequiredMiddleware, useRequest } from 'src/services/alova';
+import type { SewRequest } from 'src/types/domain';
 
-const requestsStore = useRequestsStore();
-const requests = computed(() => requestsStore.requests.filter((item) => item.status === 'open'));
-const isLoading = ref(false);
-const error = ref('');
+const { data: requestsResponse, loading: isLoading, error } = useRequest(requestsApi.fetchRequests({ status: 'open' }), {
+  middleware: authRequiredMiddleware,
+  initialData: [],
+});
+const requests = computed(() => (requestsResponse.value as SewRequest[]).filter((item) => item.status === 'open'));
 const router = useRouter();
 const route = useRoute();
 

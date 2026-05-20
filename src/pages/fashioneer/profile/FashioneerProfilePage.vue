@@ -1,11 +1,18 @@
 <template>
   <q-page class="itta-page">
-    <FashioneerProfileHeaderSection @open-settings="showSettings = true" />
-    <FashioneerProfileStatsSection class="q-mt-sm" />
-    <FashioneerProfileActionsSection class="q-mt-sm" />
-    <FashioneerProfileMeasurementsSection class="q-mt-sm" />
-    <FashioneerProfilePortfolioSection class="q-mt-sm" />
-    <FashioneerProfileDiscoverSection class="q-mt-sm" />
+    <template v-if="!profile || loading">
+      <div class="row justify-center q-my-xl">
+        <q-spinner size="30px" color="primary" />
+      </div>
+    </template>
+    <template v-else>
+      <FashioneerProfileHeaderSection :profile="profile" @open-settings="showSettings = true" />
+      <FashioneerProfileStatsSection :profile="profile" class="q-mt-sm" />
+      <FashioneerProfileActionsSection :profile="profile" class="q-mt-sm" />
+      <FashioneerProfileMeasurementsSection :profile="profile" class="q-mt-sm" />
+      <FashioneerProfilePortfolioSection :profile="profile" class="q-mt-sm" />
+      <FashioneerProfileDiscoverSection :profile="profile" class="q-mt-sm" />
+    </template>
     <q-drawer
       v-model="showSettings"
       side="right"
@@ -30,8 +37,18 @@ import FashioneerProfileMeasurementsSection from 'src/pages/fashioneer/profile/c
 import FashioneerProfilePortfolioSection from 'src/pages/fashioneer/profile/components/FashioneerProfilePortfolioSection.vue';
 import FashioneerProfileDiscoverSection from 'src/pages/fashioneer/profile/components/FashioneerProfileDiscoverSection.vue';
 import AppSettingsLinksSection from 'src/components/app/AppSettingsLinksSection.vue';
+import { useRequest } from 'alova/client';
+import { profileApi } from 'src/services/api/profileApi';
+import { useRoute } from 'vue-router';
 
 const showSettings = ref(false);
 const $q = useQuasar();
-</script>
+const route = useRoute();
 
+const { data: profile, loading } = useRequest(
+  profileApi.fetchFashioneerProfile(String(route.params.id)),
+  {
+    // middleware: [passThroughMiddleware],
+  },
+);
+</script>

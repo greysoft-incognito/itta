@@ -19,8 +19,12 @@
 import { computed } from 'vue';
 import BaseButton from 'components/base/BaseButton.vue';
 import DesignCard from 'components/domain/DesignCard.vue';
-import { useDesignsStore } from 'src/stores/designs-store';
+import { designsApi } from 'src/services/api/designsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
 
-const designsStore = useDesignsStore();
-const designs = computed(() => designsStore.items.slice(0, 2));
+const { data: designsResponse } = useRequest(designsApi.fetchDesigns({ limit: 2 }), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const designs = computed(() => designsResponse.value.slice(0, 2));
 </script>

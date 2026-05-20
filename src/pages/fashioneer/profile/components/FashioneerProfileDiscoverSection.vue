@@ -3,7 +3,11 @@
     <div class="text-subtitle1 text-weight-medium itta-section-title--inset">More to love</div>
     <q-infinite-scroll :offset="80" @load="handleLoad" class="itta-product-feed">
       <div class="marketplace-masonry">
-        <div v-for="(item, index) in feedItems" :key="`${item.id}-${index}`" class="marketplace-item">
+        <div
+          v-for="(item, index) in feedItems"
+          :key="`${item.id}-${index}`"
+          class="marketplace-item"
+        >
           <DesignCard
             v-if="item.type === 'design'"
             :design="item.design"
@@ -25,29 +29,52 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import DesignCard from 'components/domain/DesignCard.vue';
 import FabricCard from 'components/domain/FabricCard.vue';
-import { useDesignsStore } from 'src/stores/designs-store';
-import { useFabricsStore } from 'src/stores/fabrics-store';
+import { designsApi } from 'src/services/api/designsApi';
+import { fabricsApi } from 'src/services/api/fabricsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { DesignItem, FabricItem, FashioneerProfile } from 'src/types/domain';
+
+type FeedEntry =
+  | { id: string; type: 'design'; design: DesignItem }
+  | { id: string; type: 'fabric'; fabric: FabricItem };
 
 const router = useRouter();
-const designsStore = useDesignsStore();
-const fabricsStore = useFabricsStore();
 
-const items = computed(() => {
-  const designs = designsStore.items.slice(0, 6).map((design) => ({
+const { profile } = defineProps<{
+  profile: FashioneerProfile;
+}>();
+
+const { data: designsResponse } = useRequest(
+  designsApi.fetchDesigns({ limit: 6, fashioneerId: profile.id }),
+  {
+    middleware: passThroughMiddleware,
+    initialData: [],
+  },
+);
+const { data: fabricsResponse } = useRequest(
+  fabricsApi.fetchFabrics({ limit: 6, creatorId: profile.id }),
+  {
+    middleware: passThroughMiddleware,
+    initialData: [],
+  },
+);
+
+const items = computed<FeedEntry[]>(() => {
+  const designs = designsResponse.value.slice(0, 6).map((design) => ({
     id: `design-${design.id}`,
     type: 'design' as const,
     design,
   }));
-  const fabrics = fabricsStore.items.slice(0, 6).map((fabric) => ({
+  const fabrics = fabricsResponse.value.slice(0, 6).map((fabric) => ({
     id: `fabric-${fabric.id}`,
     type: 'fabric' as const,
     fabric,
   }));
-  const mixed: Array<(typeof designs)[number] | (typeof fabrics)[number]> = [];
+  const mixed: FeedEntry[] = [];
   const max = Math.max(designs.length, fabrics.length);
   for (let i = 0; i < max; i += 1) {
     const design = designs[i];
@@ -82,12 +109,12 @@ function goToDesign(id: string) {
   void router.push(`/fashioneer/profile/designs/${id}`);
 }
 
-onMounted(() => {
-  appendBatch();
-});
-
-watch(items, () => {
-  feedItems.value = [];
-  appendBatch();
-});
+watch(
+  items,
+  () => {
+    feedItems.value = [];
+    appendBatch();
+  },
+  { immediate: true },
+);
 </script>

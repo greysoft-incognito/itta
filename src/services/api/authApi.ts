@@ -1,4 +1,4 @@
-import { httpClient, type ApiResponse } from './httpClient';
+import { alova, type ApiResponse } from 'src/services/alova';
 import type { UserRole, UserProfile } from 'src/types/domain';
 
 export interface LoginPayload {
@@ -34,42 +34,47 @@ function splitName(name: string | undefined, email: string) {
   return { firstname, lastname, name: parts.join(' ') || fallback };
 }
 
-function toLoginResponse(response: AuthResourceResponse, fallbackRole?: UserRole): ApiResponse<LoginResponse> {
+function toLoginResponse(response: AuthResourceResponse, fallbackRole?: UserRole): LoginResponse {
   return {
-    ...response,
-    data: {
-      token: response.token ?? '',
-      role: response.data.role ?? fallbackRole ?? 'customer',
-      user: response.data,
-    },
+    token: response.token ?? '',
+    role: response.data.role ?? fallbackRole ?? 'customer',
+    user: response.data,
   };
 }
 
 export const authApi = {
-  async login(payload: LoginPayload) {
-    const response = await httpClient.post<AuthUser>('/auth/login', {
-      email: payload.email,
-      password: payload.password,
-    }) as AuthResourceResponse;
-
-    return toLoginResponse(response, payload.role);
+  login(payload: LoginPayload) {
+    return alova.Post<LoginResponse, AuthResourceResponse>(
+      '/auth/login',
+      {
+        email: payload.email,
+        password: payload.password,
+      },
+      {
+        transform: (response) => toLoginResponse(response, payload.role),
+      },
+    );
   },
-  async register(payload: LoginPayload) {
+  register(payload: LoginPayload) {
     const name = splitName(payload.name, payload.email);
-    const response = await httpClient.post<AuthUser>('/auth/register', {
-      ...name,
-      email: payload.email,
-      password: payload.password,
-      password_confirmation: payload.password,
-      role: payload.role,
-    }) as AuthResourceResponse;
-
-    return toLoginResponse(response, payload.role);
+    return alova.Post<LoginResponse, AuthResourceResponse>(
+      '/auth/register',
+      {
+        ...name,
+        email: payload.email,
+        password: payload.password,
+        password_confirmation: payload.password,
+        role: payload.role,
+      },
+      {
+        transform: (response) => toLoginResponse(response, payload.role),
+      },
+    );
   },
-  async me() {
-    return httpClient.post<{ role: UserRole; user: UserProfile } | null>('/auth/check', {});
+  me() {
+    return alova.Post<ApiResponse<{ role: UserRole; user: UserProfile } | null>>('/auth/check', {});
   },
-  async logout() {
-    return httpClient.delete<Record<string, never>>('/auth/logout');
+  logout() {
+    return alova.Delete<ApiResponse<Record<string, never>>>('/auth/logout');
   },
 };

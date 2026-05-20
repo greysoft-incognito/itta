@@ -22,8 +22,12 @@
 import { computed } from 'vue';
 import BaseButton from 'components/base/BaseButton.vue';
 import FabricCard from 'components/domain/FabricCard.vue';
-import { useFabricsStore } from 'src/stores/fabrics-store';
+import { fabricsApi } from 'src/services/api/fabricsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
 
-const fabricsStore = useFabricsStore();
-const fabrics = computed(() => fabricsStore.items.slice(0, 4));
+const { data: fabricsResponse } = useRequest(fabricsApi.fetchFabrics({ limit: 4 }), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const fabrics = computed(() => fabricsResponse.value.slice(0, 4));
 </script>

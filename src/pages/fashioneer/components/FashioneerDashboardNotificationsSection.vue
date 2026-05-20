@@ -13,8 +13,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useNotificationsStore } from 'src/stores/notifications-store';
+import { notificationsApi } from 'src/services/api/notificationsApi';
+import { authRequiredMiddleware, useRequest } from 'src/services/alova';
 
-const notificationsStore = useNotificationsStore();
-const items = computed(() => notificationsStore.notifications.slice(0, 4));
+const { data: notificationsResponse } = useRequest(notificationsApi.listNotifications(), {
+  middleware: authRequiredMiddleware,
+  initialData: [],
+});
+const items = computed(() => notificationsResponse.value.slice(0, 4));
 </script>

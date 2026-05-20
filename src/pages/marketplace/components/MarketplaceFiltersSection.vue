@@ -17,22 +17,30 @@
 
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import BaseInput from 'components/base/BaseInput.vue';
 import BaseSelect from 'components/base/BaseSelect.vue';
-import { useDesignsStore } from 'src/stores/designs-store';
 
-const designsStore = useDesignsStore();
+const route = useRoute();
+const router = useRouter();
 const filters = reactive({
-  size: '',
-  location: '',
-  priceMax: 0,
+  size: String(route.query.size ?? ''),
+  location: String(route.query.location ?? ''),
+  priceMax: Number(route.query.priceMax ?? 0),
 });
 
 const sizes = ['S', 'M', 'L', 'XL'];
 
 watch(filters, () => {
-  designsStore.setFilters({ ...filters });
+  void router.replace({
+    query: {
+      ...route.query,
+      size: filters.size || undefined,
+      location: filters.location || undefined,
+      priceMax: filters.priceMax || undefined,
+    },
+  });
 });
 
-const showFilters = computed(() => !!designsStore.filters.searchActive);
+const showFilters = computed(() => route.query.searchActive === '1');
 </script>

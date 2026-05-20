@@ -7,7 +7,7 @@
       </div>
       <div class="col-4">
         <div class="text-caption text-grey-7">Rating</div>
-        <div class="text-subtitle1 text-weight-medium">4.8</div>
+        <div class="text-subtitle1 text-weight-medium">{{ profile?.rating ?? '—' }}</div>
       </div>
       <div class="col-4">
         <div class="text-caption text-grey-7">Completion</div>
@@ -20,8 +20,19 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useJobsStore } from 'src/stores/jobs-store';
+import { jobsApi } from 'src/services/api/jobsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { FashioneerProfile } from 'src/types/domain';
 
-const jobsStore = useJobsStore();
-const jobsCount = computed(() => jobsStore.jobs.length);
+// TODO: Implement completion rate and other stats based on real data
+const { profile } = defineProps<{
+  profile: FashioneerProfile;
+}>();
+
+// TODO: This is a placeholder until we have an endpoint for fetching jobs by profile
+const { data: jobsResponse } = useRequest(jobsApi.fetchJobs({ fashioneerId: profile.id }), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const jobsCount = computed(() => jobsResponse.value.length);
 </script>

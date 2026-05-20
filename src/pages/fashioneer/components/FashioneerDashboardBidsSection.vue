@@ -13,8 +13,12 @@
 import { computed } from 'vue';
 import BaseCard from 'components/base/BaseCard.vue';
 import BidCard from 'components/domain/BidCard.vue';
-import { useBidsStore } from 'src/stores/bids-store';
+import { bidsApi } from 'src/services/api/bidsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
 
-const bidsStore = useBidsStore();
-const bids = computed(() => bidsStore.bids.slice(0, 4));
+const { data: bidsResponse } = useRequest(bidsApi.fetchBids({ limit: 4 }), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const bids = computed(() => bidsResponse.value.slice(0, 4));
 </script>

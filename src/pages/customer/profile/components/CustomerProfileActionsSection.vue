@@ -95,21 +95,32 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useBidsStore } from 'src/stores/bids-store';
-import { useJobsStore } from 'src/stores/jobs-store';
-import { useRequestsStore } from 'src/stores/requests-store';
+import { bidsApi } from 'src/services/api/bidsApi';
+import { jobsApi } from 'src/services/api/jobsApi';
+import { requestsApi } from 'src/services/api/requestsApi';
+import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { Bid, Job, SewRequest } from 'src/types/domain';
 
 const router = useRouter();
-const requestsStore = useRequestsStore();
-const jobsStore = useJobsStore();
-const bidsStore = useBidsStore();
+const { data: requestsResponse } = useRequest(requestsApi.fetchRequests(), {
+  middleware: authRequiredMiddleware,
+  initialData: [],
+});
+const { data: jobsResponse } = useRequest(jobsApi.fetchJobs(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const { data: bidsResponse } = useRequest(bidsApi.fetchBids(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
 
 const activeRequestsCount = computed(
-  () => requestsStore.requests.filter((request) => request.status !== 'closed').length
+  () => (requestsResponse.value as SewRequest[]).filter((request) => request.status !== 'closed').length
 );
-const activeJobs = computed(() => jobsStore.jobs.filter((job) => job.status !== 'completed'));
+const activeJobs = computed(() => (jobsResponse.value as Job[]).filter((job) => job.status !== 'completed'));
 const activeJobsCount = computed(() => activeJobs.value.length);
-const newBidsCount = computed(() => bidsStore.bids.filter((bid) => !bid.viewedBySewee).length);
+const newBidsCount = computed(() => (bidsResponse.value as Bid[]).filter((bid) => !bid.viewedBySewee).length);
 const activeJobIndex = ref(0);
 const currentActiveJob = computed(() => activeJobs.value[activeJobIndex.value] ?? null);
 const activeRequestIndex = ref(0);
@@ -117,10 +128,10 @@ let rotateTimer: ReturnType<typeof setInterval> | null = null;
 let requestRotateTimer: ReturnType<typeof setInterval> | null = null;
 
 const requestRows = computed(() =>
-  requestsStore.requests
+  (requestsResponse.value as SewRequest[])
     .filter((request) => request.status !== 'closed')
     .map((request) => {
-      const bidCount = bidsStore.bidsByRequest(request.id).length;
+      const bidCount = (bidsResponse.value as Bid[]).filter((bid) => bid.requestId === request.id).length;
       const progress =
         request.status === 'matched' ? 0.9 : Math.min(0.25 + bidCount * 0.2, 0.8);
       return {

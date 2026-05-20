@@ -31,6 +31,10 @@ const routes: RouteRecordRaw[] = [
         component: () => import('pages/customer/profile/CustomerProfilePage.vue'),
       },
       {
+        path: 'profile/:id',
+        component: () => import('pages/customer/profile/CustomerProfilePage.vue'),
+      },
+      {
         path: 'profile/details',
         meta: { title: 'profile' },
         component: () => import('pages/customer/profile/details/CustomerProfileDetailsPage.vue'),
@@ -226,7 +230,15 @@ const routes: RouteRecordRaw[] = [
         component: () => import('pages/fashioneer/FashioneerDashboardPage.vue'),
       },
       {
-        path: 'profile',
+        path: 'listings',
+        name: 'fashioneer.listings',
+        meta: { requiresAuth: false },
+        component: () => import('pages/fashioneer/listings/FashioneerListingsPage.vue'),
+      },
+      {
+        path: 'profile/:id',
+        name: 'fashioneer.profile',
+        meta: { requiresAuth: false },
         component: () => import('pages/fashioneer/profile/FashioneerProfilePage.vue'),
       },
       {
@@ -334,10 +346,6 @@ const routes: RouteRecordRaw[] = [
         path: 'jobs/:id',
         meta: { title: 'Job Details' },
         component: () => import('pages/fashioneer/jobs/FashioneerJobDetailPage.vue'),
-      },
-      {
-        path: 'listings',
-        component: () => import('pages/fashioneer/listings/FashioneerListingsPage.vue'),
       },
       {
         path: 'notifications',

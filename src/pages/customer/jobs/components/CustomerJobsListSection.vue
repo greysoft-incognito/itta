@@ -19,17 +19,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import JobCard from 'components/domain/JobCard.vue';
-import { useJobsStore } from 'src/stores/jobs-store';
+import { jobsApi } from 'src/services/api/jobsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
 
 const router = useRouter();
 const route = useRoute();
-const jobsStore = useJobsStore();
-const jobs = computed(() => jobsStore.jobs);
-const isLoading = ref(false);
-const error = ref('');
+const { data: jobsResponse, loading: isLoading, error } = useRequest(jobsApi.fetchJobs(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const jobs = computed(() => jobsResponse.value);
 
 function goToJob(id: string) {
   const basePath = route.path.startsWith('/customer/profile/')

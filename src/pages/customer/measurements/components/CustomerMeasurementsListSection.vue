@@ -17,8 +17,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import MeasurementCard from 'components/domain/MeasurementCard.vue';
-import { useMeasurementsStore } from 'src/stores/measurements-store';
+import { measurementsApi } from 'src/services/api/measurementsApi';
+import { authRequiredMiddleware, useRequest } from 'src/services/alova';
 
-const measurementsStore = useMeasurementsStore();
-const measurements = computed(() => measurementsStore.measurements);
+const { data: measurementsResponse } = useRequest(measurementsApi.fetchMeasurements(), {
+  middleware: authRequiredMiddleware,
+  initialData: [],
+});
+const measurements = computed(() => measurementsResponse.value);
 </script>

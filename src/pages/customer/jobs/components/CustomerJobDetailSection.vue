@@ -29,14 +29,17 @@ import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
 import JobCard from 'components/domain/JobCard.vue';
 import ProgressTimeline from 'components/domain/ProgressTimeline.vue';
-import { useJobsStore } from 'src/stores/jobs-store';
+import { jobsApi } from 'src/services/api/jobsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { Job } from 'src/types/domain';
 
 const route = useRoute();
-const jobsStore = useJobsStore();
-jobsStore.seedProgressUpdates();
-
-const job = computed(() => jobsStore.jobs.find((item) => item.id === route.params.id));
-const extensionDate = computed(() => jobsStore.extensionRequests[route.params.id as string]);
+const { data: jobsResponse } = useRequest(jobsApi.fetchJobs(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const job = computed(() => (jobsResponse.value as Job[]).find((item) => item.id === route.params.id));
+const extensionDate = computed(() => job.value?.dueDate ?? '');
 const timeRemaining = computed(() => {
   if (!job.value?.endDate) return 'N/A';
   const end = new Date(job.value.endDate).getTime();
@@ -46,10 +49,10 @@ const timeRemaining = computed(() => {
 });
 
 function approveExtension() {
-  jobsStore.resolveExtension(route.params.id as string, true);
+  return;
 }
 
 function rejectExtension() {
-  jobsStore.resolveExtension(route.params.id as string, false);
+  return;
 }
 </script>

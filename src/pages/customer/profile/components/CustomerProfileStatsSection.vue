@@ -48,18 +48,26 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useJobsStore } from 'src/stores/jobs-store';
-import { useRequestsStore } from 'src/stores/requests-store';
+import { jobsApi } from 'src/services/api/jobsApi';
+import { requestsApi } from 'src/services/api/requestsApi';
+import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { Job, SewRequest } from 'src/types/domain';
 
 const router = useRouter();
-const requestsStore = useRequestsStore();
-const jobsStore = useJobsStore();
+const { data: requestsResponse } = useRequest(requestsApi.fetchRequests(), {
+  middleware: authRequiredMiddleware,
+  initialData: [],
+});
+const { data: jobsResponse } = useRequest(jobsApi.fetchJobs(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
 
 const activeRequestsCount = computed(
-  () => requestsStore.requests.filter((request) => request.status !== 'closed').length
+  () => (requestsResponse.value as SewRequest[]).filter((request) => request.status !== 'closed').length
 );
 const activeJobsCount = computed(
-  () => jobsStore.jobs.filter((job) => job.status !== 'completed').length
+  () => (jobsResponse.value as Job[]).filter((job) => job.status !== 'completed').length
 );
 
 function goToRequests() {

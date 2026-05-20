@@ -7,8 +7,8 @@
         </div>
         <div class="itta-auth__title">Where custom fashion becomes effortless.</div>
         <div class="itta-auth__subtitle">
-          Discover designs, attach fabrics, and work with trusted fashioneers through transparent bids
-          and tracked progress.
+          Discover designs, attach fabrics, and work with trusted fashioneers through transparent
+          bids and tracked progress.
         </div>
         <div class="itta-auth__pill-row">
           <q-chip color="primary" text-color="white">Sewee</q-chip>
@@ -21,7 +21,11 @@
           {{ mode === 'login' ? 'Sign in' : 'Create account' }}
         </div>
         <div class="text-caption text-grey-7 q-mt-xs">
-          {{ mode === 'login' ? 'Welcome back. Continue your requests.' : 'Join to request or accept jobs.' }}
+          {{
+            mode === 'login'
+              ? 'Welcome back. Continue your requests.'
+              : 'Join to request or accept jobs.'
+          }}
         </div>
 
         <div class="itta-auth__social-row q-mt-md">
@@ -36,8 +40,15 @@
 
         <div class="q-gutter-sm">
           <BaseInput v-if="mode === 'register'" v-model="name" label="Full name" />
+          <RenderError
+            v-if="mode === 'register'"
+            :errors="apiError"
+            :field="['name', 'firstname', 'lastname']"
+          />
           <BaseInput v-model="email" label="Email" type="email" />
+          <RenderError :errors="apiError" field="email" />
           <BaseInput v-model="password" label="Password" type="password" />
+          <RenderError :errors="apiError" :field="['password', 'password_confirmation']" />
           <BaseSelect
             v-if="mode === 'register'"
             v-model="role"
@@ -46,7 +57,8 @@
             :emit-value="true"
             :map-options="true"
           />
-          <div v-if="error" class="text-caption text-negative">{{ error }}</div>
+          <RenderError v-if="mode === 'register'" :errors="apiError" field="role" />
+          <RenderError :errors="apiError" :msg="error" class="text-center" />
           <BaseButton
             class="full-width"
             :label="mode === 'login' ? 'Sign in' : 'Create account'"
@@ -55,7 +67,13 @@
           <div class="text-caption text-grey-7 text-center q-mt-xs">
             <span v-if="mode === 'login'">
               New here?
-              <q-btn flat dense class="itta-auth__link" label="Create an account" to="/auth/register" />
+              <q-btn
+                flat
+                dense
+                class="itta-auth__link"
+                label="Create an account"
+                to="/auth/register"
+              />
             </span>
             <span v-else>
               Already have an account?
@@ -74,23 +92,24 @@ import { useRoute, useRouter } from 'vue-router';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseInput from 'components/base/BaseInput.vue';
 import BaseSelect from 'components/base/BaseSelect.vue';
+import RenderError from 'components/base/RenderError.vue';
+import { isApiError, type ApiError } from 'src/services/api/apiError';
 import { useAuthStore } from 'src/stores/auth-store';
-import { useProfileStore } from 'src/stores/profile-store';
 import type { UserRole } from 'src/types/domain';
 
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
-const profileStore = useProfileStore();
 
 const mode = computed<'login' | 'register'>(() =>
-  route.path.endsWith('/register') ? 'register' : 'login'
+  route.path.endsWith('/register') ? 'register' : 'login',
 );
 const email = ref('');
 const password = ref('');
 const role = ref<UserRole>('customer');
 const name = ref('');
 const error = ref('');
+const apiError = ref<ApiError | null>(null);
 
 const roleOptions = [
   { label: 'Customer', value: 'customer' },
@@ -99,16 +118,12 @@ const roleOptions = [
 
 async function handleSubmit() {
   error.value = '';
+  apiError.value = null;
   try {
     if (mode.value === 'login') {
       await authStore.loginWithCredentials(email.value, password.value);
     } else {
       await authStore.registerWithCredentials(email.value, password.value, role.value, name.value);
-    }
-    if (authStore.role === 'fashioneer') {
-      profileStore.ensureFashioneerProfile(authStore.user);
-    } else {
-      profileStore.ensureCustomerProfile(authStore.user);
     }
     const redirect = route.query.redirect as string | undefined;
     if (redirect) {
@@ -117,6 +132,11 @@ async function handleSubmit() {
       await router.push(authStore.getDashboardRoute());
     }
   } catch (err) {
+    if (isApiError(err)) {
+      apiError.value = err;
+      return;
+    }
+
     error.value = err instanceof Error ? err.message : 'Unable to authenticate';
   }
 }

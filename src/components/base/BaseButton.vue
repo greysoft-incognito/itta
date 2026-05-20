@@ -17,6 +17,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import type { RouteLocationRaw } from 'vue-router';
 
 type ButtonType = 'primary' | 'secondary' | 'ghost' | 'text' | 'danger';
 
@@ -26,7 +27,7 @@ interface Props {
   loading?: boolean;
   disabled?: boolean;
   type?: ButtonType;
-  to?: string | undefined;
+  to?: RouteLocationRaw | undefined;
   href?: string | undefined;
   uiKey?: string | undefined;
 }

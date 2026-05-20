@@ -85,8 +85,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router';
 import DesignCard from 'components/domain/DesignCard.vue';
 import FabricCard from 'components/domain/FabricCard.vue';
-import { useDesignsStore } from 'src/stores/designs-store';
-import { useFabricsStore } from 'src/stores/fabrics-store';
+import { designsApi } from 'src/services/api/designsApi';
+import { fabricsApi } from 'src/services/api/fabricsApi';
+import { passThroughMiddleware, useRequest, useWatcher } from 'src/services/alova';
 import type { DesignItem, FabricItem } from 'src/types/domain';
 
 type FeedEntry =
@@ -94,8 +95,6 @@ type FeedEntry =
   | { id: string; type: 'fabric'; fabric: FabricItem };
 
 const router = useRouter();
-const designsStore = useDesignsStore();
-const fabricsStore = useFabricsStore();
 
 const categories = [
   'All',
@@ -113,6 +112,33 @@ const categories = [
 ];
 
 const activeCategory = ref('All');
+const selectedCategory = computed(() => activeCategory.value.toLowerCase());
+const designCategory = computed(() =>
+  selectedCategory.value === 'all' || selectedCategory.value === 'fabrics' ? '' : activeCategory.value
+);
+const fabricSearch = computed(() =>
+  selectedCategory.value === 'all' || selectedCategory.value === 'fabrics' ? '' : activeCategory.value
+);
+const { data: designsResponse } = useWatcher(
+  () => designsApi.fetchDesigns({ category: designCategory.value }),
+  [designCategory],
+  {
+    middleware: passThroughMiddleware,
+    initialData: [],
+  },
+);
+const { data: fabricsResponse } = useWatcher(
+  () => fabricsApi.fetchFabrics({ search: fabricSearch.value }),
+  [fabricSearch],
+  {
+    middleware: passThroughMiddleware,
+    initialData: [],
+  },
+);
+const { send: bookmarkDesign } = useRequest((id: string) => designsApi.bookmark(id), {
+  immediate: false,
+  middleware: passThroughMiddleware,
+});
 const feedItems = ref<FeedEntry[]>([]);
 const cursor = ref(0);
 const chunkSize = 8;
@@ -121,49 +147,14 @@ const canScrollLeft = ref(false);
 const canScrollRight = ref(false);
 let resizeObserver: ResizeObserver | null = null;
 
-const designItems = computed(() => designsStore.items);
-const fabricItems = computed(() => fabricsStore.items);
-
-const filteredDesigns = computed(() => {
-  const selected = activeCategory.value.toLowerCase();
-  if (selected === 'all' || selected === 'fabrics') {
-    return selected === 'fabrics' ? [] : designItems.value;
-  }
-  if (selected === 'men') {
-    return designItems.value.filter((item) => ['men', 'unisex'].includes(item.audience ?? ''));
-  }
-  if (selected === 'women') {
-    return designItems.value.filter((item) => ['women', 'unisex'].includes(item.audience ?? ''));
-  }
-  if (selected === 'kids') {
-    return designItems.value.filter((item) => item.audience === 'kids');
-  }
-  return designItems.value.filter((item) => (item.category ?? '').toLowerCase() === selected);
-});
-
-const filteredFabrics = computed(() => {
-  const selected = activeCategory.value.toLowerCase();
-  if (selected === 'all' || selected === 'fabrics') {
-    return fabricItems.value;
-  }
-  return fabricItems.value.filter((item) => {
-    const tags = item.tags ?? [];
-    return (
-      item.name.toLowerCase().includes(selected) ||
-      item.tag.toLowerCase().includes(selected) ||
-      tags.some((tag) => tag.toLowerCase().includes(selected))
-    );
-  });
-});
-
 const sourceItems = computed<FeedEntry[]>(() => {
-  const selected = activeCategory.value.toLowerCase();
-  const designs = filteredDesigns.value.map((design) => ({
+  const selected = selectedCategory.value;
+  const designs = (selected === 'fabrics' ? [] : designsResponse.value as DesignItem[]).map((design) => ({
     id: `design-${design.id}`,
     type: 'design' as const,
     design,
   }));
-  const fabrics = filteredFabrics.value.map((fabric) => ({
+  const fabrics = (fabricsResponse.value as FabricItem[]).map((fabric) => ({
     id: `fabric-${fabric.id}`,
     type: 'fabric' as const,
     fabric,
@@ -206,7 +197,12 @@ function goToDesign(id: string) {
 }
 
 function toggleBookmark(id: string) {
-  void designsStore.toggleBookmark(id);
+  const design = (designsResponse.value as DesignItem[]).find((item) => item.id === id);
+  if (design) design.isBookmarked = !design.isBookmarked;
+  void bookmarkDesign(id).then((response) => {
+    const index = (designsResponse.value as DesignItem[]).findIndex((item) => item.id === response.id);
+    if (index >= 0) designsResponse.value[index] = response;
+  });
 }
 
 function updateTabArrows() {
@@ -247,7 +243,7 @@ onBeforeUnmount(() => {
   resizeObserver?.disconnect();
 });
 
-watch([activeCategory, sourceItems], () => {
+watch(sourceItems, () => {
   feedItems.value = [];
   cursor.value = 0;
   appendBatch();

@@ -36,23 +36,34 @@ import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
 import BaseInput from 'components/base/BaseInput.vue';
 import TagPill from 'components/base/TagPill.vue';
-import { useDesignsStore } from 'src/stores/designs-store';
-import { useRequestsStore } from 'src/stores/requests-store';
-import { useBidsStore } from 'src/stores/bids-store';
-import { useActivityStore } from 'src/stores/activity-store';
-import type { Bid } from 'src/types/domain';
+import { designsApi } from 'src/services/api/designsApi';
+import { requestsApi } from 'src/services/api/requestsApi';
+import { bidsApi } from 'src/services/api/bidsApi';
+import { activityApi } from 'src/services/api/activityApi';
+import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { Bid, DesignItem } from 'src/types/domain';
 
 const route = useRoute();
-const requestsStore = useRequestsStore();
-const designsStore = useDesignsStore();
-const bidsStore = useBidsStore();
-const activityStore = useActivityStore();
+const requestId = computed(() => route.params.id as string);
+const { data: requestResponse } = useRequest(() => requestsApi.fetchRequestDetail(requestId.value), {
+  middleware: authRequiredMiddleware,
+});
+const { data: designsResponse } = useRequest(designsApi.fetchDesigns(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const { send: createBid } = useRequest((payload) => bidsApi.createBid(payload), {
+  immediate: false,
+  middleware: passThroughMiddleware,
+});
+const { send: createActivity } = useRequest((payload) => activityApi.createActivity(payload), {
+  immediate: false,
+  middleware: passThroughMiddleware,
+});
 
-const request = computed(() =>
-  requestsStore.requests.find((item) => item.id === route.params.id)
-);
+const request = computed(() => requestResponse.value);
 const attachedDesigns = computed(() =>
-  designsStore.items.filter((item) => request.value?.attachedDesignIds?.includes(item.id))
+  (designsResponse.value as DesignItem[]).filter((item) => request.value?.attachedDesignIds?.includes(item.id))
 );
 
 const amount = ref('');
@@ -71,8 +82,8 @@ async function submitBid() {
     message: message.value,
     createdAt: new Date().toISOString().slice(0, 10),
   };
-  await bidsStore.createBid(bid);
-  activityStore.addEvent('BID_RECEIVED', 'Bid submitted', request.value.title, 'local_offer');
+  await createBid(bid);
+  await createActivity({ type: 'BID_RECEIVED', title: 'Bid submitted', description: request.value.title, icon: 'local_offer' });
   amount.value = '';
   durationDays.value = '';
   message.value = '';

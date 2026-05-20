@@ -17,17 +17,26 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import BaseInput from 'components/base/BaseInput.vue';
-import { useDesignsStore } from 'src/stores/designs-store';
 
-const designsStore = useDesignsStore();
+const route = useRoute();
+const router = useRouter();
 const search = computed({
-  get: () => designsStore.filters.search ?? '',
-  set: (value) => designsStore.setFilters({ search: value }),
+  get: () => String(route.query.search ?? ''),
+  set: (value) => {
+    void router.replace({ query: { ...route.query, search: value } });
+  },
 });
 
 function submitSearch() {
-  const query = (designsStore.filters.search ?? '').trim();
-  designsStore.setFilters({ search: query, searchActive: query.length > 0 });
+  const query = search.value.trim();
+  void router.replace({
+    query: {
+      ...route.query,
+      search: query || undefined,
+      searchActive: query.length ? '1' : undefined,
+    },
+  });
 }
 </script>

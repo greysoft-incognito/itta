@@ -1,25 +1,61 @@
-import { httpClient } from './httpClient';
+import { alova, type ApiResponse } from 'src/services/alova';
 import type { CustomerProfile, FashioneerProfile } from 'src/types/domain';
 
+export type FashioneerProfileResponse = Omit<FashioneerProfile, 'specialties'> & {
+  specialties?: string[] | string | undefined;
+};
+
+function parseStringArray (value: FashioneerProfileResponse['specialties']): string[] | undefined {
+  if (!value) return undefined;
+  if (Array.isArray(value)) return value;
+
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return Array.isArray(parsed) ? parsed.map(String) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function normalizeFashioneerProfile (profile: FashioneerProfileResponse): FashioneerProfile {
+  const { specialties: rawSpecialties, ...rest } = profile;
+  const specialties = parseStringArray(rawSpecialties);
+
+  return {
+    ...rest,
+    ...(specialties ? { specialties } : {}),
+  };
+}
+
 export const profileApi = {
-  async fetchCustomerProfile() {
-    const response = await httpClient.get<CustomerProfile[]>('/customer-profiles');
-    return {
-      ...response,
-      data: response.data[0] ?? null,
-    };
+  fetchCustomerProfile (id: string) {
+    return alova.Get(`/customer/profile/${encodeURIComponent(id)}`, {
+      transform: (e: ApiResponse<CustomerProfile>) => e.data,
+    });
   },
-  async fetchFashioneerProfile() {
-    const response = await httpClient.get<FashioneerProfile[]>('/fashioneer-profiles');
-    return {
-      ...response,
-      data: response.data[0] ?? null,
-    };
+  fetchFashioneerProfile (id: string) {
+    return alova.Get(`/fashioneers/${encodeURIComponent(id)}`, {
+      transform: (e: ApiResponse<FashioneerProfileResponse>) => normalizeFashioneerProfile(e.data),
+    });
   },
-  async updateCustomerProfile(payload: Partial<CustomerProfile>) {
-    return httpClient.put<CustomerProfile>(`/customer-profiles/${payload.id}`, payload);
+  fetchFashioneerProfiles () {
+    return alova.Get('/fashioneers', {
+      transform: (e: ApiResponse<FashioneerProfileResponse[]>) => e.data.map(normalizeFashioneerProfile),
+    });
   },
-  async updateFashioneerProfile(payload: Partial<FashioneerProfile>) {
-    return httpClient.put<FashioneerProfile>(`/fashioneer-profiles/${payload.id}`, payload);
+  fetchTopFashioneerProfiles () {
+    return alova.Get('/fashioneers?filter=top', {
+      transform: (e: ApiResponse<FashioneerProfileResponse[]>) => e.data.map(normalizeFashioneerProfile),
+    });
+  },
+  updateCustomerProfile (payload: Partial<CustomerProfile>) {
+    return alova.Put(`/customer-profiles/${payload.id}`, payload, {
+      transform: (e: ApiResponse<CustomerProfile>) => e.data,
+    });
+  },
+  updateFashioneerProfile (payload: Partial<FashioneerProfile>) {
+    return alova.Put(`/fashioneers/${payload.id}`, payload, {
+      transform: (e: ApiResponse<FashioneerProfile>) => e.data,
+    });
   },
 };

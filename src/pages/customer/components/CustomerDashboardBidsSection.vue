@@ -28,11 +28,15 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useBidsStore } from 'src/stores/bids-store';
+import { bidsApi } from 'src/services/api/bidsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
 
 const router = useRouter();
-const bidsStore = useBidsStore();
-const bids = computed(() => bidsStore.bids.slice(0, 5));
+const { data: bidsResponse } = useRequest(bidsApi.fetchBids({ limit: 5 }), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const bids = computed(() => bidsResponse.value.slice(0, 5));
 
 function formatAmount(amount: number) {
   return `N ${amount.toLocaleString()}`;

@@ -11,34 +11,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseInput from 'components/base/BaseInput.vue';
 import { useAuthStore } from 'src/stores/auth-store';
-import { useProfileStore } from 'src/stores/profile-store';
 
-const profileStore = useProfileStore();
 const authStore = useAuthStore();
 const router = useRouter();
 
-profileStore.ensureCustomerProfile(authStore.user);
-const name = computed({
-  get: () => profileStore.customerProfile?.name ?? '',
-  set: (value) => {
-    if (profileStore.customerProfile) {
-      profileStore.customerProfile.name = value;
-    }
-  },
-});
-const location = computed({
-  get: () => profileStore.customerProfile?.location ?? '',
-  set: (value) => {
-    if (profileStore.customerProfile) {
-      profileStore.customerProfile.location = value;
-    }
-  },
-});
+const name = ref(authStore.user?.name ?? '');
+const location = ref(authStore.user?.location ?? '');
 
 function logout() {
   authStore.logout();

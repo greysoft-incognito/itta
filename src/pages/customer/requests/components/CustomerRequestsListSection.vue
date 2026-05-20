@@ -40,28 +40,40 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BaseCard from 'components/base/BaseCard.vue';
 import RequestCard from 'components/domain/RequestCard.vue';
-import { useRequestsStore } from 'src/stores/requests-store';
-import { useBidsStore } from 'src/stores/bids-store';
+import { requestsApi } from 'src/services/api/requestsApi';
+import { bidsApi } from 'src/services/api/bidsApi';
+import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { SewRequest } from 'src/types/domain';
 
-const requestsStore = useRequestsStore();
-const bidsStore = useBidsStore();
 const selectedRequestId = ref('');
 const router = useRouter();
 const route = useRoute();
-const isLoading = ref(false);
-const error = ref('');
+const { data: requestsResponse, loading: isLoading, error } = useRequest(requestsApi.fetchRequests(), {
+  middleware: authRequiredMiddleware,
+  initialData: [],
+});
+const { data: bidsResponse, send: fetchBids } = useRequest(
+  () => bidsApi.listBids(selectedRequestId.value),
+  {
+    immediate: false,
+    middleware: passThroughMiddleware,
+    initialData: [],
+  },
+);
 
-const requests = computed(() => requestsStore.requests);
+const requests = computed(() => requestsResponse.value as SewRequest[]);
 const selectedRequest = computed(() =>
-  requestsStore.requests.find((item) => item.id === selectedRequestId.value)
+  requests.value.find((item) => item.id === selectedRequestId.value)
 );
-const bidCount = computed(() =>
-  selectedRequestId.value ? bidsStore.bidsByRequest(selectedRequestId.value).length : 0
-);
+const bidCount = computed(() => selectedRequestId.value ? bidsResponse.value.length : 0);
+
+watch(selectedRequestId, (id) => {
+  if (id) void fetchBids();
+});
 
 function openRequest(id: string) {
   selectedRequestId.value = id;

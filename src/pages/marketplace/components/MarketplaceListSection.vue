@@ -26,48 +26,52 @@
     <div v-else-if="error" class="text-caption text-negative q-mt-md">
       {{ error }}
     </div>
-    <div v-else-if="!filteredDesigns.length" class="text-caption text-grey-7 q-mt-md">
+    <div v-else-if="!designs.length" class="text-caption text-grey-7 q-mt-md">
       No designs match your filters.
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DesignCard from 'components/domain/DesignCard.vue';
-import { useDesignsStore } from 'src/stores/designs-store';
+import { designsApi, type DesignsQuery } from 'src/services/api/designsApi';
+import { passThroughMiddleware, useRequest, useWatcher } from 'src/services/alova';
 import type { DesignItem } from 'src/types/domain';
 
 const router = useRouter();
 const route = useRoute();
-const designsStore = useDesignsStore();
 
-const filteredDesigns = computed(() =>
-  designsStore.items.filter((item) => {
-    const query = (designsStore.filters.search ?? '').toLowerCase();
-    const matchesSearch = designsStore.filters.searchActive
-      ? item.title.toLowerCase().includes(query)
-      : true;
-    const category = (designsStore.filters.category ?? '').toLowerCase();
-    if (!category) return matchesSearch;
-    if (category === 'casual') return matchesSearch && item.category === 'Casual';
-    if (category === 'traditional') return matchesSearch && item.category === 'Traditional';
-    if (category === 'formal') return matchesSearch && item.category === 'Formal';
-    if (category === 'men') return matchesSearch && ['men', 'unisex'].includes(item.audience ?? '');
-    if (category === 'women') return matchesSearch && ['women', 'unisex'].includes(item.audience ?? '');
-    if (category === 'kids') return matchesSearch && item.audience === 'kids';
-    return matchesSearch;
-  })
-);
-const isLoading = ref(false);
-const error = ref('');
 const feedItems = ref<DesignItem[]>([]);
 const cursor = ref(0);
 const chunkSize = 8;
+const filters = computed<DesignsQuery>(() => {
+  const query: DesignsQuery = {};
+  if (route.query.category && route.query.category !== 'all') query.category = String(route.query.category);
+  if (route.query.size) query.size = String(route.query.size);
+  if (route.query.location) query.location = String(route.query.location);
+  if (route.query.search) query.search = String(route.query.search);
+  if (route.query.priceMax) query.priceMax = Number(route.query.priceMax);
+  return query;
+});
+
+const { data: designsResponse, loading: isLoading, error } = useWatcher(
+  () => designsApi.fetchDesigns(filters.value),
+  [filters],
+  {
+    middleware: passThroughMiddleware,
+    initialData: [],
+  },
+);
+const { send: bookmarkDesign } = useRequest((id: string) => designsApi.bookmark(id), {
+  immediate: false,
+  middleware: passThroughMiddleware,
+});
+const designs = computed(() => designsResponse.value as DesignItem[]);
 
 function appendBatch() {
-  const source = filteredDesigns.value;
+  const source = designs.value;
   if (!source.length) return;
   const batch: DesignItem[] = [];
   for (let i = 0; i < chunkSize; i += 1) {
@@ -84,15 +88,11 @@ function handleLoad(_index: number, done: () => void) {
   done();
 }
 
-onMounted(() => {
-  appendBatch();
-});
-
-watch(filteredDesigns, () => {
+watch(designs, () => {
   feedItems.value = [];
   cursor.value = 0;
   appendBatch();
-});
+}, { immediate: true });
 
 function goToDetail(id: string) {
   if (route.path.startsWith('/customer/profile/designs')) {
@@ -110,7 +110,12 @@ function requestFromDesign(id: string) {
 }
 
 function toggleBookmark(id: string) {
-  void designsStore.toggleBookmark(id);
+  const design = designs.value.find((item) => item.id === id);
+  if (design) design.isBookmarked = !design.isBookmarked;
+  void bookmarkDesign(id).then((response) => {
+    const index = designs.value.findIndex((item) => item.id === id);
+    if (index >= 0) designs.value[index] = response;
+  });
 }
 
 </script>

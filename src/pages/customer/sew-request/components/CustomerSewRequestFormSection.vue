@@ -76,18 +76,31 @@ import BaseSelect from 'components/base/BaseSelect.vue';
 import BaseStepper from 'components/base/BaseStepper.vue';
 import MediaUploader from 'components/base/MediaUploader.vue';
 import TagPill from 'components/base/TagPill.vue';
-import { useDesignsStore } from 'src/stores/designs-store';
-import { useFabricsStore } from 'src/stores/fabrics-store';
-import { useRequestsStore } from 'src/stores/requests-store';
-import { useActivityStore } from 'src/stores/activity-store';
-import type { RequestItem } from 'src/types/domain';
+import { designsApi } from 'src/services/api/designsApi';
+import { fabricsApi } from 'src/services/api/fabricsApi';
+import { requestsApi } from 'src/services/api/requestsApi';
+import { activityApi } from 'src/services/api/activityApi';
+import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { DesignItem, FabricItem, RequestItem } from 'src/types/domain';
 
 const route = useRoute();
 const router = useRouter();
-const requestsStore = useRequestsStore();
-const designsStore = useDesignsStore();
-const fabricsStore = useFabricsStore();
-const activityStore = useActivityStore();
+const { data: designsResponse } = useRequest(designsApi.fetchDesigns(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const { data: fabricsResponse } = useRequest(fabricsApi.fetchFabrics(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const { send: createRequest } = useRequest((payload) => requestsApi.createRequest(payload), {
+  immediate: false,
+  middleware: authRequiredMiddleware,
+});
+const { send: createActivity } = useRequest((payload) => activityApi.createActivity(payload), {
+  immediate: false,
+  middleware: authRequiredMiddleware,
+});
 
 const step = ref(1);
 const steps = [
@@ -115,10 +128,10 @@ const designTag = ref('');
 const fabricTag = ref('');
 
 const designOptions = computed(() =>
-  designsStore.items.map((item) => ({ label: item.title, value: item.id }))
+  (designsResponse.value as DesignItem[]).map((item) => ({ label: item.title, value: item.id }))
 );
 const fabricOptions = computed(() =>
-  fabricsStore.items.map((item) => ({ label: item.name, value: item.id }))
+  (fabricsResponse.value as FabricItem[]).map((item) => ({ label: item.name, value: item.id }))
 );
 const fabricIntentOptions = [
   { label: 'No fabric intent', value: 'none' },
@@ -128,7 +141,7 @@ const fabricIntentOptions = [
 ];
 
 const attachedDesigns = computed(() =>
-  designsStore.items.filter((item) => formDesignIds.value.includes(item.id))
+  (designsResponse.value as DesignItem[]).filter((item) => formDesignIds.value.includes(item.id))
 );
 
 const formDesignIds = ref<string[]>([]);
@@ -167,14 +180,14 @@ watch(
 );
 
 function attachDesignByTag() {
-  const match = designsStore.items.find((item) => item.tag === designTag.value);
+  const match = (designsResponse.value as DesignItem[]).find((item) => item.tag === designTag.value);
   if (match && !formDesignIds.value.includes(match.id)) {
     formDesignIds.value.push(match.id);
   }
 }
 
 function attachFabricByTag() {
-  const match = fabricsStore.items.find((item) => item.tag === fabricTag.value);
+  const match = (fabricsResponse.value as FabricItem[]).find((item) => item.tag === fabricTag.value);
   if (match) {
     selectedFabricId.value = match.id;
   }
@@ -205,7 +218,7 @@ function goToFabricMarket() {
 }
 
 async function submitRequest() {
-  await requestsStore.createRequestRemote({
+  await createRequest({
     id: `req-${Date.now()}`,
     title: form.title || 'Custom outfit',
     notes: form.notes,
@@ -225,12 +238,12 @@ async function submitRequest() {
       : undefined,
     fabricIntent: form.fabricIntent as RequestItem['fabricIntent'],
   });
-  activityStore.addEvent('REQUEST_CREATED', 'Request created', form.title, 'assignment');
+  await createActivity({ type: 'REQUEST_CREATED', title: 'Request created', description: form.title, icon: 'assignment' });
   if (formDesignIds.value.length) {
-    activityStore.addEvent('DESIGN_ATTACHED', 'Design attached', 'Design linked', 'style');
+    await createActivity({ type: 'DESIGN_ATTACHED', title: 'Design attached', description: 'Design linked', icon: 'style' });
   }
   if (fabricTag.value || selectedFabricId.value || fabricFiles.value.length) {
-    activityStore.addEvent('FABRIC_ATTACHED', 'Fabric attached', 'Fabric linked', 'texture');
+    await createActivity({ type: 'FABRIC_ATTACHED', title: 'Fabric attached', description: 'Fabric linked', icon: 'texture' });
   }
   const requestsPath = route.path.startsWith('/customer/profile/')
     ? '/customer/profile/requests'

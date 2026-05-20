@@ -15,8 +15,12 @@
 import { computed } from 'vue';
 import BaseCard from 'components/base/BaseCard.vue';
 import JobCard from 'components/domain/JobCard.vue';
-import { useJobsStore } from 'src/stores/jobs-store';
+import { jobsApi } from 'src/services/api/jobsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
 
-const jobsStore = useJobsStore();
-const jobs = computed(() => jobsStore.jobs.slice(0, 5));
+const { data: jobsResponse } = useRequest(jobsApi.fetchJobs({ limit: 5 }), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const jobs = computed(() => jobsResponse.value.slice(0, 5));
 </script>

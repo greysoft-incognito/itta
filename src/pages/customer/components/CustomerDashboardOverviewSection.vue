@@ -46,23 +46,34 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useBidsStore } from 'src/stores/bids-store';
-import { useJobsStore } from 'src/stores/jobs-store';
-import { useRequestsStore } from 'src/stores/requests-store';
+import { bidsApi } from 'src/services/api/bidsApi';
+import { jobsApi } from 'src/services/api/jobsApi';
+import { requestsApi } from 'src/services/api/requestsApi';
+import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { Bid, Job, SewRequest } from 'src/types/domain';
 
-const requestsStore = useRequestsStore();
-const jobsStore = useJobsStore();
-const bidsStore = useBidsStore();
+const { data: requestsResponse } = useRequest(requestsApi.fetchRequests(), {
+  middleware: authRequiredMiddleware,
+  initialData: [],
+});
+const { data: jobsResponse } = useRequest(jobsApi.fetchJobs(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const { data: bidsResponse } = useRequest(bidsApi.fetchBids(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
 
 const activeRequestsCount = computed(
-  () => requestsStore.requests.filter((request) => request.status !== 'closed').length
+  () => (requestsResponse.value as SewRequest[]).filter((request) => request.status !== 'closed').length
 );
-const activeJobs = computed(() => jobsStore.jobs.filter((job) => job.status !== 'completed'));
+const activeJobs = computed(() => (jobsResponse.value as Job[]).filter((job) => job.status !== 'completed'));
 const activeJobsCount = computed(() => activeJobs.value.length);
 const averageJobProgress = computed(() => {
   if (!activeJobs.value.length) return 0;
   const total = activeJobs.value.reduce((sum, job) => sum + (job.progress ?? 0), 0);
   return Math.round(total / activeJobs.value.length);
 });
-const unreadBidsCount = computed(() => bidsStore.bids.filter((bid) => !bid.viewedBySewee).length);
+const unreadBidsCount = computed(() => (bidsResponse.value as Bid[]).filter((bid) => !bid.viewedBySewee).length);
 </script>

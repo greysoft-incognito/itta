@@ -1,20 +1,51 @@
-import { httpClient } from './httpClient';
+import { alova, type ApiResponse } from 'src/services/alova';
 import type { Job, ProgressUpdate } from 'src/types/domain';
 
+export interface JobsQuery {
+  status?: Job['status'];
+  excludeStatus?: Job['status'];
+  seweeId?: string;
+  fashioneerId?: string;
+  limit?: number;
+}
+
+export function buildJobsQueryString (query?: JobsQuery) {
+  const params = new URLSearchParams();
+
+  Object.entries(query ?? {}).forEach(([key, value]) => {
+    if (value !== undefined && value !== '') {
+      params.set(key, String(value));
+    }
+  });
+
+  const queryString = params.toString();
+  return queryString ? `?${queryString}` : '';
+}
+
 export const jobsApi = {
-  async createJob(payload: Job) {
-    return httpClient.post<Job>('/jobs', payload);
+  createJob (payload: Job) {
+    return alova.Post('/jobs', payload, {
+      transform: (e: ApiResponse<Job>) => e.data,
+    });
   },
-  async fetchJobs() {
-    return httpClient.get<Job[]>('/jobs');
+  fetchJobs (query?: JobsQuery) {
+    return alova.Get(`/jobs${buildJobsQueryString(query)}`, {
+      transform: (e: ApiResponse<Job[]>) => e.data,
+    });
   },
-  async updateJobStatus(id: string, status: Job['status']) {
-    return httpClient.put<Job>(`/jobs/${id}`, { status });
+  updateJobStatus (id: string, status: Job['status']) {
+    return alova.Put(`/jobs/${id}`, { status }, {
+      transform: (e: ApiResponse<Job>) => e.data,
+    });
   },
-  async requestExtension(id: string, newDate: string) {
-    return httpClient.put<Job>(`/jobs/${id}`, { dueDate: newDate });
+  requestExtension (id: string, newDate: string) {
+    return alova.Put(`/jobs/${id}`, { dueDate: newDate }, {
+      transform: (e: ApiResponse<Job>) => e.data,
+    });
   },
-  async addProgressUpdate(id: string, update: ProgressUpdate) {
-    return httpClient.put<Job>(`/jobs/${id}`, { progressUpdates: [update] });
+  addProgressUpdate (id: string, update: ProgressUpdate) {
+    return alova.Put(`/jobs/${id}`, { progressUpdates: [update] }, {
+      transform: (e: ApiResponse<Job>) => e.data,
+    });
   },
 };

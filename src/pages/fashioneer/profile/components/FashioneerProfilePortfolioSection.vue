@@ -11,10 +11,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useDesignsStore } from 'src/stores/designs-store';
+import { designsApi } from 'src/services/api/designsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { FashioneerProfile } from 'src/types/domain';
 
-const designsStore = useDesignsStore();
-const items = computed(() => designsStore.items.slice(0, 4));
+const { profile } = defineProps<{
+  profile: FashioneerProfile;
+}>();
+
+const { data: items } = useRequest(
+  designsApi.fetchDesigns({ limit: 4, fashioneerId: profile.id }),
+  {
+    middleware: passThroughMiddleware,
+    initialData: [],
+  },
+);
 </script>

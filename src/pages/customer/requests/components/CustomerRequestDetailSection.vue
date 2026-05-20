@@ -30,69 +30,64 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BaseCard from 'components/base/BaseCard.vue';
 import BaseModal from 'components/base/BaseModal.vue';
 import TagPill from 'components/base/TagPill.vue';
 import BidCard from 'components/domain/BidCard.vue';
 import BidDetail from 'components/domain/BidDetail.vue';
-import { useDesignsStore } from 'src/stores/designs-store';
-import { useRequestsStore } from 'src/stores/requests-store';
-import { useBidsStore } from 'src/stores/bids-store';
-import { useJobsStore } from 'src/stores/jobs-store';
-import { useActivityStore } from 'src/stores/activity-store';
-import { useNotificationsStore } from 'src/stores/notifications-store';
-import type { Bid } from 'src/types/domain';
+import { designsApi } from 'src/services/api/designsApi';
+import { requestsApi } from 'src/services/api/requestsApi';
+import { bidsApi } from 'src/services/api/bidsApi';
+import { jobsApi } from 'src/services/api/jobsApi';
+import { activityApi } from 'src/services/api/activityApi';
+import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { Bid, DesignItem } from 'src/types/domain';
 
 const route = useRoute();
 const router = useRouter();
-const requestsStore = useRequestsStore();
-const designsStore = useDesignsStore();
-const bidsStore = useBidsStore();
-const jobsStore = useJobsStore();
-const activityStore = useActivityStore();
-const notificationsStore = useNotificationsStore();
+const requestId = computed(() => route.params.id as string);
+const { data: requestResponse } = useRequest(() => requestsApi.fetchRequestDetail(requestId.value), {
+  middleware: authRequiredMiddleware,
+});
+const { data: bidsResponse } = useRequest(() => bidsApi.listBids(requestId.value), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const { data: designsResponse } = useRequest(designsApi.fetchDesigns(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const { send: markBidViewed } = useRequest((bidId: string) => bidsApi.markViewed(bidId), {
+  immediate: false,
+  middleware: passThroughMiddleware,
+});
+const { send: createJob } = useRequest((payload) => jobsApi.createJob(payload), {
+  immediate: false,
+  middleware: passThroughMiddleware,
+});
+const { send: createActivity } = useRequest((payload) => activityApi.createActivity(payload), {
+  immediate: false,
+  middleware: passThroughMiddleware,
+});
 
-const request = computed(() =>
-  requestsStore.requests.find((item) => item.id === route.params.id)
-);
-const bids = computed(() => bidsStore.bidsByRequest(route.params.id as string));
+const request = computed(() => requestResponse.value);
+const bids = computed(() => bidsResponse.value);
 const attachedDesigns = computed(() =>
-  designsStore.items.filter((item) => request.value?.attachedDesignIds?.includes(item.id))
+  (designsResponse.value as DesignItem[]).filter((item) => request.value?.attachedDesignIds?.includes(item.id))
 );
 
 const showBid = ref(false);
 const activeBidId = ref('');
 
-const activeBid = computed(() => bids.value.find((item) => item.id === activeBidId.value));
-
-async function loadBids() {
-  await bidsStore.fetchBidsForRequest(route.params.id as string);
-}
-
-onMounted(() => {
-  void loadBids();
-});
-
-watch(
-  () => route.params.id,
-  () => {
-    void loadBids();
-  }
-);
+const activeBid = computed(() => (bids.value as Bid[]).find((item) => item.id === activeBidId.value));
 
 async function openBid(bidId: string) {
   activeBidId.value = bidId;
   showBid.value = true;
-  await bidsStore.markViewed(bidId);
-  notificationsStore.pushNotification(
-    'BID_VIEWED',
-    'Bid viewed',
-    `Your bid was viewed by the sewee.`,
-    { bidId, requestId: route.params.id as string }
-  );
-  activityStore.addEvent('BID_VIEWED', 'Bid viewed', `Viewed bid ${bidId}`, 'visibility');
+  await markBidViewed(bidId);
+  await createActivity({ type: 'BID_VIEWED', title: 'Bid viewed', description: `Viewed bid ${bidId}`, icon: 'visibility' });
 }
 
 function closeBid() {
@@ -106,7 +101,7 @@ async function acceptBid(bid: Bid) {
   const endDate = new Date(Date.now() + bid.durationDays * 86400000)
     .toISOString()
     .slice(0, 10);
-  await jobsStore.createJobRemote({
+  await createJob({
     id: `job-${Date.now()}`,
     title: request.value.title,
     status: 'pending',
@@ -121,13 +116,7 @@ async function acceptBid(bid: Bid) {
     fashioneerName: bid.fashioneerName,
     progressUpdates: [],
   });
-  activityStore.addEvent('BID_ACCEPTED', 'Bid accepted', bid.fashioneerName, 'check');
-  notificationsStore.pushNotification(
-    'BID_ACCEPTED',
-    'Bid accepted',
-    `Your bid was accepted for ${request.value.title}.`,
-    { bidId: bid.id, requestId: request.value.id }
-  );
+  await createActivity({ type: 'BID_ACCEPTED', title: 'Bid accepted', description: bid.fashioneerName, icon: 'check' });
   showBid.value = false;
   const jobsPath = route.path.startsWith('/customer/profile/')
     ? '/customer/profile/jobs'

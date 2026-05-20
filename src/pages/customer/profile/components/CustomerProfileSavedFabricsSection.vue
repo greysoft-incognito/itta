@@ -19,18 +19,21 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useFabricsStore } from 'src/stores/fabrics-store';
+import { fabricsApi } from 'src/services/api/fabricsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
 
-const fabricsStore = useFabricsStore();
 const router = useRouter();
+const { data: fabrics } = useRequest(fabricsApi.fetchFabrics({ limit: 10 }), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
 
-const saved = computed(() => fabricsStore.items.filter((item) => item.isBookmarked));
+const saved = computed(() => fabrics.value.filter((item) => item.isBookmarked));
 const railItems = computed(() => {
   if (saved.value.length > 0) {
     return saved.value.slice(0, 10);
   }
-  // Keep this populated with dummy data while backend bookmark sync is pending.
-  return fabricsStore.items.slice(0, 10);
+  return fabrics.value.slice(0, 10);
 });
 
 function viewAll() {

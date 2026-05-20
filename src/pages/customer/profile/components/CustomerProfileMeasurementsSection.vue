@@ -36,11 +36,15 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useMeasurementsStore } from 'src/stores/measurements-store';
+import { measurementsApi } from 'src/services/api/measurementsApi';
+import { authRequiredMiddleware, useRequest } from 'src/services/alova';
 
 const router = useRouter();
-const measurementsStore = useMeasurementsStore();
-const record = computed(() => measurementsStore.measurements[0]);
+const { data: measurementsResponse } = useRequest(measurementsApi.fetchMeasurements(), {
+  middleware: authRequiredMiddleware,
+  initialData: [],
+});
+const record = computed(() => measurementsResponse.value[0]);
 const fieldsCount = computed(() => Object.keys(record.value?.values ?? {}).length);
 const previewEntries = computed(() => {
   const source = record.value?.values ?? {};

@@ -24,7 +24,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import { useQuasar } from 'quasar';
 import CustomerProfileHeaderSection from 'src/pages/customer/profile/components/CustomerProfileHeaderSection.vue';
 import CustomerProfileStatsSection from 'src/pages/customer/profile/components/CustomerProfileStatsSection.vue';
@@ -36,8 +37,21 @@ import CustomerProfileSavedDesignsSection from 'src/pages/customer/profile/compo
 import CustomerProfileSavedFabricsSection from 'src/pages/customer/profile/components/CustomerProfileSavedFabricsSection.vue';
 import CustomerProfileDiscoverSection from 'src/pages/customer/profile/components/CustomerProfileDiscoverSection.vue';
 import AppSettingsLinksSection from 'src/components/app/AppSettingsLinksSection.vue';
+import { profileApi } from 'src/services/api/profileApi';
+import { authRequiredMiddleware, useWatcher } from 'src/services/alova';
 
 const showSettings = ref(false);
 const $q = useQuasar();
-</script>
+const route = useRoute();
+const profileId = computed(() => String(route.params.id));
 
+const { data: profile } = useWatcher(
+  () => profileApi.fetchCustomerProfile(profileId.value),
+  [profileId],
+  {
+    middleware: authRequiredMiddleware,
+  },
+);
+
+console.log(profile.value);
+</script>

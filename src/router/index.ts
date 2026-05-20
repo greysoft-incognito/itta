@@ -1,13 +1,14 @@
-import { defineRouter } from '#q-app/wrappers';
 import {
   createMemoryHistory,
   createRouter,
   createWebHashHistory,
   createWebHistory,
 } from 'vue-router';
+
+import type { UserRole } from 'src/types/domain';
+import { defineRouter } from '#q-app/wrappers';
 import routes from './routes';
 import { useAuthStore } from 'src/stores/auth-store';
-import type { UserRole } from 'src/types/domain';
 
 /*
  * If not building with SSR mode, you can
@@ -26,7 +27,7 @@ export default defineRouter(function (/* { store, ssrContext } */) {
       : createWebHashHistory;
 
   const Router = createRouter({
-    scrollBehavior(to, _from, savedPosition) {
+    scrollBehavior (to, _from, savedPosition) {
       if (savedPosition) {
         return savedPosition;
       }
@@ -50,7 +51,11 @@ export default defineRouter(function (/* { store, ssrContext } */) {
   Router.beforeEach((to) => {
     const authStore = useAuthStore();
     authStore.initialize();
-    const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
+
+    const requiresAuth =
+      to.matched.some((record) => record.meta.requiresAuth) &&
+      to.meta.requiresAuth !== false;
+
     const requiredRole = to.matched.find((record) => record.meta.role)?.meta
       .role as UserRole | undefined;
 

@@ -20,33 +20,37 @@
         </div>
       </template>
     </q-infinite-scroll>
-    <div v-if="!filteredFabrics.length" class="text-caption text-grey-7 q-mt-md">
+    <div v-if="!fabrics.length" class="text-caption text-grey-7 q-mt-md">
       No fabrics match your search.
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import BaseInput from 'components/base/BaseInput.vue';
 import FabricCard from 'components/domain/FabricCard.vue';
-import { useFabricsStore } from 'src/stores/fabrics-store';
+import { fabricsApi } from 'src/services/api/fabricsApi';
+import { passThroughMiddleware, useWatcher } from 'src/services/alova';
 import type { FabricItem } from 'src/types/domain';
 
-const fabricsStore = useFabricsStore();
 const search = ref('');
-const filteredFabrics = computed(() =>
-  fabricsStore.items.filter((item) =>
-    item.name.toLowerCase().includes(search.value.toLowerCase())
-  )
+const { data: fabricsResponse } = useWatcher(
+  () => fabricsApi.fetchFabrics({ search: search.value.trim() }),
+  [search],
+  {
+    middleware: passThroughMiddleware,
+    initialData: [],
+  },
 );
+const fabrics = computed(() => fabricsResponse.value);
 
 const feedItems = ref<FabricItem[]>([]);
 const cursor = ref(0);
 const chunkSize = 6;
 
 function appendBatch() {
-  const source = filteredFabrics.value;
+  const source = fabrics.value;
   if (!source.length) return;
   const batch: FabricItem[] = [];
   for (let i = 0; i < chunkSize; i += 1) {
@@ -63,13 +67,9 @@ function handleLoad(_index: number, done: () => void) {
   done();
 }
 
-onMounted(() => {
-  appendBatch();
-});
-
-watch(filteredFabrics, () => {
+watch(fabrics, () => {
   feedItems.value = [];
   cursor.value = 0;
   appendBatch();
-});
+}, { immediate: true });
 </script>

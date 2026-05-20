@@ -39,15 +39,16 @@ import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
 import DesignCard from 'components/domain/DesignCard.vue';
 import TagPill from 'components/base/TagPill.vue';
-import { useDesignsStore } from 'src/stores/designs-store';
+import { designsApi } from 'src/services/api/designsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
 
 const route = useRoute();
 const router = useRouter();
-const designsStore = useDesignsStore();
 const designId = computed(() => route.params.id as string);
-const design = computed(() =>
-  designsStore.items.find((item) => item.id === designId.value)
-);
+const { data: designResponse } = useRequest(() => designsApi.fetchDesignDetail(designId.value), {
+  middleware: passThroughMiddleware,
+});
+const design = computed(() => designResponse.value);
 
 async function copyTag() {
   if (design.value?.tag) {

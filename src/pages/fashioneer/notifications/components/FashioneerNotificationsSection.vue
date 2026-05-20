@@ -22,12 +22,23 @@
 import { computed } from 'vue';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useNotificationsStore } from 'src/stores/notifications-store';
+import { notificationsApi } from 'src/services/api/notificationsApi';
+import { authRequiredMiddleware, useRequest } from 'src/services/alova';
+import type { NotificationItem } from 'src/types/domain';
 
-const notificationsStore = useNotificationsStore();
-const notifications = computed(() => notificationsStore.notifications);
+const { data: notificationsResponse } = useRequest(notificationsApi.listNotifications(), {
+  middleware: authRequiredMiddleware,
+  initialData: [],
+});
+const { send: markNotificationRead } = useRequest((id: string) => notificationsApi.markRead(id), {
+  immediate: false,
+  middleware: authRequiredMiddleware,
+});
+const notifications = computed(() => notificationsResponse.value as NotificationItem[]);
 
 function markRead(id: string) {
-  void notificationsStore.markRead(id);
+  const notification = notifications.value.find((item) => item.id === id);
+  if (notification) notification.read = true;
+  void markNotificationRead(id);
 }
 </script>

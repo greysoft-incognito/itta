@@ -1,18 +1,20 @@
-import { httpClient } from './httpClient';
+import { alova, type ApiResponse } from 'src/services/alova';
 import type { MeasurementRecord, MeasurementCodeLookup } from 'src/types/domain';
 
 export const measurementsApi = {
-  async fetchMeasurements() {
-    return httpClient.get<MeasurementRecord[]>('/measurements');
+  fetchMeasurements() {
+    return alova.Get<MeasurementRecord[], ApiResponse<MeasurementRecord[]>>('/measurements', {
+      transform: (response) => response.data,
+    });
   },
-  async updateMeasurements(payload: MeasurementRecord) {
-    return httpClient.put<MeasurementRecord>(`/measurements/${payload.id}`, payload);
+  updateMeasurements(payload: MeasurementRecord) {
+    return alova.Put<MeasurementRecord, ApiResponse<MeasurementRecord>>(`/measurements/${payload.id}`, payload, {
+      transform: (response) => response.data,
+    });
   },
-  async lookupMeasurementCode(code: string) {
-    const response = await httpClient.get<MeasurementCodeLookup[]>(`/measurements?code=${encodeURIComponent(code)}`);
-    return {
-      ...response,
-      data: response.data[0] ?? null,
-    };
+  lookupMeasurementCode(code: string) {
+    return alova.Get<MeasurementCodeLookup | null, ApiResponse<MeasurementCodeLookup[]>>(`/measurements?code=${encodeURIComponent(code)}`, {
+      transform: (response) => response.data[0] ?? null,
+    });
   },
 };

@@ -59,11 +59,15 @@ import { useRouter } from 'vue-router';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
 import TagPill from 'components/base/TagPill.vue';
-import { useDesignsStore } from 'src/stores/designs-store';
+import { designsApi } from 'src/services/api/designsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
 
 const router = useRouter();
-const designsStore = useDesignsStore();
-const designs = computed(() => designsStore.items.slice(0, 6));
+const { data: designsResponse } = useRequest(designsApi.fetchDesigns({ limit: 6 }), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const designs = computed(() => designsResponse.value.slice(0, 6));
 
 const tags: Record<string, string> = {
   'des-001': 'Trending',

@@ -5,7 +5,8 @@
         <div class="itta-section-kicker">Trusted makers</div>
         <div class="text-h6 text-weight-bold">Top fashioneers</div>
         <div class="text-body2 text-grey-7">
-          Strong portfolios, recognizable specialties, and the kind of profiles that convert browsers into request starters.
+          Strong portfolios, recognizable specialties, and the kind of profiles that convert
+          browsers into request starters.
         </div>
       </div>
       <BaseButton type="text" label="Browse all" to="/auth" />
@@ -20,7 +21,12 @@
         >
           <div class="row items-center q-gutter-sm">
             <q-avatar size="48px" class="itta-fashioneer-avatar">
-              {{ fashioneer.name.split(' ').map((part) => part[0]).join('') }}
+              {{
+                fashioneer.name
+                  .split(' ')
+                  .map((part) => part[0])
+                  .join('')
+              }}
             </q-avatar>
             <div>
               <div class="text-body2 text-weight-medium">
@@ -45,7 +51,12 @@
               {{ item }}
             </q-chip>
           </div>
-          <BaseButton class="q-mt-sm" type="ghost" label="Open profile" to="/auth" />
+          <BaseButton
+            class="q-mt-sm"
+            type="ghost"
+            label="Open profile"
+            :to="{ name: 'fashioneer.profile', params: { id: fashioneer.id } }"
+          />
         </BaseCard>
         <BaseCard
           title="Browse all fashioneers"
@@ -53,7 +64,7 @@
           ui-key="card:browse-fashioneer"
           class="itta-rail-card itta-rail-card--promo"
         >
-          <BaseButton type="text" label="Explore" to="/auth" />
+          <BaseButton type="text" label="Explore" :to="{ name: 'fashioneer.listings' }" />
         </BaseCard>
       </div>
       <div class="itta-rail-arrow">
@@ -64,9 +75,16 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { mockFashioneers } from 'src/data/mock-data';
+import { profileApi } from 'src/services/api/profileApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { FashioneerProfile } from 'src/types/domain';
 
-const fashioneers = mockFashioneers;
+const { data: fashioneersResponse } = useRequest(profileApi.fetchTopFashioneerProfiles(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const fashioneers = computed(() => fashioneersResponse.value as FashioneerProfile[]);
 </script>

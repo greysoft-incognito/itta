@@ -21,13 +21,20 @@ import { computed, ref } from 'vue';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
 import BaseInput from 'components/base/BaseInput.vue';
-import { useMeasurementsStore } from 'src/stores/measurements-store';
+import { measurementsApi } from 'src/services/api/measurementsApi';
+import { authRequiredMiddleware, useRequest } from 'src/services/alova';
 
-const measurementsStore = useMeasurementsStore();
 const code = ref('');
-const lookupResult = computed(() => measurementsStore.selectedCode);
+const { data: lookupResponse, send: lookupCode } = useRequest(
+  () => measurementsApi.lookupMeasurementCode(code.value),
+  {
+    immediate: false,
+    middleware: authRequiredMiddleware,
+  },
+);
+const lookupResult = computed(() => lookupResponse.value);
 
 async function lookup() {
-  await measurementsStore.lookupCodeRemote(code.value);
+  await lookupCode();
 }
 </script>

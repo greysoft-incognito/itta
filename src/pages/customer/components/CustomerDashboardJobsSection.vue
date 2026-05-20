@@ -35,11 +35,16 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useJobsStore } from 'src/stores/jobs-store';
+import { jobsApi } from 'src/services/api/jobsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { Job } from 'src/types/domain';
 
 const router = useRouter();
-const jobsStore = useJobsStore();
-const jobs = computed(() => jobsStore.jobs.filter((job) => job.status !== 'completed').slice(0, 4));
+const { data: jobsResponse } = useRequest(jobsApi.fetchJobs({ limit: 4 }), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const jobs = computed(() => (jobsResponse.value as Job[]).filter((job) => job.status !== 'completed').slice(0, 4));
 
 function formatStatus(status: string) {
   return status.replace(/_/g, ' ');

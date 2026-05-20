@@ -13,10 +13,15 @@
 import { computed } from 'vue';
 import BaseCard from 'components/base/BaseCard.vue';
 import RequestCard from 'components/domain/RequestCard.vue';
-import { useRequestsStore } from 'src/stores/requests-store';
+import { requestsApi } from 'src/services/api/requestsApi';
+import { authRequiredMiddleware, useRequest } from 'src/services/alova';
+import type { SewRequest } from 'src/types/domain';
 
-const requestsStore = useRequestsStore();
+const { data: requestsResponse } = useRequest(requestsApi.fetchRequests({ status: 'open', limit: 3 }), {
+  middleware: authRequiredMiddleware,
+  initialData: [],
+});
 const requests = computed(() =>
-  requestsStore.requests.filter((item) => item.status === 'open').slice(0, 3)
+  (requestsResponse.value as SewRequest[]).filter((item) => item.status === 'open').slice(0, 3)
 );
 </script>

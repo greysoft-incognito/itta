@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import type { UserRole, UserProfile } from 'src/types/domain';
 import { authApi } from 'src/services/api/authApi';
-import { httpClient } from 'src/services/api/httpClient';
+import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -10,8 +10,6 @@ interface AuthState {
   token: string | null;
   initialized: boolean;
 }
-
-const sessionKey = 'itta_api_session';
 
 export const useAuthStore = defineStore('auth', {
   state: (): AuthState => ({
@@ -24,6 +22,7 @@ export const useAuthStore = defineStore('auth', {
   getters: {
     isCustomer: (state) => state.role === 'customer',
     isFashioneer: (state) => state.role === 'fashioneer',
+    hasApiSession: (state) => state.isAuthenticated && !!state.token,
   },
   actions: {
     login(role: UserRole, user: UserProfile, token?: string) {
@@ -31,45 +30,48 @@ export const useAuthStore = defineStore('auth', {
       this.role = role;
       this.user = user;
       this.token = token ?? null;
-      httpClient.setAuthToken(this.token);
-      localStorage.setItem(sessionKey, JSON.stringify({ role, user, token: this.token }));
     },
     logout() {
       if (this.token) {
-        void authApi.logout().catch(() => undefined);
+        const { send } = useRequest(authApi.logout(), {
+          immediate: false,
+          middleware: authRequiredMiddleware,
+        });
+        void send().catch(() => undefined);
       }
       this.isAuthenticated = false;
       this.role = null;
       this.user = null;
       this.token = null;
-      httpClient.setAuthToken(null);
-      localStorage.removeItem(sessionKey);
     },
     async loginWithCredentials(email: string, password: string) {
-      const response = await authApi.login({ email, password });
-      if (!response.data) {
-        throw new Error(response.message ?? 'Unable to authenticate');
+      const { send } = useRequest(authApi.login({ email, password }), {
+        immediate: false,
+        middleware: passThroughMiddleware,
+      });
+      const response = await send();
+      if (!response.user) {
+        throw new Error('Unable to authenticate');
       }
-      this.login(response.data.role, response.data.user, response.data.token);
+      this.login(response.role, response.user, response.token);
     },
     async registerWithCredentials(email: string, password: string, role: UserRole, name?: string) {
-      const response = await authApi.register({ email, password, role, name });
-      this.login(response.data.role, response.data.user, response.data.token);
+      const { send } = useRequest(authApi.register({ email, password, role, name }), {
+        immediate: false,
+        middleware: passThroughMiddleware,
+      });
+      const response = await send();
+      this.login(response.role, response.user, response.token);
     },
     initialize() {
       if (this.initialized) return;
-      const rawSession = localStorage.getItem(sessionKey);
-      if (rawSession) {
-        const data = JSON.parse(rawSession) as {
-          role: UserRole;
-          user: UserProfile;
-          token: string | null;
-        };
+      if (this.token && this.user && this.role) {
         this.isAuthenticated = true;
-        this.role = data.role;
-        this.user = data.user;
-        this.token = data.token;
-        httpClient.setAuthToken(data.token);
+      } else {
+        this.isAuthenticated = false;
+        this.role = null;
+        this.user = null;
+        this.token = null;
       }
       this.initialized = true;
     },
@@ -79,7 +81,7 @@ export const useAuthStore = defineStore('auth', {
       return '/';
     },
     canAccess(requiredRole?: UserRole) {
-      if (!this.isAuthenticated) return false;
+      if (!this.hasApiSession) return false;
       if (!requiredRole) return true;
       return this.role === requiredRole;
     },

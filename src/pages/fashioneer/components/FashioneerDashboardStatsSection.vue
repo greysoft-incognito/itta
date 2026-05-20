@@ -24,8 +24,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useJobsStore } from 'src/stores/jobs-store';
+import { jobsApi } from 'src/services/api/jobsApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
 
-const jobsStore = useJobsStore();
-const jobsCount = computed(() => jobsStore.jobs.length);
+const { data: jobsResponse } = useRequest(jobsApi.fetchJobs(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const jobsCount = computed(() => jobsResponse.value.length);
 </script>

@@ -7,7 +7,7 @@
         </q-avatar>
         <div>
           <div class="text-subtitle1 text-weight-medium">{{ name }}</div>
-          <div class="text-caption text-grey-7">Fashioneer · {{ location || '—' }}</div>
+          <div class="text-caption text-grey-7">Fashioneer · {{ profile?.location || '—' }}</div>
         </div>
       </div>
       <q-btn flat dense round icon="settings" @click="openSettings" />
@@ -18,24 +18,21 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useAuthStore } from 'src/stores/auth-store';
-import { useProfileStore } from 'src/stores/profile-store';
+import type { FashioneerProfile } from 'src/types/domain';
 
 const emit = defineEmits<{ (e: 'open-settings'): void }>();
 
-const authStore = useAuthStore();
-const profileStore = useProfileStore();
-profileStore.ensureFashioneerProfile(authStore.user);
+const { profile } = defineProps<{
+  profile: FashioneerProfile;
+}>();
 
-const profile = computed(() => profileStore.fashioneerProfile ?? authStore.user);
-const name = computed(() => profile.value?.name ?? 'Itta User');
-const location = computed(() => profile.value?.location ?? '');
+const name = computed(() => profile?.name ?? 'Itta User');
 const initials = computed(() =>
   name.value
     .split(' ')
     .map((part) => part[0])
     .slice(0, 2)
-    .join('')
+    .join(''),
 );
 
 function openSettings() {

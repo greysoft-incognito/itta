@@ -44,20 +44,40 @@ import BaseSelect from 'components/base/BaseSelect.vue';
 import MediaUploader from 'components/base/MediaUploader.vue';
 import JobCard from 'components/domain/JobCard.vue';
 import ProgressTimeline from 'components/domain/ProgressTimeline.vue';
-import { useJobsStore } from 'src/stores/jobs-store';
-import type { JobStatus } from 'src/types/domain';
-import { useActivityStore } from 'src/stores/activity-store';
+import { jobsApi } from 'src/services/api/jobsApi';
+import { activityApi } from 'src/services/api/activityApi';
+import { passThroughMiddleware, useRequest } from 'src/services/alova';
+import type { Job, JobStatus, ProgressUpdate } from 'src/types/domain';
+import { progressPresets } from 'src/utils/progress-presets';
 
 const route = useRoute();
-const jobsStore = useJobsStore();
+const { data: jobsResponse } = useRequest(jobsApi.fetchJobs(), {
+  middleware: passThroughMiddleware,
+  initialData: [],
+});
+const { send: updateJobStatus } = useRequest(
+  (id: string, value: JobStatus) => jobsApi.updateJobStatus(id, value),
+  { immediate: false, middleware: passThroughMiddleware },
+);
+const { send: requestJobExtension } = useRequest(
+  (id: string, value: string) => jobsApi.requestExtension(id, value),
+  { immediate: false, middleware: passThroughMiddleware },
+);
+const { send: addJobProgressUpdate } = useRequest(
+  (id: string, value: ProgressUpdate) => jobsApi.addProgressUpdate(id, value),
+  { immediate: false, middleware: passThroughMiddleware },
+);
+const { send: createActivity } = useRequest((payload) => activityApi.createActivity(payload), {
+  immediate: false,
+  middleware: passThroughMiddleware,
+});
 
-const job = computed(() => jobsStore.jobs.find((item) => item.id === route.params.id));
+const job = computed(() => (jobsResponse.value as Job[]).find((item) => item.id === route.params.id));
 const status = ref<JobStatus>(job.value?.status ?? 'pending');
 const extensionDate = ref('');
 const progressPreset = ref('');
 const progressNote = ref('');
 const progressFiles = ref<File[]>([]);
-const activityStore = useActivityStore();
 
 const statusOptions = [
   { label: 'Pending acceptance', value: 'pending' },
@@ -67,16 +87,18 @@ const statusOptions = [
 ];
 
 const presetOptions = computed(() =>
-  jobsStore.progressPresets.map((preset) => ({ label: preset, value: preset }))
+  progressPresets.map((preset) => ({ label: preset, value: preset }))
 );
 
 async function updateStatus() {
-  await jobsStore.updateStatusRemote(route.params.id as string, status.value);
+  const response = await updateJobStatus(route.params.id as string, status.value);
+  const index = (jobsResponse.value as Job[]).findIndex((item) => item.id === response.id);
+  if (index >= 0) jobsResponse.value[index] = response;
 }
 
 async function requestExtension() {
   if (extensionDate.value) {
-    await jobsStore.requestExtensionRemote(route.params.id as string, extensionDate.value);
+    await requestJobExtension(route.params.id as string, extensionDate.value);
   }
 }
 
@@ -86,7 +108,7 @@ function setProgressFiles(files: File[]) {
 
 async function addProgress() {
   if (!job.value || !progressPreset.value) return;
-  await jobsStore.addProgressUpdateRemote(job.value.id, {
+  const response = await addJobProgressUpdate(job.value.id, {
     id: `prog-${Date.now()}`,
     jobId: job.value.id,
     preset: progressPreset.value,
@@ -94,12 +116,14 @@ async function addProgress() {
     photos: progressFiles.value.map((file) => URL.createObjectURL(file)),
     createdAt: new Date().toISOString().slice(0, 10),
   });
-  activityStore.addEvent(
-    'JOB_PROGRESS_UPDATED',
-    'Progress updated',
-    progressPreset.value,
-    'timeline'
-  );
+  const index = (jobsResponse.value as Job[]).findIndex((item) => item.id === response.id);
+  if (index >= 0) jobsResponse.value[index] = response;
+  await createActivity({
+    type: 'JOB_PROGRESS_UPDATED',
+    title: 'Progress updated',
+    description: progressPreset.value,
+    icon: 'timeline',
+  });
   progressPreset.value = '';
   progressNote.value = '';
   progressFiles.value = [];

@@ -1,4 +1,4 @@
-import { httpClient } from './httpClient';
+import { alova, type ApiResponse } from 'src/services/alova';
 import type { DesignItem } from 'src/types/domain';
 
 export interface DesignsQuery {
@@ -8,9 +8,13 @@ export interface DesignsQuery {
   priceMax?: number;
   location?: string;
   rating?: number;
+  search?: string;
+  isBookmarked?: boolean;
+  limit?: number;
+  fashioneerId?: string;
 }
 
-function buildQueryString(query?: DesignsQuery & { tag?: string }) {
+export function buildDesignsQueryString (query?: DesignsQuery & { tag?: string }) {
   const params = new URLSearchParams();
 
   Object.entries(query ?? {}).forEach(([key, value]) => {
@@ -24,23 +28,29 @@ function buildQueryString(query?: DesignsQuery & { tag?: string }) {
 }
 
 export const designsApi = {
-  async fetchDesigns(query?: DesignsQuery) {
-    return httpClient.get<DesignItem[]>(`/designs${buildQueryString(query)}`);
+  fetchDesigns (query?: DesignsQuery) {
+    return alova.Get<DesignItem[], ApiResponse<DesignItem[]>>(`/designs${buildDesignsQueryString(query)}`, {
+      transform: (response) => response.data,
+    });
   },
-  async fetchDesignDetail(id: string) {
-    return httpClient.get<DesignItem>(`/designs/${id}`);
+  fetchDesignDetail (id: string) {
+    return alova.Get<DesignItem, ApiResponse<DesignItem>>(`/designs/${id}`, {
+      transform: (response) => response.data,
+    });
   },
-  async lookupByTag(tag: string) {
-    const response = await httpClient.get<DesignItem[]>(`/designs${buildQueryString({ tag })}`);
-    return {
-      ...response,
-      data: response.data[0] ?? null,
-    };
+  lookupByTag (tag: string) {
+    return alova.Get<DesignItem | null, ApiResponse<DesignItem[]>>(`/designs${buildDesignsQueryString({ tag })}`, {
+      transform: (response) => response.data[0] ?? null,
+    });
   },
-  async bookmark(id: string) {
-    return httpClient.put<DesignItem>(`/designs/${id}`, { isBookmarked: true });
+  bookmark (id: string) {
+    return alova.Put<DesignItem, ApiResponse<DesignItem>>(`/designs/${id}`, { isBookmarked: true }, {
+      transform: (response) => response.data,
+    });
   },
-  async createDesign(payload: DesignItem) {
-    return httpClient.post<DesignItem>('/designs', payload);
+  createDesign (payload: DesignItem) {
+    return alova.Post<DesignItem, ApiResponse<DesignItem>>('/designs', payload, {
+      transform: (response) => response.data,
+    });
   },
 };

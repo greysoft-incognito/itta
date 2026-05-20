@@ -1,11 +1,15 @@
-import { httpClient } from './httpClient';
+import { alova, type ApiResponse } from 'src/services/alova';
 import type { NotificationItem } from 'src/types/domain';
 
 export const notificationsApi = {
-  async listNotifications() {
-    return httpClient.get<NotificationItem[]>('/notifications');
+  listNotifications() {
+    return alova.Get<NotificationItem[], ApiResponse<NotificationItem[]>>('/notifications', {
+      transform: (response) => response.data,
+    });
   },
-  async markRead(id: string) {
-    return httpClient.put<NotificationItem>(`/notifications/${id}`, { read: true });
+  markRead(id: string) {
+    return alova.Put<NotificationItem, ApiResponse<NotificationItem>>(`/notifications/${id}`, { read: true }, {
+      transform: (response) => response.data,
+    });
   },
 };

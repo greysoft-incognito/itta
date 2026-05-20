@@ -26,11 +26,15 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
-import { useActivityStore } from 'src/stores/activity-store';
+import { activityApi } from 'src/services/api/activityApi';
+import { authRequiredMiddleware, useRequest } from 'src/services/alova';
 
 const router = useRouter();
-const activityStore = useActivityStore();
-const events = computed(() => activityStore.events.slice(0, 6));
+const { data: activitiesResponse } = useRequest(activityApi.fetchActivities(), {
+  middleware: authRequiredMiddleware,
+  initialData: [],
+});
+const events = computed(() => activitiesResponse.value.slice(0, 6));
 
 function goToProfile() {
   void router.push('/customer/profile');
