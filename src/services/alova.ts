@@ -21,6 +21,17 @@ export const authTokenKey = 'itta_api_token';
 
 const baseURL = process.env.API_URL ?? 'http://localhost:3000/api';
 const allowRequest = true;
+let unauthorizedHandler: (() => void) | null = null;
+
+export function setUnauthorizedHandler (handler: () => void) {
+  unauthorizedHandler = handler;
+}
+
+function handleUnauthorizedResponse (response: Response) {
+  if (response.status === 401) {
+    unauthorizedHandler?.();
+  }
+}
 
 export function getAuthToken () {
   try {
@@ -61,12 +72,14 @@ async function parseApiResponse<T> (response: Response): Promise<ApiResponse<T>>
     payload = await response.json();
   } catch {
     if (!response.ok) {
+      handleUnauthorizedResponse(response);
       throw new ApiError(normalizeErrorPayload(response), response.status);
     }
     return { data: undefined as T };
   }
 
   if (!response.ok) {
+    handleUnauthorizedResponse(response);
     throw new ApiError(normalizeErrorPayload(response, payload as Partial<ApiErrorPayload>), response.status);
   }
 

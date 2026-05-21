@@ -9,6 +9,7 @@ import type { UserRole } from 'src/types/domain';
 import { defineRouter } from '#q-app/wrappers';
 import routes from './routes';
 import { useAuthStore } from 'src/stores/auth-store';
+import { setUnauthorizedHandler } from 'src/services/alova';
 
 /*
  * If not building with SSR mode, you can
@@ -46,6 +47,20 @@ export default defineRouter(function (/* { store, ssrContext } */) {
     // quasar.conf.js -> build -> vueRouterMode
     // quasar.conf.js -> build -> publicPath
     history: createHistory(process.env.VUE_ROUTER_BASE),
+  });
+
+  setUnauthorizedHandler(() => {
+    const authStore = useAuthStore();
+    const currentRoute = Router.currentRoute.value;
+
+    authStore.clearSession();
+
+    if (currentRoute.path === '/auth/login') return;
+
+    void Router.push({
+      path: '/auth/login',
+      query: { redirect: currentRoute.fullPath },
+    }).catch(() => undefined);
   });
 
   Router.beforeEach((to) => {

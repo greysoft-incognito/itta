@@ -31,6 +31,12 @@ export const useAuthStore = defineStore('auth', {
       this.user = user;
       this.token = token ?? null;
     },
+    clearSession() {
+      this.isAuthenticated = false;
+      this.role = null;
+      this.user = null;
+      this.token = null;
+    },
     logout() {
       if (this.token) {
         const { send } = useRequest(authApi.logout(), {
@@ -39,10 +45,7 @@ export const useAuthStore = defineStore('auth', {
         });
         void send().catch(() => undefined);
       }
-      this.isAuthenticated = false;
-      this.role = null;
-      this.user = null;
-      this.token = null;
+      this.clearSession();
     },
     async loginWithCredentials(email: string, password: string) {
       const { send } = useRequest(authApi.login({ email, password }), {
@@ -68,10 +71,7 @@ export const useAuthStore = defineStore('auth', {
       if (this.token && this.user && this.role) {
         this.isAuthenticated = true;
       } else {
-        this.isAuthenticated = false;
-        this.role = null;
-        this.user = null;
-        this.token = null;
+        this.clearSession();
       }
       this.initialized = true;
     },

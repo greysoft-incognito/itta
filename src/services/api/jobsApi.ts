@@ -28,6 +28,11 @@ export const jobsApi = {
       transform: (e: ApiResponse<Job>) => e.data,
     });
   },
+  fetchJob (id: string) {
+    return alova.Get(`/jobs/${id}`, {
+      transform: (e: ApiResponse<Job>) => e.data,
+    });
+  },
   fetchJobs (query?: JobsQuery) {
     return alova.Get(`/jobs${buildJobsQueryString(query)}`, {
       transform: (e: ApiResponse<Job[]>) => e.data,

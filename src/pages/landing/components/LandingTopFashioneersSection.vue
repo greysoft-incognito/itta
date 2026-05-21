@@ -75,16 +75,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
 import { profileApi } from 'src/services/api/profileApi';
 import { passThroughMiddleware, useRequest } from 'src/services/alova';
-import type { FashioneerProfile } from 'src/types/domain';
 
-const { data: fashioneersResponse } = useRequest(profileApi.fetchTopFashioneerProfiles(), {
+const { data: fashioneers } = useRequest(profileApi.fetchTopFashioneerProfiles(), {
   middleware: passThroughMiddleware,
   initialData: [],
 });
-const fashioneers = computed(() => fashioneersResponse.value as FashioneerProfile[]);
 </script>
