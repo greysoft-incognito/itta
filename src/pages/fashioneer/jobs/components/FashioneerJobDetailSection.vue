@@ -47,7 +47,7 @@ import ProgressTimeline from 'components/domain/ProgressTimeline.vue';
 import { jobsApi } from 'src/services/api/jobsApi';
 import { activityApi } from 'src/services/api/activityApi';
 import { passThroughMiddleware, useRequest } from 'src/services/alova';
-import type { Job, JobStatus, ProgressUpdate } from 'src/types/domain';
+import type { JobStatus, ProgressUpdate } from 'src/types/domain';
 import { progressPresets } from 'src/utils/progress-presets';
 
 const route = useRoute();
@@ -72,7 +72,7 @@ const { send: createActivity } = useRequest((payload) => activityApi.createActiv
   middleware: passThroughMiddleware,
 });
 
-const job = computed(() => (jobsResponse.value as Job[]).find((item) => item.id === route.params.id));
+const job = computed(() => (jobsResponse.value).find((item) => item.id === route.params.id));
 const status = ref<JobStatus>(job.value?.status ?? 'pending');
 const extensionDate = ref('');
 const progressPreset = ref('');
@@ -92,7 +92,7 @@ const presetOptions = computed(() =>
 
 async function updateStatus() {
   const response = await updateJobStatus(route.params.id as string, status.value);
-  const index = (jobsResponse.value as Job[]).findIndex((item) => item.id === response.id);
+  const index = (jobsResponse.value).findIndex((item) => item.id === response.id);
   if (index >= 0) jobsResponse.value[index] = response;
 }
 
@@ -116,7 +116,7 @@ async function addProgress() {
     photos: progressFiles.value.map((file) => URL.createObjectURL(file)),
     createdAt: new Date().toISOString().slice(0, 10),
   });
-  const index = (jobsResponse.value as Job[]).findIndex((item) => item.id === response.id);
+  const index = (jobsResponse.value).findIndex((item) => item.id === response.id);
   if (index >= 0) jobsResponse.value[index] = response;
   await createActivity({
     type: 'JOB_PROGRESS_UPDATED',

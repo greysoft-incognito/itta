@@ -18,7 +18,18 @@
       <div v-if="fabric.pricePerUnit" class="text-subtitle2 text-weight-bold">
         N {{ fabric.pricePerUnit.toLocaleString() }} / unit
       </div>
-      <q-btn flat dense round icon="shopping_cart" />
+      <div class="row items-center q-gutter-xs">
+        <q-btn
+          v-if="showBookmark"
+          flat
+          dense
+          round
+          :icon="fabric.isBookmarked ? 'favorite' : 'favorite_border'"
+          :color="fabric.isBookmarked ? 'primary' : 'grey-6'"
+          @click.stop="toggleBookmark"
+        />
+        <q-btn flat dense round icon="shopping_cart" />
+      </div>
     </div>
   </BaseCard>
 </template>
@@ -32,16 +43,25 @@ interface Props {
   fabric: FabricItem;
   showAction?: boolean;
   buttonLabel?: string;
+  showBookmark?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   showAction: true,
   buttonLabel: 'Select',
+  showBookmark: false,
 });
 
-const emit = defineEmits<{ (e: 'select', id: string): void }>();
+const emit = defineEmits<{
+  (e: 'select', id: string): void;
+  (e: 'bookmark', id: string): void;
+}>();
 
 function select() {
   emit('select', props.fabric.id);
+}
+
+function toggleBookmark() {
+  emit('bookmark', props.fabric.id);
 }
 </script>

@@ -21,20 +21,15 @@ import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
 import { designsApi } from 'src/services/api/designsApi';
 import { passThroughMiddleware, useRequest } from 'src/services/alova';
-import type { DesignItem } from 'src/types/domain';
 
 const router = useRouter();
-const { data: designsResponse } = useRequest(designsApi.fetchDesigns({ limit: 10 }), {
+const { data: designsResponse } = useRequest(designsApi.fetchDesigns({ isBookmarked: true, limit: 10 }), {
   middleware: passThroughMiddleware,
   initialData: [],
 });
 
-const designs = computed(() => designsResponse.value as DesignItem[]);
-const saved = computed(() => designs.value.filter((item) => item.isBookmarked));
+const designs = computed(() => designsResponse.value);
 const railItems = computed(() => {
-  if (saved.value.length > 0) {
-    return saved.value.slice(0, 10);
-  }
   return designs.value.slice(0, 10);
 });
 

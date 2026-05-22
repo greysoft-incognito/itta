@@ -99,7 +99,6 @@ import { bidsApi } from 'src/services/api/bidsApi';
 import { jobsApi } from 'src/services/api/jobsApi';
 import { requestsApi } from 'src/services/api/requestsApi';
 import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
-import type { Bid, Job, SewRequest } from 'src/types/domain';
 
 const router = useRouter();
 const { data: requestsResponse } = useRequest(requestsApi.fetchRequests(), {
@@ -116,11 +115,11 @@ const { data: bidsResponse } = useRequest(bidsApi.fetchBids(), {
 });
 
 const activeRequestsCount = computed(
-  () => (requestsResponse.value as SewRequest[]).filter((request) => request.status !== 'closed').length
+  () => (requestsResponse.value).filter((request) => request.status !== 'closed').length
 );
-const activeJobs = computed(() => (jobsResponse.value as Job[]).filter((job) => job.status !== 'completed'));
+const activeJobs = computed(() => (jobsResponse.value).filter((job) => job.status !== 'completed'));
 const activeJobsCount = computed(() => activeJobs.value.length);
-const newBidsCount = computed(() => (bidsResponse.value as Bid[]).filter((bid) => !bid.viewedBySewee).length);
+const newBidsCount = computed(() => (bidsResponse.value).filter((bid) => !bid.viewedBySewee).length);
 const activeJobIndex = ref(0);
 const currentActiveJob = computed(() => activeJobs.value[activeJobIndex.value] ?? null);
 const activeRequestIndex = ref(0);
@@ -128,10 +127,10 @@ let rotateTimer: ReturnType<typeof setInterval> | null = null;
 let requestRotateTimer: ReturnType<typeof setInterval> | null = null;
 
 const requestRows = computed(() =>
-  (requestsResponse.value as SewRequest[])
+  (requestsResponse.value)
     .filter((request) => request.status !== 'closed')
     .map((request) => {
-      const bidCount = (bidsResponse.value as Bid[]).filter((bid) => bid.requestId === request.id).length;
+      const bidCount = (bidsResponse.value).filter((bid) => bid.requestId === request.id).length;
       const progress =
         request.status === 'matched' ? 0.9 : Math.min(0.25 + bidCount * 0.2, 0.8);
       return {

@@ -44,8 +44,16 @@ export const designsApi = {
     });
   },
   bookmark (id: string) {
-    return alova.Put<DesignItem, ApiResponse<DesignItem>>(`/designs/${id}`, { isBookmarked: true }, {
+    return this.save(id);
+  },
+  save (id: string) {
+    return alova.Post<DesignItem, ApiResponse<DesignItem>>(`/designs/${id}/likes`, {}, {
       transform: (response) => response.data,
+    });
+  },
+  unsave (id: string) {
+    return alova.Delete<DesignItem, ApiResponse<DesignItem>>(`/designs/${id}/likes`, {
+      transform: (response: ApiResponse<DesignItem>) => response.data,
     });
   },
   createDesign (payload: DesignItem) {

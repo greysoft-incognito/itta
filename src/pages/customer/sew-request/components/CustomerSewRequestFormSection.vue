@@ -81,7 +81,7 @@ import { fabricsApi } from 'src/services/api/fabricsApi';
 import { requestsApi } from 'src/services/api/requestsApi';
 import { activityApi } from 'src/services/api/activityApi';
 import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
-import type { DesignItem, FabricItem, RequestItem } from 'src/types/domain';
+import type { RequestItem } from 'src/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -128,10 +128,10 @@ const designTag = ref('');
 const fabricTag = ref('');
 
 const designOptions = computed(() =>
-  (designsResponse.value as DesignItem[]).map((item) => ({ label: item.title, value: item.id }))
+  (designsResponse.value).map((item) => ({ label: item.title, value: item.id }))
 );
 const fabricOptions = computed(() =>
-  (fabricsResponse.value as FabricItem[]).map((item) => ({ label: item.name, value: item.id }))
+  (fabricsResponse.value).map((item) => ({ label: item.name, value: item.id }))
 );
 const fabricIntentOptions = [
   { label: 'No fabric intent', value: 'none' },
@@ -141,7 +141,7 @@ const fabricIntentOptions = [
 ];
 
 const attachedDesigns = computed(() =>
-  (designsResponse.value as DesignItem[]).filter((item) => formDesignIds.value.includes(item.id))
+  (designsResponse.value).filter((item) => formDesignIds.value.includes(item.id))
 );
 
 const formDesignIds = ref<string[]>([]);
@@ -180,14 +180,14 @@ watch(
 );
 
 function attachDesignByTag() {
-  const match = (designsResponse.value as DesignItem[]).find((item) => item.tag === designTag.value);
+  const match = (designsResponse.value).find((item) => item.tag === designTag.value);
   if (match && !formDesignIds.value.includes(match.id)) {
     formDesignIds.value.push(match.id);
   }
 }
 
 function attachFabricByTag() {
-  const match = (fabricsResponse.value as FabricItem[]).find((item) => item.tag === fabricTag.value);
+  const match = (fabricsResponse.value).find((item) => item.tag === fabricTag.value);
   if (match) {
     selectedFabricId.value = match.id;
   }

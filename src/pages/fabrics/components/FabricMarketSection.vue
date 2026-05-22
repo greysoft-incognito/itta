@@ -11,7 +11,12 @@
           :key="`${fabric.id}-${index}`"
           class="marketplace-item"
         >
-          <FabricCard :fabric="fabric" :show-action="false" />
+          <FabricCard
+            :fabric="fabric"
+            :show-action="false"
+            :show-bookmark="true"
+            @bookmark="toggleBookmark"
+          />
         </div>
       </div>
       <template #loading>
@@ -31,7 +36,7 @@ import { computed, ref, watch } from 'vue';
 import BaseInput from 'components/base/BaseInput.vue';
 import FabricCard from 'components/domain/FabricCard.vue';
 import { fabricsApi } from 'src/services/api/fabricsApi';
-import { passThroughMiddleware, useWatcher } from 'src/services/alova';
+import { authRequiredMiddleware, getAuthToken, passThroughMiddleware, useRequest, useWatcher } from 'src/services/alova';
 import type { FabricItem } from 'src/types/domain';
 
 const search = ref('');
@@ -43,6 +48,14 @@ const { data: fabricsResponse } = useWatcher(
     initialData: [],
   },
 );
+const { send: saveFabric } = useRequest((id: string) => fabricsApi.save(id), {
+  immediate: false,
+  middleware: authRequiredMiddleware,
+});
+const { send: unsaveFabric } = useRequest((id: string) => fabricsApi.unsave(id), {
+  immediate: false,
+  middleware: authRequiredMiddleware,
+});
 const fabrics = computed(() => fabricsResponse.value);
 
 const feedItems = ref<FabricItem[]>([]);
@@ -65,6 +78,29 @@ function appendBatch() {
 function handleLoad(_index: number, done: () => void) {
   appendBatch();
   done();
+}
+
+function replaceFabric(id: string, fabric: FabricItem) {
+  const sourceIndex = fabrics.value.findIndex((item) => item.id === id);
+  if (sourceIndex >= 0) fabrics.value[sourceIndex] = fabric;
+
+  feedItems.value = feedItems.value.map((item) => item.id === id ? fabric : item);
+}
+
+function toggleBookmark(id: string) {
+  if (!getAuthToken()) return;
+
+  const fabric = fabrics.value.find((item) => item.id === id);
+  if (!fabric) return;
+
+  const previous = Boolean(fabric.isBookmarked);
+  fabric.isBookmarked = !previous;
+
+  void (previous ? unsaveFabric(id) : saveFabric(id))
+    .then((response) => replaceFabric(id, response))
+    .catch(() => {
+      fabric.isBookmarked = previous;
+    });
 }
 
 watch(fabrics, () => {

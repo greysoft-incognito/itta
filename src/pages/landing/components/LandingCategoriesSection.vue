@@ -64,6 +64,8 @@
             v-else
             :fabric="item.fabric"
             :show-action="false"
+            :show-bookmark="true"
+            @bookmark="toggleFabricBookmark"
           />
         </div>
       </div>
@@ -87,7 +89,7 @@ import DesignCard from 'components/domain/DesignCard.vue';
 import FabricCard from 'components/domain/FabricCard.vue';
 import { designsApi } from 'src/services/api/designsApi';
 import { fabricsApi } from 'src/services/api/fabricsApi';
-import { passThroughMiddleware, useRequest, useWatcher } from 'src/services/alova';
+import { authRequiredMiddleware, getAuthToken, passThroughMiddleware, useRequest, useWatcher } from 'src/services/alova';
 import type { DesignItem, FabricItem } from 'src/types/domain';
 
 type FeedEntry =
@@ -135,9 +137,21 @@ const { data: fabricsResponse } = useWatcher(
     initialData: [],
   },
 );
-const { send: bookmarkDesign } = useRequest((id: string) => designsApi.bookmark(id), {
+const { send: saveDesign } = useRequest((id: string) => designsApi.save(id), {
   immediate: false,
-  middleware: passThroughMiddleware,
+  middleware: authRequiredMiddleware,
+});
+const { send: unsaveDesign } = useRequest((id: string) => designsApi.unsave(id), {
+  immediate: false,
+  middleware: authRequiredMiddleware,
+});
+const { send: saveFabric } = useRequest((id: string) => fabricsApi.save(id), {
+  immediate: false,
+  middleware: authRequiredMiddleware,
+});
+const { send: unsaveFabric } = useRequest((id: string) => fabricsApi.unsave(id), {
+  immediate: false,
+  middleware: authRequiredMiddleware,
 });
 const feedItems = ref<FeedEntry[]>([]);
 const cursor = ref(0);
@@ -149,12 +163,12 @@ let resizeObserver: ResizeObserver | null = null;
 
 const sourceItems = computed<FeedEntry[]>(() => {
   const selected = selectedCategory.value;
-  const designs = (selected === 'fabrics' ? [] : designsResponse.value as DesignItem[]).map((design) => ({
+  const designs = (selected === 'fabrics' ? [] : designsResponse.value).map((design) => ({
     id: `design-${design.id}`,
     type: 'design' as const,
     design,
   }));
-  const fabrics = (fabricsResponse.value as FabricItem[]).map((fabric) => ({
+  const fabrics = (fabricsResponse.value).map((fabric) => ({
     id: `fabric-${fabric.id}`,
     type: 'fabric' as const,
     fabric,
@@ -197,11 +211,36 @@ function goToDesign(id: string) {
 }
 
 function toggleBookmark(id: string) {
-  const design = (designsResponse.value as DesignItem[]).find((item) => item.id === id);
-  if (design) design.isBookmarked = !design.isBookmarked;
-  void bookmarkDesign(id).then((response) => {
-    const index = (designsResponse.value as DesignItem[]).findIndex((item) => item.id === response.id);
+  if (!getAuthToken()) return;
+
+  const design = (designsResponse.value).find((item) => item.id === id);
+  if (!design) return;
+
+  const previous = Boolean(design.isBookmarked);
+  design.isBookmarked = !previous;
+
+  void (previous ? unsaveDesign(id) : saveDesign(id)).then((response) => {
+    const index = (designsResponse.value).findIndex((item) => item.id === response.id);
     if (index >= 0) designsResponse.value[index] = response;
+  }).catch(() => {
+    design.isBookmarked = previous;
+  });
+}
+
+function toggleFabricBookmark(id: string) {
+  if (!getAuthToken()) return;
+
+  const fabric = (fabricsResponse.value).find((item) => item.id === id);
+  if (!fabric) return;
+
+  const previous = Boolean(fabric.isBookmarked);
+  fabric.isBookmarked = !previous;
+
+  void (previous ? unsaveFabric(id) : saveFabric(id)).then((response) => {
+    const index = (fabricsResponse.value).findIndex((item) => item.id === response.id);
+    if (index >= 0) fabricsResponse.value[index] = response;
+  }).catch(() => {
+    fabric.isBookmarked = previous;
   });
 }
 

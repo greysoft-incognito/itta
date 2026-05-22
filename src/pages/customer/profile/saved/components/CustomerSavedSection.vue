@@ -52,34 +52,27 @@ import BaseCard from 'components/base/BaseCard.vue';
 import { designsApi } from 'src/services/api/designsApi';
 import { fabricsApi } from 'src/services/api/fabricsApi';
 import { passThroughMiddleware, useRequest } from 'src/services/alova';
-import type { DesignItem, FabricItem } from 'src/types/domain';
 
 const router = useRouter();
-const { data: designsResponse } = useRequest(designsApi.fetchDesigns({ limit: 4 }), {
+const { data: designsResponse } = useRequest(designsApi.fetchDesigns({ isBookmarked: true, limit: 4 }), {
   middleware: passThroughMiddleware,
   initialData: [],
 });
-const { data: fabricsResponse } = useRequest(fabricsApi.fetchFabrics({ limit: 4 }), {
+const { data: fabricsResponse } = useRequest(fabricsApi.fetchFabrics({ isBookmarked: true, limit: 4 }), {
   middleware: passThroughMiddleware,
   initialData: [],
 });
-const designs = computed(() => designsResponse.value as DesignItem[]);
-const fabrics = computed(() => fabricsResponse.value as FabricItem[]);
+const designs = computed(() => designsResponse.value);
+const fabrics = computed(() => fabricsResponse.value);
 
-const savedDesigns = computed(() =>
-  designs.value.filter((item) => item.isBookmarked)
-);
-const savedFabrics = computed(() =>
-  fabrics.value.filter((item) => item.isBookmarked)
-);
+const savedDesigns = computed(() => designs.value);
+const savedFabrics = computed(() => fabrics.value);
 
 const savedDesignPreview = computed(() => {
-  if (savedDesigns.value.length > 0) return savedDesigns.value.slice(0, 4);
-  return designs.value.slice(0, 4);
+  return savedDesigns.value.slice(0, 4);
 });
 const savedFabricPreview = computed(() => {
-  if (savedFabrics.value.length > 0) return savedFabrics.value.slice(0, 4);
-  return fabrics.value.slice(0, 4);
+  return savedFabrics.value.slice(0, 4);
 });
 
 function openDesigns() {

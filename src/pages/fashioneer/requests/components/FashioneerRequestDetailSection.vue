@@ -41,7 +41,7 @@ import { requestsApi } from 'src/services/api/requestsApi';
 import { bidsApi } from 'src/services/api/bidsApi';
 import { activityApi } from 'src/services/api/activityApi';
 import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
-import type { Bid, DesignItem } from 'src/types/domain';
+import type { Bid } from 'src/types/domain';
 
 const route = useRoute();
 const requestId = computed(() => route.params.id as string);
@@ -63,7 +63,7 @@ const { send: createActivity } = useRequest((payload) => activityApi.createActiv
 
 const request = computed(() => requestResponse.value);
 const attachedDesigns = computed(() =>
-  (designsResponse.value as DesignItem[]).filter((item) => request.value?.attachedDesignIds?.includes(item.id))
+  (designsResponse.value).filter((item) => request.value?.attachedDesignIds?.includes(item.id))
 );
 
 const amount = ref('');

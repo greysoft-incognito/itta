@@ -50,7 +50,6 @@ import { bidsApi } from 'src/services/api/bidsApi';
 import { jobsApi } from 'src/services/api/jobsApi';
 import { requestsApi } from 'src/services/api/requestsApi';
 import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
-import type { Bid, Job, SewRequest } from 'src/types/domain';
 
 const { data: requestsResponse } = useRequest(requestsApi.fetchRequests(), {
   middleware: authRequiredMiddleware,
@@ -66,14 +65,14 @@ const { data: bidsResponse } = useRequest(bidsApi.fetchBids(), {
 });
 
 const activeRequestsCount = computed(
-  () => (requestsResponse.value as SewRequest[]).filter((request) => request.status !== 'closed').length
+  () => (requestsResponse.value).filter((request) => request.status !== 'closed').length
 );
-const activeJobs = computed(() => (jobsResponse.value as Job[]).filter((job) => job.status !== 'completed'));
+const activeJobs = computed(() => (jobsResponse.value).filter((job) => job.status !== 'completed'));
 const activeJobsCount = computed(() => activeJobs.value.length);
 const averageJobProgress = computed(() => {
   if (!activeJobs.value.length) return 0;
   const total = activeJobs.value.reduce((sum, job) => sum + (job.progress ?? 0), 0);
   return Math.round(total / activeJobs.value.length);
 });
-const unreadBidsCount = computed(() => (bidsResponse.value as Bid[]).filter((bid) => !bid.viewedBySewee).length);
+const unreadBidsCount = computed(() => (bidsResponse.value).filter((bid) => !bid.viewedBySewee).length);
 </script>

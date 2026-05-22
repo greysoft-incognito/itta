@@ -23,16 +23,12 @@ import { fabricsApi } from 'src/services/api/fabricsApi';
 import { passThroughMiddleware, useRequest } from 'src/services/alova';
 
 const router = useRouter();
-const { data: fabrics } = useRequest(fabricsApi.fetchFabrics({ limit: 10 }), {
+const { data: fabrics } = useRequest(fabricsApi.fetchFabrics({ isBookmarked: true, limit: 10 }), {
   middleware: passThroughMiddleware,
   initialData: [],
 });
 
-const saved = computed(() => fabrics.value.filter((item) => item.isBookmarked));
 const railItems = computed(() => {
-  if (saved.value.length > 0) {
-    return saved.value.slice(0, 10);
-  }
   return fabrics.value.slice(0, 10);
 });
 

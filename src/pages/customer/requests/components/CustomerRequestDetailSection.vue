@@ -43,7 +43,7 @@ import { bidsApi } from 'src/services/api/bidsApi';
 import { jobsApi } from 'src/services/api/jobsApi';
 import { activityApi } from 'src/services/api/activityApi';
 import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
-import type { Bid, DesignItem } from 'src/types/domain';
+import type { Bid } from 'src/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -75,13 +75,13 @@ const { send: createActivity } = useRequest((payload) => activityApi.createActiv
 const request = computed(() => requestResponse.value);
 const bids = computed(() => bidsResponse.value);
 const attachedDesigns = computed(() =>
-  (designsResponse.value as DesignItem[]).filter((item) => request.value?.attachedDesignIds?.includes(item.id))
+  (designsResponse.value).filter((item) => request.value?.attachedDesignIds?.includes(item.id))
 );
 
 const showBid = ref(false);
 const activeBidId = ref('');
 
-const activeBid = computed(() => (bids.value as Bid[]).find((item) => item.id === activeBidId.value));
+const activeBid = computed(() => (bids.value).find((item) => item.id === activeBidId.value));
 
 async function openBid(bidId: string) {
   activeBidId.value = bidId;

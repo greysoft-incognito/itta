@@ -39,4 +39,14 @@ export const fabricsApi = {
       transform: (e: ApiResponse<FabricItem[]>) => e.data[0] ?? null,
     });
   },
+  save (id: string) {
+    return alova.Post<FabricItem, ApiResponse<FabricItem>>(`/fabrics/${id}/likes`, {}, {
+      transform: (response) => response.data,
+    });
+  },
+  unsave (id: string) {
+    return alova.Delete<FabricItem, ApiResponse<FabricItem>>(`/fabrics/${id}/likes`, {
+      transform: (response: ApiResponse<FabricItem>) => response.data,
+    });
+  },
 };

@@ -37,7 +37,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DesignCard from 'components/domain/DesignCard.vue';
 import { designsApi, type DesignsQuery } from 'src/services/api/designsApi';
-import { passThroughMiddleware, useRequest, useWatcher } from 'src/services/alova';
+import { authRequiredMiddleware, getAuthToken, passThroughMiddleware, useRequest, useWatcher } from 'src/services/alova';
 import type { DesignItem } from 'src/types/domain';
 
 const router = useRouter();
@@ -64,11 +64,15 @@ const { data: designsResponse, loading: isLoading, error } = useWatcher(
     initialData: [],
   },
 );
-const { send: bookmarkDesign } = useRequest((id: string) => designsApi.bookmark(id), {
+const { send: saveDesign } = useRequest((id: string) => designsApi.save(id), {
   immediate: false,
-  middleware: passThroughMiddleware,
+  middleware: authRequiredMiddleware,
 });
-const designs = computed(() => designsResponse.value as DesignItem[]);
+const { send: unsaveDesign } = useRequest((id: string) => designsApi.unsave(id), {
+  immediate: false,
+  middleware: authRequiredMiddleware,
+});
+const designs = computed(() => designsResponse.value);
 
 function appendBatch() {
   const source = designs.value;
@@ -110,11 +114,19 @@ function requestFromDesign(id: string) {
 }
 
 function toggleBookmark(id: string) {
+  if (!getAuthToken()) return;
+
   const design = designs.value.find((item) => item.id === id);
-  if (design) design.isBookmarked = !design.isBookmarked;
-  void bookmarkDesign(id).then((response) => {
+  if (!design) return;
+
+  const previous = Boolean(design.isBookmarked);
+  design.isBookmarked = !previous;
+
+  void (previous ? unsaveDesign(id) : saveDesign(id)).then((response) => {
     const index = designs.value.findIndex((item) => item.id === id);
     if (index >= 0) designs.value[index] = response;
+  }).catch(() => {
+    design.isBookmarked = previous;
   });
 }
 

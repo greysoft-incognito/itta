@@ -47,7 +47,6 @@ import RequestCard from 'components/domain/RequestCard.vue';
 import { requestsApi } from 'src/services/api/requestsApi';
 import { bidsApi } from 'src/services/api/bidsApi';
 import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
-import type { SewRequest } from 'src/types/domain';
 
 const selectedRequestId = ref('');
 const router = useRouter();
@@ -65,7 +64,7 @@ const { data: bidsResponse, send: fetchBids } = useRequest(
   },
 );
 
-const requests = computed(() => requestsResponse.value as SewRequest[]);
+const requests = computed(() => requestsResponse.value);
 const selectedRequest = computed(() =>
   requests.value.find((item) => item.id === selectedRequestId.value)
 );

@@ -51,7 +51,6 @@ import BaseCard from 'components/base/BaseCard.vue';
 import { jobsApi } from 'src/services/api/jobsApi';
 import { requestsApi } from 'src/services/api/requestsApi';
 import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
-import type { Job, SewRequest } from 'src/types/domain';
 
 const router = useRouter();
 const { data: requestsResponse } = useRequest(requestsApi.fetchRequests(), {
@@ -64,10 +63,10 @@ const { data: jobsResponse } = useRequest(jobsApi.fetchJobs(), {
 });
 
 const activeRequestsCount = computed(
-  () => (requestsResponse.value as SewRequest[]).filter((request) => request.status !== 'closed').length
+  () => (requestsResponse.value).filter((request) => request.status !== 'closed').length
 );
 const activeJobsCount = computed(
-  () => (jobsResponse.value as Job[]).filter((job) => job.status !== 'completed').length
+  () => (jobsResponse.value).filter((job) => job.status !== 'completed').length
 );
 
 function goToRequests() {

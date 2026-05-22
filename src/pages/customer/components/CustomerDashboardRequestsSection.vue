@@ -39,7 +39,6 @@ import BaseCard from 'components/base/BaseCard.vue';
 import { bidsApi } from 'src/services/api/bidsApi';
 import { requestsApi } from 'src/services/api/requestsApi';
 import { authRequiredMiddleware, passThroughMiddleware, useRequest } from 'src/services/alova';
-import type { Bid, SewRequest } from 'src/types/domain';
 
 const router = useRouter();
 const { data: requestsResponse } = useRequest(requestsApi.fetchRequests(), {
@@ -52,11 +51,11 @@ const { data: bidsResponse } = useRequest(bidsApi.fetchBids(), {
 });
 
 const requestRows = computed(() =>
-  (requestsResponse.value as SewRequest[])
+  (requestsResponse.value)
     .filter((request) => request.status !== 'closed')
     .slice(0, 4)
     .map((request) => {
-      const bids = (bidsResponse.value as Bid[]).filter((bid) => bid.requestId === request.id).length;
+      const bids = (bidsResponse.value).filter((bid) => bid.requestId === request.id).length;
       const progress =
         request.status === 'matched'
           ? 0.85
