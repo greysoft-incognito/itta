@@ -31,10 +31,6 @@ const routes: RouteRecordRaw[] = [
         component: () => import('pages/customer/profile/CustomerProfilePage.vue'),
       },
       {
-        path: 'profile/:id',
-        component: () => import('pages/customer/profile/CustomerProfilePage.vue'),
-      },
-      {
         path: 'profile/details',
         meta: { title: 'profile' },
         component: () => import('pages/customer/profile/details/CustomerProfileDetailsPage.vue'),
@@ -188,6 +184,10 @@ const routes: RouteRecordRaw[] = [
         component: () => import('pages/customer/profile/suggestion/CustomerSuggestionPage.vue'),
       },
       {
+        path: 'profile/:id',
+        component: () => import('pages/customer/profile/CustomerProfilePage.vue'),
+      },
+      {
         path: 'measurements',
         component: () => import('pages/customer/measurements/CustomerMeasurementsPage.vue'),
       },
@@ -236,9 +236,8 @@ const routes: RouteRecordRaw[] = [
         component: () => import('pages/fashioneer/listings/FashioneerListingsPage.vue'),
       },
       {
-        path: 'profile/:id',
-        name: 'fashioneer.profile',
-        meta: { requiresAuth: false },
+        path: 'profile',
+        name: 'fashioneer.profile.current',
         component: () => import('pages/fashioneer/profile/FashioneerProfilePage.vue'),
       },
       {
@@ -284,6 +283,14 @@ const routes: RouteRecordRaw[] = [
         component: () => import('pages/settings/ProfileSettingsPage.vue'),
       },
       {
+        path: 'profile/account-information',
+        meta: { title: 'Account information' },
+        component: () =>
+          import(
+            'pages/customer/profile/account-information/CustomerAccountInformationPage.vue'
+          ),
+      },
+      {
         path: 'profile/settings/preferences',
         meta: { title: 'Preferences' },
         component: () => import('pages/settings/PreferencesSettingsPage.vue'),
@@ -327,6 +334,12 @@ const routes: RouteRecordRaw[] = [
         path: 'profile/designs/:id',
         meta: { title: 'Design Details' },
         component: () => import('pages/MarketplaceDetailPage.vue'),
+      },
+      {
+        path: 'profile/:id',
+        name: 'fashioneer.profile',
+        meta: { requiresAuth: false },
+        component: () => import('pages/fashioneer/profile/FashioneerProfilePage.vue'),
       },
       {
         path: 'requests',

@@ -130,39 +130,98 @@
         </q-card-section>
         <q-card-actions align="right">
           <BaseButton type="text" label="Cancel" @click="closeEditor" />
-          <BaseButton label="Save" @click="saveEditor" />
+          <BaseButton label="Save" :loading="saving" @click="saveEditor" />
         </q-card-actions>
+        <q-card-section v-if="error" class="q-pt-none">
+          <RenderError :errors="error" :field="editorField" />
+          <RenderError :errors="error" />
+        </q-card-section>
       </q-card>
     </q-dialog>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import BaseButton from 'components/base/BaseButton.vue';
 import BaseCard from 'components/base/BaseCard.vue';
 import BaseInput from 'components/base/BaseInput.vue';
+import RenderError from 'components/base/RenderError.vue';
 import { useAuthStore } from 'src/stores/auth-store';
 import { measurementsApi } from 'src/services/api/measurementsApi';
-import { authRequiredMiddleware, useRequest } from 'src/services/alova';
+import { profileApi } from 'src/services/api/profileApi';
+import { authRequiredMiddleware, useForm, useRequest } from 'src/services/alova';
 import type { CustomerProfile } from 'src/types/domain';
 
 type EditableField = 'photo' | 'name' | 'gender' | 'birthday' | 'countryRegion';
 
+interface CustomerProfileDetailsForm {
+  id: string;
+  name: string;
+  location: string;
+  email: string;
+  avatarUrl: string;
+  gender: string;
+  birthday: string;
+  countryRegion: string;
+}
+
 const router = useRouter();
 const authStore = useAuthStore();
-const profile = ref<Partial<CustomerProfile>>({
-  ...(authStore.user?.id ? { id: authStore.user.id } : {}),
-  ...(authStore.user?.name ? { name: authStore.user.name } : {}),
-  ...(authStore.user?.email ? { email: authStore.user.email } : {}),
-  ...(authStore.user?.location ? { location: authStore.user.location } : {}),
-  ...(authStore.user?.avatarUrl ? { avatarUrl: authStore.user.avatarUrl } : {}),
+const profile = ref<Partial<CustomerProfile>>({});
+const { data: fetchedProfile } = useRequest(profileApi.fetchCurrentCustomerProfile(), {
+  middleware: authRequiredMiddleware,
 });
 const { data: measurementsResponse } = useRequest(measurementsApi.fetchMeasurements(), {
   middleware: authRequiredMiddleware,
   initialData: [],
 });
+// eslint-disable-next-line @typescript-eslint/unbound-method
+const { send, form, updateForm, loading: saving, error, onSuccess } = useForm(
+  (formData: CustomerProfileDetailsForm) => profileApi.updateCustomerProfile(formData),
+  {
+    middleware: authRequiredMiddleware,
+    initialForm: {
+      id: '',
+      name: '',
+      location: '',
+      email: '',
+      avatarUrl: '',
+      gender: '',
+      birthday: '',
+      countryRegion: '',
+    },
+  },
+);
+
+onSuccess(({ data }) => {
+  profile.value = data;
+  authStore.updateUser(data);
+  showEditor.value = false;
+});
+
+watch(fetchedProfile, (nextProfile) => {
+  profile.value = nextProfile ?? {
+    ...(authStore.user?.id ? { id: authStore.user.id } : {}),
+    ...(authStore.user?.name ? { name: authStore.user.name } : {}),
+    ...(authStore.user?.email ? { email: authStore.user.email } : {}),
+    ...(authStore.user?.location ? { location: authStore.user.location } : {}),
+    ...(authStore.user?.avatarUrl ? { avatarUrl: authStore.user.avatarUrl } : {}),
+  };
+  updateForm({
+    id: profile.value.id ?? '',
+    name: profile.value.name ?? '',
+    location: profile.value.location ?? '',
+    email: profile.value.email ?? '',
+    avatarUrl: profile.value.avatarUrl ?? '',
+    gender: profile.value.gender ?? '',
+    birthday: profile.value.birthday ?? '',
+    countryRegion: profile.value.countryRegion ?? '',
+  });
+  if (nextProfile) authStore.updateUser(nextProfile);
+}, { immediate: true });
+
 const accountEmail = computed(() => profile.value?.email ?? authStore.user?.email ?? '--');
 const profileName = computed(() => profile.value?.name ?? '--');
 const profileGender = computed(() => profile.value?.gender ?? '');
@@ -237,13 +296,18 @@ function closeEditor() {
   showEditor.value = false;
 }
 
-function saveEditor() {
+async function saveEditor() {
   const value = editorValue.value.trim();
-  if (editorField.value === 'photo') profile.value.avatarUrl = value;
-  if (editorField.value === 'name') profile.value.name = value;
-  if (editorField.value === 'gender') profile.value.gender = value;
-  if (editorField.value === 'birthday') profile.value.birthday = value;
-  if (editorField.value === 'countryRegion') profile.value.countryRegion = value;
-  showEditor.value = false;
+  if (!profile.value.id) return;
+
+  const payload: CustomerProfileDetailsForm = { ...form.value, id: profile.value.id };
+  if (editorField.value === 'photo') payload.avatarUrl = value;
+  if (editorField.value === 'name') payload.name = value;
+  if (editorField.value === 'gender') payload.gender = value;
+  if (editorField.value === 'birthday') payload.birthday = value;
+  if (editorField.value === 'countryRegion') payload.countryRegion = value;
+
+  updateForm(payload);
+  await send();
 }
 </script>

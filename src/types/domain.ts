@@ -13,6 +13,7 @@ export interface UserProfile {
   name: string;
   location: string;
   email?: string | undefined;
+  phone?: string | undefined;
   avatarUrl?: string | undefined;
   rating?: number | undefined;
 }

@@ -14,6 +14,18 @@ export interface LoginResponse {
   user: UserProfile;
 }
 
+export interface ActiveSession {
+  id: string;
+  name: string;
+  browser?: string | null;
+  os?: string | null;
+  ipAddress?: string | null;
+  deviceType?: string | null;
+  isCurrentDevice?: boolean;
+  lastActiveAt: string;
+  createdAt: string;
+}
+
 interface AuthUser extends UserProfile {
   role?: UserRole;
 }
@@ -73,6 +85,16 @@ export const authApi = {
   },
   me() {
     return alova.Post<ApiResponse<{ role: UserRole; user: UserProfile } | null>>('/auth/check', {});
+  },
+  updateUser(id: string, payload: Partial<UserProfile> & { password?: string }) {
+    return alova.Put<UserProfile, ApiResponse<UserProfile>>(`/users/${id}`, payload, {
+      transform: (response) => response.data,
+    });
+  },
+  devices() {
+    return alova.Get<ActiveSession[], ApiResponse<ActiveSession[]>>('/auth/devices', {
+      transform: (response) => response.data,
+    });
   },
   logout() {
     return alova.Delete<ApiResponse<Record<string, never>>>('/auth/logout');

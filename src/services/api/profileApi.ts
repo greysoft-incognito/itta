@@ -30,12 +30,24 @@ export function normalizeFashioneerProfile (profile: FashioneerProfileResponse):
 export const profileApi = {
   fetchCustomerProfile (id: string) {
     return alova.Get(`/customer/profile/${encodeURIComponent(id)}`, {
-      transform: (e: ApiResponse<CustomerProfile>) => e.data,
+      transform: (e: ApiResponse<CustomerProfile>) => e.data as CustomerProfile | null,
+    });
+  },
+  fetchCurrentCustomerProfile () {
+    return alova.Get('/customer-profiles', {
+      transform: (e: ApiResponse<CustomerProfile[]>) => e.data[0] ?? null,
     });
   },
   fetchFashioneerProfile (id: string) {
     return alova.Get(`/fashioneers/${encodeURIComponent(id)}`, {
-      transform: (e: ApiResponse<FashioneerProfileResponse>) => normalizeFashioneerProfile(e.data),
+      transform: (e: ApiResponse<FashioneerProfileResponse>) => normalizeFashioneerProfile(e.data) as FashioneerProfile | null,
+    });
+  },
+  fetchCurrentFashioneerProfile (userId: string) {
+    return alova.Get(`/fashioneers?userId=${encodeURIComponent(userId)}`, {
+      transform: (e: ApiResponse<FashioneerProfileResponse[]>) => {
+        return normalizeFashioneerProfile(e.data[0]! ?? {})
+      },
     });
   },
   fetchFashioneerProfiles () {

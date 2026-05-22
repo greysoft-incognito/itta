@@ -22,13 +22,18 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import BaseCard from 'components/base/BaseCard.vue';
 import { useAuthStore } from 'src/stores/auth-store';
+import type { CustomerProfile } from 'src/types/domain';
 
 const emit = defineEmits<{ (e: 'open-settings'): void }>();
+
+const { profile: profileProp = null } = defineProps<{
+  profile?: CustomerProfile | null;
+}>();
 
 const router = useRouter();
 const authStore = useAuthStore();
 
-const profile = computed(() => authStore.user);
+const profile = computed(() => profileProp ?? authStore.user);
 const name = computed(() => profile.value?.name ?? 'Itta User');
 const location = computed(() => profile.value?.location ?? '');
 const initials = computed(() =>

@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useQuasar } from 'quasar';
 import FashioneerProfileHeaderSection from 'src/pages/fashioneer/profile/components/FashioneerProfileHeaderSection.vue';
 import FashioneerProfileStatsSection from 'src/pages/fashioneer/profile/components/FashioneerProfileStatsSection.vue';
@@ -37,18 +37,41 @@ import FashioneerProfileMeasurementsSection from 'src/pages/fashioneer/profile/c
 import FashioneerProfilePortfolioSection from 'src/pages/fashioneer/profile/components/FashioneerProfilePortfolioSection.vue';
 import FashioneerProfileDiscoverSection from 'src/pages/fashioneer/profile/components/FashioneerProfileDiscoverSection.vue';
 import AppSettingsLinksSection from 'src/components/app/AppSettingsLinksSection.vue';
-import { useRequest } from 'alova/client';
 import { profileApi } from 'src/services/api/profileApi';
 import { useRoute } from 'vue-router';
+import { getAuthToken, useWatcher } from 'src/services/alova';
+import { useAuthStore } from 'src/stores/auth-store';
 
 const showSettings = ref(false);
 const $q = useQuasar();
 const route = useRoute();
+const authStore = useAuthStore();
+const profileId = computed(() => {
+  const id = route.params.id;
+  return typeof id === 'string' && id.length ? id : null;
+});
 
-const { data: profile, loading } = useRequest(
-  profileApi.fetchFashioneerProfile(String(route.params.id)),
-  {
-    // middleware: [passThroughMiddleware],
+const { data: profile, loading } = useWatcher(
+  () => {
+    if (profileId.value) return profileApi.fetchFashioneerProfile(profileId.value);
+    else return profileApi.fetchCurrentFashioneerProfile(authStore.user?.id ?? '') as never;
   },
+  [profileId, () => authStore.user?.id],
+  {
+    immediate: true,
+    middleware: (_, next) => {
+      console.log(profileId.value);
+      if (!profileId.value && Boolean(getAuthToken()) && Boolean(authStore.user?.id)) return next();
+      return Boolean(profileId.value) && next();
+    },
+  },
+);
+
+watch(
+  profile,
+  (nextProfile) => {
+    if (nextProfile && authStore.isFashioneer) authStore.updateUser(nextProfile);
+  },
+  { immediate: true },
 );
 </script>

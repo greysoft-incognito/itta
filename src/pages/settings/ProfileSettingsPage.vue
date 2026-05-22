@@ -20,7 +20,7 @@
             <q-icon name="chevron_right" />
           </q-item-section>
         </q-item>
-        <q-item clickable @click="notify('Password & security coming soon')">
+        <q-item clickable @click="notify('Password changes need a backend endpoint before they can be enabled')">
           <q-item-section>
             <q-item-label>Password & security</q-item-label>
           </q-item-section>
@@ -28,7 +28,7 @@
             <q-icon name="chevron_right" />
           </q-item-section>
         </q-item>
-        <q-item clickable @click="notify('Active sessions coming soon')">
+        <q-item clickable @click="goToAccountInfo">
           <q-item-section>
             <q-item-label>Active sessions</q-item-label>
           </q-item-section>
@@ -67,7 +67,7 @@ function goToPersonalDetails() {
     void router.push('/customer/profile/details');
     return;
   }
-  notify('Personal details coming soon');
+  void router.push('/fashioneer/profile');
 }
 
 function goToAccountInfo() {
@@ -75,7 +75,7 @@ function goToAccountInfo() {
     void router.push('/customer/profile/account-information');
     return;
   }
-  notify('Account info coming soon');
+  void router.push('/fashioneer/profile/account-information');
 }
 
 function logout() {

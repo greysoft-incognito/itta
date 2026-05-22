@@ -31,6 +31,9 @@ export const useAuthStore = defineStore('auth', {
       this.user = user;
       this.token = token ?? null;
     },
+    updateUser(user: Partial<UserProfile>) {
+      this.user = this.user ? { ...this.user, ...user } : null;
+    },
     clearSession() {
       this.isAuthenticated = false;
       this.role = null;
