@@ -19,7 +19,14 @@ export interface ApiResponse<T> {
 
 export const authTokenKey = 'itta_api_token';
 
-const baseURL = process.env.API_URL ?? 'http://localhost:3000/api';
+const baseURL = (import.meta.env.API_ENV === 'dev'
+  ? import.meta.env.VITE_DEV_API_URL ?? process.env.DEV_API_URL
+  : (
+    import.meta.env.API_ENV === 'prod'
+      ? import.meta.env.VITE_PROD_API_URL ?? process.env.PROD_API_URL
+      : import.meta.env.VITE_API_URL ?? process.env.API_URL
+  )) ?? 'http://localhost:3000/api'
+
 const allowRequest = true;
 let unauthorizedHandler: (() => void) | null = null;
 
