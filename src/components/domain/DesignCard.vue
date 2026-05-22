@@ -20,9 +20,7 @@
     <div class="text-subtitle2 text-weight-bold q-mt-sm">
       {{ formatPrice(design.price) }}
     </div>
-    <div class="text-caption q-mt-xs">
-      {{ design.sewedCount ?? 0 }} sewed
-    </div>
+    <div class="text-caption q-mt-xs">{{ design.sewedCount ?? 0 }} sewed</div>
     <q-btn
       v-if="showBookmark"
       flat

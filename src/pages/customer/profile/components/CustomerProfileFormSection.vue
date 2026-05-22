@@ -37,7 +37,6 @@ const authStore = useAuthStore();
 const router = useRouter();
 const $q = useQuasar();
 
-// eslint-disable-next-line @typescript-eslint/unbound-method
 const { send, form, loading, error, updateForm, onSuccess } = useForm(
   (formData: CustomerProfileForm) => profileApi.updateCustomerProfile(formData),
   {

@@ -177,7 +177,7 @@ const { data: measurementsResponse } = useRequest(measurementsApi.fetchMeasureme
   middleware: authRequiredMiddleware,
   initialData: [],
 });
-// eslint-disable-next-line @typescript-eslint/unbound-method
+
 const { send, form, updateForm, loading: saving, error, onSuccess } = useForm(
   (formData: CustomerProfileDetailsForm) => profileApi.updateCustomerProfile(formData),
   {
