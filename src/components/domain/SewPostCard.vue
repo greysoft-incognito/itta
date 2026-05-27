@@ -1,0 +1,70 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import AppAvatar from '@/components/ui/AppAvatar.vue';
+import { formatBudgetRange, formatTimeAgo } from '@/utils/format';
+import type { SewPost } from '@/types/domain';
+
+interface Props {
+  post: SewPost;
+  variant?: 'full' | 'peek';
+}
+const props = withDefaults(defineProps<Props>(), { variant: 'full' });
+const isOpen = computed(() => props.post.budget.kind === 'open');
+const budgetText = computed(() =>
+  isOpen.value
+    ? 'OPEN BID'
+    : formatBudgetRange(
+        props.post.budget.amount,
+        props.post.budget.amount && props.post.budget.amount + 20000,
+      ),
+);
+</script>
+
+<template>
+  <article
+    :class="[
+      'bg-white border border-line rounded-[18px] shadow-card cursor-pointer transition-colors hover:border-navy-4',
+      variant === 'full' ? 'p-4' : 'p-3.5',
+    ]"
+  >
+    <header class="flex items-center gap-2.5 mb-2.5">
+      <AppAvatar :name="post.seweeName" size="sm" tone="warm" />
+      <div class="min-w-0">
+        <div class="text-xs font-bold text-ink-1 truncate">{{ post.seweeName }}</div>
+        <div class="text-[10px] text-ink-3">{{ formatTimeAgo(post.createdAt) }}</div>
+      </div>
+      <span
+        :class="[
+          'ml-auto text-[8.5px] font-extrabold px-2.5 py-1 rounded-lg tracking-wider',
+          isOpen ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
+        ]"
+      >
+        {{ budgetText }}
+      </span>
+    </header>
+    <p class="text-[13px] text-ink-2 leading-relaxed mb-2.5">{{ post.body }}</p>
+    <div v-if="variant === 'full' && post.tags.length" class="flex flex-wrap gap-1.5 mb-2.5">
+      <span
+        v-for="tag in post.tags"
+        :key="tag"
+        class="text-[9px] font-semibold bg-warm text-ink-2 px-2.5 py-1 rounded-md"
+      >
+        {{ tag }}
+      </span>
+    </div>
+    <footer class="flex items-center justify-between pt-2.5 border-t border-line">
+      <span class="text-[11px] text-ink-3 font-medium flex items-center gap-1">
+        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-ink-3 fill-none" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+        </svg>
+        {{ post.bidCount }} bid{{ post.bidCount === 1 ? '' : 's' }}
+      </span>
+      <span
+        class="text-[11px] font-bold text-navy-1 bg-gold-light border border-gold/30 px-3 py-1.5 rounded-lg hover:bg-gold hover:border-gold transition-colors"
+      >
+        {{ variant === 'full' ? 'View bids' : 'View post ›' }}
+      </span>
+    </footer>
+  </article>
+</template>

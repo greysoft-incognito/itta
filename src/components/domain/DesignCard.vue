@@ -1,80 +1,83 @@
-<template>
-  <BaseCard
-    :title="design.title"
-    :subtitle="design.location"
-    :media="design.imageUrl"
-    :media-ratio="design.imageRatio ?? '4/5'"
-    :button="showAction"
-    :button-label="buttonLabel"
-    :button-type="buttonType"
-    :clickable="clickable"
-    class="itta-design-card"
-    ui-key="card:design"
-    @button="onAction"
-    @click="onCardClick"
-  >
-    <div class="row items-center q-gutter-xs">
-      <BaseBadge v-if="design.rating" type="info" :label="`${design.rating}`" />
-      <BaseBadge v-if="design.category" type="default" :label="design.category" />
-    </div>
-    <div class="text-subtitle2 text-weight-bold q-mt-sm">
-      {{ formatPrice(design.price) }}
-    </div>
-    <div class="text-caption q-mt-xs">{{ design.sewedCount ?? 0 }} sewed</div>
-    <q-btn
-      v-if="showBookmark"
-      flat
-      dense
-      round
-      :icon="design.isBookmarked ? 'favorite' : 'favorite_border'"
-      class="itta-design-card__bookmark"
-      :color="design.isBookmarked ? 'primary' : 'grey-6'"
-      @click.stop="toggleBookmark"
-    />
-  </BaseCard>
-</template>
-
 <script setup lang="ts">
-import BaseBadge from 'components/base/BaseBadge.vue';
-import BaseCard from 'components/base/BaseCard.vue';
-import type { DesignItem } from 'src/types/domain';
+import { computed } from 'vue';
+import { formatNaira } from '@/utils/format';
+import { designImage } from '@/utils/images';
+import type { Design } from '@/types/domain';
 
 interface Props {
-  design: DesignItem;
-  showAction?: boolean;
-  buttonLabel?: string;
-  buttonType?: 'primary' | 'secondary' | 'ghost' | 'text' | 'danger';
-  showBookmark?: boolean;
-  clickable?: boolean;
+  design: Design;
 }
+const props = defineProps<Props>();
+defineEmits<{ toggleBookmark: [id: string] }>();
 
-const props = withDefaults(defineProps<Props>(), {
-  showAction: true,
-  buttonLabel: 'View',
-  buttonType: 'primary',
-  showBookmark: false,
-  clickable: false,
-});
-
-const emit = defineEmits<{
-  (e: 'action', id: string): void;
-  (e: 'bookmark', id: string): void;
-  (e: 'click', id: string): void;
-}>();
-
-function onAction() {
-  emit('action', props.design.id);
-}
-
-function toggleBookmark() {
-  emit('bookmark', props.design.id);
-}
-
-function onCardClick() {
-  emit('click', props.design.id);
-}
-
-function formatPrice(value: number) {
-  return `N ${value.toLocaleString()}`;
-}
+const imageSrc = computed(() => props.design.imageUrl || designImage(props.design.id));
 </script>
+
+<template>
+  <article
+    class="w-[200px] h-[250px] flex-shrink-0 rounded-[18px] overflow-hidden relative cursor-pointer transition-transform hover:scale-[1.02] bg-warm"
+  >
+    <!-- Image background -->
+    <img
+      :src="imageSrc"
+      :alt="design.title"
+      loading="lazy"
+      class="absolute inset-0 w-full h-full object-cover"
+    />
+    <!-- Brand gradient overlay -->
+    <div class="absolute inset-0 mix-blend-multiply opacity-70" :style="{ background: design.swatch }" />
+
+    <button
+      v-if="design.isPremium"
+      class="absolute top-3 left-3 bg-navy-1/75 px-2 py-1 rounded-md flex items-center gap-1 text-[8px] font-bold text-gold z-10"
+      type="button"
+      @click.stop
+    >
+      <svg viewBox="0 0 24 24" class="w-2.5 h-2.5 stroke-gold fill-none" stroke-width="2">
+        <rect x="3" y="11" width="18" height="11" rx="2" />
+        <path d="M7 11V7a5 5 0 0110 0v4" />
+      </svg>
+      PREMIUM
+    </button>
+    <button
+      type="button"
+      class="absolute top-3 right-3 w-[30px] h-[30px] rounded-full bg-white/20 backdrop-blur grid place-items-center transition-colors hover:bg-coral/80 z-10"
+      :aria-label="design.bookmarked ? 'Remove from wishlist' : 'Add to wishlist'"
+      @click.stop="$emit('toggleBookmark', design.id)"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        class="w-3.5 h-3.5 stroke-white fill-none"
+        :class="design.bookmarked && 'fill-coral stroke-coral'"
+        stroke-width="2"
+      >
+        <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+      </svg>
+    </button>
+    <div
+      class="absolute inset-0 flex flex-col justify-end p-3.5 z-10"
+      :style="{ background: 'linear-gradient(transparent 40%, rgba(10,15,26,0.9))' }"
+    >
+      <h3
+        class="font-display text-[15px] font-bold text-white leading-tight"
+        style="text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4)"
+      >
+        {{ design.title }}
+      </h3>
+      <div class="text-[10px] text-white/70 mt-0.5">
+        by {{ design.fashionerName }}<span v-if="design.rating"> · ★ {{ design.rating.toFixed(1) }}</span>
+      </div>
+      <div class="flex items-center justify-between mt-1.5">
+        <span class="text-[13px] font-extrabold font-display text-white">
+          <template v-if="design.isPremium">
+            <span class="text-gold">Itta Plus</span>
+          </template>
+          <template v-else>{{ formatNaira(design.price) }}</template>
+        </span>
+        <span class="text-[8px] font-bold text-white/60 bg-black/30 px-2 py-0.5 rounded-md tracking-wider">
+          {{ design.fashionId }}
+        </span>
+      </div>
+    </div>
+  </article>
+</template>
