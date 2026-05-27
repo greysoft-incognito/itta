@@ -5,6 +5,7 @@
 .thumbs.db
 node_modules
 
+/concept
 # Quasar core related directories
 .quasar
 /dist

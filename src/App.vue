@@ -1,7 +1,9 @@
-<template>
-  <router-view />
-</template>
-
 <script setup lang="ts">
-//
+import { RouterView } from 'vue-router';
+import AppToastHost from '@/components/ui/AppToastHost.vue';
 </script>
+
+<template>
+  <RouterView />
+  <AppToastHost />
+</template>

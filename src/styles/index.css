@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Keyframes are declared at the root, not inside @layer.
+   Tailwind only emits its own theme keyframes when a utility that uses them
+   appears in the markup — so anything we reference from .stagger / .shimmer
+   needs to be defined here directly. */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -468px 0;
+  }
+  100% {
+    background-position: 468px 0;
+  }
+}
+
+/* Page transition — quick fade + lift, used by layout RouterViews */
+.page-enter-active,
+.page-leave-active {
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+@layer base {
+  html,
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-cream text-ink-1 font-sans;
+  }
+
+  /* hide scrollbars on horizontal scroll rails */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@layer components {
+  /* ---------- Card / surface ---------- */
+  .itta-card {
+    @apply bg-white border border-line rounded-card shadow-card;
+  }
+
+  /* ---------- Chip ---------- */
+  .itta-chip {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-chip text-xs font-bold tracking-wide;
+  }
+
+  /* ---------- Top bar ---------- */
+  .itta-top-bar {
+    @apply sticky top-0 z-50 flex items-center justify-between px-5 pt-3.5 pb-3 bg-cream/95 backdrop-blur-md border-b border-line;
+  }
+  .itta-top-bar-btn {
+    @apply w-9 h-9 rounded-full grid place-items-center transition-colors;
+  }
+
+  /* ---------- Bottom nav ---------- */
+  .itta-bottom-nav {
+    @apply fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-line pt-1.5 pb-[max(22px,env(safe-area-inset-bottom))] flex justify-around shadow-nav;
+  }
+  .itta-bottom-tab {
+    @apply flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl transition-colors text-ink-3;
+  }
+  .itta-bottom-tab.on {
+    @apply text-navy-1;
+  }
+  .itta-bottom-tab.on::after {
+    content: '';
+    @apply block w-1 h-1 rounded-full bg-gold mt-0.5;
+  }
+
+  /* ---------- Bottom sheet ---------- */
+  .itta-sheet-backdrop {
+    @apply fixed inset-0 bg-navy-1/55 opacity-0 pointer-events-none transition-opacity duration-300 z-[60];
+  }
+  .itta-sheet-backdrop.open {
+    @apply opacity-100 pointer-events-auto;
+  }
+  .itta-sheet {
+    @apply fixed inset-x-0 bottom-0 bg-cream rounded-t-sheet px-5 pt-2 pb-7 translate-y-full transition-transform duration-300 z-[61];
+  }
+  .itta-sheet.open {
+    @apply translate-y-0;
+  }
+  .itta-sheet-handle {
+    @apply w-9 h-1 bg-navy-1/15 rounded-sm mx-auto mt-1.5 mb-3.5;
+  }
+
+  /* ---------- Button ---------- */
+  .itta-btn {
+    @apply w-full inline-flex items-center justify-center gap-2 px-4 py-4 rounded-btn text-base font-bold transition-transform active:scale-[0.99];
+  }
+  .itta-btn-primary {
+    @apply bg-navy-1 text-white;
+  }
+  .itta-btn-gold {
+    @apply bg-gold text-navy-1;
+  }
+  .itta-btn-ghost {
+    @apply bg-warm text-navy-1;
+  }
+
+  /* ---------- Section heading ---------- */
+  .itta-section {
+    @apply flex items-center justify-between px-5 pt-4 pb-2.5;
+  }
+  .itta-section-title {
+    @apply text-sm font-bold text-ink-1;
+  }
+  .itta-section-link {
+    @apply text-xs font-bold text-navy-4 cursor-pointer;
+  }
+
+  /* ---------- Hero (navy gradient) ---------- */
+  .itta-hero {
+    @apply relative overflow-hidden;
+    background: linear-gradient(155deg, #0d1b2a 0%, #1b2d45 55%, #2e4057 130%);
+  }
+  .itta-hero::before {
+    content: '';
+    @apply absolute -top-14 -right-12 w-48 h-48 rounded-full;
+    background: rgba(201, 168, 76, 0.08);
+  }
+  .itta-hero::after {
+    content: '';
+    @apply absolute -bottom-20 -left-8 w-40 h-40 rounded-full;
+    background: rgba(74, 111, 165, 0.15);
+  }
+
+  /* ---------- Stagger animation for lists ---------- */
+  .stagger > * {
+    @apply opacity-0;
+    animation: fadeUp 0.38s ease both;
+  }
+  .stagger > *:nth-child(1) {
+    animation-delay: 0.03s;
+  }
+  .stagger > *:nth-child(2) {
+    animation-delay: 0.07s;
+  }
+  .stagger > *:nth-child(3) {
+    animation-delay: 0.11s;
+  }
+  .stagger > *:nth-child(4) {
+    animation-delay: 0.15s;
+  }
+  .stagger > *:nth-child(5) {
+    animation-delay: 0.19s;
+  }
+  .stagger > *:nth-child(6) {
+    animation-delay: 0.23s;
+  }
+}
