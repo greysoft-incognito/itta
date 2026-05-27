@@ -1,0 +1,613 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter, RouterLink } from 'vue-router';
+import TopBar from '@/components/layout/TopBar.vue';
+import FullScreenStep from '@/components/layout/FullScreenStep.vue';
+import AppButton from '@/components/ui/AppButton.vue';
+import AppInput from '@/components/ui/AppInput.vue';
+import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
+import { fashionersApi } from '@/services/api/fashioners';
+import { ordersApi } from '@/services/api/orders';
+import { useMeasurementsStore } from '@/stores/measurements';
+import { completionPercent } from '@/data/measurements-mock';
+import { formatNaira } from '@/utils/format';
+import type { Fashioner, DesignReferenceKind, FabricHandling, BudgetSpec } from '@/types/domain';
+
+const route = useRoute();
+const router = useRouter();
+const measurements = useMeasurementsStore();
+
+const step = ref(1);
+const total = 4;
+
+// Loaded fashioner context
+const fashioner = ref<Fashioner | null>(null);
+
+// Form state
+const designKind = ref<DesignReferenceKind | null>('catalog');
+const designIdInput = ref('');
+const designDescription = ref('');
+const fabricHandling = ref<FabricHandling | null>('market-purchase');
+const budgetKind = ref<'fixed' | 'open'>('fixed');
+const budgetAmount = ref<string>('45000');
+const deliveryDate = ref('');
+const notes = ref('');
+const submitting = ref(false);
+
+// Measurement profile to attach (defaults to user's default)
+const measurementProfileId = ref<string | null>(null);
+const showProfileSwitcher = ref(false);
+const attachedProfile = computed(() =>
+  measurementProfileId.value ? measurements.byId(measurementProfileId.value) : null,
+);
+const attachedComplete = computed(() =>
+  attachedProfile.value ? completionPercent(attachedProfile.value) : 0,
+);
+
+onMounted(async () => {
+  const fid = route.query.fashioner as string | undefined;
+  if (fid) {
+    fashioner.value = await fashionersApi.detail(fid);
+  }
+  await measurements.load();
+});
+
+// Seed measurementProfileId from the user's default once profiles are loaded
+watch(
+  () => measurements.defaultProfile,
+  (def) => {
+    if (!measurementProfileId.value && def) measurementProfileId.value = def.id;
+  },
+  { immediate: true },
+);
+
+function pickProfile(id: string) {
+  measurementProfileId.value = id;
+  showProfileSwitcher.value = false;
+}
+
+const fashionerName = computed(() => fashioner.value?.name ?? 'this fashioner');
+
+const designOptions: Array<{
+  kind: DesignReferenceKind;
+  title: string;
+  sub: string;
+  tone: string;
+  icon: 'grid' | 'tag' | 'camera' | 'edit';
+}> = [
+  {
+    kind: 'catalog',
+    title: 'Pick from a catalog',
+    sub: "Choose from this fashioner's designs",
+    tone: 'bg-gold-light',
+    icon: 'grid',
+  },
+  {
+    kind: 'fashion-id',
+    title: 'Paste a Fashion ID',
+    sub: 'e.g. ITT-D-4829',
+    tone: 'bg-teal-light',
+    icon: 'tag',
+  },
+  {
+    kind: 'upload',
+    title: 'Upload reference photos',
+    sub: 'Pictures of the style you want',
+    tone: 'bg-coral-light',
+    icon: 'camera',
+  },
+  {
+    kind: 'description',
+    title: 'Describe in words',
+    sub: "Tell the fashioner what you're imagining",
+    tone: 'bg-warm',
+    icon: 'edit',
+  },
+];
+
+const fabricOptions: Array<{
+  kind: FabricHandling;
+  title: string;
+  sub: string;
+  tone: string;
+  icon: 'cart' | 'gift' | 'tape';
+}> = [
+  {
+    kind: 'market-purchase',
+    title: 'Buy from marketplace',
+    sub: 'Browse fabrics and ship directly to fashioner',
+    tone: 'bg-teal-light',
+    icon: 'cart',
+  },
+  {
+    kind: 'own-fabric',
+    title: 'I have my own fabric',
+    sub: 'Ship your fabric to the fashioner yourself',
+    tone: 'bg-gold-light',
+    icon: 'gift',
+  },
+  {
+    kind: 'fashioner-sources',
+    title: 'Fashioner sources fabric',
+    sub: 'Let the fashioner select and buy',
+    tone: 'bg-coral-light',
+    icon: 'tape',
+  },
+];
+
+function canAdvance(): boolean {
+  if (step.value === 1) {
+    if (!designKind.value) return false;
+    if (designKind.value === 'fashion-id') return designIdInput.value.trim().length > 4;
+    if (designKind.value === 'description') return designDescription.value.trim().length > 5;
+    return true;
+  }
+  if (step.value === 2) return !!fabricHandling.value;
+  if (step.value === 3) {
+    if (budgetKind.value === 'fixed') return Number(budgetAmount.value) > 0;
+    return true;
+  }
+  return true;
+}
+
+function next() {
+  if (!canAdvance()) return;
+  if (step.value < total) {
+    step.value += 1;
+    window.scrollTo({ top: 0 });
+  }
+}
+function back() {
+  if (step.value > 1) {
+    step.value -= 1;
+    window.scrollTo({ top: 0 });
+  } else {
+    router.back();
+  }
+}
+
+const budgetSpec = computed<BudgetSpec>(() =>
+  budgetKind.value === 'open'
+    ? { kind: 'open' }
+    : { kind: 'fixed', amount: Number(budgetAmount.value) || 0 },
+);
+
+async function submit() {
+  if (!fashioner.value || submitting.value) return;
+  submitting.value = true;
+  try {
+    const order = await ordersApi.createFromRequest({
+      fashionerId: fashioner.value.id,
+      title:
+        designKind.value === 'description' && designDescription.value
+          ? designDescription.value.split(' ').slice(0, 4).join(' ')
+          : 'New sew request',
+      price: budgetSpec.value.amount ?? fashioner.value.startingPrice,
+    });
+    await router.replace(`/sewee/orders/${order.id}`);
+  } finally {
+    submitting.value = false;
+  }
+}
+</script>
+
+<template>
+  <TopBar title="New sew request" back-fallback="/sewee" :show-back="false">
+    <template #action>
+      <button class="itta-top-bar-btn bg-warm" aria-label="Back" @click="back">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-navy-1 fill-none"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        >
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+    </template>
+  </TopBar>
+
+  <FullScreenStep :current="step" :total="total" :label="`STEP ${step} OF ${total}`">
+    <template #title>
+      <h1 v-if="step === 1" class="font-display text-2xl text-ink-1 mb-3.5">What should we sew?</h1>
+      <h1 v-else-if="step === 2" class="font-display text-2xl text-ink-1 mb-3.5">
+        How will fabric be handled?
+      </h1>
+      <h1 v-else-if="step === 3" class="font-display text-2xl text-ink-1 mb-3.5">
+        Budget &amp; timeline
+      </h1>
+      <h1 v-else class="font-display text-2xl text-ink-1 mb-3.5">Review &amp; send</h1>
+    </template>
+
+    <!-- Step 1 -->
+    <div v-if="step === 1" class="grid gap-2.5">
+      <button
+        v-for="opt in designOptions"
+        :key="opt.kind"
+        type="button"
+        :class="[
+          'bg-white border-[1.5px] rounded-card p-4 flex items-center gap-3.5 text-left transition-colors',
+          designKind === opt.kind
+            ? 'border-navy-1 bg-navy-1/[0.03]'
+            : 'border-line hover:border-gold',
+        ]"
+        @click="designKind = opt.kind"
+      >
+        <div :class="['w-11 h-11 rounded-[14px] grid place-items-center flex-shrink-0', opt.tone]">
+          <svg
+            viewBox="0 0 24 24"
+            class="w-5 h-5 fill-none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <template v-if="opt.icon === 'grid'">
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+            </template>
+            <template v-else-if="opt.icon === 'tag'">
+              <path
+                d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"
+              />
+              <line x1="7" y1="7" x2="7.01" y2="7" />
+            </template>
+            <template v-else-if="opt.icon === 'camera'">
+              <path
+                d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"
+              />
+              <circle cx="12" cy="13" r="4" />
+            </template>
+            <template v-else>
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z" />
+            </template>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-bold text-ink-1">{{ opt.title }}</div>
+          <div class="text-[11px] text-ink-3 mt-0.5">{{ opt.sub }}</div>
+        </div>
+        <span
+          :class="[
+            'w-5 h-5 rounded-full border-2 grid place-items-center flex-shrink-0',
+            designKind === opt.kind ? 'bg-navy-1 border-navy-1' : 'border-line',
+          ]"
+        >
+          <svg
+            v-if="designKind === opt.kind"
+            viewBox="0 0 24 24"
+            class="w-2.5 h-2.5 stroke-white fill-none"
+            stroke-width="3"
+            stroke-linecap="round"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </span>
+      </button>
+
+      <AppInput
+        v-if="designKind === 'fashion-id'"
+        v-model="designIdInput"
+        label="Fashion ID"
+        placeholder="ITT-D-XXXX"
+        inputmode="text"
+      />
+      <AppInput
+        v-if="designKind === 'description'"
+        v-model="designDescription"
+        label="Describe it"
+        placeholder="e.g. modern slim-cut senator, navy, pearl buttons"
+      />
+    </div>
+
+    <!-- Step 2 -->
+    <div v-if="step === 2" class="grid gap-2.5">
+      <!-- Measurement profile attachment -->
+      <div v-if="attachedProfile" class="bg-gold-light rounded-[14px] px-3.5 py-3">
+        <div class="flex items-center gap-2.5">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-gold-dark fill-none flex-shrink-0" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span class="text-[11px] text-gold-dark font-semibold flex-1 min-w-0 truncate">
+            Measurement attached · {{ attachedProfile.label }}
+            <span v-if="attachedComplete < 100" class="text-coral">({{ attachedComplete }}%)</span>
+            <span v-else>✓</span>
+          </span>
+          <button
+            type="button"
+            class="text-[11px] text-navy-1 font-bold hover:text-gold-dark"
+            @click="showProfileSwitcher = true"
+          >
+            Switch
+          </button>
+        </div>
+        <div v-if="attachedComplete < 100" class="text-[10px] text-gold-dark/80 mt-1.5 leading-relaxed">
+          This profile is partial — the fashioner will see the missing fields.
+          <RouterLink :to="`/sewee/profile/measurements/${attachedProfile.id}`" class="underline font-bold">
+            Finish measuring
+          </RouterLink>
+        </div>
+      </div>
+
+      <RouterLink
+        v-else
+        to="/sewee/profile/measurements"
+        class="bg-coral-light border border-coral/30 rounded-[14px] px-3.5 py-3 flex items-center gap-2.5"
+      >
+        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-coral fill-none flex-shrink-0" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+        <span class="text-[11px] text-coral font-semibold flex-1">
+          No measurement profile yet — set one up first
+        </span>
+        <span class="text-coral text-lg">›</span>
+      </RouterLink>
+      <button
+        v-for="opt in fabricOptions"
+        :key="opt.kind"
+        type="button"
+        :class="[
+          'bg-white border-[1.5px] rounded-card p-4 flex items-center gap-3.5 text-left transition-colors',
+          fabricHandling === opt.kind
+            ? 'border-navy-1 bg-navy-1/[0.03]'
+            : 'border-line hover:border-gold',
+        ]"
+        @click="fabricHandling = opt.kind"
+      >
+        <div :class="['w-11 h-11 rounded-[14px] grid place-items-center flex-shrink-0', opt.tone]">
+          <svg
+            viewBox="0 0 24 24"
+            class="w-5 h-5 fill-none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <template v-if="opt.icon === 'cart'">
+              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+            </template>
+            <template v-else-if="opt.icon === 'gift'">
+              <path
+                d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"
+              />
+            </template>
+            <template v-else>
+              <path
+                d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"
+              />
+            </template>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-bold text-ink-1">{{ opt.title }}</div>
+          <div class="text-[11px] text-ink-3 mt-0.5">
+            {{ opt.sub.replace('the fashioner', fashionerName) }}
+          </div>
+        </div>
+        <span
+          :class="[
+            'w-5 h-5 rounded-full border-2 grid place-items-center flex-shrink-0',
+            fabricHandling === opt.kind ? 'bg-navy-1 border-navy-1' : 'border-line',
+          ]"
+        >
+          <svg
+            v-if="fabricHandling === opt.kind"
+            viewBox="0 0 24 24"
+            class="w-2.5 h-2.5 stroke-white fill-none"
+            stroke-width="3"
+            stroke-linecap="round"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </span>
+      </button>
+    </div>
+
+    <!-- Step 3 -->
+    <div v-if="step === 3" class="grid gap-4">
+      <div>
+        <div class="text-xs font-bold text-ink-2 mb-2">Budget</div>
+        <div class="flex gap-2.5">
+          <button
+            type="button"
+            :class="[
+              'flex-1 py-3 rounded-btn text-sm font-bold border-[1.5px] transition-colors',
+              budgetKind === 'fixed'
+                ? 'bg-navy-1 text-white border-navy-1'
+                : 'bg-white text-ink-2 border-line',
+            ]"
+            @click="budgetKind = 'fixed'"
+          >
+            Fixed amount
+          </button>
+          <button
+            type="button"
+            :class="[
+              'flex-1 py-3 rounded-btn text-sm font-bold border-[1.5px] transition-colors',
+              budgetKind === 'open'
+                ? 'bg-navy-1 text-white border-navy-1'
+                : 'bg-white text-ink-2 border-line',
+            ]"
+            @click="budgetKind = 'open'"
+          >
+            Open / quote me
+          </button>
+        </div>
+        <AppInput
+          v-if="budgetKind === 'fixed'"
+          v-model="budgetAmount"
+          type="text"
+          inputmode="numeric"
+          class="mt-3"
+          label="Amount (NGN)"
+          placeholder="45000"
+        />
+      </div>
+      <AppInput v-model="deliveryDate" type="date" label="Desired delivery date" />
+      <label class="block">
+        <span class="block text-xs font-bold text-ink-2 mb-1.5">Notes (optional)</span>
+        <textarea
+          v-model="notes"
+          rows="4"
+          placeholder="Any details the fashioner should know — fit preferences, fabric weight, deadlines…"
+          class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+        />
+      </label>
+    </div>
+
+    <!-- Step 4 — Review -->
+    <div v-if="step === 4" class="grid gap-3">
+      <div class="itta-card p-4">
+        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">TO</div>
+        <div class="text-sm font-bold text-ink-1">{{ fashionerName }}</div>
+        <div v-if="fashioner" class="text-[11px] text-ink-3">
+          {{ fashioner.location }} · {{ fashioner.specialisms.join(' · ') }}
+        </div>
+      </div>
+      <div class="itta-card p-4">
+        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">DESIGN</div>
+        <div class="text-sm text-ink-1">
+          <template v-if="designKind === 'catalog'"
+            >Pick from {{ fashionerName }}'s catalog (will choose during chat)</template
+          >
+          <template v-else-if="designKind === 'fashion-id'"
+            >Fashion ID: {{ designIdInput || '—' }}</template
+          >
+          <template v-else-if="designKind === 'upload'"
+            >Reference photos (to be uploaded next)</template
+          >
+          <template v-else-if="designKind === 'description'">{{
+            designDescription || '—'
+          }}</template>
+        </div>
+      </div>
+      <div class="itta-card p-4">
+        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">FABRIC</div>
+        <div class="text-sm text-ink-1 capitalize">
+          {{ fabricHandling?.replace(/-/g, ' ') }}
+        </div>
+      </div>
+      <div class="itta-card p-4">
+        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">MEASUREMENTS</div>
+        <div v-if="attachedProfile" class="text-sm text-ink-1">
+          {{ attachedProfile.label }} ·
+          <span :class="attachedComplete >= 100 ? 'text-teal' : 'text-coral'">
+            {{ attachedComplete }}% complete
+          </span>
+        </div>
+        <div v-else class="text-sm text-coral">No profile attached — set one up before sending.</div>
+      </div>
+      <div class="itta-card p-4">
+        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">BUDGET &amp; TIMELINE</div>
+        <div class="text-sm text-ink-1">
+          {{ budgetKind === 'open' ? 'Open to quote' : formatNaira(Number(budgetAmount) || 0) }}
+          <span v-if="deliveryDate"> · by {{ deliveryDate }}</span>
+        </div>
+        <div v-if="notes" class="text-xs text-ink-2 mt-2 leading-relaxed">{{ notes }}</div>
+      </div>
+      <div class="text-[11px] text-ink-3 px-1">
+        Your measurement profile is sent automatically. The fashioner sees this exactly as shown.
+      </div>
+    </div>
+  </FullScreenStep>
+
+  <!-- Measurement profile switcher -->
+  <AppBottomSheet
+    v-model="showProfileSwitcher"
+    title="Attach a measurement profile"
+    sub="Pick which profile the fashioner should sew to"
+  >
+    <div v-if="measurements.profiles.length === 0" class="text-center text-ink-3 text-sm py-4">
+      No profiles saved yet.
+    </div>
+    <div v-else class="grid gap-2">
+      <button
+        v-for="p in measurements.profiles"
+        :key="p.id"
+        type="button"
+        :class="[
+          'w-full text-left bg-white border-[1.5px] rounded-card p-3.5 flex items-center gap-3 transition-colors',
+          measurementProfileId === p.id
+            ? 'border-navy-1 bg-navy-1/[0.03]'
+            : 'border-line hover:border-gold',
+        ]"
+        @click="pickProfile(p.id)"
+      >
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-bold text-ink-1 flex items-center gap-1.5">
+            {{ p.label }}
+            <span
+              v-if="p.isDefault"
+              class="text-[8.5px] font-extrabold tracking-wider px-1.5 py-0.5 rounded bg-gold-light text-gold-dark"
+              >DEFAULT</span
+            >
+          </div>
+          <div class="text-[11px] text-ink-3 mt-0.5">
+            {{ Object.values(p.values).filter((v) => v != null).length }} of 6 measured ·
+            {{ p.unitPreference }}
+          </div>
+        </div>
+        <span
+          :class="[
+            'w-5 h-5 rounded-full border-2 grid place-items-center flex-shrink-0',
+            measurementProfileId === p.id ? 'bg-navy-1 border-navy-1' : 'border-line',
+          ]"
+        >
+          <svg
+            v-if="measurementProfileId === p.id"
+            viewBox="0 0 24 24"
+            class="w-2.5 h-2.5 stroke-white fill-none"
+            stroke-width="3"
+            stroke-linecap="round"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </span>
+      </button>
+    </div>
+    <RouterLink
+      to="/sewee/profile/measurements"
+      class="block mt-3 text-center text-sm font-bold text-navy-1 py-2"
+      @click="showProfileSwitcher = false"
+    >
+      + Create a new profile
+    </RouterLink>
+  </AppBottomSheet>
+
+  <!-- Sticky CTA -->
+  <div
+    class="fixed left-0 right-0 bottom-0 z-40 px-5 pt-4 pb-7 bg-gradient-to-t from-cream via-cream/95 to-transparent"
+  >
+    <AppButton v-if="step < total" variant="primary" :disabled="!canAdvance()" @click="next">
+      Continue
+      <svg
+        viewBox="0 0 24 24"
+        class="w-4 h-4 stroke-white fill-none"
+        stroke-width="2.5"
+        stroke-linecap="round"
+      >
+        <polyline points="9 6 15 12 9 18" />
+      </svg>
+    </AppButton>
+    <AppButton v-else variant="gold" :loading="submitting" @click="submit">
+      <svg
+        viewBox="0 0 24 24"
+        class="w-4 h-4 stroke-navy-1 fill-none"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M22 2L11 13" />
+        <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+      </svg>
+      Send sew request
+    </AppButton>
+  </div>
+</template>

@@ -1,0 +1,150 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import { useRoute, RouterLink } from 'vue-router';
+import BackButton from '@/components/layout/BackButton.vue';
+import AppAvatar from '@/components/ui/AppAvatar.vue';
+import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
+import { ordersApi } from '@/services/api/orders';
+import { formatNaira, formatTimeAgo } from '@/utils/format';
+import type { Order } from '@/types/domain';
+
+const route = useRoute();
+const order = ref<Order | null>(null);
+const loading = ref(true);
+
+onMounted(async () => {
+  loading.value = true;
+  order.value = await ordersApi.detail(route.params.id as string);
+  loading.value = false;
+});
+
+const statusLabel = computed((): string => {
+  if (!order.value) return '';
+  switch (order.value.currentStage) {
+    case 'request-accepted':
+      return 'Accepted';
+    case 'fabric-received':
+      return 'Fabric received';
+    case 'cutting-started':
+      return 'Cutting';
+    case 'sewing-in-progress':
+      return 'Sewing in progress';
+    case 'ready-for-fitting':
+      return 'Ready for fitting';
+    case 'delivered':
+      return 'Delivered';
+    case 'review-rating':
+      return 'Awaiting review';
+    default:
+      return '';
+  }
+});
+</script>
+
+<template>
+  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+
+  <template v-else-if="order">
+    <!-- Hero -->
+    <section
+      class="relative overflow-hidden text-white px-5 pt-12 pb-5"
+      style="background: linear-gradient(160deg, #0d1b2a, #1b2d45)"
+    >
+      <div
+        class="absolute -top-12 -right-10 w-44 h-44 rounded-full"
+        style="background: rgba(201, 168, 76, 0.1)"
+      />
+      <div class="relative z-10 flex items-center justify-between mb-4">
+        <BackButton fallback="/sewee/orders" tone="dark" />
+        <h1 class="text-base font-bold">{{ order.fashionId }}</h1>
+        <span class="w-9 h-9" />
+      </div>
+      <div class="relative z-10 flex items-center gap-3 mb-4">
+        <AppAvatar
+          :name="order.fashionerName"
+          :initials="order.fashionerAvatarInitials"
+          size="lg"
+          tone="gold"
+        />
+        <div class="min-w-0 flex-1">
+          <div class="font-display text-lg">{{ order.fashionerName }}</div>
+          <div class="text-xs text-white/60">
+            {{ order.title }} · started {{ formatTimeAgo(order.startedAt) }}
+          </div>
+        </div>
+      </div>
+      <div class="relative z-10 flex items-end justify-between">
+        <div>
+          <div class="text-[10px] text-white/40 font-semibold tracking-wider">STATUS</div>
+          <div class="text-base font-bold mt-0.5">{{ statusLabel }}</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] text-white/40 font-semibold tracking-wider">TOTAL</div>
+          <div class="text-xl font-extrabold font-display text-gold">
+            {{ formatNaira(order.price) }}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Milestone timeline -->
+    <section class="px-5 py-6">
+      <h2 class="text-sm font-bold text-ink-1 mb-4">Milestones</h2>
+      <MilestoneTracker :milestones="order.milestones" :current-stage="order.currentStage" />
+    </section>
+
+    <!-- Footer actions -->
+    <section class="px-5 pb-8 grid gap-2.5">
+      <RouterLink
+        v-if="order.status === 'completed'"
+        :to="`/sewee/orders/${order.id}/review`"
+        class="itta-btn itta-btn-gold"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-navy-1 fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+        Write a review
+      </RouterLink>
+      <RouterLink :to="`/sewee/orders/${order.id}/messages`" class="itta-btn itta-btn-ghost">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-navy-1 fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+        </svg>
+        Message {{ order.fashionerName.split(' ')[0] }}
+      </RouterLink>
+      <button class="itta-btn itta-btn-ghost text-coral">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-coral fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+          />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+        Flag a problem
+      </button>
+    </section>
+  </template>
+
+  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3 px-6 text-center">
+    <div>
+      <p>This order doesn't exist or was removed.</p>
+    </div>
+  </main>
+</template>
