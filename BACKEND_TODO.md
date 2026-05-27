@@ -1,0 +1,251 @@
+# Backend TODO
+
+A living list of changes the **backend team** needs to land for the new frontend (rebuilt in Round 1) to work end-to-end. Add a new entry whenever the frontend hits something the backend doesn't yet support, or finds a bug in existing behavior. Move items to **Done** (with date + commit if known) once verified.
+
+Status legend: 🔴 Blocker · 🟡 Important · 🟢 Nice-to-have · ✅ Done
+
+---
+
+## 🔴 Open — Blockers
+
+### 1. Registration mail driver fails on staging
+**Symptom:** `POST /auth/register` returns `connect ECONNREFUSED ::1:1025` after the user row is committed. End result: account *is* created but the API responds with an error, leaving orphan accounts and a confusing UX (next attempt with the same email returns "already taken").
+
+**Why:** Laravel is configured with `MAIL_MAILER=smtp` pointing at `127.0.0.1:1025` (MailHog default), but no mail server is listening on the staging box.
+
+**Fix options (pick one):**
+- **Quick:** set `MAIL_MAILER=log` in staging `.env` — verification emails get written to `storage/logs/laravel.log` instead of sent.
+- **Proper:** configure a real SMTP provider (Mailtrap, Postmark, SES, Resend).
+
+**Also, regardless of which you pick:** wrap the verification notification so a mail outage cannot orphan an account or surface as a registration error.
+
+```php
+// app/Http/Controllers/Auth/RegisterController.php  (or wherever register lives)
+$user = User::create([...]);
+
+rescue(
+    fn () => $user->sendEmailVerificationNotification(),
+    report: true, // log it, but the request still succeeds
+);
+
+return response()->json([...]);
+```
+
+Or dispatch the notification to a queue — same effect.
+
+After the fix, restart workers: `php artisan config:clear && php artisan queue:restart`.
+
+---
+
+## 🟡 Open — Important
+
+### 2. Role vocabulary: `customer`/`fashioneer` → `sewee`/`fashioner`
+**Symptom:** Backend stores and returns `role: 'customer' | 'fashioneer'`. The product (per `concept/ITTA_System_Prompt.md`) calls them **Sewee** and **Fashioner**. Frontend is currently mapping at the API boundary in `src/services/api/auth.ts` — both directions — but every endpoint that mentions a role is one more place to drift.
+
+**Suggested approach:**
+- Add an enum/cast and rename DB column values (data migration: `UPDATE users SET role = 'sewee' WHERE role = 'customer'; UPDATE users SET role = 'fashioner' WHERE role = 'fashioneer';`).
+- Update validation rules (`Rule::in(['sewee', 'fashioner'])`) and any seeders/factories.
+- Bump API version or coordinate a single deploy with the frontend mapping removal.
+
+**Frontend cleanup once done:** drop `mapRole` / `reverseMapRole` in `src/services/api/auth.ts`.
+
+---
+
+### 3. Missing endpoints (currently mocked on frontend)
+The frontend ships against in-memory mocks in `src/data/mock.ts`. These endpoints need to land for Round 2 to be real:
+
+| Endpoint | Purpose | Notes |
+|---|---|---|
+| `GET /fashioners?location=&specialism=&search=` | Browse / search fashioners | Paginated, returns the `Fashioner` shape (see `src/types/domain.ts`) |
+| `GET /fashioners/:id` | Profile page | Include `catalogs[]`, ratings, reviewCount, completedJobs, avgTurnaroundDays, proSubscriber |
+| `GET /fashioners/:id/catalogs` | Catalog list (if separate from profile) | Each catalog has `visibility: 'public'\|'premium'` |
+| `GET /designs/:id` | Design detail | Premium designs gated server-side (Itta Plus subscription check) |
+| `POST /sew-requests` | Submit a sew request | Carries fashionerId, designRef, measurementProfileId, fabricHandling, budget, timeline, notes |
+| `GET /sew-requests` (mine) | Sewee's own requests | Filter by `status` |
+| `GET /orders` (mine) | Order list w/ stats | Sewee filter: their own |
+| `GET /orders/:id` | Order detail | Must include `milestones[]` with stage + reachedAt + note + photos |
+| `PATCH /orders/:id/milestones/:stage` | Fashioner updates a milestone | Photos uploaded via multipart |
+| `GET /sew-posts` | Public sew post list | For Sewee Posts tab + home peek |
+| `POST /sew-posts` | Sewee creates a public post | |
+| `POST /sew-posts/:id/bids` | Fashioner places a bid | amount + days + message |
+| `GET /fabrics` | Fabric marketplace | Filter by category, price, location |
+| `POST /fabrics/:id/orders` | Buy fabric (ship to fashioner option) | |
+| `GET /measurement-profiles` (mine) | Sewee's saved measurement profiles | Round 2 surface — see expanded spec below |
+| `POST /measurement-profiles` | Create a new profile | `{ label, unitPreference }` |
+| `PATCH /measurement-profiles/:id` | Update label / unit / default flag | Multiple profiles per Sewee; one default |
+| `PATCH /measurement-profiles/:id/zones/:zone` | Update one zone value | `{ valueCm: number }` — stored in cm regardless of UI unit |
+| `DELETE /measurement-profiles/:id` | Remove a profile | If it was default, backend promotes the next one |
+
+All endpoints should follow the existing envelope: `{ data, message? }`.
+
+---
+
+### 4. Fashion ID resolver endpoint
+**Need:** A single lookup endpoint that takes any `ITT-{TYPE}-{4 DIGITS}` ID and returns the resource (Design, Fabric, Catalog, Post, or User). This is a core viral loop mechanic per the system prompt.
+
+```
+GET /fashion-id/:id
+→ 200 { type: 'D'|'F'|'C'|'P'|'U', resource: { ... } }
+→ 404 { message: 'Not found' }
+```
+
+The frontend's search bar (Home page) should accept this format and route to the resolver. Reserved letters: `D`=Design, `F`=Fabric, `C`=Catalog, `P`=Post, `U`=User/profile.
+
+---
+
+### 5. Auth response shape: include role consistently
+**Symptom:** `POST /auth/login` and `POST /auth/register` return `data.role` *sometimes*. The frontend currently falls back to whatever role the user *tried* to sign in as.
+
+**Suggested:** Always return:
+
+```json
+{
+  "data": {
+    "id": "...",
+    "name": "...",
+    "email": "...",
+    "role": "sewee",
+    "avatar": "...",
+    "location": "...",
+    "created_at": "..."
+  },
+  "token": "..."
+}
+```
+
+For login, the role comes from the DB. The expected-role fallback in the frontend is a hack to be removed once the response is reliable.
+
+---
+
+## 🟢 Open — Nice-to-have
+
+### 6. Premium catalog gating, server-side
+Per system prompt: "Premium content gating is enforced server-side. The client never receives full premium data without verified entitlement."
+
+**Need:** when a non-Itta-Plus Sewee fetches a premium catalog or design, return a stripped/blurred preview shape, not the real data. The frontend can render the lock UI from a single `gated: true` flag.
+
+---
+
+### 7. Order timeline real-time updates
+**Need:** WebSocket channel or polling endpoint so the Sewee's order detail screen reflects new milestones/photos without a manual refresh. Laravel Echo + Pusher/Reverb is fine.
+
+---
+
+### 8. Measurement versioning
+Per system prompt: measurements are versioned. If a Sewee edits their measurements while a job is in progress, the Fashioner should be notified and able to view the new version vs. the version attached at request time.
+
+---
+
+## 🟡 Round 2 additions (measurement profile system)
+
+### 9. Measurement profile data model
+Frontend Round 2 ships the Sewee measurement system. The on-the-wire shape it expects matches `MeasurementProfile` in `src/types/domain.ts`:
+
+```ts
+{
+  id: string;
+  seweeId: string;
+  label: string;             // user-given, e.g. "Current", "Formal wear"
+  isDefault: boolean;        // exactly one default per sewee
+  values: {                  // partial — sewee fills these in over time
+    shoulder?: number;       // ALL VALUES IN CENTIMETRES, regardless of unitPreference
+    bust?: number;
+    waist?: number;
+    hip?: number;
+    sleeve?: number;
+    inseam?: number;
+  };
+  unitPreference: 'cm' | 'in'; // UI display preference only; storage is always cm
+  updatedAt: string;         // ISO timestamp
+}
+```
+
+**Constraints the backend should enforce:**
+- A Sewee has **at most one default profile** at a time. Setting a profile as default must atomically unset the previous default.
+- Deleting the default must promote another profile to default (the next-most-recently-updated is fine).
+- `values.*` validated against a sane range (see `src/data/measurement-zones.ts` for cm ranges).
+- `seweeId` derived from the auth token — never trusted from the request body.
+
+### 10. Auto-attach measurement profile to `POST /sew-requests`
+**Need:** the sew request payload carries `measurementProfileId`. Backend should:
+1. Reject the request if the profile doesn't belong to the authenticated Sewee.
+2. **Snapshot** the profile's `values` into the sew request at creation time (per item #8 above — versioning). Subsequent edits to the profile do NOT mutate the snapshot on existing requests/orders.
+
+### 11. Measurement completion isn't blocking
+The frontend allows sending a sew request with a partial profile (currently shows "X% complete" warning). The backend should accept partial profiles but include the completion% in the request payload visible to the Fashioner so they can ask for missing measurements before accepting.
+
+---
+
+## 🟢 Round 3–5 frontend stance (no backend dependency)
+
+**Update — auth is now mocked too.** Per user direction the frontend ships entirely self-contained — `src/services/api/auth.ts` no longer hits the Laravel backend. Two demo presets (`sewee@itta.demo` / `fashioner@itta.demo`, password `demo`) are surfaced as one-tap buttons on the login page. Any other email/password also works; role is inferred from the email (contains "fashion"/"tailor"/"designer" → Fashioner, otherwise Sewee).
+
+To re-enable real backend auth:
+1. Restore the alova-based implementation in `src/services/api/auth.ts` (kept in git history; the contract — `login`, `register`, `me`, `logout` returning `AuthResponse`-shaped data — is preserved).
+2. Re-add the `setUnauthorizedHandler` call in `src/main.ts` so 401s bounce to login.
+3. The mock can stay as the offline-dev fallback.
+
+Other (non-auth) frontend stance:
+
+What this means for the backend team:
+
+- The **shape** of every mocked endpoint matches the type definitions in `src/types/domain.ts`. When you implement the real endpoints, return the same shapes and the swap-in is a one-file change per resource (each `src/services/api/*.ts` currently calls `mock.ts` — swap that to `alova.Get/Post/Patch(...)`).
+- All API endpoint asks (items 3–11 above) are still the canonical list.
+- The Round 3/4/5 surfaces (Sewee posts/marketplace/notifications/search, Fashioner dashboard/inbox/jobs/listings/bids/profile, settings, subscription page) all exist and are functional with mocks — including state transitions like accept/decline, place bid, milestone advance, set-default-profile, mark-notification-read. When endpoints land, those state changes need to persist server-side.
+
+### 12. New domain shapes introduced in Round 3/4
+
+Frontend now models these resources (see `src/types/domain.ts`):
+
+- **Bid** — Fashioner's offer on a Sew Post. Status: `'pending' | 'shortlisted' | 'accepted' | 'declined'`. Accepting a bid must atomically decline siblings on the same post and auto-create a Sew Request → Order.
+- **Review** — Sewee→Fashioner after completed order. Fashioner can reply once.
+- **PortfolioItem** — image card on Fashioner profile (separate from catalog/design records).
+- **Notification** — recipient-role-scoped, has `read: boolean`, kind, optional `href` for deep-link.
+
+Endpoints needed:
+
+- `GET /sew-posts/:id/bids`, `POST /sew-posts/:id/bids`, `PATCH /bids/:id` (shortlist/accept/decline)
+- `GET /fashioners/:id/reviews`, `POST /orders/:id/review` (Sewee writes), `POST /reviews/:id/reply` (Fashioner replies)
+- `GET /fashioners/:id/portfolio`, `POST /fashioners/me/portfolio` (multipart upload)
+- `GET /notifications`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`
+
+### 13. Fashioner inbox endpoint
+
+The Fashioner Requests Inbox shows direct sew requests from Sewees (separate from public Sew Posts). Endpoint shape — see `FashionerInboxItem` in `src/data/mock.ts`:
+
+```
+GET /fashioner/inbox             → list, filterable by status
+GET /fashioner/inbox/:id         → detail
+POST /fashioner/inbox/:id/accept → status='accepted', auto-creates Order
+POST /fashioner/inbox/:id/decline
+POST /fashioner/inbox/:id/reply  → status='replied', opens message thread
+```
+
+### 14. Subscription / payments (Itta Plus + Pro)
+
+`/settings/subscription` shows plan + feature list + monthly price. The CTA is a no-op today. Needed:
+
+- `GET /subscription` — current plan, status, next billing date, trial end
+- `POST /subscription` — start subscription (returns Stripe/Paystack checkout session URL)
+- `DELETE /subscription` — cancel (stays active until next billing date)
+- Webhooks → flip `proSubscriber` / `plusSubscriber` flags on the user record
+- Tax / VAT handling for Nigeria
+
+### 15. Search
+
+`/sewee/search` runs client-side filtering across the mock lists. Backend needs a single `GET /search?q=&type=` endpoint (or one per type) that searches fashioners + designs + fabrics + posts in one shot. Also wire the Fashion ID lookup (item #4) so pasting `ITT-D-XXXX` routes directly to the resource detail.
+
+---
+
+## ✅ Done
+
+_(Nothing yet — backend hasn't picked up any items from this list.)_
+
+---
+
+## How to use this file
+
+- **Frontend dev** adds items here when they discover something the backend doesn't support.
+- Each item should have: symptom (what we saw), why (root cause when known), and a concrete fix suggestion.
+- **Backend dev** moves items to ✅ Done with date + commit reference when verified.
+- Keep entries terse but specific enough that a backend engineer who hasn't read the conversation can act on them.

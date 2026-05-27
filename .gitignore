@@ -35,3 +35,6 @@ yarn-error.log*
 
 # local .env files
 .env.local*
+
+# local planning notes (not committed)
+ROUND_7_PLAN.md
