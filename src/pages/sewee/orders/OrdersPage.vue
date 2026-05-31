@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
+import HeroDecor from '@/components/layout/HeroDecor.vue';
 import OrderCard from '@/components/domain/OrderCard.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -45,14 +46,7 @@ function goToOrder(id: string) {
     class="relative overflow-hidden text-white px-5 pt-12 pb-5"
     style="background: linear-gradient(155deg, #0d1b2a 0%, #1b2d45 55%, #2e4057 130%)"
   >
-    <div
-      class="absolute -top-14 -right-12 w-48 h-48 rounded-full"
-      style="background: rgba(201, 168, 76, 0.08)"
-    />
-    <div
-      class="absolute -bottom-20 -left-8 w-40 h-40 rounded-full"
-      style="background: rgba(74, 111, 165, 0.15)"
-    />
+    <HeroDecor />
     <div class="relative z-10 flex items-center justify-between mb-3.5">
       <BackButton fallback="/sewee" tone="dark" />
       <h1 class="text-base font-bold">My orders</h1>

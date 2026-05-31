@@ -31,9 +31,9 @@ const items = computed(() => (auth.role === 'fashioner' ? fashionerItems : sewee
 <template>
   <div class="min-h-screen bg-cream pb-[88px]">
     <RouterView v-slot="{ Component, route }">
-      <Transition name="page" mode="out-in">
-        <component :is="Component" :key="route.path" />
-      </Transition>
+      <div :key="route.path" class="route-fade">
+        <component :is="Component" />
+      </div>
     </RouterView>
     <BottomNav :items="items" />
   </div>

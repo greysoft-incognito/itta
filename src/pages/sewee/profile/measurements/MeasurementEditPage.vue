@@ -59,9 +59,10 @@ async function saveZone(cm: number) {
   activeZone.value = next?.zone ?? null;
 }
 
-async function changeUnit(u: 'cm' | 'in') {
+async function toggleUnit() {
   if (!profile.value) return;
-  await store.setUnit(profile.value.id, u);
+  // Storage is always cm — switching unit just changes how values display/enter.
+  await store.setUnit(profile.value.id, unit.value === 'cm' ? 'in' : 'cm');
 }
 
 function done() {
@@ -72,7 +73,13 @@ function done() {
 <template>
   <TopBar :title="profile?.label ?? 'Measurements'" back-fallback="/sewee/profile/measurements" tone="dark">
     <template v-if="profile" #action>
-      <span class="text-xs text-white/70 font-semibold">{{ unit.toUpperCase() }}</span>
+      <button
+        type="button"
+        class="text-xs font-bold text-white/90 bg-white/10 rounded-full px-3 py-1.5"
+        @click="toggleUnit"
+      >
+        {{ unit === 'cm' ? 'cm → in' : 'in → cm' }}
+      </button>
     </template>
   </TopBar>
 
@@ -167,7 +174,6 @@ function done() {
     :zone="activeZone"
     :unit="unit"
     :current-cm="activeZone ? (measured[activeZone] as number | undefined) : undefined"
-    @update:unit="changeUnit"
     @save="saveZone"
   />
 </template>

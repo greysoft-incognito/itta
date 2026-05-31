@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
+import HeroDecor from '@/components/layout/HeroDecor.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
@@ -10,13 +11,17 @@ import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import { ordersApi } from '@/services/api/orders';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
+import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
+import type { Order, MilestoneStage } from '@/types/domain';
 
 const ui = useUiStore();
-import type { Order, MilestoneStage } from '@/types/domain';
 
 const route = useRoute();
 const order = ref<Order | null>(null);
 const loading = ref(true);
+
+const deadline = computed(() => (order.value ? orderDeadline(order.value) : null));
+const deadlineMeta = computed(() => (deadline.value ? deadlineStateLabel(deadline.value.state) : null));
 
 const showUpdate = ref(false);
 const noteInput = ref('');
@@ -79,7 +84,7 @@ async function publishUpdate() {
   <template v-else-if="order">
     <!-- Hero -->
     <section class="relative overflow-hidden text-white px-5 pt-12 pb-5" style="background: linear-gradient(160deg,#0D1B2A,#1B2D45)">
-      <div class="absolute -top-12 -right-10 w-44 h-44 rounded-full" style="background:rgba(201,168,76,0.1)" />
+    <HeroDecor />
       <div class="relative z-10 flex items-center justify-between mb-4">
         <BackButton fallback="/fashioner/jobs" tone="dark" />
         <h1 class="text-base font-bold">{{ order.fashionId }}</h1>
@@ -125,6 +130,39 @@ async function publishUpdate() {
         >
           Update
         </button>
+      </div>
+    </section>
+
+    <!-- Delivery deadline -->
+    <section v-if="deadline && deadlineMeta" class="px-5 pt-1">
+      <div
+        :class="[
+          'rounded-card px-4 py-3 flex items-center gap-3 border',
+          deadlineMeta.tone === 'teal' && 'bg-teal-light border-teal/30',
+          deadlineMeta.tone === 'gold' && 'bg-gold-light border-gold/30',
+          deadlineMeta.tone === 'coral' && 'bg-coral-light border-coral/30',
+          deadlineMeta.tone === 'navy' && 'bg-warm border-line',
+        ]"
+      >
+        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-ink-2 fill-none flex-shrink-0" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-bold text-ink-1">{{ deadlineMeta.label }}</div>
+          <div class="text-[12px] text-ink-2 mt-0.5">
+            <template v-if="deadline.state === 'on-track' || deadline.state === 'due-soon'">
+              Deliver within {{ Math.max(0, deadline.daysLeft) }} day{{ deadline.daysLeft === 1 ? '' : 's' }}
+              to protect your reliability
+            </template>
+            <template v-else-if="deadline.state === 'overdue'">
+              {{ Math.abs(deadline.daysLeft) }} day{{ deadline.daysLeft === -1 ? '' : 's' }} overdue — this is hurting your rating
+            </template>
+            <template v-else>
+              Final deadline {{ new Date(deadline.finalDeadline).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' }) }}
+            </template>
+          </div>
+        </div>
       </div>
     </section>
 

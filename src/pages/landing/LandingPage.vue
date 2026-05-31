@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HeroDecor from '@/components/layout/HeroDecor.vue';
 import { ref } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -28,14 +29,7 @@ async function loginAsDemo(role: UserRole) {
       class="relative overflow-hidden text-white px-6 pt-12 pb-14"
       style="background: linear-gradient(155deg, #0d1b2a 0%, #1b2d45 55%, #2e4057 130%)"
     >
-      <div
-        class="absolute -top-14 -right-12 w-48 h-48 rounded-full"
-        style="background: rgba(201, 168, 76, 0.1)"
-      />
-      <div
-        class="absolute -bottom-20 -left-8 w-40 h-40 rounded-full"
-        style="background: rgba(74, 111, 165, 0.15)"
-      />
+    <HeroDecor />
 
       <div class="relative z-10">
         <div class="font-display text-4xl font-extrabold tracking-tight">

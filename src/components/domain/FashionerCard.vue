@@ -16,11 +16,15 @@ interface Props {
     | 'proSubscriber'
     | 'online'
     | 'avatarUrl'
+    | 'reliabilityScore'
   >;
 }
 const props = defineProps<Props>();
 const imageSrc = computed(() => props.fashioner.avatarUrl || avatarImage(props.fashioner.id));
 const specStr = computed(() => props.fashioner.specialisms.slice(0, 3).join(' · '));
+const oftenLate = computed(
+  () => props.fashioner.reliabilityScore != null && props.fashioner.reliabilityScore < 60,
+);
 </script>
 
 <template>
@@ -44,6 +48,12 @@ const specStr = computed(() => props.fashioner.specialisms.slice(0, 3).join(' ·
         v-if="fashioner.online"
         class="absolute bottom-2 left-2 w-2.5 h-2.5 rounded-full bg-[#4DE87A] border-2 border-white z-10"
       />
+      <span
+        v-if="oftenLate"
+        class="absolute bottom-2 right-2 bg-coral text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded-md tracking-wide z-10"
+      >
+        ⚠ OFTEN LATE
+      </span>
     </div>
     <div class="px-3 py-2.5">
       <div class="text-xs font-bold text-ink-1 truncate">{{ fashioner.name }}</div>

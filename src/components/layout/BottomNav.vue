@@ -13,7 +13,7 @@ export interface NavItem {
 interface Props {
   items: NavItem[];
 }
-defineProps<Props>();
+const props = defineProps<Props>();
 
 const route = useRoute();
 const auth = useAuthStore();
@@ -27,10 +27,28 @@ function showDot(item: NavItem): boolean {
   return item.icon === 'profile' && hasUnread.value;
 }
 
+// Role roots only match exactly (otherwise "/sewee" prefixes every route).
+const ROLE_ROOTS = new Set(['/sewee', '/fashioner', '/']);
+
+function matchLen(item: NavItem): number {
+  if (route.path === item.to) return item.to.length;
+  if (ROLE_ROOTS.has(item.to)) return -1; // roots: exact only
+  if (route.path.startsWith(item.to + '/')) return item.to.length;
+  return -1;
+}
+
+// Highlight only the single best (longest) matching tab.
+const activeTo = computed(() => {
+  let best: { to: string; len: number } | null = null;
+  for (const item of props.items) {
+    const len = matchLen(item);
+    if (len >= 0 && (!best || len > best.len)) best = { to: item.to, len };
+  }
+  return best?.to ?? null;
+});
+
 function isActive(to: string): boolean {
-  if (to === route.path) return true;
-  if (to !== '/' && route.path.startsWith(to)) return true;
-  return false;
+  return activeTo.value === to;
 }
 </script>
 

@@ -36,7 +36,7 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
     children: [
       { path: '', name: 'marketplace', component: () => import('@/pages/sewee/market/FabricMarketplacePage.vue') },
-      { path: ':id', name: 'fabric', component: () => import('@/pages/sewee/market/FabricDetailPage.vue') },
+      { path: ':id', name: 'market-product', component: () => import('@/pages/sewee/market/MarketProductDetailPage.vue') },
     ],
   },
   {
@@ -302,6 +302,38 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/pages/settings/AboutPage.vue'),
       },
     ],
+  },
+
+  // ─── Public Sewee profiles (any authed viewer) ──────────────────────────────
+  {
+    path: '/sewees',
+    meta: { requiresAuth: true },
+    component: () => import('@/layouts/SharedLayout.vue'),
+    children: [
+      {
+        path: ':id',
+        name: 'sewee-public-profile',
+        component: () => import('@/pages/sewees/SeweeProfilePublicPage.vue'),
+      },
+    ],
+  },
+
+  // ─── Rewards (shared, both roles) ───────────────────────────────────────────
+  {
+    path: '/rewards',
+    meta: { requiresAuth: true },
+    component: () => import('@/layouts/SharedLayout.vue'),
+    children: [
+      { path: '', name: 'rewards', component: () => import('@/pages/rewards/RewardsPage.vue') },
+    ],
+  },
+
+  // ─── Dev-only: exercise the gamification engine (not linked in nav) ─────────
+  {
+    path: '/dev/gamification',
+    name: 'dev.gamification',
+    meta: { public: true },
+    component: () => import('@/pages/dev/GamificationDevPage.vue'),
   },
 
   {

@@ -2,6 +2,7 @@
 import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
+import HeroDecor from '@/components/layout/HeroDecor.vue';
 import { sewPostsApi, type SewPostFilters } from '@/services/api/sew-posts';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
@@ -38,7 +39,7 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
 
 <template>
   <section class="relative px-5 pt-12 pb-5 overflow-hidden text-white" style="background: linear-gradient(155deg,#0D1B2A,#1B2D45)">
-    <div class="absolute -top-12 -right-10 w-44 h-44 rounded-full" style="background:rgba(201,168,76,0.12)" />
+    <HeroDecor />
     <div class="relative z-10 flex items-center justify-between mb-3.5">
       <BackButton fallback="/fashioner" tone="dark" />
       <h1 class="text-base font-bold">Public sew posts</h1>

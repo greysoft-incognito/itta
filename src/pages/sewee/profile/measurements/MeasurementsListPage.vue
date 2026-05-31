@@ -15,6 +15,7 @@ const store = useMeasurementsStore();
 
 const showCreate = ref(false);
 const newName = ref('Current');
+const newUnit = ref<'cm' | 'in'>('cm');
 const creating = ref(false);
 
 onMounted(() => {
@@ -33,9 +34,10 @@ async function createProfile() {
   if (creating.value) return;
   creating.value = true;
   try {
-    const p = await store.create(newName.value);
+    const p = await store.create(newName.value, newUnit.value);
     showCreate.value = false;
     newName.value = 'Current';
+    newUnit.value = 'cm';
     await router.push(`/sewee/profile/measurements/${p.id}`);
   } finally {
     creating.value = false;
@@ -95,7 +97,7 @@ async function createProfile() {
   <AppBottomSheet
     v-model="showCreate"
     title="New measurement profile"
-    sub="Give it a label so you can tell them apart"
+    sub="Pick a unit now — every measurement in this profile uses it"
   >
     <AppInput
       v-model="newName"
@@ -103,6 +105,32 @@ async function createProfile() {
       placeholder="e.g. Formal wear, Pregnancy, Post-workout"
       autocomplete="off"
     />
+    <div class="mt-4">
+      <span class="block text-xs font-bold text-ink-2 mb-1.5">Measurement unit</span>
+      <div class="flex bg-warm rounded-btn p-1">
+        <button
+          type="button"
+          :class="[
+            'flex-1 py-2.5 rounded-lg text-sm font-bold transition-colors',
+            newUnit === 'cm' ? 'bg-white text-navy-1 shadow-sm' : 'text-ink-3',
+          ]"
+          @click="newUnit = 'cm'"
+        >
+          Centimetres (cm)
+        </button>
+        <button
+          type="button"
+          :class="[
+            'flex-1 py-2.5 rounded-lg text-sm font-bold transition-colors',
+            newUnit === 'in' ? 'bg-white text-navy-1 shadow-sm' : 'text-ink-3',
+          ]"
+          @click="newUnit = 'in'"
+        >
+          Inches (in)
+        </button>
+      </div>
+      <p class="text-[11px] text-ink-3 mt-1.5">You can switch units later — values convert automatically.</p>
+    </div>
     <AppButton variant="primary" :loading="creating" class="mt-4" @click="createProfile">
       Create profile
     </AppButton>

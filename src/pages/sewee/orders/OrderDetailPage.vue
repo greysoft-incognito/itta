@@ -2,15 +2,20 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
+import HeroDecor from '@/components/layout/HeroDecor.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import { ordersApi } from '@/services/api/orders';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
+import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
 import type { Order } from '@/types/domain';
 
 const route = useRoute();
 const order = ref<Order | null>(null);
 const loading = ref(true);
+
+const deadline = computed(() => (order.value ? orderDeadline(order.value) : null));
+const deadlineMeta = computed(() => (deadline.value ? deadlineStateLabel(deadline.value.state) : null));
 
 onMounted(async () => {
   loading.value = true;
@@ -50,10 +55,7 @@ const statusLabel = computed((): string => {
       class="relative overflow-hidden text-white px-5 pt-12 pb-5"
       style="background: linear-gradient(160deg, #0d1b2a, #1b2d45)"
     >
-      <div
-        class="absolute -top-12 -right-10 w-44 h-44 rounded-full"
-        style="background: rgba(201, 168, 76, 0.1)"
-      />
+    <HeroDecor />
       <div class="relative z-10 flex items-center justify-between mb-4">
         <BackButton fallback="/sewee/orders" tone="dark" />
         <h1 class="text-base font-bold">{{ order.fashionId }}</h1>
@@ -82,6 +84,50 @@ const statusLabel = computed((): string => {
           <div class="text-[10px] text-white/40 font-semibold tracking-wider">TOTAL</div>
           <div class="text-xl font-extrabold font-display text-gold">
             {{ formatNaira(order.price) }}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Delivery deadline -->
+    <section v-if="deadline && deadlineMeta" class="px-5 pt-5">
+      <div
+        :class="[
+          'rounded-card p-4 flex items-center gap-3 border',
+          deadlineMeta.tone === 'teal' && 'bg-teal-light border-teal/30',
+          deadlineMeta.tone === 'gold' && 'bg-gold-light border-gold/30',
+          deadlineMeta.tone === 'coral' && 'bg-coral-light border-coral/30',
+          deadlineMeta.tone === 'navy' && 'bg-warm border-line',
+        ]"
+      >
+        <div
+          :class="[
+            'w-10 h-10 rounded-[14px] grid place-items-center flex-shrink-0',
+            deadlineMeta.tone === 'teal' && 'bg-teal text-white',
+            deadlineMeta.tone === 'gold' && 'bg-gold text-navy-1',
+            deadlineMeta.tone === 'coral' && 'bg-coral text-white',
+            deadlineMeta.tone === 'navy' && 'bg-navy-1 text-white',
+          ]"
+        >
+          <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-current fill-none" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-bold text-ink-1">{{ deadlineMeta.label }}</div>
+          <div class="text-[12px] text-ink-2 mt-0.5">
+            <template v-if="deadline.state === 'on-track' || deadline.state === 'due-soon'">
+              Final deadline in {{ Math.max(0, deadline.daysLeft) }} day{{ deadline.daysLeft === 1 ? '' : 's' }}
+              ({{ new Date(deadline.finalDeadline).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' }) }})
+            </template>
+            <template v-else-if="deadline.state === 'overdue'">
+              {{ Math.abs(deadline.daysLeft) }} day{{ deadline.daysLeft === -1 ? '' : 's' }} past the final deadline
+            </template>
+            <template v-else>
+              Promised {{ new Date(deadline.promisedDate).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' }) }}
+              · {{ deadline.graceDays }}-day grace
+            </template>
           </div>
         </div>
       </div>

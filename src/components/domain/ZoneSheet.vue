@@ -14,7 +14,6 @@ interface Props {
 const props = defineProps<Props>();
 const emit = defineEmits<{
   'update:modelValue': [v: boolean];
-  'update:unit': [u: 'cm' | 'in'];
   save: [cm: number];
 }>();
 
@@ -46,16 +45,6 @@ const rangeLabel = computed(() => {
   }
   return `${meta.value.minCm}–${meta.value.maxCm} cm`;
 });
-
-function setUnit(u: 'cm' | 'in') {
-  if (u === props.unit) return;
-  // Convert visible input value so the user sees their number flip units
-  const num = parseFloat(inputValue.value);
-  if (!Number.isNaN(num)) {
-    inputValue.value = u === 'in' ? cmToIn(num).toFixed(1) : inToCm(num).toFixed(1);
-  }
-  emit('update:unit', u);
-}
 
 function attemptSave() {
   if (!meta.value) return;
@@ -100,38 +89,21 @@ function onKeydown(e: KeyboardEvent) {
         <p class="text-xs text-navy-1 leading-relaxed">{{ meta.guide }}</p>
       </div>
 
-      <!-- Input + unit toggle -->
+      <!-- Input with locked unit suffix (unit is chosen per profile) -->
       <div class="flex gap-2.5 items-center mb-1">
-        <input
-          v-model="inputValue"
-          type="number"
-          inputmode="decimal"
-          step="0.1"
-          :placeholder="unit === 'in' ? '0.0' : '0.0'"
-          class="flex-1 h-14 bg-white border-[1.5px] border-line rounded-[14px] px-4 text-2xl font-extrabold text-navy-1 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
-          @keydown="onKeydown"
-        />
-        <div class="flex bg-warm rounded-xl p-1">
-          <button
-            type="button"
-            :class="[
-              'px-3.5 py-3 rounded-lg text-xs font-bold transition-colors',
-              unit === 'cm' ? 'bg-white text-navy-1 shadow-sm' : 'text-ink-3',
-            ]"
-            @click="setUnit('cm')"
-          >
-            cm
-          </button>
-          <button
-            type="button"
-            :class="[
-              'px-3.5 py-3 rounded-lg text-xs font-bold transition-colors',
-              unit === 'in' ? 'bg-white text-navy-1 shadow-sm' : 'text-ink-3',
-            ]"
-            @click="setUnit('in')"
-          >
-            in
-          </button>
+        <div class="relative flex-1">
+          <input
+            v-model="inputValue"
+            type="number"
+            inputmode="decimal"
+            step="0.1"
+            placeholder="0.0"
+            class="w-full h-14 bg-white border-[1.5px] border-line rounded-[14px] pl-4 pr-14 text-2xl font-extrabold text-navy-1 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+            @keydown="onKeydown"
+          />
+          <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-ink-3">
+            {{ unit }}
+          </span>
         </div>
       </div>
       <div class="flex justify-between text-[11px] mb-3">

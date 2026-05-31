@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import BackButton from '@/components/layout/BackButton.vue';
+import HeroDecor from '@/components/layout/HeroDecor.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import { useAuthStore } from '@/stores/auth';
 
@@ -40,8 +41,7 @@ const monthlyPrice = computed(() => (isFashioner.value ? 4500 : 2500));
 
   <!-- Hero -->
   <section class="relative px-5 pt-8 pb-8 overflow-hidden text-white" style="background: linear-gradient(160deg,#0D1B2A,#1B2D45)">
-    <div class="absolute -top-12 -right-10 w-44 h-44 rounded-full" style="background:rgba(201,168,76,0.15)" />
-    <div class="absolute -bottom-16 -left-8 w-36 h-36 rounded-full" style="background:rgba(232,93,74,0.1)" />
+    <HeroDecor />
     <div class="relative z-10">
       <div class="inline-flex items-center gap-1.5 bg-gold/15 border border-gold/30 px-2.5 py-1 rounded-md text-[10px] font-extrabold tracking-wider text-gold mb-3">
         ⚡ FOR {{ audience.toUpperCase() }}
