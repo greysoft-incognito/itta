@@ -17,6 +17,8 @@ export interface UserProfile {
   avatarUrl?: string;
   location?: string;
   createdAt: string;
+  /** Mocked here; server-owned later. Counts how many others follow this user. */
+  followerCount?: number;
 }
 
 export interface Sewee extends UserProfile {
@@ -36,6 +38,8 @@ export interface Fashioner extends UserProfile {
   startingPrice: number;
   proSubscriber: boolean;
   online?: boolean;
+  /** On-time delivery reliability, 0–100. Docks effective rating when low. */
+  reliabilityScore?: number;
   catalogs?: Catalog[];
 }
 
@@ -52,6 +56,14 @@ export interface Catalog {
   designs?: Design[];
 }
 
+/** Product variant — color, material, or other selectable attribute on a product page. */
+export interface ProductVariant {
+  id: string;
+  label: string; // "Royal Blue", "Cotton", "Slim cut"
+  swatch: string; // gradient or solid colour for the swatch dot
+  imageUrl?: string; // optional image to swap into the carousel when selected
+}
+
 export interface Design {
   id: string;
   fashionId: FashionId;
@@ -61,8 +73,14 @@ export interface Design {
   title: string;
   price: number;
   rating?: number;
+  reviewCount?: number;
+  soldCount?: number;
   swatch: string; // gradient or image
   imageUrl?: string; // explicit uploaded image — overrides the auto picsum image
+  /** Multiple images for the product carousel (newer field; falls back to imageUrl). */
+  images?: string[];
+  /** Selectable variants — typically colour for designs. */
+  variants?: ProductVariant[];
   isPremium?: boolean;
   bookmarked?: boolean;
 }
@@ -78,6 +96,49 @@ export interface Fabric {
   sellerName: string;
   sellerLocation?: string;
   bookmarked?: boolean;
+  rating?: number;
+  reviewCount?: number;
+  soldCount?: number;
+  images?: string[];
+  /** Colourway variants — same fabric in different palettes. */
+  colorVariants?: ProductVariant[];
+}
+
+// ─── Marketplace product (unified: ready-made / fabric / accessory) ───────────
+
+export type MarketKind = 'ready-made' | 'fabric' | 'accessory';
+
+export interface MarketProduct {
+  id: string;
+  fashionId: FashionId;
+  kind: MarketKind;
+  category: string; // sub-category label, e.g. 'Agbada' | 'ankara' | 'Caps'
+  name: string;
+  price: number;
+  unit?: string; // fabrics: 'yard' | 'piece' | '5 yards'
+  sizes?: string[]; // ready-made
+  swatch: string;
+  imageUrl?: string;
+  /** Multiple images for the product carousel (newer field; falls back to imageUrl). */
+  images?: string[];
+  /** Selectable colour/material variants. */
+  variants?: ProductVariant[];
+  sellerName: string;
+  sellerLocation?: string;
+  rating?: number;
+  reviewCount?: number;
+  soldCount?: number;
+}
+
+/** Customer review on a product (Design / Fabric / MarketProduct). */
+export interface ProductReview {
+  id: string;
+  productId: string;
+  userName: string;
+  userInitials: string;
+  rating: number; // 0–5
+  body: string;
+  createdAt: string;
 }
 
 // ─── Sew Request ─────────────────────────────────────────────────────────────
@@ -127,6 +188,10 @@ export interface SewPost {
   location?: string;
   createdAt: string;
   bidCount: number;
+  /** Uploaded photos (data URLs in mock; remote URLs in prod). */
+  images?: string[];
+  /** Fashion IDs of public styles the poster tagged (Designs / Fabrics). Resolved to visuals. */
+  taggedStyleIds?: FashionId[];
 }
 
 // ─── Order ───────────────────────────────────────────────────────────────────
@@ -165,6 +230,10 @@ export interface Order {
   milestones: Milestone[];
   startedAt: string;
   etaDays?: number;
+  /** Tailor's estimated completion date. Drives the Delivery Deadline. */
+  promisedDate?: string;
+  /** Actual delivery timestamp (mirrors the 'delivered' milestone reachedAt). */
+  deliveredDate?: string;
 }
 
 // ─── Measurement ─────────────────────────────────────────────────────────────
@@ -228,13 +297,7 @@ export interface PortfolioItem {
 
 // ─── Notification ────────────────────────────────────────────────────────────
 
-export type NotificationKind =
-  | 'milestone'
-  | 'bid'
-  | 'request'
-  | 'message'
-  | 'system'
-  | 'order';
+export type NotificationKind = 'milestone' | 'bid' | 'request' | 'message' | 'system' | 'order';
 
 export interface Notification {
   id: string;
@@ -280,4 +343,140 @@ export interface ActivityEvent {
   href?: string;
   iconTone?: 'gold' | 'teal' | 'coral' | 'navy';
   createdAt: string;
+}
+
+// ─── Gamification ────────────────────────────────────────────────────────────
+// Three orthogonal scores: XP/tier (reputation, value-only, losable for fashioners),
+// coins (spendable engagement currency), streak (daily habit). Server-authoritative;
+// the client displays + celebrates only. See GAMIFICATION_PLAN.md.
+
+/** Sewee gem ladder (loyalty / buyer-trust). */
+export type SeweeTierKey = 'silver' | 'gold' | 'diamond';
+/** Fashioner craft ladder (maker reputation). */
+export type FashionerTierKey = 'apprentice' | 'tailor' | 'master' | 'couturier' | 'atelier';
+export type TierKey = SeweeTierKey | FashionerTierKey;
+
+/** Maintenance gates a fashioner must *currently* meet to hold a tier (losable). */
+export interface TierGates {
+  reliability?: number;
+  rating?: number;
+  completedOrders?: number;
+  paidOrders?: number;
+}
+
+export interface TierDef {
+  key: TierKey;
+  role: UserRole;
+  order: number; // 0-based rank within the ladder
+  label: string;
+  xpFloor: number; // monotonic unlock — never lost
+  gates?: TierGates; // current maintenance requirements (drives decay)
+  tone: 'gold' | 'teal' | 'coral' | 'navy' | 'plum'; // badge colour token
+}
+
+/** Events the rules engine consumes. Value events grant XP; engagement events grant coins only. */
+export type GamificationEventType =
+  | 'app-open'
+  | 'design-saved'
+  | 'marketplace-viewed'
+  | 'fashioner-viewed'
+  | 'fashioner-followed'
+  | 'measurement-updated'
+  | 'measurement-profile-completed'
+  | 'profile-completed'
+  | 'order-placed'
+  | 'order-completed'
+  | 'review-left'
+  | 'five-star-received'
+  | 'request-responded'
+  | 'milestone-updated'
+  | 'bid-placed'
+  | 'review-replied'
+  | 'portfolio-published'
+  | 'catalog-created'
+  | 'referral-signup'
+  | 'referral-converted';
+
+export interface GamificationEvent {
+  type: GamificationEventType;
+  /** Idempotency key — the same key is never applied twice. */
+  key?: string;
+  meta?: Record<string, string | number | boolean>;
+  at?: string; // ISO; defaults to now
+}
+
+export interface CoinLedgerEntry {
+  id: string;
+  delta: number; // + earn, − spend
+  reason: string; // e.g. 'daily-open', 'quest:save-design', 'sink:boost-post'
+  balanceAfter: number;
+  createdAt: string;
+  capped?: boolean; // counted against the daily earn cap (grindable sources)
+}
+
+export interface XpEvent {
+  id: string;
+  amount: number;
+  reason: string;
+  createdAt: string;
+}
+
+export type QuestCadence = 'daily' | 'weekly' | 'milestone' | 'seasonal';
+
+export interface QuestDef {
+  id: string;
+  role: UserRole | 'both';
+  cadence: QuestCadence;
+  title: string;
+  description?: string;
+  event: GamificationEventType; // event that advances this quest
+  target: number; // occurrences needed to complete
+  coinReward: number;
+  xpReward?: number; // usually 0 for daily/browse; >0 for value milestones
+  activeFrom?: string; // seasonal window (ISO)
+  activeTo?: string;
+}
+
+export interface QuestProgress {
+  questId: string;
+  count: number;
+  completed: boolean;
+  claimed: boolean;
+  /** Reset bucket: 'YYYY-MM-DD' (daily), 'YYYY-Www' (weekly), 'once' (milestone). */
+  period: string;
+  updatedAt: string;
+}
+
+export interface GamificationStreak {
+  current: number;
+  longest: number;
+  lastOpenDate: string; // 'YYYY-MM-DD'
+  freezes: number; // available streak freezes
+}
+
+/** Progression inputs the tier math reads. Server owns these; mirrored here for the mock. */
+export interface GamificationStats {
+  completedOrders: number;
+  paidOrders: number;
+  reviewsLeft: number;
+  fiveStarReviews: number;
+  referralsConverted: number;
+  reliability: number; // mirrors Fashioner.reliabilityScore
+  rating: number; // mirrors Fashioner.rating
+}
+
+export interface GamificationProfile {
+  userId: string;
+  role: UserRole;
+  coins: number; // current balance (ledger sum)
+  xp: number; // monotonic
+  tierKey: TierKey;
+  streak: GamificationStreak;
+  stats: GamificationStats;
+  questProgress: QuestProgress[];
+  claimable: string[]; // questIds completed and awaiting claim
+  coinLedger: CoinLedgerEntry[];
+  xpEvents: XpEvent[];
+  processedEvents: string[]; // idempotency keys already applied
+  updatedAt: string;
 }

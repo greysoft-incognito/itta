@@ -6,6 +6,32 @@ Status legend: 🔴 Blocker · 🟡 Important · 🟢 Nice-to-have · ✅ Done
 
 ---
 
+## 🟡 Delivery Deadline + Reliability (Round 8)
+
+The frontend now models an on-time-delivery system. **The server must own this math** — the client only displays it (see `src/utils/deadline.ts` for the exact formulas the UI uses).
+
+**Per order:**
+- `promisedDate` — tailor's estimated completion (set on accept / from the accepted bid's `estimatedDays`).
+- `graceDays` — auto, `min(10, max(2, ceil(promisedDurationDays * 0.25)))` where duration = promisedDate − startedAt.
+- `finalDeadline = promisedDate + graceDays`.
+- `deliveredDate` — when the `delivered` milestone is reached.
+- `deadlineState`: `on-track | due-soon (≤2d) | overdue | met | breached`.
+
+**Reliability (per fashioner, 0–100):** start 100, apply per completed order over a rolling window (last ~20):
+| Outcome | Condition | Δ |
+|---|---|---|
+| Early | delivered ≤ promised − 1d | +3 |
+| On time | promised − 1d < delivered ≤ promised | +2 |
+| Within grace | promised < delivered ≤ finalDeadline | −1/day late (min −graceDays) |
+| Breached | delivered > finalDeadline (or now > finalDeadline, undelivered) | −15 − 2/day past |
+
+- `reliabilityScore = clamp(0,100, 100 + Σ deltas)`.
+- **Effective rating** shown to Sewees = `baseRating − round((100−score)/100 × 0.6, 1)` (up to −0.6★).
+- `score < 60` → "Often late" label on cards/profile.
+- Server must compute these (client can't be trusted with rating math), expose `promisedDate/graceDays/finalDeadline/deliveredDate` on orders and `reliabilityScore` on fashioners, and recompute reliability when orders complete or breach (a scheduled job should flip undelivered-past-deadline orders to breached).
+
+---
+
 ## 🔴 Open — Blockers
 
 ### 1. Registration mail driver fails on staging
