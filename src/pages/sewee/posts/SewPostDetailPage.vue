@@ -1,19 +1,31 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { bidsApi } from '@/services/api/bids';
+import { postVisuals, type PostVisual } from '@/data/mock';
+import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { useWishlistStore } from '@/stores/wishlist';
 import { formatBudgetRange, formatNaira, formatTimeAgo } from '@/utils/format';
-
-const ui = useUiStore();
 import type { SewPost, Bid } from '@/types/domain';
 
-const router = useRouter();
+function resolveDest(v: PostVisual): string {
+  // Tagged-style tap-throughs. Until the Fashion-ID resolver page lands,
+  // route fabrics to the marketplace and designs to a search query.
+  if (v.kind === 'fabric' && v.fashionId) return `/marketplace?tag=${v.fashionId}`;
+  if (v.kind === 'design' && v.fashionId) return `/search?q=${v.fashionId}`;
+  return '#';
+}
 
+const router = useRouter();
 const route = useRoute();
+const auth = useAuthStore();
+const ui = useUiStore();
+const wishlist = useWishlistStore();
+
 const post = ref<SewPost | null>(null);
 const bids = ref<Bid[]>([]);
 const loading = ref(true);
@@ -27,6 +39,9 @@ onMounted(async () => {
   loading.value = false;
 });
 
+const isOwner = computed(() => !!post.value && post.value.seweeId === auth.user?.id);
+const visuals = computed(() => (post.value ? postVisuals(post.value) : []));
+
 const budgetLabel = computed(() => {
   if (!post.value) return '';
   return post.value.budget.kind === 'open'
@@ -36,13 +51,26 @@ const budgetLabel = computed(() => {
 
 const sortedBids = computed(() =>
   [...bids.value].sort((a, b) => {
-    // shortlisted first, then by amount asc
     const sa = a.status === 'shortlisted' ? 0 : 1;
     const sb = b.status === 'shortlisted' ? 0 : 1;
     if (sa !== sb) return sa - sb;
     return a.amount - b.amount;
   }),
 );
+
+const isFollowing = computed(() =>
+  post.value ? wishlist.hasSewee(post.value.seweeId) : false,
+);
+
+function toggleFollow() {
+  if (!post.value) return;
+  const wasFollowing = isFollowing.value;
+  wishlist.toggleSewee(post.value.seweeId);
+  ui.toast(
+    wasFollowing ? `Unfollowed ${post.value.seweeName}` : `Following ${post.value.seweeName}`,
+    'success',
+  );
+}
 
 async function shortlist(id: string) {
   const updated = await bidsApi.shortlist(id);
@@ -66,27 +94,54 @@ async function accept(id: string) {
 
   <template v-else-if="post">
     <!-- Header -->
-    <section class="px-5 pt-3 pb-3 sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line flex items-center justify-between">
+    <section
+      class="px-5 pt-3 pb-3 sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line flex items-center justify-between"
+    >
       <BackButton fallback="/sewee/posts" />
-      <h1 class="text-base font-bold text-ink-1">Sew post</h1>
+      <h1 class="text-base font-bold text-ink-1">
+        {{ isOwner ? 'Your post' : 'Sew post' }}
+      </h1>
       <span class="w-9 h-9" />
     </section>
 
-    <!-- Post body -->
+    <!-- Caption (poster · body · tags · budget) -->
     <section class="px-5 py-4 border-b border-line">
       <header class="flex items-center gap-3 mb-3">
-        <AppAvatar :name="post.seweeName" size="md" tone="warm" />
-        <div class="min-w-0 flex-1">
-          <div class="text-sm font-bold text-ink-1 truncate">{{ post.seweeName }}</div>
-          <div class="text-[11px] text-ink-3">{{ formatTimeAgo(post.createdAt) }} · {{ post.fashionId }}</div>
-        </div>
+        <RouterLink
+          :to="`/sewees/${post.seweeId}`"
+          class="flex items-center gap-3 min-w-0 flex-1 hover:opacity-90"
+        >
+          <AppAvatar :name="post.seweeName" size="md" tone="warm" />
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-ink-1 truncate">{{ post.seweeName }}</div>
+            <div class="text-[11px] text-ink-3">
+              {{ formatTimeAgo(post.createdAt) }} · {{ post.fashionId }}
+            </div>
+          </div>
+        </RouterLink>
+        <button
+          v-if="!isOwner"
+          type="button"
+          :class="[
+            'text-xs font-extrabold px-3 py-1.5 rounded-btn border-[1.5px] transition-colors tap-press',
+            isFollowing
+              ? 'bg-white text-navy-1 border-navy-1'
+              : 'bg-navy-1 text-white border-navy-1 hover:bg-navy-2',
+          ]"
+          @click="toggleFollow"
+        >
+          {{ isFollowing ? 'Following' : 'Follow' }}
+        </button>
         <span
+          v-else
           :class="[
             'text-[8.5px] font-extrabold px-2.5 py-1 rounded-lg tracking-wider',
             post.budget.kind === 'open' ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
           ]"
         >
-          {{ post.budget.kind === 'open' ? 'OPEN BID' : formatNaira(post.budget.amount ?? 0, { compact: true }) }}
+          {{
+            post.budget.kind === 'open' ? 'OPEN BID' : formatNaira(post.budget.amount ?? 0, { compact: true })
+          }}
         </span>
       </header>
       <p class="text-[15px] text-ink-1 leading-relaxed mb-3">{{ post.body }}</p>
@@ -114,13 +169,48 @@ async function accept(id: string) {
         </div>
         <div>
           <dt class="text-ink-3 font-semibold">Bids</dt>
-          <dd class="text-ink-1 font-bold mt-0.5">{{ bids.length }}</dd>
+          <dd class="text-ink-1 font-bold mt-0.5">{{ post.bidCount }}</dd>
         </div>
       </dl>
     </section>
 
-    <!-- Bids -->
-    <section class="px-5 py-4">
+    <!-- Visuals (uploaded images + tagged-style references) — DOWN -->
+    <section v-if="visuals.length" class="px-5 py-4 border-b border-line">
+      <div class="grid grid-cols-2 gap-2">
+        <RouterLink
+          v-for="(v, i) in visuals"
+          :key="`${v.kind}-${i}`"
+          :to="v.kind !== 'upload' && v.fashionId ? resolveDest(v) : '#'"
+          :class="['relative aspect-square rounded-[14px] overflow-hidden bg-warm block', v.kind === 'upload' && 'pointer-events-none']"
+        >
+          <img
+            v-if="v.src"
+            :src="v.src"
+            :alt="v.label ?? 'Post visual'"
+            loading="lazy"
+            class="absolute inset-0 w-full h-full object-cover"
+          />
+          <div
+            class="absolute inset-0 mix-blend-multiply opacity-40"
+            :style="{ background: v.swatch }"
+          />
+          <div
+            v-if="v.kind !== 'upload'"
+            class="absolute inset-x-0 bottom-0 px-2.5 py-1.5 text-white"
+            style="background: linear-gradient(transparent, rgba(13,27,42,0.85))"
+          >
+            <div class="text-[8.5px] font-extrabold tracking-wider uppercase text-gold">
+              Tagged · {{ v.kind }}
+            </div>
+            <div class="text-[11px] font-bold truncate">{{ v.label }}</div>
+            <div v-if="v.fashionId" class="text-[9px] text-white/70 truncate">{{ v.fashionId }}</div>
+          </div>
+        </RouterLink>
+      </div>
+    </section>
+
+    <!-- ── Owner view: bids list with manage actions ── -->
+    <section v-if="isOwner" class="px-5 py-4">
       <h2 class="text-sm font-bold text-ink-1 mb-3">
         {{ bids.length }} bid{{ bids.length === 1 ? '' : 's' }} received
       </h2>
@@ -145,7 +235,13 @@ async function accept(id: string) {
               class="w-10 h-10 rounded-[14px] grid place-items-center font-extrabold text-navy-3 font-display text-base"
               :style="{ background: b.fashionerAvatarSwatch }"
             >
-              {{ b.fashionerName.split(' ').map((s) => s[0]).slice(0, 2).join('') }}
+              {{
+                b.fashionerName
+                  .split(' ')
+                  .map((s) => s[0])
+                  .slice(0, 2)
+                  .join('')
+              }}
             </div>
             <div class="min-w-0 flex-1">
               <div class="text-sm font-bold text-ink-1 flex items-center gap-1.5">
@@ -174,7 +270,9 @@ async function accept(id: string) {
           </header>
           <div class="flex items-end justify-between mb-2.5">
             <div>
-              <div class="text-2xl font-extrabold font-display text-navy-1">{{ formatNaira(b.amount) }}</div>
+              <div class="text-2xl font-extrabold font-display text-navy-1">
+                {{ formatNaira(b.amount) }}
+              </div>
               <div class="text-[11px] text-ink-3 mt-0.5">in {{ b.estimatedDays }} days</div>
             </div>
           </div>
@@ -198,6 +296,40 @@ async function accept(id: string) {
           </div>
         </li>
       </ul>
+    </section>
+
+    <!-- ── Read-only inspiration view (non-owner) ── -->
+    <section v-else class="px-5 py-5">
+      <div class="bg-warm border border-line rounded-card px-4 py-4 text-center">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-8 h-8 stroke-gold mx-auto mb-2 fill-none"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" />
+        </svg>
+        <div class="text-sm font-bold text-ink-1">Trending style</div>
+        <div class="text-[12px] text-ink-3 mt-1 leading-snug">
+          You're viewing {{ post.seweeName.split(' ')[0] }}'s public post for inspiration.
+          {{ post.bidCount }} fashioner{{ post.bidCount === 1 ? ' is' : 's are' }} already bidding.
+        </div>
+        <div class="mt-3 flex gap-2 justify-center">
+          <RouterLink
+            :to="`/sewees/${post.seweeId}`"
+            class="text-xs font-bold border border-line rounded-btn px-3 py-1.5 bg-white hover:border-gold transition-colors"
+          >
+            View profile
+          </RouterLink>
+          <RouterLink
+            to="/sewee/posts/new"
+            class="text-xs font-bold bg-navy-1 text-white rounded-btn px-3 py-1.5 hover:bg-navy-2 transition-colors"
+          >
+            Post a similar style
+          </RouterLink>
+        </div>
+      </div>
     </section>
   </template>
 

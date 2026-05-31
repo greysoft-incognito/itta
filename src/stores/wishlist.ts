@@ -3,7 +3,8 @@ import { defineStore } from 'pinia';
 interface WishlistState {
   designs: string[]; // design ids
   fabrics: string[]; // fabric ids
-  fashioners: string[]; // fashioner ids
+  fashioners: string[]; // fashioner ids you follow
+  sewees: string[]; // sewee ids you follow
   seeded: boolean; // demo seed has run once
 }
 
@@ -12,6 +13,7 @@ export const useWishlistStore = defineStore('wishlist', {
     designs: [],
     fabrics: [],
     fashioners: [],
+    sewees: [],
     seeded: false,
   }),
   persist: {
@@ -21,6 +23,8 @@ export const useWishlistStore = defineStore('wishlist', {
     hasDesign: (s) => (id: string) => s.designs.includes(id),
     hasFabric: (s) => (id: string) => s.fabrics.includes(id),
     hasFashioner: (s) => (id: string) => s.fashioners.includes(id),
+    hasSewee: (s) => (id: string) => s.sewees.includes(id),
+    followingCount: (s) => s.fashioners.length + s.sewees.length,
     totalCount: (s) => s.designs.length + s.fabrics.length + s.fashioners.length,
   },
   actions: {
@@ -39,10 +43,16 @@ export const useWishlistStore = defineStore('wishlist', {
       if (i >= 0) this.fashioners.splice(i, 1);
       else this.fashioners.push(id);
     },
+    toggleSewee(id: string) {
+      const i = this.sewees.indexOf(id);
+      if (i >= 0) this.sewees.splice(i, 1);
+      else this.sewees.push(id);
+    },
     clear() {
       this.designs = [];
       this.fabrics = [];
       this.fashioners = [];
+      this.sewees = [];
     },
     /** One-time demo seed so the Demo Sewee account feels lived-in. */
     seedDemo() {

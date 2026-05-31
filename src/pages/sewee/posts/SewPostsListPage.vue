@@ -2,6 +2,7 @@
 import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
+import HeroDecor from '@/components/layout/HeroDecor.vue';
 import SewPostCard from '@/components/domain/SewPostCard.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
@@ -42,7 +43,7 @@ function createNew() {
 <template>
   <!-- Hero -->
   <section class="relative px-5 pt-12 pb-5 overflow-hidden text-white" style="background: linear-gradient(155deg,#0D1B2A,#1A2840)">
-    <div class="absolute -top-12 -right-10 w-44 h-44 rounded-full" style="background:rgba(201,168,76,0.1)" />
+    <HeroDecor />
     <div class="relative z-10 flex items-center justify-between mb-3.5">
       <BackButton fallback="/sewee" tone="dark" />
       <h1 class="text-base font-bold">Sew posts</h1>
@@ -58,8 +59,10 @@ function createNew() {
       </button>
     </div>
     <div class="relative z-10">
-      <div class="font-display text-2xl mb-1">Open requests</div>
-      <div class="text-xs text-white/45">Post what you want sewn. Fashioners bid.</div>
+      <div class="font-display text-2xl mb-1">Trending styles</div>
+      <div class="text-xs text-white/45">
+        What Sewees are commissioning. Tap to view — or post your own.
+      </div>
     </div>
   </section>
 

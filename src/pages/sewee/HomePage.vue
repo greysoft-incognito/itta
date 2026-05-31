@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import AppCarousel from '@/components/ui/AppCarousel.vue';
+import GamificationBanner from '@/components/gamification/GamificationBanner.vue';
 import FashionerCard from '@/components/domain/FashionerCard.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import FabricMiniCard from '@/components/domain/FabricMiniCard.vue';
@@ -144,6 +145,11 @@ const designsWithBookmark = computed(() =>
       class="text-[9px] font-extrabold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
       >FASHION ID</span
     >
+  </div>
+
+  <!-- Gamification banner (auto-rotating moments) -->
+  <div class="px-5 mb-4">
+    <GamificationBanner />
   </div>
 
   <!-- Hero carousel -->
@@ -336,9 +342,9 @@ const designsWithBookmark = computed(() =>
     </div>
   </RouterLink>
 
-  <!-- Sew post peek -->
+  <!-- Trending styles (public sew posts — read-only inspiration) -->
   <div class="itta-section">
-    <h2 class="itta-section-title">Latest sew posts</h2>
+    <h2 class="itta-section-title">Trending styles</h2>
     <RouterLink to="/sewee/posts" class="itta-section-link">View all ›</RouterLink>
   </div>
   <div class="px-5 grid gap-2.5 stagger">
@@ -354,7 +360,6 @@ const designsWithBookmark = computed(() =>
 
 <script lang="ts">
 import { defineComponent, h } from 'vue';
-import type { HeroSlide } from '@/data/mock';
 import { landscapeImage } from '@/utils/images';
 
 // Tiny presentational sub-component for carousel slides; declared in same file to keep

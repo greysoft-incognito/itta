@@ -41,6 +41,7 @@ const demoSewee: Sewee = {
   location: 'Lagos, Nigeria',
   createdAt: '2025-09-01T00:00:00Z',
   plusSubscriber: false,
+  followerCount: 42,
 };
 
 // Matches mockFashioners[0] so the Fashioner side feels like that fashioner's account
@@ -61,6 +62,7 @@ const demoFashioner: Fashioner = {
   startingPrice: 15000,
   proSubscriber: true,
   online: true,
+  followerCount: 318,
 };
 
 function inferRole(email: string, fallback: UserRole): UserRole {

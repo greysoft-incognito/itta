@@ -2,13 +2,22 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
+import HeroDecor from '@/components/layout/HeroDecor.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import CatalogCard from '@/components/domain/CatalogCard.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import { fashionersApi } from '@/services/api/fashioners';
 import { formatTimeAgo } from '@/utils/format';
 import { squareImage } from '@/utils/images';
+import { reliabilityLabel, effectiveRating } from '@/utils/deadline';
+import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
+import { useWishlistStore } from '@/stores/wishlist';
 import type { Fashioner, PortfolioItem, Review } from '@/types/domain';
+
+const auth = useAuthStore();
+const ui = useUiStore();
+const wishlist = useWishlistStore();
 
 const route = useRoute();
 const router = useRouter();
@@ -34,6 +43,30 @@ onMounted(async () => {
 });
 
 const specStr = computed(() => (fashioner.value?.specialisms ?? []).join(' · '));
+const reliability = computed(() => {
+  const score = fashioner.value?.reliabilityScore;
+  if (score == null) return null;
+  return { score, ...reliabilityLabel(score) };
+});
+const effRating = computed(() => {
+  if (!fashioner.value) return 0;
+  const score = fashioner.value.reliabilityScore;
+  return score == null ? fashioner.value.rating : effectiveRating(fashioner.value.rating, score);
+});
+
+const isSelf = computed(() => fashioner.value?.id === auth.user?.id);
+const isFollowing = computed(() =>
+  fashioner.value ? wishlist.hasFashioner(fashioner.value.id) : false,
+);
+function toggleFollow() {
+  if (!fashioner.value) return;
+  const was = isFollowing.value;
+  wishlist.toggleFashioner(fashioner.value.id);
+  ui.toast(
+    was ? `Unfollowed ${fashioner.value.name}` : `Following ${fashioner.value.name}`,
+    'success',
+  );
+}
 
 function sendRequest() {
   if (!fashioner.value) return;
@@ -62,10 +95,7 @@ function stars(n: number) {
       class="relative overflow-hidden text-white px-5 pt-12 pb-0"
       style="background: linear-gradient(160deg, #0d1b2a, #1b2d45)"
     >
-      <div
-        class="absolute -top-12 -right-10 w-44 h-44 rounded-full"
-        style="background: rgba(201, 168, 76, 0.1)"
-      />
+    <HeroDecor />
       <div class="relative z-10 flex items-center justify-between">
         <BackButton fallback="/sewee" tone="dark" />
         <span class="text-base font-bold">Fashioner</span>
@@ -106,24 +136,59 @@ function stars(n: number) {
       <div class="relative z-10 text-[11px] text-gold font-semibold mt-1.5">
         {{ specStr }}<span v-if="fashioner.proSubscriber"> · PRO</span>
       </div>
+      <div v-if="reliability" class="relative z-10 mt-2">
+        <span
+          :class="[
+            'inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-1 rounded-md tracking-wide',
+            reliability.tone === 'teal' && 'bg-teal text-white',
+            reliability.tone === 'gold' && 'bg-gold text-navy-1',
+            reliability.tone === 'coral' && 'bg-coral text-white',
+          ]"
+        >
+          <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-current fill-none" stroke-width="2.5">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          {{ reliability.label }} · {{ reliability.score }}% on-time
+        </span>
+      </div>
 
-      <div class="relative z-10 mt-4 grid grid-cols-4 bg-white/[0.06] rounded-t-2xl p-3.5">
+      <div class="relative z-10 mt-4 grid grid-cols-5 bg-white/[0.06] rounded-t-2xl p-3">
         <div class="text-center">
-          <div class="text-lg font-extrabold font-display">{{ fashioner.reviewCount }}</div>
-          <div class="text-[9px] text-white/45 font-semibold tracking-wider">REVIEWS</div>
+          <div class="text-base font-extrabold font-display">{{ fashioner.followerCount ?? 0 }}</div>
+          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWERS</div>
         </div>
         <div class="text-center border-l border-white/10">
-          <div class="text-lg font-extrabold font-display">{{ fashioner.rating.toFixed(1) }}</div>
-          <div class="text-[9px] text-white/45 font-semibold tracking-wider">RATING</div>
+          <div class="text-base font-extrabold font-display">{{ fashioner.reviewCount }}</div>
+          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">REVIEWS</div>
         </div>
         <div class="text-center border-l border-white/10">
-          <div class="text-lg font-extrabold font-display">{{ fashioner.completedJobs }}</div>
-          <div class="text-[9px] text-white/45 font-semibold tracking-wider">COMPLETED</div>
+          <div class="text-base font-extrabold font-display">{{ effRating.toFixed(1) }}</div>
+          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">RATING</div>
         </div>
         <div class="text-center border-l border-white/10">
-          <div class="text-lg font-extrabold font-display">{{ fashioner.avgTurnaroundDays }}d</div>
-          <div class="text-[9px] text-white/45 font-semibold tracking-wider">AVG TIME</div>
+          <div class="text-base font-extrabold font-display">{{ fashioner.completedJobs }}</div>
+          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">COMPLETED</div>
         </div>
+        <div class="text-center border-l border-white/10">
+          <div class="text-base font-extrabold font-display">{{ fashioner.avgTurnaroundDays }}d</div>
+          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">AVG TIME</div>
+        </div>
+      </div>
+
+      <div v-if="!isSelf" class="relative z-10 mt-3">
+        <button
+          type="button"
+          :class="[
+            'w-full py-2.5 rounded-btn text-sm font-extrabold transition-colors tap-press',
+            isFollowing
+              ? 'bg-white text-navy-1 border-[1.5px] border-white'
+              : 'bg-gold text-navy-1 hover:brightness-105',
+          ]"
+          @click="toggleFollow"
+        >
+          {{ isFollowing ? 'Following ✓' : 'Follow' }}
+        </button>
       </div>
     </section>
 

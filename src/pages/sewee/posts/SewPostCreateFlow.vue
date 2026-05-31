@@ -5,17 +5,21 @@ import TopBar from '@/components/layout/TopBar.vue';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
+import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { sewPostsApi } from '@/services/api/sew-posts';
+import { resolveStyleByFashionId, type ResolvedStyle } from '@/data/mock';
+import { isFashionId } from '@/utils/fashion-id';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
+import type { FashionId } from '@/types/domain';
 
 const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
 
 const step = ref(1);
-const total = 3;
+const total = 4;
 
 // Form state
 const body = ref('');
@@ -26,6 +30,40 @@ const budgetAmount = ref<string>('40000');
 const deliveryDays = ref<string>('14');
 const location = ref('');
 const submitting = ref(false);
+
+// Visuals: uploaded photos + tagged public styles (by Fashion ID)
+const images = ref<string[]>([]);
+const styleIdInput = ref('');
+const styleIdError = ref<string | null>(null);
+const taggedStyles = ref<ResolvedStyle[]>([]);
+
+function attachStyle() {
+  const raw = styleIdInput.value.trim().toUpperCase();
+  if (!raw) return;
+  if (!isFashionId(raw)) {
+    styleIdError.value = 'Use the full ID — e.g. ITT-D-4829';
+    return;
+  }
+  if (taggedStyles.value.some((s) => s.fashionId === raw)) {
+    styleIdError.value = 'Already tagged.';
+    return;
+  }
+  const resolved = resolveStyleByFashionId(raw as FashionId);
+  if (!resolved) {
+    styleIdError.value = "We couldn't find that style. Check the ID and try again.";
+    return;
+  }
+  if (taggedStyles.value.length >= 3) {
+    styleIdError.value = 'You can tag up to 3 styles.';
+    return;
+  }
+  taggedStyles.value.push(resolved);
+  styleIdInput.value = '';
+  styleIdError.value = null;
+}
+function removeStyle(fid: FashionId) {
+  taggedStyles.value = taggedStyles.value.filter((s) => s.fashionId !== fid);
+}
 
 const popularTags = [
   'Agbada',
@@ -66,6 +104,7 @@ function canAdvance(): boolean {
     if (!(Number(deliveryDays.value) > 0)) return false;
     return true;
   }
+  // Step 3 (visuals) is always advanceable — visuals are optional.
   return true;
 }
 
@@ -98,7 +137,12 @@ async function submit() {
           : { kind: 'fixed', amount: Number(budgetAmount.value) },
       desiredDeliveryDays: Number(deliveryDays.value) || undefined,
       location: location.value || undefined,
+      seweeId: auth.user?.id ?? 'sewee-me',
       seweeName: auth.user?.name ?? 'You',
+      images: images.value.length ? [...images.value] : undefined,
+      taggedStyleIds: taggedStyles.value.length
+        ? taggedStyles.value.map((s) => s.fashionId)
+        : undefined,
     });
     ui.toast('Sew post is live — fashioners can now bid.', 'success');
     await router.replace(`/sewee/posts/${post.id}`);
@@ -130,6 +174,9 @@ const budgetLabel = computed(() =>
       </h1>
       <h1 v-else-if="step === 2" class="font-display text-2xl text-ink-1 mb-3.5">
         Budget &amp; timeline
+      </h1>
+      <h1 v-else-if="step === 3" class="font-display text-2xl text-ink-1 mb-3.5">
+        Add visuals
       </h1>
       <h1 v-else class="font-display text-2xl text-ink-1 mb-3.5">Review &amp; post</h1>
     </template>
@@ -235,8 +282,91 @@ const budgetLabel = computed(() =>
       />
     </div>
 
-    <!-- Step 3 review -->
-    <div v-if="step === 3" class="grid gap-3">
+    <!-- Step 3 — visuals (uploads + tag-by-fashion-id) -->
+    <div v-if="step === 3" class="grid gap-5">
+      <p class="text-[12px] text-ink-3 leading-snug">
+        Visuals help fashioners understand the style faster — and your post will trend better.
+        Upload photos, or tag a public style by its <strong class="text-ink-1">Fashion ID</strong>.
+      </p>
+
+      <!-- Photo uploader -->
+      <PhotoUploader
+        v-model="images"
+        :max="4"
+        label="Upload photos"
+        hint="Up to 4 images. Tap an image to remove."
+      />
+
+      <!-- Tag a style by Fashion ID -->
+      <div>
+        <span class="block text-xs font-bold text-ink-2 mb-1.5">
+          Tag a style by Fashion ID ({{ taggedStyles.length }}/3)
+        </span>
+        <div class="flex gap-2">
+          <input
+            v-model="styleIdInput"
+            type="text"
+            placeholder="ITT-D-4829"
+            class="flex-1 bg-white border-[1.5px] border-line rounded-btn px-3.5 py-2.5 text-sm font-bold tracking-wide uppercase placeholder:text-ink-3 placeholder:normal-case placeholder:font-normal placeholder:tracking-normal focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+            @keydown.enter.prevent="attachStyle"
+          />
+          <button
+            type="button"
+            class="px-4 py-2.5 rounded-btn text-sm font-bold bg-navy-1 text-white hover:bg-navy-2 transition-colors disabled:opacity-40"
+            :disabled="!styleIdInput || taggedStyles.length >= 3"
+            @click="attachStyle"
+          >
+            Attach
+          </button>
+        </div>
+        <p v-if="styleIdError" class="text-[11px] text-coral font-semibold mt-1">
+          {{ styleIdError }}
+        </p>
+        <p v-else class="text-[11px] text-ink-3 mt-1">
+          Find Fashion IDs on any public design or fabric card.
+        </p>
+
+        <!-- Resolved style chips -->
+        <div v-if="taggedStyles.length" class="grid grid-cols-3 gap-2 mt-3">
+          <div
+            v-for="s in taggedStyles"
+            :key="s.fashionId"
+            class="relative aspect-square rounded-[12px] overflow-hidden bg-warm border border-line"
+          >
+            <img
+              v-if="s.imageUrl"
+              :src="s.imageUrl"
+              :alt="s.label"
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+            <div
+              class="absolute inset-0 mix-blend-multiply opacity-45"
+              :style="{ background: s.swatch }"
+            />
+            <button
+              type="button"
+              class="absolute top-1 right-1 w-6 h-6 rounded-full bg-navy-1/80 text-white grid place-items-center text-xs hover:bg-coral transition-colors"
+              aria-label="Remove"
+              @click="removeStyle(s.fashionId)"
+            >
+              ×
+            </button>
+            <div
+              class="absolute inset-x-0 bottom-0 px-1.5 py-1 text-white"
+              style="background: linear-gradient(transparent, rgba(13, 27, 42, 0.85))"
+            >
+              <div class="text-[8px] font-extrabold uppercase tracking-wider text-gold">
+                {{ s.kind }}
+              </div>
+              <div class="text-[10px] font-bold truncate">{{ s.label }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4 review -->
+    <div v-if="step === 4" class="grid gap-3">
       <div class="itta-card p-4">
         <div class="text-[10px] font-bold text-gold tracking-wider mb-2">DESCRIPTION</div>
         <div class="text-sm text-ink-1 leading-relaxed">{{ body || '—' }}</div>
@@ -259,6 +389,29 @@ const budgetLabel = computed(() =>
           {{ budgetLabel }}<span v-if="deliveryDays"> · in {{ deliveryDays }} days</span>
         </div>
         <div v-if="location" class="text-[11px] text-ink-3 mt-1">{{ location }}</div>
+      </div>
+      <div v-if="images.length || taggedStyles.length" class="itta-card p-4">
+        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">VISUALS</div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <div
+            v-for="(src, i) in images"
+            :key="`img-${i}`"
+            class="relative aspect-square rounded-[10px] overflow-hidden bg-warm"
+          >
+            <img :src="src" alt="" class="absolute inset-0 w-full h-full object-cover" />
+          </div>
+          <div
+            v-for="s in taggedStyles"
+            :key="`tag-${s.fashionId}`"
+            class="relative aspect-square rounded-[10px] overflow-hidden bg-warm"
+          >
+            <img v-if="s.imageUrl" :src="s.imageUrl" alt="" class="absolute inset-0 w-full h-full object-cover" />
+            <div class="absolute inset-0 mix-blend-multiply opacity-50" :style="{ background: s.swatch }" />
+            <span class="absolute top-1 left-1 text-[7px] font-extrabold tracking-wider bg-navy-1/80 text-white px-1 py-0.5 rounded uppercase">
+              {{ s.kind }}
+            </span>
+          </div>
+        </div>
       </div>
       <div class="text-[11px] text-ink-3 px-1">
         Anyone on Itta will see this. Fashioners will bid and you'll pick.

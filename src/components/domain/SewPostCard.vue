@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { RouterLink } from 'vue-router';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import { formatBudgetRange, formatTimeAgo } from '@/utils/format';
+import { postVisuals } from '@/data/mock';
 import type { SewPost } from '@/types/domain';
 
 interface Props {
@@ -9,6 +11,7 @@ interface Props {
   variant?: 'full' | 'peek';
 }
 const props = withDefaults(defineProps<Props>(), { variant: 'full' });
+
 const isOpen = computed(() => props.post.budget.kind === 'open');
 const budgetText = computed(() =>
   isOpen.value
@@ -18,6 +21,9 @@ const budgetText = computed(() =>
         props.post.budget.amount && props.post.budget.amount + 20000,
       ),
 );
+const visuals = computed(() => postVisuals(props.post));
+const visibleVisuals = computed(() => visuals.value.slice(0, 3));
+const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisuals.value.length));
 </script>
 
 <template>
@@ -27,12 +33,19 @@ const budgetText = computed(() =>
       variant === 'full' ? 'p-4' : 'p-3.5',
     ]"
   >
+    <!-- Caption (header + body + tags) — UP -->
     <header class="flex items-center gap-2.5 mb-2.5">
-      <AppAvatar :name="post.seweeName" size="sm" tone="warm" />
-      <div class="min-w-0">
-        <div class="text-xs font-bold text-ink-1 truncate">{{ post.seweeName }}</div>
-        <div class="text-[10px] text-ink-3">{{ formatTimeAgo(post.createdAt) }}</div>
-      </div>
+      <RouterLink
+        :to="`/sewees/${post.seweeId}`"
+        class="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90"
+        @click.stop
+      >
+        <AppAvatar :name="post.seweeName" size="sm" tone="warm" />
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-ink-1 truncate">{{ post.seweeName }}</div>
+          <div class="text-[10px] text-ink-3">{{ formatTimeAgo(post.createdAt) }}</div>
+        </div>
+      </RouterLink>
       <span
         :class="[
           'ml-auto text-[8.5px] font-extrabold px-2.5 py-1 rounded-lg tracking-wider',
@@ -52,6 +65,37 @@ const budgetText = computed(() =>
         {{ tag }}
       </span>
     </div>
+
+    <!-- Visuals — DOWN. Uploaded images + resolved tagged-style visuals. -->
+    <div v-if="visibleVisuals.length" class="grid grid-cols-3 gap-1.5 mb-2.5">
+      <div
+        v-for="(v, i) in visibleVisuals"
+        :key="`${v.kind}-${i}`"
+        class="relative aspect-square rounded-[12px] overflow-hidden bg-warm"
+      >
+        <img
+          v-if="v.src"
+          :src="v.src"
+          :alt="v.label ?? ''"
+          loading="lazy"
+          class="absolute inset-0 w-full h-full object-cover"
+        />
+        <div class="absolute inset-0 mix-blend-multiply opacity-40" :style="{ background: v.swatch }" />
+        <span
+          v-if="v.kind !== 'upload'"
+          class="absolute top-1 left-1 text-[8px] font-extrabold tracking-wider bg-navy-1/80 text-white px-1.5 py-0.5 rounded-md uppercase"
+        >
+          {{ v.kind }}
+        </span>
+        <span
+          v-if="i === visibleVisuals.length - 1 && extraCount > 0"
+          class="absolute inset-0 bg-navy-1/55 text-white font-extrabold grid place-items-center text-sm"
+        >
+          +{{ extraCount }}
+        </span>
+      </div>
+    </div>
+
     <footer class="flex items-center justify-between pt-2.5 border-t border-line">
       <span class="text-[11px] text-ink-3 font-medium flex items-center gap-1">
         <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-ink-3 fill-none" stroke-width="2">
@@ -63,7 +107,7 @@ const budgetText = computed(() =>
       <span
         class="text-[11px] font-bold text-navy-1 bg-gold-light border border-gold/30 px-3 py-1.5 rounded-lg hover:bg-gold hover:border-gold transition-colors"
       >
-        {{ variant === 'full' ? 'View bids' : 'View post ›' }}
+        View post ›
       </span>
     </footer>
   </article>

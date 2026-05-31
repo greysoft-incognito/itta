@@ -1,14 +1,20 @@
 <script setup lang="ts">
+import HeroDecor from '@/components/layout/HeroDecor.vue';
 import { computed, onMounted } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useMeasurementsStore } from '@/stores/measurements';
+import { useWishlistStore } from '@/stores/wishlist';
 import { completionPercent } from '@/data/measurements-mock';
 
 const router = useRouter();
 const auth = useAuthStore();
 const measurements = useMeasurementsStore();
+const wishlist = useWishlistStore();
+
+const followerCount = computed(() => auth.user?.followerCount ?? 0);
+const followingCount = computed(() => wishlist.followingCount);
 
 onMounted(() => {
   void measurements.load();
@@ -29,8 +35,7 @@ async function logout() {
     class="relative overflow-hidden text-white px-5 pt-12 pb-6"
     style="background: linear-gradient(155deg,#0D1B2A 0%,#1B2D45 55%,#2E4057 130%)"
   >
-    <div class="absolute -top-14 -right-12 w-48 h-48 rounded-full" style="background:rgba(201,168,76,0.08)" />
-    <div class="absolute -bottom-20 -left-8 w-40 h-40 rounded-full" style="background:rgba(74,111,165,0.15)" />
+    <HeroDecor />
     <div class="relative z-10 flex items-center gap-3.5">
       <AppAvatar :name="auth.user?.name ?? 'You'" size="lg" tone="gold" />
       <div class="min-w-0 flex-1">
@@ -39,6 +44,18 @@ async function logout() {
         <div v-if="auth.user?.fashionId" class="text-[10px] text-gold/80 font-bold tracking-wider mt-0.5">
           {{ auth.user.fashionId }}
         </div>
+      </div>
+    </div>
+
+    <!-- Follow stats -->
+    <div class="relative z-10 mt-4 grid grid-cols-2 bg-white/[0.06] border border-white/10 rounded-xl p-3">
+      <div class="text-center">
+        <div class="text-base font-extrabold font-display">{{ followerCount }}</div>
+        <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWERS</div>
+      </div>
+      <div class="text-center border-l border-white/10">
+        <div class="text-base font-extrabold font-display">{{ followingCount }}</div>
+        <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWING</div>
       </div>
     </div>
   </section>

@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
+import HeroDecor from '@/components/layout/HeroDecor.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
@@ -62,7 +63,7 @@ async function logout() {
   <template v-else-if="me">
     <!-- Hero -->
     <section class="relative px-5 pt-12 pb-6 overflow-hidden text-white" style="background: linear-gradient(160deg,#0D1B2A,#1B2D45)">
-      <div class="absolute -top-12 -right-10 w-44 h-44 rounded-full" style="background:rgba(201,168,76,0.1)" />
+      <HeroDecor />
       <div class="relative z-10 flex items-center justify-between mb-4">
         <BackButton fallback="/fashioner" tone="dark" />
         <h1 class="text-base font-bold">Profile</h1>
@@ -90,22 +91,26 @@ async function logout() {
         </div>
       </div>
 
-      <div class="relative z-10 grid grid-cols-4 mt-5 bg-white/[0.07] rounded-2xl p-3.5">
+      <div class="relative z-10 grid grid-cols-5 mt-5 bg-white/[0.07] rounded-2xl p-3">
         <div class="text-center">
+          <div class="text-base font-extrabold font-display">{{ me.followerCount ?? 0 }}</div>
+          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWERS</div>
+        </div>
+        <div class="text-center border-l border-white/10">
           <div class="text-base font-extrabold font-display">{{ me.reviewCount }}</div>
-          <div class="text-[9px] text-white/45 font-semibold tracking-wider">REVIEWS</div>
+          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">REVIEWS</div>
         </div>
         <div class="text-center border-l border-white/10">
           <div class="text-base font-extrabold font-display">{{ me.rating.toFixed(1) }}</div>
-          <div class="text-[9px] text-white/45 font-semibold tracking-wider">RATING</div>
+          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">RATING</div>
         </div>
         <div class="text-center border-l border-white/10">
           <div class="text-base font-extrabold font-display">{{ me.completedJobs }}</div>
-          <div class="text-[9px] text-white/45 font-semibold tracking-wider">JOBS</div>
+          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">JOBS</div>
         </div>
         <div class="text-center border-l border-white/10">
           <div class="text-base font-extrabold font-display">{{ me.avgTurnaroundDays }}d</div>
-          <div class="text-[9px] text-white/45 font-semibold tracking-wider">AVG</div>
+          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">AVG</div>
         </div>
       </div>
     </section>
