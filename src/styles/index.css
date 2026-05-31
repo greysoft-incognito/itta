@@ -26,20 +26,314 @@
   }
 }
 
-/* Page transition — quick fade + lift, used by layout RouterViews */
-.page-enter-active,
-.page-leave-active {
+/* ─── Gamification motion vocabulary ─────────────────────────────────────── */
+
+/* Brief gold halo + scale pop when a coin chip receives an earn. */
+@keyframes coinPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(201, 168, 76, 0.55);
+  }
+  35% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 9px rgba(201, 168, 76, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(201, 168, 76, 0);
+  }
+}
+.coin-pulse-on {
+  animation: coinPulse 650ms ease-out;
+}
+
+/* Idle flicker on the streak flame — subtle, restrained. */
+@keyframes flameFlicker {
+  0%,
+  100% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 1;
+  }
+  35% {
+    transform: scaleY(1.08) scaleX(0.96);
+    opacity: 0.92;
+  }
+  70% {
+    transform: scaleY(0.97) scaleX(1.03);
+    opacity: 1;
+  }
+}
+.flame-flicker {
+  animation: flameFlicker 1.6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+/* Slow drop-shadow breathing on a tier badge. */
+@keyframes tierGlow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px rgba(201, 168, 76, 0.35));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(201, 168, 76, 0.6));
+  }
+}
+.tier-glow {
+  animation: tierGlow 3.2s ease-in-out infinite;
+}
+
+/* Spring scale on tap (game-feel haptic surrogate). */
+@keyframes tapPress {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.96);
+  }
+}
+.tap-press:active {
+  animation: tapPress 180ms ease-out;
+}
+
+/* ─── Gamification banner motion ─────────────────────────────────────────── */
+
+.banner-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(135deg, #0d1b2a 0%, #1b2d45 50%, #2e4057 100%);
+  box-shadow: 0 8px 24px -10px rgba(11, 27, 58, 0.45);
+}
+
+/* Continuous gold light sweep across the banner. */
+.banner-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(201, 168, 76, 0.1) 35%,
+    rgba(201, 168, 76, 0.32) 50%,
+    rgba(201, 168, 76, 0.1) 65%,
+    transparent 100%
+  );
+  background-size: 280% 100%;
+  animation: bannerSweep 5.5s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+@keyframes bannerSweep {
+  0% {
+    background-position: -150% 0;
+  }
+  100% {
+    background-position: 250% 0;
+  }
+}
+
+/* Per-kind background overlays (sit above base, below content). */
+.banner-bg--claim::before,
+.banner-bg--gate::before,
+.banner-bg--streak::before,
+.banner-bg--near-tier::before,
+.banner-bg--near-quest::before,
+.banner-bg--invite::before,
+.banner-bg--welcome::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.banner-bg--claim::before {
+  background: radial-gradient(circle at 18% 35%, rgba(201, 168, 76, 0.35) 0%, transparent 55%);
+}
+.banner-bg--gate::before {
+  background: radial-gradient(circle at 20% 40%, rgba(224, 100, 74, 0.32) 0%, transparent 55%);
+}
+.banner-bg--streak::before {
+  background: radial-gradient(circle at 20% 45%, rgba(255, 106, 44, 0.32) 0%, transparent 55%);
+}
+.banner-bg--near-tier::before {
+  background: radial-gradient(circle at 20% 40%, rgba(93, 226, 200, 0.25) 0%, transparent 55%);
+}
+.banner-bg--near-quest::before {
+  background: radial-gradient(circle at 20% 40%, rgba(201, 168, 76, 0.25) 0%, transparent 55%);
+}
+.banner-bg--invite::before {
+  background: radial-gradient(circle at 20% 40%, rgba(143, 79, 184, 0.3) 0%, transparent 55%);
+}
+.banner-bg--welcome::before {
+  background: radial-gradient(circle at 20% 40%, rgba(63, 102, 153, 0.3) 0%, transparent 55%);
+}
+
+/* Floating gold dot particles. */
+.banner-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.banner-dot {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(201, 168, 76, 0.6);
+  animation: floatDot 6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.banner-dot-1 {
+  left: 6%;
+  top: 78%;
+  animation-delay: 0s;
+}
+.banner-dot-2 {
+  left: 18%;
+  top: 88%;
+  animation-delay: 0.4s;
+  animation-duration: 7s;
+}
+.banner-dot-3 {
+  left: 32%;
+  top: 72%;
+  animation-delay: 0.9s;
+  animation-duration: 5.5s;
+  width: 3px;
+  height: 3px;
+}
+.banner-dot-4 {
+  left: 48%;
+  top: 84%;
+  animation-delay: 1.3s;
+  animation-duration: 6.5s;
+}
+.banner-dot-5 {
+  left: 60%;
+  top: 76%;
+  animation-delay: 0.6s;
+  animation-duration: 7.5s;
+  width: 5px;
+  height: 5px;
+}
+.banner-dot-6 {
+  left: 74%;
+  top: 86%;
+  animation-delay: 1.6s;
+  animation-duration: 5.8s;
+}
+.banner-dot-7 {
+  left: 88%;
+  top: 70%;
+  animation-delay: 2.1s;
+  animation-duration: 6.8s;
+  width: 3px;
+  height: 3px;
+}
+.banner-dot-8 {
+  left: 12%;
+  top: 28%;
+  animation-delay: 2.4s;
+  animation-duration: 8s;
+  opacity: 0.5;
+}
+.banner-dot-9 {
+  left: 28%;
+  top: 22%;
+  animation-delay: 3s;
+  animation-duration: 7s;
+  opacity: 0.5;
+  width: 3px;
+  height: 3px;
+}
+.banner-dot-10 {
+  left: 56%;
+  top: 30%;
+  animation-delay: 3.6s;
+  animation-duration: 6.5s;
+  opacity: 0.45;
+}
+.banner-dot-11 {
+  left: 78%;
+  top: 24%;
+  animation-delay: 4.2s;
+  animation-duration: 7.5s;
+  opacity: 0.45;
+  width: 3px;
+  height: 3px;
+}
+.banner-dot-12 {
+  left: 92%;
+  top: 32%;
+  animation-delay: 4.8s;
+  animation-duration: 8s;
+  opacity: 0.4;
+}
+
+@keyframes floatDot {
+  0%,
+  100% {
+    transform: translateY(0) translateX(0) scale(1);
+    opacity: 0.35;
+  }
+  35% {
+    transform: translateY(-14px) translateX(4px) scale(1.15);
+    opacity: 0.85;
+  }
+  70% {
+    transform: translateY(-6px) translateX(-3px) scale(0.95);
+    opacity: 0.55;
+  }
+}
+
+/* Per-slide crossfade (mode="out-in"). */
+.banner-fade-enter-active,
+.banner-fade-leave-active {
   transition:
-    opacity 0.16s ease,
-    transform 0.16s ease;
+    opacity 360ms ease,
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.page-enter-from {
+.banner-fade-enter-from {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateX(22px);
 }
-.page-leave-to {
+.banner-fade-leave-to {
   opacity: 0;
-  transform: translateY(-4px);
+  transform: translateX(-22px);
+}
+
+/* CTA chip soft pulse (so the call-to-action breathes). */
+@keyframes ctaPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(248, 220, 120, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(248, 220, 120, 0);
+  }
+}
+.cta-pulse {
+  animation: ctaPulse 2.2s ease-out infinite;
+}
+
+/* Slow rotate for ornamental visuals (coin spin, etc.). */
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spinSlow 14s linear infinite;
+}
+
+/* Page transition — keyed wrapper replays this on route change.
+   Does NOT gate mounting (unlike <Transition mode="out-in">), so it works
+   with lazy/async route components without the white-screen deadlock. */
+.route-fade {
+  animation: fadeUp 0.18s ease both;
 }
 
 @layer base {
@@ -141,19 +435,10 @@
   }
 
   /* ---------- Hero (navy gradient) ---------- */
+  /* Decorative motifs now come from the <HeroDecor /> component, not pseudo-elements. */
   .itta-hero {
     @apply relative overflow-hidden;
     background: linear-gradient(155deg, #0d1b2a 0%, #1b2d45 55%, #2e4057 130%);
-  }
-  .itta-hero::before {
-    content: '';
-    @apply absolute -top-14 -right-12 w-48 h-48 rounded-full;
-    background: rgba(201, 168, 76, 0.08);
-  }
-  .itta-hero::after {
-    content: '';
-    @apply absolute -bottom-20 -left-8 w-40 h-40 rounded-full;
-    background: rgba(74, 111, 165, 0.15);
   }
 
   /* ---------- Stagger animation for lists ---------- */

@@ -2,6 +2,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
+import HeroDecor from '@/components/layout/HeroDecor.vue';
+import GamificationBanner from '@/components/gamification/GamificationBanner.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import { fashionerInboxApi, type FashionerInboxItem } from '@/services/api/fashioner-inbox';
 import { ordersApi } from '@/services/api/orders';
@@ -47,8 +49,7 @@ const completedThisMonth = computed(() => 12);
     class="relative px-5 pt-12 pb-6 overflow-hidden text-white"
     style="background: linear-gradient(155deg,#0D1B2A,#1B2D45 55%,#2E4057)"
   >
-    <div class="absolute -top-14 -right-12 w-48 h-48 rounded-full" style="background:rgba(201,168,76,0.1)" />
-    <div class="absolute -bottom-20 -left-8 w-40 h-40 rounded-full" style="background:rgba(74,111,165,0.15)" />
+    <HeroDecor tone="mixed" />
     <div class="relative z-10 flex items-center justify-between mb-4">
       <div class="font-display text-[22px] font-extrabold">
         I<span class="text-gold">TT</span>A
@@ -111,8 +112,13 @@ const completedThisMonth = computed(() => 12);
     </div>
   </section>
 
+  <!-- Gamification banner (auto-rotating moments) — lifted into the hero bottom -->
+  <div class="px-5 -mt-3 relative z-10 mb-3">
+    <GamificationBanner />
+  </div>
+
   <!-- Quick actions -->
-  <div class="grid grid-cols-2 gap-2.5 px-5 -mt-3 relative z-10">
+  <div class="grid grid-cols-2 gap-2.5 px-5 relative z-10">
     <RouterLink to="/fashioner/sew-posts" class="bg-white border border-line rounded-card p-3.5 shadow-card cursor-pointer hover:border-gold transition-colors flex items-center gap-3">
       <div class="w-10 h-10 rounded-[14px] bg-gold-light grid place-items-center flex-shrink-0">
         <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-gold-dark fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
