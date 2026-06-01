@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import BackButton from '@/components/layout/BackButton.vue';
+import TopBar from '@/components/layout/TopBar.vue';
 import HeroDecor from '@/components/layout/HeroDecor.vue';
 import SewPostCard from '@/components/domain/SewPostCard.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -41,12 +41,8 @@ function createNew() {
 </script>
 
 <template>
-  <!-- Hero -->
-  <section class="relative px-5 pt-12 pb-5 overflow-hidden text-white" style="background: linear-gradient(155deg,#0D1B2A,#1A2840)">
-    <HeroDecor />
-    <div class="relative z-10 flex items-center justify-between mb-3.5">
-      <BackButton fallback="/sewee" tone="dark" />
-      <h1 class="text-base font-bold">Sew posts</h1>
+  <TopBar title="Sew posts" tone="dark" back-fallback="/sewee">
+    <template #action>
       <button
         class="w-9 h-9 rounded-full bg-gold grid place-items-center"
         aria-label="New post"
@@ -57,7 +53,12 @@ function createNew() {
           <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
       </button>
-    </div>
+    </template>
+  </TopBar>
+
+  <!-- Hero -->
+  <section class="relative px-5 pt-4 pb-5 overflow-hidden text-white" style="background: linear-gradient(155deg,#0D1B2A,#1A2840)">
+    <HeroDecor />
     <div class="relative z-10">
       <div class="font-display text-2xl mb-1">Trending styles</div>
       <div class="text-xs text-white/45">

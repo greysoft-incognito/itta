@@ -19,13 +19,14 @@ withDefaults(defineProps<Props>(), {
 <template>
   <header
     :class="[
-      'flex items-center justify-between px-5 pt-3.5 pb-3',
+      'flex items-center justify-between px-5 pb-3',
       transparent
         ? 'relative bg-transparent border-0'
         : tone === 'dark'
           ? 'sticky top-0 z-50 bg-navy-1/95 backdrop-blur-md border-b border-white/10'
           : 'sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line',
     ]"
+    style="padding-top: max(0.875rem, env(safe-area-inset-top))"
   >
     <BackButton v-if="showBack" :fallback="backFallback" :tone="tone" />
     <span v-else class="w-9 h-9" />

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import BackButton from '@/components/layout/BackButton.vue';
+import TopBar from '@/components/layout/TopBar.vue';
 import HeroDecor from '@/components/layout/HeroDecor.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -33,11 +33,7 @@ const monthlyPrice = computed(() => (isFashioner.value ? 4500 : 2500));
 </script>
 
 <template>
-  <section class="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
-    <BackButton fallback="/settings" />
-    <h1 class="text-base font-bold text-ink-1">{{ planName }}</h1>
-    <span class="w-9 h-9" />
-  </section>
+  <TopBar :title="planName" back-fallback="/settings" />
 
   <!-- Hero -->
   <section class="relative px-5 pt-8 pb-8 overflow-hidden text-white" style="background: linear-gradient(160deg,#0D1B2A,#1B2D45)">

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
-import BackButton from '@/components/layout/BackButton.vue';
+import TopBar from '@/components/layout/TopBar.vue';
 import HeroDecor from '@/components/layout/HeroDecor.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
@@ -50,17 +50,14 @@ const statusLabel = computed((): string => {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="order">
+    <TopBar :title="order.fashionId" tone="dark" back-fallback="/sewee/orders" />
+
     <!-- Hero -->
     <section
-      class="relative overflow-hidden text-white px-5 pt-12 pb-5"
+      class="relative overflow-hidden text-white px-5 pt-4 pb-5"
       style="background: linear-gradient(160deg, #0d1b2a, #1b2d45)"
     >
     <HeroDecor />
-      <div class="relative z-10 flex items-center justify-between mb-4">
-        <BackButton fallback="/sewee/orders" tone="dark" />
-        <h1 class="text-base font-bold">{{ order.fashionId }}</h1>
-        <span class="w-9 h-9" />
-      </div>
       <div class="relative z-10 flex items-center gap-3 mb-4">
         <AppAvatar
           :name="order.fashionerName"

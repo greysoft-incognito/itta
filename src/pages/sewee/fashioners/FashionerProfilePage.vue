@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import BackButton from '@/components/layout/BackButton.vue';
+import TopBar from '@/components/layout/TopBar.vue';
 import HeroDecor from '@/components/layout/HeroDecor.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import CatalogCard from '@/components/domain/CatalogCard.vue';
@@ -90,15 +90,8 @@ function stars(n: number) {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="fashioner">
-    <!-- Profile hero -->
-    <section
-      class="relative overflow-hidden text-white px-5 pt-12 pb-0"
-      style="background: linear-gradient(160deg, #0d1b2a, #1b2d45)"
-    >
-    <HeroDecor />
-      <div class="relative z-10 flex items-center justify-between">
-        <BackButton fallback="/sewee" tone="dark" />
-        <span class="text-base font-bold">Fashioner</span>
+    <TopBar title="Fashioner" tone="dark" back-fallback="/sewee">
+      <template #action>
         <button class="w-9 h-9 rounded-full bg-white/10 grid place-items-center" aria-label="Share">
           <svg
             viewBox="0 0 24 24"
@@ -114,9 +107,16 @@ function stars(n: number) {
             <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
           </svg>
         </button>
-      </div>
+      </template>
+    </TopBar>
 
-      <div class="relative z-10 mt-6 mb-3">
+    <!-- Profile hero -->
+    <section
+      class="relative overflow-hidden text-white px-5 pt-4 pb-0"
+      style="background: linear-gradient(160deg, #0d1b2a, #1b2d45)"
+    >
+    <HeroDecor />
+      <div class="relative z-10 mb-3">
         <AppAvatar
           :name="fashioner.name"
           size="xl"

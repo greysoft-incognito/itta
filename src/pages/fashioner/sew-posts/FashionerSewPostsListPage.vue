@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import BackButton from '@/components/layout/BackButton.vue';
+import TopBar from '@/components/layout/TopBar.vue';
 import HeroDecor from '@/components/layout/HeroDecor.vue';
 import { sewPostsApi, type SewPostFilters } from '@/services/api/sew-posts';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -38,13 +38,10 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
 </script>
 
 <template>
-  <section class="relative px-5 pt-12 pb-5 overflow-hidden text-white" style="background: linear-gradient(155deg,#0D1B2A,#1B2D45)">
+  <TopBar title="Public sew posts" tone="dark" back-fallback="/fashioner" />
+
+  <section class="relative px-5 pt-4 pb-5 overflow-hidden text-white" style="background: linear-gradient(155deg,#0D1B2A,#1B2D45)">
     <HeroDecor />
-    <div class="relative z-10 flex items-center justify-between mb-3.5">
-      <BackButton fallback="/fashioner" tone="dark" />
-      <h1 class="text-base font-bold">Public sew posts</h1>
-      <span class="w-9 h-9" />
-    </div>
     <div class="relative z-10">
       <div class="font-display text-2xl mb-1">Find work, place bids</div>
       <div class="text-xs text-white/50">Sewees post requests. You bid your price and timeline.</div>

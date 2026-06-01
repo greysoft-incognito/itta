@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import BackButton from '@/components/layout/BackButton.vue';
+import TopBar from '@/components/layout/TopBar.vue';
 import HeroDecor from '@/components/layout/HeroDecor.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import FabricCardSkeleton from '@/components/skeletons/FabricCardSkeleton.vue';
@@ -60,14 +60,11 @@ function priceSuffix(p: MarketProduct): string {
 </script>
 
 <template>
+  <TopBar title="Marketplace" tone="dark" back-fallback="/sewee" />
+
   <!-- Hero -->
-  <section class="relative px-5 pt-12 pb-5 overflow-hidden text-white" style="background: linear-gradient(155deg,#2A1A08,#1A1008,#0D1B2A)">
+  <section class="relative px-5 pt-4 pb-5 overflow-hidden text-white" style="background: linear-gradient(155deg,#2A1A08,#1A1008,#0D1B2A)">
     <HeroDecor />
-    <div class="relative z-10 flex items-center justify-between mb-3.5">
-      <BackButton fallback="/sewee" tone="dark" />
-      <h1 class="text-base font-bold">Marketplace</h1>
-      <span class="w-9 h-9" />
-    </div>
     <div class="relative z-10">
       <div class="font-display text-2xl mb-1">Shop Itta</div>
       <div class="text-xs text-gold/70">Ready-made outfits, fabrics &amp; accessories</div>

@@ -3,7 +3,7 @@
 // follow button, location, fashion ID, and the Sewee's public posts (read-only entry).
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import BackButton from '@/components/layout/BackButton.vue';
+import TopBar from '@/components/layout/TopBar.vue';
 import HeroDecor from '@/components/layout/HeroDecor.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -55,19 +55,16 @@ function openPost(id: string) {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="sewee">
+    <!-- Sticky top bar — snaps as you scroll -->
+    <TopBar title="Profile" tone="dark" back-fallback="/sewee" />
+
     <!-- Hero -->
     <section
-      class="relative px-5 pt-12 pb-6 overflow-hidden text-white"
+      class="relative px-5 pt-4 pb-6 overflow-hidden text-white"
       style="background: linear-gradient(160deg, #0d1b2a, #1b2d45 55%, #2e4057)"
     >
       <HeroDecor />
-      <div class="relative z-10 flex items-center justify-between">
-        <BackButton fallback="/sewee" tone="dark" />
-        <span class="text-base font-bold">Profile</span>
-        <span class="w-9 h-9" />
-      </div>
-
-      <div class="relative z-10 mt-6 flex items-center gap-4">
+      <div class="relative z-10 flex items-center gap-4">
         <AppAvatar :name="sewee.name" size="xl" tone="gold" shape="square" />
         <div class="min-w-0 flex-1">
           <h1 class="font-display text-2xl font-extrabold truncate">{{ sewee.name }}</h1>

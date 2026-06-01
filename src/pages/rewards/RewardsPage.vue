@@ -2,7 +2,7 @@
 // The Rewards hub — the deep view of tier, XP, coins, streak, and the full quest catalog
 // grouped by cadence. Lives under SharedLayout so both roles see their own ladder.
 import { computed, onMounted } from 'vue';
-import BackButton from '@/components/layout/BackButton.vue';
+import TopBar from '@/components/layout/TopBar.vue';
 import HeroDecor from '@/components/layout/HeroDecor.vue';
 import CoinChip from '@/components/gamification/CoinChip.vue';
 import StreakFlame from '@/components/gamification/StreakFlame.vue';
@@ -39,17 +39,14 @@ function homePath(): string {
 
 <template>
   <main v-if="game.profile && game.tierDef && game.tierProgressInfo">
+    <TopBar title="Rewards" tone="dark" :back-fallback="homePath()" />
+
     <!-- Hero -->
     <section
-      class="relative px-5 pt-12 pb-7 overflow-hidden text-white"
+      class="relative px-5 pt-4 pb-7 overflow-hidden text-white"
       style="background: linear-gradient(160deg, #0d1b2a, #1b2d45 55%, #2e4057)"
     >
       <HeroDecor tone="mixed" />
-      <div class="relative z-10 flex items-center justify-between mb-3">
-        <BackButton :fallback="homePath()" tone="dark" />
-        <h1 class="text-base font-bold">Rewards</h1>
-        <span class="w-9 h-9" />
-      </div>
 
       <!-- Big tier centerpiece -->
       <div class="relative z-10 flex flex-col items-center mt-2">
