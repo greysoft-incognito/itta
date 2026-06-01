@@ -3,8 +3,7 @@
 // follow button, location, fashion ID, and the Sewee's public posts (read-only entry).
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import TopBar from '@/components/layout/TopBar.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import SewPostCard from '@/components/domain/SewPostCard.vue';
@@ -55,16 +54,12 @@ function openPost(id: string) {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="sewee">
-    <!-- Sticky top bar — snaps as you scroll -->
-    <TopBar title="Profile" tone="dark" back-fallback="/sewee" />
-
-    <!-- Hero -->
-    <section
-      class="relative px-5 pt-4 pb-6 overflow-hidden text-white"
-      style="background: linear-gradient(160deg, #0d1b2a, #1b2d45 55%, #2e4057)"
+    <HeroShell
+      title="Profile"
+      back-fallback="/sewee"
+      gradient="linear-gradient(160deg, #0d1b2a, #1b2d45 55%, #2e4057)"
     >
-      <HeroDecor />
-      <div class="relative z-10 flex items-center gap-4">
+      <div class="flex items-center gap-4">
         <AppAvatar :name="sewee.name" size="xl" tone="gold" shape="square" />
         <div class="min-w-0 flex-1">
           <h1 class="font-display text-2xl font-extrabold truncate">{{ sewee.name }}</h1>
@@ -82,7 +77,7 @@ function openPost(id: string) {
       </div>
 
       <!-- Stats row -->
-      <div class="relative z-10 mt-5 grid grid-cols-3 bg-white/[0.06] border border-white/10 rounded-xl p-3.5">
+      <div class="mt-5 grid grid-cols-3 bg-white/[0.06] border border-white/10 rounded-xl p-3.5">
         <div class="text-center">
           <div class="text-lg font-extrabold font-display">{{ followerCount }}</div>
           <div class="text-[9px] text-white/50 font-semibold tracking-wider">FOLLOWERS</div>
@@ -98,7 +93,7 @@ function openPost(id: string) {
       </div>
 
       <!-- Follow CTA -->
-      <div v-if="!isSelf" class="relative z-10 mt-4">
+      <div v-if="!isSelf" class="mt-4">
         <button
           type="button"
           :class="[
@@ -112,10 +107,10 @@ function openPost(id: string) {
           {{ isFollowing ? 'Following ✓' : 'Follow' }}
         </button>
       </div>
-      <div v-else class="relative z-10 mt-4 text-center text-[11px] text-white/55">
+      <div v-else class="mt-4 text-center text-[11px] text-white/55">
         This is your public profile.
       </div>
-    </section>
+    </HeroShell>
 
     <!-- Public posts -->
     <section class="px-5 py-5">

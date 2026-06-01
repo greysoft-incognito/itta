@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import TopBar from '@/components/layout/TopBar.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import { sewPostsApi, type SewPostFilters } from '@/services/api/sew-posts';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
@@ -38,15 +37,14 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
 </script>
 
 <template>
-  <TopBar title="Public sew posts" tone="dark" back-fallback="/fashioner" />
-
-  <section class="relative px-5 pt-4 pb-5 overflow-hidden text-white" style="background: linear-gradient(155deg,#0D1B2A,#1B2D45)">
-    <HeroDecor />
-    <div class="relative z-10">
-      <div class="font-display text-2xl mb-1">Find work, place bids</div>
-      <div class="text-xs text-white/50">Sewees post requests. You bid your price and timeline.</div>
-    </div>
-  </section>
+  <HeroShell
+    title="Public sew posts"
+    back-fallback="/fashioner"
+    gradient="linear-gradient(155deg, #0D1B2A, #1B2D45)"
+  >
+    <div class="font-display text-2xl mb-1">Find work, place bids</div>
+    <div class="text-xs text-white/50">Sewees post requests. You bid your price and timeline.</div>
+  </HeroShell>
 
   <!-- Filter chips -->
   <div class="flex gap-2 px-5 py-3 overflow-x-auto no-scrollbar">

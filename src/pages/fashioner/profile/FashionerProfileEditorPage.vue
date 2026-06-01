@@ -3,8 +3,7 @@
 // rewards. Editable profile fields + sign-out moved to /settings/profile and /settings.
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import TopBar from '@/components/layout/TopBar.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import TierBadge from '@/components/gamification/TierBadge.vue';
 import CoinChip from '@/components/gamification/CoinChip.vue';
@@ -71,36 +70,28 @@ const followingCount = computed(() => wishlist.followingCount);
 </script>
 
 <template>
-  <TopBar title="You" tone="dark" back-fallback="/fashioner">
-    <template #action>
-      <RouterLink
-        to="/settings/profile"
-        class="w-9 h-9 rounded-full bg-white/10 grid place-items-center hover:bg-white/20 transition-colors"
-        aria-label="Edit profile"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-white fill-none"
-          stroke-width="2.2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M12 20h9" />
-          <path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4z" />
-        </svg>
-      </RouterLink>
-    </template>
-  </TopBar>
-
   <template v-if="me">
-    <!-- Hero -->
-    <section
-      class="relative overflow-hidden text-white px-5 pt-4 pb-6"
-      style="background: linear-gradient(155deg, #0d1b2a 0%, #1b2d45 55%, #2e4057 130%)"
-    >
-      <HeroDecor />
+    <HeroShell title="You" back-fallback="/fashioner">
+      <template #action>
+        <RouterLink
+          to="/settings/profile"
+          class="w-9 h-9 rounded-full bg-white/10 grid place-items-center hover:bg-white/20 transition-colors"
+          aria-label="Edit profile"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 stroke-white fill-none"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4z" />
+          </svg>
+        </RouterLink>
+      </template>
 
-      <div class="relative z-10 flex items-center gap-3.5">
+      <div class="flex items-center gap-3.5">
         <AppAvatar :name="me.name" size="lg" tone="gold" />
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5">
@@ -124,7 +115,7 @@ const followingCount = computed(() => wishlist.followingCount);
       </div>
 
       <!-- Followers / Following / Reliability strip -->
-      <div class="relative z-10 mt-4 grid grid-cols-3 bg-white/[0.06] border border-white/10 rounded-xl p-3">
+      <div class="mt-4 grid grid-cols-3 bg-white/[0.06] border border-white/10 rounded-xl p-3">
         <div class="text-center">
           <div class="text-base font-extrabold font-display">{{ followerCount }}</div>
           <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWERS</div>
@@ -147,7 +138,7 @@ const followingCount = computed(() => wishlist.followingCount);
           <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">ON-TIME</div>
         </div>
       </div>
-    </section>
+    </HeroShell>
 
     <!-- Earnings strip -->
     <section class="px-5 -mt-3 relative z-10 grid grid-cols-2 gap-2.5">

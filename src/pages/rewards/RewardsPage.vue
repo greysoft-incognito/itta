@@ -2,8 +2,7 @@
 // The Rewards hub — the deep view of tier, XP, coins, streak, and the full quest catalog
 // grouped by cadence. Lives under SharedLayout so both roles see their own ladder.
 import { computed, onMounted } from 'vue';
-import TopBar from '@/components/layout/TopBar.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import CoinChip from '@/components/gamification/CoinChip.vue';
 import StreakFlame from '@/components/gamification/StreakFlame.vue';
 import TierBadge from '@/components/gamification/TierBadge.vue';
@@ -39,17 +38,14 @@ function homePath(): string {
 
 <template>
   <main v-if="game.profile && game.tierDef && game.tierProgressInfo">
-    <TopBar title="Rewards" tone="dark" :back-fallback="homePath()" />
-
-    <!-- Hero -->
-    <section
-      class="relative px-5 pt-4 pb-7 overflow-hidden text-white"
-      style="background: linear-gradient(160deg, #0d1b2a, #1b2d45 55%, #2e4057)"
+    <HeroShell
+      title="Rewards"
+      :back-fallback="homePath()"
+      gradient="linear-gradient(160deg, #0d1b2a, #1b2d45 55%, #2e4057)"
+      decor-tone="mixed"
     >
-      <HeroDecor tone="mixed" />
-
       <!-- Big tier centerpiece -->
-      <div class="relative z-10 flex flex-col items-center mt-2">
+      <div class="flex flex-col items-center pb-1">
         <TierBadge :tier="game.tierDef" size="lg" glow />
         <div class="font-display text-2xl font-extrabold mt-2">{{ game.tierDef.label }}</div>
         <div v-if="game.tierProgressInfo.next" class="text-xs text-white/60 mt-1">
@@ -66,7 +62,7 @@ function homePath(): string {
       </div>
 
       <!-- XP bar -->
-      <div class="relative z-10 mt-4 max-w-xs mx-auto">
+      <div class="mt-4 max-w-xs mx-auto">
         <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
           <div
             class="h-full bg-gold transition-[width] duration-700 ease-out"
@@ -82,7 +78,7 @@ function homePath(): string {
       </div>
 
       <!-- Coin + streak chips -->
-      <div class="relative z-10 mt-5 grid grid-cols-2 gap-2">
+      <div class="mt-5 grid grid-cols-2 gap-2">
         <div
           class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-3 flex items-center gap-2"
         >
@@ -100,7 +96,7 @@ function homePath(): string {
           <span class="text-[10px] text-white/55 font-bold tracking-wider ml-auto">STREAK</span>
         </div>
       </div>
-    </section>
+    </HeroShell>
 
     <!-- Quests -->
     <section class="px-5 pt-5 pb-10">

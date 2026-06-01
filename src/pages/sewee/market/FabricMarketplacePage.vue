@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import TopBar from '@/components/layout/TopBar.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import FabricCardSkeleton from '@/components/skeletons/FabricCardSkeleton.vue';
 import { marketApi, type MarketFilters } from '@/services/api/market';
@@ -60,16 +59,14 @@ function priceSuffix(p: MarketProduct): string {
 </script>
 
 <template>
-  <TopBar title="Marketplace" tone="dark" back-fallback="/sewee" />
-
-  <!-- Hero -->
-  <section class="relative px-5 pt-4 pb-5 overflow-hidden text-white" style="background: linear-gradient(155deg,#2A1A08,#1A1008,#0D1B2A)">
-    <HeroDecor />
-    <div class="relative z-10">
-      <div class="font-display text-2xl mb-1">Shop Itta</div>
-      <div class="text-xs text-gold/70">Ready-made outfits, fabrics &amp; accessories</div>
-    </div>
-  </section>
+  <HeroShell
+    title="Marketplace"
+    back-fallback="/sewee"
+    gradient="linear-gradient(155deg, #2A1A08, #1A1008, #0D1B2A)"
+  >
+    <div class="font-display text-2xl mb-1">Shop Itta</div>
+    <div class="text-xs text-gold/70">Ready-made outfits, fabrics &amp; accessories</div>
+  </HeroShell>
 
   <!-- Search -->
   <div class="px-5 pt-4">

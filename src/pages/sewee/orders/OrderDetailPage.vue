@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
-import TopBar from '@/components/layout/TopBar.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import { ordersApi } from '@/services/api/orders';
@@ -50,15 +49,12 @@ const statusLabel = computed((): string => {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="order">
-    <TopBar :title="order.fashionId" tone="dark" back-fallback="/sewee/orders" />
-
-    <!-- Hero -->
-    <section
-      class="relative overflow-hidden text-white px-5 pt-4 pb-5"
-      style="background: linear-gradient(160deg, #0d1b2a, #1b2d45)"
+    <HeroShell
+      :title="order.fashionId"
+      back-fallback="/sewee/orders"
+      gradient="linear-gradient(160deg, #0d1b2a, #1b2d45)"
     >
-    <HeroDecor />
-      <div class="relative z-10 flex items-center gap-3 mb-4">
+      <div class="flex items-center gap-3 mb-4">
         <AppAvatar
           :name="order.fashionerName"
           :initials="order.fashionerAvatarInitials"
@@ -72,7 +68,7 @@ const statusLabel = computed((): string => {
           </div>
         </div>
       </div>
-      <div class="relative z-10 flex items-end justify-between">
+      <div class="flex items-end justify-between">
         <div>
           <div class="text-[10px] text-white/40 font-semibold tracking-wider">STATUS</div>
           <div class="text-base font-bold mt-0.5">{{ statusLabel }}</div>
@@ -84,7 +80,7 @@ const statusLabel = computed((): string => {
           </div>
         </div>
       </div>
-    </section>
+    </HeroShell>
 
     <!-- Delivery deadline -->
     <section v-if="deadline && deadlineMeta" class="px-5 pt-5">

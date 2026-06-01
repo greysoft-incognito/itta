@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import TopBar from '@/components/layout/TopBar.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import CatalogCard from '@/components/domain/CatalogCard.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
@@ -90,7 +89,11 @@ function stars(n: number) {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="fashioner">
-    <TopBar title="Fashioner" tone="dark" back-fallback="/sewee">
+    <HeroShell
+      title="Fashioner"
+      back-fallback="/sewee"
+      gradient="linear-gradient(160deg, #0d1b2a, #1b2d45)"
+    >
       <template #action>
         <button class="w-9 h-9 rounded-full bg-white/10 grid place-items-center" aria-label="Share">
           <svg
@@ -108,15 +111,8 @@ function stars(n: number) {
           </svg>
         </button>
       </template>
-    </TopBar>
 
-    <!-- Profile hero -->
-    <section
-      class="relative overflow-hidden text-white px-5 pt-4 pb-0"
-      style="background: linear-gradient(160deg, #0d1b2a, #1b2d45)"
-    >
-    <HeroDecor />
-      <div class="relative z-10 mb-3">
+      <div class="mb-3">
         <AppAvatar
           :name="fashioner.name"
           size="xl"
@@ -176,7 +172,7 @@ function stars(n: number) {
         </div>
       </div>
 
-      <div v-if="!isSelf" class="relative z-10 mt-3">
+      <div v-if="!isSelf" class="mt-3">
         <button
           type="button"
           :class="[
@@ -190,7 +186,7 @@ function stars(n: number) {
           {{ isFollowing ? 'Following ✓' : 'Follow' }}
         </button>
       </div>
-    </section>
+    </HeroShell>
 
     <!-- Tabs -->
     <AppTabs

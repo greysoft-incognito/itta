@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import TopBar from '@/components/layout/TopBar.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import SewPostCard from '@/components/domain/SewPostCard.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
@@ -41,7 +40,11 @@ function createNew() {
 </script>
 
 <template>
-  <TopBar title="Sew posts" tone="dark" back-fallback="/sewee">
+  <HeroShell
+    title="Sew posts"
+    back-fallback="/sewee"
+    gradient="linear-gradient(155deg, #0D1B2A, #1A2840)"
+  >
     <template #action>
       <button
         class="w-9 h-9 rounded-full bg-gold grid place-items-center"
@@ -54,18 +57,12 @@ function createNew() {
         </svg>
       </button>
     </template>
-  </TopBar>
 
-  <!-- Hero -->
-  <section class="relative px-5 pt-4 pb-5 overflow-hidden text-white" style="background: linear-gradient(155deg,#0D1B2A,#1A2840)">
-    <HeroDecor />
-    <div class="relative z-10">
-      <div class="font-display text-2xl mb-1">Trending styles</div>
-      <div class="text-xs text-white/45">
-        What Sewees are commissioning. Tap to view — or post your own.
-      </div>
+    <div class="font-display text-2xl mb-1">Trending styles</div>
+    <div class="text-xs text-white/45">
+      What Sewees are commissioning. Tap to view — or post your own.
     </div>
-  </section>
+  </HeroShell>
 
   <!-- Filter chips -->
   <div class="flex gap-2 px-5 py-3 overflow-x-auto no-scrollbar">

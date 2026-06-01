@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
-import TopBar from '@/components/layout/TopBar.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
@@ -82,19 +81,19 @@ async function publishUpdate() {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="order">
-    <TopBar :title="order.fashionId" tone="dark" back-fallback="/fashioner/jobs" />
-
-    <!-- Hero -->
-    <section class="relative overflow-hidden text-white px-5 pt-4 pb-5" style="background: linear-gradient(160deg,#0D1B2A,#1B2D45)">
-    <HeroDecor />
-      <div class="relative z-10 flex items-center gap-3 mb-4">
+    <HeroShell
+      :title="order.fashionId"
+      back-fallback="/fashioner/jobs"
+      gradient="linear-gradient(160deg, #0D1B2A, #1B2D45)"
+    >
+      <div class="flex items-center gap-3 mb-4">
         <AppAvatar :name="order.fashionerName" :initials="order.fashionerAvatarInitials" size="lg" tone="gold" />
         <div class="min-w-0 flex-1">
           <div class="font-display text-lg">{{ order.title }}</div>
           <div class="text-xs text-white/60">started {{ formatTimeAgo(order.startedAt) }}</div>
         </div>
       </div>
-      <div class="relative z-10 flex items-end justify-between">
+      <div class="flex items-end justify-between">
         <div>
           <div class="text-[10px] text-white/40 font-semibold tracking-wider">PAYOUT</div>
           <div class="text-xl font-extrabold font-display text-gold mt-0.5">{{ formatNaira(order.price) }}</div>
@@ -106,7 +105,7 @@ async function publishUpdate() {
           </div>
         </div>
       </div>
-    </section>
+    </HeroShell>
 
     <!-- Update CTA -->
     <section v-if="nextStage" class="px-5 py-4">

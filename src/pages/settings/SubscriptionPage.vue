@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import TopBar from '@/components/layout/TopBar.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import { useAuthStore } from '@/stores/auth';
 
@@ -33,25 +32,23 @@ const monthlyPrice = computed(() => (isFashioner.value ? 4500 : 2500));
 </script>
 
 <template>
-  <TopBar :title="planName" back-fallback="/settings" />
-
-  <!-- Hero -->
-  <section class="relative px-5 pt-8 pb-8 overflow-hidden text-white" style="background: linear-gradient(160deg,#0D1B2A,#1B2D45)">
-    <HeroDecor />
-    <div class="relative z-10">
-      <div class="inline-flex items-center gap-1.5 bg-gold/15 border border-gold/30 px-2.5 py-1 rounded-md text-[10px] font-extrabold tracking-wider text-gold mb-3">
-        ⚡ FOR {{ audience.toUpperCase() }}
-      </div>
-      <h1 class="font-display text-4xl font-extrabold leading-tight">{{ planName }}</h1>
-      <p class="text-sm text-white/70 mt-2 leading-relaxed">
-        Unlock {{ isFashioner ? 'more visibility and the tools to manage scale' : 'premium designs and a smoother experience' }}.
-      </p>
-      <div class="mt-5 flex items-baseline gap-1.5">
-        <span class="font-display text-4xl font-extrabold text-gold">₦{{ monthlyPrice.toLocaleString() }}</span>
-        <span class="text-sm text-white/60">/month</span>
-      </div>
+  <HeroShell
+    :title="planName"
+    back-fallback="/settings"
+    gradient="linear-gradient(160deg, #0D1B2A, #1B2D45)"
+  >
+    <div class="inline-flex items-center gap-1.5 bg-gold/15 border border-gold/30 px-2.5 py-1 rounded-md text-[10px] font-extrabold tracking-wider text-gold mb-3">
+      ⚡ FOR {{ audience.toUpperCase() }}
     </div>
-  </section>
+    <h1 class="font-display text-4xl font-extrabold leading-tight">{{ planName }}</h1>
+    <p class="text-sm text-white/70 mt-2 leading-relaxed">
+      Unlock {{ isFashioner ? 'more visibility and the tools to manage scale' : 'premium designs and a smoother experience' }}.
+    </p>
+    <div class="mt-5 flex items-baseline gap-1.5">
+      <span class="font-display text-4xl font-extrabold text-gold">₦{{ monthlyPrice.toLocaleString() }}</span>
+      <span class="text-sm text-white/60">/month</span>
+    </div>
+  </HeroShell>
 
   <!-- Features -->
   <section class="px-5 py-6 grid gap-3">
