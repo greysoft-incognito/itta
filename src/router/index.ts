@@ -127,6 +127,11 @@ const routes: RouteRecordRaw[] = [
         name: 'sewee.post',
         component: () => import('@/pages/sewee/posts/SewPostDetailPage.vue'),
       },
+      {
+        path: 'shortlist',
+        name: 'sewee.shortlist',
+        component: () => import('@/pages/sewee/shortlist/ShortlistPage.vue'),
+      },
       // Orders
       {
         path: 'orders',
@@ -260,6 +265,18 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/fashioner/jobs/:id/messages',
     name: 'fashioner.job.messages',
+    meta: { requiresAuth: true, role: 'fashioner' },
+    component: () => import('@/pages/shared/MessageThreadPage.vue'),
+  },
+  {
+    path: '/sewee/bids/:id/messages',
+    name: 'sewee.bid.messages',
+    meta: { requiresAuth: true, role: 'sewee' },
+    component: () => import('@/pages/shared/MessageThreadPage.vue'),
+  },
+  {
+    path: '/fashioner/bids/:id/messages',
+    name: 'fashioner.bid.messages',
     meta: { requiresAuth: true, role: 'fashioner' },
     component: () => import('@/pages/shared/MessageThreadPage.vue'),
   },

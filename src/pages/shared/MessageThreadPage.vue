@@ -1,4 +1,10 @@
 <script setup lang="ts">
+// Shared chat thread page. Used for two contexts:
+//   - Order chat:  /sewee/orders/:id/messages  · /fashioner/jobs/:id/messages
+//   - Bid chat (pre-acceptance, opened on shortlist):
+//       /sewee/bids/:bidId/messages · /fashioner/bids/:bidId/messages
+// The route name discriminates; the underlying mockMessageThreads is keyed by string
+// thread-id (order ids prefix `ord-…`, bid ids prefix `bid-…`).
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
@@ -6,15 +12,20 @@ import AppAvatar from '@/components/ui/AppAvatar.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { messagesApi } from '@/services/api/messages';
 import { ordersApi } from '@/services/api/orders';
+import { findBid, findSewPost, findFashioner } from '@/data/mock';
 import { useAuthStore } from '@/stores/auth';
 import { formatTimeAgo } from '@/utils/format';
-import type { Message, Order } from '@/types/domain';
+import type { Message } from '@/types/domain';
 
 const route = useRoute();
 const auth = useAuthStore();
 
-const orderId = computed(() => route.params.id as string);
-const order = ref<Order | null>(null);
+const isBidContext = computed(() =>
+  route.name === 'sewee.bid.messages' || route.name === 'fashioner.bid.messages',
+);
+
+const threadId = computed(() => route.params.id as string);
+
 const messages = ref<Message[]>([]);
 const loading = ref(true);
 const draft = ref('');
@@ -22,22 +33,44 @@ const photos = ref<string[]>([]);
 const showPhotos = ref(false);
 const scrollEl = ref<HTMLElement | null>(null);
 
+const headerName = ref('');
+const headerSub = ref('');
+const backFallback = ref('/');
+
 const myRole = computed(() => auth.role ?? 'sewee');
-const counterpartName = computed(() => order.value?.fashionerName ?? 'Fashioner');
-// On the Sewee side the counterpart is the fashioner; on the Fashioner side it's the customer.
-const headerName = computed(() =>
-  myRole.value === 'fashioner' ? 'Customer' : counterpartName.value,
-);
 
 async function scrollToBottom() {
   await nextTick();
   scrollEl.value?.scrollTo({ top: scrollEl.value.scrollHeight, behavior: 'smooth' });
 }
 
+async function loadContext() {
+  if (isBidContext.value) {
+    const bid = findBid(threadId.value);
+    const post = bid ? findSewPost(bid.postId) : undefined;
+    const fashioner = bid ? findFashioner(bid.fashionerId) : undefined;
+    if (myRole.value === 'fashioner') {
+      headerName.value = post?.seweeName ?? 'Sewee';
+      headerSub.value = post ? `Re: ${post.body.split(/[.!?,]/)[0]?.trim().slice(0, 40) ?? 'sew post'}` : '';
+      backFallback.value = post ? `/fashioner/sew-posts/${post.id}` : '/fashioner/sew-posts';
+    } else {
+      headerName.value = fashioner?.name ?? bid?.fashionerName ?? 'Fashioner';
+      headerSub.value = post ? `Shortlisted on "${post.body.split(/[.!?,]/)[0]?.trim().slice(0, 30)}"` : '';
+      backFallback.value = '/sewee/shortlist';
+    }
+  } else {
+    const order = await ordersApi.detail(threadId.value);
+    headerName.value = myRole.value === 'fashioner' ? 'Customer' : order?.fashionerName ?? 'Fashioner';
+    headerSub.value = order?.title ?? '';
+    backFallback.value =
+      myRole.value === 'fashioner' ? `/fashioner/jobs/${threadId.value}` : `/sewee/orders/${threadId.value}`;
+  }
+}
+
 onMounted(async () => {
   loading.value = true;
-  order.value = await ordersApi.detail(orderId.value);
-  messages.value = await messagesApi.thread(orderId.value);
+  await loadContext();
+  messages.value = await messagesApi.thread(threadId.value);
   loading.value = false;
   await scrollToBottom();
 });
@@ -49,7 +82,7 @@ async function send() {
   if (!text && !photos.value.length) return;
   const optimistic: Message = {
     id: `tmp-${Date.now()}`,
-    threadId: orderId.value,
+    threadId: threadId.value,
     fromRole: myRole.value,
     body: text,
     photoUrls: photos.value.length ? [...photos.value] : undefined,
@@ -62,7 +95,7 @@ async function send() {
   photos.value = [];
   showPhotos.value = false;
 
-  const real = await messagesApi.send(orderId.value, myRole.value, text, sentPhotos);
+  const real = await messagesApi.send(threadId.value, myRole.value, text, sentPhotos);
   messages.value = messages.value.map((m) => (m.id === optimistic.id ? real : m));
 }
 
@@ -77,24 +110,33 @@ function onKeydown(e: KeyboardEvent) {
 <template>
   <div class="flex flex-col h-screen bg-cream">
     <!-- Header -->
-    <header class="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center gap-3">
-      <BackButton :fallback="myRole === 'fashioner' ? `/fashioner/jobs/${orderId}` : `/sewee/orders/${orderId}`" />
-      <AppAvatar
-        :id="order?.fashionerId"
-        :name="headerName"
-        size="sm"
-        tone="navy"
-      />
+    <header
+      class="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line px-5 pb-3 flex items-center gap-3"
+      style="padding-top: max(0.875rem, env(safe-area-inset-top))"
+    >
+      <BackButton :fallback="backFallback" />
+      <AppAvatar :name="headerName" size="sm" tone="navy" />
       <div class="min-w-0 flex-1">
         <div class="text-sm font-bold text-ink-1 truncate">{{ headerName }}</div>
-        <div class="text-[11px] text-ink-3 truncate">{{ order?.title ?? '' }}</div>
+        <div class="text-[11px] text-ink-3 truncate">
+          {{ isBidContext ? headerSub || 'Pre-acceptance chat' : headerSub }}
+        </div>
       </div>
+      <span
+        v-if="isBidContext"
+        class="text-[9px] font-extrabold bg-gold-light text-gold-dark px-2 py-0.5 rounded-md tracking-wider"
+      >
+        SHORTLIST
+      </span>
     </header>
 
     <!-- Messages -->
     <div ref="scrollEl" class="flex-1 overflow-y-auto px-4 py-4 space-y-3">
       <div v-if="loading" class="text-center text-ink-3 text-sm py-8">Loading…</div>
       <template v-else>
+        <div v-if="!messages.length" class="text-center text-ink-3 text-sm py-10">
+          {{ isBidContext ? 'Start the conversation before you decide.' : 'No messages yet.' }}
+        </div>
         <div
           v-for="m in messages"
           :key="m.id"
@@ -119,10 +161,7 @@ function onKeydown(e: KeyboardEvent) {
             </div>
             <p v-if="m.body" class="text-sm leading-relaxed whitespace-pre-wrap">{{ m.body }}</p>
             <div
-              :class="[
-                'text-[10px] mt-1',
-                m.fromRole === myRole ? 'text-white/50' : 'text-ink-3',
-              ]"
+              :class="['text-[10px] mt-1', m.fromRole === myRole ? 'text-white/50' : 'text-ink-3']"
             >
               {{ formatTimeAgo(m.createdAt) }}
               <span v-if="m.status === 'sending'"> · sending…</span>

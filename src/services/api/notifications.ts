@@ -1,5 +1,5 @@
 import type { Notification, UserRole } from '@/types/domain';
-import { notificationsFor, mockNotifications } from '@/data/mock';
+import { notificationsFor, mockNotifications, addNotification } from '@/data/mock';
 
 const delay = (ms = 150) => new Promise((r) => setTimeout(r, ms));
 
@@ -20,5 +20,9 @@ export const notificationsApi = {
   },
   unreadCount(role: UserRole): number {
     return notificationsFor(role).filter((n) => !n.read).length;
+  },
+  /** Push a new notification (client-driven for mock; server-driven in prod). */
+  push(input: Omit<Notification, 'id' | 'read' | 'createdAt'>): Notification {
+    return addNotification(input);
   },
 };

@@ -1255,6 +1255,17 @@ export const mockBids: Bid[] = [
   ),
 ];
 
+export function findBid(id: string): Bid | undefined {
+  return mockBids.find((b) => b.id === id);
+}
+
+export function shortlistedBidsForSewee(seweeId: string): Bid[] {
+  const myPostIds = new Set(mockSewPosts.filter((p) => p.seweeId === seweeId).map((p) => p.id));
+  return mockBids
+    .filter((b) => b.status === 'shortlisted' && myPostIds.has(b.postId))
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+}
+
 export function bidsForPost(postId: string): Bid[] {
   return mockBids.filter((b) => b.postId === postId);
 }
@@ -1787,6 +1798,19 @@ export function notificationsFor(role: 'sewee' | 'fashioner'): Notification[] {
   return mockNotifications.filter((n) => n.recipientRole === role);
 }
 
+let notificationCounter = 9000;
+/** Push a new notification to the in-memory store. */
+export function addNotification(input: Omit<Notification, 'id' | 'read' | 'createdAt'>): Notification {
+  const n: Notification = {
+    id: `notif-${notificationCounter++}`,
+    read: false,
+    createdAt: new Date().toISOString(),
+    ...input,
+  };
+  mockNotifications.unshift(n);
+  return n;
+}
+
 // ─── Sewees (public lookup for /sewees/:id + follow signals) ────────────────
 // The other side of the marketplace gets a public face too. Mirrors mockFashioners.
 
@@ -2250,6 +2274,14 @@ export const mockMessageThreads: Record<string, Message[]> = {};
     { from: 'fashioner', body: 'Will be a beauty. Soft pink as agreed.', hoursAgo: 24 * 37 },
     { from: 'fashioner', body: 'Delivered ✨ enjoy!', hoursAgo: 24 * 14 },
     { from: 'sewee', body: 'Got it — love it! ❤️', hoursAgo: 24 * 14 - 1 },
+  ]);
+
+  // Bid-scoped thread (pre-acceptance discussion) — keyed by bidId.
+  // Bid id format from bidShell: `bid-${post.id}-${fashioner.id}`.
+  seedFor('bid-post-009-fash-001', [
+    { from: 'fashioner', body: 'Hi! Thanks for shortlisting me 🙏 Happy to talk through fabric and fit.', hoursAgo: 6 },
+    { from: 'sewee', body: 'Hi Aisha! I have aso-oke already. Can you handle delicate embroidery on it?', hoursAgo: 4 },
+    { from: 'fashioner', body: 'Absolutely — that\'s my speciality. Send me a photo of the fabric whenever.', hoursAgo: 3 },
   ]);
 })();
 

@@ -4,8 +4,7 @@
 // Editable profile fields + sign-out live under /settings/profile and /settings.
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import TopBar from '@/components/layout/TopBar.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import ActivityRow from '@/components/domain/ActivityRow.vue';
 import TierBadge from '@/components/gamification/TierBadge.vue';
@@ -13,6 +12,7 @@ import CoinChip from '@/components/gamification/CoinChip.vue';
 import { ordersApi } from '@/services/api/orders';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { activityApi } from '@/services/api/activity';
+import { shortlistedBidsForSewee } from '@/data/mock';
 import { useAuthStore } from '@/stores/auth';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useMeasurementsStore } from '@/stores/measurements';
@@ -42,6 +42,7 @@ onMounted(async () => {
 });
 
 const activeOrders = computed(() => myOrders.value.filter((o) => o.status === 'active').length);
+const shortlistedCount = computed(() => (auth.user ? shortlistedBidsForSewee(auth.user.id).length : 0));
 const defaultProfile = computed(() => measurements.defaultProfile);
 const measurementPct = computed(() => (defaultProfile.value ? completionPercent(defaultProfile.value) : 0));
 const followerCount = computed(() => auth.user?.followerCount ?? 0);
@@ -49,7 +50,7 @@ const followingCount = computed(() => wishlist.followingCount);
 </script>
 
 <template>
-  <TopBar title="You" tone="dark" :back-fallback="auth.dashboardPath()">
+  <HeroShell title="You" :back-fallback="auth.dashboardPath()">
     <template #action>
       <RouterLink
         to="/settings/profile"
@@ -68,16 +69,8 @@ const followingCount = computed(() => wishlist.followingCount);
         </svg>
       </RouterLink>
     </template>
-  </TopBar>
 
-  <!-- Hero -->
-  <section
-    class="relative overflow-hidden text-white px-5 pt-4 pb-6"
-    style="background: linear-gradient(155deg, #0d1b2a 0%, #1b2d45 55%, #2e4057 130%)"
-  >
-    <HeroDecor />
-
-    <div v-if="auth.user" class="relative z-10 flex items-center gap-3.5">
+    <div v-if="auth.user" class="flex items-center gap-3.5">
       <AppAvatar :name="auth.user.name" size="lg" tone="gold" />
       <div class="min-w-0 flex-1">
         <div class="font-display text-xl truncate">{{ auth.user.name }}</div>
@@ -96,7 +89,7 @@ const followingCount = computed(() => wishlist.followingCount);
     </div>
 
     <!-- Followers / Following / Posts strip -->
-    <div class="relative z-10 mt-4 grid grid-cols-3 bg-white/[0.06] border border-white/10 rounded-xl p-3">
+    <div class="mt-4 grid grid-cols-3 bg-white/[0.06] border border-white/10 rounded-xl p-3">
       <div class="text-center">
         <div class="text-base font-extrabold font-display">{{ followerCount }}</div>
         <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWERS</div>
@@ -110,7 +103,7 @@ const followingCount = computed(() => wishlist.followingCount);
         <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">POSTS</div>
       </div>
     </div>
-  </section>
+  </HeroShell>
 
   <!-- Dashboard tiles -->
   <section class="px-5 -mt-3 relative z-10 grid grid-cols-2 gap-2.5">
@@ -169,6 +162,29 @@ const followingCount = computed(() => wishlist.followingCount);
       </div>
     </RouterLink>
   </section>
+
+  <!-- Shortlisted bids row -->
+  <RouterLink
+    v-if="shortlistedCount > 0"
+    to="/sewee/shortlist"
+    class="mx-5 mt-4 bg-white border-[1.5px] border-gold rounded-card p-4 shadow-card hover:bg-gold-light/40 transition-colors flex items-center gap-3"
+  >
+    <span class="w-9 h-9 rounded-[12px] bg-gold-light grid place-items-center flex-shrink-0">
+      <svg viewBox="0 0 24 24" class="w-4 h-4 fill-gold-dark" aria-hidden="true">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" />
+      </svg>
+    </span>
+    <div class="flex-1 min-w-0">
+      <div class="text-sm font-bold text-ink-1">Shortlisted bids</div>
+      <div class="text-[11px] text-ink-3 mt-0.5">
+        {{ shortlistedCount }} fashioner{{ shortlistedCount === 1 ? '' : 's' }} you're chatting with
+      </div>
+    </div>
+    <span class="text-[10px] font-extrabold bg-gold text-navy-1 px-2 py-0.5 rounded-md tabular-nums">
+      {{ shortlistedCount }}
+    </span>
+    <span class="text-lg text-ink-3">›</span>
+  </RouterLink>
 
   <!-- Rewards card -->
   <RouterLink

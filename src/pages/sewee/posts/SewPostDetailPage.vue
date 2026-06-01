@@ -5,6 +5,7 @@ import BackButton from '@/components/layout/BackButton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { bidsApi } from '@/services/api/bids';
+import { notificationsApi } from '@/services/api/notifications';
 import { postVisuals, type PostVisual } from '@/data/mock';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
@@ -74,10 +75,22 @@ function toggleFollow() {
 
 async function shortlist(id: string) {
   const updated = await bidsApi.shortlist(id);
-  if (updated) {
-    bids.value = bids.value.map((b) => (b.id === id ? updated : b));
-    ui.toast(`Shortlisted ${updated.fashionerName}`, 'success');
-  }
+  if (!updated) return;
+  bids.value = bids.value.map((b) => (b.id === id ? updated : b));
+  // Notify the fashioner so they discover the new chat thread.
+  notificationsApi.push({
+    recipientRole: 'fashioner',
+    kind: 'bid',
+    title: 'Your bid was shortlisted',
+    body: `${post.value?.seweeName ?? 'A Sewee'} wants to chat before deciding.`,
+    href: `/fashioner/bids/${id}/messages`,
+    iconTone: 'gold',
+  });
+  ui.toast(`Shortlisted ${updated.fashionerName} — opening chat…`, 'success');
+  await router.push(`/sewee/bids/${id}/messages`);
+}
+function openChat(bidId: string) {
+  void router.push(`/sewee/bids/${bidId}/messages`);
 }
 async function accept(id: string) {
   const result = await bidsApi.accept(id);
@@ -286,6 +299,17 @@ async function accept(id: string) {
               @click="shortlist(b.id)"
             >
               Shortlist
+            </button>
+            <button
+              v-else
+              type="button"
+              class="flex-1 text-xs font-bold border border-gold bg-gold-light text-navy-1 rounded-lg py-2.5 hover:bg-gold transition-colors inline-flex items-center justify-center gap-1.5"
+              @click="openChat(b.id)"
+            >
+              <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+              </svg>
+              Chat
             </button>
             <button
               type="button"
