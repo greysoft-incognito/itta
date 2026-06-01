@@ -93,14 +93,14 @@ onMounted(async () => {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="design">
-    <!-- Sticky thin nav (no overlay text on the image) -->
-    <section
-      class="sticky top-0 z-50 px-5 py-3 flex items-center justify-between bg-cream/95 backdrop-blur-md border-b border-line"
+    <!-- Fixed-floating nav — chips overlay the carousel, snap at viewport top throughout scroll -->
+    <header
+      class="fixed top-0 inset-x-0 z-30 px-5 pb-2 flex items-center justify-between"
+      style="padding-top: max(0.75rem, env(safe-area-inset-top))"
     >
-      <BackButton fallback="/sewee" />
-      <h1 class="text-sm font-bold text-ink-1 truncate max-w-[60%]">{{ design.title }}</h1>
+      <BackButton tone="chip" fallback="/sewee" />
       <button
-        class="w-9 h-9 rounded-full bg-warm grid place-items-center"
+        class="w-9 h-9 rounded-full bg-white/85 backdrop-blur-md shadow-card grid place-items-center hover:bg-white transition-colors"
         :aria-label="bookmarked ? 'Remove from wishlist' : 'Save to wishlist'"
         @click="toggleBookmark"
       >
@@ -115,7 +115,7 @@ onMounted(async () => {
           />
         </svg>
       </button>
-    </section>
+    </header>
 
     <!-- Image carousel — no overlay text -->
     <ProductCarousel

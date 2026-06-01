@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
-import AppCarousel from '@/components/ui/AppCarousel.vue';
-import GamificationBanner from '@/components/gamification/GamificationBanner.vue';
+import HomeHeroCarousel from '@/components/ui/HomeHeroCarousel.vue';
 import FashionerCard from '@/components/domain/FashionerCard.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import FabricMiniCard from '@/components/domain/FabricMiniCard.vue';
@@ -15,7 +14,6 @@ import {
   mockSewPosts,
   mockHeroSlides,
   mockQuickCategories,
-  type HeroSlide,
 } from '@/data/mock';
 import { activityApi } from '@/services/api/activity';
 import { useWishlistStore } from '@/stores/wishlist';
@@ -74,66 +72,36 @@ const designsWithBookmark = computed(() =>
 </script>
 
 <template>
-  <!-- Header -->
+  <!-- Header (scrolls away) -->
   <header
-    class="sticky top-0 z-50 px-5 pt-11 pb-2.5 flex items-center justify-between bg-cream/95 backdrop-blur-md"
+    class="px-5 pb-2.5 flex items-center justify-between bg-cream"
+    style="padding-top: max(0.75rem, env(safe-area-inset-top))"
   >
     <div class="font-display text-[22px] font-extrabold text-navy-1">
       I<span class="text-gold">TT</span>A
     </div>
-    <div class="flex gap-2">
-      <button
-        class="w-9 h-9 rounded-full bg-warm grid place-items-center hover:bg-gold-light"
-        aria-label="Search"
-        @click="goToSearch"
+    <RouterLink
+      to="/sewee/notifications"
+      class="relative w-9 h-9 rounded-full bg-warm grid place-items-center hover:bg-gold-light"
+      aria-label="Notifications"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        class="w-4 h-4 stroke-navy-1 fill-none"
+        stroke-width="2"
+        stroke-linecap="round"
       >
-        <svg
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-navy-1 fill-none"
-          stroke-width="2"
-          stroke-linecap="round"
-        >
-          <circle cx="11" cy="11" r="8" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-        </svg>
-      </button>
-      <RouterLink
-        to="/sewee/notifications"
-        class="relative w-9 h-9 rounded-full bg-warm grid place-items-center hover:bg-gold-light"
-        aria-label="Notifications"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-navy-1 fill-none"
-          stroke-width="2"
-          stroke-linecap="round"
-        >
-          <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 01-3.46 0" />
-        </svg>
-        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-coral border-2 border-cream" />
-      </RouterLink>
-      <RouterLink
-        to="/sewee/profile"
-        class="w-9 h-9 rounded-full bg-navy-1 grid place-items-center"
-        aria-label="Profile"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-white fill-none"
-          stroke-width="2"
-          stroke-linecap="round"
-        >
-          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-          <circle cx="12" cy="7" r="4" />
-        </svg>
-      </RouterLink>
-    </div>
+        <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 01-3.46 0" />
+      </svg>
+      <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-coral border-2 border-cream" />
+    </RouterLink>
   </header>
 
-  <!-- Search bar -->
+  <!-- Search bar — snaps at top once you scroll past the header -->
+  <div class="sticky top-0 z-40 bg-cream pt-2 pb-3">
   <div
-    class="mx-5 mb-3.5 bg-warm border-[1.5px] border-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 cursor-pointer transition-colors hover:border-gold hover:bg-gold-light"
+    class="mx-5 bg-warm border-[1.5px] border-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 cursor-pointer transition-colors hover:border-gold hover:bg-gold-light"
     @click="goToSearch"
   >
     <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-ink-3 fill-none" stroke-width="2">
@@ -146,18 +114,10 @@ const designsWithBookmark = computed(() =>
       >FASHION ID</span
     >
   </div>
-
-  <!-- Gamification banner (auto-rotating moments) -->
-  <div class="px-5 mb-4">
-    <GamificationBanner />
   </div>
 
-  <!-- Hero carousel -->
-  <AppCarousel :slides="mockHeroSlides" class="mb-4">
-    <template #slide="{ slide }">
-      <HeroSlideView :slide="slide as HeroSlide" />
-    </template>
-  </AppCarousel>
+  <!-- Hero carousel — swipeable, clickable, no arrows -->
+  <HomeHeroCarousel :slides="mockHeroSlides" class="mb-4" />
 
   <!-- Activity preview -->
   <template v-if="recentActivity.length">
@@ -358,57 +318,3 @@ const designsWithBookmark = computed(() =>
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent, h } from 'vue';
-import { landscapeImage } from '@/utils/images';
-
-// Tiny presentational sub-component for carousel slides; declared in same file to keep
-// HomePage self-contained.
-export const HeroSlideView = defineComponent({
-  name: 'HeroSlideView',
-  props: { slide: { type: Object as () => HeroSlide, required: true } },
-  setup(props) {
-    return () => {
-      const tagToneClass: Record<HeroSlide['tagTone'], string> = {
-        gold: 'bg-gold/90 text-navy-1',
-        coral: 'bg-coral/90 text-white',
-        teal: 'bg-teal/90 text-white',
-      };
-      return h('div', { class: 'relative w-full h-full bg-warm' }, [
-        h('img', {
-          src: landscapeImage(`hero-${props.slide.id}`),
-          alt: '',
-          loading: 'lazy',
-          class: 'absolute inset-0 w-full h-full object-cover',
-        }),
-        h('div', {
-          class: 'absolute inset-0 mix-blend-multiply opacity-50',
-          style: { background: props.slide.bg },
-        }),
-        h(
-          'div',
-          {
-            class: 'absolute inset-0 flex flex-col justify-end px-5 pb-4',
-            style: { background: 'linear-gradient(transparent 20%,rgba(13,27,42,0.85))' },
-          },
-          [
-            h(
-              'span',
-              {
-                class: `${tagToneClass[props.slide.tagTone]} text-[9px] font-extrabold px-2.5 py-1 rounded-md tracking-wider w-fit mb-2`,
-              },
-              props.slide.tag,
-            ),
-            h('div', {
-              class: 'font-display text-xl font-extrabold text-white leading-tight mb-1',
-              style: { textShadow: '0 2px 12px rgba(0,0,0,0.3)' },
-              innerHTML: props.slide.title,
-            }),
-            h('div', { class: 'text-[11px] text-white/80 font-medium' }, props.slide.sub),
-          ],
-        ),
-      ]);
-    };
-  },
-});
-</script>

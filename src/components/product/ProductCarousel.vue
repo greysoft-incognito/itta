@@ -95,13 +95,5 @@ watch(
         @click="jumpTo(i)"
       />
     </div>
-
-    <!-- Index pill (e.g. 2/4) — top-right -->
-    <div
-      v-if="slides.length > 1"
-      class="absolute top-3 right-3 bg-navy-1/65 backdrop-blur text-white text-[10px] font-extrabold px-2 py-1 rounded-full tabular-nums z-10"
-    >
-      {{ idx + 1 }}/{{ slides.length }}
-    </div>
   </section>
 </template>

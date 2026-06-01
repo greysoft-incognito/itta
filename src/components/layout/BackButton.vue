@@ -9,7 +9,12 @@ interface Props {
    * Defaults to the signed-in user's dashboard (or `/` if not authed).
    */
   fallback?: string;
-  tone?: 'light' | 'dark';
+  /**
+   * `light` — cream chip on light pages.
+   * `dark`  — white-translucent chip on navy heroes.
+   * `chip`  — floating glass chip for headers that overlay an image hero.
+   */
+  tone?: 'light' | 'dark' | 'chip';
 }
 const props = withDefaults(defineProps<Props>(), { tone: 'light' });
 
@@ -30,7 +35,11 @@ function back() {
     aria-label="Back"
     :class="[
       'w-9 h-9 rounded-full grid place-items-center transition-colors',
-      tone === 'dark' ? 'bg-white/10 hover:bg-white/20' : 'bg-warm hover:bg-gold-light',
+      tone === 'dark'
+        ? 'bg-white/10 hover:bg-white/20'
+        : tone === 'chip'
+          ? 'bg-white/85 backdrop-blur-md shadow-card hover:bg-white'
+          : 'bg-warm hover:bg-gold-light',
     ]"
     @click="back"
   >

@@ -110,14 +110,14 @@ function confirmShip() {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="product">
-    <!-- Sticky thin nav -->
-    <section
-      class="sticky top-0 z-50 px-5 py-3 flex items-center justify-between bg-cream/95 backdrop-blur-md border-b border-line"
+    <!-- Fixed-floating nav — chips overlay the carousel, snap at viewport top throughout scroll -->
+    <header
+      class="fixed top-0 inset-x-0 z-30 px-5 pb-2 flex items-center justify-between"
+      style="padding-top: max(0.75rem, env(safe-area-inset-top))"
     >
-      <BackButton fallback="/marketplace" />
-      <h1 class="text-sm font-bold text-ink-1 truncate max-w-[60%]">{{ product.name }}</h1>
+      <BackButton tone="chip" fallback="/marketplace" />
       <span class="w-9 h-9" />
-    </section>
+    </header>
 
     <!-- Carousel -->
     <ProductCarousel

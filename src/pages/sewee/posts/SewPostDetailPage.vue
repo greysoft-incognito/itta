@@ -93,9 +93,10 @@ async function accept(id: string) {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="post">
-    <!-- Header -->
+    <!-- Header — flows into post body (no frosted edge, no border) -->
     <section
-      class="px-5 pt-3 pb-3 sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line flex items-center justify-between"
+      class="px-5 pb-3 sticky top-0 z-50 bg-cream flex items-center justify-between"
+      style="padding-top: max(0.75rem, env(safe-area-inset-top))"
     >
       <BackButton fallback="/sewee/posts" />
       <h1 class="text-base font-bold text-ink-1">

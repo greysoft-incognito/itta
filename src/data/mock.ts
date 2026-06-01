@@ -1711,6 +1711,8 @@ export interface HeroSlide {
   title: string;
   sub: string;
   bg: string;
+  /** Destination the whole slide links to. */
+  href: string;
 }
 
 export const mockHeroSlides: HeroSlide[] = [
@@ -1721,6 +1723,7 @@ export const mockHeroSlides: HeroSlide[] = [
     title: "Aisha Kalu's<br>Royal Collection",
     sub: '12 new designs · Agbada · Kaftan specialist',
     bg: swatch('#2A1A08', '#4A3018', '#8A6030'),
+    href: '/fashioners/fash-001',
   },
   {
     id: 'h2',
@@ -1729,6 +1732,7 @@ export const mockHeroSlides: HeroSlide[] = [
     title: 'Aso-Oke Week<br>Up to 40% Off',
     sub: 'Premium handwoven fabrics · Ends in 2 days',
     bg: swatch('#D4AF37', '#B8860B', '#8B6914'),
+    href: '/marketplace',
   },
   {
     id: 'h3',
@@ -1737,6 +1741,7 @@ export const mockHeroSlides: HeroSlide[] = [
     title: 'Bridal Season<br>Top 10 Designers',
     sub: 'Curated picks for your big day',
     bg: swatch('#1A0A2A', '#3A1A5A', '#5A2A8A'),
+    href: '/sewee/posts',
   },
 ];
 
