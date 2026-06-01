@@ -272,6 +272,11 @@ const routes: RouteRecordRaw[] = [
     children: [
       { path: '', name: 'settings', component: () => import('@/pages/settings/SettingsPage.vue') },
       {
+        path: 'profile',
+        name: 'settings.profile',
+        component: () => import('@/pages/settings/ProfileSettingsPage.vue'),
+      },
+      {
         path: 'subscription',
         name: 'settings.subscription',
         component: () => import('@/pages/settings/SubscriptionPage.vue'),

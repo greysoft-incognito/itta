@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRouter, RouterLink } from 'vue-router';
-import BackButton from '@/components/layout/BackButton.vue';
+import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import { useAuthStore } from '@/stores/auth';
 
@@ -13,21 +13,18 @@ async function logout() {
 }
 
 const rows = [
-  { icon: 'user', label: 'Account &amp; security', sub: 'Email, password, 2FA', to: '/settings/account' },
+  { icon: 'pencil', label: 'Profile', sub: 'Name, avatar, bio, specialisms', to: '/settings/profile' },
+  { icon: 'user', label: 'Account & security', sub: 'Email, password, 2FA', to: '/settings/account' },
   { icon: 'bell', label: 'Notifications', sub: 'What you get pinged about', to: '/settings/notifications' },
-  { icon: 'sparkle', label: 'Itta Plus / Pro', sub: 'Subscription &amp; billing', to: '/settings/subscription' },
-  { icon: 'globe', label: 'Region &amp; currency', sub: 'Nigeria · NGN', to: '/settings/region' },
-  { icon: 'shield', label: 'Privacy &amp; data', sub: 'Profile visibility, data export', to: '/settings/privacy' },
+  { icon: 'sparkle', label: 'Itta Plus / Pro', sub: 'Subscription & billing', to: '/settings/subscription' },
+  { icon: 'globe', label: 'Region & currency', sub: 'Nigeria · NGN', to: '/settings/region' },
+  { icon: 'shield', label: 'Privacy & data', sub: 'Profile visibility, data export', to: '/settings/privacy' },
   { icon: 'info', label: 'About Itta', sub: 'Terms, help, version', to: '/settings/about' },
 ];
 </script>
 
 <template>
-  <section class="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
-    <BackButton :fallback="auth.dashboardPath()" />
-    <h1 class="text-base font-bold text-ink-1">Settings</h1>
-    <span class="w-9 h-9" />
-  </section>
+  <TopBar title="Settings" :back-fallback="auth.dashboardPath()" />
 
   <!-- User strip -->
   <section v-if="auth.user" class="px-5 py-4 flex items-center gap-3 border-b border-line">
@@ -68,6 +65,10 @@ const rows = [
           </template>
           <template v-else-if="row.icon === 'shield'">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </template>
+          <template v-else-if="row.icon === 'pencil'">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4z" />
           </template>
           <template v-else>
             <circle cx="12" cy="12" r="10" />
