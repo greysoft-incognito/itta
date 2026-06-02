@@ -2,10 +2,12 @@
 import { useRouter, RouterLink } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
+import AppLogo from '@/components/ui/AppLogo.vue';
 import { useAuthStore } from '@/stores/auth';
 
 const router = useRouter();
 const auth = useAuthStore();
+const APP_VERSION = 'v0.1.0';
 
 async function logout() {
   await auth.logout();
@@ -85,15 +87,21 @@ const rows = [
     </RouterLink>
   </nav>
 
-  <!-- Logout -->
-  <section class="px-5 mt-4 pb-8">
+  <!-- Logout + footer -->
+  <section class="mt-6 pb-10 flex flex-col items-center gap-4">
     <button
       type="button"
-      class="w-full text-left px-4 py-3.5 rounded-card bg-white border border-line text-coral text-sm font-bold hover:border-coral transition-colors"
+      class="w-[80%] py-2.5 rounded-btn text-center text-white text-sm font-bold transition-opacity hover:opacity-90"
+      style="background-color: #f00633"
       @click="logout"
     >
       Log out
     </button>
-    <div class="text-center text-[10px] text-ink-3 mt-4">Itta v0.1.0 · Mock build</div>
+    <AppLogo tone="dark" :height="28" />
+    <div class="text-[10px] text-ink-3 text-center leading-relaxed">
+      <div>{{ APP_VERSION }}</div>
+      <div class="mt-0.5">2025–2026 Itta.com</div>
+      <div class="text-[9px] text-ink-3/80 mt-0.5">All rights reserved</div>
+    </div>
   </section>
 </template>
