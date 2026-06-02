@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import HomeHeroCarousel from '@/components/ui/HomeHeroCarousel.vue';
+import AppLogo from '@/components/ui/AppLogo.vue';
 import FashionerCard from '@/components/domain/FashionerCard.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import FabricMiniCard from '@/components/domain/FabricMiniCard.vue';
@@ -77,9 +78,7 @@ const designsWithBookmark = computed(() =>
     class="px-5 pb-2.5 flex items-center justify-between bg-cream"
     style="padding-top: max(0.75rem, env(safe-area-inset-top))"
   >
-    <div class="font-display text-[22px] font-extrabold text-navy-1">
-      I<span class="text-gold">TT</span>A
-    </div>
+    <AppLogo tone="dark" :height="32" />
     <RouterLink
       to="/sewee/notifications"
       class="relative w-9 h-9 rounded-full bg-warm grid place-items-center hover:bg-gold-light"

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
+import AppLogo from '@/components/ui/AppLogo.vue';
 import HeroDecor from '@/components/layout/HeroDecor.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import { fashionerInboxApi, type FashionerInboxItem } from '@/services/api/fashioner-inbox';
@@ -50,9 +51,7 @@ const completedThisMonth = computed(() => 12);
   >
     <HeroDecor tone="mixed" />
     <div class="relative z-10 flex items-center justify-between mb-4">
-      <div class="font-display text-[22px] font-extrabold">
-        I<span class="text-gold">TT</span>A
-      </div>
+      <AppLogo tone="light" :height="32" />
       <div class="flex gap-2">
         <RouterLink
           to="/search"
