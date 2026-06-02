@@ -25,7 +25,9 @@ export default {
           DEFAULT: '#E85D4A',
           light: '#FFF0EE',
         },
-        cream: '#FAFAF8',
+        // Page background — pure white. Soft feel comes from warm cards,
+        // light borders, soft shadows. (Was #FAFAF8 cream-tinted prior to R9.)
+        cream: '#FFFFFF',
         warm: '#F4F1EA',
         ink: {
           1: '#0A0F1A',

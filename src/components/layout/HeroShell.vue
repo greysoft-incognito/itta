@@ -1,18 +1,17 @@
 <script setup lang="ts">
-// HeroShell — a navy-gradient hero block + a *transparent* sticky action bar that
-// floats over it. The hero extends UP behind the action bar (via negative margin)
-// so the hero's doodles + gradient read as one continuous component. Once the
-// user scrolls past the hero, the action bar fades to a solid backdrop so it stays
-// legible against the cream content below.
+// HeroShell — a navy-gradient hero block + a *transparent* sticky action bar
+// that floats over it. The hero extends UP behind the action bar (via negative
+// margin) so the hero's doodles + gradient read as one continuous component.
 //
-// Use this anywhere a page has the pattern:
-//   <TopBar ... />
-//   <section class="bg-navy-gradient">...</section>
-// Replace both with:
-//   <HeroShell title="X" back-fallback="..." :gradient="..." :decor-tone="...">
-//     <!-- hero body: avatar, stats, anything -->
-//   </HeroShell>
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+// Scroll behaviour:
+//   • Progress 0..1 computed against the hero's scrolled-out portion.
+//   • Header bg is white with opacity = progress (transparent → solid).
+//   • Once progress ≥ 0.5 the icons/title flip from light → dark so they stay
+//     readable against the white backdrop.
+//   • Solid + slight blur kicks in around 0.85 to match the original "snap" feel.
+//
+// Use this anywhere a page has:   TopBar + navy-gradient section.
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import BackButton from './BackButton.vue';
 import HeroDecor from './HeroDecor.vue';
 
@@ -26,7 +25,7 @@ interface Props {
   /** Hide the HeroDecor doodles entirely. */
   hideDecor?: boolean;
 }
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   title: '',
   backFallback: '/',
   gradient: 'linear-gradient(155deg, #0d1b2a 0%, #1b2d45 55%, #2e4057 130%)',
@@ -36,13 +35,20 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const heroEl = ref<HTMLElement | null>(null);
-const scrolled = ref(false);
+const progress = ref(0); // 0 = at top, 1 = hero ~85% scrolled past
 
 function update() {
   if (!heroEl.value) return;
-  // Once the hero's bottom edge passes the top of the viewport, the action bar
-  // is over non-navy content and needs a solid backdrop to stay legible.
-  scrolled.value = heroEl.value.getBoundingClientRect().bottom <= 0;
+  const rect = heroEl.value.getBoundingClientRect();
+  const h = heroEl.value.offsetHeight;
+  if (h <= 0) {
+    progress.value = 0;
+    return;
+  }
+  // Progress reaches 1 when 85% of the hero has scrolled past the viewport top.
+  const TARGET = 0.85;
+  const scrolledOut = Math.max(0, h - rect.bottom);
+  progress.value = Math.min(1, scrolledOut / (h * TARGET));
 }
 
 onMounted(() => {
@@ -54,24 +60,33 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll', update);
   window.removeEventListener('resize', update);
 });
+
+const dark = computed(() => progress.value >= 0.5);
+const headerStyle = computed(() => ({
+  backgroundColor: `rgba(255, 255, 255, ${progress.value})`,
+  backdropFilter: progress.value > 0.6 ? 'blur(10px)' : 'none',
+  WebkitBackdropFilter: progress.value > 0.6 ? 'blur(10px)' : 'none',
+  paddingTop: 'max(0.875rem, env(safe-area-inset-top))',
+  boxShadow: progress.value > 0.9 ? '0 1px 0 rgba(13,27,42,0.06)' : 'none',
+}));
 </script>
 
 <template>
-  <!-- Transparent sticky action bar — sits OVER the hero; the doodles + gradient
-       show through. Gains a solid backdrop after the hero has scrolled past. -->
+  <!-- Sticky header — transparent over the hero, fades to solid white as the
+       hero scrolls past. Icons + title flip from white → navy at midpoint. -->
   <header
     :class="[
-      'sticky top-0 z-40 px-5 pb-3 flex items-center justify-between text-white transition-colors duration-200',
-      scrolled ? 'bg-navy-1/95 backdrop-blur-md' : 'bg-transparent',
+      'sticky top-0 z-40 px-5 pb-3 flex items-center justify-between transition-colors duration-150',
+      dark ? 'text-navy-1' : 'text-white',
     ]"
-    style="padding-top: max(0.875rem, env(safe-area-inset-top))"
+    :style="headerStyle"
   >
-    <BackButton v-if="showBack" :fallback="backFallback" tone="dark" />
+    <BackButton v-if="showBack" :fallback="backFallback" :tone="dark ? 'light' : 'dark'" />
     <span v-else class="w-9 h-9" />
     <h1 v-if="title" class="text-base font-bold truncate max-w-[55%]">{{ title }}</h1>
     <span v-else class="w-9 h-9" />
     <div class="flex items-center gap-2">
-      <slot name="action" />
+      <slot name="action" :dark="dark" />
       <span v-if="!$slots.action" class="w-9 h-9" />
     </div>
   </header>

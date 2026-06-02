@@ -3,10 +3,18 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import HomeHeroCarousel from '@/components/ui/HomeHeroCarousel.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
+import NavCountBadge from '@/components/ui/NavCountBadge.vue';
 import FashionerCard from '@/components/domain/FashionerCard.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import FabricMiniCard from '@/components/domain/FabricMiniCard.vue';
 import SewPostCard from '@/components/domain/SewPostCard.vue';
+import IconBell from '@/components/icons/IconBell.vue';
+import IconSearch from '@/components/icons/IconSearch.vue';
+import IconGift from '@/components/icons/IconGift.vue';
+import IconBox from '@/components/icons/IconBox.vue';
+import IconHeart from '@/components/icons/IconHeart.vue';
+import IconRuler from '@/components/icons/IconRuler.vue';
+import IconClock from '@/components/icons/IconClock.vue';
 import {
   mockFashioners,
   mockTrendingDesigns,
@@ -16,24 +24,44 @@ import {
   mockQuickCategories,
 } from '@/data/mock';
 import { activityApi } from '@/services/api/activity';
+import { ordersApi } from '@/services/api/orders';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationStore } from '@/stores/gamification';
+import { useMeasurementsStore } from '@/stores/measurements';
+import { completionPercent } from '@/data/measurements-mock';
 import { filterDiscoverable, rankFashioners } from '@/utils/discovery';
 import { formatTimeAgo } from '@/utils/format';
-import type { ActivityEvent } from '@/types/domain';
+import type { ActivityEvent, Order } from '@/types/domain';
 
 const router = useRouter();
 const wishlist = useWishlistStore();
 const ui = useUiStore();
 const game = useGamificationStore();
+const measurements = useMeasurementsStore();
 
 const recentActivity = ref<ActivityEvent[]>([]);
+const activeOrders = ref(0);
 onMounted(async () => {
-  recentActivity.value = await activityApi.list(1);
+  const [acts, orders] = await Promise.all([activityApi.list(1), ordersApi.list()]);
+  recentActivity.value = acts;
+  activeOrders.value = orders.filter((o: Order) => o.status === 'active').length;
+  void measurements.load();
 });
 
 const latestActivity = computed<ActivityEvent | null>(() => recentActivity.value[0] ?? null);
+
+// Counts that hang on the home nav tiles.
+const rewardsCount = computed(() => game.claimableCount);
+const wishlistCount = computed(() => wishlist.totalCount);
+const measurementsMissing = computed(() => {
+  const p = measurements.defaultProfile;
+  if (!p) return 0;
+  const pct = completionPercent(p);
+  if (pct >= 100) return 0;
+  // 6 standard zones; show how many are still missing.
+  return Math.max(0, 6 - Object.values(p.values).filter((v) => v != null).length);
+});
 
 // Flash sale countdown
 const flashLabel = ref('11:42');
@@ -88,18 +116,10 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
     <AppLogo tone="dark" :height="32" />
     <RouterLink
       to="/sewee/notifications"
-      class="relative w-9 h-9 rounded-full bg-warm grid place-items-center hover:bg-gold-light"
+      class="relative w-9 h-9 rounded-full bg-warm grid place-items-center hover:bg-gold-light text-navy-1"
       aria-label="Notifications"
     >
-      <svg
-        viewBox="0 0 24 24"
-        class="w-4 h-4 stroke-navy-1 fill-none"
-        stroke-width="2"
-        stroke-linecap="round"
-      >
-        <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
-        <path d="M13.73 21a2 2 0 01-3.46 0" />
-      </svg>
+      <IconBell :size="16" />
       <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-coral border-2 border-cream" />
     </RouterLink>
   </header>
@@ -110,10 +130,7 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
     class="mx-5 bg-warm border-[1.5px] border-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 cursor-pointer transition-colors hover:border-gold hover:bg-gold-light"
     @click="goToSearch"
   >
-    <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-ink-3 fill-none" stroke-width="2">
-      <circle cx="11" cy="11" r="8" />
-      <line x1="21" y1="21" x2="16.65" y2="16.65" />
-    </svg>
+    <IconSearch :size="16" class="text-ink-3" />
     <span class="text-xs text-ink-3 flex-1">Search fashioners, designs, fabrics…</span>
     <span
       class="text-[9px] font-extrabold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
@@ -125,55 +142,33 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
   <!-- Hero carousel — swipeable, clickable, no arrows -->
   <HomeHeroCarousel :slides="mockHeroSlides" class="mb-3" />
 
-  <!-- Quick nav row — Rewards, Orders, Wishlist, Measurements -->
+  <!-- Quick nav row — Rewards, Orders, Wishlist, Sizes. Badges hang from each. -->
   <div class="px-5 pb-4 grid grid-cols-4 gap-2">
-    <RouterLink
-      to="/rewards"
-      class="home-nav-tile group"
-      aria-label="Rewards"
-    >
+    <RouterLink to="/rewards" class="home-nav-tile" aria-label="Rewards">
       <span class="home-nav-icon bg-gold-light text-gold-dark relative">
-        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 12 20 22 4 22 4 12" />
-          <rect x="2" y="7" width="20" height="5" />
-          <line x1="12" y1="22" x2="12" y2="7" />
-          <path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z" />
-          <path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" />
-        </svg>
-        <span
-          v-if="game.claimableCount > 0"
-          class="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-coral text-white text-[9px] font-extrabold grid place-items-center"
-        >{{ game.claimableCount }}</span>
+        <IconGift :size="20" />
+        <NavCountBadge :count="rewardsCount" tone="coral" />
       </span>
       <span class="home-nav-label">Rewards</span>
     </RouterLink>
     <RouterLink to="/sewee/orders" class="home-nav-tile" aria-label="Orders">
-      <span class="home-nav-icon bg-teal-light text-teal">
-        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
-          <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-          <line x1="12" y1="22.08" x2="12" y2="12" />
-        </svg>
+      <span class="home-nav-icon bg-teal-light text-teal relative">
+        <IconBox :size="20" />
+        <NavCountBadge :count="activeOrders" tone="teal" />
       </span>
       <span class="home-nav-label">Orders</span>
     </RouterLink>
     <RouterLink to="/sewee/wishlist" class="home-nav-tile" aria-label="Wishlist">
-      <span class="home-nav-icon bg-coral-light text-coral">
-        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
-        </svg>
+      <span class="home-nav-icon bg-coral-light text-coral relative">
+        <IconHeart :size="20" />
+        <NavCountBadge :count="wishlistCount" tone="coral" />
       </span>
       <span class="home-nav-label">Wishlist</span>
     </RouterLink>
     <RouterLink to="/sewee/profile/measurements" class="home-nav-tile" aria-label="Measurements">
-      <span class="home-nav-icon bg-warm text-navy-1">
-        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 14l8-8 12 12-8 8L2 14z" />
-          <path d="M5 11l2 2" />
-          <path d="M8 8l2 2" />
-          <path d="M11 5l2 2" />
-          <path d="M14 14l2 2" />
-        </svg>
+      <span class="home-nav-icon bg-warm text-navy-1 relative">
+        <IconRuler :size="20" />
+        <NavCountBadge :count="measurementsMissing" tone="gold" />
       </span>
       <span class="home-nav-label">Sizes</span>
     </RouterLink>
@@ -185,11 +180,8 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
     :to="latestActivity.href || '/sewee/activity'"
     class="mx-5 mb-4 flex items-center gap-2.5 bg-white border border-line rounded-card px-3.5 py-2.5 hover:border-gold transition-colors"
   >
-    <span class="w-7 h-7 rounded-full bg-warm grid place-items-center flex-shrink-0">
-      <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10" />
-        <polyline points="12 6 12 12 16 14" />
-      </svg>
+    <span class="w-7 h-7 rounded-full bg-warm grid place-items-center flex-shrink-0 text-navy-1">
+      <IconClock :size="14" />
     </span>
     <div class="flex-1 min-w-0">
       <div class="text-[12px] text-ink-1 font-bold truncate">{{ latestActivity.title }}</div>
