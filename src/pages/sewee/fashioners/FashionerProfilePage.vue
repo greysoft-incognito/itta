@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import CatalogCard from '@/components/domain/CatalogCard.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
@@ -328,24 +329,12 @@ function stars(n: number) {
       </ul>
     </section>
 
-    <!-- Sticky CTA -->
-    <div
-      class="fixed left-0 right-0 bottom-[88px] z-40 px-5 pt-4 pb-3 bg-gradient-to-t from-cream via-cream/95 to-transparent"
-    >
-      <button class="itta-btn itta-btn-primary" @click="sendRequest">
-        <svg
-          viewBox="0 0 24 24"
-          class="w-5 h-5 stroke-white fill-none"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-          <path d="M14 2v6h6" />
-        </svg>
-        Send sew request
-      </button>
-    </div>
+    <BottomActionBar
+      v-if="!isSelf"
+      label="Send a request"
+      variant="primary"
+      @click="sendRequest"
+    />
   </template>
 
   <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Fashioner not found.</main>

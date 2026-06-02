@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
@@ -129,18 +130,7 @@ function confirmShip() {
       </p>
     </section>
 
-    <!-- Sticky CTA -->
-    <div class="fixed left-0 right-0 bottom-[88px] z-40 px-5 pt-4 pb-3 bg-gradient-to-t from-cream via-cream/95 to-transparent">
-      <AppButton variant="primary" @click="openShipSheet">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-white fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="1" y="3" width="15" height="13" />
-          <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-          <circle cx="5.5" cy="18.5" r="2.5" />
-          <circle cx="18.5" cy="18.5" r="2.5" />
-        </svg>
-        Buy &amp; ship to fashioner
-      </AppButton>
-    </div>
+    <BottomActionBar label="Buy & ship to fashioner" variant="primary" @click="openShipSheet" />
 
     <!-- Ship-to sheet -->
     <AppBottomSheet

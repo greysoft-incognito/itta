@@ -4,6 +4,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
@@ -271,33 +272,16 @@ function confirmShip() {
     <!-- Related -->
     <RelatedProductsRail :items="related" title="More like this" />
 
-    <div class="h-32" />
-
-    <!-- Sticky CTA -->
-    <div
-      class="fixed left-0 right-0 bottom-[88px] z-40 px-5 pt-4 pb-3 bg-gradient-to-t from-cream via-cream/95 to-transparent"
-    >
+    <BottomActionBar>
       <AppButton variant="primary" :disabled="!canBuy" @click="buy">
         <template v-if="product.kind === 'fabric'">
-          <svg
-            viewBox="0 0 24 24"
-            class="w-4 h-4 stroke-white fill-none"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="1" y="3" width="15" height="13" />
-            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-            <circle cx="5.5" cy="18.5" r="2.5" />
-            <circle cx="18.5" cy="18.5" r="2.5" />
-          </svg>
           Buy &amp; ship to fashioner
         </template>
         <template v-else>
           {{ needsSize && !chosenSize ? 'Select a size' : `Buy now · ${formatNaira(total)}` }}
         </template>
       </AppButton>
-    </div>
+    </BottomActionBar>
 
     <!-- Ship-to sheet (fabric only) -->
     <AppBottomSheet

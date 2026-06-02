@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { RouterView } from 'vue-router';
+import { RouterView, useRoute } from 'vue-router';
 import BottomNav, { type NavItem } from '@/components/layout/BottomNav.vue';
 import { useAuthStore } from '@/stores/auth';
 
@@ -26,15 +26,20 @@ const fashionerItems: NavItem[] = [
 ];
 
 const items = computed(() => (auth.role === 'fashioner' ? fashionerItems : seweeItems));
+
+// Bottom nav shows on root tab pages only. Nested pages reclaim the bottom
+// for a contextual <BottomActionBar>. Path-equality match.
+const route = useRoute();
+const isRoot = computed(() => items.value.some((i) => i.to === route.path));
 </script>
 
 <template>
-  <div class="min-h-screen bg-cream pb-[88px]">
+  <div :class="['min-h-screen bg-white', isRoot ? 'pb-[88px]' : '']">
     <RouterView v-slot="{ Component, route }">
       <div :key="route.path" class="route-fade">
         <component :is="Component" />
       </div>
     </RouterView>
-    <BottomNav :items="items" />
+    <BottomNav v-if="isRoot" :items="items" />
   </div>
 </template>

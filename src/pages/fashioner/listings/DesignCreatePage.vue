@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
@@ -92,9 +93,11 @@ async function save() {
     </div>
   </section>
 
-  <div class="fixed left-0 right-0 bottom-0 z-40 px-5 pt-4 pb-7 bg-gradient-to-t from-cream via-cream/95 to-transparent">
-    <AppButton variant="primary" :disabled="!title.trim() || !catalogId" :loading="saving" @click="save">
-      Publish design
-    </AppButton>
-  </div>
+  <BottomActionBar
+    label="Publish design"
+    variant="primary"
+    :disabled="!title.trim() || !catalogId"
+    :loading="saving"
+    @click="save"
+  />
 </template>

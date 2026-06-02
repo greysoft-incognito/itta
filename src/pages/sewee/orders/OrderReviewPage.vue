@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
@@ -77,7 +78,7 @@ void buildFashionId; // future use, mock review doesn't need a FashionId yet
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="order">
-    <section class="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+    <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
       <BackButton :fallback="`/sewee/orders/${order.id}`" />
       <h1 class="text-base font-bold text-ink-1">Write a review</h1>
       <span class="w-9 h-9" />
@@ -143,15 +144,13 @@ void buildFashionId; // future use, mock review doesn't need a FashionId yet
       />
     </section>
 
-    <!-- Sticky CTA -->
-    <div class="fixed left-0 right-0 bottom-[88px] z-40 px-5 pt-4 pb-3 bg-gradient-to-t from-cream via-cream/95 to-transparent">
-      <AppButton variant="gold" :disabled="!canSubmit" :loading="submitting" @click="submit">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2.5" stroke-linecap="round">
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-        Publish review
-      </AppButton>
-    </div>
+    <BottomActionBar
+      label="Publish review"
+      variant="gold"
+      :disabled="!canSubmit"
+      :loading="submitting"
+      @click="submit"
+    />
   </template>
 
   <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Order not found.</main>

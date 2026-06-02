@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
@@ -516,13 +517,18 @@ const budgetLabel = computed(() =>
     </div>
   </FullScreenStep>
 
-  <!-- Sticky CTA -->
-  <div class="fixed left-0 right-0 bottom-0 z-40 px-5 pt-4 pb-7 bg-gradient-to-t from-cream via-cream/95 to-transparent">
-    <AppButton v-if="step < total" variant="primary" :disabled="!canAdvance()" @click="next">
-      Continue
-    </AppButton>
-    <AppButton v-else variant="gold" :loading="submitting" @click="submit">
-      Post publicly
-    </AppButton>
-  </div>
+  <BottomActionBar
+    v-if="step < total"
+    label="Continue"
+    variant="primary"
+    :disabled="!canAdvance()"
+    @click="next"
+  />
+  <BottomActionBar
+    v-else
+    label="Post publicly"
+    variant="gold"
+    :loading="submitting"
+    @click="submit"
+  />
 </template>

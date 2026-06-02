@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import ProductCarousel from '@/components/product/ProductCarousel.vue';
 import RatingStars from '@/components/product/RatingStars.vue';
 import VariantPicker from '@/components/product/VariantPicker.vue';
@@ -225,38 +226,8 @@ onMounted(async () => {
     <!-- Related designs -->
     <RelatedProductsRail :items="related" title="More from this fashioner" />
 
-    <div class="h-32" />
-
-    <!-- Sticky CTA -->
-    <div
-      class="fixed left-0 right-0 bottom-[88px] z-40 px-5 pt-4 pb-3 bg-gradient-to-t from-cream via-cream/95 to-transparent"
-    >
-      <AppButton v-if="!isPremium" variant="primary" @click="requestThis">
-        <svg
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-white fill-none"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-          <path d="M14 2v6h6" />
-        </svg>
-        Request this design
-      </AppButton>
-      <AppButton v-else variant="gold">
-        <svg
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-navy-1 fill-none"
-          stroke-width="2.5"
-          stroke-linecap="round"
-        >
-          <rect x="3" y="11" width="18" height="11" rx="2" />
-          <path d="M7 11V7a5 5 0 0110 0v4" />
-        </svg>
-        Unlock with Itta Plus
-      </AppButton>
-    </div>
+    <BottomActionBar v-if="!isPremium" label="Request this design" variant="primary" @click="requestThis" />
+    <BottomActionBar v-else label="Unlock with Itta Plus" variant="gold" />
   </template>
 
   <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Design not found.</main>

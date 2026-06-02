@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
@@ -100,7 +101,7 @@ void auth; // intentional — keeps store loaded for future user-context use
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="post">
-    <section class="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+    <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
       <BackButton fallback="/fashioner/sew-posts" />
       <h1 class="text-base font-bold text-ink-1">{{ post.fashionId }}</h1>
       <span class="w-9 h-9" />
@@ -209,28 +210,22 @@ void auth; // intentional — keeps store loaded for future user-context use
       </ul>
     </section>
 
-    <!-- Sticky CTA -->
-    <div class="fixed left-0 right-0 bottom-[88px] z-40 px-5 pt-4 pb-3 bg-gradient-to-t from-cream via-cream/95 to-transparent">
-      <div
-        v-if="!myBid && !eligibility.eligible"
-        class="rounded-card bg-coral-light border border-coral/30 px-4 py-3 mb-2 text-[12px] text-ink-1 leading-snug"
-      >
+    <!-- Ineligibility notice — lives inline since it can be tall (multi-line reason). -->
+    <section v-if="!myBid && !eligibility.eligible" class="px-5 pb-3">
+      <div class="rounded-card bg-coral-light border border-coral/30 px-4 py-3 text-[12px] text-ink-1 leading-snug">
         <div class="font-bold text-coral mb-0.5">You can't bid on this post.</div>
         <div>{{ eligibility.reason }}</div>
       </div>
-      <AppButton
-        v-if="!myBid"
-        variant="primary"
-        :disabled="!eligibility.eligible"
-        @click="openBidSheet"
-      >
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-white fill-none" stroke-width="2.5" stroke-linecap="round">
-          <path d="M14 1L21 8M3 21L10 14M14 8L17 11" />
-        </svg>
-        Place a bid
-      </AppButton>
-      <AppButton v-else variant="ghost" @click="openBidSheet">Update bid</AppButton>
-    </div>
+    </section>
+
+    <BottomActionBar
+      v-if="!myBid"
+      label="Place a bid"
+      variant="primary"
+      :disabled="!eligibility.eligible"
+      @click="openBidSheet"
+    />
+    <BottomActionBar v-else label="Update bid" variant="ghost" @click="openBidSheet" />
 
     <!-- Bid composer sheet -->
     <AppBottomSheet

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import MannequinSvg from '@/components/domain/MannequinSvg.vue';
 import ZoneSheet from '@/components/domain/ZoneSheet.vue';
@@ -98,9 +99,9 @@ function done() {
     style="background: linear-gradient(180deg, #F4F1EA 0%, #EBE6DA 100%)"
   >
     <div
-      class="absolute top-3 right-3.5 bg-navy-1/90 text-cream px-3 py-1.5 rounded-full text-[10px] font-semibold flex items-center gap-1.5"
+      class="absolute top-3 right-3.5 bg-navy-1/90 text-white px-3 py-1.5 rounded-full text-[10px] font-semibold flex items-center gap-1.5"
     >
-      <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-cream fill-none" stroke-width="2">
+      <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-white fill-none" stroke-width="2">
         <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
         <circle cx="12" cy="7" r="4" />
       </svg>
@@ -147,26 +148,12 @@ function done() {
     </div>
   </div>
 
-  <!-- Sticky CTA -->
-  <div class="fixed left-0 right-0 bottom-[88px] z-40 px-5 pt-4 pb-3 bg-gradient-to-t from-cream via-cream/95 to-transparent">
-    <AppButton
-      :variant="allDone ? 'gold' : 'primary'"
-      :disabled="!allDone && completedCount === 0"
-      @click="done"
-    >
-      <svg
-        v-if="allDone"
-        viewBox="0 0 24 24"
-        class="w-4 h-4 stroke-navy-1 fill-none"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <polyline points="20 6 9 17 4 12" />
-      </svg>
-      {{ allDone ? 'All set — save profile' : completedCount === 0 ? 'Tap a zone to start' : `Continue (${completedCount}/${totalZones})` }}
-    </AppButton>
-  </div>
+  <BottomActionBar
+    :variant="allDone ? 'gold' : 'primary'"
+    :disabled="!allDone && completedCount === 0"
+    :label="allDone ? 'All set — save profile' : completedCount === 0 ? 'Tap a zone to start' : `Continue (${completedCount}/${totalZones})`"
+    @click="done"
+  />
 
   <!-- Zone sheet -->
   <ZoneSheet

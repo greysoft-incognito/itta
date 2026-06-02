@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
@@ -86,9 +87,11 @@ async function save() {
     <PhotoUploader v-model="cover" :max="1" label="Cover image" hint="Used as the catalog thumbnail." />
   </section>
 
-  <div class="fixed left-0 right-0 bottom-0 z-40 px-5 pt-4 pb-7 bg-gradient-to-t from-cream via-cream/95 to-transparent">
-    <AppButton variant="primary" :disabled="!name.trim()" :loading="saving" @click="save">
-      Create catalog
-    </AppButton>
-  </div>
+  <BottomActionBar
+    label="Create catalog"
+    variant="primary"
+    :disabled="!name.trim()"
+    :loading="saving"
+    @click="save"
+  />
 </template>

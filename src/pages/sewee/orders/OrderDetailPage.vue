@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { useRoute, RouterLink } from 'vue-router';
+import { useRoute, useRouter, RouterLink } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
+import IconMessage from '@/components/icons/IconMessage.vue';
+import IconCheck from '@/components/icons/IconCheck.vue';
+import IconStar from '@/components/icons/IconStar.vue';
 import { ordersApi } from '@/services/api/orders';
 import { extensionsApi } from '@/services/api/extensions';
 import { notificationsApi } from '@/services/api/notifications';
@@ -13,6 +17,7 @@ import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
 import type { Order } from '@/types/domain';
 
 const route = useRoute();
+const router = useRouter();
 const ui = useUiStore();
 const order = ref<Order | null>(null);
 const loading = ref(true);
@@ -67,6 +72,28 @@ async function approveExtension(pushHardStop: boolean) {
     iconTone: 'teal',
   });
   ui.toast('Extension approved', 'success');
+}
+
+// CTA helpers for the BottomActionBar.
+const firstName = computed(() => order.value?.fashionerName.split(' ')[0] ?? 'tailor');
+const showReviewCta = computed(
+  () => order.value?.status === 'completed' && order.value?.currentStage === 'review-rating',
+);
+
+function goMessage() {
+  if (!order.value) return;
+  void router.push(`/sewee/orders/${order.value.id}/messages`);
+}
+function goReview() {
+  if (!order.value) return;
+  void router.push(`/sewee/orders/${order.value.id}/review`);
+}
+function confirmReceived() {
+  if (!order.value) return;
+  order.value.status = 'completed';
+  order.value.currentStage = 'review-rating';
+  ui.toast('Marked as received — leave a review when ready', 'success');
+  goReview();
 }
 
 async function denyExtension() {
@@ -246,37 +273,10 @@ const statusLabel = computed((): string => {
       <MilestoneTracker :milestones="order.milestones" :current-stage="order.currentStage" />
     </section>
 
-    <!-- Footer actions -->
-    <section class="px-5 pb-8 grid gap-2.5">
-      <RouterLink
-        v-if="order.status === 'completed'"
-        :to="`/sewee/orders/${order.id}/review`"
-        class="itta-btn itta-btn-gold"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-navy-1 fill-none"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-        </svg>
-        Write a review
-      </RouterLink>
-      <RouterLink :to="`/sewee/orders/${order.id}/messages`" class="itta-btn itta-btn-ghost">
-        <svg
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-navy-1 fill-none"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
-        </svg>
-        Message {{ order.fashionerName.split(' ')[0] }}
-      </RouterLink>
-      <button class="itta-btn itta-btn-ghost text-coral">
+    <!-- Inline footer — Flag a problem only. Message + Confirm/Review live in the
+         BottomActionBar below. -->
+    <section class="px-5 pb-6">
+      <button class="itta-btn itta-btn-ghost text-coral w-full">
         <svg
           viewBox="0 0 24 24"
           class="w-4 h-4 stroke-coral fill-none"
@@ -293,6 +293,38 @@ const statusLabel = computed((): string => {
         Flag a problem
       </button>
     </section>
+
+    <!-- Sticky bottom actions: Message [tailor] + Confirm received / Write a review. -->
+    <BottomActionBar>
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          class="itta-btn itta-btn-ghost flex items-center justify-center gap-1.5 py-3"
+          @click="goMessage"
+        >
+          <IconMessage :size="16" class="stroke-navy-1" />
+          <span class="text-[13px] font-bold">Message {{ firstName }}</span>
+        </button>
+        <button
+          v-if="showReviewCta"
+          type="button"
+          class="itta-btn itta-btn-gold flex items-center justify-center gap-1.5 py-3"
+          @click="goReview"
+        >
+          <IconStar :size="16" class="text-navy-1" />
+          <span class="text-[13px] font-extrabold">Write a review</span>
+        </button>
+        <button
+          v-else
+          type="button"
+          class="itta-btn itta-btn-primary flex items-center justify-center gap-1.5 py-3"
+          @click="confirmReceived"
+        >
+          <IconCheck :size="16" class="stroke-white" />
+          <span class="text-[13px] font-extrabold">Confirm received</span>
+        </button>
+      </div>
+    </BottomActionBar>
   </template>
 
   <main v-else class="min-h-[60vh] grid place-items-center text-ink-3 px-6 text-center">

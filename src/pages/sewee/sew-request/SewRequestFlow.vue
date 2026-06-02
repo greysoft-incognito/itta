@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
@@ -581,33 +582,18 @@ async function submit() {
     </RouterLink>
   </AppBottomSheet>
 
-  <!-- Sticky CTA -->
-  <div
-    class="fixed left-0 right-0 bottom-0 z-40 px-5 pt-4 pb-7 bg-gradient-to-t from-cream via-cream/95 to-transparent"
-  >
-    <AppButton v-if="step < total" variant="primary" :disabled="!canAdvance()" @click="next">
-      Continue
-      <svg
-        viewBox="0 0 24 24"
-        class="w-4 h-4 stroke-white fill-none"
-        stroke-width="2.5"
-        stroke-linecap="round"
-      >
-        <polyline points="9 6 15 12 9 18" />
-      </svg>
-    </AppButton>
-    <AppButton v-else variant="gold" :loading="submitting" @click="submit">
-      <svg
-        viewBox="0 0 24 24"
-        class="w-4 h-4 stroke-navy-1 fill-none"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M22 2L11 13" />
-        <path d="M22 2l-7 20-4-9-9-4 20-7z" />
-      </svg>
-      Send sew request
-    </AppButton>
-  </div>
+  <BottomActionBar
+    v-if="step < total"
+    label="Continue"
+    variant="primary"
+    :disabled="!canAdvance()"
+    @click="next"
+  />
+  <BottomActionBar
+    v-else
+    label="Send sew request"
+    variant="gold"
+    :loading="submitting"
+    @click="submit"
+  />
 </template>
