@@ -4,6 +4,7 @@ import { RouterLink, useRouter } from 'vue-router';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HomeGamificationCard from '@/components/gamification/HomeGamificationCard.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import { fashionerInboxApi, type FashionerInboxItem } from '@/services/api/fashioner-inbox';
 import { ordersApi } from '@/services/api/orders';
@@ -91,6 +92,11 @@ const completedThisMonth = computed(() => 12);
       <div class="font-display text-2xl font-extrabold mt-0.5">
         {{ auth.user?.name?.split(' ')[0] ?? 'Fashioner' }}
       </div>
+    </div>
+
+    <!-- Gamification moment (one tile, no carousel) -->
+    <div class="relative z-10 mt-4">
+      <HomeGamificationCard tone="dark" />
     </div>
 
     <!-- Earnings strip -->

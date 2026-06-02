@@ -19,7 +19,7 @@ const auth = useAuthStore();
 const ui = useUiStore();
 
 const step = ref(1);
-const total = 4;
+const total = 5;
 
 // Form state
 const body = ref('');
@@ -30,6 +30,23 @@ const budgetAmount = ref<string>('40000');
 const deliveryDays = ref<string>('14');
 const location = ref('');
 const submitting = ref(false);
+
+// Bid gates (step 4) — all off by default → anyone bids.
+const gateMinRating = ref<number | null>(null);
+const gateMinReliability = ref<number | null>(null);
+const gateMinJobs = ref<number | null>(null);
+const gateProOnly = ref(false);
+const gateSpecialism = ref(false);
+
+const bidGates = computed(() => {
+  const g: Record<string, number | boolean> = {};
+  if (gateMinRating.value != null) g.minRating = gateMinRating.value;
+  if (gateMinReliability.value != null) g.minReliability = gateMinReliability.value;
+  if (gateMinJobs.value != null) g.minCompletedJobs = gateMinJobs.value;
+  if (gateProOnly.value) g.proOnly = true;
+  if (gateSpecialism.value) g.specialismMatchRequired = true;
+  return Object.keys(g).length ? g : undefined;
+});
 
 // Visuals: uploaded photos + tagged public styles (by Fashion ID)
 const images = ref<string[]>([]);
@@ -143,6 +160,7 @@ async function submit() {
       taggedStyleIds: taggedStyles.value.length
         ? taggedStyles.value.map((s) => s.fashionId)
         : undefined,
+      bidGates: bidGates.value,
     });
     ui.toast('Sew post is live — fashioners can now bid.', 'success');
     await router.replace(`/sewee/posts/${post.id}`);
@@ -177,6 +195,9 @@ const budgetLabel = computed(() =>
       </h1>
       <h1 v-else-if="step === 3" class="font-display text-2xl text-ink-1 mb-3.5">
         Add visuals
+      </h1>
+      <h1 v-else-if="step === 4" class="font-display text-2xl text-ink-1 mb-3.5">
+        Who can bid?
       </h1>
       <h1 v-else class="font-display text-2xl text-ink-1 mb-3.5">Review &amp; post</h1>
     </template>
@@ -365,8 +386,84 @@ const budgetLabel = computed(() =>
       </div>
     </div>
 
-    <!-- Step 4 review -->
-    <div v-if="step === 4" class="grid gap-3">
+    <!-- Step 4 — Who can bid? -->
+    <div v-if="step === 4" class="grid gap-4">
+      <p class="text-[12px] text-ink-3 leading-snug">
+        Set who can bid. Leave everything off and anyone can. Sewees usually start loose and add a gate or two only if they keep getting bad bids.
+      </p>
+
+      <!-- Min rating -->
+      <div class="bg-white border-[1.5px] border-line rounded-card p-4">
+        <div class="flex items-baseline justify-between mb-1">
+          <span class="text-sm font-bold text-ink-1">Min star rating</span>
+          <span class="text-[10px] text-ink-3">
+            <template v-if="gateMinRating != null">{{ gateMinRating.toFixed(1) }}★+</template>
+            <template v-else>Off</template>
+          </span>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="5"
+          step="0.5"
+          :value="gateMinRating ?? 0"
+          class="w-full accent-gold"
+          @input="gateMinRating = Number(($event.target as HTMLInputElement).value) || null"
+        />
+      </div>
+
+      <!-- Min reliability -->
+      <div class="bg-white border-[1.5px] border-line rounded-card p-4">
+        <div class="flex items-baseline justify-between mb-1">
+          <span class="text-sm font-bold text-ink-1">Min reliability</span>
+          <span class="text-[10px] text-ink-3">
+            <template v-if="gateMinReliability != null">{{ gateMinReliability }}/100</template>
+            <template v-else>Off</template>
+          </span>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          :value="gateMinReliability ?? 0"
+          class="w-full accent-gold"
+          @input="gateMinReliability = Number(($event.target as HTMLInputElement).value) || null"
+        />
+      </div>
+
+      <!-- Min completed jobs -->
+      <AppInput
+        :model-value="gateMinJobs?.toString() ?? ''"
+        type="text"
+        inputmode="numeric"
+        label="Min completed jobs (optional)"
+        placeholder="e.g. 10"
+        @update:model-value="(v) => (gateMinJobs = v ? Number(v) : null)"
+      />
+
+      <!-- Toggles -->
+      <label class="flex items-center gap-3 bg-white border-[1.5px] border-line rounded-card px-4 py-3 cursor-pointer">
+        <input v-model="gateProOnly" type="checkbox" class="accent-gold w-4 h-4" />
+        <div class="flex-1">
+          <div class="text-sm font-bold text-ink-1">Itta Pro only</div>
+          <div class="text-[11px] text-ink-3">Only verified subscribers can bid.</div>
+        </div>
+      </label>
+
+      <label class="flex items-center gap-3 bg-white border-[1.5px] border-line rounded-card px-4 py-3 cursor-pointer">
+        <input v-model="gateSpecialism" type="checkbox" class="accent-gold w-4 h-4" />
+        <div class="flex-1">
+          <div class="text-sm font-bold text-ink-1">Specialism match required</div>
+          <div class="text-[11px] text-ink-3">
+            Fashioner must list at least one of your tags ({{ tags.join(', ') || 'none yet' }}) as a specialism.
+          </div>
+        </div>
+      </label>
+    </div>
+
+    <!-- Step 5 review -->
+    <div v-if="step === 5" class="grid gap-3">
       <div class="itta-card p-4">
         <div class="text-[10px] font-bold text-gold tracking-wider mb-2">DESCRIPTION</div>
         <div class="text-sm text-ink-1 leading-relaxed">{{ body || '—' }}</div>

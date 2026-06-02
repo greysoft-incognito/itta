@@ -50,7 +50,10 @@ export const bidsApi = {
     if (bid) bid.status = 'shortlisted';
     return bid ?? null;
   },
-  async accept(bidId: string): Promise<{ bid: Bid; order: Order } | null> {
+  async accept(
+    bidId: string,
+    opts: { hardStopDate?: string } = {},
+  ): Promise<{ bid: Bid; order: Order } | null> {
     await delay();
     const bid = mockBids.find((b) => b.id === bidId);
     if (!bid) return null;
@@ -59,13 +62,16 @@ export const bidsApi = {
     mockBids
       .filter((b) => b.postId === bid.postId && b.id !== bid.id)
       .forEach((b) => (b.status = 'declined'));
-    // Auto-create the Order for this accepted bid
+    // Auto-create the Order for this accepted bid, threading through the
+    // bid's estimated duration + the Sewee-set hard-stop.
     const post = findSewPost(bid.postId);
     const title = post?.body.split(/[.!?,]/)[0]?.trim().slice(0, 40) ?? 'New sew job';
     const order = createMockOrder({
       fashionerId: bid.fashionerId,
       title,
       price: bid.amount,
+      promisedDays: bid.estimatedDays,
+      hardStopDate: opts.hardStopDate,
     });
     return { bid, order };
   },

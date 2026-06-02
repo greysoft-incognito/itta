@@ -1,4 +1,4 @@
-import type { SewPost, BudgetSpec, FashionId } from '@/types/domain';
+import type { SewPost, BudgetSpec, BidGateSpec, FashionId } from '@/types/domain';
 import { mockSewPosts, findSewPost, postsBySewee } from '@/data/mock';
 import { buildFashionId } from '@/utils/fashion-id';
 
@@ -22,6 +22,7 @@ export interface CreateSewPostInput {
   seweeName: string;
   images?: string[];
   taggedStyleIds?: FashionId[];
+  bidGates?: BidGateSpec;
 }
 
 let postCounter = 9500;
@@ -74,6 +75,7 @@ export const sewPostsApi = {
       bidCount: 0,
       images: input.images && input.images.length ? input.images : undefined,
       taggedStyleIds: input.taggedStyleIds && input.taggedStyleIds.length ? input.taggedStyleIds : undefined,
+      bidGates: input.bidGates,
     };
     mockSewPosts.unshift(post);
     return post;

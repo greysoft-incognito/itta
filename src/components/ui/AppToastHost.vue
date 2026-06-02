@@ -11,6 +11,7 @@ const toneClass: Record<string, string> = {
   success: 'bg-teal text-white',
   warning: 'bg-gold text-navy-1',
   error: 'bg-coral text-white',
+  coin: 'bg-gradient-to-r from-gold to-gold-dark text-navy-1',
 };
 
 const iconFor: Record<string, string> = {
@@ -18,6 +19,7 @@ const iconFor: Record<string, string> = {
   success: 'M20 6L9 17l-5-5',
   warning: 'M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01',
   error: 'M18 6L6 18M6 6l12 12',
+  coin: 'M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6',
 };
 </script>
 

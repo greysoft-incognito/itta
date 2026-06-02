@@ -1,9 +1,14 @@
 // Delivery Deadline + Reliability matrix.
 //
-// Tailor gives a *Promised date*. The system auto-adds a *grace window*
-// (capped at 10 days) → the *Final deadline*. Missing the Final deadline
-// hurts the fashioner's *Reliability score* (0–100), which in turn docks
-// their effective rating and can earn an "Often late" label.
+// Tailor gives a *Promised date*. The Sewee sets a *Hard-stop* — the absolute
+// customer cutoff. Delivery beyond the hard-stop counts as breach. The hard-
+// stop is now Sewee-defined (Round 9, Track G); when it's missing on a
+// legacy order we fall back to the auto-grace formula so old data still works.
+//
+// Missing the hard-stop hurts the fashioner's *Reliability score* (0–100),
+// which in turn docks their effective rating and can earn an "Often late"
+// label. Granted extensions reset the late-day counter for that order; serial
+// extensions (3+ on a single order) still incur a small reliability nudge.
 
 const DAY_MS = 86_400_000;
 
@@ -54,29 +59,41 @@ export function deadlineState(
 
 /**
  * Reliability delta for one completed order. Positive = boost, negative = penalty.
- *  early       : delivered ≤ promised − 1d        → +3
- *  on-time     : promised−1d < delivered ≤ promised → +2
- *  within-grace: promised < delivered ≤ deadline   → −1/day late (min −grace)
- *  breached    : delivered > deadline              → −15 − 2/day past deadline
+ *  early       : delivered ≤ promised − 1d              → +3
+ *  on-time     : promised−1d < delivered ≤ promised      → +2
+ *  within-hard-stop: promised < delivered ≤ hardStop     → −1/day late (cap −5)
+ *  breached    : delivered > hardStop                    → −15 − 2/day past
+ *
+ * `grantedExtensions` is the count of *approved* extension requests on this
+ * order. The first extension is free — it resets the late-day counter (which
+ * is already implicit: the matrix uses the *current* promised date which the
+ * extension shifted). But 3+ extensions on a single order signal serial
+ * unreliability and add a small −2 nudge.
  */
 export function reliabilityDelta(
   promisedDate: string,
-  finalDeadline: string,
+  hardStopDate: string,
   deliveredDate: string,
+  grantedExtensions: number = 0,
 ): number {
   const promised = new Date(promisedDate).getTime();
-  const deadline = new Date(finalDeadline).getTime();
+  const deadline = new Date(hardStopDate).getTime();
   const delivered = new Date(deliveredDate).getTime();
-  const graceDays = Math.round((deadline - promised) / DAY_MS);
 
-  if (delivered <= promised - DAY_MS) return 3;
-  if (delivered <= promised) return 2;
-  if (delivered <= deadline) {
+  let base: number;
+  if (delivered <= promised - DAY_MS) base = 3;
+  else if (delivered <= promised) base = 2;
+  else if (delivered <= deadline) {
     const daysLate = Math.ceil((delivered - promised) / DAY_MS);
-    return -Math.min(daysLate, graceDays);
+    base = -Math.min(daysLate, 5);
+  } else {
+    const daysPast = Math.ceil((delivered - deadline) / DAY_MS);
+    base = -15 - 2 * daysPast;
   }
-  const daysPast = Math.ceil((delivered - deadline) / DAY_MS);
-  return -15 - 2 * daysPast;
+
+  // Serial-extension nudge (3+ granted on one order).
+  if (grantedExtensions >= 3) base -= 2;
+  return base;
 }
 
 export function clampScore(n: number): number {
@@ -110,6 +127,7 @@ export function effectiveRating(baseRating: number, reliabilityScore: number): n
 interface DeadlineLike {
   startedAt: string;
   promisedDate?: string;
+  hardStopDate?: string;
   deliveredDate?: string;
   etaDays?: number;
 }
@@ -117,10 +135,27 @@ interface DeadlineLike {
 export interface OrderDeadline {
   promisedDate: string;
   graceDays: number;
+  /** Synonym kept for back-compat — equal to `hardStopDate`. */
   finalDeadline: string;
+  hardStopDate: string;
   deliveredDate: string | null;
   state: DeadlineState;
-  daysLeft: number; // to final deadline (negative = past)
+  daysLeft: number; // to hard-stop (negative = past)
+  /** True when the hard-stop fell back to the auto-grace formula. */
+  hardStopAuto: boolean;
+}
+
+/**
+ * Smart-default hard-stop = promisedDate + max(7, ceil(promisedDays * 0.25)).
+ * The Sewee can drag the picker earlier/later from this anchor.
+ */
+export function defaultHardStopDate(startedAt: string, promisedDate: string): string {
+  const promisedDays = Math.max(
+    1,
+    Math.round((new Date(promisedDate).getTime() - new Date(startedAt).getTime()) / DAY_MS),
+  );
+  const buffer = Math.max(7, Math.ceil(promisedDays * 0.25));
+  return addDays(promisedDate, buffer);
 }
 
 /** Resolve the full deadline picture for an order, deriving sane defaults. */
@@ -130,16 +165,30 @@ export function orderDeadline(o: DeadlineLike, now: number = Date.now()): OrderD
     1,
     Math.round((new Date(promisedDate).getTime() - new Date(o.startedAt).getTime()) / DAY_MS),
   );
-  const graceDays = computeGraceDays(durationDays);
-  const finalDeadline = deadlineDate(promisedDate, graceDays);
+  // Hard-stop is Sewee-defined now; fall back to auto-grace for legacy orders
+  // (older mock data that predates Track G).
+  let hardStopDate: string;
+  let hardStopAuto = false;
+  if (o.hardStopDate) {
+    hardStopDate = o.hardStopDate;
+  } else {
+    hardStopDate = deadlineDate(promisedDate, computeGraceDays(durationDays));
+    hardStopAuto = true;
+  }
+  const graceDays = Math.max(
+    0,
+    Math.round((new Date(hardStopDate).getTime() - new Date(promisedDate).getTime()) / DAY_MS),
+  );
   const deliveredDate = o.deliveredDate ?? null;
   return {
     promisedDate,
     graceDays,
-    finalDeadline,
+    finalDeadline: hardStopDate,
+    hardStopDate,
     deliveredDate,
-    state: deadlineState(finalDeadline, deliveredDate, now),
-    daysLeft: daysUntil(finalDeadline, now),
+    state: deadlineState(hardStopDate, deliveredDate, now),
+    daysLeft: daysUntil(hardStopDate, now),
+    hardStopAuto,
   };
 }
 

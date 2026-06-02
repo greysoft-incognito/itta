@@ -2,6 +2,7 @@
 import { watch } from 'vue';
 import { RouterView } from 'vue-router';
 import AppToastHost from '@/components/ui/AppToastHost.vue';
+import CoinBurstHost from '@/components/gamification/CoinBurstHost.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useGamificationStore } from '@/stores/gamification';
 
@@ -29,4 +30,5 @@ watch(
 <template>
   <RouterView />
   <AppToastHost />
+  <CoinBurstHost />
 </template>

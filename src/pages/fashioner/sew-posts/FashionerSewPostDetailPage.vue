@@ -12,6 +12,7 @@ import { fashionersApi } from '@/services/api/fashioners';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
+import { fashionerEligibility } from '@/utils/discovery';
 import { formatBudgetRange, formatNaira, formatTimeAgo } from '@/utils/format';
 import type { SewPost, Bid, Fashioner } from '@/types/domain';
 
@@ -43,6 +44,11 @@ onMounted(async () => {
 });
 
 const myBid = computed(() => bids.value.find((b) => b.fashionerId === me.value?.id));
+
+const eligibility = computed(() => {
+  if (!post.value || !me.value) return { eligible: true };
+  return fashionerEligibility(me.value, post.value);
+});
 
 const budgetLabel = computed(() => {
   if (!post.value) return '';
@@ -125,6 +131,23 @@ void auth; // intentional — keeps store loaded for future user-context use
           class="text-[10px] font-semibold bg-warm text-ink-2 px-2.5 py-1 rounded-md"
         >{{ t }}</span>
       </div>
+      <div v-if="post.bidGates" class="flex flex-wrap gap-1.5 mb-3">
+        <span v-if="post.bidGates.minRating != null" class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md">
+          {{ post.bidGates.minRating }}★+
+        </span>
+        <span v-if="post.bidGates.minReliability != null" class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md">
+          {{ post.bidGates.minReliability }}+ reliable
+        </span>
+        <span v-if="post.bidGates.minCompletedJobs != null" class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md">
+          {{ post.bidGates.minCompletedJobs }}+ jobs
+        </span>
+        <span v-if="post.bidGates.proOnly" class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md">
+          PRO only
+        </span>
+        <span v-if="post.bidGates.specialismMatchRequired" class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md">
+          Specialism match
+        </span>
+      </div>
       <dl class="grid grid-cols-2 gap-3 text-[12px]">
         <div>
           <dt class="text-ink-3 font-semibold">Budget</dt>
@@ -188,7 +211,19 @@ void auth; // intentional — keeps store loaded for future user-context use
 
     <!-- Sticky CTA -->
     <div class="fixed left-0 right-0 bottom-[88px] z-40 px-5 pt-4 pb-3 bg-gradient-to-t from-cream via-cream/95 to-transparent">
-      <AppButton v-if="!myBid" variant="primary" @click="openBidSheet">
+      <div
+        v-if="!myBid && !eligibility.eligible"
+        class="rounded-card bg-coral-light border border-coral/30 px-4 py-3 mb-2 text-[12px] text-ink-1 leading-snug"
+      >
+        <div class="font-bold text-coral mb-0.5">You can't bid on this post.</div>
+        <div>{{ eligibility.reason }}</div>
+      </div>
+      <AppButton
+        v-if="!myBid"
+        variant="primary"
+        :disabled="!eligibility.eligible"
+        @click="openBidSheet"
+      >
         <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-white fill-none" stroke-width="2.5" stroke-linecap="round">
           <path d="M14 1L21 8M3 21L10 14M14 8L17 11" />
         </svg>

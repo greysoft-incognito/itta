@@ -12,6 +12,7 @@ import { fashionerInboxApi, type FashionerInboxItem } from '@/services/api/fashi
 import { fashionersApi } from '@/services/api/fashioners';
 import { mockDesigns } from '@/data/mock';
 import { reliabilityLabel, effectiveRating } from '@/utils/deadline';
+import { discoveryScore, discoveryInputFor, visibilityTier } from '@/utils/discovery';
 import { useAuthStore } from '@/stores/auth';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useGamificationStore } from '@/stores/gamification';
@@ -67,6 +68,21 @@ const designCount = computed(
 // Follow stats
 const followerCount = computed(() => me.value?.followerCount ?? 0);
 const followingCount = computed(() => wishlist.followingCount);
+
+// Visibility — composite discovery score → tier label + concrete advice.
+const visibility = computed(() => {
+  if (!me.value) return null;
+  const score = discoveryScore(discoveryInputFor(me.value));
+  return { score, ...visibilityTier(score) };
+});
+const visibilityAdvice = computed(() => {
+  if (!me.value || !visibility.value) return '';
+  if (visibility.value.key === 'featured') return "You're discoverable across all rails.";
+  const rel = me.value.reliabilityScore ?? 70;
+  if (rel < 70) return 'Improve on-time delivery to lift your reach.';
+  if (me.value.rating < 4.3) return 'Raise your rating to get featured.';
+  return 'Stay active — recent completed jobs boost reach.';
+});
 </script>
 
 <template>
@@ -211,6 +227,31 @@ const followingCount = computed(() => wishlist.followingCount);
           <span class="text-[10px] text-ink-3">{{ catalogCount }} catalog{{ catalogCount === 1 ? '' : 's' }}</span>
         </div>
       </RouterLink>
+    </section>
+
+    <!-- Visibility card -->
+    <section v-if="visibility" class="mx-5 mt-4 bg-white border border-line rounded-card p-4 shadow-card">
+      <header class="flex items-center justify-between mb-2">
+        <div class="text-[10px] font-bold text-ink-3 tracking-wider">VISIBILITY</div>
+        <span
+          :class="[
+            'text-[10px] font-extrabold px-2 py-1 rounded-md tracking-wider',
+            visibility.tone === 'teal' && 'bg-teal-light text-teal',
+            visibility.tone === 'gold' && 'bg-gold-light text-gold-dark',
+            visibility.tone === 'coral' && 'bg-coral-light text-coral',
+            visibility.tone === 'navy' && 'bg-warm text-navy-1',
+          ]"
+        >
+          {{ visibility.label }}
+        </span>
+      </header>
+      <div class="h-1.5 mt-1 bg-warm rounded-full overflow-hidden">
+        <div
+          class="h-full bg-gold transition-[width] duration-500 ease-out"
+          :style="{ width: `${Math.round(visibility.score * 100)}%` }"
+        />
+      </div>
+      <p class="text-[11px] text-ink-3 mt-2 leading-snug">{{ visibilityAdvice }}</p>
     </section>
 
     <!-- Rewards card -->

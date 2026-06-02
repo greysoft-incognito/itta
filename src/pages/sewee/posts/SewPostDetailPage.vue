@@ -3,9 +3,11 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
+import HardStopPickerSheet from '@/components/domain/HardStopPickerSheet.vue';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { bidsApi } from '@/services/api/bids';
 import { notificationsApi } from '@/services/api/notifications';
+import { addDays } from '@/utils/deadline';
 import { postVisuals, type PostVisual } from '@/data/mock';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
@@ -94,17 +96,32 @@ async function shortlist(id: string) {
 function openChat(bidId: string) {
   void router.push(`/sewee/bids/${bidId}/messages`);
 }
-async function accept(id: string) {
-  const result = await bidsApi.accept(id);
-  if (result) {
-    if (post.value) bids.value = await bidsApi.listForPost(post.value.id);
-    track('order-placed', {
-      forRole: 'sewee',
-      key: `order-placed-${result.order.id}`,
-    });
-    ui.toast(`Accepted ${result.bid.fashionerName} — order created`, 'success');
-    await router.push(`/sewee/orders/${result.order.id}`);
-  }
+// Bid acceptance is gated on the Sewee picking a hard-stop date.
+const pendingBid = ref<Bid | null>(null);
+const showHardStop = ref(false);
+const pendingPromisedDate = computed(() =>
+  pendingBid.value
+    ? addDays(new Date().toISOString(), pendingBid.value.estimatedDays)
+    : new Date().toISOString(),
+);
+
+function startAccept(bid: Bid) {
+  pendingBid.value = bid;
+  showHardStop.value = true;
+}
+
+async function confirmAccept(hardStopDate: string) {
+  if (!pendingBid.value) return;
+  const result = await bidsApi.accept(pendingBid.value.id, { hardStopDate });
+  pendingBid.value = null;
+  if (!result) return;
+  if (post.value) bids.value = await bidsApi.listForPost(post.value.id);
+  track('order-placed', {
+    forRole: 'sewee',
+    key: `order-placed-${result.order.id}`,
+  });
+  ui.toast(`Accepted ${result.bid.fashionerName} — order created`, 'success');
+  await router.push(`/sewee/orders/${result.order.id}`);
 }
 </script>
 
@@ -320,7 +337,7 @@ async function accept(id: string) {
             <button
               type="button"
               class="flex-1 text-xs font-bold bg-navy-1 text-white rounded-lg py-2.5 hover:bg-navy-2 transition-colors"
-              @click="accept(b.id)"
+              @click="startAccept(b)"
             >
               Accept &amp; start
             </button>
@@ -365,4 +382,13 @@ async function accept(id: string) {
   </template>
 
   <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Post not found.</main>
+
+  <HardStopPickerSheet
+    v-if="pendingBid"
+    v-model="showHardStop"
+    :fashioner-name="pendingBid.fashionerName"
+    :promised-date="pendingPromisedDate"
+    :started-at="new Date().toISOString()"
+    @confirm="confirmAccept"
+  />
 </template>

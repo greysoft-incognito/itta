@@ -1510,9 +1510,20 @@ export const mockOrders: Order[] = [
 // ─── Mutation helper (Sew Request → Order creation) ──────────────────────────
 
 let orderCounter = 900;
-export function createMockOrder(input: { fashionerId: string; title: string; price: number }): Order {
+export function createMockOrder(input: {
+  fashionerId: string;
+  title: string;
+  price: number;
+  promisedDays?: number;
+  hardStopDate?: string;
+}): Order {
   const fashioner = mockFashioners.find((f) => f.id === input.fashionerId)!;
   const id = `ord-2026-0${orderCounter++}`;
+  const startedAt = new Date().toISOString();
+  const promisedDays = input.promisedDays ?? fashioner.avgTurnaroundDays;
+  const promisedDate = new Date(
+    new Date(startedAt).getTime() + promisedDays * 86_400_000,
+  ).toISOString();
   const order: Order = {
     id,
     fashionId: buildFashionId('P', orderCounter),
@@ -1530,10 +1541,14 @@ export function createMockOrder(input: { fashionerId: string; title: string; pri
     price: input.price || fashioner.startingPrice,
     status: 'active',
     currentStage: 'request-accepted',
-    etaDays: fashioner.avgTurnaroundDays,
-    startedAt: new Date().toISOString(),
+    etaDays: promisedDays,
+    startedAt,
+    promisedDate,
+    originalPromisedDate: promisedDate,
+    hardStopDate: input.hardStopDate,
+    extensions: [],
     milestones: [
-      ms('request-accepted', 'Request accepted', new Date().toISOString(), 'Your request was sent and accepted.'),
+      ms('request-accepted', 'Request accepted', startedAt, 'Your request was sent and accepted.'),
       ms('fabric-received', 'Fabric received'),
       ms('cutting-started', 'Cutting started'),
       ms('sewing-in-progress', 'Sewing in progress'),

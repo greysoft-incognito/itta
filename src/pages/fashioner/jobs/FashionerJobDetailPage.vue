@@ -8,6 +8,9 @@ import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import { ordersApi } from '@/services/api/orders';
+import { extensionsApi } from '@/services/api/extensions';
+import { notificationsApi } from '@/services/api/notifications';
+import ExtensionRequestSheet from '@/components/domain/ExtensionRequestSheet.vue';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
@@ -102,6 +105,43 @@ async function publishUpdate() {
   saving.value = false;
   ui.toast(`${ms?.label ?? 'Milestone'} update published`, 'success');
 }
+
+// ─── Extension request ─────────────────────────────────────────────────────
+const showExtension = ref(false);
+const pendingExtension = computed(() =>
+  order.value?.extensions?.find((e) => e.status === 'pending') ?? null,
+);
+const canRequestExtension = computed(() => {
+  if (!order.value || !deadline.value) return false;
+  if (pendingExtension.value) return false;
+  if (order.value.deliveredDate) return false;
+  // Surface once within 3 days of promised or already overdue.
+  return deadline.value.state !== 'on-track';
+});
+
+async function submitExtension(payload: { toPromisedDate: string; reason: string }) {
+  if (!order.value) return;
+  const req = await extensionsApi.request({
+    orderId: order.value.id,
+    toPromisedDate: payload.toPromisedDate,
+    reason: payload.reason || undefined,
+  });
+  if (!req) {
+    ui.toast('Could not create extension request', 'error');
+    return;
+  }
+  // Refresh
+  order.value = await ordersApi.detail(order.value.id);
+  notificationsApi.push({
+    recipientRole: 'sewee',
+    kind: 'order',
+    title: 'Extension request',
+    body: `${order.value?.fashionerName ?? 'Your tailor'} needs more time on ${order.value?.title ?? 'your order'}.`,
+    href: `/sewee/orders/${order.value?.id}`,
+    iconTone: 'gold',
+  });
+  ui.toast('Extension request sent', 'success');
+}
 </script>
 
 <template>
@@ -189,6 +229,44 @@ async function publishUpdate() {
       </div>
     </section>
 
+    <!-- Extension status / CTA -->
+    <section v-if="pendingExtension || canRequestExtension" class="px-5 pt-3">
+      <div
+        v-if="pendingExtension"
+        class="rounded-card border border-gold/40 bg-gold-light/60 px-4 py-3"
+      >
+        <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-1">
+          EXTENSION REQUESTED
+        </div>
+        <div class="text-sm font-bold text-ink-1">
+          Until {{ new Date(pendingExtension.toPromisedDate).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) }}
+        </div>
+        <div class="text-[12px] text-ink-2 mt-0.5">
+          Awaiting the Sewee's response.
+        </div>
+      </div>
+      <button
+        v-else
+        type="button"
+        class="w-full rounded-card border border-line bg-white px-4 py-3 text-left flex items-center gap-3 hover:border-gold transition-colors"
+        @click="showExtension = true"
+      >
+        <div class="w-9 h-9 rounded-[10px] bg-gold-light grid place-items-center flex-shrink-0">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-gold-dark fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-bold text-ink-1">Need more time?</div>
+          <div class="text-[12px] text-ink-3">Request an extension before the hard-stop hits.</div>
+        </div>
+        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-ink-3 fill-none" stroke-width="2.5" stroke-linecap="round">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+    </section>
+
     <!-- Timeline -->
     <section class="px-5 py-4">
       <h2 class="text-sm font-bold text-ink-1 mb-4">Timeline</h2>
@@ -232,6 +310,14 @@ async function publishUpdate() {
         Publish update
       </AppButton>
     </AppBottomSheet>
+
+    <ExtensionRequestSheet
+      v-if="deadline"
+      v-model="showExtension"
+      :current-promised-date="deadline.promisedDate"
+      :hard-stop-date="deadline.hardStopDate"
+      @submit="submitExtension"
+    />
   </template>
 
   <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Job not found.</main>

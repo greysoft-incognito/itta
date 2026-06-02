@@ -8,9 +8,22 @@ import StreakFlame from '@/components/gamification/StreakFlame.vue';
 import TierBadge from '@/components/gamification/TierBadge.vue';
 import { useGamificationStore } from '@/stores/gamification';
 import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
 
 const game = useGamificationStore();
 const auth = useAuthStore();
+const ui = useUiStore();
+
+function claim(questId: string) {
+  const before = game.coins;
+  const claimed = game.claim(questId);
+  if (!claimed) return;
+  const earned = game.coins - before;
+  if (earned > 0) {
+    ui.coinBurst(earned, 'claim');
+    ui.toast(`+${earned} coins claimed`, 'coin');
+  }
+}
 
 onMounted(() => {
   if (auth.user && auth.role) game.ensure(auth.user.id, auth.role);
@@ -142,7 +155,7 @@ function homePath(): string {
             <button
               v-if="q.claimable"
               class="px-3 py-1.5 rounded-btn text-xs font-extrabold bg-gold text-navy-1 tap-press transition hover:brightness-105"
-              @click="game.claim(q.def.id)"
+              @click="claim(q.def.id)"
             >
               Claim
             </button>

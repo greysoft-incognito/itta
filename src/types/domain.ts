@@ -192,6 +192,17 @@ export interface SewPost {
   images?: string[];
   /** Fashion IDs of public styles the poster tagged (Designs / Fabrics). Resolved to visuals. */
   taggedStyleIds?: FashionId[];
+  /** Sewee-set preference gates for who can place a bid on this post. */
+  bidGates?: BidGateSpec;
+}
+
+/** Sewee-defined eligibility gates. All optional — unset = no restriction. */
+export interface BidGateSpec {
+  minRating?: number; // 0–5
+  minReliability?: number; // 0–100
+  minCompletedJobs?: number;
+  proOnly?: boolean;
+  specialismMatchRequired?: boolean;
 }
 
 // ─── Order ───────────────────────────────────────────────────────────────────
@@ -230,10 +241,44 @@ export interface Order {
   milestones: Milestone[];
   startedAt: string;
   etaDays?: number;
-  /** Tailor's estimated completion date. Drives the Delivery Deadline. */
+  /** Tailor's promised completion date (from the accepted bid). */
   promisedDate?: string;
+  /** Snapshot of the bid's original promised date — captured at acceptance so
+   *  later extensions can't erase the original target for reliability calc. */
+  originalPromisedDate?: string;
+  /**
+   * Sewee-set absolute customer cutoff. Delivery after this counts as breach.
+   * Replaces the auto-grace window (still computed as fallback when missing
+   * from legacy mock orders).
+   */
+  hardStopDate?: string;
+  /** Append-only audit trail of every extension request on this order. */
+  extensions?: ExtensionRequest[];
   /** Actual delivery timestamp (mirrors the 'delivered' milestone reachedAt). */
   deliveredDate?: string;
+}
+
+export type ExtensionStatus = 'pending' | 'approved' | 'denied' | 'withdrawn';
+
+export interface ExtensionRequest {
+  id: string;
+  orderId: string;
+  /** Snapshot of the promised date at the moment of request. */
+  fromPromisedDate: string;
+  /** Fashioner's proposed new promised date. */
+  toPromisedDate: string;
+  /** Optional Fashioner-provided reason. */
+  reason?: string;
+  requestedAt: string;
+  status: ExtensionStatus;
+  respondedAt?: string;
+  /** Optional Sewee note left when approving/denying. */
+  sewerNote?: string;
+  /**
+   * Set when the Sewee approves *and* shifts the hard-stop too (because the
+   * new promised date would otherwise push past the current hard-stop).
+   */
+  newHardStopDate?: string;
 }
 
 // ─── Measurement ─────────────────────────────────────────────────────────────

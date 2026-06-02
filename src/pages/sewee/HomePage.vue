@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import HomeHeroCarousel from '@/components/ui/HomeHeroCarousel.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
+import HomeGamificationCard from '@/components/gamification/HomeGamificationCard.vue';
 import FashionerCard from '@/components/domain/FashionerCard.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import FabricMiniCard from '@/components/domain/FabricMiniCard.vue';
@@ -19,6 +20,7 @@ import {
 import { activityApi } from '@/services/api/activity';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
+import { filterDiscoverable, rankFashioners } from '@/utils/discovery';
 import type { ActivityEvent } from '@/types/domain';
 
 const router = useRouter();
@@ -70,6 +72,8 @@ function toggleBookmark(id: string) {
 const designsWithBookmark = computed(() =>
   mockTrendingDesigns.map((d) => ({ ...d, bookmarked: wishlist.hasDesign(d.id) })),
 );
+
+const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashioners)));
 </script>
 
 <template>
@@ -117,6 +121,11 @@ const designsWithBookmark = computed(() =>
 
   <!-- Hero carousel — swipeable, clickable, no arrows -->
   <HomeHeroCarousel :slides="mockHeroSlides" class="mb-4" />
+
+  <!-- Gamification — single moment surface, no auto-rotation -->
+  <div class="px-5 pb-4">
+    <HomeGamificationCard tone="light" />
+  </div>
 
   <!-- Activity preview -->
   <template v-if="recentActivity.length">
@@ -191,7 +200,7 @@ const designsWithBookmark = computed(() =>
   </div>
   <div class="flex gap-3 px-5 pb-1 overflow-x-auto no-scrollbar stagger">
     <FashionerCard
-      v-for="f in mockFashioners"
+      v-for="f in topFashioners"
       :key="f.id"
       :fashioner="f"
       @click="goToFashioner(f.id)"
