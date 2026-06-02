@@ -1,23 +1,13 @@
 <script setup lang="ts">
-import { watch, watchEffect } from 'vue';
+import { watch } from 'vue';
 import { RouterView } from 'vue-router';
 import AppToastHost from '@/components/ui/AppToastHost.vue';
 import CoinBurstHost from '@/components/gamification/CoinBurstHost.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useGamificationStore } from '@/stores/gamification';
-import { usePrefsStore } from '@/stores/prefs';
 
 const auth = useAuthStore();
 const game = useGamificationStore();
-const prefs = usePrefsStore();
-
-// Mirror the flat-design preference onto <body> so CSS can drive the experiment
-// without every page importing the store. Reversible — flip off and the class
-// is removed, restoring the original layout.
-watchEffect(() => {
-  if (typeof document === 'undefined') return;
-  document.body.classList.toggle('flat-design', prefs.flatDesign);
-});
 
 function syncGamification() {
   if (auth.isAuthenticated && auth.user && auth.role) {

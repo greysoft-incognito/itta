@@ -81,10 +81,12 @@ function createNew() {
     </button>
   </div>
 
-  <!-- List -->
-  <section class="px-5 grid gap-2.5 pb-8 stagger">
+  <!-- List — twitter-style feed: full-bleed, hairline separators, no gap. -->
+  <section class="pb-8">
     <template v-if="loading">
-      <SewPostCardSkeleton v-for="i in 3" :key="i" />
+      <div class="px-5 grid gap-2.5">
+        <SewPostCardSkeleton v-for="i in 3" :key="i" />
+      </div>
     </template>
     <AppEmptyState
       v-else-if="!posts.length"
@@ -94,12 +96,14 @@ function createNew() {
     >
       <button class="text-sm font-bold text-navy-1" @click="createNew">Create a post →</button>
     </AppEmptyState>
-    <SewPostCard
-      v-for="p in posts"
-      :key="p.id"
-      :post="p"
-      variant="full"
-      @click="open(p.id)"
-    />
+    <div v-else class="stagger border-t border-line">
+      <SewPostCard
+        v-for="p in posts"
+        :key="p.id"
+        :post="p"
+        variant="flat"
+        @click="open(p.id)"
+      />
+    </div>
   </section>
 </template>

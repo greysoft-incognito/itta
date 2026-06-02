@@ -3,11 +3,9 @@ import { useRouter, RouterLink } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import { useAuthStore } from '@/stores/auth';
-import { usePrefsStore } from '@/stores/prefs';
 
 const router = useRouter();
 const auth = useAuthStore();
-const prefs = usePrefsStore();
 
 async function logout() {
   await auth.logout();
@@ -86,44 +84,6 @@ const rows = [
       <span class="text-lg text-ink-3">›</span>
     </RouterLink>
   </nav>
-
-  <!-- Appearance — flat-design experiment toggle -->
-  <section class="px-5 mt-2 pb-2">
-    <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-2 px-1">APPEARANCE</div>
-    <label
-      class="bg-white border border-line rounded-card px-4 py-3.5 flex items-center gap-3 cursor-pointer hover:border-gold transition-colors"
-    >
-      <span class="w-9 h-9 rounded-[12px] bg-warm grid place-items-center flex-shrink-0">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="5" width="18" height="6" rx="1.5" />
-          <rect x="3" y="13" width="18" height="6" rx="1.5" />
-        </svg>
-      </span>
-      <div class="flex-1 min-w-0">
-        <div class="text-sm font-bold text-ink-1">Flat design (experiment)</div>
-        <div class="text-[11px] text-ink-3 mt-0.5">
-          Soft grey backdrop, grouped white panels, edge-to-edge feed
-        </div>
-      </div>
-      <!-- Switch -->
-      <button
-        type="button"
-        :class="[
-          'relative w-11 h-6 rounded-full transition-colors flex-shrink-0',
-          prefs.flatDesign ? 'bg-gold' : 'bg-line',
-        ]"
-        :aria-pressed="prefs.flatDesign"
-        @click.prevent="prefs.toggleFlatDesign()"
-      >
-        <span
-          :class="[
-            'absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform',
-            prefs.flatDesign ? 'translate-x-5' : 'translate-x-0.5',
-          ]"
-        />
-      </button>
-    </label>
-  </section>
 
   <!-- Logout -->
   <section class="px-5 mt-4 pb-8">

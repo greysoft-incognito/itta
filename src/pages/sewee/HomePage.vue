@@ -29,7 +29,6 @@ import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationStore } from '@/stores/gamification';
 import { useMeasurementsStore } from '@/stores/measurements';
-import { usePrefsStore } from '@/stores/prefs';
 import { completionPercent } from '@/data/measurements-mock';
 import { filterDiscoverable, rankFashioners } from '@/utils/discovery';
 import { formatTimeAgo } from '@/utils/format';
@@ -40,7 +39,6 @@ const wishlist = useWishlistStore();
 const ui = useUiStore();
 const game = useGamificationStore();
 const measurements = useMeasurementsStore();
-const prefs = usePrefsStore();
 
 const recentActivity = ref<ActivityEvent[]>([]);
 const activeOrders = ref(0);
@@ -110,45 +108,42 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
 </script>
 
 <template>
-  <!-- ─── Chrome: logo + bell + sticky search ─────────────────────────────── -->
-  <section class="flat-section">
-    <header
-      class="px-5 pb-2.5 flex items-center justify-between bg-cream"
-      style="padding-top: max(0.75rem, env(safe-area-inset-top))"
+  <!-- Header (scrolls away) -->
+  <header
+    class="px-5 pb-2.5 flex items-center justify-between bg-cream"
+    style="padding-top: max(0.75rem, env(safe-area-inset-top))"
+  >
+    <AppLogo tone="dark" :height="32" />
+    <RouterLink
+      to="/sewee/notifications"
+      class="relative w-9 h-9 rounded-full bg-warm grid place-items-center hover:bg-gold-light text-navy-1"
+      aria-label="Notifications"
     >
-      <AppLogo tone="dark" :height="32" />
-      <RouterLink
-        to="/sewee/notifications"
-        class="relative w-9 h-9 rounded-full bg-warm grid place-items-center hover:bg-gold-light text-navy-1"
-        aria-label="Notifications"
-      >
-        <IconBell :size="16" />
-        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-coral border-2 border-cream" />
-      </RouterLink>
-    </header>
+      <IconBell :size="16" />
+      <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-coral border-2 border-cream" />
+    </RouterLink>
+  </header>
 
-    <!-- Search bar — snaps at top once you scroll past the header -->
-    <div class="sticky top-0 z-40 bg-cream pt-2 pb-3">
-      <div
-        class="mx-5 bg-warm border-[1.5px] border-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 cursor-pointer transition-colors hover:border-gold hover:bg-gold-light"
-        @click="goToSearch"
+  <!-- Search bar — snaps at top once you scroll past the header -->
+  <div class="sticky top-0 z-40 bg-cream pt-2 pb-3">
+    <div
+      class="mx-5 bg-warm border-[1.5px] border-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 cursor-pointer transition-colors hover:border-gold hover:bg-gold-light"
+      @click="goToSearch"
+    >
+      <IconSearch :size="16" class="text-ink-3" />
+      <span class="text-xs text-ink-3 flex-1">Search fashioners, designs, fabrics…</span>
+      <span
+        class="text-[9px] font-extrabold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
+        >FASHION ID</span
       >
-        <IconSearch :size="16" class="text-ink-3" />
-        <span class="text-xs text-ink-3 flex-1">Search fashioners, designs, fabrics…</span>
-        <span
-          class="text-[9px] font-extrabold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
-          >FASHION ID</span
-        >
-      </div>
     </div>
-  </section>
+  </div>
 
-  <!-- ─── Personal: hero carousel + nav tiles + recent activity ──────────── -->
-  <section class="flat-section">
-    <HomeHeroCarousel :slides="mockHeroSlides" class="mb-3" />
+  <!-- Hero carousel — swipeable, clickable, no arrows -->
+  <HomeHeroCarousel :slides="mockHeroSlides" class="mb-3" />
 
-    <!-- Quick nav row — Rewards, Orders, Wishlist, Sizes. Badges hang from each. -->
-    <div class="px-5 pb-4 grid grid-cols-4 gap-2">
+  <!-- Quick nav row — Rewards, Orders, Wishlist, Sizes. Badges hang from each. -->
+  <div class="px-5 pb-4 grid grid-cols-4 gap-2">
     <RouterLink to="/rewards" class="home-nav-tile" aria-label="Rewards">
       <span class="home-nav-icon bg-gold-light text-gold-dark relative">
         <IconGift :size="20" />
@@ -177,32 +172,30 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
       </span>
       <span class="home-nav-label">Sizes</span>
     </RouterLink>
+  </div>
+
+  <!-- Recent activity — one compact line, view-all inline -->
+  <RouterLink
+    v-if="latestActivity"
+    :to="latestActivity.href || '/sewee/activity'"
+    class="mx-5 mb-4 flex items-center gap-2.5 bg-white border border-line rounded-card px-3.5 py-2.5 hover:border-gold transition-colors"
+  >
+    <span class="w-7 h-7 rounded-full bg-warm grid place-items-center flex-shrink-0 text-navy-1">
+      <IconClock :size="14" />
+    </span>
+    <div class="flex-1 min-w-0">
+      <div class="text-[12px] text-ink-1 font-bold truncate">{{ latestActivity.title }}</div>
     </div>
+    <span class="text-[10px] text-ink-3 flex-shrink-0">{{ formatTimeAgo(latestActivity.createdAt) }}</span>
+    <span class="text-[10px] font-bold text-gold flex-shrink-0">All ›</span>
+  </RouterLink>
 
-    <!-- Recent activity — one compact line, view-all inline -->
-    <RouterLink
-      v-if="latestActivity"
-      :to="latestActivity.href || '/sewee/activity'"
-      class="mx-5 mb-4 flex items-center gap-2.5 bg-white border border-line rounded-card px-3.5 py-2.5 hover:border-gold transition-colors"
-    >
-      <span class="w-7 h-7 rounded-full bg-warm grid place-items-center flex-shrink-0 text-navy-1">
-        <IconClock :size="14" />
-      </span>
-      <div class="flex-1 min-w-0">
-        <div class="text-[12px] text-ink-1 font-bold truncate">{{ latestActivity.title }}</div>
-      </div>
-      <span class="text-[10px] text-ink-3 flex-shrink-0">{{ formatTimeAgo(latestActivity.createdAt) }}</span>
-      <span class="text-[10px] font-bold text-gold flex-shrink-0">All ›</span>
-    </RouterLink>
-  </section>
-
-  <!-- ─── Promo: flash sale ──────────────────────────────────────────────── -->
-  <section class="flat-section">
-    <RouterLink
-      to="/marketplace"
-      class="mx-5 my-4 rounded-[18px] px-4 py-3.5 relative overflow-hidden flex items-center gap-3.5 text-white transition-transform active:scale-[0.99]"
-      style="background: linear-gradient(135deg, #0d1b2a 0%, #1a3050 50%, #1b2d45 100%)"
-    >
+  <!-- Flash sale banner -->
+  <RouterLink
+    to="/marketplace"
+    class="mx-5 mb-4 rounded-[18px] px-4 py-3.5 relative overflow-hidden flex items-center gap-3.5 text-white transition-transform active:scale-[0.99]"
+    style="background: linear-gradient(135deg, #0d1b2a 0%, #1a3050 50%, #1b2d45 100%)"
+  >
     <span
       class="absolute -top-5 -right-5 w-24 h-24 rounded-full"
       style="background: rgba(201, 168, 76, 0.15)"
@@ -230,34 +223,31 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
       <div class="text-sm font-bold mt-0.5">Premium lace — 30% off</div>
       <div class="text-[10px] text-white/45 mt-0.5">Swiss voile · French lace · Limited stock</div>
     </div>
-      <div
-        class="relative z-10 bg-coral/20 border border-coral/40 rounded-lg px-2.5 py-1.5 text-center flex-shrink-0"
-      >
-        <div class="text-sm font-extrabold text-coral font-display">{{ flashLabel }}</div>
-        <div class="text-[8px] text-coral/70 font-bold tracking-wider">HRS LEFT</div>
-      </div>
-    </RouterLink>
-  </section>
-
-  <!-- ─── Discover: categories + browse rails + marketplace peek ─────────── -->
-  <section class="flat-section">
-    <!-- Quick categories -->
-    <div class="flex justify-around px-2 pt-4 pb-4">
-      <RouterLink
-        v-for="cat in mockQuickCategories"
-        :key="cat.key"
-        :to="{ path: '/search', query: { q: cat.label } }"
-        class="flex flex-col items-center gap-1.5 px-2 transition-transform hover:-translate-y-0.5"
-      >
-        <div :class="['w-[50px] h-[50px] rounded-2xl grid place-items-center text-2xl', cat.tone]">
-          {{ cat.emoji }}
-        </div>
-        <span class="text-[9.5px] font-bold text-ink-2">{{ cat.label }}</span>
-      </RouterLink>
+    <div
+      class="relative z-10 bg-coral/20 border border-coral/40 rounded-lg px-2.5 py-1.5 text-center flex-shrink-0"
+    >
+      <div class="text-sm font-extrabold text-coral font-display">{{ flashLabel }}</div>
+      <div class="text-[8px] text-coral/70 font-bold tracking-wider">HRS LEFT</div>
     </div>
+  </RouterLink>
 
-    <!-- Top fashioners -->
-    <div class="itta-section">
+  <!-- Quick categories -->
+  <div class="flex justify-around px-2 pb-4">
+    <RouterLink
+      v-for="cat in mockQuickCategories"
+      :key="cat.key"
+      :to="{ path: '/search', query: { q: cat.label } }"
+      class="flex flex-col items-center gap-1.5 px-2 transition-transform hover:-translate-y-0.5"
+    >
+      <div :class="['w-[50px] h-[50px] rounded-2xl grid place-items-center text-2xl', cat.tone]">
+        {{ cat.emoji }}
+      </div>
+      <span class="text-[9.5px] font-bold text-ink-2">{{ cat.label }}</span>
+    </RouterLink>
+  </div>
+
+  <!-- Top fashioners -->
+  <div class="itta-section">
     <h2 class="itta-section-title">Top fashioners near you</h2>
     <RouterLink to="/marketplace" class="itta-section-link">See all ›</RouterLink>
   </div>
@@ -371,35 +361,22 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
         >
       </div>
     </div>
-    </RouterLink>
-  </section>
+  </RouterLink>
 
-  <!-- ─── Community: trending styles (twitter-style in flat mode) ────────── -->
-  <section :class="['flat-section', prefs.flatDesign && 'flat-edge-to-edge']">
-    <div class="itta-section">
-      <h2 class="itta-section-title">Trending styles</h2>
-      <RouterLink to="/sewee/posts" class="itta-section-link">View all ›</RouterLink>
-    </div>
-    <!-- Flat mode: edge-to-edge feed with full-bleed cards.
-         Normal mode: padded card list (original look). -->
-    <div v-if="prefs.flatDesign" class="stagger">
-      <SewPostCard
-        v-for="p in mockSewPosts.slice(0, 3)"
-        :key="p.id"
-        :post="p"
-        variant="flat"
-        @click="goToPost(p.id)"
-      />
-    </div>
-    <div v-else class="px-5 grid gap-2.5 stagger">
-      <SewPostCard
-        v-for="p in mockSewPosts.slice(0, 3)"
-        :key="p.id"
-        :post="p"
-        variant="peek"
-        @click="goToPost(p.id)"
-      />
-    </div>
-  </section>
+  <!-- Trending styles — edge-to-edge twitter-style feed; cards separated by
+       a tiny bottom border instead of a gap. -->
+  <div class="itta-section">
+    <h2 class="itta-section-title">Trending styles</h2>
+    <RouterLink to="/sewee/posts" class="itta-section-link">View all ›</RouterLink>
+  </div>
+  <div class="stagger border-t border-line">
+    <SewPostCard
+      v-for="p in mockSewPosts.slice(0, 3)"
+      :key="p.id"
+      :post="p"
+      variant="flat"
+      @click="goToPost(p.id)"
+    />
+  </div>
 </template>
 

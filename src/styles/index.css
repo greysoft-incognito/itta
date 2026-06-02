@@ -445,34 +445,6 @@
     @apply text-[10px] font-bold text-ink-2;
   }
 
-  /* ---------- Flat-design experiment (toggled in /settings) ----------
-     Soft grey body backdrop, content grouped into white `.flat-section`
-     wrappers with a tiny consistent gap between groups. The trending-styles
-     feed runs edge-to-edge (Twitter style). Activated by `body.flat-design`
-     (App.vue toggles the class from usePrefsStore). Removing the class
-     restores the original look — no destructive changes. */
-  body.flat-design {
-    background-color: #f2f2f7;
-  }
-  body.flat-design .flat-section {
-    background-color: #ffffff;
-  }
-  /* Consistent grey gap between sections — same value everywhere. */
-  body.flat-design .flat-section + .flat-section {
-    margin-top: 10px;
-  }
-  /* Edge-to-edge feed wrapper (trending styles). Container provides the
-     vertical hairline between its child cards. */
-  body.flat-design .flat-edge-to-edge {
-    padding-left: 0;
-    padding-right: 0;
-  }
-  /* Within a flat-section the sticky search wrapper inherits the section
-     bg — its own bg-cream backdrop would otherwise look stale at the seams. */
-  body.flat-design .flat-section .bg-cream\/95,
-  body.flat-design .flat-section .bg-cream {
-    background-color: #ffffff;
-  }
 
   /* ---------- Hero (navy gradient) ---------- */
   /* Decorative motifs now come from the <HeroDecor /> component, not pseudo-elements. */
