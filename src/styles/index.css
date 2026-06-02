@@ -434,6 +434,17 @@
     @apply text-xs font-bold text-navy-4 cursor-pointer;
   }
 
+  /* ---------- Home quick-nav tile (icon + label) ---------- */
+  .home-nav-tile {
+    @apply flex flex-col items-center gap-1.5 transition-transform hover:-translate-y-0.5;
+  }
+  .home-nav-icon {
+    @apply w-12 h-12 rounded-2xl grid place-items-center;
+  }
+  .home-nav-label {
+    @apply text-[10px] font-bold text-ink-2;
+  }
+
   /* ---------- Hero (navy gradient) ---------- */
   /* Decorative motifs now come from the <HeroDecor /> component, not pseudo-elements. */
   .itta-hero {

@@ -3,12 +3,10 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import HomeHeroCarousel from '@/components/ui/HomeHeroCarousel.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
-import HomeGamificationCard from '@/components/gamification/HomeGamificationCard.vue';
 import FashionerCard from '@/components/domain/FashionerCard.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import FabricMiniCard from '@/components/domain/FabricMiniCard.vue';
 import SewPostCard from '@/components/domain/SewPostCard.vue';
-import ActivityRow from '@/components/domain/ActivityRow.vue';
 import {
   mockFashioners,
   mockTrendingDesigns,
@@ -20,17 +18,22 @@ import {
 import { activityApi } from '@/services/api/activity';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
+import { useGamificationStore } from '@/stores/gamification';
 import { filterDiscoverable, rankFashioners } from '@/utils/discovery';
+import { formatTimeAgo } from '@/utils/format';
 import type { ActivityEvent } from '@/types/domain';
 
 const router = useRouter();
 const wishlist = useWishlistStore();
 const ui = useUiStore();
+const game = useGamificationStore();
 
 const recentActivity = ref<ActivityEvent[]>([]);
 onMounted(async () => {
-  recentActivity.value = await activityApi.list(3);
+  recentActivity.value = await activityApi.list(1);
 });
+
+const latestActivity = computed<ActivityEvent | null>(() => recentActivity.value[0] ?? null);
 
 // Flash sale countdown
 const flashLabel = ref('11:42');
@@ -120,23 +123,80 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
   </div>
 
   <!-- Hero carousel — swipeable, clickable, no arrows -->
-  <HomeHeroCarousel :slides="mockHeroSlides" class="mb-4" />
+  <HomeHeroCarousel :slides="mockHeroSlides" class="mb-3" />
 
-  <!-- Gamification — single moment surface, no auto-rotation -->
-  <div class="px-5 pb-4">
-    <HomeGamificationCard tone="light" />
+  <!-- Quick nav row — Rewards, Orders, Wishlist, Measurements -->
+  <div class="px-5 pb-4 grid grid-cols-4 gap-2">
+    <RouterLink
+      to="/rewards"
+      class="home-nav-tile group"
+      aria-label="Rewards"
+    >
+      <span class="home-nav-icon bg-gold-light text-gold-dark relative">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 12 20 22 4 22 4 12" />
+          <rect x="2" y="7" width="20" height="5" />
+          <line x1="12" y1="22" x2="12" y2="7" />
+          <path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z" />
+          <path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" />
+        </svg>
+        <span
+          v-if="game.claimableCount > 0"
+          class="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-coral text-white text-[9px] font-extrabold grid place-items-center"
+        >{{ game.claimableCount }}</span>
+      </span>
+      <span class="home-nav-label">Rewards</span>
+    </RouterLink>
+    <RouterLink to="/sewee/orders" class="home-nav-tile" aria-label="Orders">
+      <span class="home-nav-icon bg-teal-light text-teal">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+          <line x1="12" y1="22.08" x2="12" y2="12" />
+        </svg>
+      </span>
+      <span class="home-nav-label">Orders</span>
+    </RouterLink>
+    <RouterLink to="/sewee/wishlist" class="home-nav-tile" aria-label="Wishlist">
+      <span class="home-nav-icon bg-coral-light text-coral">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+        </svg>
+      </span>
+      <span class="home-nav-label">Wishlist</span>
+    </RouterLink>
+    <RouterLink to="/sewee/profile/measurements" class="home-nav-tile" aria-label="Measurements">
+      <span class="home-nav-icon bg-warm text-navy-1">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 14l8-8 12 12-8 8L2 14z" />
+          <path d="M5 11l2 2" />
+          <path d="M8 8l2 2" />
+          <path d="M11 5l2 2" />
+          <path d="M14 14l2 2" />
+        </svg>
+      </span>
+      <span class="home-nav-label">Sizes</span>
+    </RouterLink>
   </div>
 
-  <!-- Activity preview -->
-  <template v-if="recentActivity.length">
-    <div class="itta-section">
-      <h2 class="itta-section-title">Recent activity</h2>
-      <RouterLink to="/sewee/activity" class="itta-section-link">View all ›</RouterLink>
+  <!-- Recent activity — one compact line, view-all inline -->
+  <RouterLink
+    v-if="latestActivity"
+    :to="latestActivity.href || '/sewee/activity'"
+    class="mx-5 mb-4 flex items-center gap-2.5 bg-white border border-line rounded-card px-3.5 py-2.5 hover:border-gold transition-colors"
+  >
+    <span class="w-7 h-7 rounded-full bg-warm grid place-items-center flex-shrink-0">
+      <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 16 14" />
+      </svg>
+    </span>
+    <div class="flex-1 min-w-0">
+      <div class="text-[12px] text-ink-1 font-bold truncate">{{ latestActivity.title }}</div>
     </div>
-    <div class="px-5 grid gap-2 mb-2">
-      <ActivityRow v-for="e in recentActivity" :key="e.id" :event="e" />
-    </div>
-  </template>
+    <span class="text-[10px] text-ink-3 flex-shrink-0">{{ formatTimeAgo(latestActivity.createdAt) }}</span>
+    <span class="text-[10px] font-bold text-gold flex-shrink-0">All ›</span>
+  </RouterLink>
 
   <!-- Flash sale banner -->
   <RouterLink
@@ -181,16 +241,17 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
 
   <!-- Quick categories -->
   <div class="flex justify-around px-2 pb-4">
-    <button
+    <RouterLink
       v-for="cat in mockQuickCategories"
       :key="cat.key"
+      :to="{ path: '/search', query: { q: cat.label } }"
       class="flex flex-col items-center gap-1.5 px-2 transition-transform hover:-translate-y-0.5"
     >
       <div :class="['w-[50px] h-[50px] rounded-2xl grid place-items-center text-2xl', cat.tone]">
         {{ cat.emoji }}
       </div>
       <span class="text-[9.5px] font-bold text-ink-2">{{ cat.label }}</span>
-    </button>
+    </RouterLink>
   </div>
 
   <!-- Top fashioners -->
