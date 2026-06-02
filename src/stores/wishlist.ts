@@ -1,4 +1,12 @@
 import { defineStore } from 'pinia';
+import { useGamificationStore } from '@/stores/gamification';
+import { useAuthStore } from '@/stores/auth';
+
+function track(type: 'design-saved' | 'fashioner-followed', key: string) {
+  const auth = useAuthStore();
+  if (!auth.user || auth.user.role !== 'sewee') return;
+  useGamificationStore().track(type, { key });
+}
 
 interface WishlistState {
   designs: string[]; // design ids
@@ -31,7 +39,10 @@ export const useWishlistStore = defineStore('wishlist', {
     toggleDesign(id: string) {
       const i = this.designs.indexOf(id);
       if (i >= 0) this.designs.splice(i, 1);
-      else this.designs.push(id);
+      else {
+        this.designs.push(id);
+        track('design-saved', `design-${id}`);
+      }
     },
     toggleFabric(id: string) {
       const i = this.fabrics.indexOf(id);
@@ -41,7 +52,10 @@ export const useWishlistStore = defineStore('wishlist', {
     toggleFashioner(id: string) {
       const i = this.fashioners.indexOf(id);
       if (i >= 0) this.fashioners.splice(i, 1);
-      else this.fashioners.push(id);
+      else {
+        this.fashioners.push(id);
+        track('fashioner-followed', `follow-${id}`);
+      }
     },
     toggleSewee(id: string) {
       const i = this.sewees.indexOf(id);

@@ -9,11 +9,13 @@ import AppInput from '@/components/ui/AppInput.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatNaira } from '@/utils/format';
 import type { Fashioner, Sewee } from '@/types/domain';
 
 const auth = useAuthStore();
 const ui = useUiStore();
+const { track } = useGamificationTracker();
 
 const isFashioner = computed(() => auth.role === 'fashioner');
 const dirty = ref(false);
@@ -68,6 +70,15 @@ async function save() {
 
     dirty.value = false;
     ui.toast('Profile updated', 'success');
+
+    // Fire profile-completed once when name + location + avatar are all set.
+    const complete =
+      Boolean(auth.user.name?.trim()) &&
+      Boolean(auth.user.location?.trim()) &&
+      Boolean(auth.user.avatarUrl);
+    if (complete) {
+      track('profile-completed', { key: `profile-${auth.user.id}` });
+    }
   } finally {
     saving.value = false;
   }

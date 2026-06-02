@@ -7,9 +7,12 @@ import FabricCardSkeleton from '@/components/skeletons/FabricCardSkeleton.vue';
 import { marketApi, type MarketFilters } from '@/services/api/market';
 import { formatNaira } from '@/utils/format';
 import { squareImage } from '@/utils/images';
+import { useGamificationTracker } from '@/composables/useGamificationTracker';
+import { dayKey } from '@/utils/gamification';
 import type { MarketProduct, MarketKind } from '@/types/domain';
 
 const router = useRouter();
+const { track } = useGamificationTracker();
 
 const products = ref<MarketProduct[]>([]);
 const loading = ref(true);
@@ -36,7 +39,13 @@ async function reload() {
   loading.value = false;
 }
 
-onMounted(reload);
+onMounted(() => {
+  void reload();
+  track('marketplace-viewed', {
+    forRole: 'sewee',
+    key: `marketplace-${dayKey(Date.now())}`,
+  });
+});
 watch([kind, category, search], () => {
   void reload();
 });

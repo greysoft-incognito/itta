@@ -10,6 +10,7 @@ import { mockReviews } from '@/data/mock';
 import { buildFashionId } from '@/utils/fashion-id';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { initialsOf } from '@/utils/format';
 import type { Order, Review } from '@/types/domain';
 
@@ -17,6 +18,7 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
+const { track } = useGamificationTracker();
 
 const order = ref<Order | null>(null);
 const loading = ref(true);
@@ -53,6 +55,16 @@ async function submit() {
   mockReviews.unshift(review);
   // Pretend persistence delay
   await new Promise((r) => setTimeout(r, 350));
+
+  // Sewee credits: review-left, and order-completed if not already counted on
+  // this side (idempotency key ensures we don't double-count even if the order
+  // detail page later also tries to fire it).
+  track('review-left', { forRole: 'sewee', key: `review-${order.value.id}` });
+  track('order-completed', {
+    forRole: 'sewee',
+    key: `order-${order.value.id}`,
+  });
+
   submitting.value = false;
   ui.toast('Review published — thank you!', 'success');
   await router.replace(`/sewee/orders/${order.value.id}`);

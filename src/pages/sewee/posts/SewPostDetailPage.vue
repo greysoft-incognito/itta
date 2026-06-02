@@ -10,6 +10,7 @@ import { postVisuals, type PostVisual } from '@/data/mock';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useWishlistStore } from '@/stores/wishlist';
+import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatBudgetRange, formatNaira, formatTimeAgo } from '@/utils/format';
 import type { SewPost, Bid } from '@/types/domain';
 
@@ -26,6 +27,7 @@ const route = useRoute();
 const auth = useAuthStore();
 const ui = useUiStore();
 const wishlist = useWishlistStore();
+const { track } = useGamificationTracker();
 
 const post = ref<SewPost | null>(null);
 const bids = ref<Bid[]>([]);
@@ -96,6 +98,10 @@ async function accept(id: string) {
   const result = await bidsApi.accept(id);
   if (result) {
     if (post.value) bids.value = await bidsApi.listForPost(post.value.id);
+    track('order-placed', {
+      forRole: 'sewee',
+      key: `order-placed-${result.order.id}`,
+    });
     ui.toast(`Accepted ${result.bid.fashionerName} — order created`, 'success');
     await router.push(`/sewee/orders/${result.order.id}`);
   }

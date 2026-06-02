@@ -7,9 +7,11 @@ import AppButton from '@/components/ui/AppButton.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { createCatalog } from '@/data/mock';
 import { useUiStore } from '@/stores/ui';
+import { useGamificationTracker } from '@/composables/useGamificationTracker';
 
 const router = useRouter();
 const ui = useUiStore();
+const { track } = useGamificationTracker();
 
 // Demo: the signed-in fashioner is fash-001
 const MY_ID = 'fash-001';
@@ -23,8 +25,16 @@ async function save() {
   if (!name.value.trim() || saving.value) return;
   saving.value = true;
   await new Promise((r) => setTimeout(r, 300));
-  createCatalog(MY_ID, { name: name.value.trim(), visibility: visibility.value, coverPhotos: cover.value });
+  const created = createCatalog(MY_ID, {
+    name: name.value.trim(),
+    visibility: visibility.value,
+    coverPhotos: cover.value,
+  });
   saving.value = false;
+  track('catalog-created', {
+    forRole: 'fashioner',
+    key: `cat-${created.id}`,
+  });
   ui.toast('Catalog created', 'success');
   await router.replace('/fashioner/listings');
 }

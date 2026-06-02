@@ -11,12 +11,14 @@ import { bidsApi } from '@/services/api/bids';
 import { fashionersApi } from '@/services/api/fashioners';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatBudgetRange, formatNaira, formatTimeAgo } from '@/utils/format';
 import type { SewPost, Bid, Fashioner } from '@/types/domain';
 
 const route = useRoute();
 const auth = useAuthStore();
 const ui = useUiStore();
+const { track } = useGamificationTracker();
 
 const post = ref<SewPost | null>(null);
 const bids = ref<Bid[]>([]);
@@ -78,6 +80,7 @@ async function placeBid() {
     });
     bids.value = [...bids.value, bid];
     showBidSheet.value = false;
+    track('bid-placed', { forRole: 'fashioner', key: `bid-${bid.id}` });
     ui.toast('Bid placed — the Sewee will be notified', 'success');
   } finally {
     submitting.value = false;

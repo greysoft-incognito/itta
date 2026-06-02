@@ -1,6 +1,9 @@
 import { defineStore } from 'pinia';
 import type { MeasurementProfile, MeasurementZone } from '@/types/domain';
 import { measurementsApi } from '@/services/api/measurements';
+import { completionPercent } from '@/data/measurements-mock';
+import { useGamificationStore } from '@/stores/gamification';
+import { useAuthStore } from '@/stores/auth';
 
 interface State {
   profiles: MeasurementProfile[];
@@ -49,7 +52,17 @@ export const useMeasurementsStore = defineStore('measurements', {
     },
     async setZone(id: string, zone: MeasurementZone, cm: number) {
       const updated = await measurementsApi.setZone(id, zone, cm);
-      if (updated) this.profiles = this.profiles.map((p) => (p.id === id ? updated : p));
+      if (updated) {
+        this.profiles = this.profiles.map((p) => (p.id === id ? updated : p));
+        if (completionPercent(updated) === 100) {
+          const auth = useAuthStore();
+          if (auth.user?.role === 'sewee') {
+            useGamificationStore().track('measurement-profile-completed', {
+              key: `measure-${updated.id}`,
+            });
+          }
+        }
+      }
       return updated;
     },
     async setUnit(id: string, unit: 'cm' | 'in') {

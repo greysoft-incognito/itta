@@ -6,9 +6,11 @@ import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import { fashionerInboxApi, type FashionerInboxItem } from '@/services/api/fashioner-inbox';
 import { useUiStore } from '@/stores/ui';
+import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 
 const ui = useUiStore();
+const { track } = useGamificationTracker();
 
 const route = useRoute();
 const router = useRouter();
@@ -23,11 +25,19 @@ onMounted(async () => {
   loading.value = false;
 });
 
+function trackResponse(itemId: string) {
+  track('request-responded', {
+    forRole: 'fashioner',
+    key: `respond-${itemId}`,
+  });
+}
 async function accept() {
   if (!item.value || working.value) return;
   working.value = true;
   try {
-    item.value = await fashionerInboxApi.accept(item.value.id);
+    const id = item.value.id;
+    item.value = await fashionerInboxApi.accept(id);
+    trackResponse(id);
     ui.toast('Request accepted — Sewee notified', 'success');
     await router.replace('/fashioner/jobs');
   } finally {
@@ -38,7 +48,9 @@ async function decline() {
   if (!item.value || working.value) return;
   working.value = true;
   try {
-    item.value = await fashionerInboxApi.decline(item.value.id);
+    const id = item.value.id;
+    item.value = await fashionerInboxApi.decline(id);
+    trackResponse(id);
     ui.toast('Request declined', 'info');
     await router.replace('/fashioner/requests');
   } finally {
@@ -49,7 +61,9 @@ async function reply() {
   if (!item.value || working.value) return;
   working.value = true;
   try {
-    item.value = await fashionerInboxApi.reply(item.value.id);
+    const id = item.value.id;
+    item.value = await fashionerInboxApi.reply(id);
+    trackResponse(id);
   } finally {
     working.value = false;
   }

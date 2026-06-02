@@ -12,9 +12,12 @@ import { reliabilityLabel, effectiveRating } from '@/utils/deadline';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useWishlistStore } from '@/stores/wishlist';
+import { useGamificationTracker } from '@/composables/useGamificationTracker';
+import { dayKey } from '@/utils/gamification';
 import type { Fashioner, PortfolioItem, Review } from '@/types/domain';
 
 const auth = useAuthStore();
+const { track } = useGamificationTracker();
 const ui = useUiStore();
 const wishlist = useWishlistStore();
 
@@ -29,8 +32,15 @@ const reviews = ref<Review[]>([]);
 
 onMounted(async () => {
   loading.value = true;
-  fashioner.value = await fashionersApi.detail(route.params.id as string);
+  const id = route.params.id as string;
+  fashioner.value = await fashionersApi.detail(id);
   if (fashioner.value) {
+    if (fashioner.value.id !== auth.user?.id) {
+      track('fashioner-viewed', {
+        forRole: 'sewee',
+        key: `viewed-${id}-${dayKey(Date.now())}`,
+      });
+    }
     const [p, r] = await Promise.all([
       fashionersApi.portfolio(fashioner.value.id),
       fashionersApi.reviews(fashioner.value.id),

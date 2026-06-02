@@ -9,11 +9,13 @@ import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import { ordersApi } from '@/services/api/orders';
 import { useUiStore } from '@/stores/ui';
+import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
 import type { Order, MilestoneStage } from '@/types/domain';
 
 const ui = useUiStore();
+const { track } = useGamificationTracker();
 
 const route = useRoute();
 const order = ref<Order | null>(null);
@@ -65,12 +67,37 @@ async function publishUpdate() {
   saving.value = true;
   const stage = nextStage.value;
   const ms = order.value.milestones.find((m) => m.stage === stage);
+  const reachedAt = new Date().toISOString();
   if (ms) {
-    ms.reachedAt = new Date().toISOString();
+    ms.reachedAt = reachedAt;
     if (noteInput.value.trim()) ms.note = noteInput.value.trim();
     if (photoInput.value.length) ms.photos = [...photoInput.value];
   }
   order.value.currentStage = stage;
+
+  // Per-stage update event (Fashioner-side).
+  track('milestone-updated', {
+    forRole: 'fashioner',
+    key: `ms-${order.value.id}-${stage}`,
+  });
+
+  // Just delivered? Stamp the delivery date and emit order-completed with
+  // onTime/early meta derived from the deadline matrix.
+  if (stage === 'delivered') {
+    order.value.deliveredDate = reachedAt;
+    const promised = orderDeadline(order.value).promisedDate;
+    const delivered = new Date(reachedAt).getTime();
+    const promisedMs = new Date(promised).getTime();
+    const DAY = 86_400_000;
+    const early = delivered <= promisedMs - DAY;
+    const onTime = !early && delivered <= promisedMs;
+    track('order-completed', {
+      forRole: 'fashioner',
+      key: `order-${order.value.id}`,
+      meta: { onTime, early },
+    });
+  }
+
   showUpdate.value = false;
   saving.value = false;
   ui.toast(`${ms?.label ?? 'Milestone'} update published`, 'success');

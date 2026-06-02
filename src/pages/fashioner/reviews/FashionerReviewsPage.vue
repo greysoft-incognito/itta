@@ -5,10 +5,12 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import { fashionersApi } from '@/services/api/fashioners';
 import { useUiStore } from '@/stores/ui';
+import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatTimeAgo } from '@/utils/format';
 import type { Review } from '@/types/domain';
 
 const ui = useUiStore();
+const { track } = useGamificationTracker();
 const MY_ID = 'fash-001';
 
 const reviews = ref<Review[]>([]);
@@ -40,6 +42,10 @@ async function submitReply(review: Review) {
     reviews.value = reviews.value.map((r) => (r.id === review.id ? updated : r));
     replyingId.value = null;
     delete replyDrafts.value[review.id];
+    track('review-replied', {
+      forRole: 'fashioner',
+      key: `reply-${review.id}`,
+    });
     ui.toast('Reply posted', 'success');
   }
 }
