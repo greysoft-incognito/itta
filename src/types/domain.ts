@@ -522,5 +522,73 @@ export interface GamificationProfile {
   coinLedger: CoinLedgerEntry[];
   xpEvents: XpEvent[];
   processedEvents: string[]; // idempotency keys already applied
+  /** Moments engine — pending prompts (tier-ups, streak saves, reward nudges). */
+  prompts: MomentPrompt[];
+  /** Suppression list — prompts dismissed; same id won't re-fire for ~24h. */
+  dismissedPromptIds: string[];
+  /** Coin-store ownership (Track D, Phase 5). */
+  inventory: GamificationInventory;
   updatedAt: string;
+}
+
+// ─── Moments engine (Phase 3, Track B) ───────────────────────────────────────
+
+export type MomentKind =
+  | 'tier-up'
+  | 'streak-save'
+  | 'reward-ready'
+  | 'invite-prompt';
+
+export interface MomentPrompt {
+  id: string;
+  kind: MomentKind;
+  /** Higher = surfaced first. tier-up 100, streak-save 80, invite 50, reward-ready 30. */
+  priority: number;
+  title: string;
+  body?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  meta?: Record<string, string | number | boolean>;
+  createdAt: string;
+}
+
+// ─── Coin-store inventory (Phase 5, Track D) ─────────────────────────────────
+
+export interface GamificationInventory {
+  /** Ids of every cosmetic the user has bought (history). */
+  ownedCosmetics: string[];
+  /** Currently equipped profile-frame cosmetic id. */
+  activeFrame?: string;
+  /** Currently equipped tier flair cosmetic id. */
+  activeFlair?: string;
+  /** Active boosts (post / listing) — server-owned in prod; mock stamp here. */
+  activeBoosts: ActiveBoost[];
+}
+
+export interface ActiveBoost {
+  id: string;
+  kind: 'sew-post' | 'fashioner-listing';
+  targetId: string;
+  startedAt: string;
+  expiresAt: string;
+}
+
+// ─── Referrals (Phase 4, Track C) ────────────────────────────────────────────
+
+export type ReferralStatus = 'pending' | 'converted' | 'expired';
+
+export interface ReferralRecord {
+  id: string;
+  referrerId: string;
+  /** Referee identity — Fashion-ID share if not yet a user; user id once they sign up. */
+  referreeId?: string;
+  referreeName?: string;
+  /** Code the referee used at signup (Fashion-ID short form). */
+  code: string;
+  status: ReferralStatus;
+  signupAt?: string;
+  convertedAt?: string;
+  /** Total coins awarded to the referrer for this referral. */
+  coinsAwarded: number;
+  createdAt: string;
 }

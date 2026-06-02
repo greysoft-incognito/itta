@@ -2,6 +2,7 @@
 // The Rewards hub — the deep view of tier, XP, coins, streak, and the full quest catalog
 // grouped by cadence. Lives under SharedLayout so both roles see their own ladder.
 import { computed, onMounted } from 'vue';
+import { RouterLink } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import CoinChip from '@/components/gamification/CoinChip.vue';
 import StreakFlame from '@/components/gamification/StreakFlame.vue';
@@ -110,6 +111,30 @@ function homePath(): string {
         </div>
       </div>
     </HeroShell>
+
+    <!-- Spend + Invite shortcuts -->
+    <section class="px-5 pt-4 grid grid-cols-2 gap-2">
+      <RouterLink
+        to="/rewards/store"
+        class="bg-white border border-line rounded-card p-3.5 flex items-center gap-3 hover:border-gold transition-colors"
+      >
+        <span class="w-10 h-10 rounded-[14px] bg-gold-light grid place-items-center flex-shrink-0">🛍️</span>
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-ink-1">Coin store</div>
+          <div class="text-[11px] text-ink-3">Boosts · cosmetics · perks</div>
+        </div>
+      </RouterLink>
+      <RouterLink
+        to="/rewards/invite"
+        class="bg-white border border-line rounded-card p-3.5 flex items-center gap-3 hover:border-gold transition-colors"
+      >
+        <span class="w-10 h-10 rounded-[14px] bg-coral-light grid place-items-center flex-shrink-0">🎉</span>
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-ink-1">Invite a friend</div>
+          <div class="text-[11px] text-ink-3">Both of you earn coins</div>
+        </div>
+      </RouterLink>
+    </section>
 
     <!-- Quests -->
     <section class="px-5 pt-5 pb-10">

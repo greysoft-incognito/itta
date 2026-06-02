@@ -1,10 +1,15 @@
 // Thin façade over the gamification store. Auto-fires per-earn coin/XP toasts
 // and a CoinBurst overlay on tier-up so the engine's grants always feel
-// present. Auth-gated: silent no-op when no user is signed in.
+// present. Also enqueues moment-engine prompts (Track B):
+//   • tier crossing → tier-up modal
+//   • claimable count 0 → 1+ → reward-ready nudge
+//   • peak events (5★ received, order-completed) → invite prompt
+// Auth-gated: silent no-op when no user is signed in.
 
 import { useGamificationStore } from '@/stores/gamification';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { tierDefsFor } from '@/data/gamification-mock';
 import type { GamificationEventType, UserRole } from '@/types/domain';
 
 export interface TrackResult {
@@ -97,6 +102,53 @@ export function useGamificationTracker() {
       // bigger burst variant. The CoinBurst pulls the amount from the delta
       // since the tier-up coins land on the same track() call.
       ui.coinBurst(result.coinsDelta || 100, 'tier-up');
+      // Surface the moment modal via the prompt queue.
+      const tierLabel = tierDefsFor(auth.user.role).find(
+        (d) => d.key === game.profile?.tierKey,
+      )?.label;
+      game.enqueueMoment({
+        id: `tier-up-${game.profile?.tierKey}`,
+        kind: 'tier-up',
+        priority: 100,
+        title: `You're ${tierLabel ?? 'levelled up'}`,
+        body: tierLabel ? `Welcome to ${tierLabel}. The bonus is on us.` : undefined,
+        ctaLabel: 'Keep going',
+        ctaHref: '/rewards',
+        meta: { coinBonus: result.coinsDelta || 0 },
+      });
+    }
+
+    // Reward-ready nudge on the 0 → 1+ transition.
+    if (result.newClaimables > 0 && before.claimable === 0 && after.claimable > 0) {
+      game.enqueueMoment({
+        id: `reward-ready-${new Date().toISOString().slice(0, 10)}`,
+        kind: 'reward-ready',
+        priority: 30,
+        title: 'Reward ready',
+        body: 'You finished a quest — claim your coins.',
+        ctaLabel: 'Claim',
+        ctaHref: '/rewards',
+        meta: { count: after.claimable },
+      });
+    }
+
+    // Peak-emotional moments → invite prompt (one per day per kind).
+    const PEAK: Partial<Record<GamificationEventType, string>> = {
+      'five-star-received': 'after-5-star',
+      'order-completed': 'after-order',
+    };
+    const peakSlot = PEAK[type];
+    if (peakSlot) {
+      const day = new Date().toISOString().slice(0, 10);
+      game.enqueueMoment({
+        id: `invite-${peakSlot}-${day}`,
+        kind: 'invite-prompt',
+        priority: 50,
+        title: type === 'five-star-received' ? 'Riding the high?' : 'Order delivered ✨',
+        body: 'Invite a friend with your Fashion ID — you both earn coins on their first order.',
+        ctaLabel: 'Invite via Fashion ID',
+        ctaHref: '/rewards/invite',
+      });
     }
 
     return result;

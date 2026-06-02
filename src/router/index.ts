@@ -347,6 +347,16 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/SharedLayout.vue'),
     children: [
       { path: '', name: 'rewards', component: () => import('@/pages/rewards/RewardsPage.vue') },
+      {
+        path: 'store',
+        name: 'rewards.store',
+        component: () => import('@/pages/rewards/RewardStorePage.vue'),
+      },
+      {
+        path: 'invite',
+        name: 'rewards.invite',
+        component: () => import('@/pages/rewards/InvitePage.vue'),
+      },
     ],
   },
 

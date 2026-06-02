@@ -229,6 +229,9 @@ export function seedProfile(userId: string, role: UserRole): GamificationProfile
     ],
     xpEvents: [{ id: uid(), amount: seed.xp, reason: 'welcome', createdAt: now }],
     processedEvents: [],
+    prompts: [],
+    dismissedPromptIds: [],
+    inventory: { ownedCosmetics: [], activeBoosts: [] },
     updatedAt: now,
   };
 }

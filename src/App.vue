@@ -3,6 +3,7 @@ import { watch } from 'vue';
 import { RouterView } from 'vue-router';
 import AppToastHost from '@/components/ui/AppToastHost.vue';
 import CoinBurstHost from '@/components/gamification/CoinBurstHost.vue';
+import GamificationHost from '@/components/gamification/GamificationHost.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useGamificationStore } from '@/stores/gamification';
 
@@ -12,6 +13,22 @@ const game = useGamificationStore();
 function syncGamification() {
   if (auth.isAuthenticated && auth.user && auth.role) {
     game.ensure(auth.user.id, auth.role);
+    // Streak-save check happens BEFORE app-open mutates the streak. If their
+    // last open was yesterday and the streak is >= 3, surface the loss-aversion
+    // modal so they realise they just-saved (or are about to lose it).
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    const streak = game.profile?.streak;
+    if (streak && streak.current >= 3 && streak.lastOpenDate === yesterday) {
+      game.enqueueMoment({
+        id: `streak-save-${today}`,
+        kind: 'streak-save',
+        priority: 80,
+        title: "Don't break your streak",
+        body: `You're on a ${streak.current}-day roll — keep it going.`,
+        meta: { streak: streak.current },
+      });
+    }
     // app-open is idempotent per-day (engine checks lastOpenDate + today's daily-open ledger)
     game.track('app-open');
   }
@@ -31,4 +48,5 @@ watch(
   <RouterView />
   <AppToastHost />
   <CoinBurstHost />
+  <GamificationHost />
 </template>

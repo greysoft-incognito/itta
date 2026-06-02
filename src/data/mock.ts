@@ -1773,6 +1773,48 @@ export const mockQuickCategories = [
   { key: 'bridal', label: 'Bridal', emoji: '💍', tone: 'bg-warm' },
 ];
 
+// ─── Referrals (Round 9, Track C / Phase 4) ──────────────────────────────────
+// Mock seed: a couple of pending referrals on the demo Sewee + one converted
+// so the /invite page has lived-in data.
+
+import type { ReferralRecord } from '@/types/domain';
+
+export const mockReferrals: ReferralRecord[] = [
+  {
+    id: 'ref-001',
+    referrerId: 'me',
+    referreeName: 'Tobi Ade',
+    code: 'ITT-U-2841',
+    status: 'pending',
+    createdAt: new Date(Date.now() - 4 * 86_400_000).toISOString(),
+    signupAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+    coinsAwarded: 50,
+  },
+  {
+    id: 'ref-002',
+    referrerId: 'me',
+    referreeName: 'Bisi Adeyemi',
+    code: 'ITT-U-2842',
+    status: 'converted',
+    createdAt: new Date(Date.now() - 18 * 86_400_000).toISOString(),
+    signupAt: new Date(Date.now() - 17 * 86_400_000).toISOString(),
+    convertedAt: new Date(Date.now() - 9 * 86_400_000).toISOString(),
+    coinsAwarded: 250,
+  },
+  {
+    id: 'ref-003',
+    referrerId: 'me',
+    code: 'ITT-U-2843',
+    status: 'pending',
+    createdAt: new Date(Date.now() - 1 * 86_400_000).toISOString(),
+    coinsAwarded: 0,
+  },
+];
+
+export function referralsForUser(userId: string): ReferralRecord[] {
+  return mockReferrals.filter((r) => r.referrerId === userId);
+}
+
 // ─── Finders ─────────────────────────────────────────────────────────────────
 
 export function findFashioner(id: string): Fashioner | undefined {

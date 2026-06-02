@@ -1,5 +1,11 @@
 import { defineStore } from 'pinia';
-import type { GamificationProfile, GamificationEventType, TierDef, UserRole } from '@/types/domain';
+import type {
+  GamificationProfile,
+  GamificationEventType,
+  MomentPrompt,
+  TierDef,
+  UserRole,
+} from '@/types/domain';
 import { seedProfile, applyEvent, claimReward, spendCoins } from '@/services/api/gamification';
 import { TIER_DEFS, questDefsFor, tierDefsFor } from '@/data/gamification-mock';
 import { tierProgress, type TierProgress } from '@/utils/gamification';
@@ -7,6 +13,9 @@ import { tierProgress, type TierProgress } from '@/utils/gamification';
 interface State {
   profile: GamificationProfile | null;
 }
+
+const DISMISSED_CAP = 50;
+const uid = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 export interface QuestView {
   def: ReturnType<typeof questDefsFor>[number];
@@ -52,13 +61,29 @@ export const useGamificationStore = defineStore('gamification', {
         };
       });
     },
+    /** Highest-priority pending moment, ignoring any in the dismiss-suppression list. */
+    activeMoment: (s): MomentPrompt | null => {
+      const p = s.profile;
+      if (!p || !p.prompts?.length) return null;
+      const suppressed = new Set(p.dismissedPromptIds ?? []);
+      const visible = p.prompts.filter((m) => !suppressed.has(m.id));
+      if (!visible.length) return null;
+      return [...visible].sort((a, b) => b.priority - a.priority)[0] ?? null;
+    },
+    momentsQueueCount: (s): number => s.profile?.prompts?.length ?? 0,
   },
   actions: {
     /** Seed a fresh profile when none exists or the signed-in user changed. */
     ensure(userId: string, role: UserRole) {
       if (!this.profile || this.profile.userId !== userId || this.profile.role !== role) {
         this.profile = seedProfile(userId, role);
+        return;
       }
+      // Migrate older persisted profiles missing Round-9 fields.
+      if (!this.profile.prompts) this.profile.prompts = [];
+      if (!this.profile.dismissedPromptIds) this.profile.dismissedPromptIds = [];
+      if (!this.profile.inventory)
+        this.profile.inventory = { ownedCosmetics: [], activeBoosts: [] };
     },
     /** Record a gamification event (engine applies rules + recomputes tier). */
     track(type: GamificationEventType, opts: TrackOptions = {}) {
@@ -84,6 +109,62 @@ export const useGamificationStore = defineStore('gamification', {
       this.profile = res.profile;
       return res.ok;
     },
+
+    // ─── Moments engine (Track B) ───────────────────────────────────────────
+    /** Push a prompt into the queue. Dedupes by id; ignores re-fires of
+     *  prompts already dismissed (suppression list).  */
+    enqueueMoment(input: Omit<MomentPrompt, 'id' | 'createdAt'> & { id?: string }) {
+      if (!this.profile) return;
+      const id = input.id ?? `mp-${uid()}`;
+      if (this.profile.prompts.some((m) => m.id === id)) return;
+      if (this.profile.dismissedPromptIds.includes(id)) return;
+      this.profile.prompts.push({
+        ...input,
+        id,
+        createdAt: new Date().toISOString(),
+      });
+    },
+    /** Move a prompt out of the queue. Adds it to the suppression list so
+     *  a duplicate enqueue can't immediately re-surface it. */
+    dismissMoment(id: string) {
+      if (!this.profile) return;
+      this.profile.prompts = this.profile.prompts.filter((m) => m.id !== id);
+      if (!this.profile.dismissedPromptIds.includes(id)) {
+        this.profile.dismissedPromptIds.push(id);
+      }
+      if (this.profile.dismissedPromptIds.length > DISMISSED_CAP) {
+        this.profile.dismissedPromptIds = this.profile.dismissedPromptIds.slice(-DISMISSED_CAP);
+      }
+    },
+
+    // ─── Inventory / cosmetics (Track D) ────────────────────────────────────
+    /** Mark a cosmetic as owned after a successful spend. Optionally equip it. */
+    grantCosmetic(cosmeticId: string, equip = true) {
+      if (!this.profile) return;
+      const inv = this.profile.inventory;
+      if (!inv.ownedCosmetics.includes(cosmeticId)) inv.ownedCosmetics.push(cosmeticId);
+      if (!equip) return;
+      // Convention: prefix `frame:` / `flair:` / `theme:` decides the slot.
+      if (cosmeticId.startsWith('frame:')) inv.activeFrame = cosmeticId;
+      else if (cosmeticId.startsWith('flair:')) inv.activeFlair = cosmeticId;
+    },
+    /** Add an active boost (post or fashioner-listing) for `hours` from now. */
+    activateBoost(kind: 'sew-post' | 'fashioner-listing', targetId: string, hours: number) {
+      if (!this.profile) return;
+      const now = Date.now();
+      this.profile.inventory.activeBoosts.push({
+        id: `boost-${uid()}`,
+        kind,
+        targetId,
+        startedAt: new Date(now).toISOString(),
+        expiresAt: new Date(now + hours * 3_600_000).toISOString(),
+      });
+    },
+    addStreakFreeze(n = 1) {
+      if (!this.profile) return;
+      this.profile.streak.freezes += n;
+    },
+
     reset() {
       this.profile = null;
     },
