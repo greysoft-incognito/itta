@@ -84,9 +84,7 @@ function createNew() {
   <!-- List — twitter-style feed: full-bleed, hairline separators, no gap. -->
   <section class="pb-8">
     <template v-if="loading">
-      <div class="px-5 grid gap-2.5">
-        <SewPostCardSkeleton v-for="i in 3" :key="i" />
-      </div>
+      <SewPostCardSkeleton v-for="i in 3" :key="i" variant="flat" />
     </template>
     <AppEmptyState
       v-else-if="!posts.length"

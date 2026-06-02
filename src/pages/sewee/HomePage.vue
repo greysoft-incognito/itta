@@ -12,6 +12,7 @@ import IconBell from '@/components/icons/IconBell.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconGift from '@/components/icons/IconGift.vue';
 import IconBox from '@/components/icons/IconBox.vue';
+import IconStar from '@/components/icons/IconStar.vue';
 import IconHeart from '@/components/icons/IconHeart.vue';
 import IconRuler from '@/components/icons/IconRuler.vue';
 import IconClock from '@/components/icons/IconClock.vue';
@@ -22,9 +23,11 @@ import {
   mockSewPosts,
   mockHeroSlides,
   mockQuickCategories,
+  shortlistedBidsForSewee,
 } from '@/data/mock';
 import { activityApi } from '@/services/api/activity';
 import { ordersApi } from '@/services/api/orders';
+import { useAuthStore } from '@/stores/auth';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationStore } from '@/stores/gamification';
@@ -35,6 +38,7 @@ import { formatTimeAgo } from '@/utils/format';
 import type { ActivityEvent, Order } from '@/types/domain';
 
 const router = useRouter();
+const auth = useAuthStore();
 const wishlist = useWishlistStore();
 const ui = useUiStore();
 const game = useGamificationStore();
@@ -54,6 +58,9 @@ const latestActivity = computed<ActivityEvent | null>(() => recentActivity.value
 // Counts that hang on the home nav tiles.
 const rewardsCount = computed(() => game.claimableCount);
 const wishlistCount = computed(() => wishlist.totalCount);
+const shortlistCount = computed(() =>
+  auth.user ? shortlistedBidsForSewee(auth.user.id).length : 0,
+);
 const measurementsMissing = computed(() => {
   const p = measurements.defaultProfile;
   if (!p) return 0;
@@ -110,7 +117,7 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
 <template>
   <!-- Header (scrolls away) -->
   <header
-    class="px-5 pb-2.5 flex items-center justify-between bg-cream"
+    class="px-5 pb-2.5 flex items-center justify-between bg-white"
     style="padding-top: max(0.75rem, env(safe-area-inset-top))"
   >
     <AppLogo tone="dark" :height="32" />
@@ -120,12 +127,12 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
       aria-label="Notifications"
     >
       <IconBell :size="16" />
-      <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-coral border-2 border-cream" />
+      <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-coral border-2 border-white" />
     </RouterLink>
   </header>
 
   <!-- Search bar — snaps at top once you scroll past the header -->
-  <div class="sticky top-0 z-40 bg-cream pt-2 pb-3">
+  <div class="sticky top-0 z-40 bg-white pt-2 pb-3">
     <div
       class="mx-5 bg-warm border-[1.5px] border-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 cursor-pointer transition-colors hover:border-gold hover:bg-gold-light"
       @click="goToSearch"
@@ -142,8 +149,8 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
   <!-- Hero carousel — swipeable, clickable, no arrows -->
   <HomeHeroCarousel :slides="mockHeroSlides" class="mb-3" />
 
-  <!-- Quick nav row — Rewards, Orders, Wishlist, Sizes. Badges hang from each. -->
-  <div class="px-5 pb-4 grid grid-cols-4 gap-2">
+  <!-- Quick nav row — Rewards, Orders, Shortlist, Wishlist, Sizes. -->
+  <div class="px-5 pb-4 grid grid-cols-5 gap-2">
     <RouterLink to="/rewards" class="home-nav-tile" aria-label="Rewards">
       <span class="home-nav-icon bg-gold-light text-gold-dark relative">
         <IconGift :size="20" />
@@ -157,6 +164,13 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
         <NavCountBadge :count="activeOrders" tone="teal" />
       </span>
       <span class="home-nav-label">Orders</span>
+    </RouterLink>
+    <RouterLink to="/sewee/shortlist" class="home-nav-tile" aria-label="Shortlist">
+      <span class="home-nav-icon bg-gold-light text-gold-dark relative">
+        <IconStar :size="20" />
+        <NavCountBadge :count="shortlistCount" tone="coral" />
+      </span>
+      <span class="home-nav-label">Shortlist</span>
     </RouterLink>
     <RouterLink to="/sewee/wishlist" class="home-nav-tile" aria-label="Wishlist">
       <span class="home-nav-icon bg-coral-light text-coral relative">
