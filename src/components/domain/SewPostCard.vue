@@ -28,10 +28,12 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
 
 <template>
   <!-- FLAT — edge-to-edge twitter-style row. Whole card is the affordance,
-       no "View post" button, bid count sits inline with the meta row. -->
+       no "View post" button, bid count sits inline with the meta row.
+       The bottom hairline is intentionally half-opacity so it reads as a
+       quiet divider, not a hard line. -->
   <article
     v-if="variant === 'flat'"
-    class="bg-white px-5 py-3.5 border-b border-line cursor-pointer hover:bg-warm/40 transition-colors"
+    class="bg-white px-5 py-3.5 border-b border-line/50 cursor-pointer hover:bg-warm/40 transition-colors"
   >
     <header class="flex items-center gap-2.5 mb-2">
       <RouterLink

@@ -96,7 +96,7 @@ function createNew() {
     >
       <button class="text-sm font-bold text-navy-1" @click="createNew">Create a post →</button>
     </AppEmptyState>
-    <div v-else class="stagger border-t border-line">
+    <div v-else class="stagger">
       <SewPostCard
         v-for="p in posts"
         :key="p.id"

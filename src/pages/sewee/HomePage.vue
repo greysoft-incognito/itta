@@ -364,12 +364,12 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
   </RouterLink>
 
   <!-- Trending styles — edge-to-edge twitter-style feed; cards separated by
-       a tiny bottom border instead of a gap. -->
+       a hairline only, no top border under the heading. -->
   <div class="itta-section">
     <h2 class="itta-section-title">Trending styles</h2>
     <RouterLink to="/sewee/posts" class="itta-section-link">View all ›</RouterLink>
   </div>
-  <div class="stagger border-t border-line">
+  <div class="stagger">
     <SewPostCard
       v-for="p in mockSewPosts.slice(0, 3)"
       :key="p.id"
