@@ -25,9 +25,12 @@ export default {
           DEFAULT: '#E85D4A',
           light: '#FFF0EE',
         },
-        // Page background — pure white. Soft feel comes from warm cards,
-        // light borders, soft shadows. (Was #FAFAF8 cream-tinted prior to R9.)
+        // Content-surface white. Used by the immediate page container so
+        // content sits on a clean white card over the grey `paper` body bg.
         cream: '#FFFFFF',
+        // Body / root backdrop — soft grey leaning white. Frames the white
+        // page container and shows through during iOS overscroll.
+        paper: '#F5F5F7',
         warm: '#F4F1EA',
         ink: {
           1: '#0A0F1A',
