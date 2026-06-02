@@ -3,7 +3,7 @@ import { RouterLink } from 'vue-router';
 </script>
 
 <template>
-  <main class="min-h-screen bg-cream grid place-items-center px-6 text-center">
+  <main class="min-h-screen bg-white grid place-items-center px-6 text-center">
     <div>
       <div class="font-display text-6xl text-navy-1">404</div>
       <p class="text-ink-2 mt-3 text-base">This page isn't part of Itta yet.</p>

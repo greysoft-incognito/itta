@@ -113,7 +113,7 @@ const tabs = [
 
 <template>
   <!-- Header w/ search input -->
-  <section class="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3">
+  <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3">
     <div class="flex items-center gap-3 mb-3">
       <BackButton fallback="/sewee" />
       <h1 class="text-base font-bold text-ink-1 flex-1">Search</h1>

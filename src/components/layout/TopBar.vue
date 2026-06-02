@@ -24,7 +24,7 @@ withDefaults(defineProps<Props>(), {
         ? 'relative bg-transparent border-0'
         : tone === 'dark'
           ? 'sticky top-0 z-50 bg-navy-1/95 backdrop-blur-md border-b border-white/10'
-          : 'sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line',
+          : 'sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line',
     ]"
     style="padding-top: max(0.875rem, env(safe-area-inset-top))"
   >

@@ -108,10 +108,10 @@ function onKeydown(e: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="flex flex-col h-screen bg-cream">
+  <div class="flex flex-col h-screen bg-white">
     <!-- Header -->
     <header
-      class="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line px-5 pb-3 flex items-center gap-3"
+      class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pb-3 flex items-center gap-3"
       style="padding-top: max(0.875rem, env(safe-area-inset-top))"
     >
       <BackButton :fallback="backFallback" />

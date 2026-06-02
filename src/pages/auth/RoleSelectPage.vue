@@ -129,7 +129,7 @@ function next() {
   </section>
 
   <div
-    class="mt-auto sticky bottom-0 px-5 pb-7 pt-4 bg-gradient-to-t from-cream via-cream/95 to-transparent"
+    class="mt-auto sticky bottom-0 px-5 pb-7 pt-4 bg-gradient-to-t from-white via-white/95 to-transparent"
   >
     <AppButton variant="primary" :disabled="!selected" @click="next">Continue</AppButton>
     <div class="text-center text-xs text-ink-3 mt-3">

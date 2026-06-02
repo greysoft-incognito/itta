@@ -131,7 +131,7 @@ async function confirmAccept(hardStopDate: string) {
   <template v-else-if="post">
     <!-- Header — flows into post body (no frosted edge, no border) -->
     <section
-      class="px-5 pb-3 sticky top-0 z-50 bg-cream flex items-center justify-between"
+      class="px-5 pb-3 sticky top-0 z-50 bg-white flex items-center justify-between"
       style="padding-top: max(0.75rem, env(safe-area-inset-top))"
     >
       <BackButton fallback="/sewee/posts" />

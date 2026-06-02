@@ -3,7 +3,7 @@ import { RouterView } from 'vue-router';
 </script>
 
 <template>
-  <div class="min-h-screen bg-cream flex flex-col">
+  <div class="min-h-screen bg-white flex flex-col">
     <RouterView />
   </div>
 </template>

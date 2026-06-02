@@ -74,7 +74,7 @@ async function reply() {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="item">
-    <section class="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+    <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
       <BackButton fallback="/fashioner/requests" />
       <h1 class="text-base font-bold text-ink-1">{{ item.fashionId }}</h1>
       <span class="w-9 h-9" />

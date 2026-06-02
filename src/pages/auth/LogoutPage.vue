@@ -15,5 +15,5 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main class="min-h-screen bg-cream grid place-items-center text-ink-3 text-sm">Signing out…</main>
+  <main class="min-h-screen bg-white grid place-items-center text-ink-3 text-sm">Signing out…</main>
 </template>

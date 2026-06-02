@@ -67,7 +67,7 @@ const iconFor = (kind: Notification['kind']): string => {
 
 <template>
   <!-- Header -->
-  <section class="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+  <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
     <BackButton :fallback="auth.dashboardPath()" />
     <h1 class="text-base font-bold text-ink-1">Notifications</h1>
     <button

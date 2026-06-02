@@ -39,7 +39,7 @@ const myCatalogs = computed(() => me.value?.catalogs ?? []);
 </script>
 
 <template>
-  <section class="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+  <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
     <BackButton fallback="/fashioner" />
     <h1 class="text-base font-bold text-ink-1">My listings</h1>
     <button

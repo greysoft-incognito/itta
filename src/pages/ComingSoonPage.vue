@@ -8,7 +8,7 @@ const titleFromPath = route.path.split('/').filter(Boolean).pop() ?? '';
 
 <template>
   <header
-    class="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line flex items-center justify-between px-5 pt-3.5 pb-3"
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line flex items-center justify-between px-5 pt-3.5 pb-3"
   >
     <BackButton fallback="/sewee" />
     <h1 class="text-base font-bold text-ink-1 capitalize">{{ titleFromPath }}</h1>

@@ -33,7 +33,7 @@ async function skipForNow() {
 </script>
 
 <template>
-  <main class="min-h-screen bg-cream flex flex-col">
+  <main class="min-h-screen bg-white flex flex-col">
     <!-- Progress -->
     <div class="flex gap-1 px-5 pt-12">
       <div

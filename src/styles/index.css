@@ -345,7 +345,9 @@
   }
 
   body {
-    @apply bg-paper text-ink-1 font-sans;
+    @apply text-ink-1 font-sans;
+    /* Soft grey root/body backdrop. Layouts sit on top in bg-white. */
+    background-color: #f5f5f7;
   }
 
   /* hide scrollbars on horizontal scroll rails */
@@ -371,7 +373,7 @@
 
   /* ---------- Top bar ---------- */
   .itta-top-bar {
-    @apply sticky top-0 z-50 flex items-center justify-between px-5 pt-3.5 pb-3 bg-cream/95 backdrop-blur-md border-b border-line;
+    @apply sticky top-0 z-50 flex items-center justify-between px-5 pt-3.5 pb-3 bg-white/95 backdrop-blur-md border-b border-line;
   }
   .itta-top-bar-btn {
     @apply w-9 h-9 rounded-full grid place-items-center transition-colors;
@@ -387,10 +389,6 @@
   .itta-bottom-tab.on {
     @apply text-navy-1;
   }
-  .itta-bottom-tab.on::after {
-    content: '';
-    @apply block w-1 h-1 rounded-full bg-gold mt-0.5;
-  }
 
   /* ---------- Bottom sheet ---------- */
   .itta-sheet-backdrop {
@@ -400,7 +398,7 @@
     @apply opacity-100 pointer-events-auto;
   }
   .itta-sheet {
-    @apply fixed inset-x-0 bottom-0 bg-cream rounded-t-sheet px-5 pt-2 pb-7 translate-y-full transition-transform duration-300 z-[61];
+    @apply fixed inset-x-0 bottom-0 bg-white rounded-t-sheet px-5 pt-2 pb-7 translate-y-full transition-transform duration-300 z-[61];
   }
   .itta-sheet.open {
     @apply translate-y-0;

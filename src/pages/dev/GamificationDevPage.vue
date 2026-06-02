@@ -57,7 +57,7 @@ function applyReliability() {
 </script>
 
 <template>
-  <main class="min-h-screen bg-cream p-4 pb-24 text-ink-1">
+  <main class="min-h-screen bg-white p-4 pb-24 text-ink-1">
     <h1 class="text-lg font-bold mb-1">Gamification dev harness</h1>
     <p class="text-xs text-ink-3 mb-4">Phase 0 substrate. Not part of the product UI.</p>
 

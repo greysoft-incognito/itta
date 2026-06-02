@@ -23,7 +23,7 @@ async function loginAsDemo(role: UserRole) {
 </script>
 
 <template>
-  <main class="min-h-screen bg-cream flex flex-col">
+  <main class="min-h-screen bg-white flex flex-col">
     <!-- Hero -->
     <section
       class="relative overflow-hidden text-white px-6 pt-12 pb-14"

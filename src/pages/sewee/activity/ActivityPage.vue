@@ -18,7 +18,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+  <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
     <BackButton fallback="/sewee" />
     <h1 class="text-base font-bold text-ink-1">Activity</h1>
     <span class="w-9 h-9" />
