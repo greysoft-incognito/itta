@@ -8,7 +8,7 @@ import type { SewPost } from '@/types/domain';
 
 interface Props {
   post: SewPost;
-  variant?: 'full' | 'peek';
+  variant?: 'full' | 'peek' | 'flat';
 }
 const props = withDefaults(defineProps<Props>(), { variant: 'full' });
 
@@ -27,7 +27,65 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
 </script>
 
 <template>
+  <!-- FLAT — edge-to-edge twitter-style row. Whole card is the affordance,
+       no "View post" button, bid count sits inline with the meta row. -->
   <article
+    v-if="variant === 'flat'"
+    class="bg-white px-5 py-3.5 border-b border-line cursor-pointer hover:bg-warm/40 transition-colors"
+  >
+    <header class="flex items-center gap-2.5 mb-2">
+      <RouterLink
+        :to="`/sewees/${post.seweeId}`"
+        class="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90"
+        @click.stop
+      >
+        <AppAvatar :name="post.seweeName" size="sm" tone="warm" />
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-ink-1 truncate">{{ post.seweeName }}</div>
+          <div class="text-[10px] text-ink-3 flex items-center gap-1.5">
+            <span>{{ formatTimeAgo(post.createdAt) }}</span>
+            <span class="text-ink-3/40">·</span>
+            <span>{{ post.bidCount }} bid{{ post.bidCount === 1 ? '' : 's' }}</span>
+          </div>
+        </div>
+      </RouterLink>
+      <span
+        :class="[
+          'text-[8.5px] font-extrabold px-2.5 py-1 rounded-lg tracking-wider',
+          isOpen ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
+        ]"
+      >
+        {{ budgetText }}
+      </span>
+    </header>
+    <p class="text-[13px] text-ink-2 leading-relaxed mb-2.5">{{ post.body }}</p>
+    <div v-if="visibleVisuals.length" class="grid grid-cols-3 gap-1.5">
+      <div
+        v-for="(v, i) in visibleVisuals"
+        :key="`${v.kind}-${i}`"
+        class="relative aspect-square rounded-[14px] overflow-hidden bg-warm"
+      >
+        <img
+          v-if="v.src"
+          :src="v.src"
+          :alt="v.label ?? ''"
+          loading="lazy"
+          class="absolute inset-0 w-full h-full object-cover"
+        />
+        <div class="absolute inset-0 mix-blend-multiply opacity-40" :style="{ background: v.swatch }" />
+        <span
+          v-if="i === visibleVisuals.length - 1 && extraCount > 0"
+          class="absolute inset-0 bg-navy-1/55 text-white font-extrabold grid place-items-center text-sm"
+        >
+          +{{ extraCount }}
+        </span>
+      </div>
+    </div>
+  </article>
+
+  <!-- Original card (full + peek) -->
+  <article
+    v-else
     :class="[
       'bg-white border border-line rounded-[18px] shadow-card cursor-pointer transition-colors hover:border-navy-4',
       variant === 'full' ? 'p-4' : 'p-3.5',
