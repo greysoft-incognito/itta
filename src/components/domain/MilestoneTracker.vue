@@ -15,7 +15,6 @@ const stages = computed(() => {
     'fabric-received',
     'cutting-started',
     'sewing-in-progress',
-    'ready-for-fitting',
     'delivered',
     'review-rating',
   ];
@@ -46,8 +45,6 @@ function defaultLabel(stage: MilestoneStage): string {
       return 'Cutting';
     case 'sewing-in-progress':
       return 'Sewing';
-    case 'ready-for-fitting':
-      return 'Ready';
     case 'delivered':
       return 'Delivered';
     case 'review-rating':

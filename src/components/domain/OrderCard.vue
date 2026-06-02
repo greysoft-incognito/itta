@@ -33,7 +33,6 @@ const deadlinePill = computed(() => {
 
 const statusTone = computed(() => {
   switch (props.order.currentStage) {
-    case 'ready-for-fitting':
     case 'delivered':
     case 'review-rating':
       return 'bg-teal-light text-teal';
@@ -51,8 +50,6 @@ const statusLabel = computed((): string => {
       return 'CUTTING';
     case 'sewing-in-progress':
       return 'SEWING';
-    case 'ready-for-fitting':
-      return 'READY';
     case 'delivered':
       return 'DELIVERED';
     case 'review-rating':
@@ -62,7 +59,6 @@ const statusLabel = computed((): string => {
   }
 });
 const etaText = computed(() => {
-  if (props.order.currentStage === 'ready-for-fitting') return 'Ready for pickup';
   if (props.order.currentStage === 'delivered' || props.order.currentStage === 'review-rating')
     return 'Completed';
   if (props.order.etaDays != null)

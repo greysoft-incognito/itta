@@ -102,8 +102,6 @@ const statusLabel = computed((): string => {
       return 'Cutting';
     case 'sewing-in-progress':
       return 'Sewing in progress';
-    case 'ready-for-fitting':
-      return 'Ready for fitting';
     case 'delivered':
       return 'Delivered';
     case 'review-rating':

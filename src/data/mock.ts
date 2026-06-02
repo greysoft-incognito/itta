@@ -1397,7 +1397,6 @@ export const mockOrders: Order[] = [
       ms('fabric-received', 'Fabric received', daysAgo(7), 'Aso-oke fabric received from your shipment.'),
       ms('cutting-started', 'Cutting started', daysAgo(4), 'Pattern cut and pieces prepared.'),
       ms('sewing-in-progress', 'Sewing in progress', daysAgo(2), 'Main body sewn. Embroidery underway.'),
-      ms('ready-for-fitting', 'Ready for fitting'),
       ms('delivered', 'Delivered'),
       ms('review-rating', 'Review & rating'),
     ],
@@ -1413,15 +1412,14 @@ export const mockOrders: Order[] = [
     title: 'Senator suit',
     price: 68000,
     status: 'active',
-    currentStage: 'ready-for-fitting',
+    currentStage: 'sewing-in-progress',
     startedAt: daysAgo(14),
     promisedDate: daysAgo(2),
     milestones: [
       ms('request-accepted', 'Request accepted', daysAgo(14)),
       ms('fabric-received', 'Fabric received', daysAgo(12)),
       ms('cutting-started', 'Cutting started', daysAgo(9)),
-      ms('sewing-in-progress', 'Sewing in progress', daysAgo(6)),
-      ms('ready-for-fitting', 'Ready for fitting', daysAgo(1)),
+      ms('sewing-in-progress', 'Sewing in progress', daysAgo(6), 'Final stitching underway — should ship within a day or two.'),
       ms('delivered', 'Delivered'),
       ms('review-rating', 'Review & rating'),
     ],
@@ -1446,7 +1444,6 @@ export const mockOrders: Order[] = [
       ms('fabric-received', 'Fabric received', daysAgo(36)),
       ms('cutting-started', 'Cutting started', daysAgo(32)),
       ms('sewing-in-progress', 'Sewing in progress', daysAgo(28)),
-      ms('ready-for-fitting', 'Ready for fitting', daysAgo(20)),
       ms('delivered', 'Delivered', daysAgo(14)),
       ms('review-rating', 'Review &amp; rating', daysAgo(12), 'You left a 5-star review.'),
     ],
@@ -1471,7 +1468,6 @@ export const mockOrders: Order[] = [
       ms('fabric-received', 'Fabric received', daysAgo(53)),
       ms('cutting-started', 'Cutting started', daysAgo(50)),
       ms('sewing-in-progress', 'Sewing in progress', daysAgo(45)),
-      ms('ready-for-fitting', 'Ready for fitting', daysAgo(38)),
       ms('delivered', 'Delivered', daysAgo(32)),
       ms('review-rating', 'Review &amp; rating', daysAgo(30)),
     ],
@@ -1500,7 +1496,6 @@ export const mockOrders: Order[] = [
         daysAgo(4),
         'Sewing paused — pending dispute review.',
       ),
-      ms('ready-for-fitting', 'Ready for fitting'),
       ms('delivered', 'Delivered'),
       ms('review-rating', 'Review &amp; rating'),
     ],
@@ -1552,7 +1547,6 @@ export function createMockOrder(input: {
       ms('fabric-received', 'Fabric received'),
       ms('cutting-started', 'Cutting started'),
       ms('sewing-in-progress', 'Sewing in progress'),
-      ms('ready-for-fitting', 'Ready for fitting'),
       ms('delivered', 'Delivered'),
       ms('review-rating', 'Review &amp; rating'),
     ],
@@ -2245,7 +2239,7 @@ const reviewBodyPool = [
     for (const m of o.milestones) {
       if (!m.reachedAt) continue;
       if (m.photos?.length) continue;
-      if (m.stage === 'cutting-started' || m.stage === 'sewing-in-progress' || m.stage === 'ready-for-fitting' || m.stage === 'delivered') {
+      if (m.stage === 'cutting-started' || m.stage === 'sewing-in-progress' || m.stage === 'delivered') {
         m.photos = photoForMs(o.id, m.stage, m.stage === 'delivered' ? 3 : 1);
       }
     }
@@ -2279,9 +2273,9 @@ export const mockMessageThreads: Record<string, Message[]> = {};
 
   seedFor('ord-2026-0812', [
     { from: 'sewee', body: 'Hi Tobi. Looking forward to this!', hoursAgo: 24 * 14 },
-    { from: 'fashioner', body: 'Hello! Will have first fitting ready by week 2. Comfortable cut, slim shoulders, yes?', hoursAgo: 24 * 13 },
+    { from: 'fashioner', body: 'Hello! Comfortable cut, slim shoulders, yes? I\'ll send progress photos as I go.', hoursAgo: 24 * 13 },
     { from: 'sewee', body: 'Yes that\'s right. Thanks for confirming.', hoursAgo: 24 * 13 - 2 },
-    { from: 'fashioner', body: 'Ready for fitting. When can you stop by? Anytime this week.', hoursAgo: 24 },
+    { from: 'fashioner', body: 'Final stitching wraps tomorrow — packing up shortly after.', hoursAgo: 24 },
   ]);
 
   seedFor('ord-2026-0764', [

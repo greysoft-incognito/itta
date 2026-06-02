@@ -212,7 +212,6 @@ export type MilestoneStage =
   | 'fabric-received'
   | 'cutting-started'
   | 'sewing-in-progress'
-  | 'ready-for-fitting'
   | 'delivered'
   | 'review-rating';
 
