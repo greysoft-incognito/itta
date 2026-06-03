@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Native scroll-snap swipeable image carousel for product detail pages.
-// No overlay text — details live BELOW the carousel. Dot indicators update from
-// scroll position; tapping a dot scrolls smoothly to that slide.
+// Indicator: "Item n / N" pill at bottom-left. Parent can drop an action
+// (e.g. wishlist heart) into the bottom-right via the #bottomRight slot.
 import { computed, onMounted, ref, watch } from 'vue';
 
 interface Props {
@@ -17,13 +17,6 @@ const props = withDefaults(defineProps<Props>(), { swatch: '', alt: '', ratio: '
 const slides = computed(() => (props.images.length ? props.images : ['']));
 const idx = ref(0);
 const scroller = ref<HTMLElement | null>(null);
-
-function jumpTo(i: number) {
-  const el = scroller.value;
-  if (!el) return;
-  const w = el.clientWidth;
-  el.scrollTo({ left: w * i, behavior: 'smooth' });
-}
 
 function onScroll() {
   const el = scroller.value;
@@ -78,22 +71,18 @@ watch(
       </div>
     </div>
 
-    <!-- Indicator dots -->
+    <!-- Bottom-left: "Item n / N" count pill (only when multiple images).
+         Semi-transparent so the image shows through. -->
     <div
       v-if="slides.length > 1"
-      class="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 z-10"
+      class="absolute bottom-3 left-3 z-10 bg-white/40 backdrop-blur-md rounded-full px-3 py-1 text-[11px] font-bold text-navy-1 tabular-nums"
     >
-      <button
-        v-for="(_, i) in slides"
-        :key="i"
-        type="button"
-        :class="[
-          'h-1.5 rounded-full transition-all duration-300',
-          i === idx ? 'w-5 bg-navy-1' : 'w-1.5 bg-white/80 border border-navy-1/20',
-        ]"
-        :aria-label="`Show image ${i + 1}`"
-        @click="jumpTo(i)"
-      />
+      Item {{ idx + 1 }} / {{ slides.length }}
+    </div>
+
+    <!-- Bottom-right: parent-provided action (e.g. wishlist heart). -->
+    <div class="absolute bottom-3 right-3 z-10">
+      <slot name="bottomRight" />
     </div>
   </section>
 </template>

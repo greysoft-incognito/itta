@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter, RouterLink } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
+import ShareDropdown from '@/components/product/ShareDropdown.vue';
+import IconSearch from '@/components/icons/IconSearch.vue';
 import { fabricsApi } from '@/services/api/fabrics';
 import { fashionersApi } from '@/services/api/fashioners';
 import { formatNaira } from '@/utils/format';
 import { squareImage } from '@/utils/images';
+import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 import type { Fabric, Fashioner } from '@/types/domain';
 
 const route = useRoute();
@@ -21,6 +24,18 @@ const quantity = ref(1);
 const showShipSheet = ref(false);
 const fashioners = ref<Fashioner[]>([]);
 const chosenFashionerId = ref<string | null>(null);
+
+// Sticky header fades transparent → solid white as the user scrolls past
+// the image hero. Mirrors HeroShell's behaviour for navy-gradient pages.
+const heroEl = ref<HTMLElement | null>(null);
+const { progress, dark } = useHeroScrollProgress(heroEl);
+const headerStyle = computed(() => ({
+  backgroundColor: `rgba(255, 255, 255, ${progress.value})`,
+  backdropFilter: progress.value > 0.6 ? 'blur(10px)' : 'none',
+  WebkitBackdropFilter: progress.value > 0.6 ? 'blur(10px)' : 'none',
+  paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
+  boxShadow: progress.value > 0.9 ? '0 1px 0 rgba(13,27,42,0.06)' : 'none',
+}));
 
 onMounted(async () => {
   loading.value = true;
@@ -54,17 +69,44 @@ function confirmShip() {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="fabric">
-    <!-- Hero image -->
-    <section class="relative h-[45vh] min-h-[320px] overflow-hidden bg-warm">
+    <!-- Sticky header — back left, search + share right. Fades to solid white. -->
+    <header
+      class="sticky top-0 z-40 px-5 pb-3 flex items-center justify-between gap-2 transition-colors duration-150"
+      :class="dark ? 'text-navy-1' : 'text-white'"
+      :style="headerStyle"
+    >
+      <BackButton fallback="/marketplace" :tone="dark ? 'light' : 'chip'" />
+      <div class="flex items-center gap-2">
+        <RouterLink
+          to="/search"
+          :class="[
+            'w-9 h-9 rounded-full grid place-items-center transition-colors',
+            dark
+              ? 'bg-warm hover:bg-gold-light text-navy-1'
+              : 'bg-white/85 backdrop-blur-md shadow-card hover:bg-white text-navy-1',
+          ]"
+          aria-label="Search"
+        >
+          <IconSearch :size="16" />
+        </RouterLink>
+        <ShareDropdown :fashion-id="fabric.fashionId" :button-tone="dark ? 'plain' : 'chip'" />
+      </div>
+    </header>
+
+    <!-- Hero image — extends UP behind the sticky header. -->
+    <section
+      ref="heroEl"
+      class="relative h-[45vh] min-h-[320px] overflow-hidden bg-warm"
+      :style="{
+        marginTop: 'calc(-1 * (max(0.75rem, env(safe-area-inset-top)) + 3rem))',
+      }"
+    >
       <img
         :src="squareImage(`fabric-${fabric.id}`)"
         :alt="fabric.name"
         class="absolute inset-0 w-full h-full object-cover"
       />
       <div class="absolute inset-0 mix-blend-multiply opacity-55" :style="{ background: fabric.swatch }" />
-      <div class="absolute inset-x-0 top-0 z-10 px-5 pt-3.5 flex items-center justify-between">
-        <BackButton fallback="/marketplace" tone="dark" />
-      </div>
       <div
         class="absolute inset-x-0 bottom-0 px-5 pb-5 text-white z-10"
         style="background: linear-gradient(transparent, rgba(13,27,42,0.8))"

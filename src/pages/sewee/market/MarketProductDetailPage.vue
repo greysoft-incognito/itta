@@ -2,16 +2,18 @@
 // Marketplace product page — e-commerce layout shared across ready-made / fabric / accessory.
 // Carousel up, details below: title · rating · sold · price · variants · size · qty · total.
 import { computed, onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter, RouterLink } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import ProductCarousel from '@/components/product/ProductCarousel.vue';
-import RatingStars from '@/components/product/RatingStars.vue';
 import VariantPicker from '@/components/product/VariantPicker.vue';
 import ProductReviewsSection from '@/components/product/ProductReviewsSection.vue';
+import ShareDropdown from '@/components/product/ShareDropdown.vue';
+import IconSearch from '@/components/icons/IconSearch.vue';
+import IconCopy from '@/components/icons/IconCopy.vue';
 import RelatedProductsRail, {
   type RelatedItem,
 } from '@/components/product/RelatedProductsRail.vue';
@@ -21,6 +23,7 @@ import { findProductReviews, relatedMarketProducts } from '@/data/mock';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import { squareImage } from '@/utils/images';
+import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 import type { MarketProduct, Fashioner, ProductReview } from '@/types/domain';
 
 const route = useRoute();
@@ -79,6 +82,22 @@ const quantityLabel = computed(() =>
 const needsSize = computed(() => product.value?.kind === 'ready-made' && !!product.value.sizes?.length);
 const total = computed(() => (product.value ? product.value.price * quantity.value : 0));
 const canBuy = computed(() => !needsSize.value || !!chosenSize.value);
+const ctaLabel = computed(() => {
+  if (product.value?.kind === 'fabric') return 'Buy & ship to fashioner';
+  if (needsSize.value && !chosenSize.value) return 'Select a size';
+  return `Buy now · ${formatNaira(total.value)}`;
+});
+
+// Sticky header fades transparent → white as carousel scrolls past.
+const heroEl = ref<HTMLElement | null>(null);
+const { progress, dark } = useHeroScrollProgress(heroEl);
+const headerStyle = computed(() => ({
+  backgroundColor: `rgba(255, 255, 255, ${progress.value})`,
+  backdropFilter: progress.value > 0.6 ? 'blur(10px)' : 'none',
+  WebkitBackdropFilter: progress.value > 0.6 ? 'blur(10px)' : 'none',
+  paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
+  boxShadow: progress.value > 0.9 ? '0 1px 0 rgba(13,27,42,0.06)' : 'none',
+}));
 
 function copyId() {
   if (!product.value) return;
@@ -111,26 +130,48 @@ function confirmShip() {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="product">
-    <!-- Fixed-floating nav — chips overlay the carousel, snap at viewport top throughout scroll -->
+    <!-- Sticky header — back left, search + share right. Fades to solid white. -->
     <header
-      class="fixed top-0 inset-x-0 z-30 px-5 pb-2 flex items-center justify-between"
-      style="padding-top: max(0.75rem, env(safe-area-inset-top))"
+      class="sticky top-0 inset-x-0 z-30 px-5 pb-2 flex items-center justify-between gap-2 transition-colors duration-150"
+      :class="dark ? 'text-navy-1' : 'text-white'"
+      :style="headerStyle"
     >
-      <BackButton tone="chip" fallback="/marketplace" />
-      <span class="w-9 h-9" />
+      <BackButton :tone="dark ? 'light' : 'chip'" fallback="/marketplace" />
+      <div class="flex items-center gap-2">
+        <RouterLink
+          to="/search"
+          :class="[
+            'w-9 h-9 rounded-full grid place-items-center transition-colors',
+            dark
+              ? 'bg-warm hover:bg-gold-light text-navy-1'
+              : 'bg-white/85 backdrop-blur-md shadow-card hover:bg-white text-navy-1',
+          ]"
+          aria-label="Search"
+        >
+          <IconSearch :size="16" />
+        </RouterLink>
+        <ShareDropdown :fashion-id="product.fashionId" :button-tone="dark ? 'plain' : 'chip'" />
+      </div>
     </header>
 
-    <!-- Carousel -->
-    <ProductCarousel
-      :images="images"
-      :swatch="product.swatch"
-      :alt="product.name"
-      ratio="square"
-    />
+    <!-- Carousel — extends UP behind the sticky header. -->
+    <div
+      ref="heroEl"
+      :style="{
+        marginTop: 'calc(-1 * (max(0.75rem, env(safe-area-inset-top)) + 3rem))',
+      }"
+    >
+      <ProductCarousel
+        :images="images"
+        :swatch="product.swatch"
+        :alt="product.name"
+        ratio="square"
+      />
+    </div>
 
-    <!-- Title + chips + rating row -->
-    <section class="px-5 pt-4 pb-3">
-      <div class="flex items-center gap-2 mb-1.5">
+    <!-- Title first, then meta (Fashion ID + sold + kind chips), then price + seller. -->
+    <section class="px-5 pt-5 pb-4">
+      <div class="flex flex-wrap items-center gap-1.5 mb-2">
         <span
           class="text-[9px] font-extrabold tracking-wider uppercase bg-navy-1 text-white px-2 py-0.5 rounded-md"
         >
@@ -141,35 +182,20 @@ function confirmShip() {
         >
           {{ product.category }}
         </span>
-        <button
-          type="button"
-          class="ml-auto text-[10px] font-bold text-navy-4 hover:text-navy-1 flex items-center gap-1.5"
-          @click="copyId"
-        >
-          {{ product.fashionId }}
-          <svg
-            viewBox="0 0 24 24"
-            class="w-3 h-3 stroke-navy-4 fill-none"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="9" y="9" width="13" height="13" rx="2" />
-            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
-          </svg>
-        </button>
       </div>
       <h2 class="font-display text-2xl font-extrabold text-ink-1 leading-tight">
         {{ product.name }}
       </h2>
-      <div class="flex items-center gap-3 mt-2">
-        <RatingStars
-          v-if="product.rating != null"
-          :value="product.rating"
-          :count="product.reviewCount ?? reviews.length"
-          size="sm"
-        />
-        <span v-if="product.soldCount" class="text-[11px] text-ink-3">
+      <div class="mt-1.5 text-[11px] text-ink-3 flex items-center gap-1.5">
+        <button
+          type="button"
+          class="inline-flex items-center gap-1 font-bold text-navy-4 hover:text-navy-1 tabular-nums"
+          @click="copyId"
+        >
+          {{ product.fashionId }}
+          <IconCopy :size="11" class="text-navy-4" />
+        </button>
+        <span v-if="product.soldCount">
           · <span class="font-bold text-ink-1">{{ product.soldCount.toLocaleString() }}</span> sold
         </span>
       </div>
@@ -272,16 +298,12 @@ function confirmShip() {
     <!-- Related -->
     <RelatedProductsRail :items="related" title="More like this" />
 
-    <BottomActionBar>
-      <AppButton variant="primary" :disabled="!canBuy" @click="buy">
-        <template v-if="product.kind === 'fabric'">
-          Buy &amp; ship to fashioner
-        </template>
-        <template v-else>
-          {{ needsSize && !chosenSize ? 'Select a size' : `Buy now · ${formatNaira(total)}` }}
-        </template>
-      </AppButton>
-    </BottomActionBar>
+    <BottomActionBar
+      :label="ctaLabel"
+      variant="primary"
+      :disabled="!canBuy"
+      @click="buy"
+    />
 
     <!-- Ship-to sheet (fabric only) -->
     <AppBottomSheet

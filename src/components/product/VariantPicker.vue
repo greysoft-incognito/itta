@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// Variant chip selector — swatch dot + label. Used for colourways / materials on a product
-// detail page. Emits `update:modelValue` with the selected variant id.
+// Variant selector — square swatch tiles with subtle radius. The selected
+// swatch's name lives in the section header (`Color · Black`); each tile
+// is just a colour chip with selection state, no per-tile label.
 import type { ProductVariant } from '@/types/domain';
 
 interface Props {
@@ -18,7 +19,7 @@ function pick(id: string) {
 
 <template>
   <div v-if="variants.length">
-    <div class="flex items-center justify-between mb-2">
+    <div class="flex items-center justify-between mb-2.5">
       <span class="text-xs font-bold text-ink-2">
         {{ label }}
         <span class="text-ink-3 font-medium">
@@ -32,26 +33,27 @@ function pick(id: string) {
         :key="v.id"
         type="button"
         :aria-label="v.label"
+        :aria-pressed="modelValue === v.id"
         :class="[
-          'relative h-10 px-2.5 flex items-center gap-2 rounded-full border-[1.5px] transition-colors tap-press',
+          'relative w-11 h-11 rounded-[10px] grid place-items-center transition-all tap-press',
           modelValue === v.id
-            ? 'border-navy-1 bg-white'
-            : 'border-line bg-white hover:border-gold',
+            ? 'ring-2 ring-navy-1 ring-offset-2 ring-offset-white'
+            : 'ring-1 ring-line hover:ring-gold',
         ]"
         @click="pick(v.id)"
       >
         <span
-          class="w-6 h-6 rounded-full border border-black/10 shadow-inner"
+          class="absolute inset-[3px] rounded-[7px]"
           :style="{ background: v.swatch }"
         />
-        <span class="text-[11px] font-bold text-ink-1 pr-1">{{ v.label }}</span>
         <svg
           v-if="modelValue === v.id"
           viewBox="0 0 24 24"
-          class="w-3 h-3 stroke-navy-1 fill-none ml-0.5"
+          class="relative z-10 w-4 h-4 stroke-white fill-none"
           stroke-width="3"
           stroke-linecap="round"
           stroke-linejoin="round"
+          style="filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4))"
         >
           <polyline points="20 6 9 17 4 12" />
         </svg>
