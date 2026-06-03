@@ -5,7 +5,7 @@ withDefaults(
   defineProps<{
     /** "dark" = black ink (default, for light backgrounds). "light" = inverted for dark backgrounds. */
     tone?: 'dark' | 'light';
-    /** Pixel height. Width auto-scales. */
+    /** Pixel height. Width auto-scales to the logo's natural aspect ratio. */
     height?: number;
   }>(),
   { tone: 'dark', height: 36 },
