@@ -46,7 +46,7 @@ function open(item: RelatedItem) {
       <article
         v-for="item in items"
         :key="item.id"
-        class="w-[140px] shrink-0 bg-white border border-line rounded-[18px] overflow-hidden cursor-pointer transition-all hover:border-gold hover:-translate-y-0.5 shadow-card"
+        class="w-[140px] shrink-0 bg-white border border-line rounded-[18px] overflow-hidden cursor-pointer transition-all hover:border-gold hover:-translate-y-0.5"
         @click="open(item)"
       >
         <div class="relative h-[140px] bg-warm overflow-hidden">

@@ -204,20 +204,13 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
     <span class="text-[10px] font-bold text-gold flex-shrink-0">All ›</span>
   </RouterLink>
 
-  <!-- Flash sale banner -->
+  <!-- Flash sale banner — full-bleed so the gradient runs to the viewport
+       edges. Internal px-5 aligns content with the rest of the page. -->
   <RouterLink
     to="/marketplace"
-    class="mx-5 mb-4 rounded-[18px] px-4 py-3.5 relative overflow-hidden flex items-center gap-3.5 text-white transition-transform active:scale-[0.99]"
+    class="block mb-4 px-5 py-4 relative overflow-hidden flex items-center gap-3.5 text-white transition-transform active:scale-[0.99]"
     style="background: linear-gradient(135deg, #0d1b2a 0%, #1a3050 50%, #1b2d45 100%)"
   >
-    <span
-      class="absolute -top-5 -right-5 w-24 h-24 rounded-full"
-      style="background: rgba(201, 168, 76, 0.15)"
-    />
-    <span
-      class="absolute -bottom-8 left-[40%] w-20 h-20 rounded-full"
-      style="background: rgba(232, 93, 74, 0.1)"
-    />
     <span
       class="relative z-10 w-11 h-11 rounded-[14px] grid place-items-center flex-shrink-0"
       style="background: linear-gradient(135deg, #e85d4a, #ff7a5c)"
@@ -304,16 +297,13 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
     />
   </div>
 
-  <!-- Marketplace peek -->
+  <!-- Marketplace peek — full-bleed so the cream gradient runs edge to edge.
+       Internal px-5 keeps content alignment with neighbouring sections. -->
   <RouterLink
     to="/marketplace"
-    class="block mx-5 my-4 rounded-[20px] p-4 relative overflow-hidden cursor-pointer transition-transform hover:translate-x-0.5"
-    style="background: linear-gradient(135deg, #f7f3ec, #ede7da); border: 1px solid #e0ddd5"
+    class="block my-4 px-5 py-4 relative overflow-hidden cursor-pointer transition-transform hover:translate-x-0.5"
+    style="background: linear-gradient(135deg, #f7f3ec, #ede7da); border-top: 1px solid #e0ddd5; border-bottom: 1px solid #e0ddd5"
   >
-    <span
-      class="absolute -top-8 -right-8 w-32 h-32 rounded-full"
-      style="background: rgba(201, 168, 76, 0.1)"
-    />
     <div class="relative z-10 flex items-center gap-2.5 mb-3">
       <div class="w-10 h-10 rounded-xl bg-gold grid place-items-center flex-shrink-0">
         <svg

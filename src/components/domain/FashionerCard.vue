@@ -29,7 +29,7 @@ const oftenLate = computed(
 
 <template>
   <article
-    class="w-[140px] flex-shrink-0 bg-white border border-line rounded-card overflow-hidden cursor-pointer shadow-card transition-all hover:border-gold hover:-translate-y-0.5 hover:shadow-lift"
+    class="w-[140px] flex-shrink-0 bg-white border border-line rounded-card overflow-hidden cursor-pointer transition-all hover:border-gold hover:-translate-y-0.5"
   >
     <div class="h-[120px] relative overflow-hidden bg-warm">
       <img

@@ -60,7 +60,7 @@ const tagToneClass: Record<HeroSlide['tagTone'], string> = {
 </script>
 
 <template>
-  <div :class="['relative mx-5 rounded-[22px] overflow-hidden bg-warm', heightClass]">
+  <div :class="['relative overflow-hidden bg-warm', heightClass]">
     <div
       ref="scroller"
       class="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar"

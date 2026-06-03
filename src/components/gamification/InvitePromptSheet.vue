@@ -1,9 +1,10 @@
 <script setup lang="ts">
-// Bottom-sheet invite prompt fired at peak moments (post tier-up,
-// post 5★, post order-completed). Sits at the bottom, easy to dismiss.
+// Centred decorative modal fired at peak moments (post tier-up, post 5★,
+// post order-completed). Big celebratory card in the middle of the screen,
+// dimmed backdrop, single primary CTA, and a clear close-icon below the
+// card. (Was a bottom sheet; rebuilt per design feedback.)
 import { useRouter } from 'vue-router';
-import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
-import AppButton from '@/components/ui/AppButton.vue';
+import IconX from '@/components/icons/IconX.vue';
 import type { MomentPrompt } from '@/types/domain';
 
 interface Props {
@@ -19,28 +20,84 @@ function close() {
 }
 function openInvite() {
   emit('dismiss', props.prompt.id);
-  void router.push(props.prompt.ctaHref ?? '/invite');
+  void router.push(props.prompt.ctaHref ?? '/rewards/invite');
 }
 </script>
 
 <template>
-  <AppBottomSheet
-    :model-value="true"
-    :title="prompt.title || 'Invite a friend'"
-    :sub="prompt.body ?? 'Both of you earn coins when they place their first order.'"
-    @update:model-value="(v: boolean) => v || close()"
-  >
-    <div class="grid gap-2.5 pb-2">
-      <AppButton variant="gold" @click="openInvite">
-        {{ prompt.ctaLabel ?? 'Invite via Fashion ID' }}
-      </AppButton>
-      <button
-        type="button"
-        class="text-xs font-bold text-ink-3 py-2 hover:text-ink-2"
-        @click="close"
-      >
-        Not now
-      </button>
+  <Teleport to="body">
+    <div
+      class="fixed inset-0 z-[85] bg-navy-1/70 backdrop-blur-sm grid place-items-center px-6 invite-veil"
+      @click.self="close"
+    >
+      <div class="w-full max-w-xs flex flex-col items-center invite-card">
+        <!-- Decorative modal card -->
+        <div
+          class="w-full bg-white rounded-[28px] overflow-hidden text-center px-6 pt-8 pb-7 shadow-lift"
+        >
+          <!-- Hero illustration: stacked gift / sparkle motif on a soft halo -->
+          <div class="relative mx-auto w-32 h-32 mb-5">
+            <div class="absolute inset-0 rounded-full bg-gold-light" />
+            <div
+              class="absolute inset-3 rounded-full"
+              style="background: radial-gradient(circle, rgba(201,168,76,0.35), transparent 65%)"
+            />
+            <div class="absolute inset-0 grid place-items-center text-[64px]">🎁</div>
+            <span class="absolute top-1 right-3 text-2xl">✨</span>
+            <span class="absolute bottom-2 left-2 text-xl">✨</span>
+          </div>
+
+          <h2 class="font-display text-2xl font-extrabold text-ink-1 leading-tight">
+            {{ prompt.title || 'Earn coins together' }}
+          </h2>
+          <p class="text-sm text-ink-2 mt-3 leading-relaxed">
+            {{ prompt.body || 'Share your Fashion ID. You both earn coins when they place their first order.' }}
+          </p>
+
+          <!-- Reward strip -->
+          <div
+            class="mt-5 inline-flex items-center gap-2 bg-gradient-to-r from-gold to-gold-dark rounded-full px-4 py-2 shadow-card"
+          >
+            <span class="text-lg">🪙</span>
+            <span class="text-sm font-extrabold text-navy-1">+250 coins each</span>
+          </div>
+
+          <button
+            type="button"
+            class="mt-6 w-full bg-navy-1 text-white rounded-full py-3 text-sm font-extrabold transition-transform active:scale-[0.99]"
+            @click="openInvite"
+          >
+            {{ prompt.ctaLabel ?? 'Claim now' }}
+          </button>
+        </div>
+
+        <!-- Close icon — circular, BELOW the card (matches the reference). -->
+        <button
+          type="button"
+          class="mt-5 w-11 h-11 rounded-full border-2 border-white/70 text-white grid place-items-center hover:bg-white/10 transition-colors"
+          aria-label="Dismiss"
+          @click="close"
+        >
+          <IconX :size="18" />
+        </button>
+      </div>
     </div>
-  </AppBottomSheet>
+  </Teleport>
 </template>
+
+<style scoped>
+.invite-veil {
+  animation: veil-fade 220ms ease-out;
+}
+.invite-card {
+  animation: card-pop 360ms cubic-bezier(0.18, 0.8, 0.2, 1.1);
+}
+@keyframes veil-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes card-pop {
+  0% { opacity: 0; transform: scale(0.85) translateY(20px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+</style>
