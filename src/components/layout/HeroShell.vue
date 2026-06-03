@@ -11,9 +11,10 @@
 //   • Solid + slight blur kicks in around 0.85 to match the original "snap" feel.
 //
 // Use this anywhere a page has:   TopBar + navy-gradient section.
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import BackButton from './BackButton.vue';
 import HeroDecor from './HeroDecor.vue';
+import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 
 interface Props {
   title?: string;
@@ -35,33 +36,7 @@ withDefaults(defineProps<Props>(), {
 });
 
 const heroEl = ref<HTMLElement | null>(null);
-const progress = ref(0); // 0 = at top, 1 = hero ~85% scrolled past
-
-function update() {
-  if (!heroEl.value) return;
-  const rect = heroEl.value.getBoundingClientRect();
-  const h = heroEl.value.offsetHeight;
-  if (h <= 0) {
-    progress.value = 0;
-    return;
-  }
-  // Progress reaches 1 when 85% of the hero has scrolled past the viewport top.
-  const TARGET = 0.85;
-  const scrolledOut = Math.max(0, h - rect.bottom);
-  progress.value = Math.min(1, scrolledOut / (h * TARGET));
-}
-
-onMounted(() => {
-  update();
-  window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update);
-});
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', update);
-  window.removeEventListener('resize', update);
-});
-
-const dark = computed(() => progress.value >= 0.5);
+const { progress, dark } = useHeroScrollProgress(heroEl);
 const headerStyle = computed(() => ({
   backgroundColor: `rgba(255, 255, 255, ${progress.value})`,
   backdropFilter: progress.value > 0.6 ? 'blur(10px)' : 'none',
