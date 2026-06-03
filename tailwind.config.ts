@@ -35,7 +35,10 @@ export default {
         line: '#E0DDD5',
       },
       fontFamily: {
-        display: ['"Playfair Display"', 'Georgia', 'serif'],
+        // Display: DM Serif Display — chunkier modern serif that pairs
+        // natively with DM Sans (both from the same designer family).
+        // Single weight (400) carries enough confidence for headlines.
+        display: ['"DM Serif Display"', 'Georgia', 'serif'],
         sans: ['"DM Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
       },
       borderRadius: {

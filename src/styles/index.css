@@ -348,6 +348,11 @@
     @apply text-ink-1 font-sans;
     /* Soft grey root/body backdrop. Layouts sit on top in bg-white. */
     background-color: #f5f5f7;
+    /* DM Serif Display ships only weight 400. Without this, .font-display
+       elements that also carry .font-extrabold etc. would be faux-bolded by
+       the browser. Disabling synthesis renders DM Serif at its intended
+       single weight; DM Sans (sans) has all real weights, so no impact. */
+    font-synthesis-weight: none;
   }
 
   /* hide scrollbars on horizontal scroll rails */
