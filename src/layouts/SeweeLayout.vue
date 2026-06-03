@@ -13,12 +13,16 @@ const items: NavItem[] = [
 
 // Bottom nav shows on root tab pages only. Detail/nested pages reclaim the
 // bottom for a contextual <BottomActionBar>. Path-equality match.
+// The pb-[88px] is unconditional — both nav and action bar are ~the same
+// height, and either occupies the bottom; the padding keeps page content
+// from sliding under whichever one is rendered (and is harmless on the
+// rare nested page with neither).
 const route = useRoute();
 const isRoot = computed(() => items.some((i) => i.to === route.path));
 </script>
 
 <template>
-  <div :class="['min-h-screen bg-white', isRoot ? 'pb-[88px]' : '']">
+  <div class="min-h-screen bg-white pb-[88px]">
     <RouterView v-slot="{ Component, route }">
       <div :key="route.path" class="route-fade">
         <component :is="Component" />

@@ -294,34 +294,35 @@ const statusLabel = computed((): string => {
       </button>
     </section>
 
-    <!-- Sticky bottom actions: Message [tailor] + Confirm received / Write a review. -->
+    <!-- Sticky bottom actions: Message [tailor] + Confirm received / Write a review.
+         Pill-bordered, compact, side-by-side. -->
     <BottomActionBar>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="flex items-center justify-center gap-2">
         <button
           type="button"
-          class="itta-btn itta-btn-ghost flex items-center justify-center gap-1.5 py-3"
+          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-line text-ink-2 text-[13px] font-bold hover:border-ink-2 hover:text-ink-1 transition-colors"
           @click="goMessage"
         >
-          <IconMessage :size="16" class="stroke-navy-1" />
-          <span class="text-[13px] font-bold">Message {{ firstName }}</span>
+          <IconMessage :size="14" />
+          Message {{ firstName }}
         </button>
         <button
           v-if="showReviewCta"
           type="button"
-          class="itta-btn itta-btn-gold flex items-center justify-center gap-1.5 py-3"
+          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-gold text-gold-dark text-[13px] font-extrabold hover:bg-gold hover:text-navy-1 transition-colors"
           @click="goReview"
         >
-          <IconStar :size="16" class="text-navy-1" />
-          <span class="text-[13px] font-extrabold">Write a review</span>
+          <IconStar :size="14" />
+          Write a review
         </button>
         <button
           v-else
           type="button"
-          class="itta-btn itta-btn-primary flex items-center justify-center gap-1.5 py-3"
+          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-navy-1 text-navy-1 text-[13px] font-extrabold hover:bg-navy-1 hover:text-white transition-colors"
           @click="confirmReceived"
         >
-          <IconCheck :size="16" class="stroke-white" />
-          <span class="text-[13px] font-extrabold">Confirm received</span>
+          <IconCheck :size="14" />
+          Confirm received
         </button>
       </div>
     </BottomActionBar>

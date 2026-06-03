@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Fixed bottom action bar — replaces the root bottom nav on nested pages
-// that have a primary CTA. Handles safe-area insets, a top hairline, and a
-// subtle gradient fade so content scrolling under it stays legible.
+// that have a primary CTA. White surface, hairline top border, safe-area
+// padding. Default-mode button is *compact + pill-bordered* (not a filled
+// wide block) so the bar feels lighter and more refined.
 //
 // Two API shapes:
 //
@@ -10,13 +11,13 @@
 //
 //   Slot mode (multi-button rows, price strips, etc.):
 //     <BottomActionBar>
-//       <div class="flex gap-2">
-//         <AppButton variant="ghost">Message</AppButton>
-//         <AppButton variant="primary">Confirm</AppButton>
+//       <div class="flex gap-2 justify-center">
+//         <button class="pill-btn pill-btn-ghost">Message</button>
+//         <button class="pill-btn pill-btn-primary">Confirm</button>
 //       </div>
 //     </BottomActionBar>
 
-import AppButton from '@/components/ui/AppButton.vue';
+import { computed } from 'vue';
 
 interface Props {
   /** Single-button mode label. Ignored when default slot is used. */
@@ -25,36 +26,48 @@ interface Props {
   disabled?: boolean;
   loading?: boolean;
 }
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   label: '',
   variant: 'gold',
   disabled: false,
   loading: false,
 });
 defineEmits<{ click: [] }>();
+
+const variantClass = computed(() => {
+  switch (props.variant) {
+    case 'primary':
+      return 'border-navy-1 text-navy-1 hover:bg-navy-1 hover:text-white';
+    case 'gold':
+      return 'border-gold text-gold-dark hover:bg-gold hover:text-navy-1';
+    case 'ghost':
+    default:
+      return 'border-line text-ink-2 hover:border-ink-2 hover:text-ink-1';
+  }
+});
 </script>
 
 <template>
   <Teleport to="body">
-    <!-- Gradient fade above the bar so content peeks subtly under. -->
+    <!-- Action surface — white, thin top hairline, content centred. -->
     <div
-      class="fixed left-0 right-0 z-40 pointer-events-none"
-      style="bottom: max(64px, calc(env(safe-area-inset-bottom) + 64px)); height: 16px; background: linear-gradient(to top, rgba(255,255,255,1), rgba(255,255,255,0));"
-    />
-    <!-- Action surface -->
-    <div
-      class="fixed left-0 right-0 bottom-0 z-50 bg-white border-t border-line/50 px-5 pt-3"
+      class="fixed left-0 right-0 bottom-0 z-50 bg-white border-t border-line/50 px-5 pt-3 flex justify-center"
       style="padding-bottom: max(0.875rem, env(safe-area-inset-bottom))"
     >
       <slot>
-        <AppButton
-          :variant="variant"
-          :disabled="disabled"
-          :loading="loading"
+        <button
+          type="button"
+          :disabled="disabled || loading"
+          :class="[
+            'inline-flex items-center justify-center gap-2 px-7 py-2.5 rounded-full border-[1.5px] text-sm font-bold transition-colors',
+            'disabled:opacity-50 disabled:cursor-not-allowed',
+            variantClass,
+          ]"
           @click="$emit('click')"
         >
+          <span v-if="loading" class="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
           {{ label }}
-        </AppButton>
+        </button>
       </slot>
     </div>
   </Teleport>
