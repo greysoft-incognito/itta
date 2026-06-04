@@ -63,7 +63,7 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
     </button>
   </div>
 
-  <section class="px-5 pb-8 grid gap-2.5 stagger">
+  <section class="pb-8 stagger">
     <template v-if="loading">
       <SewPostCardSkeleton v-for="i in 3" :key="i" />
     </template>
@@ -76,7 +76,7 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
     <article
       v-for="p in posts"
       :key="p.id"
-      class="bg-white border border-line rounded-card p-4 shadow-card cursor-pointer hover:border-gold transition-colors"
+      class="block bg-white border-b border-line/50 px-5 py-3.5 cursor-pointer hover:bg-warm/40 transition-colors"
       @click="open(p.id)"
     >
       <header class="flex items-center justify-between mb-2">
@@ -103,7 +103,7 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
           {{ t }}
         </span>
       </div>
-      <div class="flex items-center justify-between pt-2 border-t border-line">
+      <div class="flex items-center justify-between pt-2 border-t border-line/50">
         <div class="text-[11px] text-ink-3">
           {{ p.bidCount }} bids · {{ formatBudgetRange(p.budget.amount, undefined) }}
           <span v-if="p.desiredDeliveryDays"> · {{ p.desiredDeliveryDays }} days</span>

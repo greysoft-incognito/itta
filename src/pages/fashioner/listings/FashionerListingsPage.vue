@@ -59,7 +59,7 @@ const myCatalogs = computed(() => me.value?.catalogs ?? []);
     <div class="grid gap-2.5">
       <button
         type="button"
-        class="flex items-center gap-3 bg-white border-[1.5px] border-line rounded-card p-4 text-left hover:border-gold transition-colors"
+        class="flex items-center gap-3 bg-white border border-line/50 rounded-card p-4 text-left hover:bg-warm/40 transition-colors"
         @click="goCreate('catalog')"
       >
         <div class="w-10 h-10 rounded-[14px] bg-teal-light grid place-items-center flex-shrink-0">
@@ -74,7 +74,7 @@ const myCatalogs = computed(() => me.value?.catalogs ?? []);
       </button>
       <button
         type="button"
-        class="flex items-center gap-3 bg-white border-[1.5px] border-line rounded-card p-4 text-left hover:border-gold transition-colors"
+        class="flex items-center gap-3 bg-white border border-line/50 rounded-card p-4 text-left hover:bg-warm/40 transition-colors"
         @click="goCreate('design')"
       >
         <div class="w-10 h-10 rounded-[14px] bg-gold-light grid place-items-center flex-shrink-0">
@@ -102,8 +102,8 @@ const myCatalogs = computed(() => me.value?.catalogs ?? []);
   <section v-if="loading" class="text-center text-ink-3 text-sm py-12">Loading…</section>
 
   <!-- Catalogs -->
-  <section v-else-if="tab === 'catalogs'" class="px-5 py-4 grid gap-2.5">
-    <div v-if="!myCatalogs.length" class="text-center text-ink-3 text-sm py-8">
+  <section v-else-if="tab === 'catalogs'" class="py-2">
+    <div v-if="!myCatalogs.length" class="text-center text-ink-3 text-sm py-8 px-5">
       No catalogs yet. Create one to bundle related designs.
     </div>
     <CatalogCard v-for="c in myCatalogs" :key="c.id" :catalog="c" />
@@ -116,7 +116,7 @@ const myCatalogs = computed(() => me.value?.catalogs ?? []);
       <article
         v-for="d in myDesigns"
         :key="d.id"
-        class="bg-white border border-line rounded-card overflow-hidden cursor-pointer hover:border-gold transition-colors"
+        class="bg-white rounded-card overflow-hidden cursor-pointer transition-transform active:scale-[0.99]"
       >
         <div class="h-[160px] relative overflow-hidden bg-warm">
           <img

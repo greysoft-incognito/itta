@@ -116,9 +116,9 @@ const completedThisMonth = computed(() => 12);
     </div>
   </section>
 
-  <!-- Quick actions -->
-  <div class="grid grid-cols-2 gap-2.5 px-5 -mt-3 relative z-10">
-    <RouterLink to="/fashioner/sew-posts" class="bg-white border border-line rounded-card p-3.5 shadow-card cursor-pointer hover:border-gold transition-colors flex items-center gap-3">
+  <!-- Quick actions, full-bleed 2-col grid with shared hairlines -->
+  <div class="grid grid-cols-2 bg-white border-b border-line/50 divide-x divide-y divide-line/50">
+    <RouterLink to="/fashioner/sew-posts" class="px-5 py-3.5 flex items-center gap-3 hover:bg-warm/40 transition-colors">
       <div class="w-10 h-10 rounded-[14px] bg-gold-light grid place-items-center flex-shrink-0">
         <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-gold-dark fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
@@ -129,7 +129,7 @@ const completedThisMonth = computed(() => 12);
         <div class="text-[11px] text-ink-3">Place bids</div>
       </div>
     </RouterLink>
-    <RouterLink to="/marketplace" class="bg-white border border-line rounded-card p-3.5 shadow-card cursor-pointer hover:border-gold transition-colors flex items-center gap-3">
+    <RouterLink to="/marketplace" class="px-5 py-3.5 flex items-center gap-3 hover:bg-warm/40 transition-colors">
       <div class="w-10 h-10 rounded-[14px] bg-coral-light grid place-items-center flex-shrink-0">
         <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-coral fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
@@ -142,7 +142,7 @@ const completedThisMonth = computed(() => 12);
         <div class="text-[11px] text-ink-3">For your jobs</div>
       </div>
     </RouterLink>
-    <RouterLink to="/fashioner/listings" class="bg-white border border-line rounded-card p-3.5 shadow-card cursor-pointer hover:border-gold transition-colors flex items-center gap-3">
+    <RouterLink to="/fashioner/listings" class="px-5 py-3.5 flex items-center gap-3 hover:bg-warm/40 transition-colors">
       <div class="w-10 h-10 rounded-[14px] bg-teal-light grid place-items-center flex-shrink-0">
         <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-teal fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 3h7v7H3z" />
@@ -156,7 +156,7 @@ const completedThisMonth = computed(() => 12);
         <div class="text-[11px] text-ink-3">Catalogs &amp; designs</div>
       </div>
     </RouterLink>
-    <RouterLink to="/search" class="bg-white border border-line rounded-card p-3.5 shadow-card cursor-pointer hover:border-gold transition-colors flex items-center gap-3">
+    <RouterLink to="/search" class="px-5 py-3.5 flex items-center gap-3 hover:bg-warm/40 transition-colors">
       <div class="w-10 h-10 rounded-[14px] bg-warm grid place-items-center flex-shrink-0">
         <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8" />
@@ -168,7 +168,7 @@ const completedThisMonth = computed(() => 12);
         <div class="text-[11px] text-ink-3">Fashioners &amp; designs</div>
       </div>
     </RouterLink>
-    <RouterLink to="/fashioner/reviews" class="bg-white border border-line rounded-card p-3.5 shadow-card cursor-pointer hover:border-gold transition-colors flex items-center gap-3">
+    <RouterLink to="/fashioner/reviews" class="px-5 py-3.5 flex items-center gap-3 hover:bg-warm/40 transition-colors">
       <div class="w-10 h-10 rounded-[14px] bg-gold-light grid place-items-center flex-shrink-0">
         <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-gold-dark fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
@@ -179,7 +179,7 @@ const completedThisMonth = computed(() => 12);
         <div class="text-[11px] text-ink-3">Reply to customers</div>
       </div>
     </RouterLink>
-    <RouterLink to="/fashioner/profile" class="bg-white border border-line rounded-card p-3.5 shadow-card cursor-pointer hover:border-gold transition-colors flex items-center gap-3">
+    <RouterLink to="/fashioner/profile" class="px-5 py-3.5 flex items-center gap-3 hover:bg-warm/40 transition-colors">
       <div class="w-10 h-10 rounded-[14px] bg-navy-1/10 grid place-items-center flex-shrink-0">
         <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
@@ -193,7 +193,7 @@ const completedThisMonth = computed(() => 12);
     </RouterLink>
   </div>
 
-  <!-- New requests -->
+  <!-- New requests, edge-to-edge rows -->
   <div v-if="newRequests.length" class="mt-5">
     <div class="itta-section">
       <h2 class="itta-section-title">
@@ -202,12 +202,12 @@ const completedThisMonth = computed(() => 12);
       </h2>
       <RouterLink to="/fashioner/requests" class="itta-section-link">View all ›</RouterLink>
     </div>
-    <div class="px-5 grid gap-2.5">
+    <div>
       <RouterLink
         v-for="r in newRequests.slice(0, 2)"
         :key="r.id"
         :to="`/fashioner/requests/${r.id}`"
-        class="bg-white border border-line rounded-card p-3.5 shadow-card hover:border-gold transition-colors"
+        class="block bg-white border-b border-line/50 px-5 py-3.5 hover:bg-warm/40 transition-colors"
       >
         <header class="flex items-center gap-2.5 mb-2">
           <AppAvatar :initials="r.seweeInitials" size="sm" tone="warm" />
@@ -222,7 +222,7 @@ const completedThisMonth = computed(() => 12);
     </div>
   </div>
 
-  <!-- Active jobs -->
+  <!-- Active jobs, edge-to-edge rows -->
   <div class="mt-5">
     <div class="itta-section">
       <h2 class="itta-section-title">Active jobs</h2>
@@ -230,11 +230,11 @@ const completedThisMonth = computed(() => 12);
     </div>
     <div v-if="loading" class="text-center text-ink-3 text-sm py-6">Loading…</div>
     <div v-else-if="!jobs.length" class="text-center text-ink-3 text-sm py-6">No active jobs.</div>
-    <div v-else class="px-5 grid gap-2.5">
+    <div v-else>
       <article
         v-for="j in jobs.slice(0, 3)"
         :key="j.id"
-        class="bg-white border border-line rounded-card p-4 shadow-card cursor-pointer hover:border-gold transition-colors"
+        class="bg-white border-b border-line/50 px-5 py-3.5 cursor-pointer hover:bg-warm/40 transition-colors"
         @click="router.push(`/fashioner/jobs/${j.id}`)"
       >
         <header class="flex items-center gap-3 mb-3">
@@ -250,18 +250,18 @@ const completedThisMonth = computed(() => 12);
     </div>
   </div>
 
-  <!-- Public sew posts to bid on -->
+  <!-- Public sew posts to bid on, edge-to-edge rows -->
   <div class="mt-5 pb-6">
     <div class="itta-section">
       <h2 class="itta-section-title">Bid on public posts</h2>
       <RouterLink to="/fashioner/sew-posts" class="itta-section-link">View all ›</RouterLink>
     </div>
-    <div class="px-5 grid gap-2.5">
+    <div>
       <RouterLink
         v-for="p in posts"
         :key="p.id"
         :to="`/fashioner/sew-posts/${p.id}`"
-        class="bg-white border border-line rounded-card p-3.5 shadow-card hover:border-gold transition-colors"
+        class="block bg-white border-b border-line/50 px-5 py-3.5 hover:bg-warm/40 transition-colors"
       >
         <header class="flex items-center justify-between mb-1.5">
           <div class="text-sm font-bold text-ink-1 truncate">{{ p.seweeName }}</div>

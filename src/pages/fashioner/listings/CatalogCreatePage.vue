@@ -53,8 +53,8 @@ async function save() {
         <button
           type="button"
           :class="[
-            'text-left bg-white border-[1.5px] rounded-card p-4 transition-colors',
-            visibility === 'public' ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line hover:border-gold',
+            'text-left bg-white border rounded-card p-4 transition-colors',
+            visibility === 'public' ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line/50 hover:bg-warm/40',
           ]"
           @click="visibility = 'public'"
         >
@@ -67,8 +67,8 @@ async function save() {
         <button
           type="button"
           :class="[
-            'text-left bg-white border-[1.5px] rounded-card p-4 transition-colors',
-            visibility === 'premium' ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line hover:border-gold',
+            'text-left bg-white border rounded-card p-4 transition-colors',
+            visibility === 'premium' ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line/50 hover:bg-warm/40',
           ]"
           @click="visibility = 'premium'"
         >

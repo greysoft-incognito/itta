@@ -56,7 +56,7 @@ const tabs = [
     :tabs="tabs.map((t) => ({ ...t, badge: counts[t.key] }))"
   />
 
-  <section class="px-5 py-3 grid gap-2.5">
+  <section>
     <template v-if="loading">
       <SewPostCardSkeleton v-for="i in 3" :key="i" />
     </template>
@@ -69,7 +69,7 @@ const tabs = [
     <article
       v-for="r in filtered"
       :key="r.id"
-      class="bg-white border border-line rounded-card p-4 shadow-card cursor-pointer hover:border-gold transition-colors"
+      class="block bg-white border-b border-line/50 px-5 py-3.5 cursor-pointer hover:bg-warm/40 transition-colors"
       @click="open(r.id)"
     >
       <header class="flex items-center gap-3 mb-2.5">

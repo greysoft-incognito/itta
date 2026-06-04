@@ -80,9 +80,9 @@ async function submitReply(review: Review) {
     </div>
   </section>
 
-  <section class="px-5 py-4 grid gap-3">
+  <section>
     <template v-if="loading">
-      <div v-for="i in 3" :key="i" class="itta-card p-4">
+      <div v-for="i in 3" :key="i" class="bg-white border-b border-line/50 px-5 py-3.5">
         <AppSkeleton w="w-1/3" h="h-3" />
         <AppSkeleton w="w-full" h="h-3" class="mt-2" />
         <AppSkeleton w="w-2/3" h="h-3" class="mt-1.5" />
@@ -96,7 +96,7 @@ async function submitReply(review: Review) {
       body="Once you complete orders, customers can leave reviews here. Replies build trust with future Sewees."
     />
 
-    <article v-for="r in reviews" v-else :key="r.id" class="itta-card p-4">
+    <article v-for="r in reviews" v-else :key="r.id" class="bg-white border-b border-line/50 px-5 py-3.5">
       <header class="flex items-center gap-2.5 mb-2">
         <div class="w-9 h-9 rounded-full bg-warm grid place-items-center text-xs font-extrabold text-navy-3">
           {{ r.seweeInitials }}

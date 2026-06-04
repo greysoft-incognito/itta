@@ -16,7 +16,7 @@ const coverImage = computed(() => squareImage(`cover-${props.catalog.id}`));
 
 <template>
   <article
-    class="bg-white border border-line rounded-[18px] p-3.5 shadow-card cursor-pointer transition-all hover:border-gold hover:translate-x-0.5"
+    class="bg-white border-b border-line/50 px-5 py-3.5 cursor-pointer transition-colors hover:bg-warm/40"
   >
     <header class="flex items-center gap-3 mb-2.5">
       <div

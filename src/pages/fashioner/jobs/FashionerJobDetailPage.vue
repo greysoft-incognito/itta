@@ -173,66 +173,63 @@ async function submitExtension(payload: { toPromisedDate: string; reason: string
       </div>
     </HeroShell>
 
-    <!-- Update CTA -->
-    <section v-if="nextStage" class="px-5 py-4">
-      <div class="bg-gold-light border border-gold/40 rounded-card p-4 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-[14px] bg-gold grid place-items-center flex-shrink-0">
-          <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="text-xs font-bold text-gold-dark tracking-wider">NEXT MILESTONE</div>
-          <div class="text-sm font-bold text-navy-1 mt-0.5">{{ nextStageLabel }}</div>
-        </div>
-        <button
-          type="button"
-          class="text-xs font-bold bg-navy-1 text-white px-3.5 py-2.5 rounded-lg hover:bg-navy-2 transition-colors"
-          @click="openUpdate"
-        >
-          Update
-        </button>
-      </div>
-    </section>
-
-    <!-- Delivery deadline -->
-    <section v-if="deadline && deadlineMeta" class="px-5 pt-1">
-      <div
-        :class="[
-          'rounded-card px-4 py-3 flex items-center gap-3 border',
-          deadlineMeta.tone === 'teal' && 'bg-teal-light border-teal/30',
-          deadlineMeta.tone === 'gold' && 'bg-gold-light border-gold/30',
-          deadlineMeta.tone === 'coral' && 'bg-coral-light border-coral/30',
-          deadlineMeta.tone === 'navy' && 'bg-warm border-line',
-        ]"
-      >
-        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-ink-2 fill-none flex-shrink-0" stroke-width="2" stroke-linecap="round">
-          <circle cx="12" cy="12" r="10" />
-          <polyline points="12 6 12 12 16 14" />
+    <!-- Update CTA, full-bleed gold strip -->
+    <section v-if="nextStage" class="px-5 py-3.5 bg-gold-light/70 border-y border-gold/25 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-[14px] bg-gold grid place-items-center flex-shrink-0">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12" />
         </svg>
-        <div class="flex-1 min-w-0">
-          <div class="text-sm font-bold text-ink-1">{{ deadlineMeta.label }}</div>
-          <div class="text-[12px] text-ink-2 mt-0.5">
-            <template v-if="deadline.state === 'on-track' || deadline.state === 'due-soon'">
-              Deliver within {{ Math.max(0, deadline.daysLeft) }} day{{ deadline.daysLeft === 1 ? '' : 's' }}
-              to protect your reliability
-            </template>
-            <template v-else-if="deadline.state === 'overdue'">
-              {{ Math.abs(deadline.daysLeft) }} day{{ deadline.daysLeft === -1 ? '' : 's' }} overdue, this is hurting your rating
-            </template>
-            <template v-else>
-              Final deadline {{ new Date(deadline.finalDeadline).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' }) }}
-            </template>
-          </div>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="text-xs font-bold text-gold-dark tracking-wider">NEXT MILESTONE</div>
+        <div class="text-sm font-bold text-navy-1 mt-0.5">{{ nextStageLabel }}</div>
+      </div>
+      <button
+        type="button"
+        class="text-xs font-bold bg-navy-1 text-white px-3.5 py-2.5 rounded-lg hover:bg-navy-2 transition-colors"
+        @click="openUpdate"
+      >
+        Update
+      </button>
+    </section>
+
+    <!-- Delivery deadline, full-bleed tinted strip -->
+    <section
+      v-if="deadline && deadlineMeta"
+      :class="[
+        'px-5 py-3 flex items-center gap-3 border-b',
+        deadlineMeta.tone === 'teal' && 'bg-teal-light border-teal/25',
+        deadlineMeta.tone === 'gold' && 'bg-gold-light border-gold/25',
+        deadlineMeta.tone === 'coral' && 'bg-coral-light border-coral/25',
+        deadlineMeta.tone === 'navy' && 'bg-warm border-line/50',
+      ]"
+    >
+      <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-ink-2 fill-none flex-shrink-0" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 16 14" />
+      </svg>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-bold text-ink-1">{{ deadlineMeta.label }}</div>
+        <div class="text-[12px] text-ink-2 mt-0.5">
+          <template v-if="deadline.state === 'on-track' || deadline.state === 'due-soon'">
+            Deliver within {{ Math.max(0, deadline.daysLeft) }} day{{ deadline.daysLeft === 1 ? '' : 's' }}
+            to protect your reliability
+          </template>
+          <template v-else-if="deadline.state === 'overdue'">
+            {{ Math.abs(deadline.daysLeft) }} day{{ deadline.daysLeft === -1 ? '' : 's' }} overdue, this is hurting your rating
+          </template>
+          <template v-else>
+            Final deadline {{ new Date(deadline.finalDeadline).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' }) }}
+          </template>
         </div>
       </div>
     </section>
 
-    <!-- Extension status / CTA -->
-    <section v-if="pendingExtension || canRequestExtension" class="px-5 pt-3">
+    <!-- Extension status / CTA, full-bleed -->
+    <section v-if="pendingExtension || canRequestExtension">
       <div
         v-if="pendingExtension"
-        class="rounded-card border border-gold/40 bg-gold-light/60 px-4 py-3"
+        class="px-5 py-3 bg-gold-light/60 border-b border-gold/25"
       >
         <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-1">
           EXTENSION REQUESTED
@@ -247,7 +244,7 @@ async function submitExtension(payload: { toPromisedDate: string; reason: string
       <button
         v-else
         type="button"
-        class="w-full rounded-card border border-line bg-white px-4 py-3 text-left flex items-center gap-3 hover:border-gold transition-colors"
+        class="w-full bg-white border-b border-line/50 px-5 py-3 text-left flex items-center gap-3 hover:bg-warm/40 transition-colors"
         @click="showExtension = true"
       >
         <div class="w-9 h-9 rounded-[10px] bg-gold-light grid place-items-center flex-shrink-0">

@@ -78,8 +78,8 @@ async function save() {
           :key="c.id"
           type="button"
           :class="[
-            'flex items-center justify-between px-4 py-3 rounded-card border-[1.5px] text-left transition-colors',
-            catalogId === c.id ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line hover:border-gold',
+            'flex items-center justify-between px-4 py-3 rounded-card border text-left transition-colors',
+            catalogId === c.id ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line/50 hover:bg-warm/40',
           ]"
           @click="catalogId = c.id"
         >

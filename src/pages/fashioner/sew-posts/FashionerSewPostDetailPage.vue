@@ -169,31 +169,29 @@ void auth; // intentional, keeps store loaded for future user-context use
       </dl>
     </section>
 
-    <!-- My existing bid -->
-    <section v-if="myBid" class="px-5 py-4 border-b border-line">
-      <h2 class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">YOUR BID</h2>
-      <div class="bg-gold-light border border-gold/30 rounded-card p-4">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-2xl font-extrabold font-display text-navy-1">{{ formatNaira(myBid.amount) }}</span>
-          <span class="text-[10px] text-gold-dark font-semibold uppercase">
-            {{ myBid.status }}
-          </span>
-        </div>
-        <div class="text-[11px] text-ink-3 mb-2">in {{ myBid.estimatedDays }} days</div>
-        <p class="text-[12px] text-ink-2 leading-relaxed">{{ myBid.message }}</p>
+    <!-- My existing bid, flat gold-tinted strip -->
+    <section v-if="myBid" class="px-5 py-4 bg-gold-light/60 border-y border-gold/25">
+      <h2 class="text-[10px] font-bold text-gold-dark tracking-wider mb-2">YOUR BID</h2>
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-2xl font-extrabold font-display text-navy-1">{{ formatNaira(myBid.amount) }}</span>
+        <span class="text-[10px] text-gold-dark font-semibold uppercase">
+          {{ myBid.status }}
+        </span>
       </div>
+      <div class="text-[11px] text-ink-3 mb-2">in {{ myBid.estimatedDays }} days</div>
+      <p class="text-[12px] text-ink-2 leading-relaxed">{{ myBid.message }}</p>
     </section>
 
-    <!-- Other bids preview -->
-    <section v-if="bids.length > (myBid ? 1 : 0)" class="px-5 py-4">
-      <h2 class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">
+    <!-- Other bids preview, flat rows -->
+    <section v-if="bids.length > (myBid ? 1 : 0)" class="pt-4">
+      <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">
         OTHER BIDS ({{ bids.length - (myBid ? 1 : 0) }})
       </h2>
-      <ul class="grid gap-2">
+      <ul>
         <li
           v-for="b in bids.filter((x) => x.fashionerId !== me?.id)"
           :key="b.id"
-          class="bg-white border border-line rounded-card p-3 flex items-center gap-3"
+          class="bg-white border-b border-line/50 px-5 py-3 flex items-center gap-3"
         >
           <div
             class="w-9 h-9 rounded-[12px] grid place-items-center font-extrabold text-xs text-navy-3"
@@ -210,12 +208,13 @@ void auth; // intentional, keeps store loaded for future user-context use
       </ul>
     </section>
 
-    <!-- Ineligibility notice, lives inline since it can be tall (multi-line reason). -->
-    <section v-if="!myBid && !eligibility.eligible" class="px-5 pb-3">
-      <div class="rounded-card bg-coral-light border border-coral/30 px-4 py-3 text-[12px] text-ink-1 leading-snug">
-        <div class="font-bold text-coral mb-0.5">You can't bid on this post.</div>
-        <div>{{ eligibility.reason }}</div>
-      </div>
+    <!-- Ineligibility notice, full-bleed coral strip -->
+    <section
+      v-if="!myBid && !eligibility.eligible"
+      class="px-5 py-3 bg-coral-light border-y border-coral/25 text-[12px] text-ink-1 leading-snug"
+    >
+      <div class="font-bold text-coral mb-0.5">You can't bid on this post.</div>
+      <div>{{ eligibility.reason }}</div>
     </section>
 
     <BottomActionBar
