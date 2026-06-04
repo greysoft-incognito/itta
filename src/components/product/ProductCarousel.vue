@@ -9,7 +9,7 @@ interface Props {
   swatch?: string;
   /** Used as alt text + a unique anchor for the scroll container. */
   alt?: string;
-  /** Aspect ratio. 'square' = 1:1 (default — e-commerce convention). 'portrait' = 3:4. */
+  /** Aspect ratio. 'square' = 1:1 (default, e-commerce convention). 'portrait' = 3:4. */
   ratio?: 'square' | 'portrait';
 }
 const props = withDefaults(defineProps<Props>(), { swatch: '', alt: '', ratio: 'square' });

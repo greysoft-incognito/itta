@@ -131,7 +131,7 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
     </RouterLink>
   </header>
 
-  <!-- Search bar — snaps at top once you scroll past the header -->
+  <!-- Search bar, snaps at top once you scroll past the header -->
   <div class="sticky top-0 z-40 bg-white pt-2 pb-3">
     <div
       class="mx-5 bg-warm border-[1.5px] border-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 cursor-pointer transition-colors hover:border-gold hover:bg-gold-light"
@@ -146,10 +146,10 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
     </div>
   </div>
 
-  <!-- Hero carousel — swipeable, clickable, no arrows -->
+  <!-- Hero carousel, swipeable, clickable, no arrows -->
   <HomeHeroCarousel :slides="mockHeroSlides" class="mb-3" />
 
-  <!-- Quick nav row — Rewards, Orders, Shortlist, Wishlist, Sizes. -->
+  <!-- Quick nav row, Rewards, Orders, Shortlist, Wishlist, Sizes. -->
   <div class="px-5 pb-4 grid grid-cols-5 gap-2">
     <RouterLink to="/rewards" class="home-nav-tile" aria-label="Rewards">
       <span class="home-nav-icon bg-gold-light text-gold-dark relative">
@@ -188,7 +188,7 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
     </RouterLink>
   </div>
 
-  <!-- Recent activity — one compact line, view-all inline -->
+  <!-- Recent activity, one compact line, view-all inline -->
   <RouterLink
     v-if="latestActivity"
     :to="latestActivity.href || '/sewee/activity'"
@@ -204,7 +204,7 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
     <span class="text-[10px] font-bold text-gold flex-shrink-0">All ›</span>
   </RouterLink>
 
-  <!-- Flash sale banner — full-bleed so the gradient runs to the viewport
+  <!-- Flash sale banner, full-bleed so the gradient runs to the viewport
        edges. Internal px-5 aligns content with the rest of the page. -->
   <RouterLink
     to="/marketplace"
@@ -227,7 +227,7 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
     </span>
     <div class="relative z-10 flex-1 min-w-0">
       <div class="text-[9px] font-extrabold text-coral tracking-wider">⚡ FLASH SALE LIVE</div>
-      <div class="text-sm font-bold mt-0.5">Premium lace — 30% off</div>
+      <div class="text-sm font-bold mt-0.5">Premium lace, 30% off</div>
       <div class="text-[10px] text-white/45 mt-0.5">Swiss voile · French lace · Limited stock</div>
     </div>
     <div
@@ -297,7 +297,7 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
     />
   </div>
 
-  <!-- Marketplace peek — full-bleed so the cream gradient runs edge to edge.
+  <!-- Marketplace peek, full-bleed so the cream gradient runs edge to edge.
        Internal px-5 keeps content alignment with neighbouring sections. -->
   <RouterLink
     to="/marketplace"
@@ -367,7 +367,7 @@ const topFashioners = computed(() => rankFashioners(filterDiscoverable(mockFashi
     </div>
   </RouterLink>
 
-  <!-- Trending styles — edge-to-edge twitter-style feed; cards separated by
+  <!-- Trending styles, edge-to-edge twitter-style feed; cards separated by
        a hairline only, no top border under the heading. -->
   <div class="itta-section">
     <h2 class="itta-section-title">Trending styles</h2>

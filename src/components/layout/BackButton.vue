@@ -10,9 +10,9 @@ interface Props {
    */
   fallback?: string;
   /**
-   * `light` — cream chip on light pages.
-   * `dark`  — white-translucent chip on navy heroes.
-   * `chip`  — floating glass chip for headers that overlay an image hero.
+   * `light`, cream chip on light pages.
+   * `dark` , white-translucent chip on navy heroes.
+   * `chip` , floating glass chip for headers that overlay an image hero.
    */
   tone?: 'light' | 'dark' | 'chip';
 }

@@ -505,7 +505,7 @@ export const mockDesigns: Design[] = [
     catalogId: 'cat-001',
     fashionerId: 'fash-001',
     fashionerName: 'Aisha Kalu',
-    title: 'White agbada — wedding',
+    title: 'White agbada, wedding',
     price: 58000,
     rating: 5.0,
     reviewCount: 32,
@@ -519,7 +519,7 @@ export const mockDesigns: Design[] = [
     catalogId: 'cat-101',
     fashionerId: 'fash-002',
     fashionerName: 'Tobi Ogunleye',
-    title: 'Slim cut senator — emerald',
+    title: 'Slim cut senator, emerald',
     price: 32000,
     rating: 4.8,
     swatch: swatch('#0B3D2E', '#1A5240', '#2D6650'),
@@ -563,7 +563,7 @@ export const mockDesigns: Design[] = [
     catalogId: 'cat-501',
     fashionerId: 'fash-006',
     fashionerName: 'Kelechi Anozie',
-    title: 'Oversized hoodie — onyx',
+    title: 'Oversized hoodie, onyx',
     price: 14000,
     rating: 4.5,
     swatch: swatch('#1A1A1A', '#333333', '#4D4D4D'),
@@ -785,7 +785,7 @@ export const mockFabrics: Fabric[] = [
   {
     id: 'fab-012',
     fashionId: buildFashionId('F', 1287),
-    name: 'Soft chiffon — cream',
+    name: 'Soft chiffon, cream',
     category: 'chiffon',
     pricePerUnit: 4200,
     unit: 'yard',
@@ -1034,13 +1034,13 @@ export function marketSubCategories(kind: MarketKind | 'all'): string[] {
 // ─── Sew Posts (8) ───────────────────────────────────────────────────────────
 
 export const mockSewPosts: SewPost[] = [
-  // The demo Sewee's own post — owner view exercises Shortlist/Accept.
+  // The demo Sewee's own post, owner view exercises Shortlist/Accept.
   {
     id: 'post-009',
     fashionId: buildFashionId('P', 7009),
     seweeId: 'sewee-me',
     seweeName: 'Amina Okoye',
-    body: 'Aso-oke bridal set for my sister’s engagement — soft silhouettes with gold accents. Open to styling input from the fashioner.',
+    body: 'Aso-oke bridal set for my sister’s engagement, soft silhouettes with gold accents. Open to styling input from the fashioner.',
     tags: ['Bridal', 'Aso-Oke', 'Lagos'],
     budget: { kind: 'fixed', amount: 65000 },
     desiredDeliveryDays: 28,
@@ -1069,7 +1069,7 @@ export const mockSewPosts: SewPost[] = [
     fashionId: buildFashionId('P', 7002),
     seweeId: 'sew-102',
     seweeName: 'Chioma Madu',
-    body: 'Need a clean senator kaftan — no embroidery. Quick 5-day delivery. Fashioner sources fabric.',
+    body: 'Need a clean senator kaftan, no embroidery. Quick 5-day delivery. Fashioner sources fabric.',
     tags: ['Senator', 'Kaftan', 'Quick'],
     budget: { kind: 'open' },
     desiredDeliveryDays: 5,
@@ -1081,7 +1081,7 @@ export const mockSewPosts: SewPost[] = [
     fashionId: buildFashionId('P', 7003),
     seweeId: 'sew-103',
     seweeName: 'Ngozi Kalu',
-    body: 'Bridal aso-oke outfit — iro, buba, and gele. Must have bridal fitting experience. 6 weeks to event.',
+    body: 'Bridal aso-oke outfit, iro, buba, and gele. Must have bridal fitting experience. 6 weeks to event.',
     tags: ['Bridal', 'Aso-Oke', 'Abuja'],
     budget: { kind: 'fixed', amount: 70000 },
     desiredDeliveryDays: 42,
@@ -1094,7 +1094,7 @@ export const mockSewPosts: SewPost[] = [
     fashionId: buildFashionId('P', 7004),
     seweeId: 'sew-104',
     seweeName: 'Funke Adeyemi',
-    body: 'Office workwear — 5 blouses and 2 tailored skirts. Will provide fabric. Need within 3 weeks.',
+    body: 'Office workwear, 5 blouses and 2 tailored skirts. Will provide fabric. Need within 3 weeks.',
     tags: ['Blouse', 'Skirt', 'Workwear'],
     budget: { kind: 'fixed', amount: 35000 },
     desiredDeliveryDays: 21,
@@ -1107,7 +1107,7 @@ export const mockSewPosts: SewPost[] = [
     fashionId: buildFashionId('P', 7005),
     seweeId: 'sew-105',
     seweeName: 'Yemi Adeleke',
-    body: 'Birthday outfit — silk gown with beadwork. Open to designer suggestions on style.',
+    body: 'Birthday outfit, silk gown with beadwork. Open to designer suggestions on style.',
     tags: ['Gown', 'Silk', 'Birthday'],
     budget: { kind: 'open' },
     desiredDeliveryDays: 14,
@@ -1213,7 +1213,7 @@ export const mockBids: Bid[] = [
     mockFashioners[8]!,
     45000,
     20,
-    'Aso-ebi specialist — happy to take on a single piece too. Free embroidery upgrade if booked this week.',
+    'Aso-ebi specialist, happy to take on a single piece too. Free embroidery upgrade if booked this week.',
     'pending',
     6,
   ),
@@ -1283,7 +1283,7 @@ export const mockReviews: Review[] = [
     body: 'My agbada was absolutely stunning. Aisha was patient, communicative, and the finish was 10/10.',
     garmentTag: 'Agbada',
     createdAt: daysAgo(11),
-    fashionerReply: 'Thank you, Mariam — was a pleasure!',
+    fashionerReply: 'Thank you, Mariam, was a pleasure!',
   },
   {
     id: 'rev-002',
@@ -1314,7 +1314,7 @@ export const mockReviews: Review[] = [
     seweeName: 'Kemi Olawale',
     seweeInitials: 'KO',
     rating: 5,
-    body: 'Bridal aso-oke for my mother — she cried when she put it on. Aisha gets it.',
+    body: 'Bridal aso-oke for my mother, she cried when she put it on. Aisha gets it.',
     garmentTag: 'Aso-Oke',
     createdAt: daysAgo(52),
   },
@@ -1419,7 +1419,7 @@ export const mockOrders: Order[] = [
       ms('request-accepted', 'Request accepted', daysAgo(14)),
       ms('fabric-received', 'Fabric received', daysAgo(12)),
       ms('cutting-started', 'Cutting started', daysAgo(9)),
-      ms('sewing-in-progress', 'Sewing in progress', daysAgo(6), 'Final stitching underway — should ship within a day or two.'),
+      ms('sewing-in-progress', 'Sewing in progress', daysAgo(6), 'Final stitching underway, should ship within a day or two.'),
       ms('delivered', 'Delivered'),
       ms('review-rating', 'Review & rating'),
     ],
@@ -1494,7 +1494,7 @@ export const mockOrders: Order[] = [
         'sewing-in-progress',
         'Sewing in progress',
         daysAgo(4),
-        'Sewing paused — pending dispute review.',
+        'Sewing paused, pending dispute review.',
       ),
       ms('delivered', 'Delivered'),
       ms('review-rating', 'Review &amp; rating'),
@@ -1581,7 +1581,7 @@ export const mockFashionerInbox: FashionerInboxItem[] = [
     seweeId: 'sew-201',
     seweeName: 'Olamide Adigun',
     seweeInitials: 'OA',
-    designSummary: 'Royal agbada — burgundy, gold embroidery, white shirt underneath',
+    designSummary: 'Royal agbada, burgundy, gold embroidery, white shirt underneath',
     fabricHandling: 'fashioner-sources',
     budget: 65000,
     desiredDeliveryDays: 28,
@@ -1597,7 +1597,7 @@ export const mockFashionerInbox: FashionerInboxItem[] = [
     seweeId: 'sew-202',
     seweeName: 'Tope Akinwale',
     seweeInitials: 'TA',
-    designSummary: 'Casual agbada — beige linen, minimal embroidery',
+    designSummary: 'Casual agbada, beige linen, minimal embroidery',
     fabricHandling: 'own-fabric',
     budget: 32000,
     desiredDeliveryDays: 14,
@@ -1628,7 +1628,7 @@ export const mockFashionerInbox: FashionerInboxItem[] = [
     seweeId: 'sew-204',
     seweeName: 'Femi Owolabi',
     seweeInitials: 'FO',
-    designSummary: 'White agbada — wedding day',
+    designSummary: 'White agbada, wedding day',
     fabricHandling: 'market-purchase',
     budget: 70000,
     desiredDeliveryDays: 42,
@@ -1681,7 +1681,7 @@ export const mockNotifications: Notification[] = [
     recipientRole: 'sewee',
     kind: 'system',
     title: 'Welcome to Itta',
-    body: 'Save your measurements once — we attach them to every request.',
+    body: 'Save your measurements once, we attach them to every request.',
     href: '/sewee/profile/measurements',
     read: true,
     createdAt: daysAgo(2),
@@ -1937,25 +1937,25 @@ export interface PostVisual {
 // ─── Product reviews (designs / fabrics / market products) ──────────────────
 
 export const mockProductReviews: ProductReview[] = [
-  // des-001 — Royal agbada set
-  { id: 'pr-001', productId: 'des-001', userName: 'Tunde A.', userInitials: 'TA', rating: 5, body: 'Aisha delivered a flawless agbada — embroidery is exceptional and the fit is perfect.', createdAt: daysAgo(4) },
+  // des-001, Royal agbada set
+  { id: 'pr-001', productId: 'des-001', userName: 'Tunde A.', userInitials: 'TA', rating: 5, body: 'Aisha delivered a flawless agbada, embroidery is exceptional and the fit is perfect.', createdAt: daysAgo(4) },
   { id: 'pr-002', productId: 'des-001', userName: 'Kunle M.', userInitials: 'KM', rating: 5, body: 'Worth every naira. Got compliments all night at the owambe.', createdAt: daysAgo(11) },
   { id: 'pr-003', productId: 'des-001', userName: 'Femi O.', userInitials: 'FO', rating: 4, body: 'Beautiful work, took a couple extra days but the result was worth it.', createdAt: daysAgo(22) },
-  // des-003 — Aso-oke bridal set
+  // des-003, Aso-oke bridal set
   { id: 'pr-004', productId: 'des-003', userName: 'Adunni B.', userInitials: 'AB', rating: 5, body: 'My bridal aso-oke was breathtaking. The colors and craftsmanship are top tier.', createdAt: daysAgo(8) },
   { id: 'pr-005', productId: 'des-003', userName: 'Ngozi K.', userInitials: 'NK', rating: 5, body: 'Got married in this. Pictures look like a fashion editorial.', createdAt: daysAgo(35) },
-  // fab-001 — Premium wax
+  // fab-001, Premium wax
   { id: 'pr-006', productId: 'fab-001', userName: 'Yemi A.', userInitials: 'YA', rating: 5, body: 'Beautiful pattern, holds up well after washing.', createdAt: daysAgo(3) },
-  { id: 'pr-007', productId: 'fab-001', userName: 'Chioma M.', userInitials: 'CM', rating: 5, body: 'Vibrant colors, soft to touch — exactly as pictured.', createdAt: daysAgo(9) },
+  { id: 'pr-007', productId: 'fab-001', userName: 'Chioma M.', userInitials: 'CM', rating: 5, body: 'Vibrant colors, soft to touch, exactly as pictured.', createdAt: daysAgo(9) },
   { id: 'pr-008', productId: 'fab-001', userName: 'Salma B.', userInitials: 'SB', rating: 4, body: 'Lovely fabric. Wish there were a few more colorways.', createdAt: daysAgo(18) },
-  // fab-002 — Handwoven aso-oke
+  // fab-002, Handwoven aso-oke
   { id: 'pr-009', productId: 'fab-002', userName: 'Ifeoma O.', userInitials: 'IO', rating: 5, body: 'Authentic handwoven quality. The weight feels royal.', createdAt: daysAgo(6) },
   { id: 'pr-010', productId: 'fab-002', userName: 'Daniel O.', userInitials: 'DO', rating: 5, body: 'Used it for my engagement. Iseyin Collective is the real deal.', createdAt: daysAgo(14) },
-  // rm-001 — Royal embroidered agbada
+  // rm-001, Royal embroidered agbada
   { id: 'pr-011', productId: 'rm-001', userName: 'Amina O.', userInitials: 'AO', rating: 5, body: 'Bought it for my husband. Fit was true to size and the embroidery is exquisite.', createdAt: daysAgo(5) },
   { id: 'pr-012', productId: 'rm-001', userName: 'Funke A.', userInitials: 'FA', rating: 4, body: 'Beautiful, but shipping took an extra day. Quality is excellent.', createdAt: daysAgo(13) },
-  // acc-001 — Aso-oke fila cap
-  { id: 'pr-013', productId: 'acc-001', userName: 'Tobi O.', userInitials: 'TO', rating: 5, body: 'Stiff and proud — the way a fila should sit. Perfect with my agbada.', createdAt: daysAgo(2) },
+  // acc-001, Aso-oke fila cap
+  { id: 'pr-013', productId: 'acc-001', userName: 'Tobi O.', userInitials: 'TO', rating: 5, body: 'Stiff and proud, the way a fila should sit. Perfect with my agbada.', createdAt: daysAgo(2) },
   { id: 'pr-014', productId: 'acc-001', userName: 'Femi O.', userInitials: 'FO', rating: 5, body: 'Royal gold colour is gorgeous. Highly recommend.', createdAt: daysAgo(7) },
 ];
 
@@ -2062,7 +2062,7 @@ export function createDesign(
 
 import type { Message, ActivityEvent } from '@/types/domain';
 
-// More bids — fill in 2-4 bids for any post that has <2 already
+// More bids, fill in 2-4 bids for any post that has <2 already
 (function seedExtraBids() {
   for (const post of mockSewPosts) {
     const existing = mockBids.filter((b) => b.postId === post.id);
@@ -2081,10 +2081,10 @@ import type { Message, ActivityEvent } from '@/types/domain';
           Math.max(candidate.startingPrice, base + variance),
           (post.desiredDeliveryDays ?? 14) + Math.floor(Math.random() * 5),
           [
-            'Available immediately — happy to take this on.',
+            'Available immediately, happy to take this on.',
             'I do this style every week. Includes one free fitting.',
             'Can finish ahead of schedule if needed. Fair quote.',
-            'Specialist in this — happy to talk through details on a quick call.',
+            'Specialist in this, happy to talk through details on a quick call.',
           ][i % 4]!,
           'pending',
           5 + i * 4,
@@ -2095,7 +2095,7 @@ import type { Message, ActivityEvent } from '@/types/domain';
   }
 })();
 
-// More reviews — ensure every fashioner has at least 3 reviews
+// More reviews, ensure every fashioner has at least 3 reviews
 const seweeNamePool = [
   'Adunni B.',
   'Chioma O.',
@@ -2144,7 +2144,7 @@ const reviewBodyPool = [
   }
 })();
 
-// More designs per catalog — ensure each catalog has at least 4 designs
+// More designs per catalog, ensure each catalog has at least 4 designs
 (function seedExtraDesigns() {
   let designCounter = 2000;
   for (const f of mockFashioners) {
@@ -2173,7 +2173,7 @@ const reviewBodyPool = [
   }
 })();
 
-// More notifications — add 4 more per role
+// More notifications, add 4 more per role
 (function seedExtraNotifications() {
   const extraSewee: Notification[] = [
     {
@@ -2181,7 +2181,7 @@ const reviewBodyPool = [
       recipientRole: 'sewee',
       kind: 'message',
       title: 'New message from Aisha Kalu',
-      body: 'Quick question about the fabric you want — Aso-oke or guinea?',
+      body: 'Quick question about the fabric you want, Aso-oke or guinea?',
       href: '/sewee/orders/ord-2026-0847',
       read: false,
       createdAt: hoursAgo(12),
@@ -2213,7 +2213,7 @@ const reviewBodyPool = [
       id: 'notif-008',
       recipientRole: 'sewee',
       kind: 'system',
-      title: 'Try Itta Plus — 14-day trial',
+      title: 'Try Itta Plus, 14-day trial',
       body: 'Access premium catalogs, unlimited measurement profiles, priority bids.',
       href: '/settings/subscription',
       read: true,
@@ -2249,7 +2249,7 @@ const reviewBodyPool = [
       recipientRole: 'fashioner',
       kind: 'system',
       title: '2 of your bids are still active',
-      body: 'No response yet on Adunni\'s post — bump your bid?',
+      body: 'No response yet on Adunni\'s post, bump your bid?',
       href: '/fashioner/sew-posts',
       read: true,
       createdAt: daysAgo(3),
@@ -2317,22 +2317,22 @@ export const mockMessageThreads: Record<string, Message[]> = {};
     { from: 'sewee', body: 'Hi Tobi. Looking forward to this!', hoursAgo: 24 * 14 },
     { from: 'fashioner', body: 'Hello! Comfortable cut, slim shoulders, yes? I\'ll send progress photos as I go.', hoursAgo: 24 * 13 },
     { from: 'sewee', body: 'Yes that\'s right. Thanks for confirming.', hoursAgo: 24 * 13 - 2 },
-    { from: 'fashioner', body: 'Final stitching wraps tomorrow — packing up shortly after.', hoursAgo: 24 },
+    { from: 'fashioner', body: 'Final stitching wraps tomorrow, packing up shortly after.', hoursAgo: 24 },
   ]);
 
   seedFor('ord-2026-0764', [
     { from: 'sewee', body: 'Excited for the gown!', hoursAgo: 24 * 38 },
     { from: 'fashioner', body: 'Will be a beauty. Soft pink as agreed.', hoursAgo: 24 * 37 },
     { from: 'fashioner', body: 'Delivered ✨ enjoy!', hoursAgo: 24 * 14 },
-    { from: 'sewee', body: 'Got it — love it! ❤️', hoursAgo: 24 * 14 - 1 },
+    { from: 'sewee', body: 'Got it, love it! ❤️', hoursAgo: 24 * 14 - 1 },
   ]);
 
-  // Bid-scoped thread (pre-acceptance discussion) — keyed by bidId.
+  // Bid-scoped thread (pre-acceptance discussion), keyed by bidId.
   // Bid id format from bidShell: `bid-${post.id}-${fashioner.id}`.
   seedFor('bid-post-009-fash-001', [
     { from: 'fashioner', body: 'Hi! Thanks for shortlisting me 🙏 Happy to talk through fabric and fit.', hoursAgo: 6 },
     { from: 'sewee', body: 'Hi Aisha! I have aso-oke already. Can you handle delicate embroidery on it?', hoursAgo: 4 },
-    { from: 'fashioner', body: 'Absolutely — that\'s my speciality. Send me a photo of the fabric whenever.', hoursAgo: 3 },
+    { from: 'fashioner', body: 'Absolutely, that\'s my speciality. Send me a photo of the fabric whenever.', hoursAgo: 3 },
   ]);
 })();
 
@@ -2371,7 +2371,7 @@ export const mockActivityEvents: ActivityEvent[] = [
     id: 'act-002',
     kind: 'bid-received',
     title: 'New bid on your post',
-    body: 'Aisha bid ₦42,000 — 18 days delivery',
+    body: 'Aisha bid ₦42,000, 18 days delivery',
     href: '/sewee/posts/post-001',
     iconTone: 'teal',
     createdAt: hoursAgo(8),
@@ -2380,7 +2380,7 @@ export const mockActivityEvents: ActivityEvent[] = [
     id: 'act-003',
     kind: 'milestone-reached',
     title: 'Senator suit ready for fitting',
-    body: 'Tobi marked your order as ready — book a fitting time',
+    body: 'Tobi marked your order as ready, book a fitting time',
     href: '/sewee/orders/ord-2026-0812',
     iconTone: 'teal',
     createdAt: hoursAgo(28),

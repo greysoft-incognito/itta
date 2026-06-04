@@ -1,4 +1,4 @@
-// Mock auth — frontend is entirely self-contained (no backend wiring).
+// Mock auth, frontend is entirely self-contained (no backend wiring).
 // Two demo presets (Sewee + Fashioner) match real mock data so the rest of
 // the app feels "owned" once you log in.
 
@@ -25,7 +25,7 @@ const delay = (ms = 350) => new Promise((r) => setTimeout(r, ms));
 const fakeToken = () =>
   `mock.${Date.now().toString(36)}.${Math.random().toString(36).slice(2, 10)}`;
 
-// Demo presets — these emails sign you straight into a fully populated profile.
+// Demo presets, these emails sign you straight into a fully populated profile.
 export const DEMO_EMAILS = {
   sewee: 'sewee@itta.demo',
   fashioner: 'fashioner@itta.demo',
@@ -135,7 +135,7 @@ export const authApi = {
   },
 
   async me(): Promise<null> {
-    // No-op for mock — the auth store hydrates from persisted state.
+    // No-op for mock, the auth store hydrates from persisted state.
     await delay(100);
     return null;
   },

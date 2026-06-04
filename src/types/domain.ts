@@ -1,4 +1,4 @@
-// Itta domain types. Vocabulary is enforced — never substitute synonyms.
+// Itta domain types. Vocabulary is enforced, never substitute synonyms.
 // See concept/ITTA_System_Prompt.md.
 
 export type UserRole = 'sewee' | 'fashioner';
@@ -56,7 +56,7 @@ export interface Catalog {
   designs?: Design[];
 }
 
-/** Product variant — color, material, or other selectable attribute on a product page. */
+/** Product variant, color, material, or other selectable attribute on a product page. */
 export interface ProductVariant {
   id: string;
   label: string; // "Royal Blue", "Cotton", "Slim cut"
@@ -76,10 +76,10 @@ export interface Design {
   reviewCount?: number;
   soldCount?: number;
   swatch: string; // gradient or image
-  imageUrl?: string; // explicit uploaded image — overrides the auto picsum image
+  imageUrl?: string; // explicit uploaded image, overrides the auto picsum image
   /** Multiple images for the product carousel (newer field; falls back to imageUrl). */
   images?: string[];
-  /** Selectable variants — typically colour for designs. */
+  /** Selectable variants, typically colour for designs. */
   variants?: ProductVariant[];
   isPremium?: boolean;
   bookmarked?: boolean;
@@ -100,7 +100,7 @@ export interface Fabric {
   reviewCount?: number;
   soldCount?: number;
   images?: string[];
-  /** Colourway variants — same fabric in different palettes. */
+  /** Colourway variants, same fabric in different palettes. */
   colorVariants?: ProductVariant[];
 }
 
@@ -196,7 +196,7 @@ export interface SewPost {
   bidGates?: BidGateSpec;
 }
 
-/** Sewee-defined eligibility gates. All optional — unset = no restriction. */
+/** Sewee-defined eligibility gates. All optional, unset = no restriction. */
 export interface BidGateSpec {
   minRating?: number; // 0–5
   minReliability?: number; // 0–100
@@ -242,7 +242,7 @@ export interface Order {
   etaDays?: number;
   /** Tailor's promised completion date (from the accepted bid). */
   promisedDate?: string;
-  /** Snapshot of the bid's original promised date — captured at acceptance so
+  /** Snapshot of the bid's original promised date, captured at acceptance so
    *  later extensions can't erase the original target for reliability calc. */
   originalPromisedDate?: string;
   /**
@@ -413,7 +413,7 @@ export interface TierDef {
   role: UserRole;
   order: number; // 0-based rank within the ladder
   label: string;
-  xpFloor: number; // monotonic unlock — never lost
+  xpFloor: number; // monotonic unlock, never lost
   gates?: TierGates; // current maintenance requirements (drives decay)
   tone: 'gold' | 'teal' | 'coral' | 'navy' | 'plum'; // badge colour token
 }
@@ -443,7 +443,7 @@ export type GamificationEventType =
 
 export interface GamificationEvent {
   type: GamificationEventType;
-  /** Idempotency key — the same key is never applied twice. */
+  /** Idempotency key, the same key is never applied twice. */
   key?: string;
   meta?: Record<string, string | number | boolean>;
   at?: string; // ISO; defaults to now
@@ -522,9 +522,9 @@ export interface GamificationProfile {
   coinLedger: CoinLedgerEntry[];
   xpEvents: XpEvent[];
   processedEvents: string[]; // idempotency keys already applied
-  /** Moments engine — pending prompts (tier-ups, streak saves, reward nudges). */
+  /** Moments engine, pending prompts (tier-ups, streak saves, reward nudges). */
   prompts: MomentPrompt[];
-  /** Suppression list — prompts dismissed; same id won't re-fire for ~24h. */
+  /** Suppression list, prompts dismissed; same id won't re-fire for ~24h. */
   dismissedPromptIds: string[];
   /** Coin-store ownership (Track D, Phase 5). */
   inventory: GamificationInventory;
@@ -561,7 +561,7 @@ export interface GamificationInventory {
   activeFrame?: string;
   /** Currently equipped tier flair cosmetic id. */
   activeFlair?: string;
-  /** Active boosts (post / listing) — server-owned in prod; mock stamp here. */
+  /** Active boosts (post / listing), server-owned in prod; mock stamp here. */
   activeBoosts: ActiveBoost[];
 }
 
@@ -580,7 +580,7 @@ export type ReferralStatus = 'pending' | 'converted' | 'expired';
 export interface ReferralRecord {
   id: string;
   referrerId: string;
-  /** Referee identity — Fashion-ID share if not yet a user; user id once they sign up. */
+  /** Referee identity, Fashion-ID share if not yet a user; user id once they sign up. */
   referreeId?: string;
   referreeName?: string;
   /** Code the referee used at signup (Fashion-ID short form). */

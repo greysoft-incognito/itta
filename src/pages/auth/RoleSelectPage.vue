@@ -45,7 +45,7 @@ function next() {
           Which side of Itta are you on?
         </h1>
         <p class="text-sm text-white/70 mt-3 max-w-xs mx-auto leading-relaxed">
-          Tell us who you are — Sewee or Fashioner — so we can show you the right tools.
+          Tell us who you are, Sewee or Fashioner, so we can show you the right tools.
         </p>
       </div>
     </section>

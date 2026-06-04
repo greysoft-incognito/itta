@@ -37,8 +37,13 @@ const channels = [
     <span class="w-9 h-9" />
   </section>
 
-  <section class="px-5 py-4 grid gap-2.5">
-    <article v-for="c in categories" :key="c.key" class="itta-card p-4">
+  <!-- Full-bleed list of categories with shared hairlines between. -->
+  <section class="bg-white border-b border-line/50">
+    <article
+      v-for="c in categories"
+      :key="c.key"
+      class="px-5 py-4 border-t border-line/50"
+    >
       <div class="mb-3">
         <div class="text-sm font-bold text-ink-1">{{ c.label }}</div>
         <div class="text-[12px] text-ink-3 mt-0.5">{{ c.sub }}</div>

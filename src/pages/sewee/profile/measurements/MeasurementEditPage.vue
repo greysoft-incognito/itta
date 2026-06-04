@@ -62,7 +62,7 @@ async function saveZone(cm: number) {
 
 async function toggleUnit() {
   if (!profile.value) return;
-  // Storage is always cm — switching unit just changes how values display/enter.
+  // Storage is always cm, switching unit just changes how values display/enter.
   await store.setUnit(profile.value.id, unit.value === 'cm' ? 'in' : 'cm');
 }
 
@@ -151,7 +151,7 @@ function done() {
   <BottomActionBar
     :variant="allDone ? 'gold' : 'primary'"
     :disabled="!allDone && completedCount === 0"
-    :label="allDone ? 'All set — save profile' : completedCount === 0 ? 'Tap a zone to start' : `Continue (${completedCount}/${totalZones})`"
+    :label="allDone ? 'All set, save profile' : completedCount === 0 ? 'Tap a zone to start' : `Continue (${completedCount}/${totalZones})`"
     @click="done"
   />
 

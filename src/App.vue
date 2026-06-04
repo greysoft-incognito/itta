@@ -25,7 +25,7 @@ function syncGamification() {
         kind: 'streak-save',
         priority: 80,
         title: "Don't break your streak",
-        body: `You're on a ${streak.current}-day roll — keep it going.`,
+        body: `You're on a ${streak.current}-day roll, keep it going.`,
         meta: { streak: streak.current },
       });
     }

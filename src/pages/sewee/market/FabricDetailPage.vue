@@ -69,7 +69,7 @@ function confirmShip() {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="fabric">
-    <!-- Sticky header — back left, search + share right. Fades to solid white. -->
+    <!-- Sticky header, back left, search + share right. Fades to solid white. -->
     <header
       class="sticky top-0 z-40 px-5 pb-3 flex items-center justify-between gap-2 transition-colors duration-150"
       :class="dark ? 'text-navy-1' : 'text-white'"
@@ -93,7 +93,7 @@ function confirmShip() {
       </div>
     </header>
 
-    <!-- Hero image — extends UP behind the sticky header. -->
+    <!-- Hero image, extends UP behind the sticky header. -->
     <section
       ref="heroEl"
       class="relative h-[45vh] min-h-[320px] overflow-hidden bg-warm"

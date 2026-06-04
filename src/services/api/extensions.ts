@@ -17,7 +17,7 @@ export interface RequestExtensionInput {
 export interface ApproveExtensionInput {
   orderId: string;
   extensionId: string;
-  /** Optional — Sewee bumps the hard-stop too if the new promise overshoots it. */
+  /** Optional, Sewee bumps the hard-stop too if the new promise overshoots it. */
   newHardStopDate?: string;
   sewerNote?: string;
 }
@@ -62,7 +62,7 @@ export const extensionsApi = {
       ext.newHardStopDate = input.newHardStopDate;
       order.hardStopDate = input.newHardStopDate;
     }
-    // Shift the active promised date — the original is preserved on the order
+    // Shift the active promised date, the original is preserved on the order
     // (originalPromisedDate) for reliability/honesty audit.
     order.promisedDate = ext.toPromisedDate;
     return order;

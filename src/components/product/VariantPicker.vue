@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Variant selector — square swatch tiles with subtle radius. The selected
+// Variant selector, square swatch tiles with subtle radius. The selected
 // swatch's name lives in the section header (`Color · Black`); each tile
 // is just a colour chip with selection state, no per-tile label.
 import type { ProductVariant } from '@/types/domain';

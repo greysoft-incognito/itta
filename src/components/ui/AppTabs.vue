@@ -2,16 +2,16 @@
 export interface AppTab<TKey extends string = string> {
   key: TKey;
   label: string;
-  /** Optional badge — number or short string shown in parentheses */
+  /** Optional badge, number or short string shown in parentheses */
   badge?: number | string | null;
-  /** Optional dot — small coral indicator for "new" state */
+  /** Optional dot, small coral indicator for "new" state */
   dot?: boolean;
 }
 
 interface Props {
   modelValue: K;
   tabs: AppTab<K>[];
-  /** Optional — defaults to warm/line. Use 'transparent' for hero-style tabs. */
+  /** Optional, defaults to warm/line. Use 'transparent' for hero-style tabs. */
   variant?: 'warm' | 'transparent';
 }
 const props = withDefaults(defineProps<Props>(), { variant: 'warm' });

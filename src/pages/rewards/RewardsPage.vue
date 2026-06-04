@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The Rewards hub — the deep view of tier, XP, coins, streak, and the full quest catalog
+// The Rewards hub, the deep view of tier, XP, coins, streak, and the full quest catalog
 // grouped by cadence. Lives under SharedLayout so both roles see their own ladder.
 import { computed, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';

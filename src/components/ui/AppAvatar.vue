@@ -7,7 +7,7 @@ interface Props {
   /** Stable seed for the auto-generated avatar (usually the entity id) */
   id?: string;
   name?: string;
-  /** Explicit image url — takes precedence over auto-generated */
+  /** Explicit image url, takes precedence over auto-generated */
   src?: string;
   initials?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';

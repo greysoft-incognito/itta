@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Public Sewee profile — viewable by anyone authenticated. Surfaces avatar, follow count,
+// Public Sewee profile, viewable by anyone authenticated. Surfaces avatar, follow count,
 // follow button, location, fashion ID, and the Sewee's public posts (read-only entry).
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -87,7 +87,7 @@ function openPost(id: string) {
           <div class="text-[9px] text-white/50 font-semibold tracking-wider">POSTS</div>
         </div>
         <div class="text-center border-l border-white/10">
-          <div class="text-lg font-extrabold font-display">{{ isSelf ? wishlist.followingCount : '—' }}</div>
+          <div class="text-lg font-extrabold font-display">{{ isSelf ? wishlist.followingCount : ', ' }}</div>
           <div class="text-[9px] text-white/50 font-semibold tracking-wider">FOLLOWING</div>
         </div>
       </div>

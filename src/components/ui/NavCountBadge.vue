@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Small overflow-aware count badge designed to hang on nav icon tiles.
-// Hidden when count is 0. Shows "20+" once over the cap (default 20) —
+// Hidden when count is 0. Shows "20+" once over the cap (default 20) , 
 // matches the convention the rest of the app uses for "you have a lot".
 import { computed } from 'vue';
 

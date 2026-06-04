@@ -83,12 +83,12 @@ async function loginAsDemo(role: UserRole) {
           Log in to Itta.
         </h1>
         <p class="text-sm text-white/70 mt-3 max-w-xs mx-auto leading-relaxed">
-          Pick up where you left off — your fashioners, orders, and measurements are waiting.
+          Pick up where you left off, your fashioners, orders, and measurements are waiting.
         </p>
       </div>
     </section>
 
-    <!-- Demo quick-login — quiet row, two pills. -->
+    <!-- Demo quick-login, quiet row, two pills. -->
     <section class="px-5 pt-5 pb-1">
       <div class="flex items-center gap-2 mb-2 px-1">
         <span class="text-[9px] font-extrabold tracking-[0.2em] text-gold-dark bg-gold-light px-2 py-0.5 rounded-md">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Small inline banner — quiet by design, lives above the bottom nav.
+// Small inline banner, quiet by design, lives above the bottom nav.
 // Fires when claimable quest count crosses 0 → 1+, suppressed once dismissed.
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';

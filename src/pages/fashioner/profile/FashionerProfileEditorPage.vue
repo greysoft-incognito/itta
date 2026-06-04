@@ -53,7 +53,7 @@ const effRating = computed(() => {
   return score == null ? me.value.rating : effectiveRating(me.value.rating, score);
 });
 
-// Earnings (mirrors FashionerHomePage — server should own this; see BACKEND_TODO.md).
+// Earnings (mirrors FashionerHomePage, server should own this; see BACKEND_TODO.md).
 const earningsThisMonth = computed(() => jobs.value.reduce((sum, o) => sum + o.price, 0));
 const earningsLifetime = computed(() => earningsThisMonth.value + 412_000);
 
@@ -69,7 +69,7 @@ const designCount = computed(
 const followerCount = computed(() => me.value?.followerCount ?? 0);
 const followingCount = computed(() => wishlist.followingCount);
 
-// Visibility — composite discovery score → tier label + concrete advice.
+// Visibility, composite discovery score → tier label + concrete advice.
 const visibility = computed(() => {
   if (!me.value) return null;
   const score = discoveryScore(discoveryInputFor(me.value));
@@ -81,28 +81,29 @@ const visibilityAdvice = computed(() => {
   const rel = me.value.reliabilityScore ?? 70;
   if (rel < 70) return 'Improve on-time delivery to lift your reach.';
   if (me.value.rating < 4.3) return 'Raise your rating to get featured.';
-  return 'Stay active — recent completed jobs boost reach.';
+  return 'Stay active, recent completed jobs boost reach.';
 });
 </script>
 
 <template>
   <template v-if="me">
-    <HeroShell title="You" back-fallback="/fashioner">
-      <template #action>
+    <HeroShell back-fallback="/fashioner">
+      <template #action="{ dark }">
         <RouterLink
-          to="/settings/profile"
-          class="w-9 h-9 rounded-full bg-white/10 grid place-items-center hover:bg-white/20 transition-colors"
-          aria-label="Edit profile"
+          to="/settings"
+          class="w-9 h-9 grid place-items-center transition-colors"
+          aria-label="Settings"
         >
           <svg
             viewBox="0 0 24 24"
-            class="w-4 h-4 stroke-white fill-none"
-            stroke-width="2.2"
+            class="w-5 h-5 fill-none transition-colors"
+            :class="dark ? 'stroke-navy-1' : 'stroke-white'"
+            stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
           >
-            <path d="M12 20h9" />
-            <path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4z" />
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
           </svg>
         </RouterLink>
       </template>
@@ -156,15 +157,15 @@ const visibilityAdvice = computed(() => {
       </div>
     </HeroShell>
 
-    <!-- Earnings strip -->
-    <section class="px-5 -mt-3 relative z-10 grid grid-cols-2 gap-2.5">
-      <div class="bg-white border border-line rounded-card px-3.5 py-3.5 shadow-card">
+    <!-- Earnings strip, full-bleed 2-col with shared hairlines, no card frames. -->
+    <section class="grid grid-cols-2 bg-white border-y border-line/50 divide-x divide-line/50 mt-4">
+      <div class="px-4 py-4">
         <div class="text-[10px] text-ink-3 font-bold tracking-wider uppercase">This month</div>
         <div class="font-display text-xl font-extrabold text-navy-1 mt-1">
           {{ formatNaira(earningsThisMonth, { compact: true }) }}
         </div>
       </div>
-      <div class="bg-gold-light border border-gold/30 rounded-card px-3.5 py-3.5 shadow-card">
+      <div class="px-4 py-4 bg-gold-light/40">
         <div class="text-[10px] text-gold-dark font-bold tracking-wider uppercase">Lifetime</div>
         <div class="font-display text-xl font-extrabold text-gold-dark mt-1">
           {{ formatNaira(earningsLifetime, { compact: true }) }}
@@ -172,11 +173,11 @@ const visibilityAdvice = computed(() => {
       </div>
     </section>
 
-    <!-- Performance grid -->
-    <section class="px-5 mt-3 grid grid-cols-2 gap-2.5">
-      <RouterLink to="/fashioner/reviews" class="dash-tile">
-        <span class="dash-icon bg-gold-light">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-gold-dark" aria-hidden="true">
+    <!-- Performance grid, full-bleed 2x2 quadrant. -->
+    <section class="grid grid-cols-2 bg-white border-b border-line/50 divide-x divide-y divide-line/50">
+      <RouterLink to="/fashioner/reviews" class="dash-cell">
+        <span class="dash-icon bg-gold-light text-gold-dark">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true">
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" />
           </svg>
         </span>
@@ -187,9 +188,9 @@ const visibilityAdvice = computed(() => {
         </div>
       </RouterLink>
 
-      <RouterLink to="/fashioner/jobs" class="dash-tile">
-        <span class="dash-icon bg-teal-light">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-teal fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <RouterLink to="/fashioner/jobs" class="dash-cell">
+        <span class="dash-icon bg-teal-light text-teal">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
           </svg>
         </span>
@@ -199,9 +200,9 @@ const visibilityAdvice = computed(() => {
         </div>
       </RouterLink>
 
-      <RouterLink to="/fashioner/requests" class="dash-tile">
-        <span class="dash-icon bg-coral-light">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-coral fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <RouterLink to="/fashioner/requests" class="dash-cell">
+        <span class="dash-icon bg-coral-light text-coral">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
             <path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z" />
           </svg>
@@ -212,9 +213,9 @@ const visibilityAdvice = computed(() => {
         </div>
       </RouterLink>
 
-      <RouterLink to="/fashioner/listings" class="dash-tile">
-        <span class="dash-icon bg-warm">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round">
+      <RouterLink to="/fashioner/listings" class="dash-cell">
+        <span class="dash-icon bg-warm text-navy-1">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-current fill-none" stroke-width="2" stroke-linecap="round">
             <path d="M3 3h7v7H3z" />
             <path d="M14 3h7v7h-7z" />
             <path d="M14 14h7v7h-7z" />
@@ -229,8 +230,8 @@ const visibilityAdvice = computed(() => {
       </RouterLink>
     </section>
 
-    <!-- Visibility card -->
-    <section v-if="visibility" class="mx-5 mt-4 bg-white border border-line rounded-card p-4 shadow-card">
+    <!-- Visibility, edge-to-edge strip. -->
+    <section v-if="visibility" class="px-5 py-4 bg-white border-b border-line/50">
       <header class="flex items-center justify-between mb-2">
         <div class="text-[10px] font-bold text-ink-3 tracking-wider">VISIBILITY</div>
         <span
@@ -254,11 +255,11 @@ const visibilityAdvice = computed(() => {
       <p class="text-[11px] text-ink-3 mt-2 leading-snug">{{ visibilityAdvice }}</p>
     </section>
 
-    <!-- Rewards card -->
+    <!-- Rewards, edge-to-edge strip. -->
     <RouterLink
       v-if="game.tierDef"
       to="/rewards"
-      class="mx-5 mt-4 block bg-white border border-line rounded-card p-4 shadow-card hover:border-gold transition-colors"
+      class="block px-5 py-4 bg-white border-b border-line/50 hover:bg-warm/40 transition-colors"
     >
       <header class="flex items-center gap-3">
         <TierBadge :tier="game.tierDef" size="sm" />
@@ -279,37 +280,15 @@ const visibilityAdvice = computed(() => {
       </div>
     </RouterLink>
 
-    <!-- Quick links -->
-    <section class="px-5 mt-4 pb-10 grid grid-cols-3 gap-2">
-      <RouterLink to="/fashioner/reviews" class="quick-link">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 fill-gold-dark" aria-hidden="true">
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" />
-        </svg>
-        <span>Reviews</span>
-      </RouterLink>
-      <RouterLink to="/fashioner/notifications" class="quick-link">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round">
-          <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 01-3.46 0" />
-        </svg>
-        <span>Alerts</span>
-      </RouterLink>
-      <RouterLink to="/settings" class="quick-link">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
-        </svg>
-        <span>Settings</span>
-      </RouterLink>
-    </section>
+    <div class="h-10" />
   </template>
 
   <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Not signed in.</main>
 </template>
 
 <style scoped>
-.dash-tile {
-  @apply bg-white border border-line rounded-card px-3.5 py-3.5 flex items-center gap-3 hover:border-gold transition-colors;
+.dash-cell {
+  @apply flex items-center gap-3 px-4 py-4 hover:bg-warm/40 transition-colors;
 }
 .dash-icon {
   @apply w-9 h-9 rounded-[12px] grid place-items-center flex-shrink-0;
@@ -322,8 +301,5 @@ const visibilityAdvice = computed(() => {
 }
 .dash-value {
   @apply text-xl font-extrabold text-navy-1 font-display leading-none mt-1;
-}
-.quick-link {
-  @apply bg-white border border-line rounded-card px-2 py-3 flex flex-col items-center gap-1 text-[11px] font-bold text-ink-1 hover:border-gold transition-colors;
 }
 </style>

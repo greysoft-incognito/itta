@@ -118,7 +118,7 @@ function applyReliability() {
         v-if="game.tierProgressInfo?.blockingGate"
         class="mt-2 text-[11px] text-coral font-semibold"
       >
-        XP met — blocked by gate: {{ game.tierProgressInfo.blockingGate }}
+        XP met, blocked by gate: {{ game.tierProgressInfo.blockingGate }}
       </div>
       <div class="mt-2 flex items-center gap-2">
         <input

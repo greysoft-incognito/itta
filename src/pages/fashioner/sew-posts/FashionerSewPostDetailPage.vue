@@ -54,7 +54,7 @@ const eligibility = computed(() => {
 const budgetLabel = computed(() => {
   if (!post.value) return '';
   return post.value.budget.kind === 'open'
-    ? 'Open — name your price'
+    ? 'Open, name your price'
     : formatBudgetRange(post.value.budget.amount, undefined);
 });
 
@@ -88,13 +88,13 @@ async function placeBid() {
     bids.value = [...bids.value, bid];
     showBidSheet.value = false;
     track('bid-placed', { forRole: 'fashioner', key: `bid-${bid.id}` });
-    ui.toast('Bid placed — the Sewee will be notified', 'success');
+    ui.toast('Bid placed, the Sewee will be notified', 'success');
   } finally {
     submitting.value = false;
   }
 }
 
-void auth; // intentional — keeps store loaded for future user-context use
+void auth; // intentional, keeps store loaded for future user-context use
 </script>
 
 <template>
@@ -210,7 +210,7 @@ void auth; // intentional — keeps store loaded for future user-context use
       </ul>
     </section>
 
-    <!-- Ineligibility notice — lives inline since it can be tall (multi-line reason). -->
+    <!-- Ineligibility notice, lives inline since it can be tall (multi-line reason). -->
     <section v-if="!myBid && !eligibility.eligible" class="px-5 pb-3">
       <div class="rounded-card bg-coral-light border border-coral/30 px-4 py-3 text-[12px] text-ink-1 leading-snug">
         <div class="font-bold text-coral mb-0.5">You can't bid on this post.</div>
@@ -231,7 +231,7 @@ void auth; // intentional — keeps store loaded for future user-context use
     <AppBottomSheet
       v-model="showBidSheet"
       title="Place your bid"
-      sub="Be specific — Sewees compare bids side-by-side"
+      sub="Be specific, Sewees compare bids side-by-side"
     >
       <div class="grid gap-3">
         <AppInput

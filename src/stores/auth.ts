@@ -71,7 +71,7 @@ export const useAuthStore = defineStore('auth', {
       try {
         await authApi.logout();
       } catch {
-        /* mock never throws — safety net only */
+        /* mock never throws, safety net only */
       }
     },
   },

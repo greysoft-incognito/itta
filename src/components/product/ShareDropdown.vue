@@ -6,7 +6,7 @@
 //   <ShareDropdown :fashion-id="design.fashionId" />
 //
 // Renders the share icon button itself; the menu opens on click. Parent only
-// needs to pass the fashionId — the URL is derived from window.location.
+// needs to pass the fashionId, the URL is derived from window.location.
 
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import IconShare from '@/components/icons/IconShare.vue';
@@ -59,7 +59,7 @@ async function copyText(text: string, label: string) {
     await navigator.clipboard.writeText(text);
     ui.toast(`${label} copied`, 'success');
   } catch {
-    ui.toast('Copy failed — long-press to copy manually', 'info');
+    ui.toast('Copy failed, long-press to copy manually', 'info');
   }
   close();
 }

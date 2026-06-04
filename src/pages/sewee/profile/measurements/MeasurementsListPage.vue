@@ -63,7 +63,7 @@ async function createProfile() {
 
   <section class="px-5 pt-3 pb-2">
     <p class="text-sm text-ink-2 leading-relaxed">
-      Save more than one profile — for example one for everyday wear and another for formal /
+      Save more than one profile, for example one for everyday wear and another for formal /
       shapewear fittings. Your default profile is auto-attached to every sew request.
     </p>
   </section>
@@ -76,7 +76,7 @@ async function createProfile() {
     v-else-if="!store.profiles.length"
     icon="measure"
     title="No measurement profiles yet"
-    body="Save your body once — we attach it to every sew request you send."
+    body="Save your body once, we attach it to every sew request you send."
   >
     <button class="text-sm font-bold text-navy-1" @click="showCreate = true">
       Create your first profile →
@@ -97,7 +97,7 @@ async function createProfile() {
   <AppBottomSheet
     v-model="showCreate"
     title="New measurement profile"
-    sub="Pick a unit now — every measurement in this profile uses it"
+    sub="Pick a unit now, every measurement in this profile uses it"
   >
     <AppInput
       v-model="newName"
@@ -129,7 +129,7 @@ async function createProfile() {
           Inches (in)
         </button>
       </div>
-      <p class="text-[11px] text-ink-3 mt-1.5">You can switch units later — values convert automatically.</p>
+      <p class="text-[11px] text-ink-3 mt-1.5">You can switch units later, values convert automatically.</p>
     </div>
     <AppButton variant="primary" :loading="creating" class="mt-4" @click="createProfile">
       Create profile

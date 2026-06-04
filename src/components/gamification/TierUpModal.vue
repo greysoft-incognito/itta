@@ -1,9 +1,12 @@
 <script setup lang="ts">
-// Full-screen reveal when the user crosses a tier boundary. Big badge,
-// "You're a [Tier]" headline, the coin bonus from the engine, single CTA.
+// Centred decorative modal when the user crosses a tier boundary. Matches
+// the InvitePromptSheet pattern: white card on dimmed backdrop, hero badge
+// halo, eyebrow + serif headline, coin reward strip, single primary CTA,
+// circular X close-button BELOW the card.
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import TierBadge from '@/components/gamification/TierBadge.vue';
+import IconX from '@/components/icons/IconX.vue';
 import type { MomentPrompt, TierDef } from '@/types/domain';
 
 interface Props {
@@ -29,57 +32,81 @@ function keepGoing() {
 <template>
   <Teleport to="body">
     <div
-      class="fixed inset-0 z-[85] bg-navy-1/85 backdrop-blur-md grid place-items-center px-6 tier-up-veil"
+      class="fixed inset-0 z-[85] bg-navy-1/70 backdrop-blur-sm grid place-items-center px-6 tier-veil"
       @click.self="close"
     >
-      <div class="text-center max-w-xs">
-        <div class="tier-up-badge inline-block">
-          <TierBadge :tier="tier" size="lg" glow />
-        </div>
-        <div class="text-[10px] font-extrabold text-gold tracking-[0.2em] mt-5">
-          TIER REACHED
-        </div>
-        <h2 class="font-display text-3xl text-white font-extrabold mt-1">
-          You're {{ tier?.label ?? 'levelled up' }}
-        </h2>
-        <p v-if="prompt.body" class="text-sm text-white/70 mt-3 leading-relaxed">
-          {{ prompt.body }}
-        </p>
-        <div v-if="coinBonus > 0" class="mt-5 inline-flex items-center gap-2 bg-gold/15 border border-gold/40 rounded-full px-4 py-2">
-          <span class="text-2xl">🪙</span>
-          <span class="text-base font-extrabold text-gold font-display">+{{ coinBonus }} coins</span>
-        </div>
-        <div class="grid gap-2 mt-7">
+      <div class="w-full max-w-xs flex flex-col items-center tier-card">
+        <!-- Decorative modal card -->
+        <div
+          class="w-full bg-white rounded-[28px] overflow-hidden text-center px-6 pt-8 pb-7 shadow-lift"
+        >
+          <!-- Hero illustration: tier badge floating on a gold halo -->
+          <div class="relative mx-auto w-32 h-32 mb-5">
+            <div class="absolute inset-0 rounded-full bg-gold-light" />
+            <div
+              class="absolute inset-3 rounded-full"
+              style="background: radial-gradient(circle, rgba(201,168,76,0.45), transparent 65%)"
+            />
+            <div class="absolute inset-0 grid place-items-center tier-badge-pop">
+              <TierBadge :tier="tier" size="lg" glow />
+            </div>
+            <span class="absolute top-2 right-4 text-xl">✨</span>
+            <span class="absolute bottom-3 left-3 text-lg">✨</span>
+          </div>
+
+          <div class="text-[10px] font-extrabold text-gold-dark tracking-[0.2em]">
+            TIER REACHED
+          </div>
+          <h2 class="font-display text-2xl font-extrabold text-ink-1 mt-1 leading-tight">
+            You're {{ tier?.label ?? 'levelled up' }}
+          </h2>
+          <p v-if="prompt.body" class="text-sm text-ink-2 mt-3 leading-relaxed">
+            {{ prompt.body }}
+          </p>
+
+          <!-- Coin bonus strip -->
+          <div
+            v-if="coinBonus > 0"
+            class="mt-5 inline-flex items-center gap-2 bg-gradient-to-r from-gold to-gold-dark rounded-full px-4 py-2 shadow-card"
+          >
+            <span class="text-lg">🪙</span>
+            <span class="text-sm font-extrabold text-navy-1">+{{ coinBonus }} coins</span>
+          </div>
+
           <button
             type="button"
-            class="w-full bg-gold text-navy-1 font-extrabold text-sm rounded-btn py-3 hover:brightness-105 transition"
+            class="mt-6 w-full bg-navy-1 text-white rounded-full py-3 text-sm font-extrabold transition-transform active:scale-[0.99]"
             @click="keepGoing"
           >
             {{ prompt.ctaLabel ?? 'Keep going' }}
           </button>
-          <button
-            type="button"
-            class="w-full text-white/60 font-bold text-xs py-2 hover:text-white"
-            @click="close"
-          >
-            Maybe later
-          </button>
         </div>
+
+        <!-- Close icon, circular, BELOW the card. -->
+        <button
+          type="button"
+          class="mt-5 w-11 h-11 rounded-full border-2 border-white/70 text-white grid place-items-center hover:bg-white/10 transition-colors"
+          aria-label="Dismiss"
+          @click="close"
+        >
+          <IconX :size="18" />
+        </button>
       </div>
     </div>
   </Teleport>
 </template>
 
 <style scoped>
-.tier-up-veil {
-  animation: veil-fade 220ms ease-out;
-}
-.tier-up-badge {
-  animation: badge-pop 600ms cubic-bezier(0.18, 0.8, 0.2, 1.2);
-}
+.tier-veil { animation: veil-fade 220ms ease-out; }
+.tier-card { animation: card-pop 360ms cubic-bezier(0.18, 0.8, 0.2, 1.1); }
+.tier-badge-pop { animation: badge-pop 600ms cubic-bezier(0.18, 0.8, 0.2, 1.2); }
 @keyframes veil-fade {
   from { opacity: 0; }
-  to   { opacity: 1; }
+  to { opacity: 1; }
+}
+@keyframes card-pop {
+  0% { opacity: 0; transform: scale(0.85) translateY(20px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 @keyframes badge-pop {
   0%   { transform: scale(0.4); opacity: 0; }

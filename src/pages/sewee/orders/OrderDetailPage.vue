@@ -92,7 +92,7 @@ function confirmReceived() {
   if (!order.value) return;
   order.value.status = 'completed';
   order.value.currentStage = 'review-rating';
-  ui.toast('Marked as received — leave a review when ready', 'success');
+  ui.toast('Marked as received, leave a review when ready', 'success');
   goReview();
 }
 
@@ -176,94 +176,94 @@ const statusLabel = computed((): string => {
       </div>
     </HeroShell>
 
-    <!-- Delivery deadline -->
-    <section v-if="deadline && deadlineMeta" class="px-5 pt-5">
+    <!-- Delivery deadline (flat tinted strip, edge-to-edge) -->
+    <section
+      v-if="deadline && deadlineMeta"
+      :class="[
+        'px-5 py-3.5 flex items-center gap-3 border-y',
+        deadlineMeta.tone === 'teal' && 'bg-teal-light border-teal/25',
+        deadlineMeta.tone === 'gold' && 'bg-gold-light border-gold/25',
+        deadlineMeta.tone === 'coral' && 'bg-coral-light border-coral/25',
+        deadlineMeta.tone === 'navy' && 'bg-warm border-line/50',
+      ]"
+    >
       <div
         :class="[
-          'rounded-card p-4 flex items-center gap-3 border',
-          deadlineMeta.tone === 'teal' && 'bg-teal-light border-teal/30',
-          deadlineMeta.tone === 'gold' && 'bg-gold-light border-gold/30',
-          deadlineMeta.tone === 'coral' && 'bg-coral-light border-coral/30',
-          deadlineMeta.tone === 'navy' && 'bg-warm border-line',
+          'w-10 h-10 rounded-[14px] grid place-items-center flex-shrink-0',
+          deadlineMeta.tone === 'teal' && 'bg-teal text-white',
+          deadlineMeta.tone === 'gold' && 'bg-gold text-navy-1',
+          deadlineMeta.tone === 'coral' && 'bg-coral text-white',
+          deadlineMeta.tone === 'navy' && 'bg-navy-1 text-white',
         ]"
       >
-        <div
-          :class="[
-            'w-10 h-10 rounded-[14px] grid place-items-center flex-shrink-0',
-            deadlineMeta.tone === 'teal' && 'bg-teal text-white',
-            deadlineMeta.tone === 'gold' && 'bg-gold text-navy-1',
-            deadlineMeta.tone === 'coral' && 'bg-coral text-white',
-            deadlineMeta.tone === 'navy' && 'bg-navy-1 text-white',
-          ]"
-        >
-          <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-current fill-none" stroke-width="2" stroke-linecap="round">
-            <circle cx="12" cy="12" r="10" />
-            <polyline points="12 6 12 12 16 14" />
-          </svg>
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="text-sm font-bold text-ink-1">{{ deadlineMeta.label }}</div>
-          <div class="text-[12px] text-ink-2 mt-0.5">
-            <template v-if="deadline.state === 'on-track' || deadline.state === 'due-soon'">
-              Final deadline in {{ Math.max(0, deadline.daysLeft) }} day{{ deadline.daysLeft === 1 ? '' : 's' }}
-              ({{ new Date(deadline.finalDeadline).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' }) }})
-            </template>
-            <template v-else-if="deadline.state === 'overdue'">
-              {{ Math.abs(deadline.daysLeft) }} day{{ deadline.daysLeft === -1 ? '' : 's' }} past the final deadline
-            </template>
-            <template v-else>
-              Promised {{ new Date(deadline.promisedDate).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' }) }}
-              · {{ deadline.graceDays }}-day grace
-            </template>
-          </div>
+        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-current fill-none" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-bold text-ink-1">{{ deadlineMeta.label }}</div>
+        <div class="text-[12px] text-ink-2 mt-0.5">
+          <template v-if="deadline.state === 'on-track' || deadline.state === 'due-soon'">
+            Final deadline in {{ Math.max(0, deadline.daysLeft) }} day{{ deadline.daysLeft === 1 ? '' : 's' }}
+            ({{ new Date(deadline.finalDeadline).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' }) }})
+          </template>
+          <template v-else-if="deadline.state === 'overdue'">
+            {{ Math.abs(deadline.daysLeft) }} day{{ deadline.daysLeft === -1 ? '' : 's' }} past the final deadline
+          </template>
+          <template v-else>
+            Promised {{ new Date(deadline.promisedDate).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' }) }}
+            · {{ deadline.graceDays }}-day grace
+          </template>
         </div>
       </div>
     </section>
 
-    <!-- Pending extension request — Sewee approves or denies -->
-    <section v-if="pendingExtension" class="px-5 pt-3">
-      <div class="rounded-card border border-gold/40 bg-gradient-to-br from-gold/10 to-gold-light px-4 py-4">
-        <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-1">
-          EXTENSION REQUESTED
-        </div>
-        <div class="text-sm text-ink-1 leading-snug">
-          <span class="font-bold">{{ order.fashionerName }}</span> needs until
-          <span class="font-bold">{{ fmtDate(pendingExtension.toPromisedDate) }}</span>
-          ({{ Math.max(1, Math.round((new Date(pendingExtension.toPromisedDate).getTime() - new Date(pendingExtension.fromPromisedDate).getTime()) / 86400000)) }} extra days).
-        </div>
-        <div v-if="pendingExtension.reason" class="text-[12px] text-ink-2 mt-1.5 italic">
-          "{{ pendingExtension.reason }}"
-        </div>
-        <div v-if="extensionOvershoots" class="text-[11px] text-coral mt-2 leading-snug">
-          This pushes past the hard-stop. Approving with "push hard-stop" shifts the cutoff too.
-        </div>
-        <div class="grid gap-2 mt-3">
-          <button
-            type="button"
-            class="itta-btn itta-btn-primary text-xs"
-            :disabled="acting"
-            @click="approveExtension(false)"
-          >
-            Approve
-          </button>
-          <button
-            v-if="extensionOvershoots"
-            type="button"
-            class="itta-btn itta-btn-gold text-xs"
-            :disabled="acting"
-            @click="approveExtension(true)"
-          >
-            Approve + push hard-stop
-          </button>
-          <button
-            type="button"
-            class="itta-btn itta-btn-ghost text-xs border-coral text-coral hover:bg-coral/5"
-            :disabled="acting"
-            @click="denyExtension"
-          >
-            Deny
-          </button>
-        </div>
+    <!-- Pending extension request, Sewee approves or denies (flat gold strip) -->
+    <section
+      v-if="pendingExtension"
+      class="px-5 py-4 bg-gold-light/60 border-b border-gold/25"
+    >
+      <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-1">
+        EXTENSION REQUESTED
+      </div>
+      <div class="text-sm text-ink-1 leading-snug">
+        <span class="font-bold">{{ order.fashionerName }}</span> needs until
+        <span class="font-bold">{{ fmtDate(pendingExtension.toPromisedDate) }}</span>
+        ({{ Math.max(1, Math.round((new Date(pendingExtension.toPromisedDate).getTime() - new Date(pendingExtension.fromPromisedDate).getTime()) / 86400000)) }} extra days).
+      </div>
+      <div v-if="pendingExtension.reason" class="text-[12px] text-ink-2 mt-1.5 italic">
+        "{{ pendingExtension.reason }}"
+      </div>
+      <div v-if="extensionOvershoots" class="text-[11px] text-coral mt-2 leading-snug">
+        This pushes past the hard-stop. Approving with "push hard-stop" shifts the cutoff too.
+      </div>
+      <div class="grid gap-2 mt-3">
+        <button
+          type="button"
+          class="itta-btn itta-btn-primary text-xs"
+          :disabled="acting"
+          @click="approveExtension(false)"
+        >
+          Approve
+        </button>
+        <button
+          v-if="extensionOvershoots"
+          type="button"
+          class="itta-btn itta-btn-gold text-xs"
+          :disabled="acting"
+          @click="approveExtension(true)"
+        >
+          Approve + push hard-stop
+        </button>
+        <button
+          type="button"
+          class="itta-btn itta-btn-ghost text-xs border-coral text-coral hover:bg-coral/5"
+          :disabled="acting"
+          @click="denyExtension"
+        >
+          Deny
+        </button>
       </div>
     </section>
 
@@ -273,7 +273,7 @@ const statusLabel = computed((): string => {
       <MilestoneTracker :milestones="order.milestones" :current-stage="order.currentStage" />
     </section>
 
-    <!-- Inline footer — Flag a problem only. Message + Confirm/Review live in the
+    <!-- Inline footer, Flag a problem only. Message + Confirm/Review live in the
          BottomActionBar below. -->
     <section class="px-5 pb-6">
       <button class="itta-btn itta-btn-ghost text-coral w-full">

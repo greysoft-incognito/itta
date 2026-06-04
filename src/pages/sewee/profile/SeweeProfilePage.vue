@@ -6,9 +6,14 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
+import NavCountBadge from '@/components/ui/NavCountBadge.vue';
 import ActivityRow from '@/components/domain/ActivityRow.vue';
 import TierBadge from '@/components/gamification/TierBadge.vue';
 import CoinChip from '@/components/gamification/CoinChip.vue';
+import IconBox from '@/components/icons/IconBox.vue';
+import IconHeart from '@/components/icons/IconHeart.vue';
+import IconMessage from '@/components/icons/IconMessage.vue';
+import IconRuler from '@/components/icons/IconRuler.vue';
 import { ordersApi } from '@/services/api/orders';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { activityApi } from '@/services/api/activity';
@@ -50,22 +55,23 @@ const followingCount = computed(() => wishlist.followingCount);
 </script>
 
 <template>
-  <HeroShell title="You" :back-fallback="auth.dashboardPath()">
-    <template #action>
+  <HeroShell :back-fallback="auth.dashboardPath()">
+    <template #action="{ dark }">
       <RouterLink
-        to="/settings/profile"
-        class="w-9 h-9 rounded-full bg-white/10 grid place-items-center hover:bg-white/20 transition-colors"
-        aria-label="Edit profile"
+        to="/settings"
+        class="w-9 h-9 grid place-items-center transition-colors"
+        aria-label="Settings"
       >
         <svg
           viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-white fill-none"
-          stroke-width="2.2"
+          class="w-5 h-5 fill-none transition-colors"
+          :class="dark ? 'stroke-navy-1' : 'stroke-white'"
+          stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <path d="M12 20h9" />
-          <path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4z" />
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
         </svg>
       </RouterLink>
     </template>
@@ -105,69 +111,47 @@ const followingCount = computed(() => wishlist.followingCount);
     </div>
   </HeroShell>
 
-  <!-- Dashboard tiles -->
-  <section class="px-5 -mt-3 relative z-10 grid grid-cols-2 gap-2.5">
-    <RouterLink to="/sewee/orders" class="dash-tile">
-      <span class="dash-icon bg-gold-light">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-gold-dark fill-none" stroke-width="2">
-          <rect x="3" y="3" width="18" height="18" rx="2" />
-          <path d="M3 9h18M9 21V9" />
-        </svg>
+  <!-- Dashboard, 4 icon tiles with count badges, matches the home nav row. -->
+  <div class="px-5 py-5 grid grid-cols-4 gap-2">
+    <RouterLink to="/sewee/orders" class="home-nav-tile" aria-label="Active orders">
+      <span class="home-nav-icon bg-gold-light text-gold-dark relative">
+        <IconBox :size="20" />
+        <NavCountBadge :count="activeOrders" tone="teal" />
       </span>
-      <div class="dash-text">
-        <span class="dash-label">Active orders</span>
-        <span class="dash-value">{{ activeOrders }}</span>
-      </div>
+      <span class="home-nav-label">Orders</span>
     </RouterLink>
-
-    <RouterLink to="/sewee/wishlist" class="dash-tile">
-      <span class="dash-icon bg-coral-light">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-coral fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
-        </svg>
+    <RouterLink to="/sewee/wishlist" class="home-nav-tile" aria-label="Wishlist">
+      <span class="home-nav-icon bg-coral-light text-coral relative">
+        <IconHeart :size="20" />
+        <NavCountBadge :count="wishlist.totalCount" tone="coral" />
       </span>
-      <div class="dash-text">
-        <span class="dash-label">Wishlist</span>
-        <span class="dash-value">{{ wishlist.totalCount }}</span>
-      </div>
+      <span class="home-nav-label">Wishlist</span>
     </RouterLink>
-
-    <RouterLink to="/sewee/posts" class="dash-tile">
-      <span class="dash-icon bg-teal-light">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-teal fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
-        </svg>
+    <RouterLink to="/sewee/posts" class="home-nav-tile" aria-label="Your sew posts">
+      <span class="home-nav-icon bg-teal-light text-teal relative">
+        <IconMessage :size="20" />
+        <NavCountBadge :count="myPosts.length" tone="navy" />
       </span>
-      <div class="dash-text">
-        <span class="dash-label">Your sew posts</span>
-        <span class="dash-value">{{ myPosts.length }}</span>
-      </div>
+      <span class="home-nav-label">Posts</span>
     </RouterLink>
-
     <RouterLink
-      :to="defaultProfile ? `/sewee/profile/measurements/${defaultProfile.id}` : '/sewee/profile/measurements'"
-      class="dash-tile"
+      to="/sewee/profile/measurements"
+      class="home-nav-tile"
+      aria-label="Measurements"
     >
-      <span class="dash-icon bg-warm">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="9" width="18" height="6" rx="1" />
-          <line x1="7" y1="11" x2="7" y2="13" />
-          <line x1="11" y1="11" x2="11" y2="13" />
-          <line x1="15" y1="11" x2="15" y2="13" />
-        </svg>
+      <span class="home-nav-icon bg-warm text-navy-1 relative">
+        <IconRuler :size="20" />
+        <NavCountBadge :count="6 - Math.round((measurementPct / 100) * 6)" tone="gold" />
       </span>
-      <div class="dash-text">
-        <span class="dash-label">Measurements</span>
-        <span class="dash-value">{{ measurementPct }}<span class="text-xs text-ink-3">%</span></span>
-      </div>
+      <span class="home-nav-label">Sizes</span>
     </RouterLink>
-  </section>
+  </div>
 
-  <!-- Shortlisted bids row -->
+  <!-- Shortlisted bids, edge-to-edge strip with a subtle gold-tint left edge. -->
   <RouterLink
     v-if="shortlistedCount > 0"
     to="/sewee/shortlist"
-    class="mx-5 mt-4 bg-white border-[1.5px] border-gold rounded-card p-4 shadow-card hover:bg-gold-light/40 transition-colors flex items-center gap-3"
+    class="px-5 py-3.5 bg-gold-light/40 border-b border-line/50 hover:bg-gold-light transition-colors flex items-center gap-3"
   >
     <span class="w-9 h-9 rounded-[12px] bg-gold-light grid place-items-center flex-shrink-0">
       <svg viewBox="0 0 24 24" class="w-4 h-4 fill-gold-dark" aria-hidden="true">
@@ -183,14 +167,13 @@ const followingCount = computed(() => wishlist.followingCount);
     <span class="text-[10px] font-extrabold bg-gold text-navy-1 px-2 py-0.5 rounded-md tabular-nums">
       {{ shortlistedCount }}
     </span>
-    <span class="text-lg text-ink-3">›</span>
   </RouterLink>
 
-  <!-- Rewards card -->
+  <!-- Rewards, edge-to-edge strip. -->
   <RouterLink
     v-if="game.tierDef"
     to="/rewards"
-    class="mx-5 mt-4 block bg-white border border-line rounded-card p-4 shadow-card hover:border-gold transition-colors"
+    class="block px-5 py-4 bg-white border-b border-line/50 hover:bg-warm/40 transition-colors"
   >
     <header class="flex items-center gap-3 mb-1">
       <TierBadge :tier="game.tierDef" size="sm" />
@@ -211,60 +194,19 @@ const followingCount = computed(() => wishlist.followingCount);
     </div>
   </RouterLink>
 
-  <!-- Activity peek -->
+  <!-- Activity peek, edge-to-edge rows (ActivityRow handles hairlines). -->
   <template v-if="recentActivity.length">
     <div class="itta-section">
       <h2 class="itta-section-title">Recent activity</h2>
       <RouterLink to="/sewee/activity" class="itta-section-link">View all ›</RouterLink>
     </div>
-    <div class="px-5 grid gap-2 mb-2">
+    <div class="border-t border-line/50">
       <ActivityRow v-for="e in recentActivity" :key="e.id" :event="e" />
     </div>
   </template>
 
-  <!-- Quick links -->
-  <section class="px-5 mt-4 pb-10 grid grid-cols-3 gap-2">
-    <RouterLink to="/search" class="quick-link">
-      <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round">
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-      </svg>
-      <span>Search</span>
-    </RouterLink>
-    <RouterLink to="/sewee/notifications" class="quick-link">
-      <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round">
-        <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
-        <path d="M13.73 21a2 2 0 01-3.46 0" />
-      </svg>
-      <span>Alerts</span>
-    </RouterLink>
-    <RouterLink to="/settings" class="quick-link">
-      <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round">
-        <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
-      </svg>
-      <span>Settings</span>
-    </RouterLink>
-  </section>
+  <div class="h-4" />
 </template>
 
 <style scoped>
-.dash-tile {
-  @apply bg-white border border-line rounded-card px-3.5 py-3.5 flex items-center gap-3 hover:border-gold transition-colors;
-}
-.dash-icon {
-  @apply w-9 h-9 rounded-[12px] grid place-items-center flex-shrink-0;
-}
-.dash-text {
-  @apply flex flex-col min-w-0;
-}
-.dash-label {
-  @apply text-[10px] text-ink-3 font-bold tracking-wider uppercase;
-}
-.dash-value {
-  @apply text-xl font-extrabold text-navy-1 font-display leading-none mt-1;
-}
-.quick-link {
-  @apply bg-white border border-line rounded-card px-2 py-3 flex flex-col items-center gap-1 text-[11px] font-bold text-ink-1 hover:border-gold transition-colors;
-}
 </style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Tier badge: hexagonal shield with a metallic gradient (per tier tone) and a role-specific
-// emblem (gem facet for Sewees, needle + thread for Fashioners). Premium, restrained — fits
+// emblem (gem facet for Sewees, needle + thread for Fashioners). Premium, restrained, fits
 // Itta's bespoke vocabulary rather than arcade.
 import { computed } from 'vue';
 import type { TierDef } from '@/types/domain';

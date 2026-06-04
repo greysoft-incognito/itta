@@ -7,9 +7,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
 
 export interface HeroScrollProgress {
-  /** 0..1 — how much of the hero has scrolled out (with a 0.85 target). */
+  /** 0..1, how much of the hero has scrolled out (with a 0.85 target). */
   progress: Ref<number>;
-  /** True past the 0.5 midpoint — used to flip text/icon tone to dark. */
+  /** True past the 0.5 midpoint, used to flip text/icon tone to dark. */
   dark: Ref<boolean>;
 }
 

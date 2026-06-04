@@ -51,7 +51,7 @@ async function skipForNow() {
       </h1>
       <p class="text-sm text-ink-2 mt-3 leading-relaxed">
         Itta connects you with bespoke fashioners across Nigeria. To make every sew request feel
-        effortless, we'll save your measurements once — then attach them to every order automatically.
+        effortless, we'll save your measurements once, then attach them to every order automatically.
       </p>
 
       <div class="grid gap-3 mt-8">
@@ -67,7 +67,7 @@ async function skipForNow() {
           <div>
             <div class="text-sm font-bold text-ink-1">Measure once. Sew anywhere.</div>
             <p class="text-[12px] text-ink-3 mt-0.5 leading-relaxed">
-              Save your body — bust, waist, hip, sleeve, inseam — and it auto-attaches to every fashioner you book.
+              Save your body, bust, waist, hip, sleeve, inseam, and it auto-attaches to every fashioner you book.
             </p>
           </div>
         </article>
@@ -95,15 +95,15 @@ async function skipForNow() {
         Tap to measure
       </h1>
       <p class="text-sm text-ink-2 mt-3 leading-relaxed">
-        On the next screen you'll see a mannequin. Tap any zone — shoulder, bust, waist, hip, sleeve,
-        inseam — to enter the value. We accept either centimetres or inches.
+        On the next screen you'll see a mannequin. Tap any zone, shoulder, bust, waist, hip, sleeve,
+        inseam, to enter the value. We accept either centimetres or inches.
       </p>
 
       <div class="mt-8 bg-warm rounded-card p-5 text-center">
         <div class="text-5xl mb-3">📐</div>
         <div class="text-sm font-bold text-ink-1">Don't have a tape measure handy?</div>
         <p class="text-[12px] text-ink-3 mt-1.5 leading-relaxed">
-          That's fine — save what you know, fill in the rest later. Fashioners can ask you for
+          That's fine, save what you know, fill in the rest later. Fashioners can ask you for
           missing pieces if needed.
         </p>
       </div>
@@ -117,7 +117,7 @@ async function skipForNow() {
           placeholder="Current"
         />
         <span class="text-[11px] text-ink-3 mt-1 block">
-          You can save multiple — e.g. "Current", "Formal wear", "After workouts"
+          You can save multiple, e.g. "Current", "Formal wear", "After workouts"
         </span>
       </label>
     </section>

@@ -1,5 +1,5 @@
 // Gamification engine. Client-side optimistic rule application today; the SERVER owns the
-// canonical version later (see BACKEND_TODO.md) — this module is the swap point. Functions are
+// canonical version later (see BACKEND_TODO.md), this module is the swap point. Functions are
 // pure (take a profile, return a new profile) so the store can apply them and persist the result.
 
 import type {

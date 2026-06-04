@@ -63,7 +63,7 @@ async function save() {
       inputmode="numeric"
       label="Price (NGN)"
       placeholder="45000"
-      :hint="isPremium ? 'Premium catalog — shown as “Itta Plus” to non-subscribers.' : undefined"
+      :hint="isPremium ? 'Premium catalog, shown as “Itta Plus” to non-subscribers.' : undefined"
     />
 
     <div>

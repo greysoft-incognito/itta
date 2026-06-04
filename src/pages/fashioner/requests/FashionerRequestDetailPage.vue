@@ -38,7 +38,7 @@ async function accept() {
     const id = item.value.id;
     item.value = await fashionerInboxApi.accept(id);
     trackResponse(id);
-    ui.toast('Request accepted — Sewee notified', 'success');
+    ui.toast('Request accepted, Sewee notified', 'success');
     await router.replace('/fashioner/jobs');
   } finally {
     working.value = false;

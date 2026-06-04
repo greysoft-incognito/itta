@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Marketplace product page — e-commerce layout shared across ready-made / fabric / accessory.
+// Marketplace product page, e-commerce layout shared across ready-made / fabric / accessory.
 // Carousel up, details below: title · rating · sold · price · variants · size · qty · total.
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
@@ -130,7 +130,7 @@ function confirmShip() {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="product">
-    <!-- Sticky header — back left, search + share right. Fades to solid white. -->
+    <!-- Sticky header, back left, search + share right. Fades to solid white. -->
     <header
       class="sticky top-0 inset-x-0 z-30 px-5 pb-2 flex items-center justify-between gap-2 transition-colors duration-150"
       :class="dark ? 'text-navy-1' : 'text-white'"
@@ -154,7 +154,7 @@ function confirmShip() {
       </div>
     </header>
 
-    <!-- Carousel — extends UP behind the sticky header. -->
+    <!-- Carousel, extends UP behind the sticky header. -->
     <div
       ref="heroEl"
       :style="{

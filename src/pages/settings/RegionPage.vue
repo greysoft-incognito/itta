@@ -30,43 +30,42 @@ function pickLanguage(l: string) {
     <span class="w-9 h-9" />
   </section>
 
-  <section class="px-5 py-4">
-    <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">COUNTRY</div>
-    <div class="itta-card overflow-hidden mb-5">
-      <button
-        v-for="(c, i) in countries"
-        :key="c"
-        type="button"
-        :class="['w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-warm transition-colors', i > 0 && 'border-t border-line']"
-        @click="pickCountry(c)"
-      >
-        <span class="text-sm font-semibold text-ink-1">{{ c }}</span>
-        <svg v-if="country === c" viewBox="0 0 24 24" class="w-4 h-4 stroke-teal fill-none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-      </button>
-    </div>
-
-    <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">CURRENCY</div>
-    <div class="itta-card px-4 py-3.5 flex items-center justify-between mb-5">
-      <span class="text-sm font-semibold text-ink-1">Nigerian Naira (₦)</span>
-      <span class="text-[10px] font-bold text-ink-3 bg-warm px-2 py-1 rounded-md">{{ currency }}</span>
-    </div>
-
-    <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">LANGUAGE</div>
-    <div class="itta-card overflow-hidden">
-      <button
-        v-for="(l, i) in languages"
-        :key="l"
-        type="button"
-        :class="['w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-warm transition-colors', i > 0 && 'border-t border-line']"
-        @click="pickLanguage(l)"
-      >
-        <span class="text-sm font-semibold text-ink-1">{{ l }}</span>
-        <svg v-if="language === l" viewBox="0 0 24 24" class="w-4 h-4 stroke-teal fill-none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-      </button>
-    </div>
+  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-ink-3 tracking-wider">COUNTRY</div>
+  <section class="bg-white border-y border-line/50">
+    <button
+      v-for="(c, i) in countries"
+      :key="c"
+      type="button"
+      :class="['w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-warm/40 transition-colors', i > 0 && 'border-t border-line/50']"
+      @click="pickCountry(c)"
+    >
+      <span class="text-sm font-semibold text-ink-1">{{ c }}</span>
+      <svg v-if="country === c" viewBox="0 0 24 24" class="w-4 h-4 stroke-teal fill-none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+    </button>
   </section>
+
+  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-ink-3 tracking-wider">CURRENCY</div>
+  <section class="bg-white border-y border-line/50 px-5 py-3.5 flex items-center justify-between">
+    <span class="text-sm font-semibold text-ink-1">Nigerian Naira (₦)</span>
+    <span class="text-[10px] font-bold text-ink-3 bg-warm px-2 py-1 rounded-md">{{ currency }}</span>
+  </section>
+
+  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-ink-3 tracking-wider">LANGUAGE</div>
+  <section class="bg-white border-y border-line/50">
+    <button
+      v-for="(l, i) in languages"
+      :key="l"
+      type="button"
+      :class="['w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-warm/40 transition-colors', i > 0 && 'border-t border-line/50']"
+      @click="pickLanguage(l)"
+    >
+      <span class="text-sm font-semibold text-ink-1">{{ l }}</span>
+      <svg v-if="language === l" viewBox="0 0 24 24" class="w-4 h-4 stroke-teal fill-none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+    </button>
+  </section>
+  <div class="h-6" />
 </template>

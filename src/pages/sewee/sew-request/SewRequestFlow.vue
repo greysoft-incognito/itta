@@ -327,7 +327,7 @@ async function submit() {
           </button>
         </div>
         <div v-if="attachedComplete < 100" class="text-[10px] text-gold-dark/80 mt-1.5 leading-relaxed">
-          This profile is partial — the fashioner will see the missing fields.
+          This profile is partial, the fashioner will see the missing fields.
           <RouterLink :to="`/sewee/profile/measurements/${attachedProfile.id}`" class="underline font-bold">
             Finish measuring
           </RouterLink>
@@ -345,7 +345,7 @@ async function submit() {
           <line x1="12" y1="17" x2="12.01" y2="17" />
         </svg>
         <span class="text-[11px] text-coral font-semibold flex-1">
-          No measurement profile yet — set one up first
+          No measurement profile yet, set one up first
         </span>
         <span class="text-coral text-lg">›</span>
       </RouterLink>
@@ -457,13 +457,13 @@ async function submit() {
         <textarea
           v-model="notes"
           rows="4"
-          placeholder="Any details the fashioner should know — fit preferences, fabric weight, deadlines…"
+          placeholder="Any details the fashioner should know, fit preferences, fabric weight, deadlines…"
           class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
         />
       </label>
     </div>
 
-    <!-- Step 4 — Review -->
+    <!-- Step 4, Review -->
     <div v-if="step === 4" class="grid gap-3">
       <div class="itta-card p-4">
         <div class="text-[10px] font-bold text-gold tracking-wider mb-2">TO</div>
@@ -479,13 +479,13 @@ async function submit() {
             >Pick from {{ fashionerName }}'s catalog (will choose during chat)</template
           >
           <template v-else-if="designKind === 'fashion-id'"
-            >Fashion ID: {{ designIdInput || '—' }}</template
+            >Fashion ID: {{ designIdInput || ', ' }}</template
           >
           <template v-else-if="designKind === 'upload'"
             >Reference photos (to be uploaded next)</template
           >
           <template v-else-if="designKind === 'description'">{{
-            designDescription || '—'
+            designDescription || ', '
           }}</template>
         </div>
       </div>
@@ -503,7 +503,7 @@ async function submit() {
             {{ attachedComplete }}% complete
           </span>
         </div>
-        <div v-else class="text-sm text-coral">No profile attached — set one up before sending.</div>
+        <div v-else class="text-sm text-coral">No profile attached, set one up before sending.</div>
       </div>
       <div class="itta-card p-4">
         <div class="text-[10px] font-bold text-gold tracking-wider mb-2">BUDGET &amp; TIMELINE</div>

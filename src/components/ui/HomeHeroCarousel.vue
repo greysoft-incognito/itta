@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Home hero carousel — swipeable, clickable, no arrows.
+// Home hero carousel, swipeable, clickable, no arrows.
 // Native CSS scroll-snap for swipe; auto-rotates every ~5s, pauses on touch.
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';

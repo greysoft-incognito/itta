@@ -139,7 +139,7 @@ const tabs = [
       v-if="!savedFashioners.length"
       icon="wishlist"
       title="No fashioners followed"
-      body="Follow fashioners whose work you love — you'll see updates from them and they'll surface first when you search."
+      body="Follow fashioners whose work you love, you'll see updates from them and they'll surface first when you search."
     />
     <div v-else class="grid grid-cols-2 gap-3 stagger">
       <FashionerCard

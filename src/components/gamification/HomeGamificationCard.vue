@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Restrained replacement for the original auto-rotating GamificationBanner.
-// Shows a single, calmly-chosen "moment" — claimables first, then tier
-// progress, then streak status. No auto-rotation, no carousel — one tile.
+// Shows a single, calmly-chosen "moment", claimables first, then tier
+// progress, then streak status. No auto-rotation, no carousel, one tile.
 // Designed to feel native to the new dashboards, not a billboard.
 
 import { computed } from 'vue';
@@ -29,10 +29,10 @@ const moment = computed<Moment | null>(() => {
     return {
       kind: 'claim',
       title: `${game.claimableCount} reward${game.claimableCount === 1 ? '' : 's'} ready`,
-      body: 'Tap to claim — coins land in your balance.',
+      body: 'Tap to claim, coins land in your balance.',
     };
   }
-  // 2. Streak save — engine sets lastOpenDate; if it's not today, the streak is at risk
+  // 2. Streak save, engine sets lastOpenDate; if it's not today, the streak is at risk
   const today = new Date().toISOString().slice(0, 10);
   if (game.streak && game.streak.lastOpenDate !== today && game.streak.current >= 3) {
     return {
@@ -49,7 +49,7 @@ const moment = computed<Moment | null>(() => {
       body: 'Keep earning XP to level up your tier.',
     };
   }
-  // 4. Max-tier fallback — celebrate the plateau
+  // 4. Max-tier fallback, celebrate the plateau
   return {
     kind: 'first-touch',
     title: `You're at the top: ${game.tierDef.label}`,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Design product page — proper e-commerce layout (carousel up · details below) with
+// Design product page, proper e-commerce layout (carousel up · details below) with
 // rating, sold count, variants, reviews, and related designs.
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
@@ -110,7 +110,7 @@ onMounted(async () => {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="design">
-    <!-- Sticky header — back left, search + share right. Fades to solid white. -->
+    <!-- Sticky header, back left, search + share right. Fades to solid white. -->
     <header
       class="sticky top-0 inset-x-0 z-30 px-5 pb-2 flex items-center justify-between gap-2 transition-colors duration-150"
       :class="dark ? 'text-navy-1' : 'text-white'"
@@ -134,7 +134,7 @@ onMounted(async () => {
       </div>
     </header>
 
-    <!-- Image carousel — extends UP behind the sticky header. Wishlist heart
+    <!-- Image carousel, extends UP behind the sticky header. Wishlist heart
          sits in the carousel's bottom-right via the #bottomRight slot. -->
     <div
       ref="heroEl"
@@ -192,7 +192,7 @@ onMounted(async () => {
       </div>
       <div class="mt-3 flex items-baseline gap-2">
         <span class="font-display text-3xl font-extrabold text-navy-1">
-          {{ isPremium ? '——' : formatNaira(design.price) }}
+          {{ isPremium ? ', , ' : formatNaira(design.price) }}
         </span>
         <span class="text-xs text-ink-3">starting price</span>
       </div>
@@ -230,7 +230,7 @@ onMounted(async () => {
       <h3 class="text-xs font-bold text-ink-3 tracking-wider mb-2">ABOUT THIS DESIGN</h3>
       <p class="text-sm text-ink-2 leading-relaxed">
         Curated piece from <strong class="text-ink-1">{{ fashioner?.name }}</strong
-        >. The design is fully bespoke — you'll be measured, fabric selected, and the cut adjusted
+        >. The design is fully bespoke, you'll be measured, fabric selected, and the cut adjusted
         to your body. Use this as a starting point or send the Fashion ID directly to any fashioner.
       </p>
     </section>

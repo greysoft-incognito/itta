@@ -218,7 +218,7 @@ async function submitExtension(payload: { toPromisedDate: string; reason: string
               to protect your reliability
             </template>
             <template v-else-if="deadline.state === 'overdue'">
-              {{ Math.abs(deadline.daysLeft) }} day{{ deadline.daysLeft === -1 ? '' : 's' }} overdue — this is hurting your rating
+              {{ Math.abs(deadline.daysLeft) }} day{{ deadline.daysLeft === -1 ? '' : 's' }} overdue, this is hurting your rating
             </template>
             <template v-else>
               Final deadline {{ new Date(deadline.finalDeadline).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' }) }}

@@ -20,9 +20,9 @@ const seweePlusFeatures = [
 
 const fashionerProFeatures = [
   { icon: '⚡', title: 'Boosted search visibility', body: 'Your profile ranks higher in Sewee discovery.' },
-  { icon: '🥇', title: 'PRO badge', body: 'Trust signal — Sewees pick PRO fashioners 3× more often.' },
+  { icon: '🥇', title: 'PRO badge', body: 'Trust signal, Sewees pick PRO fashioners 3× more often.' },
   { icon: '💎', title: 'Premium catalogs', body: 'Gate part of your portfolio behind Itta Plus.' },
-  { icon: '📊', title: 'Advanced analytics', body: 'See profile views, conversion, churn — all in one place.' },
+  { icon: '📊', title: 'Advanced analytics', body: 'See profile views, conversion, churn, all in one place.' },
   { icon: '✨', title: 'Featured placement', body: 'Periodic placement on the home carousel.' },
   { icon: '♾️', title: 'Unlimited bids', body: 'Bid on as many public posts as you want.' },
 ];
@@ -50,12 +50,12 @@ const monthlyPrice = computed(() => (isFashioner.value ? 4500 : 2500));
     </div>
   </HeroShell>
 
-  <!-- Features -->
-  <section class="px-5 py-6 grid gap-3">
+  <!-- Features, edge-to-edge list, hairline separators. -->
+  <section class="bg-white border-y border-line/50 mt-4">
     <article
-      v-for="f in features"
+      v-for="(f, i) in features"
       :key="f.title"
-      class="bg-white border border-line rounded-card p-4 flex gap-3"
+      :class="['px-5 py-4 flex gap-3', i > 0 && 'border-t border-line/50']"
     >
       <span class="text-2xl flex-shrink-0">{{ f.icon }}</span>
       <div class="flex-1 min-w-0">

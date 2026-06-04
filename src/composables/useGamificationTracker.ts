@@ -20,11 +20,11 @@ export interface TrackResult {
 }
 
 export interface TrackOpts {
-  /** Idempotency key — replays of the same source action drop. */
+  /** Idempotency key, replays of the same source action drop. */
   key?: string;
   meta?: Record<string, string | number | boolean>;
   at?: string;
-  /** Restrict to a role — silent no-op if signed-in user is the other side. */
+  /** Restrict to a role, silent no-op if signed-in user is the other side. */
   forRole?: UserRole;
   /** Suppress the per-earn toast (caller will surface coins their own way). */
   silent?: boolean;
@@ -98,7 +98,7 @@ export function useGamificationTracker() {
     }
 
     if (result.tieredUp) {
-      // Tier-up grants a fixed coin bonus via the engine — celebrate with the
+      // Tier-up grants a fixed coin bonus via the engine, celebrate with the
       // bigger burst variant. The CoinBurst pulls the amount from the delta
       // since the tier-up coins land on the same track() call.
       ui.coinBurst(result.coinsDelta || 100, 'tier-up');
@@ -125,7 +125,7 @@ export function useGamificationTracker() {
         kind: 'reward-ready',
         priority: 30,
         title: 'Reward ready',
-        body: 'You finished a quest — claim your coins.',
+        body: 'You finished a quest, claim your coins.',
         ctaLabel: 'Claim',
         ctaHref: '/rewards',
         meta: { count: after.claimable },
@@ -145,7 +145,7 @@ export function useGamificationTracker() {
         kind: 'invite-prompt',
         priority: 50,
         title: type === 'five-star-received' ? 'Riding the high?' : 'Order delivered ✨',
-        body: 'Invite a friend with your Fashion ID — you both earn coins on their first order.',
+        body: 'Invite a friend with your Fashion ID, you both earn coins on their first order.',
         ctaLabel: 'Invite via Fashion ID',
         ctaHref: '/rewards/invite',
       });

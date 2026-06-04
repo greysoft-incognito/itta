@@ -60,7 +60,7 @@ function createNew() {
 
     <div class="font-display text-2xl mb-1">Trending styles</div>
     <div class="text-xs text-white/45">
-      What Sewees are commissioning. Tap to view — or post your own.
+      What Sewees are commissioning. Tap to view, or post your own.
     </div>
   </HeroShell>
 
@@ -81,7 +81,7 @@ function createNew() {
     </button>
   </div>
 
-  <!-- List — twitter-style feed: full-bleed, hairline separators, no gap. -->
+  <!-- List, twitter-style feed: full-bleed, hairline separators, no gap. -->
   <section class="pb-8">
     <template v-if="loading">
       <SewPostCardSkeleton v-for="i in 3" :key="i" variant="flat" />
@@ -90,7 +90,7 @@ function createNew() {
       v-else-if="!posts.length"
       icon="posts"
       title="No posts match"
-      body="Try a different filter, or be the first to post — fashioners are watching this feed."
+      body="Try a different filter, or be the first to post, fashioners are watching this feed."
     >
       <button class="text-sm font-bold text-navy-1" @click="createNew">Create a post →</button>
     </AppEmptyState>

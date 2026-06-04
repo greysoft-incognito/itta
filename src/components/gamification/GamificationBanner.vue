@@ -53,7 +53,7 @@ const slides = computed<Slide[]>(() => {
       priority: 100,
       eyebrow: 'READY TO CLAIM',
       headline: `${claim} reward${claim > 1 ? 's' : ''} waiting`,
-      sub: 'Tap to collect — adds to your balance and your tier.',
+      sub: 'Tap to collect, adds to your balance and your tier.',
       cta: 'Claim now',
       href: '/rewards',
       value: claim,
@@ -81,7 +81,7 @@ const slides = computed<Slide[]>(() => {
       priority: 80,
       eyebrow: `${streak} DAYS`,
       headline: `Multiplier ×${mult} unlocked`,
-      sub: 'Open daily to keep your streak — and the bonus.',
+      sub: 'Open daily to keep your streak, and the bonus.',
       cta: "Today's quests",
       href: '/rewards',
       value: streak,
@@ -152,7 +152,7 @@ const slides = computed<Slide[]>(() => {
       priority: 10,
       eyebrow: 'YOUR LADDER',
       headline: `You're a ${tier.label}`,
-      sub: tp?.next ? `${tp.xpPct}% to ${tp.next.label}` : 'Max tier — atelier of atelier.',
+      sub: tp?.next ? `${tp.xpPct}% to ${tp.next.label}` : 'Max tier, atelier of atelier.',
       cta: 'Open Rewards',
       href: '/rewards',
       tierLabel: tier.label,
@@ -230,7 +230,7 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
         :key="current.id"
         class="relative z-10 flex items-stretch gap-4 px-4 py-4 min-h-[132px]"
       >
-        <!-- Left visual zone — kind-specific -->
+        <!-- Left visual zone, kind-specific -->
         <div class="shrink-0 flex items-center justify-center w-[88px]">
           <!-- CLAIM: stack of coins, top spinning slowly + halo -->
           <div v-if="current.kind === 'claim'" class="relative w-16 h-16">

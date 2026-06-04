@@ -12,7 +12,7 @@ export interface ZoneMeta {
   // SVG dot position in the 160×380 viewBox
   x: number;
   y: number;
-  // Accepted range in cm — used to validate input
+  // Accepted range in cm, used to validate input
   minCm: number;
   maxCm: number;
 }
@@ -48,7 +48,7 @@ export const ZONES: ZoneMeta[] = [
     short: 'Waist',
     sub: 'Narrowest part of torso',
     guide:
-      'Find the narrowest part of your waist (usually just above the navel). Wrap the tape comfortably — not tight.',
+      'Find the narrowest part of your waist (usually just above the navel). Wrap the tape comfortably, not tight.',
     x: 80,
     y: 146,
     minCm: 50,

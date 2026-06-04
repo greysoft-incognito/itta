@@ -12,7 +12,7 @@ interface Props {
   fashionerName: string;
   /** ISO date the fashioner promised in the bid. */
   promisedDate: string;
-  /** Started-at — usually "now" when the bid is being accepted. */
+  /** Started-at, usually "now" when the bid is being accepted. */
   startedAt: string;
 }
 const props = defineProps<Props>();
@@ -70,7 +70,7 @@ function confirm() {
   <AppBottomSheet
     :model-value="modelValue"
     title="Set the hard-stop"
-    sub="Latest you'll accept delivery — no later than this."
+    sub="Latest you'll accept delivery, no later than this."
     @update:model-value="emit('update:modelValue', $event)"
   >
     <div class="px-1 grid gap-5 pb-2">
@@ -106,7 +106,7 @@ function confirm() {
         <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-1">YOUR HARD-STOP</div>
         <div class="font-display text-xl font-extrabold text-navy-1">{{ hardStopFmt }}</div>
         <p class="text-[11px] text-ink-2 mt-1.5 leading-snug">
-          Delivery after this counts as breach — it hurts {{ fashionerName }}'s reliability
+          Delivery after this counts as breach, it hurts {{ fashionerName }}'s reliability
           score and you can dispute. They can ask to extend before then.
         </p>
       </div>

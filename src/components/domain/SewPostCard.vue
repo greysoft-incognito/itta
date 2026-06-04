@@ -27,7 +27,7 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
 </script>
 
 <template>
-  <!-- FLAT — edge-to-edge twitter-style row. Whole card is the affordance,
+  <!-- FLAT, edge-to-edge twitter-style row. Whole card is the affordance,
        no "View post" button, bid count sits inline with the meta row.
        The bottom hairline is intentionally half-opacity so it reads as a
        quiet divider, not a hard line. -->
@@ -93,7 +93,7 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
       variant === 'full' ? 'p-4' : 'p-3.5',
     ]"
   >
-    <!-- Caption (header + body + tags) — UP -->
+    <!-- Caption (header + body + tags), UP -->
     <header class="flex items-center gap-2.5 mb-2.5">
       <RouterLink
         :to="`/sewees/${post.seweeId}`"
@@ -126,7 +126,7 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
       </span>
     </div>
 
-    <!-- Visuals — DOWN. Uploaded images + resolved tagged-style visuals. -->
+    <!-- Visuals, DOWN. Uploaded images + resolved tagged-style visuals. -->
     <div v-if="visibleVisuals.length" class="grid grid-cols-3 gap-1.5 mb-2.5">
       <div
         v-for="(v, i) in visibleVisuals"

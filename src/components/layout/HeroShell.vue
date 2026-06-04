@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// HeroShell — a navy-gradient hero block + a *transparent* sticky action bar
+// HeroShell, a navy-gradient hero block + a *transparent* sticky action bar
 // that floats over it. The hero extends UP behind the action bar (via negative
 // margin) so the hero's doodles + gradient read as one continuous component.
 //
@@ -47,7 +47,7 @@ const headerStyle = computed(() => ({
 </script>
 
 <template>
-  <!-- Sticky header — transparent over the hero, fades to solid white as the
+  <!-- Sticky header, transparent over the hero, fades to solid white as the
        hero scrolls past. Icons + title flip from white → navy at midpoint. -->
   <header
     :class="[
@@ -66,7 +66,7 @@ const headerStyle = computed(() => ({
     </div>
   </header>
 
-  <!-- Hero block — extends UP behind the action bar via negative margin, so the
+  <!-- Hero block, extends UP behind the action bar via negative margin, so the
        gradient + HeroDecor doodles read as one component with the nav above. -->
   <section
     ref="heroEl"

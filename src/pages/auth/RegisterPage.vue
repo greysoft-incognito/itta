@@ -28,7 +28,7 @@ const password = ref('');
 const loading = ref(false);
 const error = ref<string | null>(null);
 
-// Simple password strength heuristic — lights up segments as criteria are met.
+// Simple password strength heuristic, lights up segments as criteria are met.
 const passwordStrength = computed(() => {
   const p = password.value;
   let score = 0;
@@ -105,7 +105,7 @@ async function submit() {
         </h1>
       </div>
 
-      <!-- Selected role chip — confirms what they picked + lets them switch. -->
+      <!-- Selected role chip, confirms what they picked + lets them switch. -->
       <div
         class="relative z-10 mt-6 bg-white/[0.07] border border-white/15 rounded-card p-3.5 flex items-center gap-3"
       >
@@ -183,7 +183,7 @@ async function submit() {
           required
           :error="error ?? undefined"
         />
-        <!-- Strength meter — 4 segments, fills as criteria are met. -->
+        <!-- Strength meter, 4 segments, fills as criteria are met. -->
         <div v-if="password.length > 0" class="flex items-center gap-2 mt-2 px-0.5">
           <div class="flex-1 flex gap-1">
             <span

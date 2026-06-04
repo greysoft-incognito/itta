@@ -68,7 +68,7 @@ function defaultLabel(stage: MilestoneStage): string {
       <div
         v-if="i < stages.length - 1"
         :class="[
-          'absolute top-[5px] left-1/2 right-[-50%] h-0.5 z-0',
+          'absolute top-[4px] left-1/2 right-[-50%] h-0.5 z-0',
           s.done ? 'bg-teal' : 'bg-line',
         ]"
       />

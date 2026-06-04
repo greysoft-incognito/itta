@@ -1,5 +1,5 @@
 // Smooth RAF count-up tween. Tracks a reactive target and tweens the displayed value
-// over `durationMs` whenever the target changes. Used for the coin chip — but generic.
+// over `durationMs` whenever the target changes. Used for the coin chip, but generic.
 
 import { ref, watch, onUnmounted, type Ref } from 'vue';
 

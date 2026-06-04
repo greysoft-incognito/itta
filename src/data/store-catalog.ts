@@ -1,4 +1,4 @@
-// Coin-store catalog (Round 9, Track D — Phase 5).
+// Coin-store catalog (Round 9, Track D, Phase 5).
 // Mock items the user can spend coins on. Real catalog will be server-owned;
 // this seeds the UI + economy until that lands.
 
@@ -22,7 +22,7 @@ export interface StoreItem {
 }
 
 export const STORE_CATALOG: StoreItem[] = [
-  // ─── Boosts — consumable, time-limited ─
+  // ─── Boosts, consumable, time-limited ─
   {
     id: 'boost:sew-post',
     category: 'boost',
@@ -44,7 +44,7 @@ export const STORE_CATALOG: StoreItem[] = [
     available: true,
   },
 
-  // ─── Cosmetics — one-time, equippable ─
+  // ─── Cosmetics, one-time, equippable ─
   {
     id: 'frame:gold',
     category: 'cosmetic',
@@ -69,7 +69,7 @@ export const STORE_CATALOG: StoreItem[] = [
     id: 'frame:plum',
     category: 'cosmetic',
     name: 'Plum profile frame',
-    description: 'Rich plum ring — premium feel.',
+    description: 'Rich plum ring, premium feel.',
     price: 200,
     emoji: '💜',
     available: true,
@@ -86,7 +86,7 @@ export const STORE_CATALOG: StoreItem[] = [
     cosmeticSlot: 'flair',
   },
 
-  // ─── Utility — small inventory bumps ─
+  // ─── Utility, small inventory bumps ─
   {
     id: 'util:freeze',
     category: 'utility',
@@ -116,7 +116,7 @@ export const STORE_CATALOG: StoreItem[] = [
     available: true,
   },
 
-  // ─── Subscription — placeholder until payments land ─
+  // ─── Subscription, placeholder until payments land ─
   {
     id: 'sub:discount',
     category: 'subscription',

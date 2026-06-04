@@ -39,13 +39,13 @@ const rows = [
     </div>
   </section>
 
-  <!-- Rows -->
-  <nav class="px-5 py-3 grid gap-2">
+  <!-- Rows, full-bleed list, shared hairlines, no card frames. -->
+  <nav class="bg-white border-b border-line/50">
     <RouterLink
       v-for="row in rows"
       :key="row.to"
       :to="row.to"
-      class="bg-white border border-line rounded-card px-4 py-3.5 flex items-center gap-3 hover:border-gold transition-colors"
+      class="px-5 py-3.5 flex items-center gap-3 border-t border-line/50 hover:bg-warm/40 transition-colors"
     >
       <span class="w-9 h-9 rounded-[12px] bg-warm grid place-items-center flex-shrink-0">
         <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

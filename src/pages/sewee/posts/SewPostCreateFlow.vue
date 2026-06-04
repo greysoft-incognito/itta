@@ -32,7 +32,7 @@ const deliveryDays = ref<string>('14');
 const location = ref('');
 const submitting = ref(false);
 
-// Bid gates (step 4) — all off by default → anyone bids.
+// Bid gates (step 4), all off by default → anyone bids.
 const gateMinRating = ref<number | null>(null);
 const gateMinReliability = ref<number | null>(null);
 const gateMinJobs = ref<number | null>(null);
@@ -59,7 +59,7 @@ function attachStyle() {
   const raw = styleIdInput.value.trim().toUpperCase();
   if (!raw) return;
   if (!isFashionId(raw)) {
-    styleIdError.value = 'Use the full ID — e.g. ITT-D-4829';
+    styleIdError.value = 'Use the full ID, e.g. ITT-D-4829';
     return;
   }
   if (taggedStyles.value.some((s) => s.fashionId === raw)) {
@@ -122,7 +122,7 @@ function canAdvance(): boolean {
     if (!(Number(deliveryDays.value) > 0)) return false;
     return true;
   }
-  // Step 3 (visuals) is always advanceable — visuals are optional.
+  // Step 3 (visuals) is always advanceable, visuals are optional.
   return true;
 }
 
@@ -163,7 +163,7 @@ async function submit() {
         : undefined,
       bidGates: bidGates.value,
     });
-    ui.toast('Sew post is live — fashioners can now bid.', 'success');
+    ui.toast('Sew post is live, fashioners can now bid.', 'success');
     await router.replace(`/sewee/posts/${post.id}`);
   } finally {
     submitting.value = false;
@@ -171,7 +171,7 @@ async function submit() {
 }
 
 const budgetLabel = computed(() =>
-  budgetKind.value === 'open' ? 'Open — fashioners propose' : formatNaira(Number(budgetAmount.value) || 0),
+  budgetKind.value === 'open' ? 'Open, fashioners propose' : formatNaira(Number(budgetAmount.value) || 0),
 );
 </script>
 
@@ -304,10 +304,10 @@ const budgetLabel = computed(() =>
       />
     </div>
 
-    <!-- Step 3 — visuals (uploads + tag-by-fashion-id) -->
+    <!-- Step 3, visuals (uploads + tag-by-fashion-id) -->
     <div v-if="step === 3" class="grid gap-5">
       <p class="text-[12px] text-ink-3 leading-snug">
-        Visuals help fashioners understand the style faster — and your post will trend better.
+        Visuals help fashioners understand the style faster, and your post will trend better.
         Upload photos, or tag a public style by its <strong class="text-ink-1">Fashion ID</strong>.
       </p>
 
@@ -387,7 +387,7 @@ const budgetLabel = computed(() =>
       </div>
     </div>
 
-    <!-- Step 4 — Who can bid? -->
+    <!-- Step 4, Who can bid? -->
     <div v-if="step === 4" class="grid gap-4">
       <p class="text-[12px] text-ink-3 leading-snug">
         Set who can bid. Leave everything off and anyone can. Sewees usually start loose and add a gate or two only if they keep getting bad bids.
@@ -467,7 +467,7 @@ const budgetLabel = computed(() =>
     <div v-if="step === 5" class="grid gap-3">
       <div class="itta-card p-4">
         <div class="text-[10px] font-bold text-gold tracking-wider mb-2">DESCRIPTION</div>
-        <div class="text-sm text-ink-1 leading-relaxed">{{ body || '—' }}</div>
+        <div class="text-sm text-ink-1 leading-relaxed">{{ body || ', ' }}</div>
       </div>
       <div class="itta-card p-4">
         <div class="text-[10px] font-bold text-gold tracking-wider mb-2">TAGS</div>

@@ -12,10 +12,10 @@ import type {
 
 // ─── Tier ladders ────────────────────────────────────────────────────────────
 // XP floor = monotonic unlock (never lost). Gates = current maintenance requirements
-// (fashioner tiers are losable — drop below a gate and you fall a tier).
+// (fashioner tiers are losable, drop below a gate and you fall a tier).
 
 export const TIER_DEFS: TierDef[] = [
-  // Sewee gem ladder (loyalty / buyer-trust) — sticky.
+  // Sewee gem ladder (loyalty / buyer-trust), sticky.
   { key: 'silver', role: 'sewee', order: 0, label: 'Silver', xpFloor: 0, tone: 'navy' },
   {
     key: 'gold',
@@ -36,7 +36,7 @@ export const TIER_DEFS: TierDef[] = [
     tone: 'teal',
   },
 
-  // Fashioner craft ladder (maker reputation) — composite-gated, losable.
+  // Fashioner craft ladder (maker reputation), composite-gated, losable.
   { key: 'apprentice', role: 'fashioner', order: 0, label: 'Apprentice', xpFloor: 0, tone: 'navy' },
   {
     key: 'tailor',
@@ -82,11 +82,11 @@ export function tierDefsFor(role: UserRole): TierDef[] {
 
 // ─── Quest catalog ───────────────────────────────────────────────────────────
 // xpReward is set ONLY for activation milestones that aren't already XP-bearing value
-// events (XP_RULES below grants XP for order-completed / reviews / referrals directly —
+// events (XP_RULES below grants XP for order-completed / reviews / referrals directly , 
 // quests on those events carry xpReward 0 to avoid double-counting).
 
 export const QUEST_DEFS: QuestDef[] = [
-  // Sewee — daily
+  // Sewee, daily
   {
     id: 'sw-d-save',
     role: 'sewee',
@@ -114,7 +114,7 @@ export const QUEST_DEFS: QuestDef[] = [
     target: 1,
     coinReward: 10,
   },
-  // Sewee — weekly
+  // Sewee, weekly
   {
     id: 'sw-w-order',
     role: 'sewee',
@@ -142,7 +142,7 @@ export const QUEST_DEFS: QuestDef[] = [
     target: 5,
     coinReward: 60,
   },
-  // Sewee — milestones
+  // Sewee, milestones
   {
     id: 'sw-m-measure',
     role: 'sewee',
@@ -182,7 +182,7 @@ export const QUEST_DEFS: QuestDef[] = [
     coinReward: 40,
   },
 
-  // Fashioner — daily
+  // Fashioner, daily
   {
     id: 'fx-d-respond',
     role: 'fashioner',
@@ -210,7 +210,7 @@ export const QUEST_DEFS: QuestDef[] = [
     target: 1,
     coinReward: 10,
   },
-  // Fashioner — weekly
+  // Fashioner, weekly
   {
     id: 'fx-w-complete',
     role: 'fashioner',
@@ -247,7 +247,7 @@ export const QUEST_DEFS: QuestDef[] = [
     target: 1,
     coinReward: 80,
   },
-  // Fashioner — milestones
+  // Fashioner, milestones
   {
     id: 'fx-m-portfolio',
     role: 'fashioner',

@@ -12,7 +12,7 @@ const props = withDefaults(defineProps<Props>(), { size: 'sm', showValue: true }
 
 const stars = computed(() => {
   const v = Math.max(0, Math.min(5, props.value));
-  // Each star is 0 / 0.5 / 1 filled — derived from the value.
+  // Each star is 0 / 0.5 / 1 filled, derived from the value.
   return Array.from({ length: 5 }, (_, i) => {
     const diff = v - i;
     if (diff >= 1) return 1;

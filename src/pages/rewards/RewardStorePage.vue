@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// /rewards/store — coin sink. Browse boosts / cosmetics / utility / sub-discount,
+// /rewards/store, coin sink. Browse boosts / cosmetics / utility / sub-discount,
 // tap to spend coins via the SpendModal confirmation sheet.
 import { computed, ref } from 'vue';
 import TopBar from '@/components/layout/TopBar.vue';
@@ -55,7 +55,7 @@ function onConfirm(item: StoreItem) {
       'pending', // user picks target from the relevant detail page later
       24,
     );
-    ui.toast(`${item.name} — apply it from a post or listing`, 'coin');
+    ui.toast(`${item.name}, apply it from a post or listing`, 'coin');
   } else {
     ui.toast(`${item.name} unlocked`, 'coin');
   }
@@ -75,7 +75,7 @@ function isOwned(item: StoreItem): boolean {
 
   <section class="px-5 pt-2 pb-8">
     <p class="text-[12px] text-ink-3 leading-snug mb-4">
-      Spend coins on boosts, cosmetics, and utility unlocks. Earnings stay non-refundable —
+      Spend coins on boosts, cosmetics, and utility unlocks. Earnings stay non-refundable , 
       no real-money equivalents until subscriptions land.
     </p>
 

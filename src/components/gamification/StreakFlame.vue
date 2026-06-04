@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Streak indicator — a small flame whose hue brightens at multiplier breakpoints (×1.25 day
+// Streak indicator, a small flame whose hue brightens at multiplier breakpoints (×1.25 day
 // 3+, ×1.5 day 7+). The flicker is intentional but restrained.
 import { computed } from 'vue';
 import { streakMultiplier } from '@/utils/gamification';

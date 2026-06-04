@@ -71,7 +71,7 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
       v-else-if="!posts.length"
       icon="posts"
       title="No posts to bid on"
-      body="Try a different filter — new posts arrive throughout the day."
+      body="Try a different filter, new posts arrive throughout the day."
     />
     <article
       v-for="p in posts"

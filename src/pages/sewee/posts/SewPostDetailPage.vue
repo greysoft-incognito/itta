@@ -50,7 +50,7 @@ const visuals = computed(() => (post.value ? postVisuals(post.value) : []));
 const budgetLabel = computed(() => {
   if (!post.value) return '';
   return post.value.budget.kind === 'open'
-    ? 'Open bid — fashioners propose price'
+    ? 'Open bid, fashioners propose price'
     : formatBudgetRange(post.value.budget.amount, undefined);
 });
 
@@ -90,7 +90,7 @@ async function shortlist(id: string) {
     href: `/fashioner/bids/${id}/messages`,
     iconTone: 'gold',
   });
-  ui.toast(`Shortlisted ${updated.fashionerName} — opening chat…`, 'success');
+  ui.toast(`Shortlisted ${updated.fashionerName}, opening chat…`, 'success');
   await router.push(`/sewee/bids/${id}/messages`);
 }
 function openChat(bidId: string) {
@@ -120,7 +120,7 @@ async function confirmAccept(hardStopDate: string) {
     forRole: 'sewee',
     key: `order-placed-${result.order.id}`,
   });
-  ui.toast(`Accepted ${result.bid.fashionerName} — order created`, 'success');
+  ui.toast(`Accepted ${result.bid.fashionerName}, order created`, 'success');
   await router.push(`/sewee/orders/${result.order.id}`);
 }
 </script>
@@ -129,7 +129,7 @@ async function confirmAccept(hardStopDate: string) {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="post">
-    <!-- Header — flows into post body (no frosted edge, no border) -->
+    <!-- Header, flows into post body (no frosted edge, no border) -->
     <section
       class="px-5 pb-3 sticky top-0 z-50 bg-white flex items-center justify-between"
       style="padding-top: max(0.75rem, env(safe-area-inset-top))"
@@ -211,7 +211,7 @@ async function confirmAccept(hardStopDate: string) {
       </dl>
     </section>
 
-    <!-- Visuals (uploaded images + tagged-style references) — DOWN -->
+    <!-- Visuals (uploaded images + tagged-style references), DOWN -->
     <section v-if="visuals.length" class="px-5 py-4 border-b border-line">
       <div class="grid grid-cols-2 gap-2">
         <RouterLink

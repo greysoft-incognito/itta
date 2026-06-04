@@ -40,7 +40,7 @@ function iconPath(kind: ActivityEvent['kind']): string {
   <component
     :is="event.href ? RouterLink : 'div'"
     :to="event.href"
-    class="flex items-start gap-3 px-4 py-3 bg-white border border-line rounded-card hover:border-gold transition-colors"
+    class="flex items-start gap-3 px-5 py-3 bg-white border-b border-line/50 hover:bg-warm/40 transition-colors"
   >
     <span :class="['w-9 h-9 rounded-[12px] grid place-items-center flex-shrink-0', toneClass[event.iconTone ?? 'navy']]">
       <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

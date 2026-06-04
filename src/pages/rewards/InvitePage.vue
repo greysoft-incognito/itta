@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// /rewards/invite — share your Fashion ID, watch pending → converted referrals
+// /rewards/invite, share your Fashion ID, watch pending → converted referrals
 // land. Engine grants +50 coins pending on signup, +200 + XP on first paid
 // order (conversion). Anti-fraud is server-side (see BACKEND_TODO.md).
 import { computed, onMounted, ref } from 'vue';
@@ -47,13 +47,13 @@ async function copyCode() {
 }
 
 async function shareNative() {
-  const text = `Join me on Itta — sew with the best fashioners. Use my code ${myFashionId.value} when you sign up.`;
+  const text = `Join me on Itta, sew with the best fashioners. Use my code ${myFashionId.value} when you sign up.`;
   const url = `https://itta.com/join?ref=${myFashionId.value}`;
   if (navigator.share) {
     try {
       await navigator.share({ title: 'Itta', text, url });
     } catch {
-      // user cancelled — ignore
+      // user cancelled, ignore
     }
   } else {
     await navigator.clipboard.writeText(`${text}\n${url}`).catch(() => undefined);
@@ -164,7 +164,7 @@ async function shareNative() {
     </div>
 
     <p class="text-[11px] text-ink-3 leading-relaxed mt-6">
-      Anti-fraud is enforced by the server — self-referral, duplicate device, and
+      Anti-fraud is enforced by the server, self-referral, duplicate device, and
       weekly invite caps don't count. Coins arrive in your balance after your
       friend's first paid order ships.
     </p>

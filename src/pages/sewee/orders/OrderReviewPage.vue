@@ -67,7 +67,7 @@ async function submit() {
   });
 
   submitting.value = false;
-  ui.toast('Review published — thank you!', 'success');
+  ui.toast('Review published, thank you!', 'success');
   await router.replace(`/sewee/orders/${order.value.id}`);
 }
 
@@ -140,7 +140,7 @@ void buildFashionId; // future use, mock review doesn't need a FashionId yet
         v-model="photos"
         :max="3"
         label="Photos (optional)"
-        hint="Show off the finished piece — boosts trust for future customers."
+        hint="Show off the finished piece, boosts trust for future customers."
       />
     </section>
 

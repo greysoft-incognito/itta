@@ -1,6 +1,6 @@
 // Delivery Deadline + Reliability matrix.
 //
-// Tailor gives a *Promised date*. The Sewee sets a *Hard-stop* — the absolute
+// Tailor gives a *Promised date*. The Sewee sets a *Hard-stop*, the absolute
 // customer cutoff. Delivery beyond the hard-stop counts as breach. The hard-
 // stop is now Sewee-defined (Round 9, Track G); when it's missing on a
 // legacy order we fall back to the auto-grace formula so old data still works.
@@ -65,7 +65,7 @@ export function deadlineState(
  *  breached    : delivered > hardStop                    → −15 − 2/day past
  *
  * `grantedExtensions` is the count of *approved* extension requests on this
- * order. The first extension is free — it resets the late-day counter (which
+ * order. The first extension is free, it resets the late-day counter (which
  * is already implicit: the matrix uses the *current* promised date which the
  * extension shifted). But 3+ extensions on a single order signal serial
  * unreliability and add a small −2 nudge.
@@ -135,7 +135,7 @@ interface DeadlineLike {
 export interface OrderDeadline {
   promisedDate: string;
   graceDays: number;
-  /** Synonym kept for back-compat — equal to `hardStopDate`. */
+  /** Synonym kept for back-compat, equal to `hardStopDate`. */
   finalDeadline: string;
   hardStopDate: string;
   deliveredDate: string | null;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Fixed bottom action bar — replaces the root bottom nav on nested pages
+// Fixed bottom action bar, replaces the root bottom nav on nested pages
 // that have a primary CTA. White surface, hairline top border, safe-area
 // padding. Default-mode button is *compact + pill-bordered* (not a filled
 // wide block) so the bar feels lighter and more refined.
@@ -49,7 +49,7 @@ const variantClass = computed(() => {
 
 <template>
   <Teleport to="body">
-    <!-- Action surface — white, thin top hairline, content centred. -->
+    <!-- Action surface, white, thin top hairline, content centred. -->
     <div
       class="fixed left-0 right-0 bottom-0 z-50 bg-white border-t border-line/50 px-5 pt-3 flex justify-center"
       style="padding-bottom: max(0.875rem, env(safe-area-inset-bottom))"

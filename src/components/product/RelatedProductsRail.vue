@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Horizontal scroll rail of related products. Designed to be product-agnostic — accepts
+// Horizontal scroll rail of related products. Designed to be product-agnostic, accepts
 // any { id, title, price, swatch, imageUrl, rating?, kind? } shape so it works for both
 // Designs and MarketProducts.
 import { useRouter } from 'vue-router';

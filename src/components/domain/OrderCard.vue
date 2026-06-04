@@ -69,9 +69,9 @@ const etaText = computed(() => {
 
 <template>
   <article
-    class="bg-white border border-line rounded-[18px] p-4 mx-5 my-2 shadow-card cursor-pointer transition-colors hover:border-gold hover:translate-x-0.5"
+    class="block bg-white px-5 py-3.5 border-b border-line/50 cursor-pointer hover:bg-warm/40 transition-colors"
   >
-    <header class="flex items-center gap-3 mb-3">
+    <header class="flex items-start gap-3 mb-3">
       <AppAvatar
         :name="order.fashionerName"
         :initials="order.fashionerAvatarInitials"
@@ -84,29 +84,28 @@ const etaText = computed(() => {
           {{ order.fashionId }} · {{ order.title }}
         </div>
       </div>
-      <span
-        :class="['text-[9px] font-extrabold px-2.5 py-1 rounded-2xl tracking-wider', statusTone]"
-      >
-        {{ statusLabel }}
-      </span>
+      <div class="flex flex-col items-end gap-1 flex-shrink-0">
+        <span
+          :class="['text-[9px] font-extrabold px-2.5 py-0.5 rounded-2xl tracking-wider', statusTone]"
+        >
+          {{ statusLabel }}
+        </span>
+        <span class="text-sm font-extrabold text-ink-1 font-display leading-none">{{
+          formatNaira(order.price)
+        }}</span>
+        <span class="text-[10px] text-ink-3 flex items-center gap-1 leading-none">
+          <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-ink-3 fill-none" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          {{ etaText }}
+        </span>
+      </div>
     </header>
     <MilestoneTracker
       :milestones="order.milestones"
       :current-stage="order.currentStage"
       compact
-      class="mb-3"
     />
-    <footer class="flex items-center justify-between pt-2.5 border-t border-line">
-      <span class="text-base font-extrabold text-ink-1 font-display">{{
-        formatNaira(order.price)
-      }}</span>
-      <span class="text-[10px] text-ink-3 flex items-center gap-1">
-        <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-ink-3 fill-none" stroke-width="2">
-          <circle cx="12" cy="12" r="10" />
-          <polyline points="12 6 12 12 16 14" />
-        </svg>
-        {{ etaText }}
-      </span>
-    </footer>
   </article>
 </template>

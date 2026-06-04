@@ -26,7 +26,7 @@ const slides: Slide[] = [
     tone: 'gold',
     eyebrow: 'YOUR BODY, REMEMBERED',
     title: 'Measure once.\nWear forever.',
-    body: 'Save your measurements once and Itta attaches them to every sew request — no more chasing tailors with tape-measure photos.',
+    body: 'Save your measurements once and Itta attaches them to every sew request, no more chasing tailors with tape-measure photos.',
   },
   {
     tone: 'teal',
@@ -38,7 +38,7 @@ const slides: Slide[] = [
     tone: 'coral',
     eyebrow: 'PICK YOUR MAKER',
     title: 'Post.\nReceive bids.\nChoose.',
-    body: 'Describe what you want sewn. Real fashioners with verified ratings bid — you pick the one that fits.',
+    body: 'Describe what you want sewn. Real fashioners with verified ratings bid, you pick the one that fits.',
   },
 ];
 
@@ -68,7 +68,7 @@ function finish() {
   try {
     window.localStorage.setItem(SEEN_KEY, '1');
   } catch {
-    /* private mode etc. — just navigate */
+    /* private mode etc., just navigate */
   }
   void router.replace('/auth/login');
 }
@@ -77,7 +77,7 @@ const isLast = computed(() => index.value === slides.length - 1);
 const nextLabel = computed(() => (isLast.value ? 'Get started' : 'Next'));
 
 onMounted(() => {
-  // Authenticated users never see onboarding/landing — go to their dashboard.
+  // Authenticated users never see onboarding/landing, go to their dashboard.
   if (auth.isAuthenticated) {
     void router.replace(auth.dashboardPath());
     return;
@@ -112,7 +112,7 @@ onMounted(() => {
       <span v-else class="w-12" />
     </header>
 
-    <!-- Slide track — full-bleed, native scroll-snap. Each slide fills the
+    <!-- Slide track, full-bleed, native scroll-snap. Each slide fills the
          remaining viewport height between header and the action footer. -->
     <div
       ref="track"
@@ -135,7 +135,7 @@ onMounted(() => {
         >
           <HeroDecor :tone="s.tone === 'gold' ? 'gold' : 'mixed'" class="opacity-30" />
 
-          <!-- Slide 1 — measurements -->
+          <!-- Slide 1, measurements -->
           <svg
             v-if="s.tone === 'gold'"
             viewBox="0 0 320 320"
@@ -166,7 +166,7 @@ onMounted(() => {
             <text x="225" y="180" font-size="12" fill="#8A7233" font-weight="700">38</text>
           </svg>
 
-          <!-- Slide 2 — milestones / order tracking -->
+          <!-- Slide 2, milestones / order tracking -->
           <svg
             v-else-if="s.tone === 'teal'"
             viewBox="0 0 320 320"
@@ -201,7 +201,7 @@ onMounted(() => {
             <circle cx="240" cy="85" r="3" fill="#0D1B2A" />
           </svg>
 
-          <!-- Slide 3 — bids -->
+          <!-- Slide 3, bids -->
           <svg
             v-else
             viewBox="0 0 320 320"

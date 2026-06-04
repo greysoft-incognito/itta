@@ -3,7 +3,7 @@
 // The composite `discoveryScore` ranks fashioners across home rails, the
 // marketplace, and search. Low scores slip toward the bottom; below a floor,
 // the fashioner is hidden from default rails (still reachable via direct
-// link or name search). Server will own the canonical version — this is the
+// link or name search). Server will own the canonical version, this is the
 // client mirror for the mock.
 
 import type { BidGateSpec, Fashioner, SewPost } from '@/types/domain';
@@ -125,7 +125,7 @@ export function fashionerEligibility(fashioner: Fashioner, post: SewPost): Eligi
   ) {
     return {
       eligible: false,
-      reason: `Reliability ${rel} is below 50 — can't bid on posts ≥ ₦100k.`,
+      reason: `Reliability ${rel} is below 50, can't bid on posts ≥ ₦100k.`,
     };
   }
   const relLabel = reliabilityLabel(rel);
@@ -142,13 +142,13 @@ export function fashionerEligibility(fashioner: Fashioner, post: SewPost): Eligi
     if (gates.minRating != null && fashioner.rating < gates.minRating) {
       return {
         eligible: false,
-        reason: `Needs ${gates.minRating}★+ rating — you're ${fashioner.rating.toFixed(1)}.`,
+        reason: `Needs ${gates.minRating}★+ rating, you're ${fashioner.rating.toFixed(1)}.`,
       };
     }
     if (gates.minReliability != null && rel < gates.minReliability) {
       return {
         eligible: false,
-        reason: `Needs ${gates.minReliability}+ reliability — you're at ${rel}.`,
+        reason: `Needs ${gates.minReliability}+ reliability, you're at ${rel}.`,
       };
     }
     if (gates.minCompletedJobs != null) {
@@ -156,7 +156,7 @@ export function fashionerEligibility(fashioner: Fashioner, post: SewPost): Eligi
       if (done < gates.minCompletedJobs) {
         return {
           eligible: false,
-          reason: `Needs ${gates.minCompletedJobs}+ completed jobs — you have ${done}.`,
+          reason: `Needs ${gates.minCompletedJobs}+ completed jobs, you have ${done}.`,
         };
       }
     }

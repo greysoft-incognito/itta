@@ -1,4 +1,4 @@
-// Pure gamification math — tier resolution, streak, period buckets, daily-cap accounting.
+// Pure gamification math, tier resolution, streak, period buckets, daily-cap accounting.
 // No data/store imports; everything is passed in so it stays testable (mirrors utils/deadline.ts).
 
 import type {

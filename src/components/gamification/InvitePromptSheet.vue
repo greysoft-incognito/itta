@@ -71,7 +71,7 @@ function openInvite() {
           </button>
         </div>
 
-        <!-- Close icon — circular, BELOW the card (matches the reference). -->
+        <!-- Close icon, circular, BELOW the card (matches the reference). -->
         <button
           type="button"
           class="mt-5 w-11 h-11 rounded-full border-2 border-white/70 text-white grid place-items-center hover:bg-white/10 transition-colors"

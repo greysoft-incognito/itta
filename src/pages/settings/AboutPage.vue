@@ -25,23 +25,22 @@ const links = [
     <p class="text-sm text-ink-3 mt-3">Version 0.1.0 · Prototype build</p>
   </section>
 
-  <section class="px-5 pb-6">
-    <div class="itta-card overflow-hidden">
-      <button
-        v-for="(l, i) in links"
-        :key="l.label"
-        type="button"
-        :class="['w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-warm transition-colors', i > 0 && 'border-t border-line']"
-      >
-        <div>
-          <div class="text-sm font-semibold text-ink-1">{{ l.label }}</div>
-          <div v-if="l.sub" class="text-[12px] text-ink-3">{{ l.sub }}</div>
-        </div>
-        <span class="text-lg text-ink-3">›</span>
-      </button>
-    </div>
-    <p class="text-center text-[11px] text-ink-3 mt-6 leading-relaxed">
-      Built with care in Lagos 🇳🇬<br />© 2026 Itta. All rights reserved.
-    </p>
+  <section class="bg-white border-y border-line/50">
+    <button
+      v-for="(l, i) in links"
+      :key="l.label"
+      type="button"
+      :class="['w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-warm/40 transition-colors', i > 0 && 'border-t border-line/50']"
+    >
+      <div>
+        <div class="text-sm font-semibold text-ink-1">{{ l.label }}</div>
+        <div v-if="l.sub" class="text-[12px] text-ink-3">{{ l.sub }}</div>
+      </div>
+      <span class="text-lg text-ink-3">›</span>
+    </button>
   </section>
+
+  <p class="text-center text-[11px] text-ink-3 mt-6 mb-8 leading-relaxed px-5">
+    Built with care in Lagos 🇳🇬<br />© 2026 Itta. All rights reserved.
+  </p>
 </template>

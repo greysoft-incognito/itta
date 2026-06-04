@@ -52,7 +52,7 @@ async function save() {
   if (!auth.user || saving.value) return;
   saving.value = true;
   try {
-    // Mock save — mutate the auth user record in-place. Real backend swap point.
+    // Mock save, mutate the auth user record in-place. Real backend swap point.
     auth.user.name = name.value.trim() || auth.user.name;
     auth.user.location = location.value.trim() || auth.user.location;
     auth.user.avatarUrl = avatarImages.value[0];

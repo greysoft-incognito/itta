@@ -1,8 +1,8 @@
 <script setup lang="ts">
 interface Props {
-  /** width — Tailwind w-* utility or arbitrary, e.g. 'w-1/2' or 'w-[80px]' */
+  /** width, Tailwind w-* utility or arbitrary, e.g. 'w-1/2' or 'w-[80px]' */
   w?: string;
-  /** height — Tailwind h-* utility */
+  /** height, Tailwind h-* utility */
   h?: string;
   /** Round corners: 'sm' (default), 'md', 'lg', 'full' */
   rounded?: 'sm' | 'md' | 'lg' | 'full';
