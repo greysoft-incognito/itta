@@ -815,7 +815,7 @@ export const mockReadyMade: MarketProduct[] = [
     rating: 4.8,
     reviewCount: 56,
     soldCount: 124,
-    images: [squareImage('rm-001-a'), squareImage('rm-001-b'), squareImage('rm-001-c')],
+    images: [designImage('rm-001-a'), designImage('rm-001-b'), designImage('rm-001-c')],
     variants: [
       { id: 'rm-001-navy', label: 'Navy & gold', swatch: swatch('#0B1B3A', '#16284D', '#C9A84C') },
       { id: 'rm-001-onyx', label: 'Onyx', swatch: swatch('#0A0A0A', '#1A1A1A', '#3A3A3A') },
@@ -848,7 +848,7 @@ export const mockReadyMade: MarketProduct[] = [
     rating: 4.6,
     reviewCount: 41,
     soldCount: 188,
-    images: [squareImage('rm-003-a'), squareImage('rm-003-b')],
+    images: [designImage('rm-003-a'), designImage('rm-003-b')],
     variants: [
       { id: 'rm-003-rust', label: 'Rust', swatch: swatch('#8B4513', '#A0522D', '#CD853F') },
       { id: 'rm-003-violet', label: 'Violet', swatch: swatch('#3A1A3A', '#5A2A5A', '#8A4080') },
@@ -930,7 +930,7 @@ export const mockAccessories: MarketProduct[] = [
     rating: 4.9,
     reviewCount: 38,
     soldCount: 220,
-    images: [squareImage('acc-001-a'), squareImage('acc-001-b')],
+    images: [designImage('acc-001-a'), designImage('acc-001-b')],
     variants: [
       { id: 'acc-001-gold', label: 'Gold', swatch: swatch('#D4AF37', '#DAA520', '#8B6914') },
       { id: 'acc-001-burgundy', label: 'Burgundy', swatch: swatch('#5C0F1A', '#8B1F32', '#C0445A') },
@@ -1047,7 +1047,7 @@ export const mockSewPosts: SewPost[] = [
     location: 'Lagos',
     createdAt: hoursAgo(1),
     bidCount: 4,
-    images: [squareImage('post-009-a'), squareImage('post-009-b')],
+    images: [designImage('post-009-a'), designImage('post-009-b')],
     taggedStyleIds: [buildFashionId('D', 1058)],
   },
   {
@@ -1114,7 +1114,7 @@ export const mockSewPosts: SewPost[] = [
     location: 'Ibadan',
     createdAt: daysAgo(3),
     bidCount: 7,
-    images: [squareImage('post-005-a')],
+    images: [designImage('post-005-a')],
   },
   {
     id: 'post-006',
@@ -1906,7 +1906,7 @@ export function resolveStyleByFashionId(fashionId: FashionId): ResolvedStyle | u
       fashionId,
       label: d.title,
       swatch: d.swatch,
-      imageUrl: d.imageUrl ?? squareImage(`design-${d.id}`),
+      imageUrl: d.imageUrl ?? designImage(`design-${d.id}`),
     };
   }
   const f = mockFabrics.find((x) => x.fashionId === fashionId);
@@ -2270,11 +2270,11 @@ const reviewBodyPool = [
   mockNotifications.push(...extraSewee, ...extraFashioner);
 })();
 
-// Milestone photos on completed orders (picsum)
+// Milestone photos on completed orders, deterministic via designImage seed
 (function seedMilestonePhotos() {
   const photoForMs = (orderId: string, stage: string, count: number) =>
     Array.from({ length: count }, (_, i) =>
-      `https://picsum.photos/seed/${encodeURIComponent(`ms-${orderId}-${stage}-${i}`)}/400/400`,
+      designImage(`ms-${orderId}-${stage}-${i}`),
     );
   for (const o of mockOrders) {
     if (o.status !== 'completed') continue;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import AppBadge from '@/components/ui/AppBadge.vue';
-import { designImage, squareImage } from '@/utils/images';
+import { designImage } from '@/utils/images';
 import type { Catalog } from '@/types/domain';
 
 interface Props {
@@ -11,7 +11,7 @@ const props = defineProps<Props>();
 
 // 3 stable preview images derived from the catalog id
 const previews = computed(() => [0, 1, 2].map((i) => designImage(`cat-${props.catalog.id}-${i}`)));
-const coverImage = computed(() => squareImage(`cover-${props.catalog.id}`));
+const coverImage = computed(() => designImage(`cover-${props.catalog.id}`));
 </script>
 
 <template>

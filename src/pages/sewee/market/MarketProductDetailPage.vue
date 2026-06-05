@@ -22,7 +22,7 @@ import { fashionersApi } from '@/services/api/fashioners';
 import { findProductReviews, relatedMarketProducts } from '@/data/mock';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
-import { squareImage } from '@/utils/images';
+import { squareImage, designImage } from '@/utils/images';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 import type { MarketProduct, Fashioner, ProductReview } from '@/types/domain';
 
@@ -74,7 +74,7 @@ const images = computed(() => {
   if (!p) return [];
   if (p.images?.length) return p.images;
   if (p.imageUrl) return [p.imageUrl];
-  return [squareImage(`market-${p.id}`)];
+  return [p.kind === 'fabric' ? squareImage(`market-${p.id}`) : designImage(`market-${p.id}`)];
 });
 const quantityLabel = computed(() =>
   product.value?.kind === 'fabric' ? (product.value.unit ?? 'unit') : 'qty',
