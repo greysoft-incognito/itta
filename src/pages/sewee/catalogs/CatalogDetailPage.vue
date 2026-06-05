@@ -52,7 +52,9 @@ function viewFashioner() {
       />
       <div
         class="absolute inset-0 mix-blend-multiply opacity-60"
-        :style="{ background: catalog.previewSwatches[0] || 'linear-gradient(160deg,#0D1B2A,#1B2D45)' }"
+        :style="{
+          background: catalog.previewSwatches[0] || 'linear-gradient(160deg,#0D1B2A,#1B2D45)',
+        }"
       />
       <div class="absolute inset-0 bg-navy-1/40" />
       <div class="relative z-10 flex items-center justify-between mb-5">
@@ -70,17 +72,26 @@ function viewFashioner() {
     </section>
 
     <!-- Fashioner row -->
-    <button type="button" class="w-full px-5 py-3.5 flex items-center gap-3 border-b border-line hover:bg-warm transition-colors" @click="viewFashioner">
+    <button
+      type="button"
+      class="w-full px-5 py-3.5 flex items-center gap-3 border-b border-line hover:bg-warm transition-colors"
+      @click="viewFashioner"
+    >
       <AppAvatar :name="fashioner.name" size="sm" tone="navy" />
       <div class="flex-1 text-left min-w-0">
         <div class="text-sm font-bold text-ink-1 truncate">{{ fashioner.name }}</div>
-        <div class="text-[11px] text-ink-3">★ {{ fashioner.rating.toFixed(1) }} ({{ fashioner.reviewCount }})</div>
+        <div class="text-[11px] text-ink-3">
+          ★ {{ fashioner.rating.toFixed(1) }} ({{ fashioner.reviewCount }})
+        </div>
       </div>
       <span class="text-lg text-ink-3">›</span>
     </button>
 
     <!-- Premium gate notice -->
-    <div v-if="isPremium" class="mx-5 mt-4 mb-2 bg-gold-light border border-gold/30 rounded-card p-4">
+    <div
+      v-if="isPremium"
+      class="mx-5 mt-4 mb-2 bg-gold-light border border-gold/30 rounded-card p-4"
+    >
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-[14px] bg-gold grid place-items-center flex-shrink-0">
           <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-navy-1 fill-none" stroke-width="2">
@@ -91,7 +102,8 @@ function viewFashioner() {
         <div class="flex-1">
           <div class="text-sm font-bold text-navy-1">Premium catalog</div>
           <div class="text-[12px] text-gold-dark mt-0.5 leading-relaxed">
-            Designs in this catalog are gated behind <strong>Itta Plus</strong>. Subscribe to unlock full design previews and pricing.
+            Designs in this catalog are gated behind <strong>Itta Plus</strong>. Subscribe to unlock
+            full design previews and pricing.
           </div>
           <button type="button" class="mt-2.5 text-[12px] font-bold text-navy-1 underline">
             Learn about Itta Plus →
@@ -102,7 +114,9 @@ function viewFashioner() {
 
     <!-- Designs grid -->
     <section class="px-5 pt-3 pb-8">
-      <div v-if="!designs.length" class="text-center text-ink-3 text-sm py-10">No designs in this catalog yet.</div>
+      <div v-if="!designs.length" class="text-center text-ink-3 text-sm py-10">
+        No designs in this catalog yet.
+      </div>
       <div class="grid grid-cols-2 gap-3 stagger">
         <div v-for="d in designs" :key="d.id" class="design-cell" @click="openDesign(d.id)">
           <DesignCard :design="d" class="!w-full !h-[260px]" />

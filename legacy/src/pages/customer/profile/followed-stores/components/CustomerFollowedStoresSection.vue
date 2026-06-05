@@ -35,10 +35,28 @@ import BaseCard from 'components/base/BaseCard.vue';
 const router = useRouter();
 
 const stores = [
-  { id: 'st-001', initials: 'AF', name: 'Ariya Fabrics', category: 'Premium Fabrics', location: 'Lagos' },
-  { id: 'st-002', initials: 'TB', name: 'Tailor Base', category: 'Ready-to-wear', location: 'Abuja' },
+  {
+    id: 'st-001',
+    initials: 'AF',
+    name: 'Ariya Fabrics',
+    category: 'Premium Fabrics',
+    location: 'Lagos',
+  },
+  {
+    id: 'st-002',
+    initials: 'TB',
+    name: 'Tailor Base',
+    category: 'Ready-to-wear',
+    location: 'Abuja',
+  },
   { id: 'st-003', initials: 'CL', name: 'City Loom', category: 'Casual Wear', location: 'Ibadan' },
-  { id: 'st-004', initials: 'HL', name: 'Heritage Line', category: 'Traditional', location: 'Port Harcourt' },
+  {
+    id: 'st-004',
+    initials: 'HL',
+    name: 'Heritage Line',
+    category: 'Traditional',
+    location: 'Port Harcourt',
+  },
   { id: 'st-005', initials: 'KK', name: 'Kid Kulture', category: 'Kids', location: 'Enugu' },
 ];
 

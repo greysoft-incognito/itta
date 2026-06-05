@@ -18,7 +18,9 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+  <section
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+  >
     <BackButton fallback="/sewee" />
     <h1 class="text-base font-bold text-ink-1">Activity</h1>
     <span class="w-9 h-9" />
@@ -26,7 +28,11 @@ onMounted(async () => {
 
   <section class="px-5 py-4 grid gap-2.5">
     <template v-if="loading">
-      <div v-for="i in 5" :key="i" class="flex items-start gap-3 px-4 py-3 bg-white border border-line rounded-card">
+      <div
+        v-for="i in 5"
+        :key="i"
+        class="flex items-start gap-3 px-4 py-3 bg-white border border-line rounded-card"
+      >
         <AppSkeleton w="w-9" h="h-9" rounded="md" />
         <div class="flex-1">
           <AppSkeleton w="w-2/3" h="h-3" />

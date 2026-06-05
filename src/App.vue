@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { watch } from 'vue';
+import { onBeforeMount, watch } from 'vue';
 import { RouterView } from 'vue-router';
 import AppToastHost from '@/components/ui/AppToastHost.vue';
 import CoinBurstHost from '@/components/gamification/CoinBurstHost.vue';
 import GamificationHost from '@/components/gamification/GamificationHost.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useGamificationStore } from '@/stores/gamification';
+import { initImages } from './utils/images';
 
 const auth = useAuthStore();
 const game = useGamificationStore();
+onBeforeMount(async () => {
+  await initImages();
+});
 
 function syncGamification() {
   if (auth.isAuthenticated && auth.user && auth.role) {
