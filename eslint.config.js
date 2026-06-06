@@ -1,7 +1,7 @@
 import eslint from '@eslint/js';
 import pluginVue from 'eslint-plugin-vue';
-import vueTsEslintConfig from '@vue/eslint-config-typescript';
 import prettierConfig from '@vue/eslint-config-prettier';
+import vueTsEslintConfig from '@vue/eslint-config-typescript';
 
 export default [
   {
@@ -13,6 +13,7 @@ export default [
   prettierConfig,
   {
     rules: {
+      '@vue/eslint-config-prettier': ['warn', { 'space-before-function-paren': false }],
       'vue/multi-word-component-names': 'off',
       'vue/no-unused-vars': ['warn', { ignorePattern: '^_' }],
       '@typescript-eslint/no-unused-vars': [

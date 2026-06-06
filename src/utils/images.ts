@@ -14,7 +14,7 @@ const portraitFiles = import.meta.glob('../assets/fashion/portraits/*.jpeg');
 const PORTRAITS: readonly string[] = Object.keys(portraitFiles)
   .map((e) => e.match(/\/(\w+)\.\w+$/)?.[1] ?? '')
   .filter(Boolean);
-console.log(PORTRAITS);
+
 // const PORTRAITS: readonly string[] = [
 //   // Nigerian / Black portraits, mostly head-and-shoulders.
 //   '37038752',
