@@ -1,0 +1,263 @@
+<script setup lang="ts">
+// KYC wizard. Tier 1 has 4 steps (info → NIN → selfie → review), Tier 2 has
+// 3 more (BVN → address → review). Identity fields auto-prefill from the
+// Person's existing identity so the second tier doesn't ask twice.
+import { computed, ref, watch } from 'vue';
+import AppButton from '@/components/ui/AppButton.vue';
+import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
+import AppInput from '@/components/ui/AppInput.vue';
+import PhotoUploader from '@/components/ui/PhotoUploader.vue';
+import IconCheck from '@/components/icons/IconCheck.vue';
+import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
+import {
+  kycApi,
+  isValidNin,
+  isValidBvn,
+  isValidPhone,
+  tierLabel,
+} from '@/services/api/kyc';
+import type { KycTier } from '@/types/domain';
+
+interface Props {
+  modelValue: boolean;
+  /** Which tier to apply for. */
+  tier: 1 | 2;
+}
+const props = defineProps<Props>();
+const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
+
+const auth = useAuthStore();
+const ui = useUiStore();
+
+const open = computed({
+  get: () => props.modelValue,
+  set: (v) => emit('update:modelValue', v),
+});
+
+const step = ref(0);
+const submitting = ref(false);
+
+// Tier 1 fields
+const legalName = ref('');
+const dateOfBirth = ref('');
+const nin = ref('');
+const phone = ref('');
+const selfie = ref<string[]>([]);
+
+// Tier 2 fields
+const bvn = ref('');
+const businessAddress = ref('');
+const addressLine1 = ref('');
+const city = ref('');
+const stateRegion = ref('');
+
+watch(open, (isOpen) => {
+  if (!isOpen) return;
+  step.value = 0;
+  legalName.value = auth.identity?.legalName ?? '';
+  dateOfBirth.value = auth.identity?.dateOfBirth ?? '';
+  nin.value = auth.identity?.nin ?? '';
+  phone.value = auth.identity?.phone ?? '';
+  selfie.value = auth.identity?.selfieUrl ? [auth.identity.selfieUrl] : [];
+  bvn.value = auth.kyc?.bvn ?? '';
+  businessAddress.value = auth.kyc?.businessAddress ?? '';
+  addressLine1.value = auth.identity?.addressLine1 ?? '';
+  city.value = auth.identity?.city ?? '';
+  stateRegion.value = auth.identity?.state ?? '';
+});
+
+const totalSteps = computed(() => (props.tier === 1 ? 4 : 3));
+
+// Step validators
+const step0Valid = computed(() =>
+  props.tier === 1
+    ? legalName.value.trim().length > 1 && /^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth.value)
+    : isValidBvn(bvn.value),
+);
+const step1Valid = computed(() =>
+  props.tier === 1
+    ? isValidNin(nin.value) && isValidPhone(phone.value)
+    : auth.role === 'creator'
+      ? businessAddress.value.trim().length > 4
+      : addressLine1.value.trim().length > 2 && city.value.trim().length > 1,
+);
+const step2Valid = computed(() => (props.tier === 1 ? selfie.value.length > 0 : true));
+
+const canAdvance = computed(() => {
+  if (step.value === 0) return step0Valid.value;
+  if (step.value === 1) return step1Valid.value;
+  if (step.value === 2) return step2Valid.value;
+  return true;
+});
+
+const isReview = computed(() => step.value === totalSteps.value - 1);
+
+function next() {
+  if (!canAdvance.value) return;
+  if (isReview.value) {
+    void submit();
+    return;
+  }
+  step.value += 1;
+}
+function back() {
+  if (step.value > 0) step.value -= 1;
+}
+
+async function submit() {
+  if (submitting.value) return;
+  submitting.value = true;
+  try {
+    if (props.tier === 1) {
+      await kycApi.submitTier1({
+        legalName: legalName.value.trim(),
+        dateOfBirth: dateOfBirth.value,
+        nin: nin.value.trim(),
+        phone: phone.value.trim(),
+        selfieUrl: selfie.value[0] ?? '',
+      });
+    } else {
+      await kycApi.submitTier2({
+        bvn: bvn.value.trim(),
+        businessAddress: businessAddress.value.trim() || undefined,
+        addressLine1: addressLine1.value.trim() || undefined,
+        city: city.value.trim() || undefined,
+        state: stateRegion.value.trim() || undefined,
+      });
+    }
+    ui.toast(`${tierLabel(props.tier as KycTier)} application submitted`, 'success');
+    open.value = false;
+  } catch (err) {
+    ui.toast(err instanceof Error ? err.message : 'Submission failed', 'error');
+  } finally {
+    submitting.value = false;
+  }
+}
+
+const stepTitle = computed(() => {
+  if (props.tier === 1) {
+    return ['Your legal info', 'NIN & phone', 'Selfie check', 'Review & submit'][step.value] ?? '';
+  }
+  return [
+    'Bank Verification (BVN)',
+    auth.role === 'creator' ? 'Business address' : 'Residential address',
+    'Review & submit',
+  ][step.value] ?? '';
+});
+</script>
+
+<template>
+  <AppBottomSheet
+    v-model="open"
+    :title="props.tier === 1 ? 'Get Basic verified' : 'Get Pro verified'"
+    :sub="`Step ${step + 1} of ${totalSteps} · ${stepTitle}`"
+  >
+    <!-- Tier 1 · step 0: legal info -->
+    <div v-if="props.tier === 1 && step === 0" class="grid gap-3">
+      <AppInput v-model="legalName" label="Legal full name" placeholder="As it appears on your ID" />
+      <AppInput v-model="dateOfBirth" label="Date of birth" placeholder="YYYY-MM-DD" />
+    </div>
+
+    <!-- Tier 1 · step 1: NIN + phone -->
+    <div v-else-if="props.tier === 1 && step === 1" class="grid gap-3">
+      <AppInput
+        v-model="nin"
+        label="NIN (National Identification Number)"
+        placeholder="11 digits"
+        hint="We never share your NIN. Used only for ID match."
+      />
+      <AppInput
+        v-model="phone"
+        label="Phone"
+        placeholder="+234… or 080…"
+      />
+    </div>
+
+    <!-- Tier 1 · step 2: selfie -->
+    <div v-else-if="props.tier === 1 && step === 2" class="grid gap-2">
+      <PhotoUploader
+        v-model="selfie"
+        :max="1"
+        label="Take a clear selfie"
+        hint="Face well lit, no sunglasses or hats. We compare against your ID."
+      />
+    </div>
+
+    <!-- Tier 2 · step 0: BVN -->
+    <div v-else-if="props.tier === 2 && step === 0" class="grid gap-3">
+      <AppInput
+        v-model="bvn"
+        label="BVN (Bank Verification Number)"
+        placeholder="11 digits, starts with 2"
+        hint="Required for Creator payouts. Used only for bank verification."
+      />
+    </div>
+
+    <!-- Tier 2 · step 1: address -->
+    <div v-else-if="props.tier === 2 && step === 1" class="grid gap-3">
+      <template v-if="auth.role === 'creator'">
+        <AppInput
+          v-model="businessAddress"
+          label="Business address"
+          placeholder="14 Admiralty Way, Lekki, Lagos"
+        />
+      </template>
+      <template v-else>
+        <AppInput v-model="addressLine1" label="Address" placeholder="Street + number" />
+        <div class="grid grid-cols-2 gap-2">
+          <AppInput v-model="city" label="City" placeholder="Lekki" />
+          <AppInput v-model="stateRegion" label="State" placeholder="Lagos" />
+        </div>
+      </template>
+    </div>
+
+    <!-- Review (both tiers, last step) -->
+    <div v-else class="grid gap-2 text-[12px]">
+      <div class="bg-warm/40 border-y border-line/50 -mx-6 px-6 py-3">
+        <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">REVIEW</div>
+        <template v-if="props.tier === 1">
+          <dl class="grid gap-1.5">
+            <div class="flex justify-between gap-3"><dt class="text-ink-3">Name</dt><dd class="font-bold text-ink-1 text-right truncate">{{ legalName }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-ink-3">DOB</dt><dd class="font-bold text-ink-1">{{ dateOfBirth }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-ink-3">NIN</dt><dd class="font-bold text-ink-1 tabular-nums">{{ nin.replace(/(\d{4})(\d{4})(\d{3})/, '$1 $2 $3') }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-ink-3">Phone</dt><dd class="font-bold text-ink-1">{{ phone }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-ink-3">Selfie</dt><dd class="font-bold text-teal flex items-center gap-1 justify-end">Attached <IconCheck :size="12" /></dd></div>
+          </dl>
+        </template>
+        <template v-else>
+          <dl class="grid gap-1.5">
+            <div class="flex justify-between gap-3"><dt class="text-ink-3">BVN</dt><dd class="font-bold text-ink-1 tabular-nums">{{ bvn.replace(/(\d{4})(\d{4})(\d{3})/, '$1 $2 $3') }}</dd></div>
+            <div v-if="auth.role === 'creator'" class="flex justify-between gap-3"><dt class="text-ink-3">Business</dt><dd class="font-bold text-ink-1 text-right truncate">{{ businessAddress }}</dd></div>
+            <div v-else class="flex justify-between gap-3"><dt class="text-ink-3">Address</dt><dd class="font-bold text-ink-1 text-right truncate">{{ addressLine1 }}, {{ city }}</dd></div>
+          </dl>
+        </template>
+      </div>
+      <p class="text-[11px] text-ink-3 leading-relaxed">
+        By submitting you confirm the information matches your government records. False
+        information may lead to account suspension.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2 mt-4">
+      <button
+        v-if="step > 0"
+        type="button"
+        class="px-4 py-2.5 rounded-btn text-xs font-bold text-ink-2 hover:bg-warm/40 transition-colors"
+        :disabled="submitting"
+        @click="back"
+      >
+        Back
+      </button>
+      <AppButton
+        :variant="isReview ? 'primary' : 'primary'"
+        class="flex-1"
+        :loading="submitting"
+        :disabled="!canAdvance || submitting"
+        @click="next"
+      >
+        {{ isReview ? 'Submit for review' : 'Continue' }}
+      </AppButton>
+    </div>
+  </AppBottomSheet>
+</template>

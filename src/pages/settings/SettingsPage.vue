@@ -16,6 +16,8 @@ async function logout() {
 
 const rows = [
   { icon: 'pencil', label: 'Profile', sub: 'Name, avatar, bio, specialisms', to: '/settings/profile' },
+  { icon: 'switch', label: 'Linked accounts', sub: 'Switch between Client and Creator', to: '/settings/accounts' },
+  { icon: 'check', label: 'Verification (KYC)', sub: 'Verify your identity to unlock more', to: '/settings/verification' },
   { icon: 'user', label: 'Account & security', sub: 'Email, password, 2FA', to: '/settings/account' },
   { icon: 'bell', label: 'Notifications', sub: 'What you get pinged about', to: '/settings/notifications' },
   { icon: 'sparkle', label: 'Itta Plus / Pro', sub: 'Subscription & billing', to: '/settings/subscription' },
@@ -34,7 +36,7 @@ const rows = [
     <div class="min-w-0 flex-1">
       <div class="text-sm font-bold text-ink-1 truncate">{{ auth.user.name }}</div>
       <div class="text-[11px] text-ink-3 truncate">
-        {{ auth.user.email }} · {{ auth.role === 'sewee' ? 'Sewee' : 'Fashioner' }}
+        {{ auth.user.email }} · {{ auth.role === 'client' ? 'Client' : 'Creator' }}
       </div>
     </div>
   </section>
@@ -71,6 +73,16 @@ const rows = [
           <template v-else-if="row.icon === 'pencil'">
             <path d="M12 20h9" />
             <path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4z" />
+          </template>
+          <template v-else-if="row.icon === 'switch'">
+            <polyline points="17 1 21 5 17 9" />
+            <path d="M3 11V9a4 4 0 014-4h14" />
+            <polyline points="7 23 3 19 7 15" />
+            <path d="M21 13v2a4 4 0 01-4 4H3" />
+          </template>
+          <template v-else-if="row.icon === 'check'">
+            <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
           </template>
           <template v-else>
             <circle cx="12" cy="12" r="10" />

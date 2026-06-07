@@ -51,7 +51,7 @@ function onConfirm(item: StoreItem) {
     ui.toast('+1 streak freeze', 'coin');
   } else if (item.category === 'boost') {
     game.activateBoost(
-      item.id === 'boost:sew-post' ? 'sew-post' : 'fashioner-listing',
+      item.id === 'boost:sew-post' ? 'sew-post' : 'creator-listing',
       'pending', // user picks target from the relevant detail page later
       24,
     );

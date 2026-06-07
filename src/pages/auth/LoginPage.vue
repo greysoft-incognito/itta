@@ -83,7 +83,7 @@ async function loginAsDemo(role: UserRole) {
           Log in to Itta.
         </h1>
         <p class="text-sm text-white/70 mt-3 max-w-xs mx-auto leading-relaxed">
-          Pick up where you left off, your fashioners, orders, and measurements are waiting.
+          Pick up where you left off, your creators, orders, and measurements are waiting.
         </p>
       </div>
     </section>
@@ -102,24 +102,24 @@ async function loginAsDemo(role: UserRole) {
           :disabled="!!demoLoading || loading"
           :class="[
             'px-3 py-3 rounded-btn text-xs font-bold border-[1.5px] border-navy-1 bg-white text-navy-1 hover:bg-navy-1 hover:text-white transition-colors flex items-center justify-center gap-1.5',
-            demoLoading === 'sewee' && 'opacity-60',
+            demoLoading === 'client' && 'opacity-60',
           ]"
-          @click="loginAsDemo('sewee')"
+          @click="loginAsDemo('client')"
         >
           <span class="w-1.5 h-1.5 rounded-full bg-gold" />
-          {{ demoLoading === 'sewee' ? 'Signing in…' : 'Demo Sewee' }}
+          {{ demoLoading === 'client' ? 'Signing in…' : 'Demo Client' }}
         </button>
         <button
           type="button"
           :disabled="!!demoLoading || loading"
           :class="[
             'px-3 py-3 rounded-btn text-xs font-bold border-[1.5px] border-gold bg-gold text-navy-1 hover:bg-gold-dark hover:text-white hover:border-gold-dark transition-colors flex items-center justify-center gap-1.5',
-            demoLoading === 'fashioner' && 'opacity-60',
+            demoLoading === 'creator' && 'opacity-60',
           ]"
-          @click="loginAsDemo('fashioner')"
+          @click="loginAsDemo('creator')"
         >
           <span class="w-1.5 h-1.5 rounded-full bg-navy-1" />
-          {{ demoLoading === 'fashioner' ? 'Signing in…' : 'Demo Fashioner' }}
+          {{ demoLoading === 'creator' ? 'Signing in…' : 'Demo Creator' }}
         </button>
       </div>
     </section>
@@ -139,7 +139,7 @@ async function loginAsDemo(role: UserRole) {
         label="Email"
         placeholder="you@example.com"
         autocomplete="email"
-        hint="Any email works. Include 'fashion' in it to sign in as a Fashioner."
+        hint="Any email works. Include 'fashion' in it to sign in as a Creator."
         required
       />
       <AppInput

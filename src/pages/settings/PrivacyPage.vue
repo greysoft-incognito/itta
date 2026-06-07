@@ -56,14 +56,14 @@ function exportData() {
     <div class="px-5 py-4 border-t border-line/50 flex items-center justify-between">
       <div class="pr-4">
         <div class="text-sm font-bold text-ink-1">Show measurements on requests</div>
-        <div class="text-[12px] text-ink-3 mt-0.5">Only the booked fashioner ever sees these</div>
+        <div class="text-[12px] text-ink-3 mt-0.5">Only the booked creator ever sees these</div>
       </div>
       <AppToggle v-model="showMeasurements" />
     </div>
     <div class="px-5 py-4 border-t border-line/50 flex items-center justify-between">
       <div class="pr-4">
         <div class="text-sm font-bold text-ink-1">Allow direct messages</div>
-        <div class="text-[12px] text-ink-3 mt-0.5">From fashioners you haven't booked yet</div>
+        <div class="text-[12px] text-ink-3 mt-0.5">From creators you haven't booked yet</div>
       </div>
       <AppToggle v-model="allowMessages" />
     </div>

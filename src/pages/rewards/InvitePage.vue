@@ -47,7 +47,7 @@ async function copyCode() {
 }
 
 async function shareNative() {
-  const text = `Join me on Itta, sew with the best fashioners. Use my code ${myFashionId.value} when you sign up.`;
+  const text = `Join me on Itta, sew with the best creators. Use my code ${myFashionId.value} when you sign up.`;
   const url = `https://itta.com/join?ref=${myFashionId.value}`;
   if (navigator.share) {
     try {

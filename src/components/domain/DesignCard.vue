@@ -65,7 +65,7 @@ const imageSrc = computed(() => props.design.imageUrl || designImage(props.desig
         {{ design.title }}
       </h3>
       <div class="text-[10px] text-white/70 mt-0.5">
-        by {{ design.fashionerName }}<span v-if="design.rating"> · ★ {{ design.rating.toFixed(1) }}</span>
+        by {{ design.creatorName }}<span v-if="design.rating"> · ★ {{ design.rating.toFixed(1) }}</span>
       </div>
       <div class="flex items-center justify-between mt-1.5">
         <span class="text-[13px] font-extrabold font-display text-white">

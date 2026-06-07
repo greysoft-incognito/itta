@@ -56,8 +56,8 @@ function showDot(item: NavItem): boolean {
   return item.icon === 'profile' && hasUnread.value;
 }
 
-// Role roots only match exactly (otherwise "/sewee" prefixes every route).
-const ROLE_ROOTS = new Set(['/sewee', '/fashioner', '/']);
+// Role roots only match exactly (otherwise "/client" prefixes every route).
+const ROLE_ROOTS = new Set(['/client', '/creator', '/']);
 
 function matchLen(item: NavItem): number {
   if (route.path === item.to) return item.to.length;

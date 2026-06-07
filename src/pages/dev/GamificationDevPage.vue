@@ -9,7 +9,7 @@ import type { GamificationEventType, UserRole } from '@/types/domain';
 const game = useGamificationStore();
 const auth = useAuthStore();
 
-const role = ref<UserRole>(auth.role ?? 'sewee');
+const role = ref<UserRole>(auth.role ?? 'client');
 const userId = computed(() => auth.user?.id ?? `dev-${role.value}`);
 const reliability = ref(50);
 
@@ -22,17 +22,17 @@ onMounted(() => game.ensure(userId.value, role.value));
 watch(role, reseed);
 
 const sharedEvents: GamificationEventType[] = ['app-open', 'order-completed'];
-const seweeEvents: GamificationEventType[] = [
+const clientEvents: GamificationEventType[] = [
   'design-saved',
   'marketplace-viewed',
-  'fashioner-viewed',
-  'fashioner-followed',
+  'creator-viewed',
+  'creator-followed',
   'measurement-profile-completed',
   'profile-completed',
   'order-placed',
   'review-left',
 ];
-const fashionerEvents: GamificationEventType[] = [
+const creatorEvents: GamificationEventType[] = [
   'request-responded',
   'milestone-updated',
   'bid-placed',
@@ -45,7 +45,7 @@ const fashionerEvents: GamificationEventType[] = [
 
 const eventButtons = computed(() => [
   ...sharedEvents,
-  ...(role.value === 'sewee' ? seweeEvents : fashionerEvents),
+  ...(role.value === 'client' ? clientEvents : creatorEvents),
 ]);
 
 function fire(type: GamificationEventType, meta?: Record<string, string | number | boolean>) {
@@ -64,7 +64,7 @@ function applyReliability() {
     <!-- Role + reset -->
     <div class="flex items-center gap-2 mb-4">
       <button
-        v-for="r in ['sewee', 'fashioner'] as UserRole[]"
+        v-for="r in ['client', 'creator'] as UserRole[]"
         :key="r"
         :class="[
           'px-3 py-1.5 rounded-btn text-xs font-bold border',

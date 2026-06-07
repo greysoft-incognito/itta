@@ -33,7 +33,7 @@ export interface TrackOptions {
 
 export const useGamificationStore = defineStore('gamification', {
   state: (): State => ({ profile: null }),
-  persist: { key: 'itta.gamification' },
+  persist: { key: 'itta.gamification.v2' },
   getters: {
     coins: (s): number => s.profile?.coins ?? 0,
     xp: (s): number => s.profile?.xp ?? 0,
@@ -148,8 +148,8 @@ export const useGamificationStore = defineStore('gamification', {
       if (cosmeticId.startsWith('frame:')) inv.activeFrame = cosmeticId;
       else if (cosmeticId.startsWith('flair:')) inv.activeFlair = cosmeticId;
     },
-    /** Add an active boost (post or fashioner-listing) for `hours` from now. */
-    activateBoost(kind: 'sew-post' | 'fashioner-listing', targetId: string, hours: number) {
+    /** Add an active boost (post or creator-listing) for `hours` from now. */
+    activateBoost(kind: 'sew-post' | 'creator-listing', targetId: string, hours: number) {
       if (!this.profile) return;
       const now = Date.now();
       this.profile.inventory.activeBoosts.push({

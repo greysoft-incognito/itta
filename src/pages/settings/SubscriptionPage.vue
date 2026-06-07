@@ -6,29 +6,29 @@ import { useAuthStore } from '@/stores/auth';
 
 const auth = useAuthStore();
 
-const isFashioner = computed(() => auth.role === 'fashioner');
-const planName = computed(() => (isFashioner.value ? 'Itta Pro' : 'Itta Plus'));
-const audience = computed(() => (isFashioner.value ? 'Fashioners' : 'Sewees'));
+const isCreator = computed(() => auth.role === 'creator');
+const planName = computed(() => (isCreator.value ? 'Itta Pro' : 'Itta Plus'));
+const audience = computed(() => (isCreator.value ? 'Creators' : 'Clients'));
 
-const seweePlusFeatures = [
+const clientPlusFeatures = [
   { icon: '🔓', title: 'Premium catalogs', body: 'See and request designs from premium-only catalogs.' },
   { icon: '📏', title: 'Unlimited measurement profiles', body: 'Save as many bodies as you need (multi-person households, history).' },
-  { icon: '⭐', title: 'Priority in bid feeds', body: 'Your sew posts get surfaced first to top fashioners.' },
+  { icon: '⭐', title: 'Priority in bid feeds', body: 'Your sew posts get surfaced first to top creators.' },
   { icon: '💸', title: 'Reduced marketplace fees', body: '0% platform fee on fabric orders.' },
   { icon: '❤️', title: 'Expanded wishlist', body: 'Save unlimited designs across catalogs.' },
 ];
 
-const fashionerProFeatures = [
-  { icon: '⚡', title: 'Boosted search visibility', body: 'Your profile ranks higher in Sewee discovery.' },
-  { icon: '🥇', title: 'PRO badge', body: 'Trust signal, Sewees pick PRO fashioners 3× more often.' },
+const creatorProFeatures = [
+  { icon: '⚡', title: 'Boosted search visibility', body: 'Your profile ranks higher in Client discovery.' },
+  { icon: '🥇', title: 'PRO badge', body: 'Trust signal, Clients pick PRO creators 3× more often.' },
   { icon: '💎', title: 'Premium catalogs', body: 'Gate part of your portfolio behind Itta Plus.' },
   { icon: '📊', title: 'Advanced analytics', body: 'See profile views, conversion, churn, all in one place.' },
   { icon: '✨', title: 'Featured placement', body: 'Periodic placement on the home carousel.' },
   { icon: '♾️', title: 'Unlimited bids', body: 'Bid on as many public posts as you want.' },
 ];
 
-const features = computed(() => (isFashioner.value ? fashionerProFeatures : seweePlusFeatures));
-const monthlyPrice = computed(() => (isFashioner.value ? 4500 : 2500));
+const features = computed(() => (isCreator.value ? creatorProFeatures : clientPlusFeatures));
+const monthlyPrice = computed(() => (isCreator.value ? 4500 : 2500));
 </script>
 
 <template>
@@ -42,7 +42,7 @@ const monthlyPrice = computed(() => (isFashioner.value ? 4500 : 2500));
     </div>
     <h1 class="font-display text-4xl font-extrabold leading-tight">{{ planName }}</h1>
     <p class="text-sm text-white/70 mt-2 leading-relaxed">
-      Unlock {{ isFashioner ? 'more visibility and the tools to manage scale' : 'premium designs and a smoother experience' }}.
+      Unlock {{ isCreator ? 'more visibility and the tools to manage scale' : 'premium designs and a smoother experience' }}.
     </p>
     <div class="mt-5 flex items-baseline gap-1.5">
       <span class="font-display text-4xl font-extrabold text-gold">₦{{ monthlyPrice.toLocaleString() }}</span>

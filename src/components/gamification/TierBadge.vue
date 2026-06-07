@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Tier badge: hexagonal shield with a metallic gradient (per tier tone) and a role-specific
-// emblem (gem facet for Sewees, needle + thread for Fashioners). Premium, restrained, fits
+// emblem (gem facet for Clients, needle + thread for Creators). Premium, restrained, fits
 // Itta's bespoke vocabulary rather than arcade.
 import { computed } from 'vue';
 import type { TierDef } from '@/types/domain';
@@ -27,7 +27,7 @@ const GRADIENTS: Record<string, [string, string, string]> = {
 const grad = computed(() => GRADIENTS[props.tier?.tone ?? 'navy']);
 const gradId = computed(() => `tier-${props.tier?.key ?? 'na'}-${props.size}`);
 const shineId = computed(() => `${gradId.value}-shine`);
-const isSewee = computed(() => props.tier?.role === 'sewee');
+const isClient = computed(() => props.tier?.role === 'client');
 </script>
 
 <template>
@@ -69,8 +69,8 @@ const isSewee = computed(() => props.tier?.role === 'sewee');
         stroke-width="0.6"
       />
 
-      <!-- Sewee emblem: gem cut -->
-      <g v-if="isSewee">
+      <!-- Client emblem: gem cut -->
+      <g v-if="isClient">
         <polygon
           points="32,22 42,32 32,46 22,32"
           fill="rgba(255,255,255,0.92)"
@@ -82,7 +82,7 @@ const isSewee = computed(() => props.tier?.role === 'sewee');
         <polyline points="32,22 22,32 32,46" stroke="rgba(255,255,255,0.7)" stroke-width="0.5" fill="none" />
       </g>
 
-      <!-- Fashioner emblem: needle + thread -->
+      <!-- Creator emblem: needle + thread -->
       <g v-else stroke-linecap="round" stroke-linejoin="round">
         <line x1="22" y1="46" x2="42" y2="22" stroke="rgba(255,255,255,0.95)" stroke-width="2" />
         <ellipse

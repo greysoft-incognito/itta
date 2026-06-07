@@ -8,11 +8,11 @@ let bidCounter = 9500;
 
 export interface PlaceBidInput {
   postId: string;
-  fashionerId: string;
-  fashionerName: string;
-  fashionerRating: number;
-  fashionerProSubscriber: boolean;
-  fashionerAvatarSwatch: string;
+  creatorId: string;
+  creatorName: string;
+  creatorRating: number;
+  creatorProSubscriber: boolean;
+  creatorAvatarSwatch: string;
   amount: number;
   estimatedDays: number;
   message: string;
@@ -29,11 +29,11 @@ export const bidsApi = {
       id: `bid-${bidCounter++}`,
       fashionId: buildFashionId('P', bidCounter),
       postId: input.postId,
-      fashionerId: input.fashionerId,
-      fashionerName: input.fashionerName,
-      fashionerRating: input.fashionerRating,
-      fashionerProSubscriber: input.fashionerProSubscriber,
-      fashionerAvatarSwatch: input.fashionerAvatarSwatch,
+      creatorId: input.creatorId,
+      creatorName: input.creatorName,
+      creatorRating: input.creatorRating,
+      creatorProSubscriber: input.creatorProSubscriber,
+      creatorAvatarSwatch: input.creatorAvatarSwatch,
       amount: input.amount,
       estimatedDays: input.estimatedDays,
       message: input.message,
@@ -63,11 +63,11 @@ export const bidsApi = {
       .filter((b) => b.postId === bid.postId && b.id !== bid.id)
       .forEach((b) => (b.status = 'declined'));
     // Auto-create the Order for this accepted bid, threading through the
-    // bid's estimated duration + the Sewee-set hard-stop.
+    // bid's estimated duration + the Client-set hard-stop.
     const post = findSewPost(bid.postId);
     const title = post?.body.split(/[.!?,]/)[0]?.trim().slice(0, 40) ?? 'New sew job';
     const order = createMockOrder({
-      fashionerId: bid.fashionerId,
+      creatorId: bid.creatorId,
       title,
       price: bid.amount,
       promisedDays: bid.estimatedDays,

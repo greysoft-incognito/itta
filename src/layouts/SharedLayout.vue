@@ -4,28 +4,28 @@ import { RouterView, useRoute } from 'vue-router';
 import BottomNav, { type NavItem } from '@/components/layout/BottomNav.vue';
 import { useAuthStore } from '@/stores/auth';
 
-// Layout for surfaces that BOTH roles can access (marketplace, fashioner profiles,
+// Layout for surfaces that BOTH roles can access (marketplace, creator profiles,
 // designs, catalogs, search). The bottom nav adapts to whoever is signed in.
 
 const auth = useAuthStore();
 
-const seweeItems: NavItem[] = [
-  { label: 'Home', to: '/sewee', icon: 'home' },
-  { label: 'Posts', to: '/sewee/posts', icon: 'posts' },
+const clientItems: NavItem[] = [
+  { label: 'Home', to: '/client', icon: 'home' },
+  { label: 'Posts', to: '/client/posts', icon: 'posts' },
   { label: 'Market', to: '/marketplace', icon: 'market' },
-  { label: 'Orders', to: '/sewee/orders', icon: 'orders' },
-  { label: 'Profile', to: '/sewee/profile', icon: 'profile' },
+  { label: 'Orders', to: '/client/orders', icon: 'orders' },
+  { label: 'Profile', to: '/client/profile', icon: 'profile' },
 ];
 
-const fashionerItems: NavItem[] = [
-  { label: 'Home', to: '/fashioner', icon: 'home' },
-  { label: 'Requests', to: '/fashioner/requests', icon: 'inbox' },
+const creatorItems: NavItem[] = [
+  { label: 'Home', to: '/creator', icon: 'home' },
+  { label: 'Requests', to: '/creator/requests', icon: 'inbox' },
   { label: 'Market', to: '/marketplace', icon: 'market' },
-  { label: 'Jobs', to: '/fashioner/jobs', icon: 'jobs' },
-  { label: 'Profile', to: '/fashioner/profile', icon: 'profile' },
+  { label: 'Jobs', to: '/creator/jobs', icon: 'jobs' },
+  { label: 'Profile', to: '/creator/profile', icon: 'profile' },
 ];
 
-const items = computed(() => (auth.role === 'fashioner' ? fashionerItems : seweeItems));
+const items = computed(() => (auth.role === 'creator' ? creatorItems : clientItems));
 
 // Bottom nav shows on root tab pages only. Nested pages reclaim the bottom
 // for a contextual <BottomActionBar>. Path-equality match.

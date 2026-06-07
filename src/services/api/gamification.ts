@@ -131,7 +131,7 @@ function applyDirectCoins(p: GamificationProfile, event: GamificationEvent, at: 
       break;
     }
     case 'order-completed':
-      if (p.role === 'fashioner') {
+      if (p.role === 'creator') {
         if (event.meta?.early)
           addCoins(
             p,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Fashioner-side: request a deadline extension when delivery slips.
-// The Sewee approves/denies on their OrderDetail page.
+// Creator-side: request a deadline extension when delivery slips.
+// The Client approves/denies on their OrderDetail page.
 
 import { computed, ref, watch } from 'vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
@@ -60,7 +60,7 @@ function submit() {
   <AppBottomSheet
     :model-value="modelValue"
     title="Request an extension"
-    sub="The Sewee will see this and can approve or deny."
+    sub="The Client will see this and can approve or deny."
     @update:model-value="emit('update:modelValue', $event)"
   >
     <div class="px-1 grid gap-5 pb-2">
@@ -93,7 +93,7 @@ function submit() {
           <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-coral fill-none flex-shrink-0 mt-0.5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01" />
           </svg>
-          <span>Pushes past the hard-stop ({{ hardStopFmt }}). The Sewee can approve and push it back, or deny.</span>
+          <span>Pushes past the hard-stop ({{ hardStopFmt }}). The Client can approve and push it back, or deny.</span>
         </div>
       </div>
 

@@ -17,7 +17,7 @@ export interface RequestExtensionInput {
 export interface ApproveExtensionInput {
   orderId: string;
   extensionId: string;
-  /** Optional, Sewee bumps the hard-stop too if the new promise overshoots it. */
+  /** Optional, Client bumps the hard-stop too if the new promise overshoots it. */
   newHardStopDate?: string;
   sewerNote?: string;
 }

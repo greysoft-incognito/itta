@@ -30,7 +30,7 @@ export const STORE_CATALOG: StoreItem[] = [
     description: '24h higher placement in the trending styles feed.',
     price: 100,
     emoji: '🚀',
-    role: 'sewee',
+    role: 'client',
     available: true,
   },
   {
@@ -40,7 +40,7 @@ export const STORE_CATALOG: StoreItem[] = [
     description: '24h higher placement in marketplace + discover rails.',
     price: 150,
     emoji: '✨',
-    role: 'fashioner',
+    role: 'creator',
     available: true,
   },
 
@@ -112,7 +112,7 @@ export const STORE_CATALOG: StoreItem[] = [
     description: 'Add a second profile (e.g. spouse, kids).',
     price: 100,
     emoji: '📐',
-    role: 'sewee',
+    role: 'client',
     available: true,
   },
 

@@ -1,0 +1,131 @@
+<script setup lang="ts">
+// Public Client profile, viewable by anyone authenticated. Surfaces avatar, follow count,
+// follow button, location, fashion ID, and the Client's public posts (read-only entry).
+import { computed, onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
+import HeroShell from '@/components/layout/HeroShell.vue';
+import AppAvatar from '@/components/ui/AppAvatar.vue';
+import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import SewPostCard from '@/components/domain/SewPostCard.vue';
+import { findClient } from '@/data/mock';
+import { sewPostsApi } from '@/services/api/sew-posts';
+import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
+import { useWishlistStore } from '@/stores/wishlist';
+import { useRouter } from 'vue-router';
+import type { Client, SewPost } from '@/types/domain';
+
+const route = useRoute();
+const router = useRouter();
+const auth = useAuthStore();
+const ui = useUiStore();
+const wishlist = useWishlistStore();
+
+const client = ref<Client | null>(null);
+const posts = ref<SewPost[]>([]);
+const loading = ref(true);
+
+onMounted(async () => {
+  loading.value = true;
+  const id = route.params.id as string;
+  client.value = findClient(id) ?? null;
+  if (client.value) {
+    posts.value = await sewPostsApi.listByClient(client.value.id);
+  }
+  loading.value = false;
+});
+
+const isSelf = computed(() => client.value?.id === auth.user?.id);
+const isFollowing = computed(() => (client.value ? wishlist.hasClient(client.value.id) : false));
+const followerCount = computed(() => client.value?.followerCount ?? 0);
+
+function toggleFollow() {
+  if (!client.value) return;
+  const was = isFollowing.value;
+  wishlist.toggleClient(client.value.id);
+  ui.toast(was ? `Unfollowed ${client.value.name}` : `Following ${client.value.name}`, 'success');
+}
+function openPost(id: string) {
+  void router.push(`/client/posts/${id}`);
+}
+</script>
+
+<template>
+  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+
+  <template v-else-if="client">
+    <HeroShell
+      title="Profile"
+      back-fallback="/client"
+      gradient="linear-gradient(160deg, #0d1b2a, #1b2d45 55%, #2e4057)"
+    >
+      <div class="flex items-center gap-4">
+        <AppAvatar :name="client.name" size="xl" tone="gold" shape="square" />
+        <div class="min-w-0 flex-1">
+          <h1 class="font-display text-2xl font-extrabold truncate">{{ client.name }}</h1>
+          <div class="text-[11px] text-white/55 mt-0.5 flex items-center gap-1.5">
+            <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-gold fill-none" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            {{ client.location ?? 'Nigeria' }}
+          </div>
+          <div class="text-[10px] text-gold/80 font-bold tracking-wider mt-1">
+            {{ client.fashionId }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="mt-5 grid grid-cols-3 bg-white/[0.06] border border-white/10 rounded-xl p-3.5">
+        <div class="text-center">
+          <div class="text-lg font-extrabold font-display">{{ followerCount }}</div>
+          <div class="text-[9px] text-white/50 font-semibold tracking-wider">FOLLOWERS</div>
+        </div>
+        <div class="text-center border-l border-white/10">
+          <div class="text-lg font-extrabold font-display">{{ posts.length }}</div>
+          <div class="text-[9px] text-white/50 font-semibold tracking-wider">POSTS</div>
+        </div>
+        <div class="text-center border-l border-white/10">
+          <div class="text-lg font-extrabold font-display">{{ isSelf ? wishlist.followingCount : ', ' }}</div>
+          <div class="text-[9px] text-white/50 font-semibold tracking-wider">FOLLOWING</div>
+        </div>
+      </div>
+
+      <!-- Follow CTA -->
+      <div v-if="!isSelf" class="mt-4">
+        <button
+          type="button"
+          :class="[
+            'w-full py-3 rounded-btn text-sm font-extrabold transition-colors tap-press',
+            isFollowing
+              ? 'bg-white text-navy-1 border-[1.5px] border-white'
+              : 'bg-gold text-navy-1 hover:brightness-105',
+          ]"
+          @click="toggleFollow"
+        >
+          {{ isFollowing ? 'Following ✓' : 'Follow' }}
+        </button>
+      </div>
+      <div v-else class="mt-4 text-center text-[11px] text-white/55">
+        This is your public profile.
+      </div>
+    </HeroShell>
+
+    <!-- Public posts -->
+    <section class="px-5 py-5">
+      <h2 class="text-sm font-bold text-ink-1 mb-3">Public posts</h2>
+      <div v-if="posts.length" class="grid gap-2.5">
+        <SewPostCard v-for="p in posts" :key="p.id" :post="p" variant="full" @click="openPost(p.id)" />
+      </div>
+      <AppEmptyState
+        v-else
+        icon="posts"
+        title="No public posts yet"
+        :body="`${client.name.split(' ')[0]} hasn't shared a sew post yet.`"
+      />
+    </section>
+  </template>
+
+  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Client not found.</main>
+</template>

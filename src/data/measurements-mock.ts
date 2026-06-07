@@ -8,7 +8,7 @@ const ME_ID = 'me';
 export const mockMeasurementProfiles: MeasurementProfile[] = [
   {
     id: 'mprof-001',
-    seweeId: ME_ID,
+    clientId: ME_ID,
     label: 'Current',
     isDefault: true,
     values: {
@@ -30,7 +30,7 @@ export function createProfile(label: string, unit: 'cm' | 'in' = 'cm'): Measurem
   const id = `mprof-${String(counter++).padStart(3, '0')}`;
   const profile: MeasurementProfile = {
     id,
-    seweeId: ME_ID,
+    clientId: ME_ID,
     label: label.trim() || 'New profile',
     isDefault: mockMeasurementProfiles.length === 0,
     values: {},

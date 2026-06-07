@@ -261,6 +261,58 @@ POST /fashioner/inbox/:id/reply  → status='replied', opens message thread
 
 `/sewee/search` runs client-side filtering across the mock lists. Backend needs a single `GET /search?q=&type=` endpoint (or one per type) that searches fashioners + designs + fabrics + posts in one shot. Also wire the Fashion ID lookup (item #4) so pasting `ITT-D-XXXX` routes directly to the resource detail.
 
+### 16. Multi-account (Person → Account[*])
+
+Frontend now models a `Person` that holds 1-2 `Account`s, one per role (Client / Creator). The Pinia auth store persists `{ token, person, activeAccountId }`. Backend needs:
+
+- `Person` entity: `id`, `email`, `passwordHash`, `identity` (legal name, DOB, NIN, selfie, phone, address) shared across the Person's accounts.
+- `Account` entity belongs-to Person: `id`, `role` (client | creator), `userProfileId` (FK to the role-specific profile record), `kycTier`, `kycStatus`, `bvn?`, `businessAddress?`, `createdAt`. Unique constraint: one account per (person, role).
+- `POST /auth/login` returns `{ token, person: { id, email, identity, accounts[], primaryAccountId }, activeAccountId }`. `activeAccountId` should default to the role-matching account for the email used, then primary.
+- `POST /auth/accounts` to link a second account for the same Person, accepts the new role's draft profile, returns the appended `Account`.
+- `POST /auth/switch-account` (or stash `activeAccountId` in the JWT claim and rotate the token) so subsequent API calls scope to the right role-data partition. Most existing endpoints (orders, jobs, listings, follows, measurements) should accept the token and resolve "me" from the active account.
+- Account-scoped data: orders/bids/jobs/reviews/measurements live on the role-specific profile, not the Person. Wishlist and follow lists are account-scoped today; confirm if they should stay that way or roll up to the Person.
+
+### 17. KYC (Tier 0 → 1 → 2)
+
+Mock implementation: `src/services/api/kyc.ts` auto-flips submissions to "verified" after 3s; demo NINs starting with `0000` and BVNs starting with `20000` simulate rejections. Real backend needs:
+
+- Provider integrations (Smile ID, VerifyMe, or Dojah are common in NG):
+  - **NIN lookup**, validates 11-digit NIN against NIMC, returns identity record for biometric match.
+  - **Selfie liveness**, Smile ID Smart Selfie or equivalent, anti-spoofing.
+  - **BVN lookup**, validates 11-digit BVN against NIBSS, returns the bank-of-record details. Required for Creator payouts.
+- `POST /kyc/tier1` body: `{ legalName, dateOfBirth, nin, phone, selfiePhotoId }`. Returns `{ status: 'pending' | 'rejected', rejectionReason? }`. Async webhook flips to `verified` when provider confirms.
+- `POST /kyc/tier2` body: `{ bvn, businessAddress | addressLine1+city+state }`. Same flow.
+- `GET /kyc/status` returns `{ tier, status, submittedAt, verifiedAt, rejectionReason }` for the active account.
+- File storage for the selfie (S3 + signed URLs, with TTL).
+- Encryption-at-rest for NIN/BVN. Never log them, never echo them back to client beyond the last 3 digits.
+- Audit log on every read/write (KYC data is regulated PII).
+- Webhook signature verification when the provider posts back.
+
+### 18. KYC gates (server-side enforcement)
+
+Frontend gates these client-side; server must enforce too:
+
+- `POST /bids` should reject if the active Creator account `kycTier < 1`.
+- `POST /orders` should reject if the active Client account `kycTier < 1` AND `price > ₦50,000`.
+- `POST /payouts` (item #19) should reject if active Creator account `kycTier < 2`.
+
+Surface the failing gate in the error response so the client can open the KYC gate modal with the right tier requirement.
+
+### 19. Payouts
+
+`/creator/payouts` shows available balance + a withdraw form gated by Tier 2 KYC. Backend needs:
+
+- `GET /creator/balance` returns `{ available, pendingHold, lifetimeEarnings, currency }`. "Available" = net of platform fee, refunds, and pending escrow holds.
+- `GET /creator/payouts?limit=&cursor=` paginated payout history.
+- `POST /creator/payouts` body: `{ amount }`. Bank account is read from the BVN linkage, not user-supplied. Returns `{ id, status: 'queued' }`; webhook updates to `paid` / `failed`.
+- Disbursement integration with Paystack Transfers, Flutterwave Transfers, or NIBSS NIP.
+- Fee model: 1.5% above ₦50,000 (matches the inline copy in the withdraw sheet) is a placeholder; backend owns the canonical fee schedule.
+- Daily / monthly payout caps tied to KYC tier.
+
+### 20. Verified badge projection
+
+The public Creator profile (`/creators/:id`) shows a "Verified" / "Pro Verified" badge from `Creator.verifiedTier`. Backend should project the account-level KYC tier onto the public Creator resource (don't leak the full AccountKyc shape). Recompute when KYC status changes.
+
 ---
 
 ## ✅ Done

@@ -56,7 +56,7 @@ export const useMeasurementsStore = defineStore('measurements', {
         this.profiles = this.profiles.map((p) => (p.id === id ? updated : p));
         if (completionPercent(updated) === 100) {
           const auth = useAuthStore();
-          if (auth.user?.role === 'sewee') {
+          if (auth.user?.role === 'client') {
             useGamificationStore().track('measurement-profile-completed', {
               key: `measure-${updated.id}`,
             });

@@ -1,11 +1,11 @@
 // Delivery Deadline + Reliability matrix.
 //
-// Tailor gives a *Promised date*. The Sewee sets a *Hard-stop*, the absolute
+// Tailor gives a *Promised date*. The Client sets a *Hard-stop*, the absolute
 // customer cutoff. Delivery beyond the hard-stop counts as breach. The hard-
-// stop is now Sewee-defined (Round 9, Track G); when it's missing on a
+// stop is now Client-defined (Round 9, Track G); when it's missing on a
 // legacy order we fall back to the auto-grace formula so old data still works.
 //
-// Missing the hard-stop hurts the fashioner's *Reliability score* (0–100),
+// Missing the hard-stop hurts the creator's *Reliability score* (0–100),
 // which in turn docks their effective rating and can earn an "Often late"
 // label. Granted extensions reset the late-day counter for that order; serial
 // extensions (3+ on a single order) still incur a small reliability nudge.
@@ -147,7 +147,7 @@ export interface OrderDeadline {
 
 /**
  * Smart-default hard-stop = promisedDate + max(7, ceil(promisedDays * 0.25)).
- * The Sewee can drag the picker earlier/later from this anchor.
+ * The Client can drag the picker earlier/later from this anchor.
  */
 export function defaultHardStopDate(startedAt: string, promisedDate: string): string {
   const promisedDays = Math.max(
@@ -165,7 +165,7 @@ export function orderDeadline(o: DeadlineLike, now: number = Date.now()): OrderD
     1,
     Math.round((new Date(promisedDate).getTime() - new Date(o.startedAt).getTime()) / DAY_MS),
   );
-  // Hard-stop is Sewee-defined now; fall back to auto-grace for legacy orders
+  // Hard-stop is Client-defined now; fall back to auto-grace for legacy orders
   // (older mock data that predates Track G).
   let hardStopDate: string;
   let hardStopAuto = false;

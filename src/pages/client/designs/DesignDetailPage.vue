@@ -1,0 +1,253 @@
+<script setup lang="ts">
+// Design product page, proper e-commerce layout (carousel up · details below) with
+// rating, sold count, variants, reviews, and related designs.
+import { computed, onMounted, ref } from 'vue';
+import { useRoute, useRouter, RouterLink } from 'vue-router';
+import BackButton from '@/components/layout/BackButton.vue';
+import AppAvatar from '@/components/ui/AppAvatar.vue';
+import AppButton from '@/components/ui/AppButton.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
+import ProductCarousel from '@/components/product/ProductCarousel.vue';
+import VariantPicker from '@/components/product/VariantPicker.vue';
+import ProductReviewsSection from '@/components/product/ProductReviewsSection.vue';
+import ShareDropdown from '@/components/product/ShareDropdown.vue';
+import IconSearch from '@/components/icons/IconSearch.vue';
+import IconCopy from '@/components/icons/IconCopy.vue';
+import IconHeart from '@/components/icons/IconHeart.vue';
+import IconHeartFilled from '@/components/icons/IconHeartFilled.vue';
+import RelatedProductsRail, {
+  type RelatedItem,
+} from '@/components/product/RelatedProductsRail.vue';
+import { designsApi } from '@/services/api/designs';
+import { creatorsApi } from '@/services/api/creators';
+import { findProductReviews, relatedDesigns } from '@/data/mock';
+import { useWishlistStore } from '@/stores/wishlist';
+import { useUiStore } from '@/stores/ui';
+import { formatNaira } from '@/utils/format';
+import { designImage } from '@/utils/images';
+import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
+import type { Design, Creator, ProductReview } from '@/types/domain';
+
+const route = useRoute();
+const router = useRouter();
+const wishlist = useWishlistStore();
+const ui = useUiStore();
+
+const design = ref<Design | null>(null);
+const creator = ref<Creator | null>(null);
+const reviews = ref<ProductReview[]>([]);
+const related = ref<RelatedItem[]>([]);
+const loading = ref(true);
+const selectedVariant = ref<string | null>(null);
+
+const bookmarked = computed(() => (design.value ? wishlist.hasDesign(design.value.id) : false));
+const isPremium = computed(() => !!design.value?.isPremium);
+
+// Sticky header fades transparent → white as carousel scrolls past.
+const heroEl = ref<HTMLElement | null>(null);
+const { progress, dark } = useHeroScrollProgress(heroEl);
+const headerStyle = computed(() => ({
+  backgroundColor: `rgba(255, 255, 255, ${progress.value})`,
+  backdropFilter: progress.value > 0.6 ? 'blur(10px)' : 'none',
+  WebkitBackdropFilter: progress.value > 0.6 ? 'blur(10px)' : 'none',
+  paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
+  boxShadow: progress.value > 0.9 ? '0 1px 0 rgba(13,27,42,0.06)' : 'none',
+}));
+
+const images = computed(() => {
+  const d = design.value;
+  if (!d) return [];
+  if (d.images?.length) return d.images;
+  if (d.imageUrl) return [d.imageUrl];
+  return [designImage(`design-${d.id}`)];
+});
+
+function toggleBookmark() {
+  if (!design.value) return;
+  const wasSaved = wishlist.hasDesign(design.value.id);
+  wishlist.toggleDesign(design.value.id);
+  ui.toast(wasSaved ? 'Removed from wishlist' : 'Saved to wishlist', 'success');
+}
+function copyId() {
+  if (!design.value) return;
+  void navigator.clipboard?.writeText(design.value.fashionId);
+  ui.toast('Fashion ID copied', 'success');
+}
+function requestThis() {
+  if (!design.value) return;
+  void router.push({
+    path: '/client/sew-request',
+    query: { creator: design.value.creatorId, design: design.value.id },
+  });
+}
+function viewCreator() {
+  if (!creator.value) return;
+  void router.push(`/creators/${creator.value.id}`);
+}
+
+onMounted(async () => {
+  loading.value = true;
+  design.value = await designsApi.detail(route.params.id as string);
+  if (design.value) {
+    if (design.value.variants?.length) selectedVariant.value = design.value.variants[0].id;
+    creator.value = await creatorsApi.detail(design.value.creatorId);
+    reviews.value = findProductReviews(design.value.id);
+    related.value = relatedDesigns(design.value).map((d) => ({
+      id: d.id,
+      title: d.title,
+      price: d.price,
+      swatch: d.swatch,
+      imageUrl: d.imageUrl,
+      rating: d.rating,
+      kind: 'design',
+    }));
+  }
+  loading.value = false;
+});
+</script>
+
+<template>
+  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+
+  <template v-else-if="design">
+    <!-- Sticky header, back left, search + share right. Fades to solid white. -->
+    <header
+      class="sticky top-0 inset-x-0 z-30 px-5 pb-2 flex items-center justify-between gap-2 transition-colors duration-150"
+      :class="dark ? 'text-navy-1' : 'text-white'"
+      :style="headerStyle"
+    >
+      <BackButton :tone="dark ? 'light' : 'chip'" fallback="/client" />
+      <div class="flex items-center gap-2">
+        <RouterLink
+          to="/search"
+          :class="[
+            'w-9 h-9 rounded-full grid place-items-center transition-colors',
+            dark
+              ? 'bg-warm hover:bg-gold-light text-navy-1'
+              : 'bg-white/85 backdrop-blur-md shadow-card hover:bg-white text-navy-1',
+          ]"
+          aria-label="Search"
+        >
+          <IconSearch :size="16" />
+        </RouterLink>
+        <ShareDropdown :fashion-id="design.fashionId" :button-tone="dark ? 'plain' : 'chip'" />
+      </div>
+    </header>
+
+    <!-- Image carousel, extends UP behind the sticky header. Wishlist heart
+         sits in the carousel's bottom-right via the #bottomRight slot. -->
+    <div
+      ref="heroEl"
+      :style="{
+        marginTop: 'calc(-1 * (max(0.75rem, env(safe-area-inset-top)) + 3rem))',
+      }"
+    >
+      <ProductCarousel
+        :images="images"
+        :swatch="design.swatch"
+        :alt="design.title"
+        ratio="square"
+      >
+        <template #bottomRight>
+          <button
+            type="button"
+            class="w-10 h-10 rounded-full bg-white/40 backdrop-blur-md grid place-items-center hover:bg-white/60 transition-colors"
+            :aria-label="bookmarked ? 'Remove from wishlist' : 'Save to wishlist'"
+            @click="toggleBookmark"
+          >
+            <IconHeartFilled v-if="bookmarked" :size="18" class="text-coral" />
+            <IconHeart v-else :size="18" class="text-navy-1" />
+          </button>
+        </template>
+      </ProductCarousel>
+    </div>
+
+    <!-- Title first, then quiet meta (Fashion ID + sold), then price. -->
+    <section class="px-5 pt-5 pb-4">
+      <span
+        v-if="design.isPremium"
+        class="inline-flex items-center gap-1 text-[9px] font-extrabold tracking-wider bg-gold/15 text-gold-dark px-2 py-0.5 rounded-md mb-2"
+      >
+        <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-gold-dark fill-none" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0110 0v4" />
+        </svg>
+        PLUS PREMIUM
+      </span>
+      <h2 class="font-display text-2xl font-extrabold text-ink-1 leading-tight">
+        {{ design.title }}
+      </h2>
+      <div class="mt-1.5 text-[11px] text-ink-3 flex items-center gap-1.5">
+        <button
+          type="button"
+          class="inline-flex items-center gap-1 font-bold text-navy-4 hover:text-navy-1 tabular-nums"
+          @click="copyId"
+        >
+          {{ design.fashionId }}
+          <IconCopy :size="11" class="text-navy-4" />
+        </button>
+        <span v-if="design.soldCount" class="text-ink-3">
+          · <span class="font-bold text-ink-1">{{ design.soldCount }}</span> sold
+        </span>
+      </div>
+      <div class="mt-3 flex items-baseline gap-2">
+        <span class="font-display text-3xl font-extrabold text-navy-1">
+          {{ isPremium ? ', , ' : formatNaira(design.price) }}
+        </span>
+        <span class="text-xs text-ink-3">starting price</span>
+      </div>
+    </section>
+
+    <!-- Variants -->
+    <section v-if="design.variants?.length" class="px-5 py-3 border-t border-line">
+      <VariantPicker v-model="selectedVariant" :variants="design.variants" label="Color" />
+    </section>
+
+    <!-- Creator card -->
+    <section v-if="creator" class="px-5 py-4 border-t border-line">
+      <button type="button" class="flex items-center gap-3 w-full text-left" @click="viewCreator">
+        <AppAvatar :name="creator.name" size="md" tone="navy" />
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm font-bold text-ink-1 truncate">{{ creator.name }}</span>
+            <span
+              v-if="creator.proSubscriber"
+              class="text-[8px] font-extrabold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider"
+              >PRO</span
+            >
+          </div>
+          <div class="text-[11px] text-ink-3 mt-0.5">
+            ★ {{ creator.rating.toFixed(1) }} ({{ creator.reviewCount }}) ·
+            {{ creator.location }}
+          </div>
+        </div>
+        <span class="text-lg text-ink-3">›</span>
+      </button>
+    </section>
+
+    <!-- About -->
+    <section class="px-5 py-5 border-t border-line">
+      <h3 class="text-xs font-bold text-ink-3 tracking-wider mb-2">ABOUT THIS DESIGN</h3>
+      <p class="text-sm text-ink-2 leading-relaxed">
+        Curated piece from <strong class="text-ink-1">{{ creator?.name }}</strong
+        >. The design is fully bespoke, you'll be measured, fabric selected, and the cut adjusted
+        to your body. Use this as a starting point or send the Fashion ID directly to any creator.
+      </p>
+    </section>
+
+    <!-- Reviews -->
+    <ProductReviewsSection
+      :reviews="reviews"
+      :average-rating="design.rating"
+      :review-count="design.reviewCount"
+    />
+
+    <!-- Related designs -->
+    <RelatedProductsRail :items="related" title="More from this creator" />
+
+    <BottomActionBar v-if="!isPremium" label="Request this design" variant="primary" @click="requestThis" />
+    <BottomActionBar v-else label="Unlock with Itta Plus" variant="gold" />
+  </template>
+
+  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Design not found.</main>
+</template>

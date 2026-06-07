@@ -1,0 +1,135 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import BackButton from '@/components/layout/BackButton.vue';
+import AppAvatar from '@/components/ui/AppAvatar.vue';
+import AppBadge from '@/components/ui/AppBadge.vue';
+import DesignCard from '@/components/domain/DesignCard.vue';
+import { catalogsApi } from '@/services/api/catalogs';
+import { designsApi } from '@/services/api/designs';
+import { landscapeImage } from '@/utils/images';
+import type { Catalog, Creator, Design } from '@/types/domain';
+
+const route = useRoute();
+const router = useRouter();
+
+const catalog = ref<Catalog | null>(null);
+const creator = ref<Creator | null>(null);
+const designs = ref<Design[]>([]);
+const loading = ref(true);
+
+onMounted(async () => {
+  loading.value = true;
+  const result = await catalogsApi.detail(route.params.id as string);
+  if (result) {
+    catalog.value = result.catalog;
+    creator.value = result.creator;
+    designs.value = await designsApi.inCatalog(result.catalog.id);
+  }
+  loading.value = false;
+});
+
+const isPremium = computed(() => catalog.value?.visibility === 'premium');
+
+function openDesign(id: string) {
+  void router.push(`/designs/${id}`);
+}
+function viewCreator() {
+  if (creator.value) void router.push(`/creators/${creator.value.id}`);
+}
+</script>
+
+<template>
+  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+
+  <template v-else-if="catalog && creator">
+    <!-- Hero header -->
+    <section class="relative px-5 pt-12 pb-5 overflow-hidden bg-warm">
+      <img
+        :src="landscapeImage(`cover-${catalog.id}`)"
+        :alt="catalog.name"
+        class="absolute inset-0 w-full h-full object-cover"
+      />
+      <div
+        class="absolute inset-0 mix-blend-multiply opacity-60"
+        :style="{
+          background: catalog.previewSwatches[0] || 'linear-gradient(160deg,#0D1B2A,#1B2D45)',
+        }"
+      />
+      <div class="absolute inset-0 bg-navy-1/40" />
+      <div class="relative z-10 flex items-center justify-between mb-5">
+        <BackButton :fallback="`/creators/${creator.id}`" tone="dark" />
+        <AppBadge :tone="isPremium ? 'gold' : 'teal'" filled>
+          {{ catalog.visibility.toUpperCase() }}
+        </AppBadge>
+      </div>
+      <h1 class="relative z-10 font-display text-3xl text-white font-extrabold leading-tight">
+        {{ catalog.name }}
+      </h1>
+      <p class="relative z-10 text-sm text-white/70 mt-1.5">
+        {{ catalog.designCount }} designs · {{ catalog.fashionId }}
+      </p>
+    </section>
+
+    <!-- Creator row -->
+    <button
+      type="button"
+      class="w-full px-5 py-3.5 flex items-center gap-3 border-b border-line hover:bg-warm transition-colors"
+      @click="viewCreator"
+    >
+      <AppAvatar :name="creator.name" size="sm" tone="navy" />
+      <div class="flex-1 text-left min-w-0">
+        <div class="text-sm font-bold text-ink-1 truncate">{{ creator.name }}</div>
+        <div class="text-[11px] text-ink-3">
+          ★ {{ creator.rating.toFixed(1) }} ({{ creator.reviewCount }})
+        </div>
+      </div>
+      <span class="text-lg text-ink-3">›</span>
+    </button>
+
+    <!-- Premium gate notice -->
+    <div
+      v-if="isPremium"
+      class="mx-5 mt-4 mb-2 bg-gold-light border border-gold/30 rounded-card p-4"
+    >
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-[14px] bg-gold grid place-items-center flex-shrink-0">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-navy-1 fill-none" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0110 0v4" />
+          </svg>
+        </div>
+        <div class="flex-1">
+          <div class="text-sm font-bold text-navy-1">Premium catalog</div>
+          <div class="text-[12px] text-gold-dark mt-0.5 leading-relaxed">
+            Designs in this catalog are gated behind <strong>Itta Plus</strong>. Subscribe to unlock
+            full design previews and pricing.
+          </div>
+          <button type="button" class="mt-2.5 text-[12px] font-bold text-navy-1 underline">
+            Learn about Itta Plus →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Designs grid -->
+    <section class="px-5 pt-3 pb-8">
+      <div v-if="!designs.length" class="text-center text-ink-3 text-sm py-10">
+        No designs in this catalog yet.
+      </div>
+      <div class="grid grid-cols-2 gap-3 stagger">
+        <div v-for="d in designs" :key="d.id" class="design-cell" @click="openDesign(d.id)">
+          <DesignCard :design="d" class="!w-full !h-[260px]" />
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Catalog not found.</main>
+</template>
+
+<style scoped>
+.design-cell {
+  cursor: pointer;
+}
+</style>

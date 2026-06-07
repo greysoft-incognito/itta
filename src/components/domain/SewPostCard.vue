@@ -37,13 +37,13 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
   >
     <header class="flex items-center gap-2.5 mb-2">
       <RouterLink
-        :to="`/sewees/${post.seweeId}`"
+        :to="`/clients/${post.clientId}`"
         class="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90"
         @click.stop
       >
-        <AppAvatar :name="post.seweeName" size="sm" tone="warm" />
+        <AppAvatar :name="post.clientName" size="sm" tone="warm" />
         <div class="min-w-0">
-          <div class="text-xs font-bold text-ink-1 truncate">{{ post.seweeName }}</div>
+          <div class="text-xs font-bold text-ink-1 truncate">{{ post.clientName }}</div>
           <div class="text-[10px] text-ink-3 flex items-center gap-1.5">
             <span>{{ formatTimeAgo(post.createdAt) }}</span>
             <span class="text-ink-3/40">·</span>
@@ -96,13 +96,13 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
     <!-- Caption (header + body + tags), UP -->
     <header class="flex items-center gap-2.5 mb-2.5">
       <RouterLink
-        :to="`/sewees/${post.seweeId}`"
+        :to="`/clients/${post.clientId}`"
         class="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90"
         @click.stop
       >
-        <AppAvatar :name="post.seweeName" size="sm" tone="warm" />
+        <AppAvatar :name="post.clientName" size="sm" tone="warm" />
         <div class="min-w-0">
-          <div class="text-xs font-bold text-ink-1 truncate">{{ post.seweeName }}</div>
+          <div class="text-xs font-bold text-ink-1 truncate">{{ post.clientName }}</div>
           <div class="text-[10px] text-ink-3">{{ formatTimeAgo(post.createdAt) }}</div>
         </div>
       </RouterLink>

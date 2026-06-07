@@ -12,14 +12,14 @@ import type {
 
 // ─── Tier ladders ────────────────────────────────────────────────────────────
 // XP floor = monotonic unlock (never lost). Gates = current maintenance requirements
-// (fashioner tiers are losable, drop below a gate and you fall a tier).
+// (creator tiers are losable, drop below a gate and you fall a tier).
 
 export const TIER_DEFS: TierDef[] = [
-  // Sewee gem ladder (loyalty / buyer-trust), sticky.
-  { key: 'silver', role: 'sewee', order: 0, label: 'Silver', xpFloor: 0, tone: 'navy' },
+  // Client gem ladder (loyalty / buyer-trust), sticky.
+  { key: 'silver', role: 'client', order: 0, label: 'Silver', xpFloor: 0, tone: 'navy' },
   {
     key: 'gold',
-    role: 'sewee',
+    role: 'client',
     order: 1,
     label: 'Gold',
     xpFloor: 300,
@@ -28,7 +28,7 @@ export const TIER_DEFS: TierDef[] = [
   },
   {
     key: 'diamond',
-    role: 'sewee',
+    role: 'client',
     order: 2,
     label: 'Diamond',
     xpFloor: 1500,
@@ -36,11 +36,11 @@ export const TIER_DEFS: TierDef[] = [
     tone: 'teal',
   },
 
-  // Fashioner craft ladder (maker reputation), composite-gated, losable.
-  { key: 'apprentice', role: 'fashioner', order: 0, label: 'Apprentice', xpFloor: 0, tone: 'navy' },
+  // Creator craft ladder (maker reputation), composite-gated, losable.
+  { key: 'apprentice', role: 'creator', order: 0, label: 'Apprentice', xpFloor: 0, tone: 'navy' },
   {
     key: 'tailor',
-    role: 'fashioner',
+    role: 'creator',
     order: 1,
     label: 'Tailor',
     xpFloor: 500,
@@ -49,7 +49,7 @@ export const TIER_DEFS: TierDef[] = [
   },
   {
     key: 'master',
-    role: 'fashioner',
+    role: 'creator',
     order: 2,
     label: 'Master',
     xpFloor: 2000,
@@ -58,7 +58,7 @@ export const TIER_DEFS: TierDef[] = [
   },
   {
     key: 'couturier',
-    role: 'fashioner',
+    role: 'creator',
     order: 3,
     label: 'Couturier',
     xpFloor: 6000,
@@ -67,7 +67,7 @@ export const TIER_DEFS: TierDef[] = [
   },
   {
     key: 'atelier',
-    role: 'fashioner',
+    role: 'creator',
     order: 4,
     label: 'Atelier',
     xpFloor: 15000,
@@ -86,10 +86,10 @@ export function tierDefsFor(role: UserRole): TierDef[] {
 // quests on those events carry xpReward 0 to avoid double-counting).
 
 export const QUEST_DEFS: QuestDef[] = [
-  // Sewee, daily
+  // Client, daily
   {
     id: 'sw-d-save',
-    role: 'sewee',
+    role: 'client',
     cadence: 'daily',
     title: 'Save a design',
     event: 'design-saved',
@@ -98,7 +98,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'sw-d-browse',
-    role: 'sewee',
+    role: 'client',
     cadence: 'daily',
     title: 'Browse the marketplace',
     event: 'marketplace-viewed',
@@ -107,17 +107,17 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'sw-d-explore',
-    role: 'sewee',
+    role: 'client',
     cadence: 'daily',
-    title: 'Check out a fashioner',
-    event: 'fashioner-viewed',
+    title: 'Check out a creator',
+    event: 'creator-viewed',
     target: 1,
     coinReward: 10,
   },
-  // Sewee, weekly
+  // Client, weekly
   {
     id: 'sw-w-order',
-    role: 'sewee',
+    role: 'client',
     cadence: 'weekly',
     title: 'Place an order',
     event: 'order-placed',
@@ -126,7 +126,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'sw-w-review',
-    role: 'sewee',
+    role: 'client',
     cadence: 'weekly',
     title: 'Leave a review',
     event: 'review-left',
@@ -135,17 +135,17 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'sw-w-save5',
-    role: 'sewee',
+    role: 'client',
     cadence: 'weekly',
     title: 'Save 5 designs',
     event: 'design-saved',
     target: 5,
     coinReward: 60,
   },
-  // Sewee, milestones
+  // Client, milestones
   {
     id: 'sw-m-measure',
-    role: 'sewee',
+    role: 'client',
     cadence: 'milestone',
     title: 'Complete your measurements',
     event: 'measurement-profile-completed',
@@ -155,7 +155,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'sw-m-profile',
-    role: 'sewee',
+    role: 'client',
     cadence: 'milestone',
     title: 'Complete your profile',
     event: 'profile-completed',
@@ -165,7 +165,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'sw-m-first-order',
-    role: 'sewee',
+    role: 'client',
     cadence: 'milestone',
     title: 'Place your first order',
     event: 'order-completed',
@@ -174,18 +174,18 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'sw-m-follow3',
-    role: 'sewee',
+    role: 'client',
     cadence: 'milestone',
-    title: 'Follow 3 fashioners',
-    event: 'fashioner-followed',
+    title: 'Follow 3 creators',
+    event: 'creator-followed',
     target: 3,
     coinReward: 40,
   },
 
-  // Fashioner, daily
+  // Creator, daily
   {
     id: 'fx-d-respond',
-    role: 'fashioner',
+    role: 'creator',
     cadence: 'daily',
     title: 'Respond to a request',
     event: 'request-responded',
@@ -194,7 +194,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-d-milestone',
-    role: 'fashioner',
+    role: 'creator',
     cadence: 'daily',
     title: 'Update a job milestone',
     event: 'milestone-updated',
@@ -203,17 +203,17 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-d-bid',
-    role: 'fashioner',
+    role: 'creator',
     cadence: 'daily',
     title: 'Place a bid',
     event: 'bid-placed',
     target: 1,
     coinReward: 10,
   },
-  // Fashioner, weekly
+  // Creator, weekly
   {
     id: 'fx-w-complete',
-    role: 'fashioner',
+    role: 'creator',
     cadence: 'weekly',
     title: 'Complete 3 orders',
     event: 'order-completed',
@@ -222,7 +222,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-w-bids',
-    role: 'fashioner',
+    role: 'creator',
     cadence: 'weekly',
     title: 'Place 3 bids',
     event: 'bid-placed',
@@ -231,7 +231,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-w-reply',
-    role: 'fashioner',
+    role: 'creator',
     cadence: 'weekly',
     title: 'Reply to a review',
     event: 'review-replied',
@@ -240,17 +240,17 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-w-5star',
-    role: 'fashioner',
+    role: 'creator',
     cadence: 'weekly',
     title: 'Earn a 5★ review',
     event: 'five-star-received',
     target: 1,
     coinReward: 80,
   },
-  // Fashioner, milestones
+  // Creator, milestones
   {
     id: 'fx-m-portfolio',
-    role: 'fashioner',
+    role: 'creator',
     cadence: 'milestone',
     title: 'Publish your portfolio',
     event: 'portfolio-published',
@@ -260,7 +260,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-m-catalog',
-    role: 'fashioner',
+    role: 'creator',
     cadence: 'milestone',
     title: 'Create your first catalog',
     event: 'catalog-created',
@@ -270,7 +270,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-m-10',
-    role: 'fashioner',
+    role: 'creator',
     cadence: 'milestone',
     title: 'Complete 10 orders',
     event: 'order-completed',
@@ -279,7 +279,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-m-50',
-    role: 'fashioner',
+    role: 'creator',
     cadence: 'milestone',
     title: 'Complete 50 orders',
     event: 'order-completed',
@@ -288,7 +288,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-m-100',
-    role: 'fashioner',
+    role: 'creator',
     cadence: 'milestone',
     title: 'Complete 100 orders',
     event: 'order-completed',
@@ -306,7 +306,7 @@ export function questDefsFor(role: UserRole): QuestDef[] {
 export const COIN_RULES = {
   dailyOpenBase: 5, // × streak multiplier, once/day, capped
   dailyCap: 300, // max coins/day from capped (grindable) sources
-  onTimeDelivery: 50, // fashioner, order-completed w/ meta.onTime
+  onTimeDelivery: 50, // creator, order-completed w/ meta.onTime
   earlyDeliveryBonus: 25, // extra if meta.early
   referralSignup: 50, // pending grant on referee signup
   referralConvert: 200, // on referee's first paid order
@@ -335,7 +335,7 @@ export interface DemoSeed {
 }
 
 export const DEMO_SEED: Record<UserRole, DemoSeed> = {
-  sewee: {
+  client: {
     coins: 140,
     xp: 360, // ≥ Gold floor (300)
     streakCurrent: 3,
@@ -351,7 +351,7 @@ export const DEMO_SEED: Record<UserRole, DemoSeed> = {
       rating: 0,
     },
   },
-  fashioner: {
+  creator: {
     coins: 320,
     xp: 2300, // ≥ Master floor (2000), gates met below
     streakCurrent: 5,

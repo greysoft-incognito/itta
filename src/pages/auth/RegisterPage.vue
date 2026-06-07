@@ -14,12 +14,12 @@ const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
 
-const role = computed<UserRole>(() => (route.query.role === 'fashioner' ? 'fashioner' : 'sewee'));
-const roleLabel = computed(() => (role.value === 'fashioner' ? 'Fashioner' : 'Sewee'));
+const role = computed<UserRole>(() => (route.query.role === 'creator' ? 'creator' : 'client'));
+const roleLabel = computed(() => (role.value === 'creator' ? 'Creator' : 'Client'));
 const roleBlurb = computed(() =>
-  role.value === 'fashioner'
+  role.value === 'creator'
     ? 'You make beautiful clothes. We give you jobs, a portfolio, and a way to manage orders.'
-    : 'You wear beautiful clothes. We save your measurements and connect you with the right fashioners.',
+    : 'You wear beautiful clothes. We save your measurements and connect you with the right creators.',
 );
 
 const name = ref('');
@@ -61,8 +61,8 @@ async function submit() {
       password: password.value,
       role: role.value,
     });
-    // New Sewees go through onboarding (measurement setup). Fashioners → dashboard.
-    const dest = role.value === 'sewee' ? '/sewee/onboarding' : auth.dashboardPath();
+    // New Clients go through onboarding (measurement setup). Creators → dashboard.
+    const dest = role.value === 'client' ? '/client/onboarding' : auth.dashboardPath();
     await router.replace(dest);
   } catch (e) {
     if (e instanceof ApiError) {
@@ -112,11 +112,11 @@ async function submit() {
         <span
           :class="[
             'w-10 h-10 rounded-[12px] grid place-items-center flex-shrink-0',
-            role === 'sewee' ? 'bg-gold-light' : 'bg-teal-light',
+            role === 'client' ? 'bg-gold-light' : 'bg-teal-light',
           ]"
         >
           <svg
-            v-if="role === 'sewee'"
+            v-if="role === 'client'"
             viewBox="0 0 24 24"
             class="w-5 h-5 stroke-gold-dark fill-none"
             stroke-width="2"

@@ -1,0 +1,114 @@
+<script setup lang="ts">
+// List of accounts linked to this Person. Tap any row to switch active account.
+// Below: a CTA to link the other role if it's still available.
+import { computed } from 'vue';
+import { useRouter, RouterLink } from 'vue-router';
+import TopBar from '@/components/layout/TopBar.vue';
+import AppAvatar from '@/components/ui/AppAvatar.vue';
+import IconCheck from '@/components/icons/IconCheck.vue';
+import IconChevronRight from '@/components/icons/IconChevronRight.vue';
+import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
+import { tierLabel } from '@/services/api/kyc';
+import type { UserRole } from '@/types/domain';
+
+const router = useRouter();
+const auth = useAuthStore();
+const ui = useUiStore();
+
+const accounts = computed(() => auth.linkedAccounts);
+const linkable = computed(() => auth.linkableRoles);
+
+function roleLabel(role: UserRole) {
+  return role === 'creator' ? 'Creator' : 'Client';
+}
+function roleSub(role: UserRole) {
+  return role === 'creator' ? 'Selling your craft' : 'Ordering custom pieces';
+}
+
+function pick(id: string) {
+  if (id === auth.activeAccountId) return;
+  auth.switchAccount(id);
+  ui.toast(`Switched to ${roleLabel(auth.role ?? 'client')} account`, 'success');
+  void router.push(auth.dashboardPath());
+}
+</script>
+
+<template>
+  <TopBar title="Linked accounts" back-fallback="/settings" />
+
+  <p class="px-5 pt-4 pb-2 text-[12px] text-ink-2 leading-relaxed">
+    One Itta sign-in, two identities. Use a Client account to order custom outfits and a Creator
+    account to sell your work. Switch any time.
+  </p>
+
+  <section class="bg-white border-y border-line/50">
+    <button
+      v-for="acc in accounts"
+      :key="acc.id"
+      type="button"
+      class="w-full flex items-center gap-3 px-5 py-3.5 border-t border-line/50 first:border-t-0 hover:bg-warm/40 transition-colors text-left"
+      @click="pick(acc.id)"
+    >
+      <AppAvatar
+        :name="acc.user.name"
+        size="md"
+        :tone="acc.role === 'creator' ? 'gold' : 'warm'"
+      />
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5">
+          <span class="text-sm font-bold text-ink-1 truncate">{{ acc.user.name }}</span>
+          <span
+            v-if="acc.id === auth.person?.primaryAccountId"
+            class="text-[8.5px] font-extrabold bg-warm text-ink-2 px-1.5 py-0.5 rounded-md tracking-wider"
+          >PRIMARY</span>
+        </div>
+        <div class="text-[11px] text-ink-3 mt-0.5">
+          {{ roleLabel(acc.role) }} · {{ tierLabel(acc.kyc.tier) }}
+          <span v-if="acc.kyc.status === 'verified'" class="text-teal"> · verified</span>
+          <span v-else-if="acc.kyc.status === 'pending'" class="text-gold-dark"> · pending</span>
+        </div>
+      </div>
+      <IconCheck
+        v-if="acc.id === auth.activeAccountId"
+        :size="18"
+        class="text-navy-1 flex-shrink-0"
+      />
+      <IconChevronRight v-else :size="14" class="text-ink-3 flex-shrink-0" />
+    </button>
+  </section>
+
+  <section v-if="linkable.length" class="mt-6">
+    <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">ADD AN ACCOUNT</h2>
+    <div class="bg-white border-y border-line/50">
+      <RouterLink
+        v-for="role in linkable"
+        :key="role"
+        :to="{ path: '/settings/accounts/link', query: { role } }"
+        class="flex items-center gap-3 px-5 py-3.5 border-t border-line/50 first:border-t-0 hover:bg-warm/40 transition-colors"
+      >
+        <span class="w-10 h-10 rounded-[14px] bg-warm grid place-items-center flex-shrink-0">
+          <svg
+            viewBox="0 0 24 24"
+            class="w-5 h-5 stroke-navy-1 fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-bold text-ink-1">Become a {{ roleLabel(role) }}</div>
+          <div class="text-[11px] text-ink-3 mt-0.5">{{ roleSub(role) }}</div>
+        </div>
+        <IconChevronRight :size="14" class="text-ink-3" />
+      </RouterLink>
+    </div>
+  </section>
+
+  <p class="px-5 pt-6 pb-10 text-[11px] text-ink-3 leading-relaxed">
+    Identity data (legal name, NIN, phone) is shared across both accounts. Account-specific
+    profile fields (display name, specialisms, ratings) stay separate.
+  </p>
+</template>

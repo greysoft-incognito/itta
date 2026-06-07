@@ -45,7 +45,7 @@ function next() {
           Which side of Itta are you on?
         </h1>
         <p class="text-sm text-white/70 mt-3 max-w-xs mx-auto leading-relaxed">
-          Tell us who you are, Sewee or Fashioner, so we can show you the right tools.
+          Tell us who you are, Client or Creator, so we can show you the right tools.
         </p>
       </div>
     </section>
@@ -56,11 +56,11 @@ function next() {
         type="button"
         :class="[
           'text-left bg-white border-[1.5px] rounded-card p-5 transition-all',
-          selected === 'sewee'
+          selected === 'client'
             ? 'border-navy-1 ring-4 ring-navy-1/10 shadow-card'
             : 'border-line hover:border-gold',
         ]"
-        @click="pick('sewee')"
+        @click="pick('client')"
       >
         <div class="flex items-start gap-4">
           <div class="w-14 h-14 rounded-[16px] bg-gold-light grid place-items-center flex-shrink-0">
@@ -76,19 +76,19 @@ function next() {
             </svg>
           </div>
           <div class="flex-1 min-w-0">
-            <div class="font-display text-xl font-extrabold text-ink-1">I'm a Sewee</div>
+            <div class="font-display text-xl font-extrabold text-ink-1">I'm a Client</div>
             <p class="text-[13px] text-ink-2 mt-1 leading-relaxed">
-              I want custom clothes made. I'll save my measurements and find fashioners.
+              I want custom clothes made. I'll save my measurements and find creators.
             </p>
           </div>
           <span
             :class="[
               'w-6 h-6 rounded-full border-2 grid place-items-center flex-shrink-0 mt-1 transition-colors',
-              selected === 'sewee' ? 'bg-navy-1 border-navy-1' : 'border-line',
+              selected === 'client' ? 'bg-navy-1 border-navy-1' : 'border-line',
             ]"
           >
             <svg
-              v-if="selected === 'sewee'"
+              v-if="selected === 'client'"
               viewBox="0 0 24 24"
               class="w-3.5 h-3.5 stroke-white fill-none"
               stroke-width="3"
@@ -105,11 +105,11 @@ function next() {
         type="button"
         :class="[
           'text-left bg-white border-[1.5px] rounded-card p-5 transition-all',
-          selected === 'fashioner'
+          selected === 'creator'
             ? 'border-navy-1 ring-4 ring-navy-1/10 shadow-card'
             : 'border-line hover:border-gold',
         ]"
-        @click="pick('fashioner')"
+        @click="pick('creator')"
       >
         <div class="flex items-start gap-4">
           <div class="w-14 h-14 rounded-[16px] bg-teal-light grid place-items-center flex-shrink-0">
@@ -126,7 +126,7 @@ function next() {
             </svg>
           </div>
           <div class="flex-1 min-w-0">
-            <div class="font-display text-xl font-extrabold text-ink-1">I'm a Fashioner</div>
+            <div class="font-display text-xl font-extrabold text-ink-1">I'm a Creator</div>
             <p class="text-[13px] text-ink-2 mt-1 leading-relaxed">
               I'm a tailor or designer. I want jobs, a portfolio, and a way to manage orders.
             </p>
@@ -134,11 +134,11 @@ function next() {
           <span
             :class="[
               'w-6 h-6 rounded-full border-2 grid place-items-center flex-shrink-0 mt-1 transition-colors',
-              selected === 'fashioner' ? 'bg-navy-1 border-navy-1' : 'border-line',
+              selected === 'creator' ? 'bg-navy-1 border-navy-1' : 'border-line',
             ]"
           >
             <svg
-              v-if="selected === 'fashioner'"
+              v-if="selected === 'creator'"
               viewBox="0 0 24 24"
               class="w-3.5 h-3.5 stroke-white fill-none"
               stroke-width="3"

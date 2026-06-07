@@ -73,13 +73,13 @@ const etaText = computed(() => {
   >
     <header class="flex items-start gap-3 mb-3">
       <AppAvatar
-        :name="order.fashionerName"
-        :initials="order.fashionerAvatarInitials"
+        :name="order.creatorName"
+        :initials="order.creatorAvatarInitials"
         size="md"
         tone="navy"
       />
       <div class="min-w-0 flex-1">
-        <div class="text-[13px] font-bold text-ink-1 truncate">{{ order.fashionerName }}</div>
+        <div class="text-[13px] font-bold text-ink-1 truncate">{{ order.creatorName }}</div>
         <div class="text-[10px] text-ink-3 mt-0.5 truncate">
           {{ order.fashionId }} · {{ order.title }}
         </div>

@@ -4,8 +4,8 @@
 // alova calls later is a single-file change per resource.
 
 import type {
-  Fashioner,
-  Sewee,
+  Creator,
+  Client,
   Catalog,
   Fabric,
   MarketProduct,
@@ -31,7 +31,7 @@ const minutesAgo = (m: number) => new Date(now - m * 60_000).toISOString();
 const hoursAgo = (h: number) => minutesAgo(h * 60);
 const daysAgo = (d: number) => hoursAgo(d * 24);
 
-// ─── Fashioner avatar swatches (stable, indexed) ─────────────────────────────
+// ─── Creator avatar swatches (stable, indexed) ─────────────────────────────
 
 const avatarSwatches = [
   swatch('#D4C4A8', '#E8DCC8', '#FAF0D8'),
@@ -46,14 +46,14 @@ const avatarSwatches = [
   swatch('#C8A0A0', '#E0B8B8', '#F4D0D0'),
 ];
 
-// ─── Catalogs (by fashioner) ─────────────────────────────────────────────────
+// ─── Catalogs (by creator) ─────────────────────────────────────────────────
 
-const catalogsByFashioner: Record<string, Catalog[]> = {
-  'fash-001': [
+const catalogsByCreator: Record<string, Catalog[]> = {
+  'creator-001': [
     {
       id: 'cat-001',
       fashionId: buildFashionId('C', 1101),
-      fashionerId: 'fash-001',
+      creatorId: 'creator-001',
       name: 'Royal agbada collection',
       visibility: 'public',
       designCount: 12,
@@ -66,7 +66,7 @@ const catalogsByFashioner: Record<string, Catalog[]> = {
     {
       id: 'cat-002',
       fashionId: buildFashionId('C', 1102),
-      fashionerId: 'fash-001',
+      creatorId: 'creator-001',
       name: 'Premium kaftan series',
       visibility: 'premium',
       designCount: 8,
@@ -79,7 +79,7 @@ const catalogsByFashioner: Record<string, Catalog[]> = {
     {
       id: 'cat-003',
       fashionId: buildFashionId('C', 1103),
-      fashionerId: 'fash-001',
+      creatorId: 'creator-001',
       name: 'Aso-oke bridal',
       visibility: 'public',
       designCount: 6,
@@ -90,11 +90,11 @@ const catalogsByFashioner: Record<string, Catalog[]> = {
       ],
     },
   ],
-  'fash-002': [
+  'creator-002': [
     {
       id: 'cat-101',
       fashionId: buildFashionId('C', 2201),
-      fashionerId: 'fash-002',
+      creatorId: 'creator-002',
       name: 'Senator essentials',
       visibility: 'public',
       designCount: 9,
@@ -107,7 +107,7 @@ const catalogsByFashioner: Record<string, Catalog[]> = {
     {
       id: 'cat-102',
       fashionId: buildFashionId('C', 2202),
-      fashionerId: 'fash-002',
+      creatorId: 'creator-002',
       name: 'English tailoring',
       visibility: 'premium',
       designCount: 14,
@@ -118,11 +118,11 @@ const catalogsByFashioner: Record<string, Catalog[]> = {
       ],
     },
   ],
-  'fash-003': [
+  'creator-003': [
     {
       id: 'cat-201',
       fashionId: buildFashionId('C', 3301),
-      fashionerId: 'fash-003',
+      creatorId: 'creator-003',
       name: 'Soft gown line',
       visibility: 'public',
       designCount: 11,
@@ -135,7 +135,7 @@ const catalogsByFashioner: Record<string, Catalog[]> = {
     {
       id: 'cat-202',
       fashionId: buildFashionId('C', 3302),
-      fashionerId: 'fash-003',
+      creatorId: 'creator-003',
       name: 'Office blouses',
       visibility: 'public',
       designCount: 7,
@@ -146,11 +146,11 @@ const catalogsByFashioner: Record<string, Catalog[]> = {
       ],
     },
   ],
-  'fash-004': [
+  'creator-004': [
     {
       id: 'cat-301',
       fashionId: buildFashionId('C', 4401),
-      fashionerId: 'fash-004',
+      creatorId: 'creator-004',
       name: 'Isiagu heritage',
       visibility: 'public',
       designCount: 18,
@@ -163,7 +163,7 @@ const catalogsByFashioner: Record<string, Catalog[]> = {
     {
       id: 'cat-302',
       fashionId: buildFashionId('C', 4402),
-      fashionerId: 'fash-004',
+      creatorId: 'creator-004',
       name: 'Coral &amp; gold ceremonial',
       visibility: 'premium',
       designCount: 5,
@@ -174,11 +174,11 @@ const catalogsByFashioner: Record<string, Catalog[]> = {
       ],
     },
   ],
-  'fash-005': [
+  'creator-005': [
     {
       id: 'cat-401',
       fashionId: buildFashionId('C', 5501),
-      fashionerId: 'fash-005',
+      creatorId: 'creator-005',
       name: 'Atelier minimal',
       visibility: 'public',
       designCount: 9,
@@ -189,11 +189,11 @@ const catalogsByFashioner: Record<string, Catalog[]> = {
       ],
     },
   ],
-  'fash-006': [
+  'creator-006': [
     {
       id: 'cat-501',
       fashionId: buildFashionId('C', 6601),
-      fashionerId: 'fash-006',
+      creatorId: 'creator-006',
       name: 'Streetwear capsule',
       visibility: 'public',
       designCount: 22,
@@ -206,7 +206,7 @@ const catalogsByFashioner: Record<string, Catalog[]> = {
     {
       id: 'cat-502',
       fashionId: buildFashionId('C', 6602),
-      fashionerId: 'fash-006',
+      creatorId: 'creator-006',
       name: 'Limited drops',
       visibility: 'premium',
       designCount: 4,
@@ -219,13 +219,13 @@ const catalogsByFashioner: Record<string, Catalog[]> = {
   ],
 };
 
-// ─── Fashioners (10) ─────────────────────────────────────────────────────────
+// ─── Creators (10) ─────────────────────────────────────────────────────────
 
-export const mockFashioners: Fashioner[] = [
+export const mockCreators: Creator[] = [
   {
-    id: 'fash-001',
+    id: 'creator-001',
     fashionId: buildFashionId('U', 1001),
-    role: 'fashioner',
+    role: 'creator',
     name: 'Aisha Kalu',
     email: 'aisha@example.com',
     location: 'Lekki, Lagos',
@@ -241,12 +241,13 @@ export const mockFashioners: Fashioner[] = [
     proSubscriber: true,
     online: true,
     followerCount: 318,
-    catalogs: catalogsByFashioner['fash-001'],
+    verifiedTier: 2,
+    catalogs: catalogsByCreator['creator-001'],
   },
   {
-    id: 'fash-002',
+    id: 'creator-002',
     fashionId: buildFashionId('U', 1002),
-    role: 'fashioner',
+    role: 'creator',
     name: 'Tobi Ogunleye',
     email: 'tobi@example.com',
     location: 'Surulere, Lagos',
@@ -261,12 +262,13 @@ export const mockFashioners: Fashioner[] = [
     startingPrice: 25000,
     proSubscriber: true,
     online: false,
-    catalogs: catalogsByFashioner['fash-002'],
+    verifiedTier: 2,
+    catalogs: catalogsByCreator['creator-002'],
   },
   {
-    id: 'fash-003',
+    id: 'creator-003',
     fashionId: buildFashionId('U', 1003),
-    role: 'fashioner',
+    role: 'creator',
     name: 'Folake Nwosu',
     email: 'folake@example.com',
     location: 'Ikeja, Lagos',
@@ -281,12 +283,13 @@ export const mockFashioners: Fashioner[] = [
     startingPrice: 10000,
     proSubscriber: false,
     online: true,
-    catalogs: catalogsByFashioner['fash-003'],
+    verifiedTier: 1,
+    catalogs: catalogsByCreator['creator-003'],
   },
   {
-    id: 'fash-004',
+    id: 'creator-004',
     fashionId: buildFashionId('U', 1004),
-    role: 'fashioner',
+    role: 'creator',
     name: 'Emeka Obi',
     email: 'emeka@example.com',
     location: 'Onitsha, Anambra',
@@ -301,12 +304,13 @@ export const mockFashioners: Fashioner[] = [
     startingPrice: 20000,
     proSubscriber: true,
     online: false,
-    catalogs: catalogsByFashioner['fash-004'],
+    verifiedTier: 2,
+    catalogs: catalogsByCreator['creator-004'],
   },
   {
-    id: 'fash-005',
+    id: 'creator-005',
     fashionId: buildFashionId('U', 1005),
-    role: 'fashioner',
+    role: 'creator',
     name: 'Zainab Yusuf',
     email: 'zainab@example.com',
     location: 'Kano',
@@ -321,12 +325,13 @@ export const mockFashioners: Fashioner[] = [
     startingPrice: 12000,
     proSubscriber: true,
     online: true,
-    catalogs: catalogsByFashioner['fash-005'],
+    verifiedTier: 1,
+    catalogs: catalogsByCreator['creator-005'],
   },
   {
-    id: 'fash-006',
+    id: 'creator-006',
     fashionId: buildFashionId('U', 1006),
-    role: 'fashioner',
+    role: 'creator',
     name: 'Kelechi Anozie',
     email: 'kelechi@example.com',
     location: 'Yaba, Lagos',
@@ -341,12 +346,12 @@ export const mockFashioners: Fashioner[] = [
     startingPrice: 8000,
     proSubscriber: false,
     online: true,
-    catalogs: catalogsByFashioner['fash-006'],
+    catalogs: catalogsByCreator['creator-006'],
   },
   {
-    id: 'fash-007',
+    id: 'creator-007',
     fashionId: buildFashionId('U', 1007),
-    role: 'fashioner',
+    role: 'creator',
     name: 'Adaeze Okonkwo',
     email: 'adaeze@example.com',
     location: 'Enugu',
@@ -361,11 +366,12 @@ export const mockFashioners: Fashioner[] = [
     startingPrice: 85000,
     proSubscriber: true,
     online: false,
+    verifiedTier: 2,
   },
   {
-    id: 'fash-008',
+    id: 'creator-008',
     fashionId: buildFashionId('U', 1008),
-    role: 'fashioner',
+    role: 'creator',
     name: 'Babatunde Adesina',
     email: 'tunde@example.com',
     location: 'Ibadan',
@@ -380,11 +386,12 @@ export const mockFashioners: Fashioner[] = [
     startingPrice: 4500,
     proSubscriber: false,
     online: true,
+    verifiedTier: 1,
   },
   {
-    id: 'fash-009',
+    id: 'creator-009',
     fashionId: buildFashionId('U', 1009),
-    role: 'fashioner',
+    role: 'creator',
     name: 'Iyabo Salami',
     email: 'iyabo@example.com',
     location: 'Abeokuta',
@@ -399,11 +406,12 @@ export const mockFashioners: Fashioner[] = [
     startingPrice: 18000,
     proSubscriber: true,
     online: true,
+    verifiedTier: 2,
   },
   {
-    id: 'fash-010',
+    id: 'creator-010',
     fashionId: buildFashionId('U', 1010),
-    role: 'fashioner',
+    role: 'creator',
     name: 'Chuka Eze',
     email: 'chuka@example.com',
     location: 'Port Harcourt',
@@ -421,8 +429,8 @@ export const mockFashioners: Fashioner[] = [
   },
 ];
 
-export function avatarSwatchFor(fashionerId: string): string {
-  const seed = fashionerId.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+export function avatarSwatchFor(creatorId: string): string {
+  const seed = creatorId.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
   return avatarSwatches[seed % avatarSwatches.length]!;
 }
 
@@ -433,8 +441,8 @@ export const mockDesigns: Design[] = [
     id: 'des-001',
     fashionId: buildFashionId('D', 4829),
     catalogId: 'cat-001',
-    fashionerId: 'fash-001',
-    fashionerName: 'Aisha Kalu',
+    creatorId: 'creator-001',
+    creatorName: 'Aisha Kalu',
     title: 'Royal agbada set',
     price: 45000,
     rating: 4.9,
@@ -456,8 +464,8 @@ export const mockDesigns: Design[] = [
     id: 'des-002',
     fashionId: buildFashionId('D', 7312),
     catalogId: 'cat-101',
-    fashionerId: 'fash-002',
-    fashionerName: 'Tobi Ogunleye',
+    creatorId: 'creator-002',
+    creatorName: 'Tobi Ogunleye',
     title: 'Modern senator',
     price: 0,
     rating: 4.8,
@@ -468,8 +476,8 @@ export const mockDesigns: Design[] = [
     id: 'des-003',
     fashionId: buildFashionId('D', 1058),
     catalogId: 'cat-003',
-    fashionerId: 'fash-001',
-    fashionerName: 'Aisha Kalu',
+    creatorId: 'creator-001',
+    creatorName: 'Aisha Kalu',
     title: 'Aso-oke bridal set',
     price: 68000,
     rating: 4.7,
@@ -492,8 +500,8 @@ export const mockDesigns: Design[] = [
     id: 'des-004',
     fashionId: buildFashionId('D', 2244),
     catalogId: 'cat-001',
-    fashionerId: 'fash-001',
-    fashionerName: 'Aisha Kalu',
+    creatorId: 'creator-001',
+    creatorName: 'Aisha Kalu',
     title: 'Embroidered agbada in navy',
     price: 52000,
     rating: 4.9,
@@ -503,8 +511,8 @@ export const mockDesigns: Design[] = [
     id: 'des-005',
     fashionId: buildFashionId('D', 3091),
     catalogId: 'cat-001',
-    fashionerId: 'fash-001',
-    fashionerName: 'Aisha Kalu',
+    creatorId: 'creator-001',
+    creatorName: 'Aisha Kalu',
     title: 'White agbada, wedding',
     price: 58000,
     rating: 5.0,
@@ -517,8 +525,8 @@ export const mockDesigns: Design[] = [
     id: 'des-006',
     fashionId: buildFashionId('D', 5612),
     catalogId: 'cat-101',
-    fashionerId: 'fash-002',
-    fashionerName: 'Tobi Ogunleye',
+    creatorId: 'creator-002',
+    creatorName: 'Tobi Ogunleye',
     title: 'Slim cut senator, emerald',
     price: 32000,
     rating: 4.8,
@@ -528,8 +536,8 @@ export const mockDesigns: Design[] = [
     id: 'des-007',
     fashionId: buildFashionId('D', 6720),
     catalogId: 'cat-201',
-    fashionerId: 'fash-003',
-    fashionerName: 'Folake Nwosu',
+    creatorId: 'creator-003',
+    creatorName: 'Folake Nwosu',
     title: 'Pleated A-line gown',
     price: 28000,
     rating: 4.7,
@@ -539,8 +547,8 @@ export const mockDesigns: Design[] = [
     id: 'des-008',
     fashionId: buildFashionId('D', 7831),
     catalogId: 'cat-301',
-    fashionerId: 'fash-004',
-    fashionerName: 'Emeka Obi',
+    creatorId: 'creator-004',
+    creatorName: 'Emeka Obi',
     title: 'Red isiagu set with chief cap',
     price: 78000,
     rating: 4.9,
@@ -550,8 +558,8 @@ export const mockDesigns: Design[] = [
     id: 'des-009',
     fashionId: buildFashionId('D', 8942),
     catalogId: 'cat-401',
-    fashionerId: 'fash-005',
-    fashionerName: 'Zainab Yusuf',
+    creatorId: 'creator-005',
+    creatorName: 'Zainab Yusuf',
     title: 'Pleated abaya in stone',
     price: 22000,
     rating: 4.8,
@@ -561,8 +569,8 @@ export const mockDesigns: Design[] = [
     id: 'des-010',
     fashionId: buildFashionId('D', 9054),
     catalogId: 'cat-501',
-    fashionerId: 'fash-006',
-    fashionerName: 'Kelechi Anozie',
+    creatorId: 'creator-006',
+    creatorName: 'Kelechi Anozie',
     title: 'Oversized hoodie, onyx',
     price: 14000,
     rating: 4.5,
@@ -572,8 +580,8 @@ export const mockDesigns: Design[] = [
     id: 'des-011',
     fashionId: buildFashionId('D', 1165),
     catalogId: 'cat-002',
-    fashionerId: 'fash-001',
-    fashionerName: 'Aisha Kalu',
+    creatorId: 'creator-001',
+    creatorName: 'Aisha Kalu',
     title: 'Premium gold kaftan',
     price: 0,
     rating: 4.9,
@@ -584,8 +592,8 @@ export const mockDesigns: Design[] = [
     id: 'des-012',
     fashionId: buildFashionId('D', 1276),
     catalogId: 'cat-003',
-    fashionerId: 'fash-001',
-    fashionerName: 'Aisha Kalu',
+    creatorId: 'creator-001',
+    creatorName: 'Aisha Kalu',
     title: 'Aso-oke iro &amp; buba',
     price: 48000,
     rating: 4.8,
@@ -595,8 +603,8 @@ export const mockDesigns: Design[] = [
     id: 'des-013',
     fashionId: buildFashionId('D', 1387),
     catalogId: 'cat-501',
-    fashionerId: 'fash-006',
-    fashionerName: 'Kelechi Anozie',
+    creatorId: 'creator-006',
+    creatorName: 'Kelechi Anozie',
     title: 'Cropped denim jacket',
     price: 18000,
     rating: 4.6,
@@ -606,8 +614,8 @@ export const mockDesigns: Design[] = [
     id: 'des-014',
     fashionId: buildFashionId('D', 1498),
     catalogId: 'cat-202',
-    fashionerId: 'fash-003',
-    fashionerName: 'Folake Nwosu',
+    creatorId: 'creator-003',
+    creatorName: 'Folake Nwosu',
     title: 'Silk pussybow blouse',
     price: 19000,
     rating: 4.7,
@@ -617,8 +625,8 @@ export const mockDesigns: Design[] = [
     id: 'des-015',
     fashionId: buildFashionId('D', 1509),
     catalogId: 'cat-302',
-    fashionerId: 'fash-004',
-    fashionerName: 'Emeka Obi',
+    creatorId: 'creator-004',
+    creatorName: 'Emeka Obi',
     title: 'Coral &amp; gold ozo regalia',
     price: 0,
     rating: 5.0,
@@ -1034,13 +1042,13 @@ export function marketSubCategories(kind: MarketKind | 'all'): string[] {
 // ─── Sew Posts (8) ───────────────────────────────────────────────────────────
 
 export const mockSewPosts: SewPost[] = [
-  // The demo Sewee's own post, owner view exercises Shortlist/Accept.
+  // The demo Client's own post, owner view exercises Shortlist/Accept.
   {
     id: 'post-009',
     fashionId: buildFashionId('P', 7009),
-    seweeId: 'sewee-me',
-    seweeName: 'Amina Okoye',
-    body: 'Aso-oke bridal set for my sister’s engagement, soft silhouettes with gold accents. Open to styling input from the fashioner.',
+    clientId: 'client-me',
+    clientName: 'Amina Okoye',
+    body: 'Aso-oke bridal set for my sister’s engagement, soft silhouettes with gold accents. Open to styling input from the creator.',
     tags: ['Bridal', 'Aso-Oke', 'Lagos'],
     budget: { kind: 'fixed', amount: 65000 },
     desiredDeliveryDays: 28,
@@ -1053,8 +1061,8 @@ export const mockSewPosts: SewPost[] = [
   {
     id: 'post-001',
     fashionId: buildFashionId('P', 7001),
-    seweeId: 'sew-101',
-    seweeName: 'Adunni Balogun',
+    clientId: 'sew-101',
+    clientName: 'Adunni Balogun',
     body: 'Looking for someone to sew a modern agbada with embroidery for a wedding in 3 weeks. I have the fabric (aso-oke).',
     tags: ['Agbada', 'Wedding', 'Aso-Oke', 'Lagos'],
     budget: { kind: 'fixed', amount: 40000 },
@@ -1067,9 +1075,9 @@ export const mockSewPosts: SewPost[] = [
   {
     id: 'post-002',
     fashionId: buildFashionId('P', 7002),
-    seweeId: 'sew-102',
-    seweeName: 'Chioma Madu',
-    body: 'Need a clean senator kaftan, no embroidery. Quick 5-day delivery. Fashioner sources fabric.',
+    clientId: 'sew-102',
+    clientName: 'Chioma Madu',
+    body: 'Need a clean senator kaftan, no embroidery. Quick 5-day delivery. Creator sources fabric.',
     tags: ['Senator', 'Kaftan', 'Quick'],
     budget: { kind: 'open' },
     desiredDeliveryDays: 5,
@@ -1079,8 +1087,8 @@ export const mockSewPosts: SewPost[] = [
   {
     id: 'post-003',
     fashionId: buildFashionId('P', 7003),
-    seweeId: 'sew-103',
-    seweeName: 'Ngozi Kalu',
+    clientId: 'sew-103',
+    clientName: 'Ngozi Kalu',
     body: 'Bridal aso-oke outfit, iro, buba, and gele. Must have bridal fitting experience. 6 weeks to event.',
     tags: ['Bridal', 'Aso-Oke', 'Abuja'],
     budget: { kind: 'fixed', amount: 70000 },
@@ -1092,8 +1100,8 @@ export const mockSewPosts: SewPost[] = [
   {
     id: 'post-004',
     fashionId: buildFashionId('P', 7004),
-    seweeId: 'sew-104',
-    seweeName: 'Funke Adeyemi',
+    clientId: 'sew-104',
+    clientName: 'Funke Adeyemi',
     body: 'Office workwear, 5 blouses and 2 tailored skirts. Will provide fabric. Need within 3 weeks.',
     tags: ['Blouse', 'Skirt', 'Workwear'],
     budget: { kind: 'fixed', amount: 35000 },
@@ -1105,8 +1113,8 @@ export const mockSewPosts: SewPost[] = [
   {
     id: 'post-005',
     fashionId: buildFashionId('P', 7005),
-    seweeId: 'sew-105',
-    seweeName: 'Yemi Adeleke',
+    clientId: 'sew-105',
+    clientName: 'Yemi Adeleke',
     body: 'Birthday outfit, silk gown with beadwork. Open to designer suggestions on style.',
     tags: ['Gown', 'Silk', 'Birthday'],
     budget: { kind: 'open' },
@@ -1119,9 +1127,9 @@ export const mockSewPosts: SewPost[] = [
   {
     id: 'post-006',
     fashionId: buildFashionId('P', 7006),
-    seweeId: 'sew-106',
-    seweeName: 'Ifeoma Okoro',
-    body: 'Need 6 matching aso-ebi outfits for bridesmaids. Royal blue with gold trim. Fashioner can source fabric.',
+    clientId: 'sew-106',
+    clientName: 'Ifeoma Okoro',
+    body: 'Need 6 matching aso-ebi outfits for bridesmaids. Royal blue with gold trim. Creator can source fabric.',
     tags: ['Aso-ebi', 'Wedding', 'Bulk'],
     budget: { kind: 'fixed', amount: 180000 },
     desiredDeliveryDays: 35,
@@ -1132,8 +1140,8 @@ export const mockSewPosts: SewPost[] = [
   {
     id: 'post-007',
     fashionId: buildFashionId('P', 7007),
-    seweeId: 'sew-107',
-    seweeName: 'Daniel Okafor',
+    clientId: 'sew-107',
+    clientName: 'Daniel Okafor',
     body: 'Two-piece corporate suit. Slim cut, charcoal grey. Modern lapel.',
     tags: ['Suit', 'Corporate', 'Slim cut'],
     budget: { kind: 'fixed', amount: 60000 },
@@ -1145,8 +1153,8 @@ export const mockSewPosts: SewPost[] = [
   {
     id: 'post-008',
     fashionId: buildFashionId('P', 7008),
-    seweeId: 'sew-108',
-    seweeName: 'Salma Bello',
+    clientId: 'sew-108',
+    clientName: 'Salma Bello',
     body: 'Modest abaya for Eid. Pearl &amp; light beadwork detail. Open to design ideas.',
     tags: ['Abaya', 'Modest', 'Eid'],
     budget: { kind: 'open' },
@@ -1161,7 +1169,7 @@ export const mockSewPosts: SewPost[] = [
 
 function bidShell(
   post: SewPost,
-  fashioner: Fashioner,
+  creator: Creator,
   amount: number,
   days: number,
   message: string,
@@ -1169,20 +1177,20 @@ function bidShell(
   ageHours = 1,
 ): Bid {
   return {
-    id: `bid-${post.id}-${fashioner.id}`,
+    id: `bid-${post.id}-${creator.id}`,
     fashionId: buildFashionId('P', 9000 + parseInt(post.id.slice(-3), 10)),
     postId: post.id,
-    fashionerId: fashioner.id,
-    fashionerName: fashioner.name,
-    fashionerRating: fashioner.rating,
-    fashionerProSubscriber: fashioner.proSubscriber,
-    fashionerAvatarSwatch: avatarSwatchFor(fashioner.id),
+    creatorId: creator.id,
+    creatorName: creator.name,
+    creatorRating: creator.rating,
+    creatorProSubscriber: creator.proSubscriber,
+    creatorAvatarSwatch: avatarSwatchFor(creator.id),
     amount,
     estimatedDays: days,
     message,
     portfolioSampleSwatches: [
-      avatarSwatchFor(fashioner.id),
-      avatarSwatchFor(`${fashioner.id}-x`),
+      avatarSwatchFor(creator.id),
+      avatarSwatchFor(`${creator.id}-x`),
     ],
     createdAt: hoursAgo(ageHours),
     status,
@@ -1192,7 +1200,7 @@ function bidShell(
 export const mockBids: Bid[] = [
   bidShell(
     mockSewPosts[0]!,
-    mockFashioners[0]!,
+    mockCreators[0]!,
     42000,
     18,
     'I can do this beautifully. I specialise in agbada with embroidery and have done dozens of wedding sets. Will need 18 days to do it justice.',
@@ -1201,7 +1209,7 @@ export const mockBids: Bid[] = [
   ),
   bidShell(
     mockSewPosts[0]!,
-    mockFashioners[3]!,
+    mockCreators[3]!,
     38000,
     21,
     'Available immediately. I work with aso-oke regularly. Happy to do a fitting at week 2.',
@@ -1210,7 +1218,7 @@ export const mockBids: Bid[] = [
   ),
   bidShell(
     mockSewPosts[0]!,
-    mockFashioners[8]!,
+    mockCreators[8]!,
     45000,
     20,
     'Aso-ebi specialist, happy to take on a single piece too. Free embroidery upgrade if booked this week.',
@@ -1219,7 +1227,7 @@ export const mockBids: Bid[] = [
   ),
   bidShell(
     mockSewPosts[1]!,
-    mockFashioners[1]!,
+    mockCreators[1]!,
     18000,
     5,
     'Slot open this week. I can do clean lines, no embroidery, exactly as briefed.',
@@ -1228,7 +1236,7 @@ export const mockBids: Bid[] = [
   ),
   bidShell(
     mockSewPosts[1]!,
-    mockFashioners[5]!,
+    mockCreators[5]!,
     15000,
     4,
     'Can finish in 4 days. Quick turnaround is my thing.',
@@ -1237,7 +1245,7 @@ export const mockBids: Bid[] = [
   ),
   bidShell(
     mockSewPosts[2]!,
-    mockFashioners[6]!,
+    mockCreators[6]!,
     80000,
     42,
     'Bridal aso-oke is my specialty. 5/5 reviews. Includes 2 fittings.',
@@ -1246,7 +1254,7 @@ export const mockBids: Bid[] = [
   ),
   bidShell(
     mockSewPosts[5]!,
-    mockFashioners[8]!,
+    mockCreators[8]!,
     170000,
     32,
     'Aso-ebi for 6 is exactly what I do every week. Can source the fabric at trade prices and pass the saving.',
@@ -1259,8 +1267,8 @@ export function findBid(id: string): Bid | undefined {
   return mockBids.find((b) => b.id === id);
 }
 
-export function shortlistedBidsForSewee(seweeId: string): Bid[] {
-  const myPostIds = new Set(mockSewPosts.filter((p) => p.seweeId === seweeId).map((p) => p.id));
+export function shortlistedBidsForClient(clientId: string): Bid[] {
+  const myPostIds = new Set(mockSewPosts.filter((p) => p.clientId === clientId).map((p) => p.id));
   return mockBids
     .filter((b) => b.status === 'shortlisted' && myPostIds.has(b.postId))
     .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
@@ -1270,27 +1278,27 @@ export function bidsForPost(postId: string): Bid[] {
   return mockBids.filter((b) => b.postId === postId);
 }
 
-// ─── Reviews (per fashioner, sampled) ────────────────────────────────────────
+// ─── Reviews (per creator, sampled) ────────────────────────────────────────
 
 export const mockReviews: Review[] = [
   {
     id: 'rev-001',
-    fashionerId: 'fash-001',
+    creatorId: 'creator-001',
     orderId: 'ord-rev-001',
-    seweeName: 'Mariam Adekoya',
-    seweeInitials: 'MA',
+    clientName: 'Mariam Adekoya',
+    clientInitials: 'MA',
     rating: 5,
     body: 'My agbada was absolutely stunning. Aisha was patient, communicative, and the finish was 10/10.',
     garmentTag: 'Agbada',
     createdAt: daysAgo(11),
-    fashionerReply: 'Thank you, Mariam, was a pleasure!',
+    creatorReply: 'Thank you, Mariam, was a pleasure!',
   },
   {
     id: 'rev-002',
-    fashionerId: 'fash-001',
+    creatorId: 'creator-001',
     orderId: 'ord-rev-002',
-    seweeName: 'Tunde Okeke',
-    seweeInitials: 'TO',
+    clientName: 'Tunde Okeke',
+    clientInitials: 'TO',
     rating: 5,
     body: 'Wedding agbada delivered 2 days early. Stitching is immaculate.',
     garmentTag: 'Agbada',
@@ -1298,10 +1306,10 @@ export const mockReviews: Review[] = [
   },
   {
     id: 'rev-003',
-    fashionerId: 'fash-001',
+    creatorId: 'creator-001',
     orderId: 'ord-rev-003',
-    seweeName: 'Bisi Adeyemi',
-    seweeInitials: 'BA',
+    clientName: 'Bisi Adeyemi',
+    clientInitials: 'BA',
     rating: 4,
     body: 'Love the kaftan. The first fitting needed adjustment but the second was perfect.',
     garmentTag: 'Kaftan',
@@ -1309,10 +1317,10 @@ export const mockReviews: Review[] = [
   },
   {
     id: 'rev-004',
-    fashionerId: 'fash-001',
+    creatorId: 'creator-001',
     orderId: 'ord-rev-004',
-    seweeName: 'Kemi Olawale',
-    seweeInitials: 'KO',
+    clientName: 'Kemi Olawale',
+    clientInitials: 'KO',
     rating: 5,
     body: 'Bridal aso-oke for my mother, she cried when she put it on. Aisha gets it.',
     garmentTag: 'Aso-Oke',
@@ -1320,10 +1328,10 @@ export const mockReviews: Review[] = [
   },
   {
     id: 'rev-005',
-    fashionerId: 'fash-002',
+    creatorId: 'creator-002',
     orderId: 'ord-rev-005',
-    seweeName: 'Chinedu Nwosu',
-    seweeInitials: 'CN',
+    clientName: 'Chinedu Nwosu',
+    clientInitials: 'CN',
     rating: 5,
     body: 'Best fitting suit I have ever owned. Tobi knows his craft.',
     garmentTag: 'Suit',
@@ -1331,10 +1339,10 @@ export const mockReviews: Review[] = [
   },
   {
     id: 'rev-006',
-    fashionerId: 'fash-002',
+    creatorId: 'creator-002',
     orderId: 'ord-rev-006',
-    seweeName: 'David Olatunji',
-    seweeInitials: 'DO',
+    clientName: 'David Olatunji',
+    clientInitials: 'DO',
     rating: 4,
     body: 'Took a touch longer than estimated but the senator is beautiful.',
     garmentTag: 'Senator',
@@ -1342,23 +1350,23 @@ export const mockReviews: Review[] = [
   },
 ];
 
-export function reviewsForFashioner(fashionerId: string): Review[] {
-  return mockReviews.filter((r) => r.fashionerId === fashionerId);
+export function reviewsForCreator(creatorId: string): Review[] {
+  return mockReviews.filter((r) => r.creatorId === creatorId);
 }
 
 export function replyToReview(reviewId: string, reply: string): Review | undefined {
   const r = mockReviews.find((x) => x.id === reviewId);
-  if (r) r.fashionerReply = reply.trim();
+  if (r) r.creatorReply = reply.trim();
   return r;
 }
 
-// ─── Portfolio items (per fashioner, sampled) ────────────────────────────────
+// ─── Portfolio items (per creator, sampled) ────────────────────────────────
 
-export const mockPortfolio: PortfolioItem[] = mockFashioners.flatMap((f) => {
+export const mockPortfolio: PortfolioItem[] = mockCreators.flatMap((f) => {
   const garments = f.specialisms.slice(0, 3);
   return [0, 1, 2, 3, 4, 5].map((i) => ({
     id: `port-${f.id}-${i}`,
-    fashionerId: f.id,
+    creatorId: f.id,
     swatch: avatarSwatchFor(`${f.id}-port-${i}`),
     caption: undefined,
     garmentTag: garments[i % garments.length],
@@ -1366,8 +1374,8 @@ export const mockPortfolio: PortfolioItem[] = mockFashioners.flatMap((f) => {
   }));
 });
 
-export function portfolioForFashioner(fashionerId: string): PortfolioItem[] {
-  return mockPortfolio.filter((p) => p.fashionerId === fashionerId);
+export function portfolioForCreator(creatorId: string): PortfolioItem[] {
+  return mockPortfolio.filter((p) => p.creatorId === creatorId);
 }
 
 // ─── Orders (covering all statuses) ──────────────────────────────────────────
@@ -1381,10 +1389,10 @@ export const mockOrders: Order[] = [
     id: 'ord-2026-0847',
     fashionId: buildFashionId('P', 8847),
     sewRequestId: 'sreq-0847',
-    seweeId: 'me',
-    fashionerId: 'fash-001',
-    fashionerName: 'Aisha Kalu',
-    fashionerAvatarInitials: 'AK',
+    clientId: 'me',
+    creatorId: 'creator-001',
+    creatorName: 'Aisha Kalu',
+    creatorAvatarInitials: 'AK',
     title: 'Royal agbada',
     price: 45000,
     status: 'active',
@@ -1405,10 +1413,10 @@ export const mockOrders: Order[] = [
     id: 'ord-2026-0812',
     fashionId: buildFashionId('P', 8812),
     sewRequestId: 'sreq-0812',
-    seweeId: 'me',
-    fashionerId: 'fash-002',
-    fashionerName: 'Tobi Ogunleye',
-    fashionerAvatarInitials: 'TO',
+    clientId: 'me',
+    creatorId: 'creator-002',
+    creatorName: 'Tobi Ogunleye',
+    creatorAvatarInitials: 'TO',
     title: 'Senator suit',
     price: 68000,
     status: 'active',
@@ -1428,10 +1436,10 @@ export const mockOrders: Order[] = [
     id: 'ord-2026-0764',
     fashionId: buildFashionId('P', 8764),
     sewRequestId: 'sreq-0764',
-    seweeId: 'me',
-    fashionerId: 'fash-003',
-    fashionerName: 'Folake Nwosu',
-    fashionerAvatarInitials: 'FN',
+    clientId: 'me',
+    creatorId: 'creator-003',
+    creatorName: 'Folake Nwosu',
+    creatorAvatarInitials: 'FN',
     title: 'Pleated A-line gown',
     price: 28000,
     status: 'completed',
@@ -1452,10 +1460,10 @@ export const mockOrders: Order[] = [
     id: 'ord-2026-0698',
     fashionId: buildFashionId('P', 8698),
     sewRequestId: 'sreq-0698',
-    seweeId: 'me',
-    fashionerId: 'fash-005',
-    fashionerName: 'Zainab Yusuf',
-    fashionerAvatarInitials: 'ZY',
+    clientId: 'me',
+    creatorId: 'creator-005',
+    creatorName: 'Zainab Yusuf',
+    creatorAvatarInitials: 'ZY',
     title: 'Stone abaya',
     price: 22000,
     status: 'completed',
@@ -1476,10 +1484,10 @@ export const mockOrders: Order[] = [
     id: 'ord-2026-0511',
     fashionId: buildFashionId('P', 8511),
     sewRequestId: 'sreq-0511',
-    seweeId: 'me',
-    fashionerId: 'fash-006',
-    fashionerName: 'Kelechi Anozie',
-    fashionerAvatarInitials: 'KA',
+    clientId: 'me',
+    creatorId: 'creator-006',
+    creatorName: 'Kelechi Anozie',
+    creatorAvatarInitials: 'KA',
     title: 'Oversized hoodie',
     price: 14000,
     status: 'disputed',
@@ -1506,16 +1514,16 @@ export const mockOrders: Order[] = [
 
 let orderCounter = 900;
 export function createMockOrder(input: {
-  fashionerId: string;
+  creatorId: string;
   title: string;
   price: number;
   promisedDays?: number;
   hardStopDate?: string;
 }): Order {
-  const fashioner = mockFashioners.find((f) => f.id === input.fashionerId)!;
+  const creator = mockCreators.find((f) => f.id === input.creatorId)!;
   const id = `ord-2026-0${orderCounter++}`;
   const startedAt = new Date().toISOString();
-  const promisedDays = input.promisedDays ?? fashioner.avgTurnaroundDays;
+  const promisedDays = input.promisedDays ?? creator.avgTurnaroundDays;
   const promisedDate = new Date(
     new Date(startedAt).getTime() + promisedDays * 86_400_000,
   ).toISOString();
@@ -1523,17 +1531,17 @@ export function createMockOrder(input: {
     id,
     fashionId: buildFashionId('P', orderCounter),
     sewRequestId: `sreq-${orderCounter}`,
-    seweeId: 'me',
-    fashionerId: fashioner.id,
-    fashionerName: fashioner.name,
-    fashionerAvatarInitials: fashioner.name
+    clientId: 'me',
+    creatorId: creator.id,
+    creatorName: creator.name,
+    creatorAvatarInitials: creator.name
       .split(/\s+/)
       .map((s) => s[0])
       .slice(0, 2)
       .join('')
       .toUpperCase(),
     title: input.title || 'New sew request',
-    price: input.price || fashioner.startingPrice,
+    price: input.price || creator.startingPrice,
     status: 'active',
     currentStage: 'request-accepted',
     etaDays: promisedDays,
@@ -1555,16 +1563,16 @@ export function createMockOrder(input: {
   return order;
 }
 
-// ─── Sewee → Fashioner direct sew requests (Fashioner inbox source) ──────────
+// ─── Client → Creator direct sew requests (Creator inbox source) ──────────
 
-export interface FashionerInboxItem {
+export interface CreatorInboxItem {
   id: string;
   fashionId: FashionId;
-  seweeId: string;
-  seweeName: string;
-  seweeInitials: string;
+  clientId: string;
+  clientName: string;
+  clientInitials: string;
   designSummary: string;
-  fabricHandling: 'market-purchase' | 'own-fabric' | 'fashioner-sources';
+  fabricHandling: 'market-purchase' | 'own-fabric' | 'creator-sources';
   budget: number;
   desiredDeliveryDays: number;
   measurementProfileLabel: string;
@@ -1574,15 +1582,15 @@ export interface FashionerInboxItem {
   createdAt: string;
 }
 
-export const mockFashionerInbox: FashionerInboxItem[] = [
+export const mockCreatorInbox: CreatorInboxItem[] = [
   {
     id: 'fsr-001',
     fashionId: buildFashionId('P', 9101),
-    seweeId: 'sew-201',
-    seweeName: 'Olamide Adigun',
-    seweeInitials: 'OA',
+    clientId: 'sew-201',
+    clientName: 'Olamide Adigun',
+    clientInitials: 'OA',
     designSummary: 'Royal agbada, burgundy, gold embroidery, white shirt underneath',
-    fabricHandling: 'fashioner-sources',
+    fabricHandling: 'creator-sources',
     budget: 65000,
     desiredDeliveryDays: 28,
     measurementProfileLabel: 'Current',
@@ -1594,9 +1602,9 @@ export const mockFashionerInbox: FashionerInboxItem[] = [
   {
     id: 'fsr-002',
     fashionId: buildFashionId('P', 9102),
-    seweeId: 'sew-202',
-    seweeName: 'Tope Akinwale',
-    seweeInitials: 'TA',
+    clientId: 'sew-202',
+    clientName: 'Tope Akinwale',
+    clientInitials: 'TA',
     designSummary: 'Casual agbada, beige linen, minimal embroidery',
     fabricHandling: 'own-fabric',
     budget: 32000,
@@ -1610,11 +1618,11 @@ export const mockFashionerInbox: FashionerInboxItem[] = [
   {
     id: 'fsr-003',
     fashionId: buildFashionId('P', 9103),
-    seweeId: 'sew-203',
-    seweeName: 'Bukola Ojo',
-    seweeInitials: 'BO',
+    clientId: 'sew-203',
+    clientName: 'Bukola Ojo',
+    clientInitials: 'BO',
     designSummary: 'Aso-oke iro &amp; buba for engagement',
-    fabricHandling: 'fashioner-sources',
+    fabricHandling: 'creator-sources',
     budget: 55000,
     desiredDeliveryDays: 21,
     measurementProfileLabel: 'Current',
@@ -1625,9 +1633,9 @@ export const mockFashionerInbox: FashionerInboxItem[] = [
   {
     id: 'fsr-004',
     fashionId: buildFashionId('P', 9104),
-    seweeId: 'sew-204',
-    seweeName: 'Femi Owolabi',
-    seweeInitials: 'FO',
+    clientId: 'sew-204',
+    clientName: 'Femi Owolabi',
+    clientInitials: 'FO',
     designSummary: 'White agbada, wedding day',
     fabricHandling: 'market-purchase',
     budget: 70000,
@@ -1645,84 +1653,84 @@ export const mockFashionerInbox: FashionerInboxItem[] = [
 export const mockNotifications: Notification[] = [
   {
     id: 'notif-001',
-    recipientRole: 'sewee',
+    recipientRole: 'client',
     kind: 'milestone',
     title: 'Sewing started on Royal agbada',
     body: 'Aisha has begun sewing your order. Estimated delivery in 3 days.',
-    href: '/sewee/orders/ord-2026-0847',
+    href: '/client/orders/ord-2026-0847',
     read: false,
     createdAt: hoursAgo(2),
     iconTone: 'gold',
   },
   {
     id: 'notif-002',
-    recipientRole: 'sewee',
+    recipientRole: 'client',
     kind: 'bid',
     title: '3 new bids on your post',
-    body: 'Fashioners have bid on "Agbada for wedding". Lowest bid: ₦38,000.',
-    href: '/sewee/posts/post-001',
+    body: 'Creators have bid on "Agbada for wedding". Lowest bid: ₦38,000.',
+    href: '/client/posts/post-001',
     read: false,
     createdAt: hoursAgo(6),
     iconTone: 'teal',
   },
   {
     id: 'notif-003',
-    recipientRole: 'sewee',
+    recipientRole: 'client',
     kind: 'order',
     title: 'Tobi marked Senator ready for fitting',
     body: 'Book your fitting time in Lagos.',
-    href: '/sewee/orders/ord-2026-0812',
+    href: '/client/orders/ord-2026-0812',
     read: true,
     createdAt: hoursAgo(28),
     iconTone: 'teal',
   },
   {
     id: 'notif-004',
-    recipientRole: 'sewee',
+    recipientRole: 'client',
     kind: 'system',
     title: 'Welcome to Itta',
     body: 'Save your measurements once, we attach them to every request.',
-    href: '/sewee/profile/measurements',
+    href: '/client/profile/measurements',
     read: true,
     createdAt: daysAgo(2),
     iconTone: 'navy',
   },
   {
     id: 'notif-101',
-    recipientRole: 'fashioner',
+    recipientRole: 'creator',
     kind: 'request',
     title: 'New sew request from Olamide Adigun',
     body: 'Royal agbada · ₦65,000 · 28-day delivery',
-    href: '/fashioner/requests/fsr-001',
+    href: '/creator/requests/fsr-001',
     read: false,
     createdAt: hoursAgo(1),
     iconTone: 'gold',
   },
   {
     id: 'notif-102',
-    recipientRole: 'fashioner',
+    recipientRole: 'creator',
     kind: 'bid',
     title: 'Your bid was shortlisted',
     body: 'Adunni shortlisted your bid on "Modern agbada with embroidery".',
-    href: '/fashioner/sew-posts/post-001',
+    href: '/creator/sew-posts/post-001',
     read: false,
     createdAt: hoursAgo(8),
     iconTone: 'teal',
   },
   {
     id: 'notif-103',
-    recipientRole: 'fashioner',
+    recipientRole: 'creator',
     kind: 'order',
     title: 'Reminder: ETA approaching',
     body: '"Senator suit" delivery due in 2 days.',
-    href: '/fashioner/jobs/ord-2026-0812',
+    href: '/creator/jobs/ord-2026-0812',
     read: true,
     createdAt: daysAgo(1),
     iconTone: 'coral',
   },
 ];
 
-// ─── Hero slides + quick categories (Sewee Home) ─────────────────────────────
+// ─── Hero slides + quick categories (Client Home) ─────────────────────────────
 
 export interface HeroSlide {
   id: string;
@@ -1738,12 +1746,12 @@ export interface HeroSlide {
 export const mockHeroSlides: HeroSlide[] = [
   {
     id: 'h1',
-    tag: '⚡ FEATURED FASHIONER',
+    tag: '⚡ FEATURED CREATOR',
     tagTone: 'gold',
     title: "Aisha Kalu's<br>Royal Collection",
     sub: '12 new designs · Agbada · Kaftan specialist',
     bg: swatch('#2A1A08', '#4A3018', '#8A6030'),
-    href: '/fashioners/fash-001',
+    href: '/creators/creator-001',
   },
   {
     id: 'h2',
@@ -1761,7 +1769,7 @@ export const mockHeroSlides: HeroSlide[] = [
     title: 'Bridal Season<br>Top 10 Designers',
     sub: 'Curated picks for your big day',
     bg: swatch('#1A0A2A', '#3A1A5A', '#5A2A8A'),
-    href: '/sewee/posts',
+    href: '/client/posts',
   },
 ];
 
@@ -1774,7 +1782,7 @@ export const mockQuickCategories = [
 ];
 
 // ─── Referrals (Round 9, Track C / Phase 4) ──────────────────────────────────
-// Mock seed: a couple of pending referrals on the demo Sewee + one converted
+// Mock seed: a couple of pending referrals on the demo Client + one converted
 // so the /invite page has lived-in data.
 
 import type { ReferralRecord } from '@/types/domain';
@@ -1817,8 +1825,8 @@ export function referralsForUser(userId: string): ReferralRecord[] {
 
 // ─── Finders ─────────────────────────────────────────────────────────────────
 
-export function findFashioner(id: string): Fashioner | undefined {
-  return mockFashioners.find((f) => f.id === id);
+export function findCreator(id: string): Creator | undefined {
+  return mockCreators.find((f) => f.id === id);
 }
 export function findOrder(id: string): Order | undefined {
   return mockOrders.find((o) => o.id === id);
@@ -1826,10 +1834,10 @@ export function findOrder(id: string): Order | undefined {
 export function findDesign(id: string): Design | undefined {
   return mockDesigns.find((d) => d.id === id);
 }
-export function findCatalog(id: string): { catalog: Catalog; fashioner: Fashioner } | undefined {
-  for (const f of mockFashioners) {
+export function findCatalog(id: string): { catalog: Catalog; creator: Creator } | undefined {
+  for (const f of mockCreators) {
     const c = (f.catalogs ?? []).find((cat) => cat.id === id);
-    if (c) return { catalog: c, fashioner: f };
+    if (c) return { catalog: c, creator: f };
   }
   return undefined;
 }
@@ -1842,10 +1850,10 @@ export function findFabric(id: string): Fabric | undefined {
 export function findSewPost(id: string): SewPost | undefined {
   return mockSewPosts.find((p) => p.id === id);
 }
-export function findInboxItem(id: string): FashionerInboxItem | undefined {
-  return mockFashionerInbox.find((i) => i.id === id);
+export function findInboxItem(id: string): CreatorInboxItem | undefined {
+  return mockCreatorInbox.find((i) => i.id === id);
 }
-export function notificationsFor(role: 'sewee' | 'fashioner'): Notification[] {
+export function notificationsFor(role: 'client' | 'creator'): Notification[] {
   return mockNotifications.filter((n) => n.recipientRole === role);
 }
 
@@ -1862,27 +1870,27 @@ export function addNotification(input: Omit<Notification, 'id' | 'read' | 'creat
   return n;
 }
 
-// ─── Sewees (public lookup for /sewees/:id + follow signals) ────────────────
-// The other side of the marketplace gets a public face too. Mirrors mockFashioners.
+// ─── Clients (public lookup for /clients/:id + follow signals) ────────────────
+// The other side of the marketplace gets a public face too. Mirrors mockCreators.
 
-export const mockSewees: Sewee[] = [
-  { id: 'sewee-me', fashionId: buildFashionId('U', 9001), role: 'sewee', name: 'Amina Okoye', email: 'sewee@itta.demo', location: 'Lagos, Nigeria', createdAt: '2025-09-01T00:00:00Z', plusSubscriber: false, followerCount: 42 },
-  { id: 'sew-101', fashionId: buildFashionId('U', 9101), role: 'sewee', name: 'Adunni Balogun', email: 'adunni@itta.demo', location: 'Lagos', createdAt: '2025-04-01T00:00:00Z', followerCount: 18 },
-  { id: 'sew-102', fashionId: buildFashionId('U', 9102), role: 'sewee', name: 'Chioma Madu', email: 'chioma@itta.demo', location: 'Enugu', createdAt: '2025-03-12T00:00:00Z', followerCount: 7 },
-  { id: 'sew-103', fashionId: buildFashionId('U', 9103), role: 'sewee', name: 'Ngozi Kalu', email: 'ngozi@itta.demo', location: 'Abuja', createdAt: '2025-02-20T00:00:00Z', followerCount: 24 },
-  { id: 'sew-104', fashionId: buildFashionId('U', 9104), role: 'sewee', name: 'Funke Adeyemi', email: 'funke@itta.demo', location: 'Lagos', createdAt: '2025-05-08T00:00:00Z', followerCount: 12 },
-  { id: 'sew-105', fashionId: buildFashionId('U', 9105), role: 'sewee', name: 'Yemi Adeleke', email: 'yemi@itta.demo', location: 'Ibadan', createdAt: '2024-12-15T00:00:00Z', followerCount: 35 },
-  { id: 'sew-106', fashionId: buildFashionId('U', 9106), role: 'sewee', name: 'Ifeoma Okoro', email: 'ifeoma@itta.demo', location: 'Lagos', createdAt: '2025-01-05T00:00:00Z', followerCount: 58 },
-  { id: 'sew-107', fashionId: buildFashionId('U', 9107), role: 'sewee', name: 'Daniel Okafor', email: 'daniel@itta.demo', location: 'Abuja', createdAt: '2024-11-20T00:00:00Z', followerCount: 9 },
-  { id: 'sew-108', fashionId: buildFashionId('U', 9108), role: 'sewee', name: 'Salma Bello', email: 'salma@itta.demo', location: 'Kano', createdAt: '2025-06-01T00:00:00Z', followerCount: 21 },
+export const mockClients: Client[] = [
+  { id: 'client-me', fashionId: buildFashionId('U', 9001), role: 'client', name: 'Amina Okoye', email: 'client@itta.demo', location: 'Lagos, Nigeria', createdAt: '2025-09-01T00:00:00Z', plusSubscriber: false, followerCount: 42 },
+  { id: 'sew-101', fashionId: buildFashionId('U', 9101), role: 'client', name: 'Adunni Balogun', email: 'adunni@itta.demo', location: 'Lagos', createdAt: '2025-04-01T00:00:00Z', followerCount: 18 },
+  { id: 'sew-102', fashionId: buildFashionId('U', 9102), role: 'client', name: 'Chioma Madu', email: 'chioma@itta.demo', location: 'Enugu', createdAt: '2025-03-12T00:00:00Z', followerCount: 7 },
+  { id: 'sew-103', fashionId: buildFashionId('U', 9103), role: 'client', name: 'Ngozi Kalu', email: 'ngozi@itta.demo', location: 'Abuja', createdAt: '2025-02-20T00:00:00Z', followerCount: 24 },
+  { id: 'sew-104', fashionId: buildFashionId('U', 9104), role: 'client', name: 'Funke Adeyemi', email: 'funke@itta.demo', location: 'Lagos', createdAt: '2025-05-08T00:00:00Z', followerCount: 12 },
+  { id: 'sew-105', fashionId: buildFashionId('U', 9105), role: 'client', name: 'Yemi Adeleke', email: 'yemi@itta.demo', location: 'Ibadan', createdAt: '2024-12-15T00:00:00Z', followerCount: 35 },
+  { id: 'sew-106', fashionId: buildFashionId('U', 9106), role: 'client', name: 'Ifeoma Okoro', email: 'ifeoma@itta.demo', location: 'Lagos', createdAt: '2025-01-05T00:00:00Z', followerCount: 58 },
+  { id: 'sew-107', fashionId: buildFashionId('U', 9107), role: 'client', name: 'Daniel Okafor', email: 'daniel@itta.demo', location: 'Abuja', createdAt: '2024-11-20T00:00:00Z', followerCount: 9 },
+  { id: 'sew-108', fashionId: buildFashionId('U', 9108), role: 'client', name: 'Salma Bello', email: 'salma@itta.demo', location: 'Kano', createdAt: '2025-06-01T00:00:00Z', followerCount: 21 },
 ];
 
-export function findSewee(id: string): Sewee | undefined {
-  return mockSewees.find((s) => s.id === id);
+export function findClient(id: string): Client | undefined {
+  return mockClients.find((s) => s.id === id);
 }
 
-export function postsBySewee(seweeId: string): SewPost[] {
-  return mockSewPosts.filter((p) => p.seweeId === seweeId);
+export function postsByClient(clientId: string): SewPost[] {
+  return mockSewPosts.filter((p) => p.clientId === clientId);
 }
 
 // ─── Fashion ID resolver ────────────────────────────────────────────────────
@@ -1967,7 +1975,7 @@ export function findProductReviews(productId: string): ProductReview[] {
 
 export function relatedDesigns(design: Design, limit = 6): Design[] {
   return mockDesigns
-    .filter((d) => d.id !== design.id && (d.catalogId === design.catalogId || d.fashionerId === design.fashionerId))
+    .filter((d) => d.id !== design.id && (d.catalogId === design.catalogId || d.creatorId === design.creatorId))
     .slice(0, limit);
 }
 
@@ -2006,20 +2014,20 @@ export function postVisuals(post: SewPost): PostVisual[] {
   return out;
 }
 
-// ─── Fashioner listing creation (mock mutations) ─────────────────────────────
+// ─── Creator listing creation (mock mutations) ─────────────────────────────
 
 let catalogCounter = 7000;
 export function createCatalog(
-  fashionerId: string,
+  creatorId: string,
   input: { name: string; visibility: 'public' | 'premium'; coverPhotos?: string[] },
 ): Catalog {
-  const fashioner = mockFashioners.find((f) => f.id === fashionerId);
+  const creator = mockCreators.find((f) => f.id === creatorId);
   const id = `cat-new-${catalogCounter++}`;
   const cover = input.coverPhotos?.[0];
   const cat: Catalog = {
     id,
     fashionId: buildFashionId('C', catalogCounter),
-    fashionerId,
+    creatorId,
     name: input.name || 'New collection',
     visibility: input.visibility,
     designCount: 0,
@@ -2027,23 +2035,23 @@ export function createCatalog(
       ? [cover, cover, cover]
       : [swatch('#E8DCC8', '#D4C4A8', '#C0AC8C'), swatch('#D8D0C0', '#C4B8A0', '#A89C7E'), swatch('#E0D4C0', '#CCC0A8', '#A89880')],
   };
-  if (fashioner) fashioner.catalogs = [cat, ...(fashioner.catalogs ?? [])];
+  if (creator) creator.catalogs = [cat, ...(creator.catalogs ?? [])];
   return cat;
 }
 
 let newDesignCounter = 7500;
 export function createDesign(
-  fashionerId: string,
+  creatorId: string,
   input: { title: string; catalogId: string; price: number; isPremium?: boolean; photos?: string[] },
 ): Design {
-  const fashioner = mockFashioners.find((f) => f.id === fashionerId);
+  const creator = mockCreators.find((f) => f.id === creatorId);
   const id = `des-new-${newDesignCounter++}`;
   const design: Design = {
     id,
     fashionId: buildFashionId('D', newDesignCounter),
     catalogId: input.catalogId,
-    fashionerId,
-    fashionerName: fashioner?.name ?? 'You',
+    creatorId,
+    creatorName: creator?.name ?? 'You',
     title: input.title || 'New design',
     price: input.price,
     rating: undefined,
@@ -2053,7 +2061,7 @@ export function createDesign(
   };
   mockDesigns.unshift(design);
   // bump the catalog's count
-  const cat = (fashioner?.catalogs ?? []).find((c) => c.id === input.catalogId);
+  const cat = (creator?.catalogs ?? []).find((c) => c.id === input.catalogId);
   if (cat) cat.designCount += 1;
   return design;
 }
@@ -2068,9 +2076,9 @@ import type { Message, ActivityEvent } from '@/types/domain';
     const existing = mockBids.filter((b) => b.postId === post.id);
     const need = Math.max(0, 3 - existing.length);
     for (let i = 0; i < need; i += 1) {
-      // pick a fashioner that hasn't bid yet
-      const usedIds = new Set(mockBids.filter((b) => b.postId === post.id).map((b) => b.fashionerId));
-      const candidate = mockFashioners.find((f) => !usedIds.has(f.id));
+      // pick a creator that hasn't bid yet
+      const usedIds = new Set(mockBids.filter((b) => b.postId === post.id).map((b) => b.creatorId));
+      const candidate = mockCreators.find((f) => !usedIds.has(f.id));
       if (!candidate) break;
       const base = post.budget.amount ?? candidate.startingPrice * 2;
       const variance = Math.floor(Math.random() * 15_000) - 5_000;
@@ -2095,8 +2103,8 @@ import type { Message, ActivityEvent } from '@/types/domain';
   }
 })();
 
-// More reviews, ensure every fashioner has at least 3 reviews
-const seweeNamePool = [
+// More reviews, ensure every creator has at least 3 reviews
+const clientNamePool = [
   'Adunni B.',
   'Chioma O.',
   'Ngozi K.',
@@ -2113,27 +2121,27 @@ const reviewBodyPool = [
   'Communication was excellent throughout. Will book again.',
   'Delivered ahead of schedule. Stitching is immaculate.',
   'Worth every naira. Got compliments all night.',
-  'Great experience. The fashioner was patient with my changes.',
+  'Great experience. The creator was patient with my changes.',
   'Outfit turned out exactly like the reference. Very happy.',
 ];
 (function seedExtraReviews() {
   let counter = 100;
-  for (const f of mockFashioners) {
-    const existing = mockReviews.filter((r) => r.fashionerId === f.id);
+  for (const f of mockCreators) {
+    const existing = mockReviews.filter((r) => r.creatorId === f.id);
     const need = Math.max(0, 3 - existing.length);
     for (let i = 0; i < need; i += 1) {
-      const seweeName = seweeNamePool[(counter + i) % seweeNamePool.length]!;
-      const initials = seweeName
+      const clientName = clientNamePool[(counter + i) % clientNamePool.length]!;
+      const initials = clientName
         .split(/\s+/)
         .map((s) => s[0])
         .join('')
         .toUpperCase();
       mockReviews.push({
         id: `rev-gen-${f.id}-${i}`,
-        fashionerId: f.id,
+        creatorId: f.id,
         orderId: `ord-gen-${counter}`,
-        seweeName,
-        seweeInitials: initials,
+        clientName,
+        clientInitials: initials,
         rating: 4 + ((counter + i) % 2), // 4 or 5
         body: reviewBodyPool[(counter + i) % reviewBodyPool.length]!,
         garmentTag: f.specialisms[0],
@@ -2147,7 +2155,7 @@ const reviewBodyPool = [
 // More designs per catalog, ensure each catalog has at least 4 designs
 (function seedExtraDesigns() {
   let designCounter = 2000;
-  for (const f of mockFashioners) {
+  for (const f of mockCreators) {
     for (const c of f.catalogs ?? []) {
       const existing = mockDesigns.filter((d) => d.catalogId === c.id);
       const need = Math.max(0, 4 - existing.length);
@@ -2159,8 +2167,8 @@ const reviewBodyPool = [
           id,
           fashionId,
           catalogId: c.id,
-          fashionerId: f.id,
-          fashionerName: f.name,
+          creatorId: f.id,
+          creatorName: f.name,
           title: `${f.specialisms[0] ?? 'Bespoke'} variation #${i + 1}`,
           price: f.startingPrice + (i + 1) * 3000,
           rating: 4.5 + ((i + designCounter) % 5) / 10,
@@ -2175,43 +2183,43 @@ const reviewBodyPool = [
 
 // More notifications, add 4 more per role
 (function seedExtraNotifications() {
-  const extraSewee: Notification[] = [
+  const extraClient: Notification[] = [
     {
       id: 'notif-005',
-      recipientRole: 'sewee',
+      recipientRole: 'client',
       kind: 'message',
       title: 'New message from Aisha Kalu',
       body: 'Quick question about the fabric you want, Aso-oke or guinea?',
-      href: '/sewee/orders/ord-2026-0847',
+      href: '/client/orders/ord-2026-0847',
       read: false,
       createdAt: hoursAgo(12),
       iconTone: 'navy',
     },
     {
       id: 'notif-006',
-      recipientRole: 'sewee',
+      recipientRole: 'client',
       kind: 'milestone',
       title: 'Pleated A-line gown delivered',
       body: 'Folake marked your order as delivered. Tap to leave a review.',
-      href: '/sewee/orders/ord-2026-0764/review',
+      href: '/client/orders/ord-2026-0764/review',
       read: false,
       createdAt: daysAgo(14),
       iconTone: 'teal',
     },
     {
       id: 'notif-007',
-      recipientRole: 'sewee',
+      recipientRole: 'client',
       kind: 'bid',
       title: '14 bids on bridal aso-oke post',
       body: 'Lowest bid: ₦70,000. Top-rated: Adaeze (5.0)',
-      href: '/sewee/posts/post-003',
+      href: '/client/posts/post-003',
       read: true,
       createdAt: daysAgo(2),
       iconTone: 'gold',
     },
     {
       id: 'notif-008',
-      recipientRole: 'sewee',
+      recipientRole: 'client',
       kind: 'system',
       title: 'Try Itta Plus, 14-day trial',
       body: 'Access premium catalogs, unlimited measurement profiles, priority bids.',
@@ -2221,53 +2229,53 @@ const reviewBodyPool = [
       iconTone: 'gold',
     },
   ];
-  const extraFashioner: Notification[] = [
+  const extraCreator: Notification[] = [
     {
       id: 'notif-104',
-      recipientRole: 'fashioner',
+      recipientRole: 'creator',
       kind: 'milestone',
-      title: 'Sewee left a 5★ review',
+      title: 'Client left a 5★ review',
       body: 'Mariam: "My agbada was absolutely stunning…"',
-      href: '/fashioner/reviews',
+      href: '/creator/reviews',
       read: false,
       createdAt: hoursAgo(20),
       iconTone: 'gold',
     },
     {
       id: 'notif-105',
-      recipientRole: 'fashioner',
+      recipientRole: 'creator',
       kind: 'message',
       title: 'New message on Royal agbada',
       body: 'Customer asked for an extra fitting Friday.',
-      href: '/fashioner/jobs/ord-2026-0847',
+      href: '/creator/jobs/ord-2026-0847',
       read: false,
       createdAt: daysAgo(1),
       iconTone: 'navy',
     },
     {
       id: 'notif-106',
-      recipientRole: 'fashioner',
+      recipientRole: 'creator',
       kind: 'system',
       title: '2 of your bids are still active',
       body: 'No response yet on Adunni\'s post, bump your bid?',
-      href: '/fashioner/sew-posts',
+      href: '/creator/sew-posts',
       read: true,
       createdAt: daysAgo(3),
       iconTone: 'coral',
     },
     {
       id: 'notif-107',
-      recipientRole: 'fashioner',
+      recipientRole: 'creator',
       kind: 'system',
       title: 'Itta Pro: profile views up 38%',
-      body: 'Sewees in Lagos viewed your profile 47 times this week.',
+      body: 'Clients in Lagos viewed your profile 47 times this week.',
       href: '/settings/subscription',
       read: true,
       createdAt: daysAgo(6),
       iconTone: 'gold',
     },
   ];
-  mockNotifications.push(...extraSewee, ...extraFashioner);
+  mockNotifications.push(...extraClient, ...extraCreator);
 })();
 
 // Milestone photos on completed orders, deterministic via designImage seed
@@ -2293,7 +2301,7 @@ const reviewBodyPool = [
 export const mockMessageThreads: Record<string, Message[]> = {};
 
 (function seedMessageThreads() {
-  const seedFor = (orderId: string, lines: { from: 'sewee' | 'fashioner'; body: string; hoursAgo: number }[]) => {
+  const seedFor = (orderId: string, lines: { from: 'client' | 'creator'; body: string; hoursAgo: number }[]) => {
     mockMessageThreads[orderId] = lines.map((l, i) => ({
       id: `msg-${orderId}-${i}`,
       threadId: orderId,
@@ -2305,34 +2313,34 @@ export const mockMessageThreads: Record<string, Message[]> = {};
   };
 
   seedFor('ord-2026-0847', [
-    { from: 'sewee', body: 'Hi Aisha! Excited to start. Do you need anything else from me?', hoursAgo: 24 * 9 },
-    { from: 'fashioner', body: 'Hi! Got your measurements and the aso-oke arrives Monday. I\'ll start cutting then.', hoursAgo: 24 * 8 },
-    { from: 'fashioner', body: 'Fabric received and cutting begins today. Photos incoming.', hoursAgo: 24 * 4 },
-    { from: 'sewee', body: 'Thanks! Can\'t wait to see it.', hoursAgo: 24 * 4 - 1 },
-    { from: 'fashioner', body: 'Embroidery is taking shape. Sending a progress shot tonight.', hoursAgo: 24 * 2 },
-    { from: 'sewee', body: 'Looks beautiful. Excited!', hoursAgo: 23 * 2 },
+    { from: 'client', body: 'Hi Aisha! Excited to start. Do you need anything else from me?', hoursAgo: 24 * 9 },
+    { from: 'creator', body: 'Hi! Got your measurements and the aso-oke arrives Monday. I\'ll start cutting then.', hoursAgo: 24 * 8 },
+    { from: 'creator', body: 'Fabric received and cutting begins today. Photos incoming.', hoursAgo: 24 * 4 },
+    { from: 'client', body: 'Thanks! Can\'t wait to see it.', hoursAgo: 24 * 4 - 1 },
+    { from: 'creator', body: 'Embroidery is taking shape. Sending a progress shot tonight.', hoursAgo: 24 * 2 },
+    { from: 'client', body: 'Looks beautiful. Excited!', hoursAgo: 23 * 2 },
   ]);
 
   seedFor('ord-2026-0812', [
-    { from: 'sewee', body: 'Hi Tobi. Looking forward to this!', hoursAgo: 24 * 14 },
-    { from: 'fashioner', body: 'Hello! Comfortable cut, slim shoulders, yes? I\'ll send progress photos as I go.', hoursAgo: 24 * 13 },
-    { from: 'sewee', body: 'Yes that\'s right. Thanks for confirming.', hoursAgo: 24 * 13 - 2 },
-    { from: 'fashioner', body: 'Final stitching wraps tomorrow, packing up shortly after.', hoursAgo: 24 },
+    { from: 'client', body: 'Hi Tobi. Looking forward to this!', hoursAgo: 24 * 14 },
+    { from: 'creator', body: 'Hello! Comfortable cut, slim shoulders, yes? I\'ll send progress photos as I go.', hoursAgo: 24 * 13 },
+    { from: 'client', body: 'Yes that\'s right. Thanks for confirming.', hoursAgo: 24 * 13 - 2 },
+    { from: 'creator', body: 'Final stitching wraps tomorrow, packing up shortly after.', hoursAgo: 24 },
   ]);
 
   seedFor('ord-2026-0764', [
-    { from: 'sewee', body: 'Excited for the gown!', hoursAgo: 24 * 38 },
-    { from: 'fashioner', body: 'Will be a beauty. Soft pink as agreed.', hoursAgo: 24 * 37 },
-    { from: 'fashioner', body: 'Delivered ✨ enjoy!', hoursAgo: 24 * 14 },
-    { from: 'sewee', body: 'Got it, love it! ❤️', hoursAgo: 24 * 14 - 1 },
+    { from: 'client', body: 'Excited for the gown!', hoursAgo: 24 * 38 },
+    { from: 'creator', body: 'Will be a beauty. Soft pink as agreed.', hoursAgo: 24 * 37 },
+    { from: 'creator', body: 'Delivered ✨ enjoy!', hoursAgo: 24 * 14 },
+    { from: 'client', body: 'Got it, love it! ❤️', hoursAgo: 24 * 14 - 1 },
   ]);
 
   // Bid-scoped thread (pre-acceptance discussion), keyed by bidId.
-  // Bid id format from bidShell: `bid-${post.id}-${fashioner.id}`.
-  seedFor('bid-post-009-fash-001', [
-    { from: 'fashioner', body: 'Hi! Thanks for shortlisting me 🙏 Happy to talk through fabric and fit.', hoursAgo: 6 },
-    { from: 'sewee', body: 'Hi Aisha! I have aso-oke already. Can you handle delicate embroidery on it?', hoursAgo: 4 },
-    { from: 'fashioner', body: 'Absolutely, that\'s my speciality. Send me a photo of the fabric whenever.', hoursAgo: 3 },
+  // Bid id format from bidShell: `bid-${post.id}-${creator.id}`.
+  seedFor('bid-post-009-creator-001', [
+    { from: 'creator', body: 'Hi! Thanks for shortlisting me 🙏 Happy to talk through fabric and fit.', hoursAgo: 6 },
+    { from: 'client', body: 'Hi Aisha! I have aso-oke already. Can you handle delicate embroidery on it?', hoursAgo: 4 },
+    { from: 'creator', body: 'Absolutely, that\'s my speciality. Send me a photo of the fabric whenever.', hoursAgo: 3 },
   ]);
 })();
 
@@ -2340,7 +2348,7 @@ export function messagesForOrder(orderId: string): Message[] {
   return mockMessageThreads[orderId] ?? [];
 }
 
-export function sendMessage(orderId: string, fromRole: 'sewee' | 'fashioner', body: string, photoUrls?: string[]): Message {
+export function sendMessage(orderId: string, fromRole: 'client' | 'creator', body: string, photoUrls?: string[]): Message {
   const thread = mockMessageThreads[orderId] ?? (mockMessageThreads[orderId] = []);
   const msg: Message = {
     id: `msg-${orderId}-${thread.length}-${Date.now()}`,
@@ -2355,7 +2363,7 @@ export function sendMessage(orderId: string, fromRole: 'sewee' | 'fashioner', bo
   return msg;
 }
 
-// ─── Activity events (Sewee dashboard) ───────────────────────────────────────
+// ─── Activity events (Client dashboard) ───────────────────────────────────────
 
 export const mockActivityEvents: ActivityEvent[] = [
   {
@@ -2363,7 +2371,7 @@ export const mockActivityEvents: ActivityEvent[] = [
     kind: 'milestone-reached',
     title: 'Sewing started on Royal agbada',
     body: 'Aisha advanced your order to "Sewing in progress"',
-    href: '/sewee/orders/ord-2026-0847',
+    href: '/client/orders/ord-2026-0847',
     iconTone: 'gold',
     createdAt: hoursAgo(2),
   },
@@ -2372,7 +2380,7 @@ export const mockActivityEvents: ActivityEvent[] = [
     kind: 'bid-received',
     title: 'New bid on your post',
     body: 'Aisha bid ₦42,000, 18 days delivery',
-    href: '/sewee/posts/post-001',
+    href: '/client/posts/post-001',
     iconTone: 'teal',
     createdAt: hoursAgo(8),
   },
@@ -2381,7 +2389,7 @@ export const mockActivityEvents: ActivityEvent[] = [
     kind: 'milestone-reached',
     title: 'Senator suit ready for fitting',
     body: 'Tobi marked your order as ready, book a fitting time',
-    href: '/sewee/orders/ord-2026-0812',
+    href: '/client/orders/ord-2026-0812',
     iconTone: 'teal',
     createdAt: hoursAgo(28),
   },
@@ -2390,7 +2398,7 @@ export const mockActivityEvents: ActivityEvent[] = [
     kind: 'post-new-bid',
     title: '3 new bids on bridal aso-oke',
     body: 'Top bid: Adaeze at ₦80,000 (5★)',
-    href: '/sewee/posts/post-003',
+    href: '/client/posts/post-003',
     iconTone: 'gold',
     createdAt: daysAgo(2),
   },
@@ -2399,7 +2407,7 @@ export const mockActivityEvents: ActivityEvent[] = [
     kind: 'design-saved',
     title: 'Added "Royal agbada set" to wishlist',
     body: 'You can request this design any time from your wishlist',
-    href: '/sewee/wishlist',
+    href: '/client/wishlist',
     iconTone: 'coral',
     createdAt: daysAgo(3),
   },
@@ -2408,7 +2416,7 @@ export const mockActivityEvents: ActivityEvent[] = [
     kind: 'order-completed',
     title: 'Pleated A-line gown delivered',
     body: 'Tap to leave a review for Folake',
-    href: '/sewee/orders/ord-2026-0764/review',
+    href: '/client/orders/ord-2026-0764/review',
     iconTone: 'teal',
     createdAt: daysAgo(14),
   },

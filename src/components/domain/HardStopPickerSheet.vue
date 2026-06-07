@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Sewee picks the customer hard-stop at bid-acceptance.
+// Client picks the customer hard-stop at bid-acceptance.
 // Replaces Round 8's auto-grace with an explicit, customer-owned cutoff.
 
 import { computed, ref, watch } from 'vue';
@@ -9,8 +9,8 @@ import { addDays, defaultHardStopDate } from '@/utils/deadline';
 
 interface Props {
   modelValue: boolean;
-  fashionerName: string;
-  /** ISO date the fashioner promised in the bid. */
+  creatorName: string;
+  /** ISO date the creator promised in the bid. */
   promisedDate: string;
   /** Started-at, usually "now" when the bid is being accepted. */
   startedAt: string;
@@ -77,7 +77,7 @@ function confirm() {
       <div class="bg-warm border border-line rounded-card p-3.5">
         <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-1">PROMISED</div>
         <div class="text-sm font-bold text-ink-1">
-          {{ fashionerName }} promises by {{ promisedFmt }}
+          {{ creatorName }} promises by {{ promisedFmt }}
         </div>
       </div>
 
@@ -106,7 +106,7 @@ function confirm() {
         <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-1">YOUR HARD-STOP</div>
         <div class="font-display text-xl font-extrabold text-navy-1">{{ hardStopFmt }}</div>
         <p class="text-[11px] text-ink-2 mt-1.5 leading-snug">
-          Delivery after this counts as breach, it hurts {{ fashionerName }}'s reliability
+          Delivery after this counts as breach, it hurts {{ creatorName }}'s reliability
           score and you can dispute. They can ask to extend before then.
         </p>
       </div>

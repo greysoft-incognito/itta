@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Bottom-nav: Jobs (Fashioner side). Filled briefcase with a soft handle
+// Bottom-nav: Jobs (Creator side). Filled briefcase with a soft handle
 // cut-out and a centre clasp line.
 withDefaults(defineProps<{ size?: number | string }>(), { size: 22 });
 </script>

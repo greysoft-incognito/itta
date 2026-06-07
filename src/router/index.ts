@@ -35,19 +35,19 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/SharedLayout.vue'),
     meta: { requiresAuth: true },
     children: [
-      { path: '', name: 'marketplace', component: () => import('@/pages/sewee/market/FabricMarketplacePage.vue') },
-      { path: ':id', name: 'market-product', component: () => import('@/pages/sewee/market/MarketProductDetailPage.vue') },
+      { path: '', name: 'marketplace', component: () => import('@/pages/client/market/FabricMarketplacePage.vue') },
+      { path: ':id', name: 'market-product', component: () => import('@/pages/client/market/MarketProductDetailPage.vue') },
     ],
   },
   {
-    path: '/fashioners',
+    path: '/creators',
     component: () => import('@/layouts/SharedLayout.vue'),
     meta: { requiresAuth: true },
     children: [
       {
         path: ':id',
-        name: 'fashioner-profile',
-        component: () => import('@/pages/sewee/fashioners/FashionerProfilePage.vue'),
+        name: 'creator-profile',
+        component: () => import('@/pages/client/creators/CreatorProfilePage.vue'),
       },
     ],
   },
@@ -59,7 +59,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: ':id',
         name: 'design',
-        component: () => import('@/pages/sewee/designs/DesignDetailPage.vue'),
+        component: () => import('@/pages/client/designs/DesignDetailPage.vue'),
       },
     ],
   },
@@ -71,7 +71,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: ':id',
         name: 'catalog',
-        component: () => import('@/pages/sewee/catalogs/CatalogDetailPage.vue'),
+        component: () => import('@/pages/client/catalogs/CatalogDetailPage.vue'),
       },
     ],
   },
@@ -80,205 +80,198 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/SharedLayout.vue'),
     meta: { requiresAuth: true },
     children: [
-      { path: '', name: 'search', component: () => import('@/pages/sewee/search/SearchPage.vue') },
+      { path: '', name: 'search', component: () => import('@/pages/client/search/SearchPage.vue') },
     ],
   },
 
-  // ─── Sewee (role-scoped) ────────────────────────────────────────────────────
+  // ─── Client (role-scoped) ────────────────────────────────────────────────────
   {
-    path: '/sewee',
-    component: () => import('@/layouts/SeweeLayout.vue'),
-    meta: { requiresAuth: true, role: 'sewee' },
+    path: '/client',
+    component: () => import('@/layouts/ClientLayout.vue'),
+    meta: { requiresAuth: true, role: 'client' },
     children: [
-      { path: '', name: 'sewee.home', component: () => import('@/pages/sewee/HomePage.vue') },
+      { path: '', name: 'client.home', component: () => import('@/pages/client/HomePage.vue') },
       {
         path: 'notifications',
-        name: 'sewee.notifications',
-        component: () => import('@/pages/sewee/notifications/NotificationsPage.vue'),
+        name: 'client.notifications',
+        component: () => import('@/pages/client/notifications/NotificationsPage.vue'),
       },
       {
         path: 'wishlist',
-        name: 'sewee.wishlist',
-        component: () => import('@/pages/sewee/wishlist/WishlistPage.vue'),
+        name: 'client.wishlist',
+        component: () => import('@/pages/client/wishlist/WishlistPage.vue'),
       },
       {
         path: 'activity',
-        name: 'sewee.activity',
-        component: () => import('@/pages/sewee/activity/ActivityPage.vue'),
+        name: 'client.activity',
+        component: () => import('@/pages/client/activity/ActivityPage.vue'),
       },
       {
         path: 'sew-request',
-        name: 'sewee.sew-request',
-        component: () => import('@/pages/sewee/sew-request/SewRequestFlow.vue'),
+        name: 'client.sew-request',
+        component: () => import('@/pages/client/sew-request/SewRequestFlow.vue'),
       },
-      // Sewee's own sew posts (browse + create)
+      // Client's own sew posts (browse + create)
       {
         path: 'posts',
-        name: 'sewee.posts',
-        component: () => import('@/pages/sewee/posts/SewPostsListPage.vue'),
+        name: 'client.posts',
+        component: () => import('@/pages/client/posts/SewPostsListPage.vue'),
       },
       {
         path: 'posts/new',
-        name: 'sewee.posts.new',
-        component: () => import('@/pages/sewee/posts/SewPostCreateFlow.vue'),
+        name: 'client.posts.new',
+        component: () => import('@/pages/client/posts/SewPostCreateFlow.vue'),
       },
       {
         path: 'posts/:id',
-        name: 'sewee.post',
-        component: () => import('@/pages/sewee/posts/SewPostDetailPage.vue'),
+        name: 'client.post',
+        component: () => import('@/pages/client/posts/SewPostDetailPage.vue'),
       },
       {
         path: 'shortlist',
-        name: 'sewee.shortlist',
-        component: () => import('@/pages/sewee/shortlist/ShortlistPage.vue'),
+        name: 'client.shortlist',
+        component: () => import('@/pages/client/shortlist/ShortlistPage.vue'),
       },
       // Orders
       {
         path: 'orders',
-        name: 'sewee.orders',
-        component: () => import('@/pages/sewee/orders/OrdersPage.vue'),
+        name: 'client.orders',
+        component: () => import('@/pages/client/orders/OrdersPage.vue'),
       },
       {
         path: 'orders/:id',
-        name: 'sewee.order',
-        component: () => import('@/pages/sewee/orders/OrderDetailPage.vue'),
+        name: 'client.order',
+        component: () => import('@/pages/client/orders/OrderDetailPage.vue'),
       },
       {
         path: 'orders/:id/review',
-        name: 'sewee.order.review',
-        component: () => import('@/pages/sewee/orders/OrderReviewPage.vue'),
+        name: 'client.order.review',
+        component: () => import('@/pages/client/orders/OrderReviewPage.vue'),
       },
       // Profile + measurements
       {
         path: 'profile',
-        name: 'sewee.profile',
-        component: () => import('@/pages/sewee/profile/SeweeProfilePage.vue'),
+        name: 'client.profile',
+        component: () => import('@/pages/client/profile/ClientProfilePage.vue'),
       },
       {
         path: 'profile/measurements',
-        name: 'sewee.measurements',
-        component: () => import('@/pages/sewee/profile/measurements/MeasurementsListPage.vue'),
+        name: 'client.measurements',
+        component: () => import('@/pages/client/profile/measurements/MeasurementsListPage.vue'),
       },
       {
         path: 'profile/measurements/:id',
-        name: 'sewee.measurement',
-        component: () => import('@/pages/sewee/profile/measurements/MeasurementEditPage.vue'),
+        name: 'client.measurement',
+        component: () => import('@/pages/client/profile/measurements/MeasurementEditPage.vue'),
       },
       // Onboarding
       {
         path: 'onboarding',
-        name: 'sewee.onboarding',
-        component: () => import('@/pages/sewee/onboarding/OnboardingPage.vue'),
+        name: 'client.onboarding',
+        component: () => import('@/pages/client/onboarding/OnboardingPage.vue'),
       },
 
-      // Legacy redirects for the old /sewee/* discovery paths
+      // Legacy redirects for the old /client/* discovery paths
       { path: 'market', redirect: '/marketplace' },
       { path: 'market/:id', redirect: (to) => `/marketplace/${to.params.id as string}` },
-      { path: 'fashioners/:id', redirect: (to) => `/fashioners/${to.params.id as string}` },
+      { path: 'creators/:id', redirect: (to) => `/creators/${to.params.id as string}` },
       { path: 'designs/:id', redirect: (to) => `/designs/${to.params.id as string}` },
       { path: 'catalogs/:id', redirect: (to) => `/catalogs/${to.params.id as string}` },
       { path: 'search', redirect: '/search' },
     ],
   },
 
-  // ─── Fashioner (role-scoped) ────────────────────────────────────────────────
+  // ─── Creator (role-scoped) ────────────────────────────────────────────────
   {
-    path: '/fashioner',
-    component: () => import('@/layouts/FashionerLayout.vue'),
-    meta: { requiresAuth: true, role: 'fashioner' },
+    path: '/creator',
+    component: () => import('@/layouts/CreatorLayout.vue'),
+    meta: { requiresAuth: true, role: 'creator' },
     children: [
       {
         path: '',
-        name: 'fashioner.home',
-        component: () => import('@/pages/fashioner/FashionerHomePage.vue'),
+        name: 'creator.home',
+        component: () => import('@/pages/creator/CreatorHomePage.vue'),
       },
       {
         path: 'notifications',
-        name: 'fashioner.notifications',
-        component: () => import('@/pages/fashioner/notifications/FashionerNotificationsPage.vue'),
+        name: 'creator.notifications',
+        component: () => import('@/pages/creator/notifications/CreatorNotificationsPage.vue'),
       },
       {
         path: 'requests',
-        name: 'fashioner.requests',
-        component: () => import('@/pages/fashioner/requests/FashionerRequestsListPage.vue'),
+        name: 'creator.requests',
+        component: () => import('@/pages/creator/requests/CreatorRequestsListPage.vue'),
       },
       {
         path: 'requests/:id',
-        name: 'fashioner.request',
-        component: () => import('@/pages/fashioner/requests/FashionerRequestDetailPage.vue'),
+        name: 'creator.request',
+        component: () => import('@/pages/creator/requests/CreatorRequestDetailPage.vue'),
       },
       {
         path: 'jobs',
-        name: 'fashioner.jobs',
-        component: () => import('@/pages/fashioner/jobs/FashionerJobsListPage.vue'),
+        name: 'creator.jobs',
+        component: () => import('@/pages/creator/jobs/CreatorJobsListPage.vue'),
       },
       {
         path: 'jobs/:id',
-        name: 'fashioner.job',
-        component: () => import('@/pages/fashioner/jobs/FashionerJobDetailPage.vue'),
+        name: 'creator.job',
+        component: () => import('@/pages/creator/jobs/CreatorJobDetailPage.vue'),
       },
       {
         path: 'listings',
-        name: 'fashioner.listings',
-        component: () => import('@/pages/fashioner/listings/FashionerListingsPage.vue'),
+        name: 'creator.listings',
+        component: () => import('@/pages/creator/listings/CreatorListingsPage.vue'),
       },
       {
         path: 'listings/catalogs/new',
-        name: 'fashioner.catalog.new',
-        component: () => import('@/pages/fashioner/listings/CatalogCreatePage.vue'),
+        name: 'creator.catalog.new',
+        component: () => import('@/pages/creator/listings/CatalogCreatePage.vue'),
       },
       {
         path: 'listings/designs/new',
-        name: 'fashioner.design.new',
-        component: () => import('@/pages/fashioner/listings/DesignCreatePage.vue'),
+        name: 'creator.design.new',
+        component: () => import('@/pages/creator/listings/DesignCreatePage.vue'),
       },
       {
         path: 'sew-posts',
-        name: 'fashioner.sew-posts',
-        component: () => import('@/pages/fashioner/sew-posts/FashionerSewPostsListPage.vue'),
+        name: 'creator.sew-posts',
+        component: () => import('@/pages/creator/sew-posts/CreatorSewPostsListPage.vue'),
       },
       {
         path: 'sew-posts/:id',
-        name: 'fashioner.sew-post',
-        component: () => import('@/pages/fashioner/sew-posts/FashionerSewPostDetailPage.vue'),
+        name: 'creator.sew-post',
+        component: () => import('@/pages/creator/sew-posts/CreatorSewPostDetailPage.vue'),
       },
       {
         path: 'reviews',
-        name: 'fashioner.reviews',
-        component: () => import('@/pages/fashioner/reviews/FashionerReviewsPage.vue'),
+        name: 'creator.reviews',
+        component: () => import('@/pages/creator/reviews/CreatorReviewsPage.vue'),
       },
       {
         path: 'profile',
-        name: 'fashioner.profile',
-        component: () => import('@/pages/fashioner/profile/FashionerProfileEditorPage.vue'),
+        name: 'creator.profile',
+        component: () => import('@/pages/creator/profile/CreatorProfileEditorPage.vue'),
+      },
+      {
+        path: 'payouts',
+        name: 'creator.payouts',
+        component: () => import('@/pages/creator/payouts/CreatorPayoutsPage.vue'),
       },
     ],
   },
 
-  // ─── Full-screen message threads (no bottom nav) ────────────────────────────
+  // ─── Admin-mediated dispute threads (replaces direct messaging) ─────────────
   {
-    path: '/sewee/orders/:id/messages',
-    name: 'sewee.order.messages',
-    meta: { requiresAuth: true, role: 'sewee' },
-    component: () => import('@/pages/shared/MessageThreadPage.vue'),
+    path: '/client/orders/:id/dispute',
+    name: 'client.order.dispute',
+    meta: { requiresAuth: true, role: 'client' },
+    component: () => import('@/pages/shared/DisputeThreadPage.vue'),
   },
   {
-    path: '/fashioner/jobs/:id/messages',
-    name: 'fashioner.job.messages',
-    meta: { requiresAuth: true, role: 'fashioner' },
-    component: () => import('@/pages/shared/MessageThreadPage.vue'),
-  },
-  {
-    path: '/sewee/bids/:id/messages',
-    name: 'sewee.bid.messages',
-    meta: { requiresAuth: true, role: 'sewee' },
-    component: () => import('@/pages/shared/MessageThreadPage.vue'),
-  },
-  {
-    path: '/fashioner/bids/:id/messages',
-    name: 'fashioner.bid.messages',
-    meta: { requiresAuth: true, role: 'fashioner' },
-    component: () => import('@/pages/shared/MessageThreadPage.vue'),
+    path: '/creator/jobs/:id/dispute',
+    name: 'creator.job.dispute',
+    meta: { requiresAuth: true, role: 'creator' },
+    component: () => import('@/pages/shared/DisputeThreadPage.vue'),
   },
 
   // ─── Settings (any authed user) ─────────────────────────────────────────────
@@ -323,19 +316,34 @@ const routes: RouteRecordRaw[] = [
         name: 'settings.about',
         component: () => import('@/pages/settings/AboutPage.vue'),
       },
+      {
+        path: 'accounts',
+        name: 'settings.accounts',
+        component: () => import('@/pages/settings/LinkedAccountsPage.vue'),
+      },
+      {
+        path: 'accounts/link',
+        name: 'settings.accounts.link',
+        component: () => import('@/pages/settings/LinkAccountPage.vue'),
+      },
+      {
+        path: 'verification',
+        name: 'settings.verification',
+        component: () => import('@/pages/settings/VerificationPage.vue'),
+      },
     ],
   },
 
-  // ─── Public Sewee profiles (any authed viewer) ──────────────────────────────
+  // ─── Public Client profiles (any authed viewer) ──────────────────────────────
   {
-    path: '/sewees',
+    path: '/clients',
     meta: { requiresAuth: true },
     component: () => import('@/layouts/SharedLayout.vue'),
     children: [
       {
         path: ':id',
-        name: 'sewee-public-profile',
-        component: () => import('@/pages/sewees/SeweeProfilePublicPage.vue'),
+        name: 'client-public-profile',
+        component: () => import('@/pages/clients/ClientProfilePublicPage.vue'),
       },
     ],
   },

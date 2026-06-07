@@ -1,0 +1,339 @@
+<script setup lang="ts">
+// Marketplace product page, e-commerce layout shared across ready-made / fabric / accessory.
+// Carousel up, details below: title · rating · sold · price · variants · size · qty · total.
+import { computed, onMounted, ref } from 'vue';
+import { useRoute, useRouter, RouterLink } from 'vue-router';
+import BackButton from '@/components/layout/BackButton.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
+import AppButton from '@/components/ui/AppButton.vue';
+import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
+import AppAvatar from '@/components/ui/AppAvatar.vue';
+import ProductCarousel from '@/components/product/ProductCarousel.vue';
+import VariantPicker from '@/components/product/VariantPicker.vue';
+import ProductReviewsSection from '@/components/product/ProductReviewsSection.vue';
+import ShareDropdown from '@/components/product/ShareDropdown.vue';
+import IconSearch from '@/components/icons/IconSearch.vue';
+import IconCopy from '@/components/icons/IconCopy.vue';
+import RelatedProductsRail, {
+  type RelatedItem,
+} from '@/components/product/RelatedProductsRail.vue';
+import { marketApi } from '@/services/api/market';
+import { creatorsApi } from '@/services/api/creators';
+import { findProductReviews, relatedMarketProducts } from '@/data/mock';
+import { useUiStore } from '@/stores/ui';
+import { formatNaira } from '@/utils/format';
+import { squareImage, designImage } from '@/utils/images';
+import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
+import type { MarketProduct, Creator, ProductReview } from '@/types/domain';
+
+const route = useRoute();
+const router = useRouter();
+const ui = useUiStore();
+
+const product = ref<MarketProduct | null>(null);
+const reviews = ref<ProductReview[]>([]);
+const related = ref<RelatedItem[]>([]);
+const loading = ref(true);
+
+const quantity = ref(1);
+const chosenSize = ref<string | null>(null);
+const chosenVariant = ref<string | null>(null);
+
+const showShipSheet = ref(false);
+const creators = ref<Creator[]>([]);
+const chosenCreatorId = ref<string | null>(null);
+
+onMounted(async () => {
+  loading.value = true;
+  product.value = await marketApi.detail(route.params.id as string);
+  if (product.value) {
+    if (product.value.variants?.length) chosenVariant.value = product.value.variants[0].id;
+    reviews.value = findProductReviews(product.value.id);
+    related.value = relatedMarketProducts(product.value).map((p) => ({
+      id: p.id,
+      title: p.name,
+      price: p.price,
+      swatch: p.swatch,
+      imageUrl: p.imageUrl,
+      rating: p.rating,
+      kind: 'market',
+    }));
+    if (product.value.kind === 'fabric') {
+      creators.value = await creatorsApi.list();
+    }
+  }
+  loading.value = false;
+});
+
+const kindLabel = computed(() => {
+  const k = product.value?.kind;
+  return k === 'ready-made' ? 'Ready-made' : k === 'fabric' ? 'Fabric' : 'Accessory';
+});
+const images = computed(() => {
+  const p = product.value;
+  if (!p) return [];
+  if (p.images?.length) return p.images;
+  if (p.imageUrl) return [p.imageUrl];
+  return [p.kind === 'fabric' ? squareImage(`market-${p.id}`) : designImage(`market-${p.id}`)];
+});
+const quantityLabel = computed(() =>
+  product.value?.kind === 'fabric' ? (product.value.unit ?? 'unit') : 'qty',
+);
+const needsSize = computed(() => product.value?.kind === 'ready-made' && !!product.value.sizes?.length);
+const total = computed(() => (product.value ? product.value.price * quantity.value : 0));
+const canBuy = computed(() => !needsSize.value || !!chosenSize.value);
+const ctaLabel = computed(() => {
+  if (product.value?.kind === 'fabric') return 'Buy & ship to creator';
+  if (needsSize.value && !chosenSize.value) return 'Select a size';
+  return `Buy now · ${formatNaira(total.value)}`;
+});
+
+// Sticky header fades transparent → white as carousel scrolls past.
+const heroEl = ref<HTMLElement | null>(null);
+const { progress, dark } = useHeroScrollProgress(heroEl);
+const headerStyle = computed(() => ({
+  backgroundColor: `rgba(255, 255, 255, ${progress.value})`,
+  backdropFilter: progress.value > 0.6 ? 'blur(10px)' : 'none',
+  WebkitBackdropFilter: progress.value > 0.6 ? 'blur(10px)' : 'none',
+  paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
+  boxShadow: progress.value > 0.9 ? '0 1px 0 rgba(13,27,42,0.06)' : 'none',
+}));
+
+function copyId() {
+  if (!product.value) return;
+  void navigator.clipboard?.writeText(product.value.fashionId);
+  ui.toast('Fashion ID copied', 'success');
+}
+function inc() {
+  quantity.value++;
+}
+function dec() {
+  if (quantity.value > 1) quantity.value--;
+}
+function buy() {
+  if (!product.value || !canBuy.value) return;
+  if (product.value.kind === 'fabric') {
+    showShipSheet.value = true;
+    return;
+  }
+  ui.toast(`${product.value.name} added to your orders`, 'success');
+  void router.push('/client/orders');
+}
+function confirmShip() {
+  showShipSheet.value = false;
+  ui.toast('Fabric on its way to your creator', 'success');
+  void router.push('/client/orders');
+}
+</script>
+
+<template>
+  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+
+  <template v-else-if="product">
+    <!-- Sticky header, back left, search + share right. Fades to solid white. -->
+    <header
+      class="sticky top-0 inset-x-0 z-30 px-5 pb-2 flex items-center justify-between gap-2 transition-colors duration-150"
+      :class="dark ? 'text-navy-1' : 'text-white'"
+      :style="headerStyle"
+    >
+      <BackButton :tone="dark ? 'light' : 'chip'" fallback="/marketplace" />
+      <div class="flex items-center gap-2">
+        <RouterLink
+          to="/search"
+          :class="[
+            'w-9 h-9 rounded-full grid place-items-center transition-colors',
+            dark
+              ? 'bg-warm hover:bg-gold-light text-navy-1'
+              : 'bg-white/85 backdrop-blur-md shadow-card hover:bg-white text-navy-1',
+          ]"
+          aria-label="Search"
+        >
+          <IconSearch :size="16" />
+        </RouterLink>
+        <ShareDropdown :fashion-id="product.fashionId" :button-tone="dark ? 'plain' : 'chip'" />
+      </div>
+    </header>
+
+    <!-- Carousel, extends UP behind the sticky header. -->
+    <div
+      ref="heroEl"
+      :style="{
+        marginTop: 'calc(-1 * (max(0.75rem, env(safe-area-inset-top)) + 3rem))',
+      }"
+    >
+      <ProductCarousel
+        :images="images"
+        :swatch="product.swatch"
+        :alt="product.name"
+        ratio="square"
+      />
+    </div>
+
+    <!-- Title first, then meta (Fashion ID + sold + kind chips), then price + seller. -->
+    <section class="px-5 pt-5 pb-4">
+      <div class="flex flex-wrap items-center gap-1.5 mb-2">
+        <span
+          class="text-[9px] font-extrabold tracking-wider uppercase bg-navy-1 text-white px-2 py-0.5 rounded-md"
+        >
+          {{ kindLabel }}
+        </span>
+        <span
+          class="text-[9px] font-extrabold tracking-wider uppercase bg-warm text-ink-2 px-2 py-0.5 rounded-md"
+        >
+          {{ product.category }}
+        </span>
+      </div>
+      <h2 class="font-display text-2xl font-extrabold text-ink-1 leading-tight">
+        {{ product.name }}
+      </h2>
+      <div class="mt-1.5 text-[11px] text-ink-3 flex items-center gap-1.5">
+        <button
+          type="button"
+          class="inline-flex items-center gap-1 font-bold text-navy-4 hover:text-navy-1 tabular-nums"
+          @click="copyId"
+        >
+          {{ product.fashionId }}
+          <IconCopy :size="11" class="text-navy-4" />
+        </button>
+        <span v-if="product.soldCount">
+          · <span class="font-bold text-ink-1">{{ product.soldCount.toLocaleString() }}</span> sold
+        </span>
+      </div>
+      <div class="mt-3 flex items-baseline gap-2">
+        <span class="font-display text-3xl font-extrabold text-navy-1">
+          {{ formatNaira(product.price) }}
+        </span>
+        <span v-if="product.kind === 'fabric' && product.unit" class="text-xs text-ink-3">
+          per {{ product.unit }}
+        </span>
+      </div>
+      <div class="mt-1 text-[12px] text-ink-3">
+        by <span class="font-bold text-ink-1">{{ product.sellerName }}</span
+        ><template v-if="product.sellerLocation"> · {{ product.sellerLocation }}</template>
+      </div>
+    </section>
+
+    <!-- Color / material variants -->
+    <section v-if="product.variants?.length" class="px-5 py-3 border-t border-line">
+      <VariantPicker
+        v-model="chosenVariant"
+        :variants="product.variants"
+        :label="product.kind === 'fabric' ? 'Colourway' : 'Color'"
+      />
+    </section>
+
+    <!-- Size (ready-made) -->
+    <section v-if="needsSize" class="px-5 py-4 border-t border-line">
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="text-xs font-bold text-ink-2">
+          Size <span class="text-ink-3 font-medium">· {{ chosenSize ?? 'Pick one' }}</span>
+        </span>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button
+          v-for="s in product.sizes"
+          :key="s"
+          type="button"
+          :class="[
+            'min-w-[44px] px-3 py-2 rounded-btn text-sm font-bold border-[1.5px] transition-colors tap-press',
+            chosenSize === s
+              ? 'bg-navy-1 text-white border-navy-1'
+              : 'bg-white text-ink-2 border-line hover:border-gold',
+          ]"
+          @click="chosenSize = s"
+        >
+          {{ s }}
+        </button>
+      </div>
+    </section>
+
+    <!-- Quantity + total -->
+    <section class="px-5 py-4 border-t border-line">
+      <div class="flex items-center justify-between mb-3">
+        <div class="text-xs font-bold text-ink-2 capitalize">Quantity ({{ quantityLabel }})</div>
+        <div class="flex items-center gap-3">
+          <button type="button" class="w-9 h-9 rounded-full bg-warm grid place-items-center" @click="dec">
+            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-navy-1 fill-none" stroke-width="2.5">
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </button>
+          <span class="font-extrabold text-lg w-6 text-center tabular-nums">{{ quantity }}</span>
+          <button type="button" class="w-9 h-9 rounded-full bg-navy-1 grid place-items-center" @click="inc">
+            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-white fill-none" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="flex items-center justify-between p-4 bg-warm rounded-card">
+        <span class="text-xs font-bold text-ink-2">TOTAL</span>
+        <span class="text-2xl font-extrabold font-display text-navy-1">{{ formatNaira(total) }}</span>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="px-5 py-5 border-t border-line">
+      <h3 class="text-xs font-bold text-ink-3 tracking-wider mb-2">ABOUT</h3>
+      <p class="text-sm text-ink-2 leading-relaxed">
+        From <strong class="text-ink-1">{{ product.sellerName }}</strong
+        ><template v-if="product.sellerLocation"> in {{ product.sellerLocation }}</template>.
+        <template v-if="product.kind === 'fabric'"
+          >Ships within 2–3 days to your creator or your address.</template
+        >
+        <template v-else-if="product.kind === 'ready-made'"
+          >Finished garment, ready to wear. Ships within 2–4 days.</template
+        >
+        <template v-else>Handmade accessory. Ships within 2–4 days.</template>
+      </p>
+    </section>
+
+    <!-- Reviews -->
+    <ProductReviewsSection
+      :reviews="reviews"
+      :average-rating="product.rating"
+      :review-count="product.reviewCount"
+    />
+
+    <!-- Related -->
+    <RelatedProductsRail :items="related" title="More like this" />
+
+    <BottomActionBar
+      :label="ctaLabel"
+      variant="primary"
+      :disabled="!canBuy"
+      @click="buy"
+    />
+
+    <!-- Ship-to sheet (fabric only) -->
+    <AppBottomSheet
+      v-model="showShipSheet"
+      title="Ship to creator"
+      sub="Pick which creator should receive this fabric"
+    >
+      <div class="grid gap-2 max-h-[300px] overflow-y-auto pr-1">
+        <button
+          v-for="f in creators.slice(0, 5)"
+          :key="f.id"
+          type="button"
+          :class="[
+            'flex items-center gap-3 p-3 rounded-card border-[1.5px] transition-colors text-left',
+            chosenCreatorId === f.id ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line hover:border-gold',
+          ]"
+          @click="chosenCreatorId = f.id"
+        >
+          <AppAvatar :name="f.name" size="sm" tone="warm" />
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold text-ink-1 truncate">{{ f.name }}</div>
+            <div class="text-[11px] text-ink-3 truncate">{{ f.location }}</div>
+          </div>
+        </button>
+      </div>
+      <AppButton variant="primary" class="mt-4" :disabled="!chosenCreatorId" @click="confirmShip">
+        Confirm shipment ({{ formatNaira(total) }})
+      </AppButton>
+    </AppBottomSheet>
+  </template>
+
+  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Product not found.</main>
+</template>

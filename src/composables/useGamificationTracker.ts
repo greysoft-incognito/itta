@@ -39,9 +39,9 @@ const NO_RESULT: TrackResult = {
 
 const EARN_LABELS: Partial<Record<GamificationEventType, string>> = {
   'design-saved': 'design saved',
-  'fashioner-followed': 'fashioner followed',
+  'creator-followed': 'creator followed',
   'marketplace-viewed': 'marketplace browsed',
-  'fashioner-viewed': 'fashioner viewed',
+  'creator-viewed': 'creator viewed',
   'order-completed': 'order completed',
   'review-left': 'review left',
   'review-replied': 'review reply',

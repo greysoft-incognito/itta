@@ -1,9 +1,58 @@
 // Itta domain types. Vocabulary is enforced, never substitute synonyms.
 // See concept/ITTA_System_Prompt.md.
 
-export type UserRole = 'sewee' | 'fashioner';
+export type UserRole = 'client' | 'creator';
 
 export type Gender = 'female' | 'male' | 'other';
+
+// ─── KYC + multi-account ─────────────────────────────────────────────────────
+
+export type KycTier = 0 | 1 | 2;
+export type KycStatus = 'unverified' | 'pending' | 'verified' | 'rejected';
+
+/** Person-level identity. Shared across every account the same person owns. */
+export interface PersonIdentity {
+  legalName?: string;
+  dateOfBirth?: string; // ISO date
+  nin?: string; // National Identification Number (Nigeria)
+  ninStatus?: KycStatus;
+  selfieUrl?: string;
+  phone?: string;
+  phoneVerifiedAt?: string;
+  addressLine1?: string;
+  city?: string;
+  state?: string;
+}
+
+/** KYC progress for a single account. Tier 2 needs Tier 1 first. */
+export interface AccountKyc {
+  tier: KycTier;
+  status: KycStatus;
+  submittedAt?: string;
+  verifiedAt?: string;
+  rejectionReason?: string;
+  /** Tier 2 fields, populated when upgrading past Basic. */
+  bvn?: string; // Creator payout requirement
+  businessAddress?: string; // Creator-only
+}
+
+/** One identity slot owned by a Person. A Person can hold one Client + one Creator. */
+export interface Account {
+  id: string;
+  role: UserRole;
+  user: Client | Creator;
+  kyc: AccountKyc;
+  createdAt: string;
+}
+
+/** Multi-account holder. The auth surface from now on. */
+export interface Person {
+  id: string;
+  email: string;
+  identity: PersonIdentity;
+  accounts: Account[];
+  primaryAccountId: string;
+}
 
 /** Fashion ID: ITT-{TYPE}-{4 DIGITS}. e.g. ITT-D-4829, ITT-F-2281. */
 export type FashionIdType = 'D' | 'F' | 'C' | 'P' | 'U'; // Design, Fabric, Catalog, Post, User/profile
@@ -21,14 +70,14 @@ export interface UserProfile {
   followerCount?: number;
 }
 
-export interface Sewee extends UserProfile {
-  role: 'sewee';
+export interface Client extends UserProfile {
+  role: 'client';
   gender?: Gender;
   plusSubscriber?: boolean;
 }
 
-export interface Fashioner extends UserProfile {
-  role: 'fashioner';
+export interface Creator extends UserProfile {
+  role: 'creator';
   specialisms: string[];
   bio?: string;
   rating: number;
@@ -41,6 +90,11 @@ export interface Fashioner extends UserProfile {
   /** On-time delivery reliability, 0–100. Docks effective rating when low. */
   reliabilityScore?: number;
   catalogs?: Catalog[];
+  /**
+   * Server-projected KYC tier for public viewers. Mirrors the active-account
+   * KYC tier from the auth side; clients can't see the full AccountKyc shape.
+   */
+  verifiedTier?: KycTier;
 }
 
 export type CatalogVisibility = 'public' | 'premium';
@@ -48,7 +102,7 @@ export type CatalogVisibility = 'public' | 'premium';
 export interface Catalog {
   id: string;
   fashionId: FashionId;
-  fashionerId: string;
+  creatorId: string;
   name: string;
   visibility: CatalogVisibility;
   designCount: number;
@@ -68,8 +122,8 @@ export interface Design {
   id: string;
   fashionId: FashionId;
   catalogId: string;
-  fashionerId: string;
-  fashionerName: string;
+  creatorId: string;
+  creatorName: string;
   title: string;
   price: number;
   rating?: number;
@@ -152,7 +206,7 @@ export interface DesignReference {
   description?: string;
 }
 
-export type FabricHandling = 'market-purchase' | 'own-fabric' | 'fashioner-sources';
+export type FabricHandling = 'market-purchase' | 'own-fabric' | 'creator-sources';
 
 export interface BudgetSpec {
   kind: 'fixed' | 'open';
@@ -162,8 +216,8 @@ export interface BudgetSpec {
 export interface SewRequest {
   id: string;
   fashionId: FashionId;
-  seweeId: string;
-  fashionerId: string;
+  clientId: string;
+  creatorId: string;
   designReference: DesignReference;
   measurementProfileId: string;
   fabricHandling: FabricHandling;
@@ -179,8 +233,8 @@ export interface SewRequest {
 export interface SewPost {
   id: string;
   fashionId: FashionId;
-  seweeId: string;
-  seweeName: string;
+  clientId: string;
+  clientName: string;
   body: string;
   tags: string[];
   budget: BudgetSpec;
@@ -192,11 +246,11 @@ export interface SewPost {
   images?: string[];
   /** Fashion IDs of public styles the poster tagged (Designs / Fabrics). Resolved to visuals. */
   taggedStyleIds?: FashionId[];
-  /** Sewee-set preference gates for who can place a bid on this post. */
+  /** Client-set preference gates for who can place a bid on this post. */
   bidGates?: BidGateSpec;
 }
 
-/** Sewee-defined eligibility gates. All optional, unset = no restriction. */
+/** Client-defined eligibility gates. All optional, unset = no restriction. */
 export interface BidGateSpec {
   minRating?: number; // 0–5
   minReliability?: number; // 0–100
@@ -225,14 +279,66 @@ export interface Milestone {
 
 export type OrderStatus = 'active' | 'completed' | 'disputed' | 'cancelled';
 
+// ─── Disputes ────────────────────────────────────────────────────────────────
+// Direct messaging between Client and Creator is intentionally not supported.
+// All structured contact about an order goes through a dispute thread, which
+// is admin-mediated (the "Itta moderation" party). Both sides can post but
+// the channel is framed as a formal grievance, not a chat.
+
+export type DisputeCategory =
+  | 'late-delivery'
+  | 'wrong-size-or-fit'
+  | 'quality-issue'
+  | 'damaged-or-defective'
+  | 'no-show'
+  | 'refund-request'
+  | 'other';
+
+export type DisputeStatus =
+  | 'open'
+  | 'under-review'
+  | 'awaiting-info'
+  | 'resolved-refund'
+  | 'resolved-no-action'
+  | 'closed';
+
+export type DisputeParty = 'client' | 'creator' | 'admin';
+
+export interface DisputeMessage {
+  id: string;
+  party: DisputeParty;
+  authorId: string;
+  authorName: string;
+  body: string;
+  photos?: string[];
+  at: string;
+  /** When admin changes the dispute status as part of their message. */
+  statusChange?: DisputeStatus;
+}
+
+export interface Dispute {
+  id: string;
+  orderId: string;
+  openedBy: 'client' | 'creator';
+  openedById: string;
+  category: DisputeCategory;
+  status: DisputeStatus;
+  /** Admin's final remarks when the dispute is resolved. */
+  resolution?: string;
+  refundAmount?: number;
+  createdAt: string;
+  updatedAt: string;
+  messages: DisputeMessage[];
+}
+
 export interface Order {
   id: string;
   fashionId: FashionId;
   sewRequestId: string;
-  seweeId: string;
-  fashionerId: string;
-  fashionerName: string;
-  fashionerAvatarInitials: string;
+  clientId: string;
+  creatorId: string;
+  creatorName: string;
+  creatorAvatarInitials: string;
   title: string;
   price: number;
   status: OrderStatus;
@@ -246,7 +352,7 @@ export interface Order {
    *  later extensions can't erase the original target for reliability calc. */
   originalPromisedDate?: string;
   /**
-   * Sewee-set absolute customer cutoff. Delivery after this counts as breach.
+   * Client-set absolute customer cutoff. Delivery after this counts as breach.
    * Replaces the auto-grace window (still computed as fallback when missing
    * from legacy mock orders).
    */
@@ -264,17 +370,17 @@ export interface ExtensionRequest {
   orderId: string;
   /** Snapshot of the promised date at the moment of request. */
   fromPromisedDate: string;
-  /** Fashioner's proposed new promised date. */
+  /** Creator's proposed new promised date. */
   toPromisedDate: string;
-  /** Optional Fashioner-provided reason. */
+  /** Optional Creator-provided reason. */
   reason?: string;
   requestedAt: string;
   status: ExtensionStatus;
   respondedAt?: string;
-  /** Optional Sewee note left when approving/denying. */
+  /** Optional Client note left when approving/denying. */
   sewerNote?: string;
   /**
-   * Set when the Sewee approves *and* shifts the hard-stop too (because the
+   * Set when the Client approves *and* shifts the hard-stop too (because the
    * new promised date would otherwise push past the current hard-stop).
    */
   newHardStopDate?: string;
@@ -286,7 +392,7 @@ export type MeasurementZone = 'shoulder' | 'bust' | 'waist' | 'hip' | 'sleeve' |
 
 export interface MeasurementProfile {
   id: string;
-  seweeId: string;
+  clientId: string;
   label: string; // "Current", "Formal Wear"
   isDefault: boolean;
   values: Partial<Record<MeasurementZone, number>>; // stored in cm
@@ -294,17 +400,17 @@ export interface MeasurementProfile {
   updatedAt: string;
 }
 
-// ─── Bid (Fashioner offer on a Sew Post) ─────────────────────────────────────
+// ─── Bid (Creator offer on a Sew Post) ─────────────────────────────────────
 
 export interface Bid {
   id: string;
   fashionId: FashionId;
   postId: string;
-  fashionerId: string;
-  fashionerName: string;
-  fashionerRating: number;
-  fashionerProSubscriber: boolean;
-  fashionerAvatarSwatch: string; // gradient css
+  creatorId: string;
+  creatorName: string;
+  creatorRating: number;
+  creatorProSubscriber: boolean;
+  creatorAvatarSwatch: string; // gradient css
   amount: number;
   estimatedDays: number;
   message: string;
@@ -313,26 +419,26 @@ export interface Bid {
   status: 'pending' | 'shortlisted' | 'accepted' | 'declined';
 }
 
-// ─── Review (Sewee → Fashioner after completed order) ────────────────────────
+// ─── Review (Client → Creator after completed order) ────────────────────────
 
 export interface Review {
   id: string;
-  fashionerId: string;
+  creatorId: string;
   orderId: string;
-  seweeName: string;
-  seweeInitials: string;
+  clientName: string;
+  clientInitials: string;
   rating: number; // 0–5
   body: string;
   garmentTag?: string; // e.g. "Agbada"
   createdAt: string;
-  fashionerReply?: string;
+  creatorReply?: string;
 }
 
-// ─── Portfolio item (image card in a Fashioner's portfolio) ──────────────────
+// ─── Portfolio item (image card in a Creator's portfolio) ──────────────────
 
 export interface PortfolioItem {
   id: string;
-  fashionerId: string;
+  creatorId: string;
   swatch: string; // gradient or image
   caption?: string;
   garmentTag?: string;
@@ -367,7 +473,7 @@ export interface Message {
   status?: 'sending' | 'delivered' | 'read';
 }
 
-// ─── ActivityEvent (Sewee dashboard feed) ────────────────────────────────────
+// ─── ActivityEvent (Client dashboard feed) ────────────────────────────────────
 
 export type ActivityKind =
   | 'bid-received'
@@ -375,7 +481,7 @@ export type ActivityKind =
   | 'order-accepted'
   | 'order-completed'
   | 'design-saved'
-  | 'fashioner-followed'
+  | 'creator-followed'
   | 'post-new-bid'
   | 'review-published';
 
@@ -390,17 +496,17 @@ export interface ActivityEvent {
 }
 
 // ─── Gamification ────────────────────────────────────────────────────────────
-// Three orthogonal scores: XP/tier (reputation, value-only, losable for fashioners),
+// Three orthogonal scores: XP/tier (reputation, value-only, losable for creators),
 // coins (spendable engagement currency), streak (daily habit). Server-authoritative;
 // the client displays + celebrates only. See GAMIFICATION_PLAN.md.
 
-/** Sewee gem ladder (loyalty / buyer-trust). */
-export type SeweeTierKey = 'silver' | 'gold' | 'diamond';
-/** Fashioner craft ladder (maker reputation). */
-export type FashionerTierKey = 'apprentice' | 'tailor' | 'master' | 'couturier' | 'atelier';
-export type TierKey = SeweeTierKey | FashionerTierKey;
+/** Client gem ladder (loyalty / buyer-trust). */
+export type ClientTierKey = 'silver' | 'gold' | 'diamond';
+/** Creator craft ladder (maker reputation). */
+export type CreatorTierKey = 'apprentice' | 'tailor' | 'master' | 'couturier' | 'atelier';
+export type TierKey = ClientTierKey | CreatorTierKey;
 
-/** Maintenance gates a fashioner must *currently* meet to hold a tier (losable). */
+/** Maintenance gates a creator must *currently* meet to hold a tier (losable). */
 export interface TierGates {
   reliability?: number;
   rating?: number;
@@ -423,8 +529,8 @@ export type GamificationEventType =
   | 'app-open'
   | 'design-saved'
   | 'marketplace-viewed'
-  | 'fashioner-viewed'
-  | 'fashioner-followed'
+  | 'creator-viewed'
+  | 'creator-followed'
   | 'measurement-updated'
   | 'measurement-profile-completed'
   | 'profile-completed'
@@ -505,8 +611,8 @@ export interface GamificationStats {
   reviewsLeft: number;
   fiveStarReviews: number;
   referralsConverted: number;
-  reliability: number; // mirrors Fashioner.reliabilityScore
-  rating: number; // mirrors Fashioner.rating
+  reliability: number; // mirrors Creator.reliabilityScore
+  rating: number; // mirrors Creator.rating
 }
 
 export interface GamificationProfile {
@@ -567,7 +673,7 @@ export interface GamificationInventory {
 
 export interface ActiveBoost {
   id: string;
-  kind: 'sew-post' | 'fashioner-listing';
+  kind: 'sew-post' | 'creator-listing';
   targetId: string;
   startedAt: string;
   expiresAt: string;

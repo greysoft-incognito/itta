@@ -13,7 +13,7 @@ export const ordersApi = {
     return findOrder(id) ?? null;
   },
   async createFromRequest(input: {
-    fashionerId: string;
+    creatorId: string;
     title: string;
     price: number;
   }): Promise<Order> {

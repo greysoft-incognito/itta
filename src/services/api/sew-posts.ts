@@ -1,5 +1,5 @@
 import type { SewPost, BudgetSpec, BidGateSpec, FashionId } from '@/types/domain';
-import { mockSewPosts, findSewPost, postsBySewee } from '@/data/mock';
+import { mockSewPosts, findSewPost, postsByClient } from '@/data/mock';
 import { buildFashionId } from '@/utils/fashion-id';
 
 const delay = (ms = 200) => new Promise((r) => setTimeout(r, ms));
@@ -9,7 +9,7 @@ export interface SewPostFilters {
   search?: string;
   budgetKind?: 'all' | 'fixed' | 'open';
   location?: string;
-  seweeId?: string; // filter to a specific Sewee's posts
+  clientId?: string; // filter to a specific Client's posts
 }
 
 export interface CreateSewPostInput {
@@ -18,8 +18,8 @@ export interface CreateSewPostInput {
   budget: BudgetSpec;
   desiredDeliveryDays?: number;
   location?: string;
-  seweeId: string;
-  seweeName: string;
+  clientId: string;
+  clientName: string;
   images?: string[];
   taggedStyleIds?: FashionId[];
   bidGates?: BidGateSpec;
@@ -31,20 +31,20 @@ export const sewPostsApi = {
   async list(filters: SewPostFilters = {}): Promise<SewPost[]> {
     await delay();
     return mockSewPosts.filter((p) => {
-      if (filters.seweeId && p.seweeId !== filters.seweeId) return false;
+      if (filters.clientId && p.clientId !== filters.clientId) return false;
       if (filters.tag && !p.tags.includes(filters.tag)) return false;
       if (filters.budgetKind && filters.budgetKind !== 'all' && p.budget.kind !== filters.budgetKind) return false;
       if (filters.location && (p.location ?? '').toLowerCase() !== filters.location.toLowerCase()) return false;
       if (filters.search) {
         const q = filters.search.toLowerCase();
-        if (!p.body.toLowerCase().includes(q) && !p.seweeName.toLowerCase().includes(q)) return false;
+        if (!p.body.toLowerCase().includes(q) && !p.clientName.toLowerCase().includes(q)) return false;
       }
       return true;
     });
   },
-  async listBySewee(seweeId: string): Promise<SewPost[]> {
+  async listByClient(clientId: string): Promise<SewPost[]> {
     await delay();
-    return postsBySewee(seweeId);
+    return postsByClient(clientId);
   },
   async detail(id: string): Promise<SewPost | null> {
     await delay();
@@ -54,9 +54,9 @@ export const sewPostsApi = {
     await delay(150);
     return mockSewPosts.slice(0, limit);
   },
-  async mine(seweeName: string): Promise<SewPost[]> {
+  async mine(clientName: string): Promise<SewPost[]> {
     await delay();
-    return mockSewPosts.filter((p) => p.seweeName === seweeName);
+    return mockSewPosts.filter((p) => p.clientName === clientName);
   },
   async create(input: CreateSewPostInput): Promise<SewPost> {
     await delay(300);
@@ -64,8 +64,8 @@ export const sewPostsApi = {
     const post: SewPost = {
       id,
       fashionId: buildFashionId('P', postCounter),
-      seweeId: input.seweeId,
-      seweeName: input.seweeName || 'You',
+      clientId: input.clientId,
+      clientName: input.clientName || 'You',
       body: input.body,
       tags: input.tags,
       budget: input.budget,

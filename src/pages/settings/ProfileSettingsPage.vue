@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Role-aware editable profile fields. Lives under /settings/profile.
-// Previously embedded inside the Fashioner Profile page; moved here as part of
+// Previously embedded inside the Creator Profile page; moved here as part of
 // the Profile-as-dashboard refactor.
 import { computed, onMounted, ref } from 'vue';
 import TopBar from '@/components/layout/TopBar.vue';
@@ -11,13 +11,13 @@ import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatNaira } from '@/utils/format';
-import type { Fashioner, Sewee } from '@/types/domain';
+import type { Creator, Client } from '@/types/domain';
 
 const auth = useAuthStore();
 const ui = useUiStore();
 const { track } = useGamificationTracker();
 
-const isFashioner = computed(() => auth.role === 'fashioner');
+const isCreator = computed(() => auth.role === 'creator');
 const dirty = ref(false);
 const saving = ref(false);
 
@@ -26,7 +26,7 @@ const name = ref('');
 const location = ref('');
 const avatarImages = ref<string[]>([]); // single-image uploader
 
-// Fashioner-only
+// Creator-only
 const bio = ref('');
 const startingPrice = ref('');
 const specialismsInput = ref('');
@@ -36,8 +36,8 @@ onMounted(() => {
   name.value = auth.user.name;
   location.value = auth.user.location ?? '';
   if (auth.user.avatarUrl) avatarImages.value = [auth.user.avatarUrl];
-  if (isFashioner.value) {
-    const f = auth.user as Fashioner;
+  if (isCreator.value) {
+    const f = auth.user as Creator;
     bio.value = f.bio ?? '';
     startingPrice.value = String(f.startingPrice ?? '');
     specialismsInput.value = f.specialisms.join(', ');
@@ -57,8 +57,8 @@ async function save() {
     auth.user.location = location.value.trim() || auth.user.location;
     auth.user.avatarUrl = avatarImages.value[0];
 
-    if (isFashioner.value) {
-      const f = auth.user as Fashioner;
+    if (isCreator.value) {
+      const f = auth.user as Creator;
       f.bio = bio.value;
       const n = Number(startingPrice.value);
       if (n > 0) f.startingPrice = n;
@@ -86,10 +86,10 @@ async function save() {
 
 const startingPriceHint = computed(() => {
   const n = Number(startingPrice.value);
-  if (!n || !isFashioner.value) return '';
-  const f = auth.user as Sewee | Fashioner;
-  const fashioner = f as Fashioner;
-  return `Sewees see "${formatNaira(n || fashioner.startingPrice, { compact: true })}+" on your cards`;
+  if (!n || !isCreator.value) return '';
+  const f = auth.user as Client | Creator;
+  const creator = f as Creator;
+  return `Clients see "${formatNaira(n || creator.startingPrice, { compact: true })}+" on your cards`;
 });
 </script>
 
@@ -130,14 +130,14 @@ const startingPriceHint = computed(() => {
       @update:model-value="markDirty"
     />
 
-    <!-- Fashioner-only fields -->
-    <template v-if="isFashioner">
+    <!-- Creator-only fields -->
+    <template v-if="isCreator">
       <label class="block">
         <span class="block text-xs font-bold text-ink-2 mb-1.5">Bio</span>
         <textarea
           v-model="bio"
           rows="3"
-          placeholder="Tell Sewees what you do best"
+          placeholder="Tell Clients what you do best"
           class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
           @input="markDirty"
         />

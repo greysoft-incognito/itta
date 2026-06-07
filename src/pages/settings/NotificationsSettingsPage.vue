@@ -20,7 +20,7 @@ const categories = [
   { key: 'orders', label: 'Order updates', sub: 'Milestones, fittings, delivery' },
   { key: 'bids', label: 'Bids', sub: 'New bids on your posts' },
   { key: 'posts', label: 'Sew posts', sub: 'Activity on posts you follow' },
-  { key: 'messages', label: 'Messages', sub: 'Chat from fashioners' },
+  { key: 'messages', label: 'Messages', sub: 'Chat from creators' },
   { key: 'marketing', label: 'Offers & tips', sub: 'Flash sales, product news' },
 ];
 const channels = [

@@ -1,12 +1,12 @@
 // Discoverability ranking + bid-eligibility resolver (Round 9, Track H).
 //
-// The composite `discoveryScore` ranks fashioners across home rails, the
+// The composite `discoveryScore` ranks creators across home rails, the
 // marketplace, and search. Low scores slip toward the bottom; below a floor,
-// the fashioner is hidden from default rails (still reachable via direct
+// the creator is hidden from default rails (still reachable via direct
 // link or name search). Server will own the canonical version, this is the
 // client mirror for the mock.
 
-import type { BidGateSpec, Fashioner, SewPost } from '@/types/domain';
+import type { BidGateSpec, Creator, SewPost } from '@/types/domain';
 import { reliabilityLabel } from '@/utils/deadline';
 
 const DAY = 86_400_000;
@@ -67,7 +67,7 @@ export function discoveryScore(
   return Math.max(0, Math.min(1, score));
 }
 
-/** Below this floor a fashioner is hidden from default rails. */
+/** Below this floor a creator is hidden from default rails. */
 export const DISCOVERY_HIDE_FLOOR = 0.35;
 
 export interface VisibilityTier {
@@ -83,8 +83,8 @@ export function visibilityTier(score: number): VisibilityTier {
   return { key: 'hidden', label: 'Hidden by default', tone: 'coral' };
 }
 
-/** Extract a DiscoveryInput from a Fashioner record. */
-export function discoveryInputFor(f: Fashioner): DiscoveryInput {
+/** Extract a DiscoveryInput from a Creator record. */
+export function discoveryInputFor(f: Creator): DiscoveryInput {
   return {
     rating: f.rating,
     reliabilityScore: f.reliabilityScore,
@@ -94,15 +94,15 @@ export function discoveryInputFor(f: Fashioner): DiscoveryInput {
   };
 }
 
-/** Convenience: rank a list of fashioners by discoveryScore. */
-export function rankFashioners<T extends Fashioner>(list: T[]): T[] {
+/** Convenience: rank a list of creators by discoveryScore. */
+export function rankCreators<T extends Creator>(list: T[]): T[] {
   return [...list].sort(
     (a, b) => discoveryScore(discoveryInputFor(b)) - discoveryScore(discoveryInputFor(a)),
   );
 }
 
-/** Convenience: filter hidden fashioners out of default rails. */
-export function filterDiscoverable<T extends Fashioner>(list: T[]): T[] {
+/** Convenience: filter hidden creators out of default rails. */
+export function filterDiscoverable<T extends Creator>(list: T[]): T[] {
   return list.filter((f) => discoveryScore(discoveryInputFor(f)) >= DISCOVERY_HIDE_FLOOR);
 }
 
@@ -110,14 +110,14 @@ export function filterDiscoverable<T extends Fashioner>(list: T[]): T[] {
 
 export interface EligibilityResult {
   eligible: boolean;
-  /** First failing gate; surface this to the fashioner verbatim. */
+  /** First failing gate; surface this to the creator verbatim. */
   reason?: string;
 }
 
-/** Resolve whether `fashioner` may place a bid on `post`. */
-export function fashionerEligibility(fashioner: Fashioner, post: SewPost): EligibilityResult {
+/** Resolve whether `creator` may place a bid on `post`. */
+export function creatorEligibility(creator: Creator, post: SewPost): EligibilityResult {
   // ─ System gates (always apply) ─
-  const rel = fashioner.reliabilityScore ?? 70;
+  const rel = creator.reliabilityScore ?? 70;
   if (
     rel < 50 &&
     post.budget.kind === 'fixed' &&
@@ -136,13 +136,13 @@ export function fashionerEligibility(fashioner: Fashioner, post: SewPost): Eligi
     };
   }
 
-  // ─ Sewee-preference gates ─
+  // ─ Client-preference gates ─
   const gates: BidGateSpec | undefined = post.bidGates;
   if (gates) {
-    if (gates.minRating != null && fashioner.rating < gates.minRating) {
+    if (gates.minRating != null && creator.rating < gates.minRating) {
       return {
         eligible: false,
-        reason: `Needs ${gates.minRating}★+ rating, you're ${fashioner.rating.toFixed(1)}.`,
+        reason: `Needs ${gates.minRating}★+ rating, you're ${creator.rating.toFixed(1)}.`,
       };
     }
     if (gates.minReliability != null && rel < gates.minReliability) {
@@ -152,7 +152,7 @@ export function fashionerEligibility(fashioner: Fashioner, post: SewPost): Eligi
       };
     }
     if (gates.minCompletedJobs != null) {
-      const done = fashioner.completedJobs ?? 0;
+      const done = creator.completedJobs ?? 0;
       if (done < gates.minCompletedJobs) {
         return {
           eligible: false,
@@ -160,12 +160,12 @@ export function fashionerEligibility(fashioner: Fashioner, post: SewPost): Eligi
         };
       }
     }
-    if (gates.proOnly && !fashioner.proSubscriber) {
+    if (gates.proOnly && !creator.proSubscriber) {
       return { eligible: false, reason: 'PRO-only post. Upgrade to Itta Pro to bid.' };
     }
     if (gates.specialismMatchRequired) {
       const tagsLc = (post.tags ?? []).map((t) => t.toLowerCase());
-      const specs = (fashioner.specialisms ?? []).map((s) => s.toLowerCase());
+      const specs = (creator.specialisms ?? []).map((s) => s.toLowerCase());
       const overlap = specs.some((s) => tagsLc.some((t) => t.includes(s) || s.includes(t)));
       if (!overlap) {
         return {
