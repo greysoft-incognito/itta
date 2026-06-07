@@ -1,0 +1,125 @@
+<script setup lang="ts">
+// Browse all bids the current Client has shortlisted across their own posts.
+// Tapping a row jumps into the underlying sew post so the Client can review
+// it in context and accept. Pre-acceptance chat between Client and Creator
+// is intentionally not supported, see DisputeThreadPage for post-acceptance
+// admin-mediated contact.
+import { onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import TopBar from '@/components/layout/TopBar.vue';
+import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import { shortlistedBidsForClient, findSewPost } from '@/data/mock';
+import { useAuthStore } from '@/stores/auth';
+import { formatNaira, formatTimeAgo } from '@/utils/format';
+import type { Bid, SewPost } from '@/types/domain';
+
+const router = useRouter();
+const auth = useAuthStore();
+
+interface Row {
+  bid: Bid;
+  post: SewPost | undefined;
+}
+
+const rows = ref<Row[]>([]);
+
+onMounted(() => {
+  if (!auth.user) return;
+  rows.value = shortlistedBidsForClient(auth.user.id).map((bid) => ({
+    bid,
+    post: findSewPost(bid.postId),
+  }));
+});
+
+function openPost(postId: string) {
+  void router.push(`/client/posts/${postId}`);
+}
+
+function openRow(r: Row) {
+  if (r.post) openPost(r.post.id);
+}
+</script>
+
+<template>
+  <TopBar title="Shortlisted" back-fallback="/client/profile" />
+
+  <section class="px-5 pt-3 pb-2">
+    <p class="text-sm text-ink-2 leading-relaxed">
+      Creators you're considering. Tap any to review the bid in context and decide.
+    </p>
+  </section>
+
+  <section v-if="rows.length" class="pb-10">
+    <article
+      v-for="r in rows"
+      :key="r.bid.id"
+      class="bg-white border-b border-line/50 px-5 py-3.5 cursor-pointer hover:bg-warm/40 transition-colors"
+      @click="openRow(r)"
+    >
+      <header class="flex items-start gap-2.5 mb-2.5">
+        <div
+          class="w-10 h-10 rounded-[14px] grid place-items-center font-extrabold text-navy-3 font-display text-base flex-shrink-0"
+          :style="{ background: r.bid.creatorAvatarSwatch }"
+        >
+          {{
+            r.bid.creatorName
+              .split(' ')
+              .map((s) => s[0])
+              .slice(0, 2)
+              .join('')
+          }}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-sm font-bold text-ink-1 truncate">{{ r.bid.creatorName }}</span>
+            <span
+              v-if="r.bid.creatorProSubscriber"
+              class="text-[8px] font-extrabold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider flex-shrink-0"
+              >PRO</span
+            >
+          </div>
+          <div class="text-[11px] text-ink-3 mt-0.5 truncate">
+            ★ {{ r.bid.creatorRating.toFixed(1) }} · {{ formatTimeAgo(r.bid.createdAt) }}
+          </div>
+        </div>
+        <span
+          class="text-[9px] font-extrabold bg-gold-light text-gold-dark px-2 py-0.5 rounded-md tracking-wider flex-shrink-0"
+          >SHORTLISTED</span
+        >
+      </header>
+
+      <div class="flex items-end justify-between gap-3 mb-2.5">
+        <div class="min-w-0">
+          <div class="text-xl font-extrabold font-display text-navy-1 tabular-nums">
+            {{ formatNaira(r.bid.amount) }}
+          </div>
+          <div class="text-[11px] text-ink-3 mt-0.5">in {{ r.bid.estimatedDays }} days</div>
+        </div>
+        <span class="text-[11px] font-bold text-navy-1 flex-shrink-0">Review ›</span>
+      </div>
+
+      <p class="text-[12.5px] text-ink-2 leading-relaxed line-clamp-2 break-words">
+        {{ r.bid.message }}
+      </p>
+
+      <button
+        v-if="r.post"
+        type="button"
+        class="mt-3 pt-2.5 border-t border-line/50 w-full text-left text-[11px] text-ink-3 flex items-center gap-1.5 min-w-0 hover:text-navy-1 transition-colors"
+        @click.stop="openPost(r.post.id)"
+      >
+        <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-current fill-none flex-shrink-0" stroke-width="2">
+          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+        </svg>
+        <span class="truncate min-w-0">{{ r.post.body }}</span>
+      </button>
+    </article>
+  </section>
+
+  <AppEmptyState
+    v-else
+    icon="posts"
+    title="No shortlisted bids yet"
+    body="When you shortlist a bid, it shows up here for you to review and accept."
+  />
+</template>

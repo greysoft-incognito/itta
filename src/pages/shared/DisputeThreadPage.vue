@@ -1,0 +1,438 @@
+<script setup lang="ts">
+// Admin-mediated dispute thread shared by Client and Creator. If no dispute
+// exists for this order, shows the open-dispute form. Otherwise shows a chat-
+// like timeline with party-coloured bubbles and a moderator-led status bar.
+// Direct messaging between Client and Creator does not exist on Itta, this is
+// the only structured contact channel for in-flight issues.
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import TopBar from '@/components/layout/TopBar.vue';
+import AppAvatar from '@/components/ui/AppAvatar.vue';
+import AppButton from '@/components/ui/AppButton.vue';
+import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import PhotoUploader from '@/components/ui/PhotoUploader.vue';
+import {
+  disputesApi,
+  DISPUTE_CATEGORY_LABELS,
+  DISPUTE_STATUS_LABELS,
+} from '@/services/api/disputes';
+import { ordersApi } from '@/services/api/orders';
+import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
+import { formatTimeAgo, formatNaira } from '@/utils/format';
+import type {
+  Dispute,
+  DisputeCategory,
+  DisputeMessage,
+  Order,
+} from '@/types/domain';
+
+const route = useRoute();
+const router = useRouter();
+const auth = useAuthStore();
+const ui = useUiStore();
+
+const orderId = computed(() => route.params.id as string);
+const role = computed(() => auth.role);
+
+const order = ref<Order | null>(null);
+const dispute = ref<Dispute | null>(null);
+const loading = ref(true);
+const posting = ref(false);
+
+// Open-form state
+const category = ref<DisputeCategory>('late-delivery');
+const openingBody = ref('');
+const openingPhotos = ref<string[]>([]);
+const submitting = ref(false);
+
+// Reply input
+const replyBody = ref('');
+const replyPhotos = ref<string[]>([]);
+const showPhotoUploader = ref(false);
+const scrollEl = ref<HTMLElement | null>(null);
+
+// Poll-light: re-fetch the dispute every 4s so the mock admin replies appear
+let pollTimer: ReturnType<typeof setInterval> | null = null;
+
+onMounted(async () => {
+  await refresh();
+  pollTimer = setInterval(refresh, 4_000);
+});
+function teardown() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = null;
+}
+onBeforeUnmount(teardown);
+
+async function refresh() {
+  loading.value = !order.value && !dispute.value;
+  const [o, d] = await Promise.all([
+    ordersApi.detail(orderId.value),
+    disputesApi.forOrder(orderId.value),
+  ]);
+  order.value = o;
+  const wasLength = dispute.value?.messages.length ?? -1;
+  dispute.value = d;
+  loading.value = false;
+  if (d && d.messages.length !== wasLength) {
+    void nextTick(scrollToBottom);
+  }
+}
+
+function scrollToBottom() {
+  const el = scrollEl.value;
+  if (!el) return;
+  el.scrollTop = el.scrollHeight;
+}
+
+const statusMeta = computed(() => {
+  if (!dispute.value) return null;
+  return DISPUTE_STATUS_LABELS[dispute.value.status];
+});
+const isClosed = computed(() => {
+  const s = dispute.value?.status;
+  return s === 'resolved-refund' || s === 'resolved-no-action' || s === 'closed';
+});
+
+const otherPartyName = computed(() => {
+  if (!order.value) return 'the other party';
+  return role.value === 'client'
+    ? order.value.creatorName
+    : 'the client';
+});
+
+const backFallback = computed(() =>
+  role.value === 'creator' ? `/creator/jobs/${orderId.value}` : `/client/orders/${orderId.value}`,
+);
+
+const categoryOptions: DisputeCategory[] = [
+  'late-delivery',
+  'wrong-size-or-fit',
+  'quality-issue',
+  'damaged-or-defective',
+  'no-show',
+  'refund-request',
+  'other',
+];
+
+async function openDispute() {
+  if (!openingBody.value.trim() || submitting.value) return;
+  submitting.value = true;
+  try {
+    const d = await disputesApi.open({
+      orderId: orderId.value,
+      category: category.value,
+      body: openingBody.value.trim(),
+      photos: openingPhotos.value.length ? openingPhotos.value : undefined,
+    });
+    dispute.value = d;
+    ui.toast('Dispute opened. A moderator will respond shortly.', 'success');
+    openingBody.value = '';
+    openingPhotos.value = [];
+    void nextTick(scrollToBottom);
+  } catch (err) {
+    ui.toast(err instanceof Error ? err.message : 'Could not open dispute', 'error');
+  } finally {
+    submitting.value = false;
+  }
+}
+
+async function postReply() {
+  if (!dispute.value || !replyBody.value.trim() || posting.value) return;
+  posting.value = true;
+  try {
+    await disputesApi.post(
+      dispute.value.id,
+      replyBody.value.trim(),
+      replyPhotos.value.length ? replyPhotos.value : undefined,
+    );
+    replyBody.value = '';
+    replyPhotos.value = [];
+    showPhotoUploader.value = false;
+    await refresh();
+  } catch (err) {
+    ui.toast(err instanceof Error ? err.message : 'Could not send reply', 'error');
+  } finally {
+    posting.value = false;
+  }
+}
+
+function partyMeta(m: DisputeMessage) {
+  if (m.party === 'admin') {
+    return {
+      align: 'center' as const,
+      bubble: 'bg-gold-light text-ink-1 border-gold/30',
+      label: 'ITTA MODERATION',
+      labelTone: 'text-gold-dark',
+    };
+  }
+  const isMe = m.authorId === auth.user?.id;
+  if (m.party === 'client') {
+    return {
+      align: (isMe ? 'right' : 'left') as 'right' | 'left',
+      bubble: isMe ? 'bg-navy-1 text-white' : 'bg-warm text-ink-1',
+      label: m.authorName,
+      labelTone: 'text-ink-3',
+    };
+  }
+  return {
+    align: (isMe ? 'right' : 'left') as 'right' | 'left',
+    bubble: isMe ? 'bg-navy-1 text-white' : 'bg-warm text-ink-1',
+    label: m.authorName,
+    labelTone: 'text-ink-3',
+  };
+}
+
+watch(dispute, () => void nextTick(scrollToBottom));
+
+function goBack() {
+  void router.push(backFallback.value);
+}
+</script>
+
+<template>
+  <TopBar :title="dispute ? 'Dispute' : 'Open dispute'" :back-fallback="backFallback" />
+
+  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+
+  <template v-else-if="!order">
+    <AppEmptyState
+      icon="orders"
+      title="Order not found"
+      body="This order may have been removed."
+    />
+  </template>
+
+  <!-- Open-dispute form (no dispute yet) -->
+  <template v-else-if="!dispute">
+    <section class="px-5 pt-5 pb-3">
+      <h2 class="font-display text-2xl text-ink-1">Open a dispute</h2>
+      <p class="text-[12px] text-ink-2 mt-1 leading-relaxed">
+        Direct messages with {{ otherPartyName }} aren't available on Itta. A moderator will
+        review your case and mediate any back-and-forth here.
+      </p>
+    </section>
+
+    <!-- Order summary -->
+    <section class="bg-white border-y border-line/50 px-5 py-3 flex items-center gap-3">
+      <AppAvatar :name="order.creatorName" :initials="order.creatorAvatarInitials" size="md" tone="navy" />
+      <div class="min-w-0 flex-1">
+        <div class="text-sm font-bold text-ink-1 truncate">{{ order.title }}</div>
+        <div class="text-[11px] text-ink-3 mt-0.5">
+          {{ order.fashionId }} · {{ formatNaira(order.price) }}
+        </div>
+      </div>
+    </section>
+
+    <!-- Category select -->
+    <section class="mt-5">
+      <h3 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">CATEGORY</h3>
+      <div class="bg-white border-y border-line/50">
+        <button
+          v-for="cat in categoryOptions"
+          :key="cat"
+          type="button"
+          class="w-full flex items-center justify-between px-5 py-3 border-t border-line/50 first:border-t-0 hover:bg-warm/40 transition-colors text-left"
+          @click="category = cat"
+        >
+          <span class="text-sm text-ink-1">{{ DISPUTE_CATEGORY_LABELS[cat] }}</span>
+          <span
+            :class="[
+              'w-4 h-4 rounded-full border-2 grid place-items-center',
+              category === cat ? 'border-navy-1' : 'border-line',
+            ]"
+          >
+            <span v-if="category === cat" class="w-2 h-2 rounded-full bg-navy-1" />
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Description -->
+    <section class="mt-5 px-5">
+      <label class="block">
+        <span class="block text-[10px] font-bold text-ink-3 tracking-wider mb-2">WHAT HAPPENED</span>
+        <textarea
+          v-model="openingBody"
+          rows="5"
+          placeholder="Describe the issue clearly. The moderator will use this + your photos to determine next steps."
+          class="w-full bg-white border border-line/50 rounded-card px-3 py-2.5 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+        />
+      </label>
+    </section>
+
+    <!-- Photos -->
+    <section class="mt-4 px-5">
+      <PhotoUploader
+        v-model="openingPhotos"
+        :max="4"
+        label="Photos (optional)"
+        hint="Show the issue if it's visual. Up to 4 photos."
+      />
+    </section>
+
+    <section class="px-5 mt-5 py-3 bg-warm/40 border-y border-line/50 text-[11px] text-ink-2 leading-relaxed">
+      The other party will see this dispute but cannot reply privately. Any back-and-forth runs
+      through the moderator. False or abusive disputes may lead to account action.
+    </section>
+
+    <section class="px-5 py-5">
+      <AppButton
+        variant="primary"
+        class="w-full"
+        :loading="submitting"
+        :disabled="!openingBody.trim()"
+        @click="openDispute"
+      >
+        Open dispute
+      </AppButton>
+      <button
+        type="button"
+        class="w-full mt-2 text-xs font-bold text-ink-3 py-2"
+        @click="goBack"
+      >
+        Cancel
+      </button>
+    </section>
+  </template>
+
+  <!-- Active dispute thread -->
+  <template v-else>
+    <!-- Status header -->
+    <section class="bg-white border-y border-line/50 px-5 py-3 flex items-center gap-3">
+      <div class="flex-1 min-w-0">
+        <div class="text-[10px] font-bold text-ink-3 tracking-wider">
+          {{ DISPUTE_CATEGORY_LABELS[dispute.category].toUpperCase() }}
+        </div>
+        <div class="text-sm font-bold text-ink-1 mt-0.5 truncate">{{ order.title }}</div>
+      </div>
+      <span
+        v-if="statusMeta"
+        :class="[
+          'text-[9px] font-extrabold px-2 py-1 rounded-md tracking-wider',
+          statusMeta.tone === 'gold' && 'bg-gold-light text-gold-dark',
+          statusMeta.tone === 'teal' && 'bg-teal-light text-teal',
+          statusMeta.tone === 'coral' && 'bg-coral-light text-coral',
+          statusMeta.tone === 'navy' && 'bg-warm text-ink-2',
+        ]"
+      >{{ statusMeta.label.toUpperCase() }}</span>
+    </section>
+
+    <!-- Resolution banner -->
+    <section
+      v-if="dispute.resolution"
+      class="bg-teal-light border-b border-teal/25 px-5 py-3"
+    >
+      <div class="text-[10px] font-bold text-teal tracking-wider mb-1">RESOLUTION</div>
+      <div class="text-[13px] text-ink-1 leading-relaxed">{{ dispute.resolution }}</div>
+      <div v-if="dispute.refundAmount" class="text-[12px] text-ink-2 mt-1">
+        Refund issued: <span class="font-bold tabular-nums">{{ formatNaira(dispute.refundAmount) }}</span>
+      </div>
+    </section>
+
+    <!-- Timeline -->
+    <section ref="scrollEl" class="px-5 py-4 grid gap-3">
+      <template v-for="(m, idx) in dispute.messages" :key="m.id">
+        <div
+          :class="[
+            'flex',
+            partyMeta(m).align === 'right' && 'justify-end',
+            partyMeta(m).align === 'center' && 'justify-center',
+            partyMeta(m).align === 'left' && 'justify-start',
+          ]"
+        >
+          <div class="max-w-[80%]">
+            <div
+              v-if="idx === 0 || dispute.messages[idx - 1]?.party !== m.party"
+              :class="[
+                'text-[10px] font-bold tracking-wider mb-1',
+                partyMeta(m).labelTone,
+                partyMeta(m).align === 'right' && 'text-right',
+              ]"
+            >
+              {{ partyMeta(m).label }}
+            </div>
+            <div
+              :class="[
+                'rounded-[18px] px-3.5 py-2.5 text-[13px] leading-relaxed border',
+                partyMeta(m).bubble,
+                partyMeta(m).bubble.includes('border-') ? '' : 'border-transparent',
+              ]"
+            >
+              <div v-if="m.statusChange" class="text-[9px] font-extrabold tracking-wider mb-1 opacity-70">
+                STATUS → {{ DISPUTE_STATUS_LABELS[m.statusChange].label.toUpperCase() }}
+              </div>
+              <div>{{ m.body }}</div>
+              <div v-if="m.photos?.length" class="flex gap-1.5 mt-2 flex-wrap">
+                <img
+                  v-for="(p, pi) in m.photos"
+                  :key="pi"
+                  :src="p"
+                  alt=""
+                  loading="lazy"
+                  class="w-16 h-16 object-cover rounded-lg"
+                />
+              </div>
+            </div>
+            <div
+              :class="[
+                'text-[10px] text-ink-3 mt-1',
+                partyMeta(m).align === 'right' && 'text-right',
+                partyMeta(m).align === 'center' && 'text-center',
+              ]"
+            >{{ formatTimeAgo(m.at) }}</div>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <!-- Composer -->
+    <section
+      v-if="!isClosed"
+      class="sticky bottom-0 bg-white border-t border-line/50 px-3 py-2"
+      style="padding-bottom: calc(0.5rem + env(safe-area-inset-bottom))"
+    >
+      <PhotoUploader
+        v-if="showPhotoUploader"
+        v-model="replyPhotos"
+        :max="3"
+        label=""
+        class="px-2 pb-2"
+      />
+      <div class="flex items-end gap-2">
+        <button
+          type="button"
+          class="w-9 h-9 rounded-full bg-warm grid place-items-center flex-shrink-0 hover:bg-gold-light transition-colors"
+          aria-label="Attach photos"
+          @click="showPhotoUploader = !showPhotoUploader"
+        >
+          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-ink-2 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" />
+          </svg>
+        </button>
+        <textarea
+          v-model="replyBody"
+          rows="1"
+          placeholder="Reply to the moderator…"
+          class="flex-1 resize-none bg-warm/60 border border-line/50 rounded-[18px] px-3.5 py-2 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[2px] focus:ring-gold/20 max-h-32"
+        />
+        <button
+          type="button"
+          class="w-9 h-9 rounded-full bg-navy-1 text-white grid place-items-center flex-shrink-0 transition-opacity disabled:opacity-40"
+          aria-label="Send"
+          :disabled="!replyBody.trim() || posting"
+          @click="postReply"
+        >
+          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-white fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13" />
+            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+          </svg>
+        </button>
+      </div>
+    </section>
+    <section v-else class="px-5 py-4 text-center text-[12px] text-ink-3">
+      This dispute is closed. Open a new one if a different issue arises.
+    </section>
+  </template>
+</template>
