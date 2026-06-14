@@ -54,8 +54,9 @@ export interface Person {
   primaryAccountId: string;
 }
 
-/** Fashion ID: ITT-{TYPE}-{4 DIGITS}. e.g. ITT-D-4829, ITT-F-2281. */
-export type FashionIdType = 'D' | 'F' | 'C' | 'P' | 'U'; // Design, Fabric, Catalog, Post, User/profile
+/** Fashion ID: ITT-{TYPE}-{SUFFIX}. e.g. ITT-D-4829, ITT-F-2281, ITT-R-1A2B. */
+// Design, Fabric, Catalog, Post, User/profile, Ready-made product, Accessory
+export type FashionIdType = 'D' | 'F' | 'C' | 'P' | 'U' | 'R' | 'A';
 export type FashionId = `ITT-${FashionIdType}-${string}`;
 
 export interface UserProfile {
