@@ -108,6 +108,8 @@ export interface Catalog {
   visibility: CatalogVisibility;
   designCount: number;
   previewSwatches: string[]; // gradient css strings or image urls
+  /** Server-set: a premium catalog the viewer can't access; `designs` omitted. */
+  locked?: boolean;
   designs?: Design[];
 }
 
@@ -137,6 +139,8 @@ export interface Design {
   /** Selectable variants, typically colour for designs. */
   variants?: ProductVariant[];
   isPremium?: boolean;
+  /** Server-set: a premium design the viewer can't fully access (no Itta Plus). */
+  locked?: boolean;
   bookmarked?: boolean;
 }
 
