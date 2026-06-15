@@ -7,7 +7,7 @@ import AppLogo from '@/components/ui/AppLogo.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import { useAuthStore } from '@/stores/auth';
-import { ApiError } from '@/services/api-error';
+import { ApiError } from '@/Exceptions/api-error';
 import type { UserRole } from '@/types/domain';
 
 const router = useRouter();

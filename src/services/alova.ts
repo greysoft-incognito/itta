@@ -1,8 +1,11 @@
-import { createAlova } from 'alova';
-import adapterFetch from 'alova/fetch';
+import { createAlova, Method, type AlovaDefaultCacheAdapter, type AlovaGenerics } from 'alova';
+import adapterFetch, { type FetchRequestInit } from 'alova/fetch';
 import VueHook from 'alova/vue';
-import { ApiError, type ApiErrorPayload } from './api-error';
+import { ApiError, type ApiErrorPayload } from '../Exceptions/api-error';
 import { useAuthStore } from '@/stores/auth';
+import type { ComputedRef, Ref, WatchSource } from 'vue';
+import { ValidationException } from '@/Exceptions/ValidationException';
+import { RequestException } from '@/Exceptions/RequestException';
 
 export interface ApiResponse<T> {
   data: T;
@@ -18,11 +21,11 @@ const baseURL =
 
 let unauthorizedHandler: (() => void) | null = null;
 
-export function setUnauthorizedHandler(handler: () => void) {
+export function setUnauthorizedHandler (handler: () => void) {
   unauthorizedHandler = handler;
 }
 
-export function getAuthToken(): string | null {
+export function getAuthToken (): string | null {
   try {
     return useAuthStore().token;
   } catch {
@@ -30,7 +33,7 @@ export function getAuthToken(): string | null {
   }
 }
 
-function normaliseErrorPayload(
+function normaliseErrorPayload (
   response: Response,
   payload?: Partial<ApiErrorPayload>,
 ): ApiErrorPayload {
@@ -45,36 +48,42 @@ function normaliseErrorPayload(
   };
 }
 
-async function parseApiResponse<T>(response: Response): Promise<ApiResponse<T>> {
+async function ResponseHandler<T> (response: Response, method: Method<AlovaGenerics<any, any, FetchRequestInit, Response, Headers, AlovaDefaultCacheAdapter, AlovaDefaultCacheAdapter, {
+  name: "Vue";
+  State: Ref<unknown, unknown>;
+  Computed: ComputedRef<unknown>;
+  Watched: object | WatchSource<unknown>;
+  StateExport: Ref<unknown, unknown>;
+  ComputedExport: ComputedRef<unknown>;
+}>>): Promise<any> {
+  const data = normaliseErrorPayload(response)
+  if (response.status === 422) {
+    const { message = '', errors = {} } = data || {};
+    throw new ValidationException(message, errors, response.status);
+  } else if (response.status === 401) {
+    if (method.config.meta?.handle401 !== 'local') {
+      unauthorizedHandler?.();
+    }
+
+    throw new RequestException(data.message || 'Session expired', response.status, response.headers);
+  } else if (response.status >= 400) {
+    if (response.status === 429) {
+      // await persistRateLimitFromResponse(method, headers);
+    }
+
+    throw new RequestException(data.message, response.status, response.headers);
+  }
+
   if (response.status === 204) return { data: undefined as T };
 
-  let payload: unknown;
-  try {
-    payload = await response.json();
-  } catch {
-    if (!response.ok) {
-      if (response.status === 401) unauthorizedHandler?.();
-      throw new ApiError(normaliseErrorPayload(response), response.status);
-    }
-    return { data: undefined as T };
-  }
-
-  if (!response.ok) {
-    if (response.status === 401) unauthorizedHandler?.();
-    throw new ApiError(
-      normaliseErrorPayload(response, payload as Partial<ApiErrorPayload>),
-      response.status,
-    );
-  }
-
-  return payload as ApiResponse<T>;
+  return response.json();
 }
 
 export const alova = createAlova({
   baseURL,
   statesHook: VueHook,
   requestAdapter: adapterFetch(),
-  beforeRequest(method) {
+  beforeRequest (method) {
     const token = getAuthToken();
     method.config.headers = {
       Accept: 'application/json',
@@ -83,10 +92,8 @@ export const alova = createAlova({
     };
   },
   responded: {
-    onSuccess: parseApiResponse,
-    onError(error) {
-      throw error;
-    },
+    onSuccess: ResponseHandler,
+    onError: ResponseHandler
   },
 });
 
