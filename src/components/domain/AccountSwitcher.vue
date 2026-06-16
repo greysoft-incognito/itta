@@ -54,7 +54,7 @@ function goLink(role: UserRole) {
 
 <template>
   <button
-    v-if="auth.person"
+    v-if="auth.authUser"
     type="button"
     :class="[
       'inline-flex items-center justify-center rounded-full transition-colors',

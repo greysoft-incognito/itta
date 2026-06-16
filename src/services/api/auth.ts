@@ -1,12 +1,13 @@
 // Mock auth, frontend is entirely self-contained (no backend wiring).
-// A Person can own up to one Client account and one Creator account; the
-// demo email is preloaded with both so the AccountSwitcher demos cleanly.
+// A User (the auth identity) owns up to one Client and one Creator profile; the
+// active role decides which profile is the runtime owner. The demo email is
+// preloaded with both profiles so the account switcher demos cleanly.
 
 import type {
   UserRole,
   Client,
   Creator,
-  Person,
+  User,
   Account,
   AccountKyc,
   PersonIdentity,
@@ -25,16 +26,16 @@ export interface RegisterPayload extends LoginPayload {
 
 export interface AuthResponse {
   token: string;
-  person: Person;
-  activeAccountId: string;
+  user: User;
+  activeRole: UserRole;
 }
 
 const delay = (ms = 350) => new Promise((r) => setTimeout(r, ms));
 const fakeToken = () =>
   `mock.${Date.now().toString(36)}.${Math.random().toString(36).slice(2, 10)}`;
 
-// Demo presets: both addresses sign you into the same multi-account Person.
-// The email used picks which account is active on login.
+// Demo presets: both addresses sign you into the same multi-profile User.
+// The email used picks which profile is active on login.
 export const DEMO_EMAILS = {
   client: 'client@itta.demo',
   creator: 'creator@itta.demo',
@@ -53,7 +54,7 @@ const demoClientUser: Client = {
   followerCount: 42,
 };
 
-// Matches mockCreators[0] so the Creator side feels like that creator's account
+// Matches mockCreators[0] so the Creator side feels like that creator's profile
 const demoCreatorUser: Creator = {
   id: 'creator-001',
   fashionId: buildFashionId('U', 1001),
@@ -87,18 +88,16 @@ function verifiedKyc(tier: 1 | 2): AccountKyc {
   };
 }
 
-function makeAccount(user: Client | Creator, kyc: AccountKyc): Account {
+function makeAccount(user: Client | Creator, kyc: AccountKyc, identity: PersonIdentity = {}): Account {
   return {
     id: `acct-${user.id}`,
     role: user.role,
     user,
     kyc,
+    identity,
     createdAt: user.createdAt,
   };
 }
-
-const demoClientAccount: Account = makeAccount(demoClientUser, verifiedKyc(1));
-const demoCreatorAccount: Account = makeAccount(demoCreatorUser, verifiedKyc(2));
 
 const demoIdentity: PersonIdentity = {
   legalName: 'Amina Okoye',
@@ -112,12 +111,16 @@ const demoIdentity: PersonIdentity = {
   state: 'Lagos',
 };
 
-const demoPerson: Person = {
-  id: 'person-demo',
+const demoUser: User = {
+  id: 'user-demo',
   email: DEMO_EMAILS.client,
-  identity: demoIdentity,
-  accounts: [demoClientAccount, demoCreatorAccount],
-  primaryAccountId: demoClientAccount.id,
+  phone: demoIdentity.phone,
+  phoneVerifiedAt: demoIdentity.phoneVerifiedAt,
+  profiles: [
+    makeAccount(demoClientUser, verifiedKyc(1), demoIdentity),
+    makeAccount(demoCreatorUser, verifiedKyc(2), demoIdentity),
+  ],
+  activeRole: 'client',
 };
 
 function inferRole(email: string, fallback: UserRole): UserRole {
@@ -128,7 +131,7 @@ function inferRole(email: string, fallback: UserRole): UserRole {
   return fallback;
 }
 
-function userFromInput(payload: LoginPayload | RegisterPayload, role: UserRole): Client | Creator {
+function profileFromInput(payload: LoginPayload | RegisterPayload, role: UserRole): Client | Creator {
   const id = `mock-${payload.email.toLowerCase().split('@')[0]}`;
   const name =
     'name' in payload && payload.name
@@ -166,22 +169,18 @@ function userFromInput(payload: LoginPayload | RegisterPayload, role: UserRole):
   };
 }
 
-function personFromInput(payload: LoginPayload | RegisterPayload, role: UserRole): Person {
-  const user = userFromInput(payload, role);
-  const account = makeAccount(user, freshKyc());
+function userFromInput(payload: LoginPayload | RegisterPayload, role: UserRole): User {
+  const profile = profileFromInput(payload, role);
   return {
-    id: `person-${user.id}`,
+    id: `user-${profile.id}`,
     email: payload.email,
-    identity: {},
-    accounts: [account],
-    primaryAccountId: account.id,
+    profiles: [makeAccount(profile, freshKyc())],
+    activeRole: role,
   };
 }
 
-function resolveDemoActiveAccount(email: string): string {
-  return email.toLowerCase() === DEMO_EMAILS.creator
-    ? demoCreatorAccount.id
-    : demoClientAccount.id;
+function resolveDemoActiveRole(email: string): UserRole {
+  return email.toLowerCase() === DEMO_EMAILS.creator ? 'creator' : 'client';
 }
 
 export const authApi = {
@@ -189,52 +188,42 @@ export const authApi = {
     await delay();
     const e = payload.email.toLowerCase();
     if (e === DEMO_EMAILS.client || e === DEMO_EMAILS.creator) {
-      return {
-        token: fakeToken(),
-        person: demoPerson,
-        activeAccountId: resolveDemoActiveAccount(payload.email),
-      };
+      return { token: fakeToken(), user: demoUser, activeRole: resolveDemoActiveRole(payload.email) };
     }
     const role = inferRole(payload.email, expectedRole);
-    const person = personFromInput(payload, role);
-    return {
-      token: fakeToken(),
-      person,
-      activeAccountId: person.primaryAccountId,
-    };
+    const user = userFromInput(payload, role);
+    return { token: fakeToken(), user, activeRole: role };
   },
 
   async register(payload: RegisterPayload): Promise<AuthResponse> {
     await delay();
-    const person = personFromInput(payload, payload.role);
-    return {
-      token: fakeToken(),
-      person,
-      activeAccountId: person.primaryAccountId,
-    };
+    const user = userFromInput(payload, payload.role);
+    return { token: fakeToken(), user, activeRole: payload.role };
   },
 
   /**
-   * Link a second account (other role) to an existing Person. The mock
-   * generates a stub profile from the Person's identity, the caller can
-   * overwrite fields via the returned Account.
+   * Link the other-role profile to an existing User. The mock generates a stub
+   * profile, reusing the user's existing identity; the caller can overwrite
+   * fields via the returned Account.
    */
   async linkAccount(
-    person: Person,
+    user: User,
     role: UserRole,
     draft: { name?: string; specialisms?: string[]; location?: string } = {},
   ): Promise<Account> {
     await delay(250);
-    const name = draft.name?.trim() || person.identity.legalName || person.accounts[0]?.user.name || 'Itta User';
+    const existing = user.profiles[0];
+    const identity = existing?.identity ?? {};
+    const name = draft.name?.trim() || identity.legalName || existing?.user.name || 'Itta User';
     const base = {
-      id: `${role}-${person.id}-${Date.now().toString(36)}`,
+      id: `${role}-${user.id}-${Date.now().toString(36)}`,
       fashionId: buildFashionId('U', Math.floor(Math.random() * 9000) + 1000),
       name,
-      email: person.email,
-      location: draft.location || person.identity.city || 'Nigeria',
+      email: user.email,
+      location: draft.location || identity.city || 'Nigeria',
       createdAt: new Date().toISOString(),
     };
-    const user: Client | Creator =
+    const profile: Client | Creator =
       role === 'creator'
         ? {
             ...base,
@@ -249,7 +238,7 @@ export const authApi = {
             proSubscriber: false,
           }
         : { ...base, role: 'client', plusSubscriber: false };
-    return makeAccount(user, freshKyc());
+    return makeAccount(profile, freshKyc(), { ...identity });
   },
 
   async me(): Promise<null> {

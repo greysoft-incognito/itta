@@ -3,7 +3,7 @@ import type {
   Client,
   Creator,
   UserRole,
-  Person,
+  User,
   Account,
   AccountKyc,
   PersonIdentity,
@@ -12,30 +12,30 @@ import { authApi, type LoginPayload, type RegisterPayload } from '@/services/api
 
 interface AuthState {
   token: string | null;
-  person: Person | null;
-  activeAccountId: string | null;
+  authUser: User | null;
+  activeRole: UserRole | null;
   initialised: boolean;
 }
 
 export const useAuthStore = defineStore('auth', {
   state: (): AuthState => ({
     token: null,
-    person: null,
-    activeAccountId: null,
+    authUser: null,
+    activeRole: null,
     initialised: false,
   }),
   persist: {
-    key: 'itta.auth.v3',
-    pick: ['token', 'person', 'activeAccountId'],
+    key: 'itta.auth.v4',
+    pick: ['token', 'authUser', 'activeRole'],
   },
   getters: {
-    isAuthenticated: (s): boolean => !!s.token && !!s.person && !!s.activeAccountId,
+    isAuthenticated: (s): boolean => !!s.token && !!s.authUser && !!s.activeRole,
+    /** The active role profile — the runtime owner. */
     currentAccount(): Account | null {
-      if (!this.person) return null;
+      if (!this.authUser) return null;
       return (
-        this.person.accounts.find((a) => a.id === this.activeAccountId) ??
-        this.person.accounts.find((a) => a.id === this.person?.primaryAccountId) ??
-        this.person.accounts[0] ??
+        this.authUser.profiles.find((p) => p.role === this.activeRole) ??
+        this.authUser.profiles[0] ??
         null
       );
     },
@@ -43,13 +43,14 @@ export const useAuthStore = defineStore('auth', {
       return this.currentAccount?.user ?? null;
     },
     role(): UserRole | null {
-      return this.currentAccount?.role ?? null;
+      return this.currentAccount?.role ?? this.activeRole ?? null;
     },
     kyc(): AccountKyc | null {
       return this.currentAccount?.kyc ?? null;
     },
+    /** Identity is per-profile now (the profile owns KYC + identity). */
     identity(): PersonIdentity | null {
-      return this.person?.identity ?? null;
+      return this.currentAccount?.identity ?? null;
     },
     isClient(): boolean {
       return this.role === 'client';
@@ -57,31 +58,39 @@ export const useAuthStore = defineStore('auth', {
     isCreator(): boolean {
       return this.role === 'creator';
     },
-    /** Accounts the user can switch to, including the active one. */
+    /** Profiles the user owns; also what the account switcher lists. */
     linkedAccounts(): Account[] {
-      return this.person?.accounts ?? [];
+      return this.authUser?.profiles ?? [];
     },
     /** Roles still available to link (max 1 per role). */
     linkableRoles(): UserRole[] {
       const have = new Set(this.linkedAccounts.map((a) => a.role));
       return (['client', 'creator'] as UserRole[]).filter((r) => !have.has(r));
     },
+    /** The active profile's id — kept so account-switcher UIs need no change. */
+    activeAccountId(): string | null {
+      return this.currentAccount?.id ?? null;
+    },
+    /** The user's first profile, surfaced as the "primary" for switcher labels. */
+    primaryAccountId(): string | null {
+      return this.authUser?.profiles[0]?.id ?? null;
+    },
   },
   actions: {
-    setSession(payload: { token: string; person: Person; activeAccountId: string }) {
+    setSession(payload: { token: string; user: User; activeRole: UserRole }) {
       this.token = payload.token;
-      this.person = payload.person;
-      this.activeAccountId = payload.activeAccountId;
+      this.authUser = payload.user;
+      this.activeRole = payload.activeRole;
     },
     clear() {
       this.token = null;
-      this.person = null;
-      this.activeAccountId = null;
+      this.authUser = null;
+      this.activeRole = null;
     },
     initialise() {
       this.initialised = true;
     },
-    /** Where to land the user given their active account. */
+    /** Where to land the user given their active profile. */
     dashboardPath(): string {
       if (this.role === 'client') return '/client';
       if (this.role === 'creator') return '/creator';
@@ -92,26 +101,29 @@ export const useAuthStore = defineStore('auth', {
       if (!requiredRole) return true;
       return this.role === requiredRole;
     },
+    /** Switch the active profile by its id (the switcher passes the account id). */
     switchAccount(accountId: string) {
-      if (!this.person) return;
-      const target = this.person.accounts.find((a) => a.id === accountId);
+      const target = this.authUser?.profiles.find((p) => p.id === accountId);
       if (!target) return;
-      this.activeAccountId = accountId;
+      this.activeRole = target.role;
     },
-    /** Replace the currently-active account's KYC payload. */
+    /** Replace the active profile's KYC payload. */
     setActiveKyc(patch: Partial<AccountKyc>) {
-      if (!this.person || !this.activeAccountId) return;
-      this.person.accounts = this.person.accounts.map((a) =>
-        a.id === this.activeAccountId ? { ...a, kyc: { ...a.kyc, ...patch } } : a,
+      if (!this.authUser) return;
+      this.authUser.profiles = this.authUser.profiles.map((a) =>
+        a.role === this.activeRole ? { ...a, kyc: { ...a.kyc, ...patch } } : a,
       );
     },
+    /** Patch the active profile's identity. */
     updateIdentity(patch: Partial<PersonIdentity>) {
-      if (!this.person) return;
-      this.person.identity = { ...this.person.identity, ...patch };
+      if (!this.authUser) return;
+      this.authUser.profiles = this.authUser.profiles.map((a) =>
+        a.role === this.activeRole ? { ...a, identity: { ...a.identity, ...patch } } : a,
+      );
     },
     async login(payload: LoginPayload, expectedRole: UserRole = 'client') {
       const res = await authApi.login(payload, expectedRole);
-      if (!res.person || !res.token) throw new Error('Unable to authenticate');
+      if (!res.user || !res.token) throw new Error('Unable to authenticate');
       this.setSession(res);
       // Seed a lived-in wishlist for the demo Client so the demo isn't empty
       if (this.role === 'client') {
@@ -122,7 +134,7 @@ export const useAuthStore = defineStore('auth', {
     },
     async register(payload: RegisterPayload) {
       const res = await authApi.register(payload);
-      if (!res.person || !res.token) throw new Error('Registration failed');
+      if (!res.user || !res.token) throw new Error('Registration failed');
       this.setSession(res);
       return res;
     },
@@ -130,11 +142,11 @@ export const useAuthStore = defineStore('auth', {
       role: UserRole,
       draft: { name?: string; specialisms?: string[]; location?: string } = {},
     ) {
-      if (!this.person) throw new Error('Not signed in');
-      if (!this.linkableRoles.includes(role)) throw new Error(`Already have a ${role} account`);
-      const account = await authApi.linkAccount(this.person, role, draft);
-      this.person.accounts = [...this.person.accounts, account];
-      this.activeAccountId = account.id;
+      if (!this.authUser) throw new Error('Not signed in');
+      if (!this.linkableRoles.includes(role)) throw new Error(`Already have a ${role} profile`);
+      const account = await authApi.linkAccount(this.authUser, role, draft);
+      this.authUser.profiles = [...this.authUser.profiles, account];
+      this.activeRole = role;
       return account;
     },
     async logout() {

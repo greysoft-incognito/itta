@@ -36,22 +36,31 @@ export interface AccountKyc {
   businessAddress?: string; // Creator-only
 }
 
-/** One identity slot owned by a Person. A Person can hold one Client + one Creator. */
+/**
+ * A role profile owned by a User — the runtime owner when it is the active role.
+ * A User holds at most one Client and one Creator profile. KYC and identity are
+ * per-profile (the backend owns KYC on the profile, not the auth user).
+ */
 export interface Account {
   id: string;
   role: UserRole;
   user: Client | Creator;
   kyc: AccountKyc;
+  identity: PersonIdentity;
   createdAt: string;
 }
 
-/** Multi-account holder. The auth surface from now on. */
-export interface Person {
+/**
+ * The auth identity. Owns a Client and/or Creator profile; the `activeRole`
+ * selects which profile is the runtime owner (the account switcher flips it).
+ */
+export interface User {
   id: string;
   email: string;
-  identity: PersonIdentity;
-  accounts: Account[];
-  primaryAccountId: string;
+  phone?: string;
+  phoneVerifiedAt?: string;
+  profiles: Account[];
+  activeRole: UserRole;
 }
 
 /** Fashion ID: ITT-{TYPE}-{SUFFIX}. e.g. ITT-D-4829, ITT-F-2281, ITT-R-1A2B. */
