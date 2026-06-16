@@ -32,7 +32,13 @@ const localError = ref<unknown>(null);
 const { form, send, loading, error, onSuccess } = useForm(
   (data: { name: string; email: string; password: string }) =>
     authApi.register({ ...data, role: role.value }),
-  { initialForm: { name: '', email: '', password: '' } },
+  {
+    initialForm: { name: '', email: '', password: '' },
+    middleware(_, send) {
+      localError.value = null;
+      return send();
+    },
+  },
 );
 
 const shownError = computed(() => localError.value ?? error.value);
@@ -63,11 +69,6 @@ const strengthLabel = computed(() => {
   if (!form.value.password) return '';
   return ['Too short', 'Weak', 'Okay', 'Strong', 'Excellent'][passwordStrength.value];
 });
-
-function submit() {
-  localError.value = null;
-  void send();
-}
 </script>
 
 <template>
@@ -149,7 +150,7 @@ function submit() {
     </section>
 
     <!-- Form -->
-    <form class="px-5 pt-6 pb-6 grid gap-4" @submit.prevent="submit">
+    <form class="px-5 pt-6 pb-6 grid gap-4" @submit.prevent="send">
       <div>
         <AppInput
           v-model="form.name"
@@ -214,7 +215,6 @@ function submit() {
         </div>
       </div>
 
-      <FormError :error="shownError" />
       <AppButton type="submit" variant="primary" :loading="loading" class="mt-1">
         Create account
       </AppButton>

@@ -17,6 +17,8 @@ export const useAuthStore = defineStore('auth', {
     activeRole: null,
     initialised: false,
   }),
+  // pinia-plugin-persistedstate owns persistence; the token-auth interceptor reads
+  // and writes the token through this store (setToken / clear), never localStorage.
   persist: {
     key: 'itta.auth.v4',
     pick: ['token', 'authUser', 'activeRole'],
@@ -70,12 +72,16 @@ export const useAuthStore = defineStore('auth', {
     },
   },
   actions: {
+    /** Set/clear the bearer token. Called by the Alova token-auth interceptor. */
+    setToken(token: string | null) {
+      this.token = token;
+    },
     /**
-     * Adopt a session. The auth pages authenticate (via Alova form hooks) and
-     * hand the assembled session here — the store does not authenticate itself.
+     * Adopt a session. The auth pages authenticate (via Alova form hooks) and hand
+     * the assembled session here; the token itself is set by the token-auth
+     * interceptor's login handler.
      */
     setSession(session: Session) {
-      this.token = session.token;
       this.authUser = session.user;
       this.activeRole = session.activeRole;
     },
@@ -117,7 +123,7 @@ export const useAuthStore = defineStore('auth', {
       const target = this.authUser?.profiles.find((p) => p.id === accountId);
       if (!target || !this.token) return;
       await profilesApi.switch(target.role);
-      this.setSession(await currentSession(this.token));
+      this.setSession(await currentSession());
     },
     /** Link the other-role profile, then make it active. */
     async linkAccount(
@@ -128,7 +134,7 @@ export const useAuthStore = defineStore('auth', {
       if (!this.linkableRoles.includes(role)) throw new Error(`Already have a ${role} profile`);
       await profilesApi.create({ role, location: draft.location, specialisms: draft.specialisms });
       await profilesApi.switch(role);
-      this.setSession(await currentSession(this.token));
+      this.setSession(await currentSession());
       return this.currentAccount;
     },
   },

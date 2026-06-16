@@ -13,19 +13,17 @@ import { ValidationException } from '@/Exceptions/ValidationException';
  * `error` is whatever the request threw (an alova `error` ref): a
  * ValidationException (422, carries field errors) or a RequestException.
  */
-const props = defineProps<{
+const { field, error } = defineProps<{
   field?: string;
   error?: unknown;
 }>();
 
 const message = computed<string | null>(() => {
-  const error = props.error;
   if (!error) return null;
 
-  if (props.field) {
-    return ValidationException.is(error) ? error.flat[props.field] ?? null : null;
+  if (field) {
+    return ValidationException.is(error) ? (error.flat[field] ?? null) : null;
   }
-
   if (error instanceof Error) return error.message;
   return typeof error === 'string' ? error : null;
 });

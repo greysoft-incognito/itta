@@ -7,7 +7,6 @@ import { profilesApi, type ProfileSummary, type ProfilesEnvelope } from '@/servi
 import type { Account, AccountKyc, Client, Creator, FashionId, User, UserRole } from '@/types/domain';
 
 export interface Session {
-  token: string;
   user: User;
   activeRole: UserRole;
 }
@@ -61,15 +60,18 @@ function buildUser(me: BackendAuthUser, list: ProfilesEnvelope): User {
   };
 }
 
+// The bearer token is set by the Alova token-auth interceptor (into the Pinia auth
+// store), so a session here is just the user + active role.
+
 /** Build a session from a login/register envelope (active profile already in hand). */
 export async function sessionFromAuth(envelope: AuthEnvelope): Promise<Session> {
   const list = await profilesApi.list();
-  return { token: envelope.token ?? '', user: buildUser(envelope.data, list), activeRole: list.activeRole };
+  return { user: buildUser(envelope.data, list), activeRole: list.activeRole };
 }
 
 /** Re-pull the current session (after a profile switch/link, or on app open). */
-export async function currentSession(token: string): Promise<Session> {
+export async function currentSession(): Promise<Session> {
   const me = (await authApi.me()).data;
   const list = await profilesApi.list();
-  return { token, user: buildUser(me, list), activeRole: list.activeRole };
+  return { user: buildUser(me, list), activeRole: list.activeRole };
 }

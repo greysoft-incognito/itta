@@ -24,7 +24,13 @@ const localError = ref<unknown>(null);
 // the assembled session.
 const { form, send, loading, error, onSuccess } = useForm(
   (data: { email: string; password: string }) => authApi.login(data),
-  { initialForm: { email: '', password: '' } },
+  {
+    initialForm: { email: '', password: '' },
+    middleware(_, send) {
+      localError.value = null;
+      return send();
+    },
+  },
 );
 
 const shownError = computed(() => localError.value ?? error.value);
@@ -39,11 +45,6 @@ onSuccess(async ({ data }) => {
   const redirect = (route.query.redirect as string) || auth.dashboardPath();
   await router.replace(redirect);
 });
-
-function submit() {
-  localError.value = null;
-  void send();
-}
 
 async function loginAsDemo(role: UserRole) {
   if (demoLoading.value || loading.value) return;
@@ -81,9 +82,7 @@ async function loginAsDemo(role: UserRole) {
 
       <div class="relative z-10 text-center">
         <div class="text-[10px] font-extrabold tracking-[0.22em] text-gold">WELCOME BACK</div>
-        <h1 class="font-display text-4xl font-extrabold mt-2 leading-[1.05]">
-          Log in to Itta.
-        </h1>
+        <h1 class="font-display text-4xl font-extrabold mt-2 leading-[1.05]">Log in to Itta.</h1>
         <p class="text-sm text-white/70 mt-3 max-w-xs mx-auto leading-relaxed">
           Pick up where you left off, your creators, orders, and measurements are waiting.
         </p>
@@ -93,7 +92,9 @@ async function loginAsDemo(role: UserRole) {
     <!-- Demo quick-login, quiet row, two pills. -->
     <section class="px-5 pt-5 pb-1">
       <div class="flex items-center gap-2 mb-2 px-1">
-        <span class="text-[9px] font-extrabold tracking-[0.2em] text-gold-dark bg-gold-light px-2 py-0.5 rounded-md">
+        <span
+          class="text-[9px] font-extrabold tracking-[0.2em] text-gold-dark bg-gold-light px-2 py-0.5 rounded-md"
+        >
           DEMO
         </span>
         <span class="text-[11px] text-ink-3 font-semibold">One-tap demo accounts</span>
@@ -134,7 +135,7 @@ async function loginAsDemo(role: UserRole) {
     </div>
 
     <!-- Form -->
-    <form class="px-5 pb-6 grid gap-4" @submit.prevent="submit">
+    <form class="px-5 pb-6 grid gap-4" @submit.prevent="send">
       <div>
         <AppInput
           v-model="form.email"
@@ -157,7 +158,6 @@ async function loginAsDemo(role: UserRole) {
         />
         <FormError field="password" :error="shownError" />
       </div>
-      <FormError :error="shownError" />
       <AppButton type="submit" variant="primary" :loading="loading" class="mt-1">
         Log in
       </AppButton>

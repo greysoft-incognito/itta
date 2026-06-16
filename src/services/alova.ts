@@ -1,23 +1,20 @@
 import { createAlova, Method, type AlovaDefaultCacheAdapter, type AlovaGenerics } from 'alova';
 import adapterFetch, { type FetchRequestInit } from 'alova/fetch';
 import VueHook from 'alova/vue';
-import { ApiError, type ApiErrorPayload } from '../Exceptions/api-error';
-import { useAuthStore } from '@/stores/auth';
+import { type ApiErrorPayload } from '../Exceptions/api-error';
 import type { ComputedRef, Ref, WatchSource } from 'vue';
 import { ValidationException } from '@/Exceptions/ValidationException';
 import { RequestException } from '@/Exceptions/RequestException';
+import { getApiUrl } from '@/utils/system';
+import { createClientTokenAuthentication } from 'alova/client';
+import { clearToken, getToken, setToken } from './token';
 
 export interface ApiResponse<T> {
   data: T;
   message?: string;
 }
 
-const baseURL =
-  (import.meta.env.API_ENV === 'dev'
-    ? import.meta.env.VITE_DEV_API_URL
-    : import.meta.env.API_ENV === 'prod'
-      ? import.meta.env.VITE_PROD_API_URL
-      : import.meta.env.VITE_API_URL) ?? 'http://localhost:3000/api';
+const baseURL = getApiUrl()
 
 let unauthorizedHandler: (() => void) | null = null;
 
@@ -26,11 +23,7 @@ export function setUnauthorizedHandler (handler: () => void) {
 }
 
 export function getAuthToken (): string | null {
-  try {
-    return useAuthStore().token;
-  } catch {
-    return null;
-  }
+  return getToken();
 }
 
 function normaliseErrorPayload (
@@ -56,7 +49,9 @@ async function ResponseHandler<T> (response: Response, method: Method<AlovaGener
   StateExport: Ref<unknown, unknown>;
   ComputedExport: ComputedRef<unknown>;
 }>>): Promise<any> {
-  const data = normaliseErrorPayload(response)
+  const payload = await response.json()
+  const data = normaliseErrorPayload(response, payload)
+
   if (response.status === 422) {
     const { message = '', errors = {} } = data || {};
     throw new ValidationException(message, errors, response.status);
@@ -76,25 +71,51 @@ async function ResponseHandler<T> (response: Response, method: Method<AlovaGener
 
   if (response.status === 204) return { data: undefined as T };
 
-  return response.json();
+  return payload
 }
+
+const { onAuthRequired, onResponseRefreshToken } = createClientTokenAuthentication({
+  // Persist the token from a login/register response (matched by method meta
+  // `authRole: 'login'`). Read a clone so `ResponseHandler` can still read the body.
+  login: {
+    metaMatches: { authRole: 'login' },
+    async handler (response) {
+      try {
+        const payload = await response.clone().json();
+        if (payload?.token) setToken(payload.token);
+      } catch {
+        /* non-JSON / no token in body — nothing to persist */
+      }
+    },
+  },
+  // Drop the token on a logout request (matched by `authRole: 'logout'`).
+  logout: {
+    metaMatches: { authRole: 'logout' },
+    handler () {
+      clearToken();
+    },
+  },
+  // Attach the bearer to every authenticated request; login/logout requests skip it.
+  assignToken (method) {
+    const token = getToken();
+    if (token) method.config.headers.Authorization = `Bearer ${token}`;
+  },
+});
 
 export const alova = createAlova({
   baseURL,
   statesHook: VueHook,
   requestAdapter: adapterFetch(),
-  beforeRequest (method) {
-    const token = getAuthToken();
+  beforeRequest: onAuthRequired((method) => {
     method.config.headers = {
       Accept: 'application/json',
       ...method.config.headers,
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     };
-  },
-  responded: {
+  }),
+  responded: onResponseRefreshToken({
     onSuccess: ResponseHandler,
     onError: ResponseHandler
-  },
+  }),
 });
 
 export { useRequest, useWatcher, usePagination, useForm } from 'alova/client';
