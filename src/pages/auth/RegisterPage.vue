@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter, useRoute, RouterLink } from 'vue-router';
+import { useForm } from 'alova/client';
 import HeroDecor from '@/components/layout/HeroDecor.vue';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
+import FormError from '@/components/ui/FormError.vue';
 import { useAuthStore } from '@/stores/auth';
-import { ApiError } from '@/Exceptions/api-error';
+import { authApi, type AuthEnvelope } from '@/services/api/auth';
+import { sessionFromAuth } from '@/services/session';
 import type { UserRole } from '@/types/domain';
 
 const router = useRouter();
@@ -22,15 +25,33 @@ const roleBlurb = computed(() =>
     : 'You wear beautiful clothes. We save your measurements and connect you with the right creators.',
 );
 
-const name = ref('');
-const email = ref('');
-const password = ref('');
-const loading = ref(false);
-const error = ref<string | null>(null);
+const localError = ref<unknown>(null);
+
+// The page owns authentication via the Alova form hook; the store only adopts
+// the assembled session.
+const { form, send, loading, error, onSuccess } = useForm(
+  (data: { name: string; email: string; password: string }) =>
+    authApi.register({ ...data, role: role.value }),
+  { initialForm: { name: '', email: '', password: '' } },
+);
+
+const shownError = computed(() => localError.value ?? error.value);
+
+onSuccess(async ({ data }) => {
+  const envelope = data as AuthEnvelope;
+  if (envelope.requiresTwoFactor || !envelope.token) {
+    localError.value = new Error('Could not complete sign-up.');
+    return;
+  }
+  auth.setSession(await sessionFromAuth(envelope));
+  // New Clients go through onboarding (measurement setup). Creators → dashboard.
+  const dest = role.value === 'client' ? '/client/onboarding' : auth.dashboardPath();
+  await router.replace(dest);
+});
 
 // Simple password strength heuristic, lights up segments as criteria are met.
 const passwordStrength = computed(() => {
-  const p = password.value;
+  const p = form.value.password;
   let score = 0;
   if (p.length >= 8) score++;
   if (/[A-Z]/.test(p) && /[a-z]/.test(p)) score++;
@@ -39,42 +60,13 @@ const passwordStrength = computed(() => {
   return score; // 0..4
 });
 const strengthLabel = computed(() => {
-  if (!password.value) return '';
+  if (!form.value.password) return '';
   return ['Too short', 'Weak', 'Okay', 'Strong', 'Excellent'][passwordStrength.value];
 });
 
-async function submit() {
-  if (!name.value || !email.value || !password.value) {
-    error.value = 'All fields are required.';
-    return;
-  }
-  if (password.value.length < 8) {
-    error.value = 'Password must be at least 8 characters.';
-    return;
-  }
-  loading.value = true;
-  error.value = null;
-  try {
-    await auth.register({
-      name: name.value,
-      email: email.value,
-      password: password.value,
-      role: role.value,
-    });
-    // New Clients go through onboarding (measurement setup). Creators → dashboard.
-    const dest = role.value === 'client' ? '/client/onboarding' : auth.dashboardPath();
-    await router.replace(dest);
-  } catch (e) {
-    if (e instanceof ApiError) {
-      error.value = e.payload.message || 'Registration failed.';
-    } else if (e instanceof Error) {
-      error.value = e.message;
-    } else {
-      error.value = 'Something went wrong.';
-    }
-  } finally {
-    loading.value = false;
-  }
+function submit() {
+  localError.value = null;
+  void send();
 }
 </script>
 
@@ -158,33 +150,39 @@ async function submit() {
 
     <!-- Form -->
     <form class="px-5 pt-6 pb-6 grid gap-4" @submit.prevent="submit">
-      <AppInput
-        v-model="name"
-        label="Full name"
-        placeholder="Aisha Kalu"
-        autocomplete="name"
-        required
-      />
-      <AppInput
-        v-model="email"
-        type="email"
-        label="Email"
-        placeholder="you@example.com"
-        autocomplete="email"
-        required
-      />
       <div>
         <AppInput
-          v-model="password"
+          v-model="form.name"
+          label="Full name"
+          placeholder="Aisha Kalu"
+          autocomplete="name"
+          required
+        />
+        <FormError field="name" :error="shownError" />
+      </div>
+      <div>
+        <AppInput
+          v-model="form.email"
+          type="email"
+          label="Email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          required
+        />
+        <FormError field="email" :error="shownError" />
+      </div>
+      <div>
+        <AppInput
+          v-model="form.password"
           type="password"
           label="Password"
           placeholder="At least 8 characters"
           autocomplete="new-password"
           required
-          :error="error ?? undefined"
         />
+        <FormError field="password" :error="shownError" />
         <!-- Strength meter, 4 segments, fills as criteria are met. -->
-        <div v-if="password.length > 0" class="flex items-center gap-2 mt-2 px-0.5">
+        <div v-if="form.password.length > 0" class="flex items-center gap-2 mt-2 px-0.5">
           <div class="flex-1 flex gap-1">
             <span
               v-for="n in 4"
@@ -216,6 +214,7 @@ async function submit() {
         </div>
       </div>
 
+      <FormError :error="shownError" />
       <AppButton type="submit" variant="primary" :loading="loading" class="mt-1">
         Create account
       </AppButton>

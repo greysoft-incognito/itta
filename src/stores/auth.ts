@@ -1,76 +1,13 @@
 import { defineStore } from 'pinia';
-import type {
-  Client,
-  Creator,
-  UserRole,
-  User,
-  Account,
-  AccountKyc,
-  PersonIdentity,
-  FashionId,
-} from '@/types/domain';
-import {
-  authApi,
-  type LoginPayload,
-  type RegisterPayload,
-  type BackendAuthUser,
-} from '@/services/api/auth';
-import { profilesApi, type ProfileSummary, type ProfilesEnvelope } from '@/services/api/profiles';
+import type { Client, Creator, UserRole, User, Account, AccountKyc, PersonIdentity } from '@/types/domain';
+import { profilesApi } from '@/services/api/profiles';
+import { currentSession, type Session } from '@/services/session';
 
 interface AuthState {
   token: string | null;
   authUser: User | null;
   activeRole: UserRole | null;
   initialised: boolean;
-}
-
-const DEFAULT_KYC: AccountKyc = { tier: 0, status: 'unverified' };
-
-/** Build a full-ish profile from a lightweight `/me/profiles` summary (inactive profiles). */
-function lightProfile(p: ProfileSummary, email: string): Client | Creator {
-  const base = {
-    id: p.id,
-    fashionId: '' as FashionId,
-    name: p.name,
-    email,
-    location: p.location ?? undefined,
-    createdAt: new Date().toISOString(),
-  };
-  if (p.role === 'creator') {
-    return {
-      ...base,
-      role: 'creator',
-      specialisms: p.specialisms ?? [],
-      bio: p.bio ?? undefined,
-      rating: p.rating ?? 0,
-      reviewCount: 0,
-      completedJobs: 0,
-      avgTurnaroundDays: 0,
-      startingPrice: p.startingPrice ?? 0,
-      proSubscriber: false,
-    };
-  }
-  return { ...base, role: 'client', plusSubscriber: false };
-}
-
-/** Assemble the frontend User from `/me` (full active profile) + `/me/profiles` (the list). */
-function buildUser(me: BackendAuthUser, list: ProfilesEnvelope): User {
-  const profiles: Account[] = list.data.map((p) => ({
-    id: p.id,
-    role: p.role,
-    user: p.role === list.activeRole && me.profile ? me.profile : lightProfile(p, me.email),
-    kyc: { ...DEFAULT_KYC },
-    identity: {},
-    createdAt: me.profile?.createdAt ?? new Date().toISOString(),
-  }));
-  return {
-    id: me.id,
-    email: me.email,
-    phone: me.phone ?? undefined,
-    phoneVerifiedAt: me.phoneVerifiedAt ?? undefined,
-    activeRole: list.activeRole,
-    profiles,
-  };
 }
 
 export const useAuthStore = defineStore('auth', {
@@ -133,6 +70,15 @@ export const useAuthStore = defineStore('auth', {
     },
   },
   actions: {
+    /**
+     * Adopt a session. The auth pages authenticate (via Alova form hooks) and
+     * hand the assembled session here — the store does not authenticate itself.
+     */
+    setSession(session: Session) {
+      this.token = session.token;
+      this.authUser = session.user;
+      this.activeRole = session.activeRole;
+    },
     clear() {
       this.token = null;
       this.authUser = null;
@@ -152,7 +98,7 @@ export const useAuthStore = defineStore('auth', {
       if (!requiredRole) return true;
       return this.role === requiredRole;
     },
-    /** Replace the active profile's KYC payload (local — KYC endpoints set the source). */
+    /** Replace the active profile's KYC payload (local mirror of the KYC endpoints). */
     setActiveKyc(patch: Partial<AccountKyc>) {
       if (!this.authUser) return;
       this.authUser.profiles = this.authUser.profiles.map((a) =>
@@ -166,69 +112,24 @@ export const useAuthStore = defineStore('auth', {
         a.role === this.activeRole ? { ...a, identity: { ...a.identity, ...patch } } : a,
       );
     },
-    /** Load the session user + profiles from the API into the store. */
-    async bootstrap(authData?: BackendAuthUser) {
-      const me = authData ?? (await authApi.me()).data;
-      const list = await profilesApi.list();
-      this.authUser = buildUser(me, list);
-      this.activeRole = list.activeRole;
-    },
-    /** Re-pull the session on app open; drop it if the token is no longer valid. */
-    async refresh() {
-      if (!this.token) return;
-      try {
-        await this.bootstrap();
-      } catch {
-        this.clear();
-      }
-    },
-    async login(payload: LoginPayload, _expectedRole: UserRole = 'client') {
-      const res = await authApi.login(payload);
-      // 2FA challenge: no token yet — the caller routes to the code step (follow-up).
-      if (res.requiresTwoFactor) return res;
-      if (!res.token) throw new Error('Unable to authenticate');
-      this.token = res.token;
-      await this.bootstrap(res.data);
-      if (this.role === 'client') {
-        const { useWishlistStore } = await import('@/stores/wishlist');
-        useWishlistStore().seedDemo();
-      }
-      return res;
-    },
-    async register(payload: RegisterPayload) {
-      const res = await authApi.register(payload);
-      if (!res.token) throw new Error('Registration failed');
-      this.token = res.token;
-      await this.bootstrap(res.data);
-      return res;
-    },
     /** Switch the active profile by its id (the switcher passes the account id). */
     async switchAccount(accountId: string) {
       const target = this.authUser?.profiles.find((p) => p.id === accountId);
-      if (!target) return;
+      if (!target || !this.token) return;
       await profilesApi.switch(target.role);
-      this.activeRole = target.role;
-      await this.bootstrap();
+      this.setSession(await currentSession(this.token));
     },
+    /** Link the other-role profile, then make it active. */
     async linkAccount(
       role: UserRole,
       draft: { name?: string; specialisms?: string[]; location?: string } = {},
     ) {
-      if (!this.authUser) throw new Error('Not signed in');
+      if (!this.authUser || !this.token) throw new Error('Not signed in');
       if (!this.linkableRoles.includes(role)) throw new Error(`Already have a ${role} profile`);
       await profilesApi.create({ role, location: draft.location, specialisms: draft.specialisms });
       await profilesApi.switch(role);
-      this.activeRole = role;
-      await this.bootstrap();
+      this.setSession(await currentSession(this.token));
       return this.currentAccount;
-    },
-    async logout() {
-      try {
-        await authApi.logout();
-      } catch {
-        /* clear locally regardless */
-      }
-      this.clear();
     },
   },
 });

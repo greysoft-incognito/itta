@@ -1,0 +1,75 @@
+// Session assembly — turns the API's auth + profiles responses into the
+// frontend's `User -> profiles` shape. The auth store is a pure container; the
+// auth pages call these (after their Alova form hooks resolve) and feed the store.
+
+import { authApi, type AuthEnvelope, type BackendAuthUser } from '@/services/api/auth';
+import { profilesApi, type ProfileSummary, type ProfilesEnvelope } from '@/services/api/profiles';
+import type { Account, AccountKyc, Client, Creator, FashionId, User, UserRole } from '@/types/domain';
+
+export interface Session {
+  token: string;
+  user: User;
+  activeRole: UserRole;
+}
+
+const DEFAULT_KYC: AccountKyc = { tier: 0, status: 'unverified' };
+
+/** Build a full-ish profile from a lightweight `/me/profiles` summary (inactive profiles). */
+function lightProfile(p: ProfileSummary, email: string): Client | Creator {
+  const base = {
+    id: p.id,
+    fashionId: '' as FashionId,
+    name: p.name,
+    email,
+    location: p.location ?? undefined,
+    createdAt: new Date().toISOString(),
+  };
+  if (p.role === 'creator') {
+    return {
+      ...base,
+      role: 'creator',
+      specialisms: p.specialisms ?? [],
+      bio: p.bio ?? undefined,
+      rating: p.rating ?? 0,
+      reviewCount: 0,
+      completedJobs: 0,
+      avgTurnaroundDays: 0,
+      startingPrice: p.startingPrice ?? 0,
+      proSubscriber: false,
+    };
+  }
+  return { ...base, role: 'client', plusSubscriber: false };
+}
+
+/** Assemble the User from `/me` (full active profile) + `/me/profiles` (the list). */
+function buildUser(me: BackendAuthUser, list: ProfilesEnvelope): User {
+  const profiles: Account[] = list.data.map((p) => ({
+    id: p.id,
+    role: p.role,
+    user: p.role === list.activeRole && me.profile ? me.profile : lightProfile(p, me.email),
+    kyc: { ...DEFAULT_KYC },
+    identity: {},
+    createdAt: me.profile?.createdAt ?? new Date().toISOString(),
+  }));
+  return {
+    id: me.id,
+    email: me.email,
+    phone: me.phone ?? undefined,
+    phoneVerifiedAt: me.phoneVerifiedAt ?? undefined,
+    activeRole: list.activeRole,
+    profiles,
+  };
+}
+
+/** Build a session from a login/register envelope (active profile already in hand). */
+export async function sessionFromAuth(envelope: AuthEnvelope): Promise<Session> {
+  const list = await profilesApi.list();
+  return { token: envelope.token ?? '', user: buildUser(envelope.data, list), activeRole: list.activeRole };
+}
+
+/** Re-pull the current session (after a profile switch/link, or on app open). */
+export async function currentSession(token: string): Promise<Session> {
+  const me = (await authApi.me()).data;
+  const list = await profilesApi.list();
+  return { token, user: buildUser(me, list), activeRole: list.activeRole };
+}

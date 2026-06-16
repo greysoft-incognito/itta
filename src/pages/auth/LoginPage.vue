@@ -1,56 +1,58 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter, useRoute, RouterLink } from 'vue-router';
+import { useForm } from 'alova/client';
 import HeroDecor from '@/components/layout/HeroDecor.vue';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
+import FormError from '@/components/ui/FormError.vue';
 import { useAuthStore } from '@/stores/auth';
-import { DEMO_EMAILS, DEMO_PASSWORD } from '@/services/api/auth';
+import { authApi, DEMO_EMAILS, DEMO_PASSWORD, type AuthEnvelope } from '@/services/api/auth';
+import { sessionFromAuth } from '@/services/session';
 import type { UserRole } from '@/types/domain';
 
 const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
 
-const email = ref('');
-const password = ref('');
-const loading = ref(false);
 const demoLoading = ref<UserRole | null>(null);
-const error = ref<string | null>(null);
+const localError = ref<unknown>(null);
 
-async function finishAndRedirect() {
-  const redirect = (route.query.redirect as string) || auth.dashboardPath();
-  await router.replace(redirect);
-}
+// The page owns authentication via the Alova form hook; the store only adopts
+// the assembled session.
+const { form, send, loading, error, onSuccess } = useForm(
+  (data: { email: string; password: string }) => authApi.login(data),
+  { initialForm: { email: '', password: '' } },
+);
 
-async function submit() {
-  if (!email.value || !password.value) {
-    error.value = 'Email and password are required.';
+const shownError = computed(() => localError.value ?? error.value);
+
+onSuccess(async ({ data }) => {
+  const envelope = data as AuthEnvelope;
+  if (envelope.requiresTwoFactor || !envelope.token) {
+    localError.value = new Error('Two-factor sign-in is coming soon.');
     return;
   }
-  loading.value = true;
-  error.value = null;
-  try {
-    await auth.login({ email: email.value, password: password.value });
-    await finishAndRedirect();
-  } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Something went wrong.';
-  } finally {
-    loading.value = false;
-  }
+  auth.setSession(await sessionFromAuth(envelope));
+  const redirect = (route.query.redirect as string) || auth.dashboardPath();
+  await router.replace(redirect);
+});
+
+function submit() {
+  localError.value = null;
+  void send();
 }
 
 async function loginAsDemo(role: UserRole) {
   if (demoLoading.value || loading.value) return;
   demoLoading.value = role;
-  error.value = null;
+  localError.value = null;
+  form.value.email = DEMO_EMAILS[role];
+  form.value.password = DEMO_PASSWORD;
   try {
-    await auth.login({ email: DEMO_EMAILS[role], password: DEMO_PASSWORD }, role);
-    await finishAndRedirect();
-  } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Something went wrong.';
+    await send();
   } finally {
     demoLoading.value = null;
   }
@@ -94,7 +96,7 @@ async function loginAsDemo(role: UserRole) {
         <span class="text-[9px] font-extrabold tracking-[0.2em] text-gold-dark bg-gold-light px-2 py-0.5 rounded-md">
           DEMO
         </span>
-        <span class="text-[11px] text-ink-3 font-semibold">One-tap, no backend</span>
+        <span class="text-[11px] text-ink-3 font-semibold">One-tap demo accounts</span>
       </div>
       <div class="grid grid-cols-2 gap-2">
         <button
@@ -133,24 +135,29 @@ async function loginAsDemo(role: UserRole) {
 
     <!-- Form -->
     <form class="px-5 pb-6 grid gap-4" @submit.prevent="submit">
-      <AppInput
-        v-model="email"
-        type="email"
-        label="Email"
-        placeholder="you@example.com"
-        autocomplete="email"
-        hint="Any email works. Include 'fashion' in it to sign in as a Creator."
-        required
-      />
-      <AppInput
-        v-model="password"
-        type="password"
-        label="Password"
-        placeholder="••••••••"
-        autocomplete="current-password"
-        required
-        :error="error ?? undefined"
-      />
+      <div>
+        <AppInput
+          v-model="form.email"
+          type="email"
+          label="Email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          required
+        />
+        <FormError field="email" :error="shownError" />
+      </div>
+      <div>
+        <AppInput
+          v-model="form.password"
+          type="password"
+          label="Password"
+          placeholder="••••••••"
+          autocomplete="current-password"
+          required
+        />
+        <FormError field="password" :error="shownError" />
+      </div>
+      <FormError :error="shownError" />
       <AppButton type="submit" variant="primary" :loading="loading" class="mt-1">
         Log in
       </AppButton>

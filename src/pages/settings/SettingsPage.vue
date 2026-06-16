@@ -10,8 +10,7 @@ const auth = useAuthStore();
 const APP_VERSION = 'v0.1.0';
 
 async function logout() {
-  await auth.logout();
-  await router.replace('/auth/login');
+  await router.replace('/auth/logout');
 }
 
 const rows = [

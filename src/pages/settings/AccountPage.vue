@@ -29,9 +29,8 @@ async function save() {
 
 async function confirmDelete() {
   showDelete.value = false;
-  await auth.logout();
   ui.toast('Account deleted', 'info');
-  await router.replace('/auth/login');
+  await router.replace('/auth/logout');
 }
 </script>
 

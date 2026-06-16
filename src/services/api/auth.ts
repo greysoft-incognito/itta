@@ -3,8 +3,9 @@
 // bearer token and normalizes errors; login flags `handle401: 'local'` so a bad
 // credential surfaces in-form instead of triggering the global session handler.
 
-import { alova } from '@/services/alova';
 import type { Client, Creator, UserRole } from '@/types/domain';
+
+import { alova } from '@/services/alova';
 
 export interface LoginPayload {
   email: string;
@@ -48,10 +49,10 @@ export const DEMO_PASSWORD = 'demo';
 
 export const authApi = {
   login: (payload: LoginPayload) =>
-    alova.Post<AuthEnvelope>('/login', payload, { meta: { handle401: 'local' } }),
+    alova.Post<AuthEnvelope>('/auth/login', payload, { meta: { handle401: 'local' } }),
 
   register: (payload: RegisterPayload) =>
-    alova.Post<AuthEnvelope>('/register', {
+    alova.Post<AuthEnvelope>('/auth/register', {
       email: payload.email,
       name: payload.name,
       role: payload.role,
@@ -60,7 +61,7 @@ export const authApi = {
       password_confirmation: payload.password,
     }),
 
-  me: () => alova.Get<AuthEnvelope>('/me'),
+  me: () => alova.Get<AuthEnvelope>('/auth/me'),
 
-  logout: () => alova.Delete<unknown>('/logout'),
+  logout: () => alova.Delete<unknown>('/auth/logout'),
 };
