@@ -88,6 +88,8 @@ export interface Client extends UserProfile {
 
 export interface Creator extends UserProfile {
   role: 'creator';
+  /** Public handle for pretty profile URLs (/creators/@:username). */
+  username?: string;
   specialisms: string[];
   bio?: string;
   rating: number;
@@ -113,6 +115,8 @@ export interface Catalog {
   id: string;
   fashionId: FashionId;
   creatorId: string;
+  /** Owning creator's handle (detail endpoints) — links to /creators/@:username. */
+  creatorUsername?: string;
   name: string;
   visibility: CatalogVisibility;
   designCount: number;
@@ -135,6 +139,8 @@ export interface Design {
   fashionId: FashionId;
   catalogId: string;
   creatorId: string;
+  /** Owning creator's handle (detail endpoints) — links to /creators/@:username. */
+  creatorUsername?: string;
   creatorName: string;
   title: string;
   price: number;

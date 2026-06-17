@@ -18,10 +18,15 @@ export const creatorsApi = {
   list: (filters: CreatorFilters & PageParams = {}) =>
     alova.Get<Paginated<Creator>>('/creators', { params: filters }),
 
-  // GET /creators/:creator — show. Was `Creator | null` (returned null on miss);
-  // now throws RequestException(404) when the creator is not found.
+  // GET /creators/:creator — show by creator-profile id. Throws 404 on miss.
   detail: (id: string) =>
     alova.Get<Creator, ApiResponse<Creator>>(`/creators/${id}`, {
+      transform: (res) => res.data,
+    }),
+
+  // GET /creators/handle/:handle — show by public username handle.
+  detailByHandle: (handle: string) =>
+    alova.Get<Creator, ApiResponse<Creator>>(`/creators/handle/${handle}`, {
       transform: (res) => res.data,
     }),
 

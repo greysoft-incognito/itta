@@ -32,10 +32,10 @@ const { data: designsRes, send: loadDesigns } = useRequest(
 );
 const designs = computed(() => designsRes.value?.data ?? []);
 
-// Creator — the catalog route no longer embeds it, so resolve it separately
-// from `catalog.creatorId` once the catalog loads.
+// Creator — the catalog route no longer embeds it, so resolve it by the owning
+// creator's handle once the catalog loads.
 const { data: creator, send: loadCreator } = useRequest(
-  (creatorId: string) => creatorsApi.detail(creatorId),
+  (handle: string) => creatorsApi.detailByHandle(handle),
   { immediate: false },
 );
 
@@ -47,7 +47,7 @@ const loading = computed(() => catalogLoading.value);
 onCatalogSuccess(({ data }) => {
   if (data?.catalog) {
     void loadDesigns(data.catalog.id);
-    void loadCreator(data.catalog.creatorId);
+    if (data.catalog.creatorUsername) void loadCreator(data.catalog.creatorUsername);
   }
 });
 
@@ -57,7 +57,9 @@ function openDesign(id: string) {
   void router.push(`/designs/${id}`);
 }
 function viewCreator() {
-  if (creator.value) void router.push(`/creators/${creator.value.id}`);
+  const c = creator.value;
+  if (!c) return;
+  void router.push(c.username ? `/creators/@${c.username}` : `/creators/${c.id}`);
 }
 </script>
 

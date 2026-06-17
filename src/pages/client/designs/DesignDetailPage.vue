@@ -90,11 +90,12 @@ watch(
       return;
     }
     selectedVariant.value = d.variants?.length ? d.variants[0].id : null;
-    // `design.creatorId` is the owner's USER id, but `/creators/:id` resolves by
-    // creator-profile id — so this can 404. Resolve best-effort; the creator
-    // chip is `v-if`-gated and the page renders fine without it.
+    // Resolve the creator by the design's owner handle. Best-effort: the chip is
+    // `v-if`-gated, so the page renders fine if it's missing.
     try {
-      creator.value = await creatorsApi.detail(d.creatorId);
+      creator.value = d.creatorUsername
+        ? await creatorsApi.detailByHandle(d.creatorUsername)
+        : null;
     } catch {
       creator.value = null;
     }
@@ -143,8 +144,9 @@ function requestThis() {
   });
 }
 function viewCreator() {
-  if (!creator.value) return;
-  void router.push(`/creators/${creator.value.id}`);
+  const c = creator.value;
+  if (!c) return;
+  void router.push(c.username ? `/creators/@${c.username}` : `/creators/${c.id}`);
 }
 </script>
 

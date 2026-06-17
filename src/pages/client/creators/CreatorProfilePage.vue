@@ -7,7 +7,7 @@ import AppAvatar from '@/components/ui/AppAvatar.vue';
 import CatalogCard from '@/components/domain/CatalogCard.vue';
 import VerifiedBadge from '@/components/domain/VerifiedBadge.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
-import { useRequest } from '@/services/alova';
+import { useRequest, useWatcher } from '@/services/alova';
 import { creatorsApi } from '@/services/api/creators';
 import { formatTimeAgo } from '@/utils/format';
 import { squareImage } from '@/utils/images';
@@ -26,32 +26,41 @@ const wishlist = useWishlistStore();
 const route = useRoute();
 const router = useRouter();
 
-const id = route.params.id as string;
+// Resolve by either the profile id (/creators/:id) or the public handle
+// (/creators/@:handle), depending on which route matched.
+const id = route.params.id as string | undefined;
+const handle = route.params.handle as string | undefined;
 const tab = ref<'portfolio' | 'catalogs' | 'reviews'>('portfolio');
 
-// Single-object detail starts null (template guards with v-if); detail() throws
-// on 404 — `error` flips and the template falls through to "not found".
+// Single-object detail starts null (template guards with v-if); the request throws
+// on 404 — the template falls through to "not found".
 const {
   data: creator,
   loading,
-} = useRequest(() => creatorsApi.detail(id), { immediate: true }).onSuccess(({ data }) => {
+} = useRequest(
+  () => (handle ? creatorsApi.detailByHandle(handle) : creatorsApi.detail(id as string)),
+  { immediate: true },
+).onSuccess(({ data }) => {
   if (data && data.id !== auth.user?.id) {
     track('creator-viewed', {
       forRole: 'client',
-      key: `viewed-${id}-${dayKey(Date.now())}`,
+      key: `viewed-${data.id}-${dayKey(Date.now())}`,
     });
   }
 });
 
-// Related lists fire in parallel with the detail request (route `id` === creator id).
-const { data: portfolio } = useRequest(() => creatorsApi.portfolio(id), {
-  immediate: true,
-  initialData: [],
-});
-const { data: reviews } = useRequest(() => creatorsApi.reviews(id), {
-  immediate: true,
-  initialData: [],
-});
+// Related lists need the resolved creator's id, so they fire once it loads.
+const creatorId = computed(() => creator.value?.id);
+const { data: portfolio } = useWatcher(
+  () => creatorsApi.portfolio(creatorId.value as string),
+  [creatorId],
+  { immediate: false, initialData: [] },
+);
+const { data: reviews } = useWatcher(
+  () => creatorsApi.reviews(creatorId.value as string),
+  [creatorId],
+  { immediate: false, initialData: [] },
+);
 
 const specStr = computed(() => (creator.value?.specialisms ?? []).join(' · '));
 const reliability = computed(() => {
