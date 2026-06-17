@@ -1,20 +1,19 @@
 <script setup lang="ts">
 // Public Client profile, viewable by anyone authenticated. Surfaces avatar, follow count,
 // follow button, location, fashion ID, and the Client's public posts (read-only entry).
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import SewPostCard from '@/components/domain/SewPostCard.vue';
-import { findClient } from '@/data/mock';
+import { clientsApi } from '@/services/api/clients';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { useRequest } from '@/services/alova';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useRouter } from 'vue-router';
-import type { Client } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -22,15 +21,18 @@ const auth = useAuthStore();
 const ui = useUiStore();
 const wishlist = useWishlistStore();
 
-// Client identity still resolves synchronously from the mock directory; only the
-// posts fetch goes through Alova.
-const client = ref<Client | null>(findClient(route.params.id as string) ?? null);
+// Client identity now resolves from the real API (GET /clients/:id). `client`
+// starts undefined and the template guards with v-if/v-else.
+const { data: client, loading: clientLoading } = useRequest(
+  () => clientsApi.detail(route.params.id as string),
+  { immediate: true },
+);
 
-const { data: res, loading } = useRequest(
-  () => sewPostsApi.listByClient(client.value!.id, { perPage: 24 }),
-  {
-    immediate: client.value != null,
-  },
+// Posts depend on the route id (listByClient takes the client id), so key the
+// fetch off the route param directly rather than the loaded client object.
+const { data: res } = useRequest(
+  () => sewPostsApi.listByClient(route.params.id as string, { perPage: 24 }),
+  { immediate: true },
 );
 const posts = computed(() => res.value?.data ?? []);
 
@@ -50,7 +52,7 @@ function openPost(id: string) {
 </script>
 
 <template>
-  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+  <main v-if="clientLoading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="client">
     <HeroShell

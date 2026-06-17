@@ -12,7 +12,8 @@ import CoinChip from '@/components/gamification/CoinChip.vue';
 import { ordersApi } from '@/services/api/orders';
 import { creatorInboxApi, type CreatorInboxItem } from '@/services/api/creator-inbox';
 import { creatorsApi } from '@/services/api/creators';
-import { mockDesigns } from '@/data/mock';
+import { designsApi } from '@/services/api/designs';
+import { useRequest } from '@/services/alova';
 import { reliabilityLabel, effectiveRating } from '@/utils/deadline';
 import { discoveryScore, discoveryInputFor, visibilityTier } from '@/utils/discovery';
 import { useAuthStore } from '@/stores/auth';
@@ -26,6 +27,14 @@ const wishlist = useWishlistStore();
 const game = useGamificationStore();
 
 const me = computed(() => auth.user as Creator | null);
+
+// The creator's own designs, fetched server-side (filtered by creatorId) — backs
+// the Listings count. Gated on a signed-in creator being present.
+const { data: res } = useRequest(
+  () => designsApi.list({ creatorId: me.value?.id, perPage: 50 }),
+  { immediate: !!me.value },
+);
+const designs = computed(() => res.value?.data ?? []);
 
 const jobs = ref<Order[]>([]);
 const inbox = ref<CreatorInboxItem[]>([]);
@@ -63,9 +72,7 @@ const earningsLifetime = computed(() => earningsThisMonth.value + 412_000);
 const activeJobs = computed(() => jobs.value.length);
 const newRequests = computed(() => inbox.value.filter((i) => i.status === 'new').length);
 const catalogCount = computed(() => me.value?.catalogs?.length ?? 0);
-const designCount = computed(
-  () => (me.value ? mockDesigns.filter((d) => d.creatorId === me.value!.id).length : 0),
-);
+const designCount = computed(() => designs.value.length);
 
 // Follow stats
 const followerCount = computed(() => me.value?.followerCount ?? 0);

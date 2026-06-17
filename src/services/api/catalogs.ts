@@ -2,7 +2,20 @@ import { alova } from '@/services/alova';
 import type { ApiResponse } from '@/services/alova';
 import type { Catalog, Creator } from '@/types/domain';
 
+export interface CreateCatalogInput {
+  name: string;
+  visibility?: 'public' | 'premium';
+  previewSwatches?: string[];
+}
+
 export const catalogsApi = {
+  // POST /catalogs — CatalogController.create (creator-gated). Owner is derived
+  // from the session.
+  create: (input: CreateCatalogInput) =>
+    alova.Post<Catalog, ApiResponse<Catalog>>('/catalogs', input, {
+      transform: (res) => res.data,
+    }),
+
   // GET /catalogs/:catalog — `show`. CatalogResource returns the Catalog only
   // (it exposes `creatorId` but does NOT embed the full `creator`), so we
   // reshape the unwrapped Catalog into the existing `{ catalog, creator }`

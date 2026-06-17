@@ -6,7 +6,8 @@ import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
-import { createCatalog } from '@/data/mock';
+import { useRequest } from '@/services/alova';
+import { catalogsApi } from '@/services/api/catalogs';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 
@@ -14,30 +15,36 @@ const router = useRouter();
 const ui = useUiStore();
 const { track } = useGamificationTracker();
 
-// Demo: the signed-in creator is creator-001
-const MY_ID = 'creator-001';
-
 const name = ref('');
 const visibility = ref<'public' | 'premium'>('public');
 const cover = ref<string[]>([]);
-const saving = ref(false);
 
-async function save() {
-  if (!name.value.trim() || saving.value) return;
-  saving.value = true;
-  await new Promise((r) => setTimeout(r, 300));
-  const created = createCatalog(MY_ID, {
-    name: name.value.trim(),
-    visibility: visibility.value,
-    coverPhotos: cover.value,
-  });
-  saving.value = false;
+// Catalog creation is creator-gated server-side; the owner is derived from the
+// session. `cover` (the thumbnail uploader) feeds `previewSwatches`.
+const { loading, send, onSuccess, onError } = useRequest(
+  () =>
+    catalogsApi.create({
+      name: name.value.trim(),
+      visibility: visibility.value,
+      previewSwatches: cover.value,
+    }),
+  { immediate: false },
+);
+
+onSuccess(({ data: created }) => {
   track('catalog-created', {
     forRole: 'creator',
     key: `cat-${created.id}`,
   });
   ui.toast('Catalog created', 'success');
-  await router.replace('/creator/listings');
+  void router.replace('/creator/listings');
+});
+
+onError(() => ui.toast('Could not create catalog', 'error'));
+
+function save() {
+  if (!name.value.trim() || loading.value) return;
+  void send();
 }
 </script>
 
@@ -91,7 +98,7 @@ async function save() {
     label="Create catalog"
     variant="primary"
     :disabled="!name.trim()"
-    :loading="saving"
+    :loading="loading"
     @click="save"
   />
 </template>

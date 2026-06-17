@@ -21,13 +21,13 @@ import RelatedProductsRail, {
 } from '@/components/product/RelatedProductsRail.vue';
 import { designsApi } from '@/services/api/designs';
 import { creatorsApi } from '@/services/api/creators';
-import { findProductReviews, relatedDesigns } from '@/data/mock';
+import { productReviewsApi } from '@/services/api/product-reviews';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import { designImage } from '@/utils/images';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
-import type { Design, Creator, ProductReview } from '@/types/domain';
+import type { Design, Creator } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -49,34 +49,48 @@ const {
 onError(() => update({ data: undefined }));
 
 const creator = ref<Creator | null>(null);
-const reviews = ref<ProductReview[]>([]);
-const related = ref<RelatedItem[]>([]);
 const selectedVariant = ref<string | null>(null);
 
-// Dependent data derived from the loaded design (creator fetch + mock-backed
-// reviews/related). Re-runs each time a new design resolves.
+// Reviews + related now come from the API, keyed off the route id so they
+// refresh on param-to-param navigation (the related rail links to siblings).
+// Reviews arrive paginated (`Paginated<Review>`) — unwrap `data`; related is a
+// bare `Design[]`.
+const { data: reviewsRes } = useWatcher(
+  () => productReviewsApi.list('design', id.value),
+  [id],
+  { immediate: true },
+);
+const reviews = computed(() => reviewsRes.value?.data ?? []);
+
+const { data: relatedDesignsRes } = useWatcher(
+  () => designsApi.related(id.value),
+  [id],
+  { immediate: true },
+);
+const related = computed<RelatedItem[]>(() =>
+  (relatedDesignsRes.value ?? []).map((r) => ({
+    id: r.id,
+    title: r.title,
+    price: r.price,
+    swatch: r.swatch,
+    imageUrl: r.imageUrl,
+    rating: r.rating,
+    kind: 'design',
+  })),
+);
+
+// Dependent data derived from the loaded design: variant default + creator
+// fetch. Re-runs each time a new design resolves.
 watch(
   design,
   async (d) => {
     if (!d) {
       creator.value = null;
-      reviews.value = [];
-      related.value = [];
       selectedVariant.value = null;
       return;
     }
     selectedVariant.value = d.variants?.length ? d.variants[0].id : null;
     creator.value = await creatorsApi.detail(d.creatorId);
-    reviews.value = findProductReviews(d.id);
-    related.value = relatedDesigns(d).map((r) => ({
-      id: r.id,
-      title: r.title,
-      price: r.price,
-      swatch: r.swatch,
-      imageUrl: r.imageUrl,
-      rating: r.rating,
-      kind: 'design',
-    }));
   },
   { immediate: true },
 );

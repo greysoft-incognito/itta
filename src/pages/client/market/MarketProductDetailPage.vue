@@ -20,12 +20,12 @@ import RelatedProductsRail, {
 } from '@/components/product/RelatedProductsRail.vue';
 import { marketApi } from '@/services/api/market';
 import { creatorsApi } from '@/services/api/creators';
-import { findProductReviews } from '@/data/mock';
+import { productReviewsApi } from '@/services/api/product-reviews';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import { squareImage, designImage } from '@/utils/images';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
-import type { MarketProduct, ProductReview } from '@/types/domain';
+import type { MarketProduct } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -56,7 +56,16 @@ const related = computed<RelatedItem[]>(() =>
   })),
 );
 
-const reviews = ref<ProductReview[]>([]);
+// Reviews from the API, keyed on the route id so they refresh on param navigation.
+// `'market'` is the right reviewable type for marketplace listings (fabric ones use
+// the same marketplace pipeline, so they're still reviewed as `'market'` here).
+// Returns `Paginated<Review>` — unwrap `.data` for the template's array prop.
+const { data: reviewsRes } = useWatcher(
+  () => productReviewsApi.list('market', id.value),
+  [id],
+  { immediate: true },
+);
+const reviews = computed(() => reviewsRes.value?.data ?? []);
 
 const quantity = ref(1);
 const chosenSize = ref<string | null>(null);
@@ -79,7 +88,6 @@ watch(
   (p) => {
     if (!p) return;
     if (p.variants?.length) chosenVariant.value = p.variants[0].id;
-    reviews.value = findProductReviews(p.id);
     if (p.kind === 'fabric') void loadCreators();
   },
   { immediate: true },

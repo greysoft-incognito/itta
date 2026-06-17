@@ -18,16 +18,16 @@ import IconHeart from '@/components/icons/IconHeart.vue';
 import IconRuler from '@/components/icons/IconRuler.vue';
 import IconClock from '@/components/icons/IconClock.vue';
 import {
-  mockCreators,
-  mockTrendingDesigns,
-  mockFabrics,
-  mockSewPosts,
   mockHeroSlides,
   mockQuickCategories,
   shortlistedBidsForClient,
 } from '@/data/mock';
 import { activityApi } from '@/services/api/activity';
 import { ordersApi } from '@/services/api/orders';
+import { creatorsApi } from '@/services/api/creators';
+import { designsApi } from '@/services/api/designs';
+import { fabricsApi } from '@/services/api/fabrics';
+import { sewPostsApi } from '@/services/api/sew-posts';
 import { useAuthStore } from '@/stores/auth';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
@@ -58,6 +58,28 @@ const { data: ordersRes } = useRequest(
 );
 const activeOrders = computed(() => ordersRes.value?.meta.total ?? 0);
 
+// Discovery rails — fire in parallel on mount. Paginated lists unwrap `.data`;
+// trending designs and the sew-post preview return bare arrays.
+const { data: creatorsRes } = useRequest(() => creatorsApi.list({ perPage: 12 }), {
+  immediate: true,
+});
+const creators = computed(() => creatorsRes.value?.data ?? []);
+
+const { data: trendingRes } = useRequest(() => designsApi.trending(), {
+  immediate: true,
+});
+const trendingDesigns = computed(() => trendingRes.value ?? []);
+
+const { data: fabricsRes } = useRequest(() => fabricsApi.list({ perPage: 12 }), {
+  immediate: true,
+});
+const fabrics = computed(() => fabricsRes.value?.data ?? []);
+
+const { data: sewPostsRes } = useRequest(() => sewPostsApi.preview(3), {
+  immediate: true,
+});
+const sewPosts = computed(() => sewPostsRes.value ?? []);
+
 onMounted(() => {
   void measurements.load();
 });
@@ -68,6 +90,7 @@ const latestActivity = computed<ActivityEvent | null>(() => recentActivity.value
 const rewardsCount = computed(() => game.claimableCount);
 const wishlistCount = computed(() => wishlist.totalCount);
 const shortlistCount = computed(() =>
+  // mock: no endpoint
   auth.user ? shortlistedBidsForClient(auth.user.id).length : 0,
 );
 const measurementsMissing = computed(() => {
@@ -117,10 +140,10 @@ function toggleBookmark(id: string) {
 }
 
 const designsWithBookmark = computed(() =>
-  mockTrendingDesigns.map((d) => ({ ...d, bookmarked: wishlist.hasDesign(d.id) })),
+  trendingDesigns.value.map((d) => ({ ...d, bookmarked: wishlist.hasDesign(d.id) })),
 );
 
-const topCreators = computed(() => rankCreators(filterDiscoverable(mockCreators)));
+const topCreators = computed(() => rankCreators(filterDiscoverable(creators.value)));
 </script>
 
 <template>
@@ -299,7 +322,7 @@ const topCreators = computed(() => rankCreators(filterDiscoverable(mockCreators)
   </div>
   <div class="flex gap-2.5 px-5 pb-1 overflow-x-auto no-scrollbar stagger">
     <FabricMiniCard
-      v-for="f in mockFabrics"
+      v-for="f in fabrics"
       :key="f.id"
       :fabric="f"
       @click="goToFabric(f.id)"
@@ -384,7 +407,7 @@ const topCreators = computed(() => rankCreators(filterDiscoverable(mockCreators)
   </div>
   <div class="stagger">
     <SewPostCard
-      v-for="p in mockSewPosts.slice(0, 3)"
+      v-for="p in sewPosts.slice(0, 3)"
       :key="p.id"
       :post="p"
       variant="flat"

@@ -1,6 +1,24 @@
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import type { CreatorInboxItem } from '@/data/mock';
+import type { FashionId } from '@/types/domain';
+
+/** A creator's incoming direct sew request, as served by `GET /creator/inbox`. */
+export interface CreatorInboxItem {
+  id: string;
+  fashionId: FashionId;
+  clientId: string;
+  clientName: string;
+  clientInitials: string;
+  designSummary: string;
+  fabricHandling: 'market-purchase' | 'own-fabric' | 'creator-sources';
+  budget: number;
+  desiredDeliveryDays: number;
+  measurementProfileLabel: string;
+  measurementCompletion: number;
+  notes?: string;
+  status: 'new' | 'replied' | 'accepted' | 'declined';
+  createdAt: string;
+}
 
 export const creatorInboxApi = {
   // GET /creator/inbox — incoming direct sew requests for the creator.
@@ -32,5 +50,3 @@ export const creatorInboxApi = {
       transform: (res) => res.data,
     }),
 };
-
-export type { CreatorInboxItem };
