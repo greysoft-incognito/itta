@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { usePagination } from '@/services/alova';
+import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import SewPostCard from '@/components/domain/SewPostCard.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
 import { sewPostsApi, type SewPostFilters } from '@/services/api/sew-posts';
-import type { SewPost } from '@/types/domain';
 
 const router = useRouter();
 
-const posts = ref<SewPost[]>([]);
-const loading = ref(true);
 const tab = ref<NonNullable<SewPostFilters['budgetKind']>>('all');
 
 const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }[] = [
@@ -20,16 +19,20 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
   { key: 'open', label: 'Open bid' },
 ];
 
-async function reload() {
-  loading.value = true;
-  posts.value = await sewPostsApi.list({ budgetKind: tab.value });
-  loading.value = false;
-}
+// Paginated feed (infinite scroll); re-paginates from page 1 when the tab changes.
+const { data: posts, loading, page, isLastPage, fetching } = usePagination(
+  (page, pageSize) => sewPostsApi.list({ budgetKind: tab.value, page, perPage: pageSize }),
+  {
+    data: (r) => r.data,
+    total: (r) => r.meta.total,
+    append: true,
+    initialPageSize: 15,
+    watchingStates: [tab],
+  },
+);
 
-onMounted(reload);
-watch(tab, () => {
-  void reload();
-});
+const canLoadMore = computed(() => !isLastPage.value && !fetching.value);
+const { sentinel } = useInfiniteScroll(() => { page.value += 1; }, canLoadMore);
 
 function open(id: string) {
   void router.push(`/client/posts/${id}`);
@@ -103,5 +106,7 @@ function createNew() {
         @click="open(p.id)"
       />
     </div>
+    <div v-if="fetching && posts.length" class="py-4 text-center text-xs text-ink-3">Loading more…</div>
+    <div ref="sentinel" class="h-px" />
   </section>
 </template>

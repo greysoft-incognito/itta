@@ -1,77 +1,82 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useRequest, useForm } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
+import FormError from '@/components/ui/FormError.vue';
 import { ordersApi } from '@/services/api/orders';
-import { mockReviews } from '@/data/mock';
 import { buildFashionId } from '@/utils/fashion-id';
-import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
-import { initialsOf } from '@/utils/format';
-import type { Order, Review } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
-const auth = useAuthStore();
 const ui = useUiStore();
 const { track } = useGamificationTracker();
 
-const order = ref<Order | null>(null);
-const loading = ref(true);
+// Load the order via Alova's useRequest. `data` starts null; on 404 the
+// Method throws, leaving `data` null and surfacing on `error` (the template's
+// v-else "Order not found." covers the not-found/error case).
+const { data: order, loading, error } = useRequest(
+  () => ordersApi.detail(route.params.id as string),
+  { immediate: true },
+);
 
 const rating = ref(0);
 const hoverRating = ref(0);
 const body = ref('');
 const photos = ref<string[]>([]);
-const submitting = ref(false);
-
-onMounted(async () => {
-  loading.value = true;
-  order.value = await ordersApi.detail(route.params.id as string);
-  loading.value = false;
-});
 
 const canSubmit = computed(() => rating.value > 0 && body.value.trim().length >= 10);
 
-async function submit() {
-  if (!canSubmit.value || !order.value || submitting.value) return;
-  submitting.value = true;
-  // Mock-write to the in-memory store
-  const review: Review = {
-    id: `rev-${Date.now()}`,
-    creatorId: order.value.creatorId,
-    orderId: order.value.id,
-    clientName: auth.user?.name ?? 'You',
-    clientInitials: initialsOf(auth.user?.name ?? 'You'),
-    rating: rating.value,
-    body: body.value.trim(),
-    garmentTag: order.value.title,
-    createdAt: new Date().toISOString(),
-  };
-  mockReviews.unshift(review);
-  // Pretend persistence delay
-  await new Promise((r) => setTimeout(r, 350));
+// Submit the review through Alova's useForm. The handler reads the rating/body
+// refs (and the loaded order's title as the garment tag) and returns the
+// `ordersApi.review` Method; `loading` drives the button, `error` surfaces 422
+// validation messages, and the success follow-up lives in `onSuccess`.
+// `useForm`'s handler signature is `(form, ...sendArgs) => Method`, so we ignore
+// `form` and build the payload from the refs directly. Its `loading`/`error` are
+// aliased so they don't clash with the detail LOAD hook's above.
+const {
+  send: submitReview,
+  loading: submitting,
+  error: submitError,
+  onSuccess: onReviewSuccess,
+} = useForm(
+  () =>
+    ordersApi.review(order.value!.id, {
+      rating: rating.value,
+      body: body.value.trim(),
+      garmentTag: order.value?.title,
+    }),
+  { immediate: false },
+);
 
+onReviewSuccess(() => {
+  // `order` is guaranteed loaded here (submit is guarded on it).
+  const orderId = order.value!.id;
   // Client credits: review-left, and order-completed if not already counted on
   // this side (idempotency key ensures we don't double-count even if the order
   // detail page later also tries to fire it).
-  track('review-left', { forRole: 'client', key: `review-${order.value.id}` });
-  track('order-completed', {
-    forRole: 'client',
-    key: `order-${order.value.id}`,
-  });
+  track('review-left', { forRole: 'client', key: `review-${orderId}` });
+  track('order-completed', { forRole: 'client', key: `order-${orderId}` });
 
-  submitting.value = false;
   ui.toast('Review published, thank you!', 'success');
-  await router.replace(`/client/orders/${order.value.id}`);
+  void router.replace(`/client/orders/${orderId}`);
+});
+
+function submit() {
+  if (!canSubmit.value || !order.value || submitting.value) return;
+  void submitReview();
 }
 
-void buildFashionId; // future use, mock review doesn't need a FashionId yet
+void buildFashionId; // future use, review doesn't need a FashionId yet
+// `detail()` throws on 404; the template's v-else ("Order not found.") covers
+// the resulting null `order`. `error` is exposed for future inline handling.
+void error;
 </script>
 
 <template>
@@ -142,6 +147,11 @@ void buildFashionId; // future use, mock review doesn't need a FashionId yet
         label="Photos (optional)"
         hint="Show off the finished piece, boosts trust for future customers."
       />
+
+      <!-- Field/general validation (422) + 403/409 from the review endpoint -->
+      <FormError :error="submitError" field="rating" />
+      <FormError :error="submitError" field="body" />
+      <FormError :error="submitError" />
     </section>
 
     <BottomActionBar

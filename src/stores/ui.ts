@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { ref } from 'vue';
 
 interface Toast {
   id: string;
@@ -12,36 +13,70 @@ export interface CoinBurst {
   kind: 'earn' | 'claim' | 'tier-up';
 }
 
-export const useUiStore = defineStore('ui', {
-  state: () => ({
-    toasts: [] as Toast[],
-    activeSheet: null as string | null,
-    /** Coin-burst event queue. Host watches and pops by id. */
-    coinBursts: [] as CoinBurst[],
-  }),
-  actions: {
-    toast(message: string, type: Toast['type'] = 'info') {
-      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      this.toasts.push({ id, message, type });
-      window.setTimeout(() => this.dismiss(id), 3500);
-    },
-    dismiss(id: string) {
-      this.toasts = this.toasts.filter((t) => t.id !== id);
-    },
-    openSheet(key: string) {
-      this.activeSheet = key;
-    },
-    closeSheet() {
-      this.activeSheet = null;
-    },
-    coinBurst(amount: number, kind: CoinBurst['kind'] = 'earn') {
-      if (amount <= 0) return;
-      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      this.coinBursts.push({ id, amount, kind });
-      window.setTimeout(() => this.popCoinBurst(id), 1400);
-    },
-    popCoinBurst(id: string) {
-      this.coinBursts = this.coinBursts.filter((b) => b.id !== id);
-    },
-  },
+const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+export const useUiStore = defineStore('ui', () => {
+  const toasts = ref<Toast[]>([]);
+  const activeSheet = ref<string | null>(null);
+
+  /**
+   * Coin-burst event queue.
+   * Host watches and pops by id.
+   */
+  const coinBursts = ref<CoinBurst[]>([]);
+
+  function dismiss (id: string) {
+    toasts.value = toasts.value.filter((t) => t.id !== id);
+  }
+
+  function toast (message: string, type: Toast['type'] = 'info') {
+    const id = uid();
+
+    toasts.value.push({
+      id,
+      message,
+      type,
+    });
+
+    window.setTimeout(() => dismiss(id), 3500);
+  }
+
+  function openSheet (key: string) {
+    activeSheet.value = key;
+  }
+
+  function closeSheet () {
+    activeSheet.value = null;
+  }
+
+  function popCoinBurst (id: string) {
+    coinBursts.value = coinBursts.value.filter((b) => b.id !== id);
+  }
+
+  function coinBurst (amount: number, kind: CoinBurst['kind'] = 'earn') {
+    if (amount <= 0) return;
+
+    const id = uid();
+
+    coinBursts.value.push({
+      id,
+      amount,
+      kind,
+    });
+
+    window.setTimeout(() => popCoinBurst(id), 1400);
+  }
+
+  return {
+    toasts,
+    activeSheet,
+    coinBursts,
+
+    toast,
+    dismiss,
+    openSheet,
+    closeSheet,
+    coinBurst,
+    popCoinBurst,
+  };
 });

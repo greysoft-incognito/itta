@@ -83,14 +83,12 @@ const { onAuthRequired, onResponseRefreshToken } = createClientTokenAuthenticati
 >({
   // Drop the token on a logout request (matched by `authRole: 'logout'`).
   logout: {
-    metaMatches: { authRole: 'logout' },
     handler () {
       clearToken();
     },
   },
   // Persist the token from a login/register response (matched by `authRole: 'login'`).
   login: {
-    metaMatches: { authRole: 'login' },
     handler (response) {
       if (response?.data?.token) setToken(response.data.token);
     },
@@ -99,6 +97,9 @@ const { onAuthRequired, onResponseRefreshToken } = createClientTokenAuthenticati
   assignToken (method) {
     const token = getToken();
     if (token) method.config.headers.Authorization = `Bearer ${token}`;
+  },
+  visitorMeta: {
+    isVisitor: true
   },
 });
 

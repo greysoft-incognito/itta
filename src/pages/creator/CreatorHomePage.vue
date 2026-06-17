@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
+import { useRequest } from '@/services/alova';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import HeroDecor from '@/components/layout/HeroDecor.vue';
@@ -17,25 +18,31 @@ import type { Order, SewPost } from '@/types/domain';
 const router = useRouter();
 const auth = useAuthStore();
 
-const inbox = ref<CreatorInboxItem[]>([]);
-const jobs = ref<Order[]>([]);
-const posts = ref<SewPost[]>([]);
-const unread = ref(0);
-const loading = ref(true);
-
-onMounted(async () => {
-  loading.value = true;
-  const [i, j, p] = await Promise.all([
-    creatorInboxApi.list(),
-    ordersApi.list(),
-    sewPostsApi.preview(3),
-  ]);
-  inbox.value = i;
-  jobs.value = j.filter((o) => o.status === 'active');
-  posts.value = p;
-  unread.value = notificationsApi.unreadCount('creator');
-  loading.value = false;
+// Bounded/incidental dashboard fetches (Pattern S): one bound `useRequest` each,
+// all firing in parallel on mount. The paginated lists are unwrapped via a
+// computed over `res.value?.data`; `preview` already returns a bare array.
+const { data: inboxRes, loading: loadingInbox } = useRequest(
+  () => creatorInboxApi.list({ perPage: 20 }),
+  { immediate: true },
+);
+const { data: jobsRes, loading: loadingJobs } = useRequest(
+  () => ordersApi.list({ status: 'active', perPage: 20 }),
+  { immediate: true },
+);
+const { data: posts, loading: loadingPosts } = useRequest(
+  () => sewPostsApi.preview(3),
+  { immediate: true, initialData: [] as SewPost[] },
+);
+const { data: unreadRes } = useRequest(() => notificationsApi.unreadCount(), {
+  immediate: true,
 });
+
+const inbox = computed<CreatorInboxItem[]>(() => inboxRes.value?.data ?? []);
+const jobs = computed<Order[]>(() => jobsRes.value?.data ?? []);
+const unread = computed(() => unreadRes.value?.unread ?? 0);
+const loading = computed(
+  () => loadingInbox.value || loadingJobs.value || loadingPosts.value,
+);
 
 const newRequests = computed(() => inbox.value.filter((i) => i.status === 'new'));
 const earningsTotal = computed(() =>

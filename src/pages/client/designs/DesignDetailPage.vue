@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // Design product page, proper e-commerce layout (carousel up · details below) with
 // rating, sold count, variants, reviews, and related designs.
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { useWatcher } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -33,12 +34,52 @@ const router = useRouter();
 const wishlist = useWishlistStore();
 const ui = useUiStore();
 
-const design = ref<Design | null>(null);
+const id = computed(() => route.params.id as string);
+
+// Detail re-fetches whenever the route id changes (the related rail links to
+// sibling designs). detail() now throws on 404: on a fresh mount `data` starts
+// null so the template's `v-else` not-found branch covers it; `onError` also
+// clears any stale design when navigating param-to-param into a missing id.
+const {
+  data: design,
+  loading,
+  onError,
+  update,
+} = useWatcher(() => designsApi.detail(id.value), [id], { immediate: true });
+onError(() => update({ data: undefined }));
+
 const creator = ref<Creator | null>(null);
 const reviews = ref<ProductReview[]>([]);
 const related = ref<RelatedItem[]>([]);
-const loading = ref(true);
 const selectedVariant = ref<string | null>(null);
+
+// Dependent data derived from the loaded design (creator fetch + mock-backed
+// reviews/related). Re-runs each time a new design resolves.
+watch(
+  design,
+  async (d) => {
+    if (!d) {
+      creator.value = null;
+      reviews.value = [];
+      related.value = [];
+      selectedVariant.value = null;
+      return;
+    }
+    selectedVariant.value = d.variants?.length ? d.variants[0].id : null;
+    creator.value = await creatorsApi.detail(d.creatorId);
+    reviews.value = findProductReviews(d.id);
+    related.value = relatedDesigns(d).map((r) => ({
+      id: r.id,
+      title: r.title,
+      price: r.price,
+      swatch: r.swatch,
+      imageUrl: r.imageUrl,
+      rating: r.rating,
+      kind: 'design',
+    }));
+  },
+  { immediate: true },
+);
 
 const bookmarked = computed(() => (design.value ? wishlist.hasDesign(design.value.id) : false));
 const isPremium = computed(() => !!design.value?.isPremium);
@@ -84,26 +125,6 @@ function viewCreator() {
   if (!creator.value) return;
   void router.push(`/creators/${creator.value.id}`);
 }
-
-onMounted(async () => {
-  loading.value = true;
-  design.value = await designsApi.detail(route.params.id as string);
-  if (design.value) {
-    if (design.value.variants?.length) selectedVariant.value = design.value.variants[0].id;
-    creator.value = await creatorsApi.detail(design.value.creatorId);
-    reviews.value = findProductReviews(design.value.id);
-    related.value = relatedDesigns(design.value).map((d) => ({
-      id: d.id,
-      title: d.title,
-      price: d.price,
-      swatch: d.swatch,
-      imageUrl: d.imageUrl,
-      rating: d.rating,
-      kind: 'design',
-    }));
-  }
-  loading.value = false;
-});
 </script>
 
 <template>

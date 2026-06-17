@@ -38,7 +38,9 @@ async function reload() {
   if (isFashionId(query.value)) {
     const parsed = parseFashionId(query.value)!;
     if (parsed.type === 'D') {
-      const d = (await designsApi.list()).find((x) => x.fashionId === query.value.trim());
+      const d = (await designsApi.list({ search: query.value, perPage: 50 })).data.find(
+        (x) => x.fashionId === query.value.trim(),
+      );
       if (d) {
         await router.replace(`/designs/${d.id}`);
         loading.value = false;
@@ -46,7 +48,9 @@ async function reload() {
       }
     }
     if (parsed.type === 'F') {
-      const f = (await fabricsApi.list()).find((x) => x.fashionId === query.value.trim());
+      const f = (await fabricsApi.list({ search: query.value, perPage: 50 })).data.find(
+        (x) => x.fashionId === query.value.trim(),
+      );
       if (f) {
         await router.replace(`/marketplace/${f.id}`);
         loading.value = false;
@@ -54,7 +58,9 @@ async function reload() {
       }
     }
     if (parsed.type === 'P') {
-      const p = (await sewPostsApi.list()).find((x) => x.fashionId === query.value.trim());
+      const p = (await sewPostsApi.list({ search: query.value, perPage: 50 })).data.find(
+        (x) => x.fashionId === query.value.trim(),
+      );
       if (p) {
         await router.replace(`/client/posts/${p.id}`);
         loading.value = false;
@@ -64,17 +70,15 @@ async function reload() {
   }
 
   const [fa, de, fb, po] = await Promise.all([
-    creatorsApi.list({ search: query.value }),
-    designsApi.list().then((all) =>
-      all.filter((d) => d.title.toLowerCase().includes(query.value.toLowerCase())),
-    ),
-    fabricsApi.list({ search: query.value }),
-    sewPostsApi.list({ search: query.value }),
+    creatorsApi.list({ search: query.value, perPage: 20 }),
+    designsApi.list({ search: query.value, perPage: 20 }),
+    fabricsApi.list({ search: query.value, perPage: 20 }),
+    sewPostsApi.list({ search: query.value, perPage: 20 }),
   ]);
-  creators.value = fa;
-  designs.value = de;
-  fabrics.value = fb;
-  posts.value = po;
+  creators.value = fa.data;
+  designs.value = de.data;
+  fabrics.value = fb.data;
+  posts.value = po.data;
   loading.value = false;
 }
 

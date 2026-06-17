@@ -1,15 +1,19 @@
 <script setup lang="ts">
 import { onBeforeMount, watch } from 'vue';
-import { RouterView } from 'vue-router';
+import { RouterView, useRouter } from 'vue-router';
 import AppToastHost from '@/components/ui/AppToastHost.vue';
 import CoinBurstHost from '@/components/gamification/CoinBurstHost.vue';
 import GamificationHost from '@/components/gamification/GamificationHost.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useGamificationStore } from '@/stores/gamification';
 import { initImages } from './utils/images';
+import { setUnauthorizedHandler } from './services/alova';
+import { setUnauthorizedHandler as setAxiosUnauthorizedHandler } from './services/axios';
+import { clearToken } from './services/token';
 
 const auth = useAuthStore();
 const game = useGamificationStore();
+const router = useRouter();
 onBeforeMount(async () => {
   await initImages();
 });
@@ -46,6 +50,16 @@ watch(
   () => [auth.user?.id, auth.role],
   () => syncGamification(),
 );
+
+setUnauthorizedHandler(() => {
+  clearToken();
+  router.replace({ name: 'auth.login' });
+});
+
+setAxiosUnauthorizedHandler(() => {
+  clearToken();
+  router.replace({ name: 'auth.login' });
+});
 </script>
 
 <template>

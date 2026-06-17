@@ -1,32 +1,57 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppBadge from '@/components/ui/AppBadge.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import { catalogsApi } from '@/services/api/catalogs';
+import { creatorsApi } from '@/services/api/creators';
 import { designsApi } from '@/services/api/designs';
 import { landscapeImage } from '@/utils/images';
-import type { Catalog, Creator, Design } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
 
-const catalog = ref<Catalog | null>(null);
-const creator = ref<Creator | null>(null);
-const designs = ref<Design[]>([]);
-const loading = ref(true);
+// Catalog: load on mount by route param. `detail()` now returns
+// `{ catalog, creator: null }` and THROWS on 404 (surfaced via `error`).
+const {
+  data: catalogResult,
+  loading: catalogLoading,
+  onSuccess: onCatalogSuccess,
+} = useRequest(() => catalogsApi.detail(route.params.id as string), { immediate: true });
 
-onMounted(async () => {
-  loading.value = true;
-  const result = await catalogsApi.detail(route.params.id as string);
-  if (result) {
-    catalog.value = result.catalog;
-    creator.value = result.creator;
-    designs.value = await designsApi.inCatalog(result.catalog.id);
+const catalog = computed(() => catalogResult.value?.catalog ?? null);
+
+// Designs in the catalog — fired once the catalog resolves. `inCatalog` now
+// returns a `Paginated<Design>` envelope, so unwrap `.data` for the template.
+const { data: designsRes, send: loadDesigns } = useRequest(
+  (catalogId: string) => designsApi.inCatalog(catalogId, { perPage: 24 }),
+  { immediate: false },
+);
+const designs = computed(() => designsRes.value?.data ?? []);
+
+// Creator — the catalog route no longer embeds it, so resolve it separately
+// from `catalog.creatorId` once the catalog loads.
+const {
+  data: creator,
+  loading: creatorLoading,
+  send: loadCreator,
+} = useRequest((creatorId: string) => creatorsApi.detail(creatorId), { immediate: false });
+
+// The template gates the body on `catalog && creator` and otherwise shows
+// "not found", so keep the loading spinner up until the creator resolves too —
+// this avoids a "not found" flash in the window between the two requests.
+const loading = computed(
+  () => catalogLoading.value || (!!catalog.value && !creator.value && creatorLoading.value),
+);
+
+onCatalogSuccess(({ data }) => {
+  if (data?.catalog) {
+    void loadDesigns(data.catalog.id);
+    void loadCreator(data.catalog.creatorId);
   }
-  loading.value = false;
 });
 
 const isPremium = computed(() => catalog.value?.visibility === 'premium');

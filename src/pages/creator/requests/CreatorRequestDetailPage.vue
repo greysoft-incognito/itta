@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
-import { creatorInboxApi, type CreatorInboxItem } from '@/services/api/creator-inbox';
+import { creatorInboxApi } from '@/services/api/creator-inbox';
+import { useRequest } from '@/services/alova';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
@@ -15,15 +16,38 @@ const { track } = useGamificationTracker();
 const route = useRoute();
 const router = useRouter();
 
-const item = ref<CreatorInboxItem | null>(null);
-const loading = ref(true);
-const working = ref(false);
+const id = route.params.id as string;
 
-onMounted(async () => {
-  loading.value = true;
-  item.value = await creatorInboxApi.detail(route.params.id as string);
-  loading.value = false;
+const { data: item, loading } = useRequest(() => creatorInboxApi.detail(id), {
+  immediate: true,
 });
+
+const {
+  loading: accepting,
+  send: doAccept,
+  onSuccess: onAcceptSuccess,
+  onError: onAcceptError,
+} = useRequest(() => creatorInboxApi.accept(id), {
+  immediate: false,
+});
+const {
+  loading: declining,
+  send: doDecline,
+  onSuccess: onDeclineSuccess,
+  onError: onDeclineError,
+} = useRequest(() => creatorInboxApi.decline(id), {
+  immediate: false,
+});
+const {
+  loading: replying,
+  send: doReply,
+  onSuccess: onReplySuccess,
+  onError: onReplyError,
+} = useRequest(() => creatorInboxApi.reply(id), {
+  immediate: false,
+});
+
+const working = computed(() => accepting.value || declining.value || replying.value);
 
 function trackResponse(itemId: string) {
   track('request-responded', {
@@ -31,42 +55,40 @@ function trackResponse(itemId: string) {
     key: `respond-${itemId}`,
   });
 }
-async function accept() {
+
+onAcceptSuccess(({ data }) => {
+  item.value = data;
+  trackResponse(id);
+  ui.toast('Request accepted, Client notified', 'success');
+  void router.replace('/creator/jobs');
+});
+onAcceptError(() => ui.toast('Could not accept this request', 'error'));
+
+onDeclineSuccess(({ data }) => {
+  item.value = data;
+  trackResponse(id);
+  ui.toast('Request declined', 'info');
+  void router.replace('/creator/requests');
+});
+onDeclineError(() => ui.toast('Could not decline this request', 'error'));
+
+onReplySuccess(({ data }) => {
+  item.value = data;
+  trackResponse(id);
+});
+onReplyError(() => ui.toast('Could not send your reply', 'error'));
+
+function accept() {
   if (!item.value || working.value) return;
-  working.value = true;
-  try {
-    const id = item.value.id;
-    item.value = await creatorInboxApi.accept(id);
-    trackResponse(id);
-    ui.toast('Request accepted, Client notified', 'success');
-    await router.replace('/creator/jobs');
-  } finally {
-    working.value = false;
-  }
+  void doAccept();
 }
-async function decline() {
+function decline() {
   if (!item.value || working.value) return;
-  working.value = true;
-  try {
-    const id = item.value.id;
-    item.value = await creatorInboxApi.decline(id);
-    trackResponse(id);
-    ui.toast('Request declined', 'info');
-    await router.replace('/creator/requests');
-  } finally {
-    working.value = false;
-  }
+  void doDecline();
 }
-async function reply() {
+function reply() {
   if (!item.value || working.value) return;
-  working.value = true;
-  try {
-    const id = item.value.id;
-    item.value = await creatorInboxApi.reply(id);
-    trackResponse(id);
-  } finally {
-    working.value = false;
-  }
+  void doReply();
 }
 </script>
 

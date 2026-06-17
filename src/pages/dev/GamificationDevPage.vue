@@ -168,15 +168,15 @@ function applyReliability() {
       <div class="flex flex-wrap gap-1.5">
         <button
           class="px-2.5 py-1.5 rounded-btn text-[11px] font-semibold bg-white border border-line"
-          @click="game.spend('boost-post', 100)"
+          @click="game.spend('boost:sew-post')"
         >
           Boost post (−100)
         </button>
         <button
           class="px-2.5 py-1.5 rounded-btn text-[11px] font-semibold bg-white border border-line"
-          @click="game.spend('cosmetic-frame', 200)"
+          @click="game.spend('frame:gold')"
         >
-          Cosmetic frame (−200)
+          Cosmetic frame (−150)
         </button>
       </div>
     </section>

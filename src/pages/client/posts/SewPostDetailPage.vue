@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import HardStopPickerSheet from '@/components/domain/HardStopPickerSheet.vue';
+import { useRequest } from '@/services/alova';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { bidsApi } from '@/services/api/bids';
-import { notificationsApi } from '@/services/api/notifications';
 import { addDays } from '@/utils/deadline';
 import { postVisuals, type PostVisual } from '@/data/mock';
 import { useAuthStore } from '@/stores/auth';
@@ -31,18 +31,15 @@ const ui = useUiStore();
 const wishlist = useWishlistStore();
 const { track } = useGamificationTracker();
 
-const post = ref<SewPost | null>(null);
-const bids = ref<Bid[]>([]);
-const loading = ref(true);
+const { data: post, loading } = useRequest(
+  () => sewPostsApi.detail(route.params.id as string),
+  { immediate: true },
+);
 
-onMounted(async () => {
-  loading.value = true;
-  post.value = await sewPostsApi.detail(route.params.id as string);
-  if (post.value) {
-    bids.value = await bidsApi.listForPost(post.value.id);
-  }
-  loading.value = false;
-});
+const { data: bids, send: reloadBids } = useRequest(
+  () => bidsApi.listForPost(route.params.id as string),
+  { immediate: true, initialData: [] as Bid[] },
+);
 
 const isOwner = computed(() => !!post.value && post.value.clientId === auth.user?.id);
 const visuals = computed(() => (post.value ? postVisuals(post.value) : []));
@@ -77,19 +74,17 @@ function toggleFollow() {
   );
 }
 
-async function shortlist(id: string) {
-  const updated = await bidsApi.shortlist(id);
-  if (!updated) return;
-  bids.value = bids.value.map((b) => (b.id === id ? updated : b));
-  notificationsApi.push({
-    recipientRole: 'creator',
-    kind: 'bid',
-    title: 'Your bid was shortlisted',
-    body: `${post.value?.clientName ?? 'A Client'} is reviewing your bid.`,
-    href: post.value ? `/creator/sew-posts/${post.value.id}` : undefined,
-    iconTone: 'gold',
-  });
+const { send: sendShortlist, onSuccess: onShortlistSuccess, onError: onShortlistError } =
+  useRequest((id: string) => bidsApi.shortlist(id), { immediate: false });
+
+onShortlistSuccess(({ data: updated }) => {
+  bids.value = bids.value.map((b) => (b.id === updated.id ? updated : b));
   ui.toast(`Shortlisted ${updated.creatorName}`, 'success');
+});
+onShortlistError(() => ui.toast('Could not shortlist that bid', 'error'));
+
+function shortlist(id: string) {
+  void sendShortlist(id);
 }
 // Bid acceptance is gated on the Client picking a hard-stop date.
 const pendingBid = ref<Bid | null>(null);
@@ -105,18 +100,27 @@ function startAccept(bid: Bid) {
   showHardStop.value = true;
 }
 
-async function confirmAccept(hardStopDate: string) {
-  if (!pendingBid.value) return;
-  const result = await bidsApi.accept(pendingBid.value.id, { hardStopDate });
+const { send: sendAccept, onSuccess: onAcceptSuccess, onError: onAcceptError } = useRequest(
+  (bidId: string, hardStopDate: string) => bidsApi.accept(bidId, { hardStopDate }),
+  { immediate: false },
+);
+
+onAcceptSuccess(({ data: result }) => {
   pendingBid.value = null;
-  if (!result) return;
-  if (post.value) bids.value = await bidsApi.listForPost(post.value.id);
+  if (!result.order) return;
+  void reloadBids();
   track('order-placed', {
     forRole: 'client',
     key: `order-placed-${result.order.id}`,
   });
   ui.toast(`Accepted ${result.bid.creatorName}, order created`, 'success');
-  await router.push(`/client/orders/${result.order.id}`);
+  void router.push(`/client/orders/${result.order.id}`);
+});
+onAcceptError(() => ui.toast('Could not accept the bid', 'error'));
+
+function confirmAccept(hardStopDate: string) {
+  if (!pendingBid.value) return;
+  void sendAccept(pendingBid.value.id, hardStopDate);
 }
 </script>
 

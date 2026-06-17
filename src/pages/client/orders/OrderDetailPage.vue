@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed } from 'vue';
+import { useRequest } from '@/services/alova';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
@@ -9,7 +10,6 @@ import IconCheck from '@/components/icons/IconCheck.vue';
 import IconStar from '@/components/icons/IconStar.vue';
 import { ordersApi } from '@/services/api/orders';
 import { extensionsApi } from '@/services/api/extensions';
-import { notificationsApi } from '@/services/api/notifications';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
@@ -18,9 +18,43 @@ import type { Order } from '@/types/domain';
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
-const order = ref<Order | null>(null);
-const loading = ref(true);
-const acting = ref(false);
+
+const { data: order, loading } = useRequest(
+  () => ordersApi.detail(route.params.id as string),
+  { immediate: true },
+);
+
+const {
+  loading: approving,
+  send: doApprove,
+  onSuccess: onApproveSuccess,
+  onError: onApproveError,
+} = useRequest(
+  (payload: Parameters<typeof extensionsApi.approve>[0]) => extensionsApi.approve(payload),
+  { immediate: false },
+);
+onApproveSuccess(({ data: updated }) => {
+  order.value = { ...updated };
+  ui.toast('Extension approved', 'success');
+});
+onApproveError(() => ui.toast('Could not approve the extension', 'error'));
+
+const {
+  loading: denying,
+  send: doDeny,
+  onSuccess: onDenySuccess,
+  onError: onDenyError,
+} = useRequest(
+  (payload: Parameters<typeof extensionsApi.deny>[0]) => extensionsApi.deny(payload),
+  { immediate: false },
+);
+onDenySuccess(({ data: updated }) => {
+  order.value = { ...updated };
+  ui.toast('Extension denied', 'info');
+});
+onDenyError(() => ui.toast('Could not deny the extension', 'error'));
+
+const acting = computed(() => approving.value || denying.value);
 
 const deadline = computed(() => (order.value ? orderDeadline(order.value) : null));
 const deadlineMeta = computed(() => (deadline.value ? deadlineStateLabel(deadline.value.state) : null));
@@ -35,12 +69,6 @@ const extensionOvershoots = computed(() => {
   );
 });
 
-onMounted(async () => {
-  loading.value = true;
-  order.value = await ordersApi.detail(route.params.id as string);
-  loading.value = false;
-});
-
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, {
     weekday: 'short',
@@ -49,28 +77,15 @@ function fmtDate(iso: string) {
   });
 }
 
-async function approveExtension(pushHardStop: boolean) {
+function approveExtension(pushHardStop: boolean) {
   if (!order.value || !pendingExtension.value || acting.value) return;
-  acting.value = true;
   const ext = pendingExtension.value;
   const newHardStopDate = pushHardStop ? ext.toPromisedDate : undefined;
-  const updated = await extensionsApi.approve({
+  void doApprove({
     orderId: order.value.id,
     extensionId: ext.id,
     newHardStopDate,
   });
-  acting.value = false;
-  if (!updated) return;
-  order.value = { ...updated };
-  notificationsApi.push({
-    recipientRole: 'creator',
-    kind: 'order',
-    title: 'Extension approved',
-    body: `New promise: ${fmtDate(ext.toPromisedDate)}`,
-    href: `/creator/jobs/${order.value.id}`,
-    iconTone: 'teal',
-  });
-  ui.toast('Extension approved', 'success');
 }
 
 // CTA helpers for the BottomActionBar.
@@ -94,26 +109,13 @@ function confirmReceived() {
   goReview();
 }
 
-async function denyExtension() {
+function denyExtension() {
   if (!order.value || !pendingExtension.value || acting.value) return;
-  acting.value = true;
   const ext = pendingExtension.value;
-  const updated = await extensionsApi.deny({
+  void doDeny({
     orderId: order.value.id,
     extensionId: ext.id,
   });
-  acting.value = false;
-  if (!updated) return;
-  order.value = { ...updated };
-  notificationsApi.push({
-    recipientRole: 'creator',
-    kind: 'order',
-    title: 'Extension denied',
-    body: `Current deadlines stand. Deliver by ${fmtDate(order.value.hardStopDate ?? '')}.`,
-    href: `/creator/jobs/${order.value.id}`,
-    iconTone: 'coral',
-  });
-  ui.toast('Extension denied', 'info');
 }
 
 const statusLabel = computed((): string => {

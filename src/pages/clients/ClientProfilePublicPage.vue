@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Public Client profile, viewable by anyone authenticated. Surfaces avatar, follow count,
 // follow button, location, fashion ID, and the Client's public posts (read-only entry).
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
@@ -9,11 +9,12 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import SewPostCard from '@/components/domain/SewPostCard.vue';
 import { findClient } from '@/data/mock';
 import { sewPostsApi } from '@/services/api/sew-posts';
+import { useRequest } from '@/services/alova';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useRouter } from 'vue-router';
-import type { Client, SewPost } from '@/types/domain';
+import type { Client } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -21,19 +22,17 @@ const auth = useAuthStore();
 const ui = useUiStore();
 const wishlist = useWishlistStore();
 
-const client = ref<Client | null>(null);
-const posts = ref<SewPost[]>([]);
-const loading = ref(true);
+// Client identity still resolves synchronously from the mock directory; only the
+// posts fetch goes through Alova.
+const client = ref<Client | null>(findClient(route.params.id as string) ?? null);
 
-onMounted(async () => {
-  loading.value = true;
-  const id = route.params.id as string;
-  client.value = findClient(id) ?? null;
-  if (client.value) {
-    posts.value = await sewPostsApi.listByClient(client.value.id);
-  }
-  loading.value = false;
-});
+const { data: res, loading } = useRequest(
+  () => sewPostsApi.listByClient(client.value!.id, { perPage: 24 }),
+  {
+    immediate: client.value != null,
+  },
+);
+const posts = computed(() => res.value?.data ?? []);
 
 const isSelf = computed(() => client.value?.id === auth.user?.id);
 const isFollowing = computed(() => (client.value ? wishlist.hasClient(client.value.id) : false));

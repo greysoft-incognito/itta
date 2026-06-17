@@ -6,6 +6,7 @@
 // the only structured contact channel for in-flight issues.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -36,15 +37,78 @@ const orderId = computed(() => route.params.id as string);
 const role = computed(() => auth.role);
 
 const order = ref<Order | null>(null);
-const dispute = ref<Dispute | null>(null);
-const loading = ref(true);
-const posting = ref(false);
+
+// Dispute fetch bound to its Method via useRequest (manual-fire via send from
+// refresh()/polling; also fires immediately on mount). `dispute` keeps its name.
+const {
+  data: dispute,
+  loading: disputeLoading,
+  send: fetchDispute,
+} = useRequest(() => disputesApi.forOrder(orderId.value), { immediate: true });
+
+// Preserve the original loading semantics: only show the full-screen loader on
+// the first load (no order/dispute yet), not on every 4s poll refresh.
+const loading = computed(
+  () => disputeLoading.value && !order.value && !dispute.value,
+);
+
+// Post-reply action. `posting` preserves the template name. Success/error
+// follow-up runs in the Alova callbacks below (fired via `void doPostReply`).
+const {
+  loading: posting,
+  send: doPostReply,
+  onSuccess: onPostReplySuccess,
+  onError: onPostReplyError,
+} = useRequest(
+  (body: string, photos?: string[]) =>
+    disputesApi.post(dispute.value!.id, body, photos),
+  { immediate: false },
+);
+
+onPostReplySuccess(({ data: updated }) => {
+  dispute.value = updated;
+  replyBody.value = '';
+  replyPhotos.value = [];
+  showPhotoUploader.value = false;
+  void nextTick(scrollToBottom);
+});
+onPostReplyError(({ error }) => {
+  ui.toast(error instanceof Error ? error.message : 'Could not send reply', 'error');
+});
 
 // Open-form state
 const category = ref<DisputeCategory>('late-delivery');
 const openingBody = ref('');
 const openingPhotos = ref<string[]>([]);
-const submitting = ref(false);
+
+// Open-dispute action. `submitting` preserves the template name. Success/error
+// follow-up runs in the Alova callbacks below (fired via `void doOpenDispute`).
+const {
+  loading: submitting,
+  send: doOpenDispute,
+  onSuccess: onOpenDisputeSuccess,
+  onError: onOpenDisputeError,
+} = useRequest(
+  () =>
+    disputesApi.open({
+      orderId: orderId.value,
+      category: category.value,
+      body: openingBody.value.trim(),
+      photos: openingPhotos.value.length ? openingPhotos.value : undefined,
+    }),
+  { immediate: false },
+);
+
+onOpenDisputeSuccess(({ data: opened }) => {
+  dispute.value = opened;
+  ui.toast('Dispute opened. A moderator will respond shortly.', 'success');
+  openingBody.value = '';
+  openingPhotos.value = [];
+  void nextTick(scrollToBottom);
+});
+onOpenDisputeError(({ error }) => {
+  ui.toast(error instanceof Error ? error.message : 'Could not open dispute', 'error');
+});
 
 // Reply input
 const replyBody = ref('');
@@ -56,7 +120,9 @@ const scrollEl = ref<HTMLElement | null>(null);
 let pollTimer: ReturnType<typeof setInterval> | null = null;
 
 onMounted(async () => {
-  await refresh();
+  // The dispute fetch fires automatically (immediate: true); fetch the order
+  // alongside it for the first paint, then poll both every 4s.
+  order.value = await ordersApi.detail(orderId.value);
   pollTimer = setInterval(refresh, 4_000);
 });
 function teardown() {
@@ -66,15 +132,12 @@ function teardown() {
 onBeforeUnmount(teardown);
 
 async function refresh() {
-  loading.value = !order.value && !dispute.value;
+  const wasLength = dispute.value?.messages.length ?? -1;
   const [o, d] = await Promise.all([
     ordersApi.detail(orderId.value),
-    disputesApi.forOrder(orderId.value),
+    fetchDispute(),
   ]);
   order.value = o;
-  const wasLength = dispute.value?.messages.length ?? -1;
-  dispute.value = d;
-  loading.value = false;
   if (d && d.messages.length !== wasLength) {
     void nextTick(scrollToBottom);
   }
@@ -116,46 +179,17 @@ const categoryOptions: DisputeCategory[] = [
   'other',
 ];
 
-async function openDispute() {
+function openDispute() {
   if (!openingBody.value.trim() || submitting.value) return;
-  submitting.value = true;
-  try {
-    const d = await disputesApi.open({
-      orderId: orderId.value,
-      category: category.value,
-      body: openingBody.value.trim(),
-      photos: openingPhotos.value.length ? openingPhotos.value : undefined,
-    });
-    dispute.value = d;
-    ui.toast('Dispute opened. A moderator will respond shortly.', 'success');
-    openingBody.value = '';
-    openingPhotos.value = [];
-    void nextTick(scrollToBottom);
-  } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not open dispute', 'error');
-  } finally {
-    submitting.value = false;
-  }
+  void doOpenDispute();
 }
 
-async function postReply() {
+function postReply() {
   if (!dispute.value || !replyBody.value.trim() || posting.value) return;
-  posting.value = true;
-  try {
-    await disputesApi.post(
-      dispute.value.id,
-      replyBody.value.trim(),
-      replyPhotos.value.length ? replyPhotos.value : undefined,
-    );
-    replyBody.value = '';
-    replyPhotos.value = [];
-    showPhotoUploader.value = false;
-    await refresh();
-  } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not send reply', 'error');
-  } finally {
-    posting.value = false;
-  }
+  void doPostReply(
+    replyBody.value.trim(),
+    replyPhotos.value.length ? replyPhotos.value : undefined,
+  );
 }
 
 function partyMeta(m: DisputeMessage) {

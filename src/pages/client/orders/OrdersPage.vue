@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import HeroDecor from '@/components/layout/HeroDecor.vue';
@@ -8,19 +8,17 @@ import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import OrderCardSkeleton from '@/components/skeletons/OrderCardSkeleton.vue';
 import { ordersApi } from '@/services/api/orders';
+import { useRequest } from '@/services/alova';
 import { formatNaira } from '@/utils/format';
-import type { Order } from '@/types/domain';
 
 const router = useRouter();
-const orders = ref<Order[]>([]);
-const loading = ref(true);
 const tab = ref<'active' | 'completed' | 'disputes'>('active');
 
-onMounted(async () => {
-  loading.value = true;
-  orders.value = await ordersApi.list();
-  loading.value = false;
+const { data: res, loading } = useRequest(() => ordersApi.list({ perPage: 50 }), {
+  immediate: true,
 });
+
+const orders = computed(() => res.value?.data ?? []);
 
 const filtered = computed(() => {
   if (tab.value === 'active') return orders.value.filter((o) => o.status === 'active');

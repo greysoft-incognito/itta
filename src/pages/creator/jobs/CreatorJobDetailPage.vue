@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
+import { useRequest } from '@/services/alova';
 import { useRoute, RouterLink } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
@@ -9,20 +10,21 @@ import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import { ordersApi } from '@/services/api/orders';
 import { extensionsApi } from '@/services/api/extensions';
-import { notificationsApi } from '@/services/api/notifications';
 import ExtensionRequestSheet from '@/components/domain/ExtensionRequestSheet.vue';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
-import type { Order, MilestoneStage } from '@/types/domain';
+import type { MilestoneStage } from '@/types/domain';
 
 const ui = useUiStore();
 const { track } = useGamificationTracker();
 
 const route = useRoute();
-const order = ref<Order | null>(null);
-const loading = ref(true);
+const { data: order, loading } = useRequest(
+  () => ordersApi.detail(route.params.id as string),
+  { immediate: true },
+);
 
 const deadline = computed(() => (order.value ? orderDeadline(order.value) : null));
 const deadlineMeta = computed(() => (deadline.value ? deadlineStateLabel(deadline.value.state) : null));
@@ -31,12 +33,6 @@ const showUpdate = ref(false);
 const noteInput = ref('');
 const photoInput = ref<string[]>([]);
 const saving = ref(false);
-
-onMounted(async () => {
-  loading.value = true;
-  order.value = await ordersApi.detail(route.params.id as string);
-  loading.value = false;
-});
 
 const stageOrder: MilestoneStage[] = [
   'request-accepted',
@@ -118,28 +114,29 @@ const canRequestExtension = computed(() => {
   return deadline.value.state !== 'on-track';
 });
 
-async function submitExtension(payload: { toPromisedDate: string; reason: string }) {
+const {
+  send: requestExtension,
+  onSuccess: onExtensionSuccess,
+  onError: onExtensionError,
+} = useRequest(
+  (input: { orderId: string; toPromisedDate: string; reason?: string }) =>
+    extensionsApi.request(input),
+  { immediate: false },
+);
+
+onExtensionSuccess(({ data: updated }) => {
+  order.value = updated;
+  ui.toast('Extension request sent', 'success');
+});
+onExtensionError(() => ui.toast('Could not create extension request', 'error'));
+
+function submitExtension(payload: { toPromisedDate: string; reason: string }) {
   if (!order.value) return;
-  const req = await extensionsApi.request({
+  void requestExtension({
     orderId: order.value.id,
     toPromisedDate: payload.toPromisedDate,
     reason: payload.reason || undefined,
   });
-  if (!req) {
-    ui.toast('Could not create extension request', 'error');
-    return;
-  }
-  // Refresh
-  order.value = await ordersApi.detail(order.value.id);
-  notificationsApi.push({
-    recipientRole: 'client',
-    kind: 'order',
-    title: 'Extension request',
-    body: `${order.value?.creatorName ?? 'Your tailor'} needs more time on ${order.value?.title ?? 'your order'}.`,
-    href: `/client/orders/${order.value?.id}`,
-    iconTone: 'gold',
-  });
-  ui.toast('Extension request sent', 'success');
 }
 </script>
 

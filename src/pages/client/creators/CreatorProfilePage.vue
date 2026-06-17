@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
@@ -7,6 +7,7 @@ import AppAvatar from '@/components/ui/AppAvatar.vue';
 import CatalogCard from '@/components/domain/CatalogCard.vue';
 import VerifiedBadge from '@/components/domain/VerifiedBadge.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
+import { useRequest } from '@/services/alova';
 import { creatorsApi } from '@/services/api/creators';
 import { formatTimeAgo } from '@/utils/format';
 import { squareImage } from '@/utils/images';
@@ -16,7 +17,6 @@ import { useUiStore } from '@/stores/ui';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { dayKey } from '@/utils/gamification';
-import type { Creator, PortfolioItem, Review } from '@/types/domain';
 
 const auth = useAuthStore();
 const { track } = useGamificationTracker();
@@ -26,31 +26,31 @@ const wishlist = useWishlistStore();
 const route = useRoute();
 const router = useRouter();
 
-const creator = ref<Creator | null>(null);
-const loading = ref(true);
+const id = route.params.id as string;
 const tab = ref<'portfolio' | 'catalogs' | 'reviews'>('portfolio');
-const portfolio = ref<PortfolioItem[]>([]);
-const reviews = ref<Review[]>([]);
 
-onMounted(async () => {
-  loading.value = true;
-  const id = route.params.id as string;
-  creator.value = await creatorsApi.detail(id);
-  if (creator.value) {
-    if (creator.value.id !== auth.user?.id) {
-      track('creator-viewed', {
-        forRole: 'client',
-        key: `viewed-${id}-${dayKey(Date.now())}`,
-      });
-    }
-    const [p, r] = await Promise.all([
-      creatorsApi.portfolio(creator.value.id),
-      creatorsApi.reviews(creator.value.id),
-    ]);
-    portfolio.value = p;
-    reviews.value = r;
+// Single-object detail starts null (template guards with v-if); detail() throws
+// on 404 — `error` flips and the template falls through to "not found".
+const {
+  data: creator,
+  loading,
+} = useRequest(() => creatorsApi.detail(id), { immediate: true }).onSuccess(({ data }) => {
+  if (data && data.id !== auth.user?.id) {
+    track('creator-viewed', {
+      forRole: 'client',
+      key: `viewed-${id}-${dayKey(Date.now())}`,
+    });
   }
-  loading.value = false;
+});
+
+// Related lists fire in parallel with the detail request (route `id` === creator id).
+const { data: portfolio } = useRequest(() => creatorsApi.portfolio(id), {
+  immediate: true,
+  initialData: [],
+});
+const { data: reviews } = useRequest(() => creatorsApi.reviews(id), {
+  immediate: true,
+  initialData: [],
 });
 
 const specStr = computed(() => (creator.value?.specialisms ?? []).join(' · '));

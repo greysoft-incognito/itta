@@ -1,13 +1,13 @@
-// Extension request flow (Round 9, Track G).
+// Order deadline-extension flow, wired to itta-api via Alova.
 //
-// Mock implementation that mutates the in-memory order. Real backend will
-// own scheduling + transactional approval (see BACKEND_TODO.md).
+// The assigned creator requests an extension (one pending at a time); the client
+// approves or denies it. Each backend route returns the full updated order
+// (the promised date / hard stop shift happens server-side), so callers adopt
+// the returned order directly.
 
-import type { ExtensionRequest, Order } from '@/types/domain';
-import { findOrder } from '@/data/mock';
-
-const delay = (ms = 200) => new Promise((r) => setTimeout(r, ms));
-const uid = () => `ext-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+import { alova } from '@/services/alova';
+import type { ApiResponse } from '@/services/alova';
+import type { Order } from '@/types/domain';
 
 export interface RequestExtensionInput {
   orderId: string;
@@ -28,55 +28,24 @@ export interface DenyExtensionInput {
 }
 
 export const extensionsApi = {
-  async request(input: RequestExtensionInput): Promise<ExtensionRequest | null> {
-    await delay();
-    const order = findOrder(input.orderId);
-    if (!order) return null;
-    if (!order.extensions) order.extensions = [];
-    // Only one pending request at a time
-    if (order.extensions.some((e) => e.status === 'pending')) return null;
-    const req: ExtensionRequest = {
-      id: uid(),
-      orderId: input.orderId,
-      fromPromisedDate:
-        order.promisedDate ?? order.startedAt,
-      toPromisedDate: input.toPromisedDate,
-      reason: input.reason,
-      requestedAt: new Date().toISOString(),
-      status: 'pending',
-    };
-    order.extensions.push(req);
-    return req;
-  },
+  request: (input: RequestExtensionInput) =>
+    alova.Post<Order, ApiResponse<Order>>(
+      `/orders/${input.orderId}/extensions`,
+      { toPromisedDate: input.toPromisedDate, reason: input.reason },
+      { transform: (res) => res.data },
+    ),
 
-  async approve(input: ApproveExtensionInput): Promise<Order | null> {
-    await delay();
-    const order = findOrder(input.orderId);
-    if (!order || !order.extensions) return null;
-    const ext = order.extensions.find((e) => e.id === input.extensionId);
-    if (!ext || ext.status !== 'pending') return null;
-    ext.status = 'approved';
-    ext.respondedAt = new Date().toISOString();
-    ext.sewerNote = input.sewerNote;
-    if (input.newHardStopDate) {
-      ext.newHardStopDate = input.newHardStopDate;
-      order.hardStopDate = input.newHardStopDate;
-    }
-    // Shift the active promised date, the original is preserved on the order
-    // (originalPromisedDate) for reliability/honesty audit.
-    order.promisedDate = ext.toPromisedDate;
-    return order;
-  },
+  approve: (input: ApproveExtensionInput) =>
+    alova.Patch<Order, ApiResponse<Order>>(
+      `/orders/${input.orderId}/extensions/${input.extensionId}/approve`,
+      { newHardStopDate: input.newHardStopDate, sewerNote: input.sewerNote },
+      { transform: (res) => res.data },
+    ),
 
-  async deny(input: DenyExtensionInput): Promise<Order | null> {
-    await delay();
-    const order = findOrder(input.orderId);
-    if (!order || !order.extensions) return null;
-    const ext = order.extensions.find((e) => e.id === input.extensionId);
-    if (!ext || ext.status !== 'pending') return null;
-    ext.status = 'denied';
-    ext.respondedAt = new Date().toISOString();
-    ext.sewerNote = input.sewerNote;
-    return order;
-  },
+  deny: (input: DenyExtensionInput) =>
+    alova.Patch<Order, ApiResponse<Order>>(
+      `/orders/${input.orderId}/extensions/${input.extensionId}/deny`,
+      { sewerNote: input.sewerNote },
+      { transform: (res) => res.data },
+    ),
 };

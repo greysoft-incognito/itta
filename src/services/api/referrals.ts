@@ -1,12 +1,9 @@
-// Referrals API (Round 9, Track C / Phase 4).
-// Mock-side surface; server will own attribution + fraud checks in prod
-// (see BACKEND_TODO.md).
+// Referrals API (Phase 10 migration).
+// Server owns attribution + fraud checks; this surface is read-only.
 
+import { alova } from '@/services/alova';
+import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
 import type { ReferralRecord } from '@/types/domain';
-import { mockReferrals, referralsForUser } from '@/data/mock';
-
-const delay = (ms = 180) => new Promise((r) => setTimeout(r, ms));
-const uid = () => `ref-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;
 
 export interface ReferralStats {
   pending: number;
@@ -15,36 +12,29 @@ export interface ReferralStats {
 }
 
 export const referralsApi = {
-  async list(userId: string): Promise<ReferralRecord[]> {
-    await delay();
-    return referralsForUser(userId);
-  },
+  // GET /me/referrals — the user's attributed referrals (auth-scoped server-side).
+  // `userId` is retained for signature compatibility; the server derives the user
+  // from the authenticated session. Paginated — drive with `usePagination`.
+  list: (_userId: string, page?: PageParams) =>
+    alova.Get<Paginated<ReferralRecord>>('/me/referrals', { params: page }),
 
-  async stats(userId: string): Promise<ReferralStats> {
-    await delay(60);
-    const list = referralsForUser(userId);
-    return {
-      pending: list.filter((r) => r.status === 'pending').length,
-      converted: list.filter((r) => r.status === 'converted').length,
-      coinsEarned: list.reduce((sum, r) => sum + r.coinsAwarded, 0),
-    };
-  },
+  // GET /me/referrals/stats — pending/converted counts and coins earned.
+  stats: (_userId: string) =>
+    alova.Get<ReferralStats, ApiResponse<ReferralStats>>('/me/referrals/stats', {
+      transform: (res) => res.data,
+    }),
 
-  /** Generate a new shareable referral record (anti-fraud lives server-side). */
-  async create(
+  // TODO(no-route): no backend route for creating/generating a referral record;
+  // attribution + code issuance are server-owned (signup/first-paid-order). The
+  // shareable code is available via GET /me/referrals/code, not a create call.
+  create: (
     referrerId: string,
     code: string,
-  ): Promise<ReferralRecord> {
-    await delay();
-    const rec: ReferralRecord = {
-      id: uid(),
-      referrerId,
-      code,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-      coinsAwarded: 0,
-    };
-    mockReferrals.unshift(rec);
-    return rec;
+  ): Promise<ReferralRecord> => {
+    void referrerId;
+    void code;
+    return Promise.reject(
+      new Error('referralsApi.create has no backend route (server-owned attribution)'),
+    );
   },
 };

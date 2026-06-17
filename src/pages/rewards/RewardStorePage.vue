@@ -35,26 +35,20 @@ function pick(item: StoreItem) {
   showSpend.value = true;
 }
 
-function onConfirm(item: StoreItem) {
-  const ok = game.spend(item.id, item.price);
+async function onConfirm(item: StoreItem) {
+  // The server validates coins, applies the purchase effect (cosmetic / boost /
+  // streak freeze) and returns the updated profile + inventory.
+  const ok = await game.spend(item.id);
   showSpend.value = false;
   if (!ok) {
     ui.toast('Not enough coins', 'error');
     return;
   }
-  // Grant the appropriate inventory effect.
   if (item.category === 'cosmetic') {
-    game.grantCosmetic(item.id, true);
     ui.toast(`Equipped: ${item.name}`, 'coin');
   } else if (item.id === 'util:freeze') {
-    game.addStreakFreeze(1);
     ui.toast('+1 streak freeze', 'coin');
   } else if (item.category === 'boost') {
-    game.activateBoost(
-      item.id === 'boost:sew-post' ? 'sew-post' : 'creator-listing',
-      'pending', // user picks target from the relevant detail page later
-      24,
-    );
     ui.toast(`${item.name}, apply it from a post or listing`, 'coin');
   } else {
     ui.toast(`${item.name} unlocked`, 'coin');

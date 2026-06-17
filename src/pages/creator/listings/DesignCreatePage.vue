@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
+import { useRequest, useForm } from 'alova/client';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
-import { createDesign } from '@/data/mock';
 import { creatorsApi } from '@/services/api/creators';
+import { designsApi } from '@/services/api/designs';
 import { useUiStore } from '@/stores/ui';
-import type { Catalog } from '@/types/domain';
 
 const router = useRouter();
 const ui = useUiStore();
@@ -20,33 +20,52 @@ const title = ref('');
 const price = ref('');
 const catalogId = ref('');
 const photos = ref<string[]>([]);
-const catalogs = ref<Catalog[]>([]);
-const saving = ref(false);
+
+// Incidental load of the creator (for their catalogs) via useRequest. `data`
+// starts undefined until the request resolves, so guard with `?.`.
+const { data: me } = useRequest(() => creatorsApi.detail(MY_ID), { immediate: true });
+
+const catalogs = computed(() => me.value?.catalogs ?? []);
+
+// Default the catalog selection to the first one once catalogs arrive.
+watch(catalogs, (list) => {
+  if (!catalogId.value && list.length) catalogId.value = list[0]!.id;
+});
 
 const selectedCatalog = computed(() => catalogs.value.find((c) => c.id === catalogId.value));
 const isPremium = computed(() => selectedCatalog.value?.visibility === 'premium');
 
-onMounted(async () => {
-  const me = await creatorsApi.detail(MY_ID);
-  catalogs.value = me?.catalogs ?? [];
-  if (catalogs.value.length) catalogId.value = catalogs.value[0]!.id;
-});
+// Publishing the design via the Alova form hook. Media are plain URL strings
+// from PhotoUploader (no file upload), so this rides the default fetch instance.
+const { send: save, loading: saving, onSuccess, onError } = useForm(
+  () =>
+    designsApi.create({
+      title: title.value.trim(),
+      catalogId: catalogId.value,
+      price: Number(price.value) || 0,
+      isPremium: isPremium.value,
+      images: photos.value,
+      imageUrl: photos.value[0],
+    }),
+  {
+    immediate: false,
+    middleware(_, next) {
+      // Pre-flight guard: need a name and a catalog before we hit the API.
+      if (!title.value.trim() || !catalogId.value || saving.value) return;
+      return next();
+    },
+  },
+);
 
-async function save() {
-  if (!title.value.trim() || !catalogId.value || saving.value) return;
-  saving.value = true;
-  await new Promise((r) => setTimeout(r, 300));
-  createDesign(MY_ID, {
-    title: title.value.trim(),
-    catalogId: catalogId.value,
-    price: Number(price.value) || 0,
-    isPremium: isPremium.value,
-    photos: photos.value,
-  });
-  saving.value = false;
+onSuccess(async () => {
   ui.toast('Design published', 'success');
   await router.replace('/creator/listings');
-}
+});
+
+onError(({ error }) => {
+  // Surfaces 422 ValidationException message (and any other request error).
+  ui.toast((error as Error)?.message || 'Could not publish design', 'error');
+});
 </script>
 
 <template>

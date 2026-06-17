@@ -23,7 +23,6 @@ export interface TrackOpts {
   /** Idempotency key, replays of the same source action drop. */
   key?: string;
   meta?: Record<string, string | number | boolean>;
-  at?: string;
   /** Restrict to a role, silent no-op if signed-in user is the other side. */
   forRole?: UserRole;
   /** Suppress the per-earn toast (caller will surface coins their own way). */
@@ -70,7 +69,7 @@ export function useGamificationTracker() {
       claimable: game.claimableCount,
       tierKey: game.profile.tierKey,
     };
-    game.track(type, { key: opts.key, meta: opts.meta, at: opts.at });
+    game.track(type, { key: opts.key, meta: opts.meta });
     const after = {
       coins: game.coins,
       xp: game.xp,

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // Marketplace product page, e-commerce layout shared across ready-made / fabric / accessory.
 // Carousel up, details below: title · rating · sold · price · variants · size · qty · total.
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { useWatcher, useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -19,51 +20,70 @@ import RelatedProductsRail, {
 } from '@/components/product/RelatedProductsRail.vue';
 import { marketApi } from '@/services/api/market';
 import { creatorsApi } from '@/services/api/creators';
-import { findProductReviews, relatedMarketProducts } from '@/data/mock';
+import { findProductReviews } from '@/data/mock';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import { squareImage, designImage } from '@/utils/images';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
-import type { MarketProduct, Creator, ProductReview } from '@/types/domain';
+import type { MarketProduct, ProductReview } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
 
-const product = ref<MarketProduct | null>(null);
+const id = computed(() => route.params.id as string);
+
+// Detail: starts null; a 404 throws so `data` stays null → template's v-else
+// renders the "Product not found" state.
+const { data: product, loading } = useWatcher(() => marketApi.detail(id.value), [id], {
+  immediate: true,
+});
+
+// Related products from the API, mapped to the rail's RelatedItem shape.
+const { data: relatedRaw } = useWatcher(() => marketApi.related(id.value), [id], {
+  immediate: true,
+  initialData: [] as MarketProduct[],
+});
+const related = computed<RelatedItem[]>(() =>
+  relatedRaw.value.map((p) => ({
+    id: p.id,
+    title: p.name,
+    price: p.price,
+    swatch: p.swatch,
+    imageUrl: p.imageUrl,
+    rating: p.rating,
+    kind: 'market',
+  })),
+);
+
 const reviews = ref<ProductReview[]>([]);
-const related = ref<RelatedItem[]>([]);
-const loading = ref(true);
 
 const quantity = ref(1);
 const chosenSize = ref<string | null>(null);
 const chosenVariant = ref<string | null>(null);
 
 const showShipSheet = ref(false);
-const creators = ref<Creator[]>([]);
 const chosenCreatorId = ref<string | null>(null);
 
-onMounted(async () => {
-  loading.value = true;
-  product.value = await marketApi.detail(route.params.id as string);
-  if (product.value) {
-    if (product.value.variants?.length) chosenVariant.value = product.value.variants[0].id;
-    reviews.value = findProductReviews(product.value.id);
-    related.value = relatedMarketProducts(product.value).map((p) => ({
-      id: p.id,
-      title: p.name,
-      price: p.price,
-      swatch: p.swatch,
-      imageUrl: p.imageUrl,
-      rating: p.rating,
-      kind: 'market',
-    }));
-    if (product.value.kind === 'fabric') {
-      creators.value = await creatorsApi.list();
-    }
-  }
-  loading.value = false;
-});
+// Creators list for the fabric ship-to sheet; only sent on demand.
+// `creatorsApi.list()` returns `Paginated<Creator>` — unwrap `.data` for the template.
+const { data: creatorsRes, send: loadCreators } = useRequest(
+  () => creatorsApi.list({ perPage: 50 }),
+  { immediate: false },
+);
+const creators = computed(() => creatorsRes.value?.data ?? []);
+
+// Derive view state once the product resolves.
+watch(
+  product,
+  (p) => {
+    if (!p) return;
+    if (p.variants?.length) chosenVariant.value = p.variants[0].id;
+    reviews.value = findProductReviews(p.id);
+    if (p.kind === 'fabric') void loadCreators();
+  },
+  { immediate: true },
+);
 
 const kindLabel = computed(() => {
   const k = product.value?.kind;

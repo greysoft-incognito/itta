@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { useWatcher, useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -13,16 +14,31 @@ import { creatorsApi } from '@/services/api/creators';
 import { formatNaira } from '@/utils/format';
 import { squareImage } from '@/utils/images';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
-import type { Fabric, Creator } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
 
-const fabric = ref<Fabric | null>(null);
-const loading = ref(true);
+const id = computed(() => route.params.id as string);
+
+// Detail by route param — re-request when the id changes (param-to-param nav).
+// `detail()` throws RequestException(404) on a miss; the template's v-else
+// branch surfaces "not found" once loading settles and `fabric` is still null.
+const {
+  data: fabric,
+  loading,
+} = useWatcher(() => fabricsApi.detail(id.value), [id], {
+  immediate: true,
+});
+
+// Creator list for the ship-to sheet — independent of the route id.
+// Now returns Paginated<Creator>; bounded, so Pattern S (perPage + unwrap).
+const { data: res } = useRequest(() => creatorsApi.list({ perPage: 50 }), {
+  immediate: true,
+});
+const creators = computed(() => res.value?.data ?? []);
+
 const quantity = ref(1);
 const showShipSheet = ref(false);
-const creators = ref<Creator[]>([]);
 const chosenCreatorId = ref<string | null>(null);
 
 // Sticky header fades transparent → solid white as the user scrolls past
@@ -36,13 +52,6 @@ const headerStyle = computed(() => ({
   paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
   boxShadow: progress.value > 0.9 ? '0 1px 0 rgba(13,27,42,0.06)' : 'none',
 }));
-
-onMounted(async () => {
-  loading.value = true;
-  fabric.value = await fabricsApi.detail(route.params.id as string);
-  creators.value = await creatorsApi.list();
-  loading.value = false;
-});
 
 const total = computed(() => (fabric.value ? fabric.value.pricePerUnit * quantity.value : 0));
 

@@ -1,10 +1,6 @@
+import { alova } from '@/services/alova';
+import type { ApiResponse } from '@/services/alova';
 import type { Bid, Order } from '@/types/domain';
-import { bidsForPost, mockBids, createMockOrder, findSewPost } from '@/data/mock';
-import { buildFashionId } from '@/utils/fashion-id';
-
-const delay = (ms = 180) => new Promise((r) => setTimeout(r, ms));
-
-let bidCounter = 9500;
 
 export interface PlaceBidInput {
   postId: string;
@@ -19,60 +15,35 @@ export interface PlaceBidInput {
 }
 
 export const bidsApi = {
-  async listForPost(postId: string): Promise<Bid[]> {
-    await delay();
-    return bidsForPost(postId);
-  },
-  async place(input: PlaceBidInput): Promise<Bid> {
-    await delay(250);
-    const bid: Bid = {
-      id: `bid-${bidCounter++}`,
-      fashionId: buildFashionId('P', bidCounter),
-      postId: input.postId,
-      creatorId: input.creatorId,
-      creatorName: input.creatorName,
-      creatorRating: input.creatorRating,
-      creatorProSubscriber: input.creatorProSubscriber,
-      creatorAvatarSwatch: input.creatorAvatarSwatch,
-      amount: input.amount,
-      estimatedDays: input.estimatedDays,
-      message: input.message,
-      portfolioSampleSwatches: [],
-      createdAt: new Date().toISOString(),
-      status: 'pending',
-    };
-    mockBids.push(bid);
-    return bid;
-  },
-  async shortlist(bidId: string): Promise<Bid | null> {
-    await delay();
-    const bid = mockBids.find((b) => b.id === bidId);
-    if (bid) bid.status = 'shortlisted';
-    return bid ?? null;
-  },
-  async accept(
-    bidId: string,
-    opts: { hardStopDate?: string } = {},
-  ): Promise<{ bid: Bid; order: Order } | null> {
-    await delay();
-    const bid = mockBids.find((b) => b.id === bidId);
-    if (!bid) return null;
-    bid.status = 'accepted';
-    // Decline siblings on the same post
-    mockBids
-      .filter((b) => b.postId === bid.postId && b.id !== bid.id)
-      .forEach((b) => (b.status = 'declined'));
-    // Auto-create the Order for this accepted bid, threading through the
-    // bid's estimated duration + the Client-set hard-stop.
-    const post = findSewPost(bid.postId);
-    const title = post?.body.split(/[.!?,]/)[0]?.trim().slice(0, 40) ?? 'New sew job';
-    const order = createMockOrder({
-      creatorId: bid.creatorId,
-      title,
-      price: bid.amount,
-      promisedDays: bid.estimatedDays,
-      hardStopDate: opts.hardStopDate,
-    });
-    return { bid, order };
-  },
+  listForPost: (postId: string) =>
+    alova.Get<Bid[], ApiResponse<Bid[]>>(`/sew-posts/${postId}/bids`, {
+      transform: (res) => res.data,
+    }),
+  place: (input: PlaceBidInput) =>
+    // The creator identity (name, rating, pro, swatch, portfolio) is snapshotted
+    // server-side from the authenticated creator profile, so only the commercial
+    // terms are sent.
+    alova.Post<Bid, ApiResponse<Bid>>(
+      `/sew-posts/${input.postId}/bids`,
+      {
+        amount: input.amount,
+        estimatedDays: input.estimatedDays,
+        message: input.message,
+      },
+      {
+        transform: (res) => res.data,
+      },
+    ),
+  shortlist: (bidId: string) =>
+    alova.Patch<Bid, ApiResponse<Bid>>(`/bids/${bidId}/shortlist`, undefined, {
+      transform: (res) => res.data,
+    }),
+  accept: (bidId: string, opts: { hardStopDate?: string } = {}) =>
+    alova.Post<{ bid: Bid; order: Order | null }, ApiResponse<{ bid: Bid; order: Order | null }>>(
+      `/bids/${bidId}/accept`,
+      { hardStopDate: opts.hardStopDate ?? null },
+      {
+        transform: (res) => res.data,
+      },
+    ),
 };

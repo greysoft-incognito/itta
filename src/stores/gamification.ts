@@ -1,3 +1,4 @@
+import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import type {
   GamificationProfile,
@@ -6,15 +7,12 @@ import type {
   TierDef,
   UserRole,
 } from '@/types/domain';
-import { seedProfile, applyEvent, claimReward, spendCoins } from '@/services/api/gamification';
+import { gamificationApi } from '@/services/api/gamification';
 import { TIER_DEFS, questDefsFor, tierDefsFor } from '@/data/gamification-mock';
 import { tierProgress, type TierProgress } from '@/utils/gamification';
 
-interface State {
-  profile: GamificationProfile | null;
-}
-
 const DISMISSED_CAP = 50;
+
 const uid = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 export interface QuestView {
@@ -26,147 +24,226 @@ export interface QuestView {
 }
 
 export interface TrackOptions {
-  key?: string; // idempotency key
+  key?: string;
   meta?: Record<string, string | number | boolean>;
-  at?: string;
 }
 
-export const useGamificationStore = defineStore('gamification', {
-  state: (): State => ({ profile: null }),
-  persist: { key: 'itta.gamification.v2' },
-  getters: {
-    coins: (s): number => s.profile?.coins ?? 0,
-    xp: (s): number => s.profile?.xp ?? 0,
-    streak: (s) => s.profile?.streak ?? null,
-    claimableIds: (s): string[] => s.profile?.claimable ?? [],
-    claimableCount: (s): number => s.profile?.claimable.length ?? 0,
-    tierDef: (s): TierDef | null => {
-      if (!s.profile) return null;
-      return tierDefsFor(s.profile.role).find((d) => d.key === s.profile!.tierKey) ?? null;
-    },
-    tierProgressInfo: (s): TierProgress | null => {
-      if (!s.profile) return null;
-      return tierProgress(TIER_DEFS, s.profile.role, s.profile.tierKey, s.profile);
-    },
-    allQuests: (s): QuestView[] => {
-      if (!s.profile) return [];
-      return questDefsFor(s.profile.role).map((def) => {
-        const pr = s.profile!.questProgress.find((x) => x.questId === def.id);
+export const useGamificationStore = defineStore(
+  'gamification',
+  () => {
+    const profile = ref<GamificationProfile | null>(null);
+
+    const coins = computed<number>(() => {
+      return profile.value?.coins ?? 0;
+    });
+
+    const xp = computed<number>(() => {
+      return profile.value?.xp ?? 0;
+    });
+
+    const streak = computed(() => {
+      return profile.value?.streak ?? null;
+    });
+
+    const claimableIds = computed<string[]>(() => {
+      return profile.value?.claimable ?? [];
+    });
+
+    const claimableCount = computed<number>(() => {
+      return profile.value?.claimable.length ?? 0;
+    });
+
+    const tierDef = computed<TierDef | null>(() => {
+      if (!profile.value) return null;
+
+      return tierDefsFor(profile.value.role).find((d) => d.key === profile.value!.tierKey) ?? null;
+    });
+
+    const tierProgressInfo = computed<TierProgress | null>(() => {
+      if (!profile.value) return null;
+
+      return tierProgress(TIER_DEFS, profile.value.role, profile.value.tierKey, profile.value);
+    });
+
+    const allQuests = computed<QuestView[]>(() => {
+      if (!profile.value) return [];
+
+      return questDefsFor(profile.value.role).map((def) => {
+        const pr = profile.value!.questProgress.find((x) => x.questId === def.id);
+
         return {
           def,
           count: pr?.count ?? 0,
           completed: pr?.completed ?? false,
           claimed: pr?.claimed ?? false,
-          claimable: s.profile!.claimable.includes(def.id),
+          claimable: profile.value!.claimable.includes(def.id),
         };
       });
-    },
-    /** Highest-priority pending moment, ignoring any in the dismiss-suppression list. */
-    activeMoment: (s): MomentPrompt | null => {
-      const p = s.profile;
+    });
+
+    /**
+     * Highest-priority pending moment, ignoring any in the dismiss-suppression list.
+     */
+    const activeMoment = computed<MomentPrompt | null>(() => {
+      const p = profile.value;
+
       if (!p || !p.prompts?.length) return null;
+
       const suppressed = new Set(p.dismissedPromptIds ?? []);
       const visible = p.prompts.filter((m) => !suppressed.has(m.id));
+
       if (!visible.length) return null;
+
       return [...visible].sort((a, b) => b.priority - a.priority)[0] ?? null;
-    },
-    momentsQueueCount: (s): number => s.profile?.prompts?.length ?? 0,
-  },
-  actions: {
-    /** Seed a fresh profile when none exists or the signed-in user changed. */
-    ensure(userId: string, role: UserRole) {
-      if (!this.profile || this.profile.userId !== userId || this.profile.role !== role) {
-        this.profile = seedProfile(userId, role);
+    });
+
+    const momentsQueueCount = computed<number>(() => {
+      return profile.value?.prompts?.length ?? 0;
+    });
+
+    /**
+     * Load the server-owned profile when none is held or the signed-in user
+     * (or their role) changed. Fired without await by callers, so failures are
+     * swallowed — the view shows its loading state until a profile lands.
+     */
+    function ensure (userId: string, role: UserRole) {
+      if (profile.value && profile.value.userId === userId && profile.value.role === role) {
         return;
       }
-      // Migrate older persisted profiles missing Round-9 fields.
-      if (!this.profile.prompts) this.profile.prompts = [];
-      if (!this.profile.dismissedPromptIds) this.profile.dismissedPromptIds = [];
-      if (!this.profile.inventory)
-        this.profile.inventory = { ownedCosmetics: [], activeBoosts: [] };
-    },
-    /** Record a gamification event (engine applies rules + recomputes tier). */
-    track(type: GamificationEventType, opts: TrackOptions = {}) {
-      if (!this.profile) return;
-      this.profile = applyEvent(this.profile, {
-        type,
-        key: opts.key,
-        meta: opts.meta,
-        at: opts.at,
-      });
-    },
-    /** Claim a completed quest's reward. Returns true if anything was claimed. */
-    claim(questId: string): boolean {
-      if (!this.profile) return false;
-      const before = this.profile.coins + this.profile.xp;
-      this.profile = claimReward(this.profile, questId);
-      return this.profile.coins + this.profile.xp !== before;
-    },
-    /** Spend coins on a sink. Returns false (no change) if balance is insufficient. */
-    spend(reason: string, amount: number): boolean {
-      if (!this.profile) return false;
-      const res = spendCoins(this.profile, reason, amount);
-      this.profile = res.profile;
-      return res.ok;
-    },
 
-    // ─── Moments engine (Track B) ───────────────────────────────────────────
-    /** Push a prompt into the queue. Dedupes by id; ignores re-fires of
-     *  prompts already dismissed (suppression list).  */
-    enqueueMoment(input: Omit<MomentPrompt, 'id' | 'createdAt'> & { id?: string }) {
-      if (!this.profile) return;
+      void (async () => {
+        try {
+          profile.value = await gamificationApi.show();
+        } catch {
+          /* leave profile as-is; view falls back to its loading state */
+        }
+      })();
+    }
+
+    /**
+     * Record a gamification event server-side. Fired fire-and-forget; a 422
+     * (authoritative event rejected) or any other failure is swallowed so it
+     * never surfaces as an unhandled rejection.
+     */
+    function track (type: GamificationEventType, opts: TrackOptions = {}) {
+      void (async () => {
+        try {
+          profile.value = await gamificationApi.track({
+            type,
+            key: opts.key,
+            meta: opts.meta,
+          });
+        } catch {
+          /* authoritative-event rejection or transient error — ignore */
+        }
+      })();
+    }
+
+    /**
+     * Claim a completed quest's reward. Resolves to whether coins+xp moved.
+     */
+    async function claim (questId: string): Promise<boolean> {
+      const before = (profile.value?.coins ?? 0) + (profile.value?.xp ?? 0);
+
+      try {
+        const next = await gamificationApi.claim(questId);
+
+        profile.value = next;
+
+        return next.coins + next.xp !== before;
+      } catch {
+        return false;
+      }
+    }
+
+    /**
+     * Buy a store item. The server applies the purchase effect and returns the
+     * updated profile/inventory. Resolves false on failure (e.g. insufficient
+     * coins → 422 RequestException).
+     */
+    async function spend (itemId: string, targetId?: string): Promise<boolean> {
+      try {
+        profile.value = await gamificationApi.spend({ itemId, targetId });
+
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    /**
+     * Push a prompt into the queue.
+     */
+    function enqueueMoment (input: Omit<MomentPrompt, 'id' | 'createdAt'> & { id?: string }) {
+      if (!profile.value) return;
+
       const id = input.id ?? `mp-${uid()}`;
-      if (this.profile.prompts.some((m) => m.id === id)) return;
-      if (this.profile.dismissedPromptIds.includes(id)) return;
-      this.profile.prompts.push({
+
+      if (profile.value.prompts.some((m) => m.id === id)) return;
+      if (profile.value.dismissedPromptIds.includes(id)) return;
+
+      profile.value.prompts.push({
         ...input,
         id,
         createdAt: new Date().toISOString(),
       });
-    },
-    /** Move a prompt out of the queue. Adds it to the suppression list so
-     *  a duplicate enqueue can't immediately re-surface it. */
-    dismissMoment(id: string) {
-      if (!this.profile) return;
-      this.profile.prompts = this.profile.prompts.filter((m) => m.id !== id);
-      if (!this.profile.dismissedPromptIds.includes(id)) {
-        this.profile.dismissedPromptIds.push(id);
-      }
-      if (this.profile.dismissedPromptIds.length > DISMISSED_CAP) {
-        this.profile.dismissedPromptIds = this.profile.dismissedPromptIds.slice(-DISMISSED_CAP);
-      }
-    },
+    }
 
-    // ─── Inventory / cosmetics (Track D) ────────────────────────────────────
-    /** Mark a cosmetic as owned after a successful spend. Optionally equip it. */
-    grantCosmetic(cosmeticId: string, equip = true) {
-      if (!this.profile) return;
-      const inv = this.profile.inventory;
-      if (!inv.ownedCosmetics.includes(cosmeticId)) inv.ownedCosmetics.push(cosmeticId);
-      if (!equip) return;
-      // Convention: prefix `frame:` / `flair:` / `theme:` decides the slot.
-      if (cosmeticId.startsWith('frame:')) inv.activeFrame = cosmeticId;
-      else if (cosmeticId.startsWith('flair:')) inv.activeFlair = cosmeticId;
-    },
-    /** Add an active boost (post or creator-listing) for `hours` from now. */
-    activateBoost(kind: 'sew-post' | 'creator-listing', targetId: string, hours: number) {
-      if (!this.profile) return;
-      const now = Date.now();
-      this.profile.inventory.activeBoosts.push({
-        id: `boost-${uid()}`,
-        kind,
-        targetId,
-        startedAt: new Date(now).toISOString(),
-        expiresAt: new Date(now + hours * 3_600_000).toISOString(),
-      });
-    },
-    addStreakFreeze(n = 1) {
-      if (!this.profile) return;
-      this.profile.streak.freezes += n;
-    },
+    /**
+     * Move a prompt out of the queue. Removes it locally first (so the host
+     * surface closes immediately), then persists the dismissal server-side and
+     * adopts the returned profile.
+     */
+    async function dismissMoment (id: string) {
+      if (profile.value) {
+        profile.value.prompts = profile.value.prompts.filter((m) => m.id !== id);
 
-    reset() {
-      this.profile = null;
+        if (!profile.value.dismissedPromptIds.includes(id)) {
+          profile.value.dismissedPromptIds.push(id);
+        }
+
+        if (profile.value.dismissedPromptIds.length > DISMISSED_CAP) {
+          profile.value.dismissedPromptIds = profile.value.dismissedPromptIds.slice(-DISMISSED_CAP);
+        }
+      }
+
+      try {
+        profile.value = await gamificationApi.dismiss(id);
+      } catch {
+        /* optimistic removal already applied; ignore transient failures */
+      }
+    }
+
+    function reset () {
+      profile.value = null;
+    }
+
+    return {
+      profile,
+
+      coins,
+      xp,
+      streak,
+      claimableIds,
+      claimableCount,
+      tierDef,
+      tierProgressInfo,
+      allQuests,
+      activeMoment,
+      momentsQueueCount,
+
+      ensure,
+      track,
+      claim,
+      spend,
+      enqueueMoment,
+      dismissMoment,
+      reset,
+    };
+  },
+  {
+    persist: {
+      key: 'itta.gamification.v2',
     },
   },
-});
+);

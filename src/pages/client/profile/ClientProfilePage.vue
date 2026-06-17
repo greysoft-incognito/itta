@@ -40,12 +40,14 @@ onMounted(async () => {
   await measurements.load();
   const [allOrders, posts, activity] = await Promise.all([
     ordersApi.list(),
-    auth.user ? sewPostsApi.listByClient(auth.user.id) : Promise.resolve([] as SewPost[]),
-    activityApi.list(3),
+    auth.user
+      ? sewPostsApi.listByClient(auth.user.id, { perPage: 12 })
+      : Promise.resolve({ data: [] as SewPost[] }),
+    activityApi.list({ perPage: 3 }),
   ]);
-  myOrders.value = allOrders;
-  myPosts.value = posts;
-  recentActivity.value = activity;
+  myOrders.value = allOrders.data;
+  myPosts.value = posts.data;
+  recentActivity.value = activity.data;
 });
 
 const activeOrders = computed(() => myOrders.value.filter((o) => o.status === 'active').length);

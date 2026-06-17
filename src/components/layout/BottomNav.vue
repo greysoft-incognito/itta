@@ -2,7 +2,7 @@
 import { computed, markRaw, type Component } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { notificationsApi } from '@/services/api/notifications';
-import { useAuthStore } from '@/stores/auth';
+import { useRequest } from '@/services/alova';
 import IconNavHome from '@/components/icons/IconNavHome.vue';
 import IconNavPosts from '@/components/icons/IconNavPosts.vue';
 import IconNavMarket from '@/components/icons/IconNavMarket.vue';
@@ -45,12 +45,13 @@ const ICON_MAP: Record<NavIconKey, Component> = {
 };
 
 const route = useRoute();
-const auth = useAuthStore();
 
 // Coral dot on the Profile tab when there are unread notifications.
-const hasUnread = computed(() =>
-  auth.role ? notificationsApi.unreadCount(auth.role) > 0 : false,
-);
+const { data: unread } = useRequest(() => notificationsApi.unreadCount(), {
+  immediate: true,
+  initialData: { unread: 0 },
+});
+const hasUnread = computed(() => (unread.value?.unread ?? 0) > 0);
 
 function showDot(item: NavItem): boolean {
   return item.icon === 'profile' && hasUnread.value;

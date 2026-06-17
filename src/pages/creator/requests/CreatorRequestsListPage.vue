@@ -1,24 +1,23 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
-import { creatorInboxApi, type CreatorInboxItem } from '@/services/api/creator-inbox';
+import { creatorInboxApi } from '@/services/api/creator-inbox';
+import { useRequest } from '@/services/alova';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 
 const router = useRouter();
-const items = ref<CreatorInboxItem[]>([]);
-const loading = ref(true);
 const tab = ref<'all' | 'new' | 'replied' | 'accepted'>('all');
 
-onMounted(async () => {
-  loading.value = true;
-  items.value = await creatorInboxApi.list();
-  loading.value = false;
+const { data: res, loading } = useRequest(() => creatorInboxApi.list({ perPage: 50 }), {
+  immediate: true,
 });
+
+const items = computed(() => res.value?.data ?? []);
 
 const filtered = computed(() => {
   if (tab.value === 'all') return items.value;

@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useForm } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
-import { sewPostsApi } from '@/services/api/sew-posts';
+import { sewPostsApi, type CreateSewPostInput } from '@/services/api/sew-posts';
 import { resolveStyleByFashionId, type ResolvedStyle } from '@/data/mock';
 import { isFashionId } from '@/utils/fashion-id';
 import { useAuthStore } from '@/stores/auth';
@@ -30,7 +31,6 @@ const budgetKind = ref<'fixed' | 'open'>('fixed');
 const budgetAmount = ref<string>('40000');
 const deliveryDays = ref<string>('14');
 const location = ref('');
-const submitting = ref(false);
 
 // Bid gates (step 4), all off by default → anyone bids.
 const gateMinRating = ref<number | null>(null);
@@ -142,32 +142,55 @@ function back() {
   }
 }
 
+// The wizard's answers live in per-step local refs, so adopting `useForm`'s
+// own `form` wholesale would be awkward. Instead the hook binds the create
+// Method and we hand it the assembled payload at submit time via `send()`.
+const {
+  send: sendCreate,
+  loading: submitting,
+  onSuccess,
+  onError,
+} = useForm(
+  // useForm's handler is `(form, ...sendArgs)`; this wizard keeps its answers
+  // in per-step refs rather than `form`, so we ignore `form` and use the
+  // payload assembled in `submit()` and handed to `send()`.
+  (_form: Record<string, never>, payload: CreateSewPostInput) =>
+    sewPostsApi.create(payload),
+  { immediate: false },
+);
+
+onSuccess(async ({ data: post }) => {
+  ui.toast('Sew post is live, creators can now bid.', 'success');
+  await router.replace(`/client/posts/${post.id}`);
+});
+
+// `create` throws ValidationException (422) / RequestException on failure;
+// surface it as a toast (the hook's `error` ref is also available if an
+// inline surface is ever added).
+onError(({ error: err }) => {
+  ui.toast(err?.message || 'Could not post. Please try again.', 'error');
+});
+
 async function submit() {
   if (submitting.value || !canAdvance()) return;
-  submitting.value = true;
-  try {
-    const post = await sewPostsApi.create({
-      body: body.value.trim(),
-      tags: tags.value,
-      budget:
-        budgetKind.value === 'open'
-          ? { kind: 'open' }
-          : { kind: 'fixed', amount: Number(budgetAmount.value) },
-      desiredDeliveryDays: Number(deliveryDays.value) || undefined,
-      location: location.value || undefined,
-      clientId: auth.user?.id ?? 'client-me',
-      clientName: auth.user?.name ?? 'You',
-      images: images.value.length ? [...images.value] : undefined,
-      taggedStyleIds: taggedStyles.value.length
-        ? taggedStyles.value.map((s) => s.fashionId)
-        : undefined,
-      bidGates: bidGates.value,
-    });
-    ui.toast('Sew post is live, creators can now bid.', 'success');
-    await router.replace(`/client/posts/${post.id}`);
-  } finally {
-    submitting.value = false;
-  }
+  const payload: CreateSewPostInput = {
+    body: body.value.trim(),
+    tags: tags.value,
+    budget:
+      budgetKind.value === 'open'
+        ? { kind: 'open' }
+        : { kind: 'fixed', amount: Number(budgetAmount.value) },
+    desiredDeliveryDays: Number(deliveryDays.value) || undefined,
+    location: location.value || undefined,
+    clientId: auth.user?.id ?? 'client-me',
+    clientName: auth.user?.name ?? 'You',
+    images: images.value.length ? [...images.value] : undefined,
+    taggedStyleIds: taggedStyles.value.length
+      ? taggedStyles.value.map((s) => s.fashionId)
+      : undefined,
+    bidGates: bidGates.value,
+  };
+  await sendCreate(payload);
 }
 
 const budgetLabel = computed(() =>

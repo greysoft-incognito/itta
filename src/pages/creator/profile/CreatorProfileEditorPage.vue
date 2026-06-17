@@ -34,12 +34,12 @@ const reviews = ref<Review[]>([]);
 onMounted(async () => {
   if (!me.value) return;
   const [orders, inboxList, revs] = await Promise.all([
-    ordersApi.list(),
-    creatorInboxApi.list(),
+    ordersApi.list({ perPage: 100 }),
+    creatorInboxApi.list({ perPage: 100 }),
     creatorsApi.reviews(me.value.id),
   ]);
-  jobs.value = orders.filter((o) => o.status === 'active');
-  inbox.value = inboxList;
+  jobs.value = (orders.data ?? []).filter((o) => o.status === 'active');
+  inbox.value = inboxList.data ?? [];
   reviews.value = revs;
 });
 

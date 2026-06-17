@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { usePagination } from '@/services/alova';
+import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import FabricCardSkeleton from '@/components/skeletons/FabricCardSkeleton.vue';
-import { marketApi, type MarketFilters } from '@/services/api/market';
+import { marketApi } from '@/services/api/market';
 import { formatNaira } from '@/utils/format';
 import { squareImage } from '@/utils/images';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
@@ -14,8 +16,6 @@ import type { MarketProduct, MarketKind } from '@/types/domain';
 const router = useRouter();
 const { track } = useGamificationTracker();
 
-const products = ref<MarketProduct[]>([]);
-const loading = ref(true);
 const search = ref('');
 const kind = ref<MarketKind | 'all'>('all');
 const category = ref<string>('all');
@@ -29,25 +29,33 @@ const mainCats: { key: MarketKind | 'all'; label: string }[] = [
 
 const subCats = computed(() => ['all', ...marketApi.subCategories(kind.value)]);
 
-async function reload() {
-  loading.value = true;
-  products.value = await marketApi.list({
-    kind: kind.value,
-    category: category.value,
-    search: search.value || undefined,
-  });
-  loading.value = false;
-}
+// Paginated grid (infinite scroll); re-paginates from page 1 when filters/search change.
+const { data: products, loading, page, isLastPage, fetching } = usePagination(
+  (page, pageSize) =>
+    marketApi.list({
+      kind: kind.value,
+      category: category.value,
+      search: search.value || undefined,
+      page,
+      perPage: pageSize,
+    }),
+  {
+    data: (r) => r.data,
+    total: (r) => r.meta.total,
+    append: true,
+    initialPageSize: 12,
+    watchingStates: [kind, category, search],
+  },
+);
+
+const canLoadMore = computed(() => !isLastPage.value && !fetching.value);
+const { sentinel } = useInfiniteScroll(() => { page.value += 1; }, canLoadMore);
 
 onMounted(() => {
-  void reload();
   track('marketplace-viewed', {
     forRole: 'client',
     key: `marketplace-${dayKey(Date.now())}`,
   });
-});
-watch([kind, category, search], () => {
-  void reload();
 });
 // Reset sub-category when switching main category
 watch(kind, () => {
@@ -165,5 +173,7 @@ function priceSuffix(p: MarketProduct): string {
         </div>
       </article>
     </div>
+    <div v-if="fetching && products.length" class="py-4 text-center text-xs text-ink-3">Loading more…</div>
+    <div ref="sentinel" class="h-px" />
   </section>
 </template>

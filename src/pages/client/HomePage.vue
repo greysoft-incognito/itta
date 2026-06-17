@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useRequest } from '@/services/alova';
 import { RouterLink, useRouter } from 'vue-router';
 import HomeHeroCarousel from '@/components/ui/HomeHeroCarousel.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
@@ -35,7 +36,7 @@ import { useMeasurementsStore } from '@/stores/measurements';
 import { completionPercent } from '@/data/measurements-mock';
 import { filterDiscoverable, rankCreators } from '@/utils/discovery';
 import { formatTimeAgo } from '@/utils/format';
-import type { ActivityEvent, Order } from '@/types/domain';
+import type { ActivityEvent } from '@/types/domain';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -44,12 +45,20 @@ const ui = useUiStore();
 const game = useGamificationStore();
 const measurements = useMeasurementsStore();
 
-const recentActivity = ref<ActivityEvent[]>([]);
-const activeOrders = ref(0);
-onMounted(async () => {
-  const [acts, orders] = await Promise.all([activityApi.list(1), ordersApi.list()]);
-  recentActivity.value = acts;
-  activeOrders.value = orders.filter((o: Order) => o.status === 'active').length;
+// Small incidental previews — unwrap the paginated envelope's `.data`.
+const { data: activityRes } = useRequest(() => activityApi.list({ perPage: 8 }), {
+  immediate: true,
+});
+const recentActivity = computed<ActivityEvent[]>(() => activityRes.value?.data ?? []);
+
+// Active-order count for the nav tile; scope server-side and read the meta total.
+const { data: ordersRes } = useRequest(
+  () => ordersApi.list({ status: 'active', perPage: 1 }),
+  { immediate: true },
+);
+const activeOrders = computed(() => ordersRes.value?.meta.total ?? 0);
+
+onMounted(() => {
   void measurements.load();
 });
 

@@ -2,7 +2,8 @@
 // /rewards/invite, share your Fashion ID, watch pending → converted referrals
 // land. Engine grants +50 coins pending on signup, +200 + XP on first paid
 // order (conversion). Anti-fraud is server-side (see BACKEND_TODO.md).
-import { computed, onMounted, ref } from 'vue';
+import { computed } from 'vue';
+import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -24,18 +25,22 @@ const myFashionId = computed(() => {
   return buildFashionId('U', digits);
 });
 
-const records = ref<ReferralRecord[]>([]);
-const stats = ref<ReferralStats>({ pending: 0, converted: 0, coinsEarned: 0 });
+// Bounded "Your invites" summary list (Pattern S) — the full history isn't a
+// primary infinite-scroll surface here, just a recent snapshot beside the stats.
+const { data: listRes } = useRequest(
+  () => referralsApi.list(auth.user?.id ?? '', { perPage: 20 }),
+  { immediate: !!auth.user },
+);
+const records = computed<ReferralRecord[]>(() => listRes.value?.data ?? []);
 
-onMounted(async () => {
-  if (!auth.user) return;
-  const [list, s] = await Promise.all([
-    referralsApi.list(auth.user.id),
-    referralsApi.stats(auth.user.id),
-  ]);
-  records.value = list;
-  stats.value = s;
-});
+// Stats are a separate, non-paginated endpoint.
+const { data: stats } = useRequest(
+  () => referralsApi.stats(auth.user?.id ?? ''),
+  {
+    immediate: !!auth.user,
+    initialData: { pending: 0, converted: 0, coinsEarned: 0 } as ReferralStats,
+  },
+);
 
 async function copyCode() {
   try {

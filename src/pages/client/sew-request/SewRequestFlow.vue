@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
@@ -8,19 +9,31 @@ import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import { creatorsApi } from '@/services/api/creators';
-import { ordersApi } from '@/services/api/orders';
+import {
+  directSewRequestsApi,
+  type CreateDirectSewRequestInput,
+} from '@/services/api/direct-sew-requests';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
 import { isTierMet } from '@/services/api/kyc';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { completionPercent } from '@/data/measurements-mock';
 import { formatNaira } from '@/utils/format';
-import type { Creator, DesignReferenceKind, FabricHandling, BudgetSpec } from '@/types/domain';
+import type {
+  Creator,
+  DesignReferenceKind,
+  DesignReference,
+  FabricHandling,
+  BudgetSpec,
+  FashionId,
+} from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
 const measurements = useMeasurementsStore();
 const auth = useAuthStore();
+const ui = useUiStore();
 
 const HIGH_VALUE_THRESHOLD = 50_000;
 const showKycGate = ref(false);
@@ -40,7 +53,6 @@ const budgetKind = ref<'fixed' | 'open'>('fixed');
 const budgetAmount = ref<string>('45000');
 const deliveryDate = ref('');
 const notes = ref('');
-const submitting = ref(false);
 
 // Measurement profile to attach (defaults to user's default)
 const measurementProfileId = ref<string | null>(null);
@@ -180,27 +192,56 @@ const budgetSpec = computed<BudgetSpec>(() =>
     : { kind: 'fixed', amount: Number(budgetAmount.value) || 0 },
 );
 
-async function submit() {
+// Build the design reference from the chosen kind, only carrying the
+// kind-specific optional field (designId/photos are omitted server-side).
+function buildDesignReference(): DesignReference {
+  switch (designKind.value) {
+    case 'fashion-id':
+      return { kind: 'fashion-id', fashionId: designIdInput.value.trim() as FashionId };
+    case 'description':
+      return { kind: 'description', description: designDescription.value.trim() };
+    case 'upload':
+      return { kind: 'upload' };
+    case 'catalog':
+    default:
+      return { kind: 'catalog' };
+  }
+}
+
+// The submit is owned by an Alova action hook; `loading` drives the button and
+// the success/error follow-ups live in the hook callbacks below.
+const {
+  loading: submitting,
+  send: sendCreate,
+  onSuccess: onCreateSuccess,
+  onError: onCreateError,
+} = useRequest((payload: CreateDirectSewRequestInput) => directSewRequestsApi.create(payload), {
+  immediate: false,
+});
+
+onCreateSuccess(() => {
+  ui.toast(`Request sent to ${creatorName.value}`, 'success');
+  void router.replace('/client');
+});
+onCreateError(() => ui.toast('Could not send your sew request', 'error'));
+
+function submit() {
   if (!creator.value || submitting.value) return;
   const price = budgetSpec.value.amount ?? creator.value.startingPrice;
   if (price > HIGH_VALUE_THRESHOLD && !isTierMet(auth.kyc, 1)) {
     showKycGate.value = true;
     return;
   }
-  submitting.value = true;
-  try {
-    const order = await ordersApi.createFromRequest({
-      creatorId: creator.value.id,
-      title:
-        designKind.value === 'description' && designDescription.value
-          ? designDescription.value.split(' ').slice(0, 4).join(' ')
-          : 'New sew request',
-      price,
-    });
-    await router.replace(`/client/orders/${order.id}`);
-  } finally {
-    submitting.value = false;
-  }
+  const payload: CreateDirectSewRequestInput = {
+    creatorId: creator.value.id,
+    designReference: buildDesignReference(),
+    measurementProfileId: measurementProfileId.value ?? undefined,
+    fabricHandling: fabricHandling.value as FabricHandling,
+    budget: budgetSpec.value,
+    desiredDeliveryDate: deliveryDate.value || undefined,
+    notes: notes.value.trim() || undefined,
+  };
+  void sendCreate(payload);
 }
 </script>
 

@@ -1,58 +1,55 @@
-// API service for measurement profiles. Backed by mock store today.
-// Swap to alova.Get/Post/Patch against /measurement-profiles once the backend lands.
+// API service for measurement profiles. Backed by the itta-api `/measurements`
+// resource (MeasurementController).
 
+import { alova } from '@/services/alova';
+import type { ApiResponse } from '@/services/alova';
 import type { MeasurementProfile, MeasurementZone } from '@/types/domain';
-import {
-  mockMeasurementProfiles,
-  createProfile,
-  getProfile,
-  setZoneValue,
-  setUnit,
-  setDefault,
-  deleteProfile,
-  renameProfile,
-} from '@/data/measurements-mock';
-
-const delay = (ms = 180) => new Promise((r) => setTimeout(r, ms));
 
 export const measurementsApi = {
-  async list(): Promise<MeasurementProfile[]> {
-    await delay();
-    return [...mockMeasurementProfiles];
-  },
+  list: () =>
+    alova.Get<MeasurementProfile[], ApiResponse<MeasurementProfile[]>>('/measurements', {
+      transform: (res) => res.data,
+    }),
 
-  async detail(id: string): Promise<MeasurementProfile | null> {
-    await delay();
-    return getProfile(id) ?? null;
-  },
+  detail: (id: string) =>
+    alova.Get<MeasurementProfile, ApiResponse<MeasurementProfile>>(`/measurements/${id}`, {
+      transform: (res) => res.data,
+    }),
 
-  async create(label: string, unit: 'cm' | 'in' = 'cm'): Promise<MeasurementProfile> {
-    await delay();
-    return createProfile(label, unit);
-  },
+  create: (label: string, unit: 'cm' | 'in' = 'cm') =>
+    alova.Post<MeasurementProfile, ApiResponse<MeasurementProfile>>(
+      '/measurements',
+      { label, unitPreference: unit },
+      { transform: (res) => res.data },
+    ),
 
-  async rename(id: string, label: string): Promise<MeasurementProfile | null> {
-    await delay();
-    return renameProfile(id, label) ?? null;
-  },
+  rename: (id: string, label: string) =>
+    alova.Put<MeasurementProfile, ApiResponse<MeasurementProfile>>(
+      `/measurements/${id}`,
+      { label },
+      { transform: (res) => res.data },
+    ),
 
-  async remove(id: string): Promise<boolean> {
-    await delay();
-    return deleteProfile(id);
-  },
+  remove: (id: string) => alova.Delete<void>(`/measurements/${id}`),
 
-  async setZone(id: string, zone: MeasurementZone, cm: number): Promise<MeasurementProfile | null> {
-    await delay(120);
-    return setZoneValue(id, zone, cm) ?? null;
-  },
+  setZone: (id: string, zone: MeasurementZone, cm: number) =>
+    alova.Patch<MeasurementProfile, ApiResponse<MeasurementProfile>>(
+      `/measurements/${id}/zones`,
+      { values: { [zone]: cm } },
+      { transform: (res) => res.data },
+    ),
 
-  async setUnit(id: string, unit: 'cm' | 'in'): Promise<MeasurementProfile | null> {
-    await delay(80);
-    return setUnit(id, unit) ?? null;
-  },
+  setUnit: (id: string, unit: 'cm' | 'in') =>
+    alova.Put<MeasurementProfile, ApiResponse<MeasurementProfile>>(
+      `/measurements/${id}`,
+      { unitPreference: unit },
+      { transform: (res) => res.data },
+    ),
 
-  async setDefault(id: string): Promise<MeasurementProfile | null> {
-    await delay();
-    return setDefault(id) ?? null;
-  },
+  setDefault: (id: string) =>
+    alova.Patch<MeasurementProfile, ApiResponse<MeasurementProfile>>(
+      `/measurements/${id}/default`,
+      undefined,
+      { transform: (res) => res.data },
+    ),
 };

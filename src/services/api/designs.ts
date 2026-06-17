@@ -1,23 +1,93 @@
+import { alova } from '@/services/alova';
+import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
 import type { Design } from '@/types/domain';
-import { mockDesigns, mockTrendingDesigns, findDesign, designsInCatalog } from '@/data/mock';
 
-const delay = (ms = 180) => new Promise((r) => setTimeout(r, ms));
+export interface DesignFilters {
+  category?: string;
+  tag?: string;
+  userId?: string;
+  creatorId?: string;
+  catalogId?: string;
+  search?: string;
+  location?: string;
+  isBookmarked?: boolean;
+}
+
+/** Payload for `POST /designs` (DesignController.create). Media are URLs, not files. */
+export interface CreateDesignInput {
+  title: string;
+  price: number;
+  catalogId?: string;
+  swatch?: string;
+  imageUrl?: string;
+  imageRatio?: number;
+  isPremium?: boolean;
+  audience?: 'men' | 'women' | 'kids' | 'unisex';
+  location?: string;
+  category?: string;
+  sizes?: string[];
+  variants?: unknown[];
+  tag?: string;
+  description?: string;
+  images?: string[];
+}
 
 export const designsApi = {
-  async list(): Promise<Design[]> {
-    await delay();
-    return mockDesigns;
-  },
-  async trending(): Promise<Design[]> {
-    await delay();
-    return mockTrendingDesigns;
-  },
-  async detail(id: string): Promise<Design | null> {
-    await delay();
-    return findDesign(id) ?? null;
-  },
-  async inCatalog(catalogId: string): Promise<Design[]> {
-    await delay();
-    return designsInCatalog(catalogId);
-  },
+  // GET /designs — index. Filters pass through as query params. The backend
+  // `index` reads `category` (audience match, `kids` special-cased), `tag`,
+  // `userId`/`creatorId`, `catalogId`, `search` (full-text on
+  // title/description/category/tag), `location`, and `isBookmarked` (limits to
+  // the auth user's liked designs). Result is paginated server-side; `data` is
+  // the design array. Paginated — drive with `usePagination`.
+  list: (filters: DesignFilters & PageParams = {}) =>
+    alova.Get<Paginated<Design>>('/designs', { params: filters }),
+
+  // POST /designs — DesignController.create (creator-gated). JSON body of URLs.
+  create: (input: CreateDesignInput) =>
+    alova.Post<Design, ApiResponse<Design>>('/designs', input, {
+      transform: (res) => res.data,
+    }),
+
+  // GET /designs/trending — trending discovery rail, ranked by engagement.
+  // Flat (non-paginated) collection.
+  trending: () =>
+    alova.Get<Design[], ApiResponse<Design[]>>('/designs/trending', {
+      transform: (res) => res.data,
+    }),
+
+  // GET /designs/:design — show. Was `Design | null` (returned null on miss);
+  // now throws RequestException(404) when the design is not found.
+  detail: (id: string) =>
+    alova.Get<Design, ApiResponse<Design>>(`/designs/${id}`, {
+      transform: (res) => res.data,
+    }),
+
+  // GET /designs/:design/related — DesignController.related (designs sharing a
+  // catalog/creator, then most engaging).
+  related: (id: string) =>
+    alova.Get<Design[], ApiResponse<Design[]>>(`/designs/${id}/related`, {
+      transform: (res) => res.data,
+    }),
+
+  // GET /catalogs/:catalog/designs — CatalogController.designs (designs within a
+  // catalog). Backs the former `inCatalog` mock. Paginated.
+  inCatalog: (catalogId: string, page?: PageParams) =>
+    alova.Get<Paginated<Design>>(`/catalogs/${catalogId}/designs`, { params: page }),
+
+  // POST /designs/:design/likes — DesignLikeController.create (save/like).
+  like: (id: string) =>
+    alova.Post<Design, ApiResponse<Design>>(`/designs/${id}/likes`, undefined, {
+      transform: (res) => res.data,
+    }),
+
+  // DELETE /designs/:design/likes — DesignLikeController.destroy (unsave/unlike).
+  unlike: (id: string) =>
+    alova.Delete<Design, ApiResponse<Design>>(`/designs/${id}/likes`, undefined, {
+      transform: (res) => res.data,
+    }),
+
+  // GET /me/saved/designs — SavedItemController.designs (the auth user's saved
+  // designs). Paginated.
+  saved: (page?: PageParams) =>
+    alova.Get<Paginated<Design>>('/me/saved/designs', { params: page }),
 };

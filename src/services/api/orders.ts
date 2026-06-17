@@ -1,23 +1,27 @@
-import type { Order } from '@/types/domain';
-import { mockOrders, findOrder, createMockOrder } from '@/data/mock';
+import { alova } from '@/services/alova';
+import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
+import type { Order, OrderStatus, Review } from '@/types/domain';
 
-const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms));
+export interface CreateReviewInput {
+  rating: number; // 1..5
+  body: string; // min 10 chars (backend-validated)
+  garmentTag?: string;
+}
 
 export const ordersApi = {
-  async list(): Promise<Order[]> {
-    await delay();
-    return mockOrders;
-  },
-  async detail(id: string): Promise<Order | null> {
-    await delay();
-    return findOrder(id) ?? null;
-  },
-  async createFromRequest(input: {
-    creatorId: string;
-    title: string;
-    price: number;
-  }): Promise<Order> {
-    await delay(400);
-    return createMockOrder(input);
-  },
+  // Orders the authenticated user participates in (as client or creator).
+  // The backend scopes by role; an optional `status` filter is supported.
+  // Paginated — drive with `usePagination`.
+  list: (params: { status?: OrderStatus } & PageParams = {}) =>
+    alova.Get<Paginated<Order>>('/orders', { params }),
+  detail: (id: string) =>
+    alova.Get<Order, ApiResponse<Order>>(`/orders/${id}`, {
+      transform: (res) => res.data,
+    }),
+  // POST /orders/:job/reviews — ReviewController.create (client reviews a
+  // completed order; one review per order).
+  review: (orderId: string, input: CreateReviewInput) =>
+    alova.Post<Review, ApiResponse<Review>>(`/orders/${orderId}/reviews`, input, {
+      transform: (res) => res.data,
+    }),
 };

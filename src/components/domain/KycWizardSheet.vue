@@ -3,9 +3,11 @@
 // 3 more (BVN → address → review). Identity fields auto-prefill from the
 // Person's existing identity so the second tier doesn't ask twice.
 import { computed, ref, watch } from 'vue';
+import { useForm } from 'alova/client';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppInput from '@/components/ui/AppInput.vue';
+import FormError from '@/components/ui/FormError.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -17,7 +19,7 @@ import {
   isValidPhone,
   tierLabel,
 } from '@/services/api/kyc';
-import type { KycTier } from '@/types/domain';
+import type { AccountKyc, KycTier } from '@/types/domain';
 
 interface Props {
   modelValue: boolean;
@@ -36,7 +38,6 @@ const open = computed({
 });
 
 const step = ref(0);
-const submitting = ref(false);
 
 // Tier 1 fields
 const legalName = ref('');
@@ -93,46 +94,66 @@ const canAdvance = computed(() => {
 
 const isReview = computed(() => step.value === totalSteps.value - 1);
 
+// Each tier is its own submit (distinct payload shape), so each gets a dedicated
+// useForm. The wizard's own step refs hold the field values, so the hooks read
+// from them at send() time rather than mirroring state into `form`. After a
+// successful submit the service no longer touches the store — the page persists
+// the returned AccountKyc here via setActiveKyc.
+const tier1 = useForm(
+  () =>
+    kycApi.submitTier1({
+      legalName: legalName.value.trim(),
+      dateOfBirth: dateOfBirth.value,
+      nin: nin.value.trim(),
+      phone: phone.value.trim(),
+      selfieUrl: selfie.value[0] ?? '',
+    }),
+  { initialForm: {} },
+);
+
+const tier2 = useForm(
+  () =>
+    kycApi.submitTier2({
+      bvn: bvn.value.trim(),
+      businessAddress: businessAddress.value.trim() || undefined,
+      addressLine1: addressLine1.value.trim() || undefined,
+      city: city.value.trim() || undefined,
+      state: stateRegion.value.trim() || undefined,
+    }),
+  { initialForm: {} },
+);
+
+const active = computed(() => (props.tier === 1 ? tier1 : tier2));
+const submitting = computed(() => active.value.loading.value);
+const submitError = computed(() => active.value.error.value);
+
+function onSubmitted(kyc: AccountKyc) {
+  // Service methods stopped writing to the store; the page owns persistence.
+  auth.setActiveKyc(kyc);
+  ui.toast(`${tierLabel(props.tier as KycTier)} application submitted`, 'success');
+  open.value = false;
+}
+
+tier1.onSuccess(({ data }) => onSubmitted(data));
+tier2.onSuccess(({ data }) => onSubmitted(data));
+
+tier1.onError(({ error }) => {
+  ui.toast(error instanceof Error ? error.message : 'Submission failed', 'error');
+});
+tier2.onError(({ error }) => {
+  ui.toast(error instanceof Error ? error.message : 'Submission failed', 'error');
+});
+
 function next() {
   if (!canAdvance.value) return;
   if (isReview.value) {
-    void submit();
+    void active.value.send();
     return;
   }
   step.value += 1;
 }
 function back() {
   if (step.value > 0) step.value -= 1;
-}
-
-async function submit() {
-  if (submitting.value) return;
-  submitting.value = true;
-  try {
-    if (props.tier === 1) {
-      await kycApi.submitTier1({
-        legalName: legalName.value.trim(),
-        dateOfBirth: dateOfBirth.value,
-        nin: nin.value.trim(),
-        phone: phone.value.trim(),
-        selfieUrl: selfie.value[0] ?? '',
-      });
-    } else {
-      await kycApi.submitTier2({
-        bvn: bvn.value.trim(),
-        businessAddress: businessAddress.value.trim() || undefined,
-        addressLine1: addressLine1.value.trim() || undefined,
-        city: city.value.trim() || undefined,
-        state: stateRegion.value.trim() || undefined,
-      });
-    }
-    ui.toast(`${tierLabel(props.tier as KycTier)} application submitted`, 'success');
-    open.value = false;
-  } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Submission failed', 'error');
-  } finally {
-    submitting.value = false;
-  }
 }
 
 const stepTitle = computed(() => {
@@ -237,6 +258,8 @@ const stepTitle = computed(() => {
         By submitting you confirm the information matches your government records. False
         information may lead to account suspension.
       </p>
+      <!-- 422 validation / submit errors surface here on the review step. -->
+      <FormError :error="submitError" />
     </div>
 
     <div class="flex items-center gap-2 mt-4">

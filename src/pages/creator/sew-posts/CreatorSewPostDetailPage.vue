@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
@@ -24,28 +25,41 @@ const auth = useAuthStore();
 const ui = useUiStore();
 const { track } = useGamificationTracker();
 
-const post = ref<SewPost | null>(null);
-const bids = ref<Bid[]>([]);
-const me = ref<Creator | null>(null);
-const loading = ref(true);
+const postId = route.params.id as string;
+
+// Detail: starts null, throws on 404 — `error` keeps post null so the
+// template's "Post not found" v-else branch renders.
+const {
+  data: post,
+  loading,
+  error,
+} = useRequest(() => sewPostsApi.detail(postId), {
+  immediate: true,
+});
+
+// Bids list keyed by the post id (== route id). initialData [] for the count/filter template usage.
+const { data: bids, send: reloadBids } = useRequest(() => bidsApi.listForPost(postId), {
+  immediate: true,
+  initialData: [] as Bid[],
+});
+
+// Pretend the logged-in creator is creator-001
+const { data: me } = useRequest(() => creatorsApi.detail('creator-001'), {
+  immediate: true,
+});
+
+void error; // 404 leaves `post` null → template shows "Post not found."
 
 const showBidSheet = ref(false);
 const showKycGate = ref(false);
 const bidAmount = ref('');
 const bidDays = ref('');
 const bidMessage = ref('');
-const submitting = ref(false);
 
-onMounted(async () => {
-  loading.value = true;
-  post.value = await sewPostsApi.detail(route.params.id as string);
-  if (post.value) {
-    bids.value = await bidsApi.listForPost(post.value.id);
-  }
-  // Pretend the logged-in creator is creator-001
-  me.value = await creatorsApi.detail('creator-001');
-  loading.value = false;
-});
+const { loading: submitting, send: doPlaceBid } = useRequest(
+  (input: import('@/services/api/bids').PlaceBidInput) => bidsApi.place(input),
+  { immediate: false },
+);
 
 const myBid = computed(() => bids.value.find((b) => b.creatorId === me.value?.id));
 
@@ -79,26 +93,21 @@ async function placeBid() {
   const amount = Number(bidAmount.value);
   const days = Number(bidDays.value);
   if (!(amount > 0) || !(days > 0) || !bidMessage.value.trim()) return;
-  submitting.value = true;
-  try {
-    const bid = await bidsApi.place({
-      postId: post.value.id,
-      creatorId: me.value.id,
-      creatorName: me.value.name,
-      creatorRating: me.value.rating,
-      creatorProSubscriber: me.value.proSubscriber,
-      creatorAvatarSwatch: 'linear-gradient(135deg,#D4C4A8,#E8DCC8,#FAF0D8)',
-      amount,
-      estimatedDays: days,
-      message: bidMessage.value.trim(),
-    });
-    bids.value = [...bids.value, bid];
-    showBidSheet.value = false;
-    track('bid-placed', { forRole: 'creator', key: `bid-${bid.id}` });
-    ui.toast('Bid placed, the Client will be notified', 'success');
-  } finally {
-    submitting.value = false;
-  }
+  const bid = await doPlaceBid({
+    postId: post.value.id,
+    creatorId: me.value.id,
+    creatorName: me.value.name,
+    creatorRating: me.value.rating,
+    creatorProSubscriber: me.value.proSubscriber,
+    creatorAvatarSwatch: 'linear-gradient(135deg,#D4C4A8,#E8DCC8,#FAF0D8)',
+    amount,
+    estimatedDays: days,
+    message: bidMessage.value.trim(),
+  });
+  await reloadBids();
+  showBidSheet.value = false;
+  track('bid-placed', { forRole: 'creator', key: `bid-${bid.id}` });
+  ui.toast('Bid placed, the Client will be notified', 'success');
 }
 
 void auth; // intentional, keeps store loaded for future user-context use

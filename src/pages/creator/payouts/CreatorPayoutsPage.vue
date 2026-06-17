@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // Creator payouts hub. Available balance, withdraw button gated by Tier 2 KYC,
 // recent payout history. Mock-only: no real money moves, the request just toasts.
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
@@ -20,11 +21,12 @@ const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
 
-const orders = ref<Order[]>([]);
-
-onMounted(async () => {
-  orders.value = await ordersApi.list();
+// Earnings are derived from all orders (aggregated below), so pull a generous
+// page rather than scrolling — the list is computed over, never rendered raw.
+const { data: ordersRes } = useRequest(() => ordersApi.list({ perPage: 50 }), {
+  immediate: true,
 });
+const orders = computed<Order[]>(() => ordersRes.value?.data ?? []);
 
 const completed = computed(() => orders.value.filter((o) => o.status === 'completed'));
 const lifetime = computed(() => completed.value.reduce((sum, o) => sum + o.price, 0) + 412_000);

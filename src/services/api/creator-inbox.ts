@@ -1,38 +1,36 @@
-import {
-  mockCreatorInbox,
-  findInboxItem,
-  type CreatorInboxItem,
-} from '@/data/mock';
-
-const delay = (ms = 180) => new Promise((r) => setTimeout(r, ms));
+import { alova } from '@/services/alova';
+import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
+import type { CreatorInboxItem } from '@/data/mock';
 
 export const creatorInboxApi = {
-  async list(): Promise<CreatorInboxItem[]> {
-    await delay();
-    return mockCreatorInbox;
-  },
-  async detail(id: string): Promise<CreatorInboxItem | null> {
-    await delay();
-    return findInboxItem(id) ?? null;
-  },
-  async accept(id: string): Promise<CreatorInboxItem | null> {
-    await delay();
-    const item = findInboxItem(id);
-    if (item) item.status = 'accepted';
-    return item ?? null;
-  },
-  async decline(id: string): Promise<CreatorInboxItem | null> {
-    await delay();
-    const item = findInboxItem(id);
-    if (item) item.status = 'declined';
-    return item ?? null;
-  },
-  async reply(id: string): Promise<CreatorInboxItem | null> {
-    await delay();
-    const item = findInboxItem(id);
-    if (item) item.status = 'replied';
-    return item ?? null;
-  },
+  // GET /creator/inbox — incoming direct sew requests for the creator.
+  // Paginated — drive with `usePagination`.
+  list: (page?: PageParams) =>
+    alova.Get<Paginated<CreatorInboxItem>>('/creator/inbox', { params: page }),
+
+  // GET /creator/inbox/:directSewRequest
+  detail: (id: string) =>
+    alova.Get<CreatorInboxItem, ApiResponse<CreatorInboxItem>>(`/creator/inbox/${id}`, {
+      transform: (res) => res.data,
+    }),
+
+  // PATCH /creator/inbox/:directSewRequest/accept
+  accept: (id: string) =>
+    alova.Patch<CreatorInboxItem, ApiResponse<CreatorInboxItem>>(`/creator/inbox/${id}/accept`, undefined, {
+      transform: (res) => res.data,
+    }),
+
+  // PATCH /creator/inbox/:directSewRequest/decline
+  decline: (id: string) =>
+    alova.Patch<CreatorInboxItem, ApiResponse<CreatorInboxItem>>(`/creator/inbox/${id}/decline`, undefined, {
+      transform: (res) => res.data,
+    }),
+
+  // PATCH /creator/inbox/:directSewRequest/reply
+  reply: (id: string) =>
+    alova.Patch<CreatorInboxItem, ApiResponse<CreatorInboxItem>>(`/creator/inbox/${id}/reply`, undefined, {
+      transform: (res) => res.data,
+    }),
 };
 
 export type { CreatorInboxItem };

@@ -1,37 +1,61 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import { notificationsApi } from '@/services/api/notifications';
+import { usePagination, useRequest } from '@/services/alova';
+import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import { formatTimeAgo } from '@/utils/format';
 import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
 import type { Notification } from '@/types/domain';
 
 const router = useRouter();
 const auth = useAuthStore();
+const ui = useUiStore();
 
-const items = ref<Notification[]>([]);
-const loading = ref(true);
+// Primary feed (infinite scroll). `grouped` partitions the accumulated `items`.
+const { data: items, loading, page, isLastPage, fetching, reload } = usePagination(
+  (page, pageSize) => notificationsApi.list(undefined, { page, perPage: pageSize }),
+  {
+    data: (r) => r.data,
+    total: (r) => r.meta.total,
+    append: true,
+    initialPageSize: 15,
+  },
+);
 
-async function reload() {
-  loading.value = true;
-  const role = auth.role ?? 'client';
-  items.value = await notificationsApi.list(role);
-  loading.value = false;
+const canLoadMore = computed(() => !isLastPage.value && !fetching.value);
+const { sentinel } = useInfiniteScroll(() => { page.value += 1; }, canLoadMore);
+
+const { send: doMarkRead, onSuccess: onMarkReadSuccess, onError: onMarkReadError } =
+  useRequest((id: string) => notificationsApi.markRead(id), { immediate: false });
+const { send: doMarkAll, onSuccess: onMarkAllSuccess, onError: onMarkAllError } =
+  useRequest(() => notificationsApi.markAllRead(), { immediate: false });
+
+onMarkAllSuccess(() => reload());
+onMarkAllError(() => ui.toast('Could not mark all as read', 'error'));
+
+// `args` carries the params passed to `send()`; the 2nd arg flags whether the
+// handler already navigated. Only refresh the in-place feed when we stayed.
+onMarkReadSuccess(({ args }) => {
+  const navigated = args[1];
+  if (!navigated) reload();
+});
+onMarkReadError(() => ui.toast('Could not mark that notification as read', 'error'));
+
+function open(n: Notification) {
+  // Navigation must happen regardless of whether the mark-read mutation
+  // resolves, and it keys off `n.href` (not the result), so it stays in the
+  // handler. The "no href -> reload()" refresh moves into the mark-read hook's
+  // onSuccess, which keys off the `navigated` flag we forward through `send`.
+  const navigated = !!n.href;
+  void doMarkRead(n.id, navigated);
+  if (navigated) void router.push(n.href!);
 }
 
-onMounted(reload);
-
-async function open(n: Notification) {
-  await notificationsApi.markRead(n.id);
-  if (n.href) await router.push(n.href);
-  else await reload();
-}
-
-async function markAll() {
-  const role = auth.role ?? 'client';
-  await notificationsApi.markAllRead(role);
-  await reload();
+function markAll() {
+  void doMarkAll();
 }
 
 const grouped = computed(() => {
@@ -134,6 +158,9 @@ const iconFor = (kind: Notification['kind']): string => {
         </li>
       </ul>
     </div>
+
+    <div v-if="fetching && items.length" class="py-4 text-center text-xs text-ink-3">Loading more…</div>
+    <div ref="sentinel" class="h-px" />
   </template>
 </template>
 

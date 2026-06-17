@@ -13,7 +13,7 @@ const game = useGamificationStore();
 const moment = computed(() => game.activeMoment);
 
 function dismiss(id: string) {
-  game.dismissMoment(id);
+  void game.dismissMoment(id);
 }
 </script>
 

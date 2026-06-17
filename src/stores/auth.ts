@@ -1,141 +1,234 @@
+import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
-import type { Client, Creator, UserRole, User, Account, AccountKyc, PersonIdentity } from '@/types/domain';
+import type {
+  Client,
+  Creator,
+  UserRole,
+  User,
+  Account,
+  AccountKyc,
+  PersonIdentity,
+} from '@/types/domain';
 import { profilesApi } from '@/services/api/profiles';
 import { currentSession, type Session } from '@/services/session';
 
-interface AuthState {
-  token: string | null;
-  authUser: User | null;
-  activeRole: UserRole | null;
-  initialised: boolean;
-}
+export const useAuthStore = defineStore(
+  'auth',
+  () => {
+    const token = ref<string | null>(null);
+    const authUser = ref<User | null>(null);
+    const activeRole = ref<UserRole | null>(null);
+    const initialised = ref(false);
 
-export const useAuthStore = defineStore('auth', {
-  state: (): AuthState => ({
-    token: null,
-    authUser: null,
-    activeRole: null,
-    initialised: false,
-  }),
-  // pinia-plugin-persistedstate owns persistence; the token-auth interceptor reads
-  // and writes the token through this store (setToken / clear), never localStorage.
-  persist: {
-    key: 'itta.auth.v4',
-    pick: ['token', 'authUser', 'activeRole'],
-  },
-  getters: {
-    isAuthenticated: (s): boolean => !!s.token && !!s.authUser && !!s.activeRole,
-    /** The active role profile — the runtime owner. */
-    currentAccount(): Account | null {
-      if (!this.authUser) return null;
+    const isAuthenticated = computed<boolean>(() => {
+      return !!token.value && !!authUser.value && !!activeRole.value;
+    });
+
+    /**
+     * The active role profile — the runtime owner.
+     */
+    const currentAccount = computed<Account | null>(() => {
+      if (!authUser.value) return null;
+
       return (
-        this.authUser.profiles.find((p) => p.role === this.activeRole) ??
-        this.authUser.profiles[0] ??
+        authUser.value.profiles.find((p) => p.role === activeRole.value) ??
+        authUser.value.profiles[0] ??
         null
       );
-    },
-    user(): Client | Creator | null {
-      return this.currentAccount?.user ?? null;
-    },
-    role(): UserRole | null {
-      return this.currentAccount?.role ?? this.activeRole ?? null;
-    },
-    kyc(): AccountKyc | null {
-      return this.currentAccount?.kyc ?? null;
-    },
-    /** Identity is per-profile now (the profile owns KYC + identity). */
-    identity(): PersonIdentity | null {
-      return this.currentAccount?.identity ?? null;
-    },
-    isClient(): boolean {
-      return this.role === 'client';
-    },
-    isCreator(): boolean {
-      return this.role === 'creator';
-    },
-    /** Profiles the user owns; also what the account switcher lists. */
-    linkedAccounts(): Account[] {
-      return this.authUser?.profiles ?? [];
-    },
-    /** Roles still available to link (max 1 per role). */
-    linkableRoles(): UserRole[] {
-      const have = new Set(this.linkedAccounts.map((a) => a.role));
-      return (['client', 'creator'] as UserRole[]).filter((r) => !have.has(r));
-    },
-    /** The active profile's id — kept so account-switcher UIs need no change. */
-    activeAccountId(): string | null {
-      return this.currentAccount?.id ?? null;
-    },
-    /** The user's first profile, surfaced as the "primary" for switcher labels. */
-    primaryAccountId(): string | null {
-      return this.authUser?.profiles[0]?.id ?? null;
-    },
-  },
-  actions: {
-    /** Set/clear the bearer token. Called by the Alova token-auth interceptor. */
-    setToken(token: string | null) {
-      this.token = token;
-    },
+    });
+
+    const user = computed<Client | Creator | null>(() => {
+      return currentAccount.value?.user ?? null;
+    });
+
+    const role = computed<UserRole | null>(() => {
+      return currentAccount.value?.role ?? activeRole.value ?? null;
+    });
+
+    const kyc = computed<AccountKyc | null>(() => {
+      return currentAccount.value?.kyc ?? null;
+    });
+
     /**
-     * Adopt a session. The auth pages authenticate (via Alova form hooks) and hand
-     * the assembled session here; the token itself is set by the token-auth
-     * interceptor's login handler.
+     * Identity is per-profile now.
      */
-    setSession(session: Session) {
-      this.authUser = session.user;
-      this.activeRole = session.activeRole;
-    },
-    clear() {
-      this.token = null;
-      this.authUser = null;
-      this.activeRole = null;
-    },
-    initialise() {
-      this.initialised = true;
-    },
-    /** Where to land the user given their active profile. */
-    dashboardPath(): string {
-      if (this.role === 'client') return '/client';
-      if (this.role === 'creator') return '/creator';
+    const identity = computed<PersonIdentity | null>(() => {
+      return currentAccount.value?.identity ?? null;
+    });
+
+    const isClient = computed<boolean>(() => {
+      return role.value === 'client';
+    });
+
+    const isCreator = computed<boolean>(() => {
+      return role.value === 'creator';
+    });
+
+    /**
+     * Profiles the user owns; also what the account switcher lists.
+     */
+    const linkedAccounts = computed<Account[]>(() => {
+      return authUser.value?.profiles ?? [];
+    });
+
+    /**
+     * Roles still available to link.
+     */
+    const linkableRoles = computed<UserRole[]>(() => {
+      const have = new Set(linkedAccounts.value.map((a) => a.role));
+
+      return (['client', 'creator'] as UserRole[]).filter((r) => !have.has(r));
+    });
+
+    /**
+     * The active profile's id.
+     */
+    const activeAccountId = computed<string | null>(() => {
+      return currentAccount.value?.id ?? null;
+    });
+
+    /**
+     * The user's first profile.
+     */
+    const primaryAccountId = computed<string | null>(() => {
+      return authUser.value?.profiles[0]?.id ?? null;
+    });
+
+    function setToken (value: string | null) {
+      token.value = value;
+    }
+
+    function setSession (session: Session) {
+      authUser.value = session.user;
+      activeRole.value = session.activeRole;
+    }
+
+    function clear () {
+      token.value = null;
+      authUser.value = null;
+      activeRole.value = null;
+    }
+
+    function initialise () {
+      initialised.value = true;
+    }
+
+    function dashboardPath (): string {
+      if (role.value === 'client') return '/client';
+      if (role.value === 'creator') return '/creator';
+
       return '/';
-    },
-    canAccess(requiredRole?: UserRole): boolean {
-      if (!this.isAuthenticated) return false;
+    }
+
+    function canAccess (requiredRole?: UserRole): boolean {
+      if (!isAuthenticated.value) return false;
       if (!requiredRole) return true;
-      return this.role === requiredRole;
-    },
-    /** Replace the active profile's KYC payload (local mirror of the KYC endpoints). */
-    setActiveKyc(patch: Partial<AccountKyc>) {
-      if (!this.authUser) return;
-      this.authUser.profiles = this.authUser.profiles.map((a) =>
-        a.role === this.activeRole ? { ...a, kyc: { ...a.kyc, ...patch } } : a,
+
+      return role.value === requiredRole;
+    }
+
+    function setActiveKyc (patch: Partial<AccountKyc>) {
+      if (!authUser.value) return;
+
+      authUser.value.profiles = authUser.value.profiles.map((a) =>
+        a.role === activeRole.value
+          ? {
+            ...a,
+            kyc: {
+              ...a.kyc,
+              ...patch,
+            },
+          }
+          : a,
       );
-    },
-    /** Patch the active profile's identity. */
-    updateIdentity(patch: Partial<PersonIdentity>) {
-      if (!this.authUser) return;
-      this.authUser.profiles = this.authUser.profiles.map((a) =>
-        a.role === this.activeRole ? { ...a, identity: { ...a.identity, ...patch } } : a,
+    }
+
+    function updateIdentity (patch: Partial<PersonIdentity>) {
+      if (!authUser.value) return;
+
+      authUser.value.profiles = authUser.value.profiles.map((a) =>
+        a.role === activeRole.value
+          ? {
+            ...a,
+            identity: {
+              ...a.identity,
+              ...patch,
+            },
+          }
+          : a,
       );
-    },
-    /** Switch the active profile by its id (the switcher passes the account id). */
-    async switchAccount(accountId: string) {
-      const target = this.authUser?.profiles.find((p) => p.id === accountId);
-      if (!target || !this.token) return;
+    }
+
+    async function switchAccount (accountId: string) {
+      const target = authUser.value?.profiles.find((p) => p.id === accountId);
+
+      if (!target || !token.value) return;
+
       await profilesApi.switch(target.role);
-      this.setSession(await currentSession());
-    },
-    /** Link the other-role profile, then make it active. */
-    async linkAccount(
+
+      setSession(await currentSession());
+    }
+
+    async function linkAccount (
       role: UserRole,
       draft: { name?: string; specialisms?: string[]; location?: string } = {},
     ) {
-      if (!this.authUser || !this.token) throw new Error('Not signed in');
-      if (!this.linkableRoles.includes(role)) throw new Error(`Already have a ${role} profile`);
-      await profilesApi.create({ role, location: draft.location, specialisms: draft.specialisms });
+      if (!authUser.value || !token.value) {
+        throw new Error('Not signed in');
+      }
+
+      if (!linkableRoles.value.includes(role)) {
+        throw new Error(`Already have a ${role} profile`);
+      }
+
+      await profilesApi.create({
+        role,
+        location: draft.location,
+        specialisms: draft.specialisms,
+      });
+
       await profilesApi.switch(role);
-      this.setSession(await currentSession());
-      return this.currentAccount;
+
+      setSession(await currentSession());
+
+      return currentAccount.value;
+    }
+
+    return {
+      token,
+      authUser,
+      activeRole,
+      initialised,
+
+      isAuthenticated,
+      currentAccount,
+      user,
+      role,
+      kyc,
+      identity,
+      isClient,
+      isCreator,
+      linkedAccounts,
+      linkableRoles,
+      activeAccountId,
+      primaryAccountId,
+
+      setToken,
+      setSession,
+      clear,
+      initialise,
+      dashboardPath,
+      canAccess,
+      setActiveKyc,
+      updateIdentity,
+      switchAccount,
+      linkAccount,
+    };
+  },
+  {
+    persist: {
+      key: 'itta.auth.v4',
+      pick: ['token', 'authUser', 'activeRole'],
     },
   },
-});
+);

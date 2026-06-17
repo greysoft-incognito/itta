@@ -1,6 +1,6 @@
 import { createAlova, Method, type AlovaDefaultCacheAdapter, type AlovaGenerics } from 'alova';
 import adapterFetch, { type FetchRequestInit } from 'alova/fetch';
-import VueHook from 'alova/vue';
+import VueHook, { type VueHookExportType } from 'alova/vue';
 import { type ApiErrorPayload } from '../Exceptions/api-error';
 import type { ComputedRef, Ref, WatchSource } from 'vue';
 import { ValidationException } from '@/Exceptions/ValidationException';
@@ -14,9 +14,40 @@ export interface ApiResponse<T> {
   message?: string;
 }
 
+/** Pagination metadata as serialized by the backend (resora, camelCase). */
+export interface PageMeta {
+  to: number;
+  from: number;
+  total: number;
+  perPage: number;
+  lastPage: number;
+  currentPage: number;
+}
+
+/**
+ * A paginated list envelope. Methods backing `usePagination` return THIS (no
+ * `transform`) so the hook can read `data` + `meta.total`. Pair the Method with
+ * `usePagination(handler, { data: r => r.data, total: r => r.meta.total })`.
+ */
+export interface Paginated<T> {
+  status: string;
+  message: string;
+  code: number;
+  data: T[];
+  meta: PageMeta;
+}
+
+/** Query params `usePagination` appends to a list request. */
+export interface PageParams {
+  page?: number;
+  perPage?: number;
+}
+
 const baseURL = getApiUrl()
 
-let unauthorizedHandler: (() => void) | null = null;
+let unauthorizedHandler: (() => void) | null = () => {
+  clearToken()
+};
 
 export function setUnauthorizedHandler (handler: () => void) {
   unauthorizedHandler = handler;
@@ -78,7 +109,6 @@ const { onAuthRequired, onResponseRefreshToken } = createClientTokenAuthenticati
   // Persist the token from a login/register response (matched by method meta
   // `authRole: 'login'`). Read a clone so `ResponseHandler` can still read the body.
   login: {
-    metaMatches: { authRole: 'login' },
     async handler (response) {
       try {
         const payload = await response.clone().json();
@@ -90,7 +120,6 @@ const { onAuthRequired, onResponseRefreshToken } = createClientTokenAuthenticati
   },
   // Drop the token on a logout request (matched by `authRole: 'logout'`).
   logout: {
-    metaMatches: { authRole: 'logout' },
     handler () {
       clearToken();
     },
@@ -100,9 +129,19 @@ const { onAuthRequired, onResponseRefreshToken } = createClientTokenAuthenticati
     const token = getToken();
     if (token) method.config.headers.Authorization = `Bearer ${token}`;
   },
+  visitorMeta: {
+    isVisitor: true
+  },
 });
 
-export const alova = createAlova({
+export const alova = createAlova<
+  FetchRequestInit,
+  Response,
+  Headers,
+  AlovaDefaultCacheAdapter,
+  AlovaDefaultCacheAdapter,
+  VueHookExportType<unknown>
+>({
   baseURL,
   statesHook: VueHook,
   requestAdapter: adapterFetch(),

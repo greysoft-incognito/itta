@@ -1,20 +1,26 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed } from 'vue';
 import BackButton from '@/components/layout/BackButton.vue';
 import ActivityRow from '@/components/domain/ActivityRow.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
+import { usePagination } from '@/services/alova';
+import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import { activityApi } from '@/services/api/activity';
-import type { ActivityEvent } from '@/types/domain';
 
-const events = ref<ActivityEvent[]>([]);
-const loading = ref(true);
+// Paginated activity feed (infinite scroll); no filters, so no watchingStates.
+const { data: events, loading, page, isLastPage, fetching } = usePagination(
+  (page, pageSize) => activityApi.list({ page, perPage: pageSize }),
+  {
+    data: (r) => r.data,
+    total: (r) => r.meta.total,
+    append: true,
+    initialPageSize: 15,
+  },
+);
 
-onMounted(async () => {
-  loading.value = true;
-  events.value = await activityApi.list();
-  loading.value = false;
-});
+const canLoadMore = computed(() => !isLastPage.value && !fetching.value);
+const { sentinel } = useInfiniteScroll(() => { page.value += 1; }, canLoadMore);
 </script>
 
 <template>
@@ -47,5 +53,7 @@ onMounted(async () => {
       body="As your orders progress and bids come in, you'll see a running timeline here."
     />
     <ActivityRow v-for="e in events" v-else :key="e.id" :event="e" />
+    <div v-if="fetching && events.length" class="py-4 text-center text-xs text-ink-3">Loading more…</div>
+    <div ref="sentinel" class="h-px" />
   </section>
 </template>

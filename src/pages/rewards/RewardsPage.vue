@@ -15,9 +15,9 @@ const game = useGamificationStore();
 const auth = useAuthStore();
 const ui = useUiStore();
 
-function claim(questId: string) {
+async function claim(questId: string) {
   const before = game.coins;
-  const claimed = game.claim(questId);
+  const claimed = await game.claim(questId);
   if (!claimed) return;
   const earned = game.coins - before;
   if (earned > 0) {

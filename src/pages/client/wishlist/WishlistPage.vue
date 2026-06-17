@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import CreatorCard from '@/components/domain/CreatorCard.vue';
@@ -22,25 +23,32 @@ const wishlist = useWishlistStore();
 
 const tab = ref<'designs' | 'fabrics' | 'creators'>('designs');
 
-const allDesigns = ref<Design[]>([]);
-const allFabrics = ref<Fabric[]>([]);
-const allCreators = ref<Creator[]>([]);
-const loading = ref(true);
+// Saved designs/fabrics come from the auth user's server-side saved lists. These
+// are bounded views (a wishlist isn't an infinite feed), so Pattern S: a bounded
+// `useRequest` with a generous `perPage`, then unwrap the paginated envelope via a
+// computed. Creators have no `/me/saved` endpoint, so they stay client-filtered
+// against the local wishlist store off `creatorsApi.list()`.
+const { data: savedDesignsRes, loading: loadingDesigns } = useRequest(
+  () => designsApi.saved({ perPage: 50 }),
+  { immediate: true },
+);
+const { data: savedFabricsRes, loading: loadingFabrics } = useRequest(
+  () => fabricsApi.saved({ perPage: 50 }),
+  { immediate: true },
+);
+const { data: allCreatorsRes, loading: loadingCreators } = useRequest(
+  () => creatorsApi.list({ perPage: 50 }),
+  { immediate: true },
+);
 
-onMounted(async () => {
-  loading.value = true;
-  [allDesigns.value, allFabrics.value, allCreators.value] = await Promise.all([
-    designsApi.list(),
-    fabricsApi.list(),
-    creatorsApi.list(),
-  ]);
-  loading.value = false;
-});
+const loading = computed(
+  () => loadingDesigns.value || loadingFabrics.value || loadingCreators.value,
+);
 
-const savedDesigns = computed(() => allDesigns.value.filter((d) => wishlist.designs.includes(d.id)));
-const savedFabrics = computed(() => allFabrics.value.filter((f) => wishlist.fabrics.includes(f.id)));
-const savedCreators = computed(() =>
-  allCreators.value.filter((f) => wishlist.creators.includes(f.id)),
+const savedDesigns = computed<Design[]>(() => savedDesignsRes.value?.data ?? []);
+const savedFabrics = computed<Fabric[]>(() => savedFabricsRes.value?.data ?? []);
+const savedCreators = computed<Creator[]>(() =>
+  (allCreatorsRes.value?.data ?? []).filter((f) => wishlist.creators.includes(f.id)),
 );
 
 const counts = computed(() => ({

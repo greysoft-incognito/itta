@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import { creatorsApi } from '@/services/api/creators';
+import { useRequest } from '@/services/alova';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatTimeAgo } from '@/utils/format';
@@ -13,16 +14,31 @@ const ui = useUiStore();
 const { track } = useGamificationTracker();
 const MY_ID = 'creator-001';
 
-const reviews = ref<Review[]>([]);
-const loading = ref(true);
 const replyDrafts = ref<Record<string, string>>({});
 const replyingId = ref<string | null>(null);
 
-onMounted(async () => {
-  loading.value = true;
-  reviews.value = await creatorsApi.reviews(MY_ID);
-  loading.value = false;
+const { data: reviews, loading } = useRequest(() => creatorsApi.reviews(MY_ID), {
+  immediate: true,
+  initialData: [] as Review[],
 });
+
+const { send: sendReply, onSuccess: onReplySuccess, onError: onReplyError } = useRequest(
+  (reviewId: string, reply: string) => creatorsApi.replyToReview(reviewId, reply),
+  { immediate: false },
+);
+
+onReplySuccess(({ data: updated }) => {
+  reviews.value = reviews.value.map((r) => (r.id === updated.id ? updated : r));
+  if (replyingId.value === updated.id) replyingId.value = null;
+  delete replyDrafts.value[updated.id];
+  track('review-replied', {
+    forRole: 'creator',
+    key: `reply-${updated.id}`,
+  });
+  ui.toast('Reply posted', 'success');
+});
+
+onReplyError(() => ui.toast('Could not post reply', 'error'));
 
 const avgRating = computed(() => {
   if (!reviews.value.length) return 0;
@@ -34,20 +50,10 @@ function stars(n: number) {
   return Array.from({ length: 5 }, (_, i) => i < Math.round(n));
 }
 
-async function submitReply(review: Review) {
+function submitReply(review: Review) {
   const text = (replyDrafts.value[review.id] ?? '').trim();
   if (!text) return;
-  const updated = await creatorsApi.replyToReview(review.id, text);
-  if (updated) {
-    reviews.value = reviews.value.map((r) => (r.id === review.id ? updated : r));
-    replyingId.value = null;
-    delete replyDrafts.value[review.id];
-    track('review-replied', {
-      forRole: 'creator',
-      key: `reply-${review.id}`,
-    });
-    ui.toast('Reply posted', 'success');
-  }
+  void sendReply(review.id, text);
 }
 </script>
 
