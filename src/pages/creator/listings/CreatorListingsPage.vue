@@ -7,43 +7,39 @@ import AppBadge from '@/components/ui/AppBadge.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import CatalogCard from '@/components/domain/CatalogCard.vue';
-import { creatorsApi } from '@/services/api/creators';
+import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
+import { useAuthStore } from '@/stores/auth';
 import { formatNaira } from '@/utils/format';
 import { designImage } from '@/utils/images';
-import type { Creator, Design } from '@/types/domain';
 
 const router = useRouter();
+const auth = useAuthStore();
 const tab = ref<'catalogs' | 'designs'>('catalogs');
 const showCreate = ref(false);
 
-// Load the creator roster; mock: pretend the logged-in creator is the first one.
-// Incidental fetches that get filtered client-side to a single creator → Pattern S
-// (bounded useRequest + unwrap the paginated envelope via a computed).
-const { data: creatorsRes, loading: loadingCreators } = useRequest(
-  () => creatorsApi.list({ perPage: 1 }),
-  { immediate: true },
-);
+// The logged-in creator's own listings, fetched server-side. The backend's
+// `creatorId` filter on /designs and /catalogs maps to the owning USER id, so
+// filter by the auth user's id (NOT the profile id from `auth.user`).
+const creatorId = computed(() => auth.authUser?.id ?? '');
+
 const { data: designsRes, loading: loadingDesigns } = useRequest(
-  () => designsApi.list({ perPage: 50 }),
-  { immediate: true },
+  () => designsApi.list({ creatorId: creatorId.value, perPage: 50 }),
+  { immediate: !!auth.authUser },
+);
+const { data: catalogsRes, loading: loadingCatalogs } = useRequest(
+  () => catalogsApi.list({ creatorId: creatorId.value, perPage: 50 }),
+  { immediate: !!auth.authUser },
 );
 
-const creators = computed<Creator[]>(() => creatorsRes.value?.data ?? []);
-const designs = computed<Design[]>(() => designsRes.value?.data ?? []);
-
-const me = computed<Creator | null>(() => creators.value[0] ?? null);
-const loading = computed(() => loadingCreators.value || loadingDesigns.value);
+const myDesigns = computed(() => designsRes.value?.data ?? []);
+const myCatalogs = computed(() => catalogsRes.value?.data ?? []);
+const loading = computed(() => loadingDesigns.value || loadingCatalogs.value);
 
 function goCreate(kind: 'catalog' | 'design') {
   showCreate.value = false;
   void router.push(kind === 'catalog' ? '/creator/listings/catalogs/new' : '/creator/listings/designs/new');
 }
-
-const myDesigns = computed(() =>
-  me.value ? designs.value.filter((d) => d.creatorId === me.value!.id) : [],
-);
-const myCatalogs = computed(() => me.value?.catalogs ?? []);
 </script>
 
 <template>

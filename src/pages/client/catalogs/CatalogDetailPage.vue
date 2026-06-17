@@ -34,18 +34,15 @@ const designs = computed(() => designsRes.value?.data ?? []);
 
 // Creator — the catalog route no longer embeds it, so resolve it separately
 // from `catalog.creatorId` once the catalog loads.
-const {
-  data: creator,
-  loading: creatorLoading,
-  send: loadCreator,
-} = useRequest((creatorId: string) => creatorsApi.detail(creatorId), { immediate: false });
-
-// The template gates the body on `catalog && creator` and otherwise shows
-// "not found", so keep the loading spinner up until the creator resolves too —
-// this avoids a "not found" flash in the window between the two requests.
-const loading = computed(
-  () => catalogLoading.value || (!!catalog.value && !creator.value && creatorLoading.value),
+const { data: creator, send: loadCreator } = useRequest(
+  (creatorId: string) => creatorsApi.detail(creatorId),
+  { immediate: false },
 );
+
+// Only the catalog gates the page; the creator chip + its designs load
+// independently and render when they arrive (a failed creator lookup must NOT
+// blank the catalog and its designs).
+const loading = computed(() => catalogLoading.value);
 
 onCatalogSuccess(({ data }) => {
   if (data?.catalog) {
@@ -67,7 +64,7 @@ function viewCreator() {
 <template>
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
-  <template v-else-if="catalog && creator">
+  <template v-else-if="catalog">
     <!-- Hero header -->
     <section class="relative px-5 pt-12 pb-5 overflow-hidden bg-warm">
       <img
@@ -83,7 +80,7 @@ function viewCreator() {
       />
       <div class="absolute inset-0 bg-navy-1/40" />
       <div class="relative z-10 flex items-center justify-between mb-5">
-        <BackButton :fallback="`/creators/${creator.id}`" tone="dark" />
+        <BackButton :fallback="creator ? `/creators/${creator.id}` : '/client'" tone="dark" />
         <AppBadge :tone="isPremium ? 'gold' : 'teal'" filled>
           {{ catalog.visibility.toUpperCase() }}
         </AppBadge>
@@ -98,6 +95,7 @@ function viewCreator() {
 
     <!-- Creator row -->
     <button
+      v-if="creator"
       type="button"
       class="w-full px-5 py-3.5 flex items-center gap-3 border-b border-line hover:bg-warm transition-colors"
       @click="viewCreator"

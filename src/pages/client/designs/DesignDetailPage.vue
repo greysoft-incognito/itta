@@ -90,7 +90,14 @@ watch(
       return;
     }
     selectedVariant.value = d.variants?.length ? d.variants[0].id : null;
-    creator.value = await creatorsApi.detail(d.creatorId);
+    // `design.creatorId` is the owner's USER id, but `/creators/:id` resolves by
+    // creator-profile id — so this can 404. Resolve best-effort; the creator
+    // chip is `v-if`-gated and the page renders fine without it.
+    try {
+      creator.value = await creatorsApi.detail(d.creatorId);
+    } catch {
+      creator.value = null;
+    }
   },
   { immediate: true },
 );

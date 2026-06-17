@@ -1,5 +1,5 @@
 import { alova } from '@/services/alova';
-import type { ApiResponse } from '@/services/alova';
+import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
 import type { Catalog, Creator } from '@/types/domain';
 
 export interface CreateCatalogInput {
@@ -8,7 +8,19 @@ export interface CreateCatalogInput {
   previewSwatches?: string[];
 }
 
+export interface CatalogFilters {
+  /** Owner's USER id (the backend's `creatorId`/`userId` filter maps to user_id). */
+  creatorId?: string;
+  visibility?: 'public' | 'premium';
+  search?: string;
+}
+
 export const catalogsApi = {
+  // GET /catalogs — CatalogController.index (paginated). `creatorId` filters by
+  // the owning user's id.
+  list: (filters: CatalogFilters & PageParams = {}) =>
+    alova.Get<Paginated<Catalog>>('/catalogs', { params: filters }),
+
   // POST /catalogs — CatalogController.create (creator-gated). Owner is derived
   // from the session.
   create: (input: CreateCatalogInput) =>
