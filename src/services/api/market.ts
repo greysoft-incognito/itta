@@ -1,12 +1,10 @@
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
 import type { MarketProduct, MarketKind, ProductVariant } from '@/types/domain';
-// TODO(no-route): `subCategories` has no backend endpoint. The marketplace index
-// exposes filter facets (categories, sizes, price range) on its response, but no
-// route returns the per-kind sub-category list this synchronous helper needs, so
-// it still derives from local mock data. Replace once a facets/categories route
-// (or the index's `facets.categories`) is wired into the caller.
-import { marketSubCategories } from '@/data/mock';
+// `subCategories` has no dedicated backend route — the per-kind filter options
+// are versioned presentation fixtures. (The marketplace index also exposes
+// `facets` if these ever need to be server-driven.)
+import { marketSubCategories } from '@/data/landing-content';
 
 export interface MarketFilters {
   kind?: MarketKind | 'all';

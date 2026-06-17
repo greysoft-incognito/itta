@@ -4,7 +4,7 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { landscapeImage } from '@/utils/images';
-import type { HeroSlide } from '@/data/mock';
+import type { HeroSlide } from '@/data/landing-content';
 
 interface Props {
   slides: HeroSlide[];

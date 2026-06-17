@@ -244,6 +244,17 @@ export interface SewRequest {
 
 // ─── Sew Post (public, bid-on) ───────────────────────────────────────────────
 
+export type PostVisualKind = 'upload' | 'design' | 'fabric';
+
+/** A display tile for a sew post: an uploaded photo or a resolved tagged style. */
+export interface PostVisual {
+  kind: PostVisualKind;
+  src?: string; // image URL (uploaded, or resolved-style imageUrl)
+  swatch: string;
+  label?: string;
+  fashionId?: FashionId;
+}
+
 export interface SewPost {
   id: string;
   fashionId: FashionId;
@@ -260,6 +271,8 @@ export interface SewPost {
   images?: string[];
   /** Fashion IDs of public styles the poster tagged (Designs / Fabrics). Resolved to visuals. */
   taggedStyleIds?: FashionId[];
+  /** Display tiles (uploads + resolved tagged styles), resolved server-side. */
+  visuals?: PostVisual[];
   /** Client-set preference gates for who can place a bid on this post. */
   bidGates?: BidGateSpec;
 }

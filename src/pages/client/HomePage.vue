@@ -17,12 +17,9 @@ import IconStar from '@/components/icons/IconStar.vue';
 import IconHeart from '@/components/icons/IconHeart.vue';
 import IconRuler from '@/components/icons/IconRuler.vue';
 import IconClock from '@/components/icons/IconClock.vue';
-import {
-  mockHeroSlides,
-  mockQuickCategories,
-  shortlistedBidsForClient,
-} from '@/data/mock';
+import { heroSlides, quickCategories } from '@/data/landing-content';
 import { activityApi } from '@/services/api/activity';
+import { bidsApi } from '@/services/api/bids';
 import { ordersApi } from '@/services/api/orders';
 import { creatorsApi } from '@/services/api/creators';
 import { designsApi } from '@/services/api/designs';
@@ -89,10 +86,11 @@ const latestActivity = computed<ActivityEvent | null>(() => recentActivity.value
 // Counts that hang on the home nav tiles.
 const rewardsCount = computed(() => game.claimableCount);
 const wishlistCount = computed(() => wishlist.totalCount);
-const shortlistCount = computed(() =>
-  // mock: no endpoint
-  auth.user ? shortlistedBidsForClient(auth.user.id).length : 0,
-);
+const { data: shortlistedRes } = useRequest(() => bidsApi.shortlistedForClient(), {
+  immediate: true,
+  initialData: [],
+});
+const shortlistCount = computed(() => shortlistedRes.value?.length ?? 0);
 const measurementsMissing = computed(() => {
   const p = measurements.defaultProfile;
   if (!p) return 0;
@@ -179,7 +177,7 @@ const topCreators = computed(() => rankCreators(filterDiscoverable(creators.valu
   </div>
 
   <!-- Hero carousel, swipeable, clickable, no arrows -->
-  <HomeHeroCarousel :slides="mockHeroSlides" class="mb-3" />
+  <HomeHeroCarousel :slides="heroSlides" class="mb-3" />
 
   <!-- Quick nav row, Rewards, Orders, Shortlist, Wishlist, Sizes. -->
   <div class="px-5 pb-4 grid grid-cols-5 gap-2">
@@ -273,7 +271,7 @@ const topCreators = computed(() => rankCreators(filterDiscoverable(creators.valu
   <!-- Quick categories -->
   <div class="flex justify-around px-2 pb-4">
     <RouterLink
-      v-for="cat in mockQuickCategories"
+      v-for="cat in quickCategories"
       :key="cat.key"
       :to="{ path: '/search', query: { q: cat.label } }"
       class="flex flex-col items-center gap-1.5 px-2 transition-transform hover:-translate-y-0.5"

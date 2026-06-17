@@ -19,7 +19,8 @@ import IconRuler from '@/components/icons/IconRuler.vue';
 import { ordersApi } from '@/services/api/orders';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { activityApi } from '@/services/api/activity';
-import { shortlistedBidsForClient } from '@/data/mock';
+import { bidsApi } from '@/services/api/bids';
+import { useRequest } from '@/services/alova';
 import { useAuthStore } from '@/stores/auth';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useMeasurementsStore } from '@/stores/measurements';
@@ -50,8 +51,13 @@ onMounted(async () => {
   recentActivity.value = activity.data;
 });
 
+const { data: shortlistedBids } = useRequest(() => bidsApi.shortlistedForClient(), {
+  immediate: true,
+  initialData: [],
+});
+
 const activeOrders = computed(() => myOrders.value.filter((o) => o.status === 'active').length);
-const shortlistedCount = computed(() => (auth.user ? shortlistedBidsForClient(auth.user.id).length : 0));
+const shortlistedCount = computed(() => shortlistedBids.value.length);
 const defaultProfile = computed(() => measurements.defaultProfile);
 const measurementPct = computed(() => (defaultProfile.value ? completionPercent(defaultProfile.value) : 0));
 const followerCount = computed(() => auth.user?.followerCount ?? 0);

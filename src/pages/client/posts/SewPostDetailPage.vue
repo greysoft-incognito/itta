@@ -8,7 +8,7 @@ import { useRequest } from '@/services/alova';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { bidsApi } from '@/services/api/bids';
 import { addDays } from '@/utils/deadline';
-import { postVisuals, type PostVisual } from '@/data/mock';
+import type { PostVisual } from '@/types/domain';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useWishlistStore } from '@/stores/wishlist';
@@ -42,7 +42,7 @@ const { data: bids, send: reloadBids } = useRequest(
 );
 
 const isOwner = computed(() => !!post.value && post.value.clientId === auth.user?.id);
-const visuals = computed(() => (post.value ? postVisuals(post.value) : []));
+const visuals = computed(() => post.value?.visuals ?? []);
 
 const budgetLabel = computed(() => {
   if (!post.value) return '';

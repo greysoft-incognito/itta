@@ -4,32 +4,50 @@
 // it in context and accept. Pre-acceptance chat between Client and Creator
 // is intentionally not supported, see DisputeThreadPage for post-acceptance
 // admin-mediated contact.
-import { onMounted, ref } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
-import { shortlistedBidsForClient, findSewPost } from '@/data/mock';
-import { useAuthStore } from '@/stores/auth';
+import { useRequest } from '@/services/alova';
+import { bidsApi } from '@/services/api/bids';
+import { sewPostsApi } from '@/services/api/sew-posts';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import type { Bid, SewPost } from '@/types/domain';
 
 const router = useRouter();
-const auth = useAuthStore();
 
 interface Row {
   bid: Bid;
   post: SewPost | undefined;
 }
 
-const rows = ref<Row[]>([]);
-
-onMounted(() => {
-  if (!auth.user) return;
-  rows.value = shortlistedBidsForClient(auth.user.id).map((bid) => ({
-    bid,
-    post: findSewPost(bid.postId),
-  }));
+// Shortlisted bids across all the client's own posts (bare Bid[]).
+const { data: bids } = useRequest(() => bidsApi.shortlistedForClient(), {
+  immediate: true,
+  initialData: [],
 });
+
+// Fetch the client's posts once so each bid's post can be resolved from a map
+// instead of issuing one detail request per bid (avoids N+1).
+const { data: posts } = useRequest(() => sewPostsApi.mine(), {
+  immediate: true,
+  initialData: [],
+});
+
+const postsById = computed(() => {
+  const map = new Map<string, SewPost>();
+  for (const post of posts.value) map.set(post.id, post);
+  return map;
+});
+
+// A bid whose post isn't in `mine` still renders (post is undefined → the
+// post-preview button just doesn't show, per the v-if in the template).
+const rows = computed<Row[]>(() =>
+  bids.value.map((bid) => ({
+    bid,
+    post: postsById.value.get(bid.postId),
+  })),
+);
 
 function openPost(postId: string) {
   void router.push(`/client/posts/${postId}`);

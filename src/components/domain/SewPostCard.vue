@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import { formatBudgetRange, formatTimeAgo } from '@/utils/format';
-import { postVisuals } from '@/data/mock';
 import type { SewPost } from '@/types/domain';
 
 interface Props {
@@ -21,7 +20,7 @@ const budgetText = computed(() =>
         props.post.budget.amount && props.post.budget.amount + 20000,
       ),
 );
-const visuals = computed(() => postVisuals(props.post));
+const visuals = computed(() => props.post.visuals ?? []);
 const visibleVisuals = computed(() => visuals.value.slice(0, 3));
 const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisuals.value.length));
 </script>

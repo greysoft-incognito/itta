@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useForm } from '@/services/alova';
+import { useForm, useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
@@ -9,7 +9,7 @@ import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { sewPostsApi, type CreateSewPostInput } from '@/services/api/sew-posts';
-import { resolveStyleByFashionId, type ResolvedStyle } from '@/data/mock';
+import { fashionIdApi, type ResolvedStyle } from '@/services/api/fashion-id';
 import { isFashionId } from '@/utils/fashion-id';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
@@ -55,7 +55,16 @@ const styleIdInput = ref('');
 const styleIdError = ref<string | null>(null);
 const taggedStyles = ref<ResolvedStyle[]>([]);
 
-function attachStyle() {
+// Resolve a pasted Fashion ID against the API on demand. `resolveStyle` returns
+// `ResolvedStyle | null` (null when the id isn't a design/fabric) and throws
+// RequestException(404) when the id is unknown — both surface the same
+// "couldn't find that style" message below.
+const { send: resolveStyleSend } = useRequest(
+  (fid: string) => fashionIdApi.resolveStyle(fid),
+  { immediate: false },
+);
+
+async function attachStyle() {
   const raw = styleIdInput.value.trim().toUpperCase();
   if (!raw) return;
   if (!isFashionId(raw)) {
@@ -66,13 +75,28 @@ function attachStyle() {
     styleIdError.value = 'Already tagged.';
     return;
   }
-  const resolved = resolveStyleByFashionId(raw as FashionId);
+  if (taggedStyles.value.length >= 3) {
+    styleIdError.value = 'You can tag up to 3 styles.';
+    return;
+  }
+  let resolved: ResolvedStyle | null = null;
+  try {
+    resolved = await resolveStyleSend(raw);
+  } catch {
+    // RequestException (e.g. 404 unknown id) → same "not found" UX as a null miss.
+    resolved = null;
+  }
   if (!resolved) {
     styleIdError.value = "We couldn't find that style. Check the ID and try again.";
     return;
   }
+  // Guard again — the input may have filled to 3 (or duplicated) while awaiting.
   if (taggedStyles.value.length >= 3) {
     styleIdError.value = 'You can tag up to 3 styles.';
+    return;
+  }
+  if (taggedStyles.value.some((s) => s.fashionId === resolved!.fashionId)) {
+    styleIdError.value = 'Already tagged.';
     return;
   }
   taggedStyles.value.push(resolved);
