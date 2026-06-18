@@ -17,6 +17,8 @@ export interface CreatorInboxItem {
   measurementCompletion: number;
   notes?: string;
   status: 'new' | 'replied' | 'accepted' | 'declined';
+  /** The creator's "reply with questions" message, once sent. */
+  replyMessage?: string | null;
   createdAt: string;
 }
 
@@ -44,9 +46,9 @@ export const creatorInboxApi = {
       transform: (res) => res.data,
     }),
 
-  // PATCH /creator/inbox/:directSewRequest/reply
-  reply: (id: string) =>
-    alova.Patch<CreatorInboxItem, ApiResponse<CreatorInboxItem>>(`/creator/inbox/${id}/reply`, undefined, {
+  // PATCH /creator/inbox/:directSewRequest/reply — sends the creator's questions.
+  reply: (id: string, message: string) =>
+    alova.Patch<CreatorInboxItem, ApiResponse<CreatorInboxItem>>(`/creator/inbox/${id}/reply`, { message }, {
       transform: (res) => res.data,
     }),
 };

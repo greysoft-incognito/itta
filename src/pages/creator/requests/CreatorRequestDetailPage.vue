@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
+import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import { creatorInboxApi } from '@/services/api/creator-inbox';
 import { useRequest } from '@/services/alova';
 import { useUiStore } from '@/stores/ui';
@@ -38,12 +39,14 @@ const {
 } = useRequest(() => creatorInboxApi.decline(id), {
   immediate: false,
 });
+const showReply = ref(false);
+const replyMessage = ref('');
 const {
   loading: replying,
   send: doReply,
   onSuccess: onReplySuccess,
   onError: onReplyError,
-} = useRequest(() => creatorInboxApi.reply(id), {
+} = useRequest(() => creatorInboxApi.reply(id, replyMessage.value.trim()), {
   immediate: false,
 });
 
@@ -74,9 +77,12 @@ onDeclineError(() => ui.toast('Could not decline this request', 'error'));
 
 onReplySuccess(({ data }) => {
   item.value = data;
+  showReply.value = false;
+  replyMessage.value = '';
   trackResponse(id);
+  ui.toast('Questions sent to the client', 'success');
 });
-onReplyError(() => ui.toast('Could not send your reply', 'error'));
+onReplyError(({ error }) => ui.toast(error.message || 'Could not send your reply', 'error'));
 
 function accept() {
   if (!item.value || working.value) return;
@@ -86,8 +92,13 @@ function decline() {
   if (!item.value || working.value) return;
   void doDecline();
 }
-function reply() {
+function openReply() {
   if (!item.value || working.value) return;
+  replyMessage.value = '';
+  showReply.value = true;
+}
+function sendReply() {
+  if (!replyMessage.value.trim() || working.value) return;
   void doReply();
 }
 </script>
@@ -96,7 +107,9 @@ function reply() {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="item">
-    <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+    <section
+      class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+    >
       <BackButton fallback="/creator/requests" />
       <h1 class="text-base font-bold text-ink-1">{{ item.fashionId }}</h1>
       <span class="w-9 h-9" />
@@ -149,7 +162,9 @@ function reply() {
         </div>
         <div>
           <dt class="text-ink-3 font-semibold">Fabric</dt>
-          <dd class="text-ink-1 font-bold mt-0.5 capitalize">{{ item.fabricHandling.replace(/-/g, ' ') }}</dd>
+          <dd class="text-ink-1 font-bold mt-0.5 capitalize">
+            {{ item.fabricHandling.replace(/-/g, ' ') }}
+          </dd>
         </div>
         <div>
           <dt class="text-ink-3 font-semibold">Measurements</dt>
@@ -169,7 +184,12 @@ function reply() {
       class="px-5 py-4 grid gap-2.5"
     >
       <AppButton variant="primary" :loading="working" @click="accept">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-white fill-none" stroke-width="2.5" stroke-linecap="round">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-white fill-none"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        >
           <polyline points="20 6 9 17 4 12" />
         </svg>
         Accept &amp; start order
@@ -179,7 +199,7 @@ function reply() {
           type="button"
           class="flex-1 itta-btn itta-btn-ghost"
           :disabled="working"
-          @click="reply"
+          @click="openReply"
         >
           Reply with questions
         </button>
@@ -196,6 +216,35 @@ function reply() {
     <section v-else class="px-5 py-4 text-center text-ink-3 text-sm">
       You {{ item.status }} this request.
     </section>
+
+    <!-- Questions you've sent (when replied) -->
+    <section v-if="item.replyMessage" class="px-5 pb-4">
+      <h2 class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">YOUR QUESTIONS</h2>
+      <p class="text-[13px] text-ink-2 leading-relaxed bg-warm rounded-card p-3">{{ item.replyMessage }}</p>
+    </section>
+
+    <!-- Reply-with-questions sheet -->
+    <AppBottomSheet
+      v-model="showReply"
+      title="Reply with questions"
+      sub="Ask the client anything you need before accepting."
+    >
+      <textarea
+        v-model="replyMessage"
+        rows="4"
+        placeholder="e.g. Do you have the fabric, or should I source it? Any colour preference?"
+        class="w-full rounded-card border border-line/60 px-3.5 py-2.5 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold outline-none resize-none"
+      />
+      <AppButton
+        variant="primary"
+        class="mt-3"
+        :loading="replying"
+        :disabled="!replyMessage.trim()"
+        @click="sendReply"
+      >
+        Send to client
+      </AppButton>
+    </AppBottomSheet>
   </template>
 
   <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Request not found.</main>
