@@ -7,15 +7,30 @@ import TopBar from '@/components/layout/TopBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
+import { useRequest } from '@/services/alova';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
+import { profilesApi, type UpdateProfilePayload } from '@/services/api/profiles';
+import { avatarApi } from '@/services/api/avatar';
+import { currentSession } from '@/services/session';
 import { formatNaira } from '@/utils/format';
 import type { Creator, Client } from '@/types/domain';
 
 const auth = useAuthStore();
 const ui = useUiStore();
 const { track } = useGamificationTracker();
+
+// Avatar files upload through the dedicated /me/avatar endpoint (axios/multipart);
+// PhotoUploader calls this and stores the returned URL — never a data URL.
+function uploadAvatar(file: File): Promise<string> {
+  return Promise.resolve(avatarApi.upload(file)).then((media) => media.url);
+}
+
+const { send: saveProfile } = useRequest(
+  (payload: UpdateProfilePayload) => profilesApi.update(payload),
+  { immediate: false },
+);
 
 const isCreator = computed(() => auth.role === 'creator');
 const dirty = ref(false);
@@ -52,33 +67,38 @@ async function save() {
   if (!auth.user || saving.value) return;
   saving.value = true;
   try {
-    // Mock save, mutate the auth user record in-place. Real backend swap point.
-    auth.user.name = name.value.trim() || auth.user.name;
-    auth.user.location = location.value.trim() || auth.user.location;
-    auth.user.avatarUrl = avatarImages.value[0];
-
+    // The avatar is already uploaded on selection (PhotoUploader → /me/avatar);
+    // here we persist the text fields, then re-pull the session so everything
+    // (name/location/bio/avatar) reflects the server.
+    const payload: UpdateProfilePayload = {
+      name: name.value.trim() || undefined,
+      location: location.value.trim() || undefined,
+    };
     if (isCreator.value) {
-      const f = auth.user as Creator;
-      f.bio = bio.value;
+      payload.bio = bio.value;
       const n = Number(startingPrice.value);
-      if (n > 0) f.startingPrice = n;
-      f.specialisms = specialismsInput.value
+      if (n > 0) payload.startingPrice = n;
+      payload.specialisms = specialismsInput.value
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
     }
 
+    await saveProfile(payload);
+    auth.setSession(await currentSession());
+
     dirty.value = false;
     ui.toast('Profile updated', 'success');
 
     // Fire profile-completed once when name + location + avatar are all set.
+    const u = auth.user;
     const complete =
-      Boolean(auth.user.name?.trim()) &&
-      Boolean(auth.user.location?.trim()) &&
-      Boolean(auth.user.avatarUrl);
-    if (complete) {
-      track('profile-completed', { key: `profile-${auth.user.id}` });
+      Boolean(u?.name?.trim()) && Boolean(u?.location?.trim()) && Boolean(u?.avatarUrl);
+    if (complete && u) {
+      track('profile-completed', { key: `profile-${u.id}` });
     }
+  } catch (e) {
+    ui.toast(e instanceof Error ? e.message : 'Could not update profile', 'error');
   } finally {
     saving.value = false;
   }
@@ -114,6 +134,7 @@ const startingPriceHint = computed(() => {
       <PhotoUploader
         v-model="avatarImages"
         :max="1"
+        :uploader="uploadAvatar"
         hint="One photo. JPG / PNG."
         @update:model-value="markDirty"
       />

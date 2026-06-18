@@ -13,11 +13,20 @@ delays. Two Alova instances live in `src/services`:
 | Instance        | Import             | Adapter                | Use for                                                                                                                                                                              |
 | --------------- | ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Fetch (default) | `@/services/alova` | `alova/fetch`          | Every normal JSON request (GET/POST/PUT/PATCH/DELETE with JSON bodies).                                                                                                              |
-| Axios           | `@/services/axios` | `@alova/adapter-axios` | **Only** requests that submit `FormData` containing files (avatars, KYC selfies, portfolio media). The axios adapter serializes multipart uploads correctly; the fetch one does not. |
+| Axios           | `@/services/axios` | `@alova/adapter-axios` | **Only** requests that submit `FormData` containing files (avatars, KYC selfies, portfolio media, **order/garment review photos**, and any other image upload). The axios adapter serializes multipart uploads correctly; the fetch one does not. |
 
 Both files re-export the client hooks (`useRequest`, `useWatcher`, `usePagination`,
 `useForm`) and both attach the auth token + normalize errors. A Method must be
 created from the instance you need; pick the instance by the rule above.
+
+### Images are uploaded as files, never sent as data URLs
+
+Never base64/data-URL an image into a JSON body (no `FileReader.readAsDataURL`).
+Every image — avatars, review photos, post/design images, KYC selfies, portfolio
+media — is uploaded as a real file through the **axios** instance (`FormData`),
+and the backend returns a URL. Entities then store and send that **URL string**,
+not the image bytes. `PhotoUploader` uploads on selection and emits URLs; the
+generic endpoint is `POST /me/uploads` (avatars use the dedicated `POST /me/avatar`).
 
 ## 2. Services define Methods; components consume them with the right hook
 

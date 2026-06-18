@@ -35,6 +35,18 @@ export interface LinkProfilePayload {
   startingPrice?: number;
 }
 
+/** Editable fields for the active role-profile (`PUT /me/profile`). */
+export interface UpdateProfilePayload {
+  name?: string;
+  location?: string;
+  // creator-only
+  specialisms?: string[];
+  bio?: string;
+  startingPrice?: number;
+  // client-only
+  gender?: 'female' | 'male' | 'other';
+}
+
 export const profilesApi = {
   list: () => alova.Get<ProfilesEnvelope>('/me/profiles'),
 
@@ -43,4 +55,8 @@ export const profilesApi = {
 
   switch: (role: UserRole) =>
     alova.Post<{ data: { activeRole: UserRole } }>('/me/profiles/switch', { role }),
+
+  /** Update the active role-profile (name/location + role-specific fields). */
+  update: (payload: UpdateProfilePayload) =>
+    alova.Put<unknown>('/me/profile', payload),
 };
