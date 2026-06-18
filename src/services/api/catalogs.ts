@@ -19,18 +19,20 @@ export const catalogsApi = {
   // GET /catalogs — CatalogController.index (paginated). `creatorId` filters by
   // the owning user's id.
   list: (filters: CatalogFilters & PageParams = {}) =>
-    alova.Get<Paginated<Catalog>>('/catalogs', { params: filters }),
+    alova.Get<Paginated<Catalog>>('/catalogs', { params: filters, hitSource: 'catalogs:mutate' }),
 
   // POST /catalogs — CatalogController.create (creator-gated). Owner is derived
   // from the session.
   create: (input: CreateCatalogInput) =>
     alova.Post<Catalog, ApiResponse<Catalog>>('/catalogs', input, {
+      name: 'catalogs:mutate',
       transform: (res) => res.data,
     }),
 
   // PATCH /catalogs/:catalog — CatalogController.update (creator-gated, partial).
   update: (id: string, input: Partial<CreateCatalogInput>) =>
     alova.Patch<Catalog, ApiResponse<Catalog>>(`/catalogs/${id}`, input, {
+      name: 'catalogs:mutate',
       transform: (res) => res.data,
     }),
 

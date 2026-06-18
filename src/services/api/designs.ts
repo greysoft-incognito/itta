@@ -40,17 +40,19 @@ export const designsApi = {
   // the auth user's liked designs). Result is paginated server-side; `data` is
   // the design array. Paginated — drive with `usePagination`.
   list: (filters: DesignFilters & PageParams = {}) =>
-    alova.Get<Paginated<Design>>('/designs', { params: filters }),
+    alova.Get<Paginated<Design>>('/designs', { params: filters, hitSource: 'designs:mutate' }),
 
   // POST /designs — DesignController.create (creator-gated). JSON body of URLs.
   create: (input: CreateDesignInput) =>
     alova.Post<Design, ApiResponse<Design>>('/designs', input, {
+      name: 'designs:mutate',
       transform: (res) => res.data,
     }),
 
   // PATCH /designs/:design — DesignController.update (creator-gated, partial).
   update: (id: string, input: Partial<CreateDesignInput>) =>
     alova.Patch<Design, ApiResponse<Design>>(`/designs/${id}`, input, {
+      name: 'designs:mutate',
       transform: (res) => res.data,
     }),
 

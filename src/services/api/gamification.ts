@@ -51,9 +51,11 @@ export interface SpendPayload {
 }
 
 export const gamificationApi = {
-  /** GET /me/gamification — the user's profile (seeded server-side on first access). */
+  /** GET /me/gamification — the user's profile (seeded server-side on first access).
+   *  Auto-invalidated whenever a gamification mutation (claim/spend/track/…) succeeds. */
   show: () =>
     alova.Get<GamificationProfile, ApiResponse<GamificationProfile>>('/me/gamification', {
+      hitSource: 'gamification:mutate',
       transform: (res) => res.data,
     }),
 
@@ -66,24 +68,28 @@ export const gamificationApi = {
   /** POST /me/gamification/events — ingest a safe engagement event; returns the new profile. */
   track: (payload: TrackEventPayload) =>
     alova.Post<GamificationProfile, ApiResponse<GamificationProfile>>('/me/gamification/events', payload, {
+      name: 'gamification:mutate',
       transform: (res) => res.data,
     }),
 
   /** POST /me/gamification/claim/:quest — claim a completed quest's reward. */
   claim: (quest: string) =>
     alova.Post<GamificationProfile, ApiResponse<GamificationProfile>>(`/me/gamification/claim/${quest}`, undefined, {
+      name: 'gamification:mutate',
       transform: (res) => res.data,
     }),
 
   /** POST /me/gamification/spend — buy a store item; returns the new profile. */
   spend: (payload: SpendPayload) =>
     alova.Post<GamificationProfile, ApiResponse<GamificationProfile>>('/me/gamification/spend', payload, {
+      name: 'gamification:mutate',
       transform: (res) => res.data,
     }),
 
   /** POST /me/gamification/moments/:moment/dismiss — suppress a prompt. */
   dismiss: (moment: string) =>
     alova.Post<GamificationProfile, ApiResponse<GamificationProfile>>(`/me/gamification/moments/${moment}/dismiss`, undefined, {
+      name: 'gamification:mutate',
       transform: (res) => res.data,
     }),
 };
