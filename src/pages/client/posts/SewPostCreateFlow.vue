@@ -51,6 +51,7 @@ const bidGates = computed(() => {
 
 // Visuals: uploaded photos + tagged public styles (by Fashion ID)
 const images = ref<string[]>([]);
+const imageRefs = ref<{ id?: string; url: string }[]>([]);
 const styleIdInput = ref('');
 const styleIdError = ref<string | null>(null);
 const taggedStyles = ref<ResolvedStyle[]>([]);
@@ -208,7 +209,9 @@ async function submit() {
     location: location.value || undefined,
     clientId: auth.user?.id ?? 'client-me',
     clientName: auth.user?.name ?? 'You',
-    images: images.value.length ? [...images.value] : undefined,
+    images: imageRefs.value.length
+      ? imageRefs.value.map((r) => r.id).filter((id): id is string => Boolean(id))
+      : undefined,
     taggedStyleIds: taggedStyles.value.length
       ? taggedStyles.value.map((s) => s.fashionId)
       : undefined,
@@ -364,6 +367,7 @@ const budgetLabel = computed(() =>
         :max="4"
         label="Upload photos"
         hint="Up to 4 images. Tap an image to remove."
+        @update:refs="(refs) => (imageRefs = refs)"
       />
 
       <!-- Tag a style by Fashion ID -->

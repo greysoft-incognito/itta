@@ -45,6 +45,7 @@ const dateOfBirth = ref('');
 const nin = ref('');
 const phone = ref('');
 const selfie = ref<string[]>([]);
+const selfieRefs = ref<{ id?: string; url: string }[]>([]);
 
 // Tier 2 fields
 const bvn = ref('');
@@ -107,6 +108,7 @@ const tier1 = useForm(
       nin: nin.value.trim(),
       phone: phone.value.trim(),
       selfieUrl: selfie.value[0] ?? '',
+      selfieMediaId: selfieRefs.value[0]?.id,
     }),
   { initialForm: {} },
 );
@@ -202,6 +204,7 @@ const stepTitle = computed(() => {
         :max="1"
         label="Take a clear selfie"
         hint="Face well lit, no sunglasses or hats. We compare against your ID."
+        @update:refs="(refs) => (selfieRefs = refs)"
       />
     </div>
 

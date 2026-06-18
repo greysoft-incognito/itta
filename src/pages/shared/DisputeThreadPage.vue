@@ -21,12 +21,7 @@ import { ordersApi } from '@/services/api/orders';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { formatTimeAgo, formatNaira } from '@/utils/format';
-import type {
-  Dispute,
-  DisputeCategory,
-  DisputeMessage,
-  Order,
-} from '@/types/domain';
+import type { Dispute, DisputeCategory, DisputeMessage, Order } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -48,9 +43,7 @@ const {
 
 // Preserve the original loading semantics: only show the full-screen loader on
 // the first load (no order/dispute yet), not on every 4s poll refresh.
-const loading = computed(
-  () => disputeLoading.value && !order.value && !dispute.value,
-);
+const loading = computed(() => disputeLoading.value && !order.value && !dispute.value);
 
 // Post-reply action. `posting` preserves the template name. Success/error
 // follow-up runs in the Alova callbacks below (fired via `void doPostReply`).
@@ -60,8 +53,7 @@ const {
   onSuccess: onPostReplySuccess,
   onError: onPostReplyError,
 } = useRequest(
-  (body: string, photos?: string[]) =>
-    disputesApi.post(dispute.value!.id, body, photos),
+  (body: string, photos?: string[]) => disputesApi.post(dispute.value!.id, body, photos),
   { immediate: false },
 );
 
@@ -73,13 +65,14 @@ onPostReplySuccess(({ data: updated }) => {
   void nextTick(scrollToBottom);
 });
 onPostReplyError(({ error }) => {
-  ui.toast(error instanceof Error ? error.message : 'Could not send reply', 'error');
+  ui.toast(error.message || 'Could not send reply', 'error');
 });
 
 // Open-form state
 const category = ref<DisputeCategory>('late-delivery');
 const openingBody = ref('');
 const openingPhotos = ref<string[]>([]);
+const openingPhotoRefs = ref<{ id?: string; url: string }[]>([]);
 
 // Open-dispute action. `submitting` preserves the template name. Success/error
 // follow-up runs in the Alova callbacks below (fired via `void doOpenDispute`).
@@ -94,7 +87,9 @@ const {
       orderId: orderId.value,
       category: category.value,
       body: openingBody.value.trim(),
-      photos: openingPhotos.value.length ? openingPhotos.value : undefined,
+      photos: openingPhotoRefs.value.length
+        ? openingPhotoRefs.value.map((r) => r.id).filter((id): id is string => Boolean(id))
+        : undefined,
     }),
   { immediate: false },
 );
@@ -113,6 +108,7 @@ onOpenDisputeError(({ error }) => {
 // Reply input
 const replyBody = ref('');
 const replyPhotos = ref<string[]>([]);
+const replyPhotoRefs = ref<{ id?: string; url: string }[]>([]);
 const showPhotoUploader = ref(false);
 const scrollEl = ref<HTMLElement | null>(null);
 
@@ -133,10 +129,7 @@ onBeforeUnmount(teardown);
 
 async function refresh() {
   const wasLength = dispute.value?.messages.length ?? -1;
-  const [o, d] = await Promise.all([
-    ordersApi.detail(orderId.value),
-    fetchDispute(),
-  ]);
+  const [o, d] = await Promise.all([ordersApi.detail(orderId.value), fetchDispute()]);
   order.value = o;
   if (d && d.messages.length !== wasLength) {
     void nextTick(scrollToBottom);
@@ -160,9 +153,7 @@ const isClosed = computed(() => {
 
 const otherPartyName = computed(() => {
   if (!order.value) return 'the other party';
-  return role.value === 'client'
-    ? order.value.creatorName
-    : 'the client';
+  return role.value === 'client' ? order.value.creatorName : 'the client';
 });
 
 const backFallback = computed(() =>
@@ -188,7 +179,9 @@ function postReply() {
   if (!dispute.value || !replyBody.value.trim() || posting.value) return;
   void doPostReply(
     replyBody.value.trim(),
-    replyPhotos.value.length ? replyPhotos.value : undefined,
+    replyPhotoRefs.value.length
+      ? replyPhotoRefs.value.map((r) => r.id).filter((id): id is string => Boolean(id))
+      : undefined,
   );
 }
 
@@ -231,11 +224,7 @@ function goBack() {
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="!order">
-    <AppEmptyState
-      icon="orders"
-      title="Order not found"
-      body="This order may have been removed."
-    />
+    <AppEmptyState icon="orders" title="Order not found" body="This order may have been removed." />
   </template>
 
   <!-- Open-dispute form (no dispute yet) -->
@@ -243,14 +232,19 @@ function goBack() {
     <section class="px-5 pt-5 pb-3">
       <h2 class="font-display text-2xl text-ink-1">Open a dispute</h2>
       <p class="text-[12px] text-ink-2 mt-1 leading-relaxed">
-        Direct messages with {{ otherPartyName }} aren't available on Itta. A moderator will
-        review your case and mediate any back-and-forth here.
+        Direct messages with {{ otherPartyName }} aren't available on Itta. A moderator will review
+        your case and mediate any back-and-forth here.
       </p>
     </section>
 
     <!-- Order summary -->
     <section class="bg-white border-y border-line/50 px-5 py-3 flex items-center gap-3">
-      <AppAvatar :name="order.creatorName" :initials="order.creatorAvatarInitials" size="md" tone="navy" />
+      <AppAvatar
+        :name="order.creatorName"
+        :initials="order.creatorAvatarInitials"
+        size="md"
+        tone="navy"
+      />
       <div class="min-w-0 flex-1">
         <div class="text-sm font-bold text-ink-1 truncate">{{ order.title }}</div>
         <div class="text-[11px] text-ink-3 mt-0.5">
@@ -286,7 +280,9 @@ function goBack() {
     <!-- Description -->
     <section class="mt-5 px-5">
       <label class="block">
-        <span class="block text-[10px] font-bold text-ink-3 tracking-wider mb-2">WHAT HAPPENED</span>
+        <span class="block text-[10px] font-bold text-ink-3 tracking-wider mb-2"
+          >WHAT HAPPENED</span
+        >
         <textarea
           v-model="openingBody"
           rows="5"
@@ -303,10 +299,13 @@ function goBack() {
         :max="4"
         label="Photos (optional)"
         hint="Show the issue if it's visual. Up to 4 photos."
+        @update:refs="(refs) => (openingPhotoRefs = refs)"
       />
     </section>
 
-    <section class="px-5 mt-5 py-3 bg-warm/40 border-y border-line/50 text-[11px] text-ink-2 leading-relaxed">
+    <section
+      class="px-5 mt-5 py-3 bg-warm/40 border-y border-line/50 text-[11px] text-ink-2 leading-relaxed"
+    >
       The other party will see this dispute but cannot reply privately. Any back-and-forth runs
       through the moderator. False or abusive disputes may lead to account action.
     </section>
@@ -321,11 +320,7 @@ function goBack() {
       >
         Open dispute
       </AppButton>
-      <button
-        type="button"
-        class="w-full mt-2 text-xs font-bold text-ink-3 py-2"
-        @click="goBack"
-      >
+      <button type="button" class="w-full mt-2 text-xs font-bold text-ink-3 py-2" @click="goBack">
         Cancel
       </button>
     </section>
@@ -350,18 +345,17 @@ function goBack() {
           statusMeta.tone === 'coral' && 'bg-coral-light text-coral',
           statusMeta.tone === 'navy' && 'bg-warm text-ink-2',
         ]"
-      >{{ statusMeta.label.toUpperCase() }}</span>
+        >{{ statusMeta.label.toUpperCase() }}</span
+      >
     </section>
 
     <!-- Resolution banner -->
-    <section
-      v-if="dispute.resolution"
-      class="bg-teal-light border-b border-teal/25 px-5 py-3"
-    >
+    <section v-if="dispute.resolution" class="bg-teal-light border-b border-teal/25 px-5 py-3">
       <div class="text-[10px] font-bold text-teal tracking-wider mb-1">RESOLUTION</div>
       <div class="text-[13px] text-ink-1 leading-relaxed">{{ dispute.resolution }}</div>
       <div v-if="dispute.refundAmount" class="text-[12px] text-ink-2 mt-1">
-        Refund issued: <span class="font-bold tabular-nums">{{ formatNaira(dispute.refundAmount) }}</span>
+        Refund issued:
+        <span class="font-bold tabular-nums">{{ formatNaira(dispute.refundAmount) }}</span>
       </div>
     </section>
 
@@ -394,7 +388,10 @@ function goBack() {
                 partyMeta(m).bubble.includes('border-') ? '' : 'border-transparent',
               ]"
             >
-              <div v-if="m.statusChange" class="text-[9px] font-extrabold tracking-wider mb-1 opacity-70">
+              <div
+                v-if="m.statusChange"
+                class="text-[9px] font-extrabold tracking-wider mb-1 opacity-70"
+              >
                 STATUS → {{ DISPUTE_STATUS_LABELS[m.statusChange].label.toUpperCase() }}
               </div>
               <div>{{ m.body }}</div>
@@ -415,7 +412,9 @@ function goBack() {
                 partyMeta(m).align === 'right' && 'text-right',
                 partyMeta(m).align === 'center' && 'text-center',
               ]"
-            >{{ formatTimeAgo(m.at) }}</div>
+            >
+              {{ formatTimeAgo(m.at) }}
+            </div>
           </div>
         </div>
       </template>
@@ -433,6 +432,7 @@ function goBack() {
         :max="3"
         label=""
         class="px-2 pb-2"
+        @update:refs="(refs) => (replyPhotoRefs = refs)"
       />
       <div class="flex items-end gap-2">
         <button
@@ -441,8 +441,16 @@ function goBack() {
           aria-label="Attach photos"
           @click="showPhotoUploader = !showPhotoUploader"
         >
-          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-ink-2 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" />
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 stroke-ink-2 fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"
+            />
           </svg>
         </button>
         <textarea
@@ -458,7 +466,13 @@ function goBack() {
           :disabled="!replyBody.trim() || posting"
           @click="postReply"
         >
-          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-white fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 stroke-white fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <line x1="22" y1="2" x2="11" y2="13" />
             <polygon points="22 2 15 22 11 13 2 9 22 2" />
           </svg>

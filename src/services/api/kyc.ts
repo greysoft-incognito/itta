@@ -11,7 +11,8 @@ export interface Tier1Payload {
   dateOfBirth: string; // ISO date
   nin: string;
   phone: string;
-  selfieUrl: string; // data url or hosted; backend stores as-is
+  selfieUrl: string; // hosted URL (the stored selfie)
+  selfieMediaId?: string; // uploaded-media id, attached server-side (when newly picked)
 }
 
 export interface Tier2Payload {

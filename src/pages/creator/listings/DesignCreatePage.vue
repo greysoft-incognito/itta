@@ -20,6 +20,7 @@ const title = ref('');
 const price = ref('');
 const catalogId = ref('');
 const photos = ref<string[]>([]);
+const photoRefs = ref<{ id?: string; url: string }[]>([]);
 
 // Incidental load of the creator (for their catalogs) via useRequest. `data`
 // starts undefined until the request resolves, so guard with `?.`.
@@ -44,7 +45,7 @@ const { send: save, loading: saving, onSuccess, onError } = useForm(
       catalogId: catalogId.value,
       price: Number(price.value) || 0,
       isPremium: isPremium.value,
-      images: photos.value,
+      images: photoRefs.value.map((r) => r.id).filter((id): id is string => Boolean(id)),
       imageUrl: photos.value[0],
     }),
   {
@@ -72,7 +73,13 @@ onError(({ error }) => {
   <TopBar title="New design" back-fallback="/creator/listings" />
 
   <section class="px-5 py-5 grid gap-5">
-    <PhotoUploader v-model="photos" :max="6" label="Photos" hint="First photo is the cover. Up to 6." />
+    <PhotoUploader
+      v-model="photos"
+      :max="6"
+      label="Photos"
+      hint="First photo is the cover. Up to 6."
+      @update:refs="(refs) => (photoRefs = refs)"
+    />
 
     <AppInput v-model="title" label="Design name" placeholder="e.g. Embroidered agbada in navy" />
 

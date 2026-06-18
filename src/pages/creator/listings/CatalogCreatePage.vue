@@ -18,6 +18,7 @@ const { track } = useGamificationTracker();
 const name = ref('');
 const visibility = ref<'public' | 'premium'>('public');
 const cover = ref<string[]>([]);
+const coverRefs = ref<{ id?: string; url: string }[]>([]);
 
 // Catalog creation is creator-gated server-side; the owner is derived from the
 // session. `cover` (the thumbnail uploader) feeds `previewSwatches`.
@@ -26,7 +27,7 @@ const { loading, send, onSuccess, onError } = useRequest(
     catalogsApi.create({
       name: name.value.trim(),
       visibility: visibility.value,
-      previewSwatches: cover.value,
+      previewSwatches: coverRefs.value.map((r) => r.id).filter((id): id is string => Boolean(id)),
     }),
   { immediate: false },
 );
@@ -91,7 +92,13 @@ function save() {
       </div>
     </div>
 
-    <PhotoUploader v-model="cover" :max="1" label="Cover image" hint="Used as the catalog thumbnail." />
+    <PhotoUploader
+      v-model="cover"
+      :max="1"
+      label="Cover image"
+      hint="Used as the catalog thumbnail."
+      @update:refs="(refs) => (coverRefs = refs)"
+    />
   </section>
 
   <BottomActionBar
