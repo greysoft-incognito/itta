@@ -94,9 +94,9 @@ function save() {
 
     <PhotoUploader
       v-model="cover"
-      :max="1"
-      label="Cover image"
-      hint="Used as the catalog thumbnail."
+      :max="4"
+      label="Cover & previews"
+      hint="First image is the cover; the rest preview the catalog on its card."
       @update:refs="(refs) => (coverRefs = refs)"
     />
   </section>
