@@ -23,11 +23,12 @@ export function resolveActivityHref(
       // Clients see the order detail; creators see it as a job.
       return role === 'creator' ? `/creator/jobs/${id}` : `/client/orders/${id}`;
     case 'sew-posts':
-      return `/client/posts/${id}`;
+      return role === 'creator' ? `/creator/sew-posts/${id}` : `/client/posts/${id}`;
     case 'requests':
       // Creators have a request inbox detail; clients have no direct-request page.
       return role === 'creator' ? `/creator/requests/${id}` : undefined;
     default:
+      // Already role-prefixed (/client/* or /creator/*) from the backend — pass through.
       return href;
   }
 }

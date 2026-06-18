@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { RouterLink } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { formatTimeAgo } from '@/utils/format';
 import { resolveActivityHref } from '@/utils/activity-href';
 import { useAuthStore } from '@/stores/auth';
-import type { ActivityEvent } from '@/types/domain';
+import type { ActivityEvent, UserRole } from '@/types/domain';
 
 interface Props {
   event: ActivityEvent;
@@ -12,8 +12,26 @@ interface Props {
 const props = defineProps<Props>();
 
 const auth = useAuthStore();
-// The backend href is role-agnostic; resolve it to this role's actual route.
+const router = useRouter();
+// The backend href is role-aware; resolve legacy forms against the active role.
 const href = computed(() => resolveActivityHref(props.event.href, auth.role));
+
+// An activity can belong to the user's other role (e.g. a client review while
+// you're in creator context). Open it by switching to that account first.
+async function open() {
+  const target = href.value;
+  if (!target) return;
+  const targetRole: UserRole | null = target.startsWith('/creator')
+    ? 'creator'
+    : target.startsWith('/client')
+      ? 'client'
+      : null;
+  if (targetRole && auth.role !== targetRole) {
+    const account = auth.linkedAccounts.find((a) => a.role === targetRole);
+    if (account) await auth.switchAccount(account.id);
+  }
+  void router.push(target);
+}
 
 const toneClass: Record<NonNullable<ActivityEvent['iconTone']>, string> = {
   gold: 'bg-gold-light text-gold-dark',
@@ -45,9 +63,13 @@ function iconPath(kind: ActivityEvent['kind']): string {
 
 <template>
   <component
-    :is="href ? RouterLink : 'div'"
-    :to="href"
-    class="flex items-start gap-3 px-5 py-3 bg-white border-b border-line/50 hover:bg-warm/40 transition-colors"
+    :is="href ? 'button' : 'div'"
+    type="button"
+    :class="[
+      'w-full text-left flex items-start gap-3 px-5 py-3 bg-white border-b border-line/50 transition-colors',
+      href && 'hover:bg-warm/40 cursor-pointer',
+    ]"
+    @click="href && open()"
   >
     <span :class="['w-9 h-9 rounded-[12px] grid place-items-center flex-shrink-0', toneClass[event.iconTone ?? 'navy']]">
       <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
