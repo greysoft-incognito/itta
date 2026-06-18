@@ -379,6 +379,8 @@ export interface Order {
   price: number;
   status: OrderStatus;
   currentStage: MilestoneStage;
+  /** Whether the client has already left a review (hides the review CTA). */
+  reviewed?: boolean;
   milestones: Milestone[];
   startedAt: string;
   etaDays?: number;
@@ -466,6 +468,8 @@ export interface Review {
   rating: number; // 0–5
   body: string;
   garmentTag?: string; // e.g. "Agbada"
+  /** Garment photos attached to the review (data URLs / URLs). */
+  photos?: string[];
   createdAt: string;
   creatorReply?: string;
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { invalidateCache } from 'alova';
 import { useRequest, useForm } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
@@ -11,12 +12,10 @@ import FormError from '@/components/ui/FormError.vue';
 import { ordersApi } from '@/services/api/orders';
 import { buildFashionId } from '@/utils/fashion-id';
 import { useUiStore } from '@/stores/ui';
-import { useGamificationTracker } from '@/composables/useGamificationTracker';
 
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
-const { track } = useGamificationTracker();
 
 // Load the order via Alova's useRequest. `data` starts null; on 404 the
 // Method throws, leaving `data` null and surfacing on `error` (the template's
@@ -51,6 +50,7 @@ const {
       rating: rating.value,
       body: body.value.trim(),
       garmentTag: order.value?.title,
+      photos: photos.value,
     }),
   { immediate: false },
 );
@@ -58,11 +58,10 @@ const {
 onReviewSuccess(() => {
   // `order` is guaranteed loaded here (submit is guarded on it).
   const orderId = order.value!.id;
-  // Client credits: review-left, and order-completed if not already counted on
-  // this side (idempotency key ensures we don't double-count even if the order
-  // detail page later also tries to fire it).
-  track('review-left', { forRole: 'client', key: `review-${orderId}` });
-  track('order-completed', { forRole: 'client', key: `order-${orderId}` });
+  // `review-left` (and `order-completed`) are server-awarded authoritative events
+  // — the backend grants them on review creation; the client must not POST them.
+  // Drop the order-detail cache so it re-fetches with `reviewed: true`.
+  void invalidateCache(ordersApi.detail(orderId));
 
   ui.toast('Review published, thank you!', 'success');
   void router.replace(`/client/orders/${orderId}`);

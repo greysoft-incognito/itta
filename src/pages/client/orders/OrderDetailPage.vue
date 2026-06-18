@@ -90,7 +90,10 @@ function approveExtension(pushHardStop: boolean) {
 
 // CTA helpers for the BottomActionBar.
 const showReviewCta = computed(
-  () => order.value?.status === 'completed' && order.value?.currentStage === 'review-rating',
+  () =>
+    order.value?.status === 'completed' &&
+    order.value?.currentStage === 'review-rating' &&
+    !order.value?.reviewed,
 );
 
 function goDispute() {
@@ -132,7 +135,7 @@ const statusLabel = computed((): string => {
     case 'delivered':
       return 'Delivered';
     case 'review-rating':
-      return 'Awaiting review';
+      return order.value.reviewed ? 'Reviewed' : 'Awaiting review';
     default:
       return '';
   }

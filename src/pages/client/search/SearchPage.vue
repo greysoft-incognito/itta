@@ -51,8 +51,8 @@ async function reload() {
       const f = (await fabricsApi.list({ search: query.value, perPage: 50 })).data.find(
         (x) => x.fashionId === query.value.trim(),
       );
-      if (f) {
-        await router.replace(`/marketplace/${f.id}`);
+      if (f?.listingId) {
+        await router.replace(`/marketplace/${f.listingId}`);
         loading.value = false;
         return;
       }
@@ -100,8 +100,9 @@ function goToCreator(id: string) {
 function goToDesign(id: string) {
   void router.push(`/designs/${id}`);
 }
-function goToFabric(id: string) {
-  void router.push(`/marketplace/${id}`);
+function goToFabric(listingId?: string) {
+  // Fabrics open via their marketplace listing, not their own (listable) id.
+  if (listingId) void router.push(`/marketplace/${listingId}`);
 }
 function goToPost(id: string) {
   void router.push(`/client/posts/${id}`);
@@ -186,7 +187,7 @@ const tabs = [
           v-for="f in fabrics"
           :key="f.id"
           class="bg-white border border-line rounded-[18px] overflow-hidden cursor-pointer hover:border-gold transition-colors"
-          @click="goToFabric(f.id)"
+          @click="goToFabric(f.listingId)"
         >
           <div class="h-[100px]" :style="{ background: f.swatch }" />
           <div class="px-3 py-2">

@@ -6,6 +6,8 @@ export interface CreateReviewInput {
   rating: number; // 1..5
   body: string; // min 10 chars (backend-validated)
   garmentTag?: string;
+  /** Garment photos (data URLs / URLs), persisted with the review. */
+  photos?: string[];
 }
 
 export const ordersApi = {

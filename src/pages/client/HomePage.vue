@@ -122,8 +122,9 @@ function goToCreator(id: string) {
 function goToDesign(id: string) {
   void router.push(`/designs/${id}`);
 }
-function goToFabric(id: string) {
-  void router.push(`/marketplace/${id}`);
+function goToFabric(listingId?: string) {
+  // Fabrics open via their marketplace listing, not their own (listable) id.
+  if (listingId) void router.push(`/marketplace/${listingId}`);
 }
 function goToPost(id: string) {
   void router.push(`/client/posts/${id}`);
@@ -323,7 +324,7 @@ const topCreators = computed(() => rankCreators(filterDiscoverable(creators.valu
       v-for="f in fabrics"
       :key="f.id"
       :fabric="f"
-      @click="goToFabric(f.id)"
+      @click="goToFabric(f.listingId)"
     />
   </div>
 
