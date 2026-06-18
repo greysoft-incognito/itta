@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { uploadsApi } from '@/services/api/uploads';
+import { ref, watch } from 'vue';
+import { uploadsApi, type UploadedImage } from '@/services/api/uploads';
 
 interface Props {
   modelValue: string[];
@@ -8,21 +8,35 @@ interface Props {
   label?: string;
   hint?: string;
   /**
-   * Uploads one file and resolves to its stored URL. Defaults to the generic
-   * image-upload endpoint; pass a custom one (e.g. the avatar endpoint) to route
-   * the file elsewhere. Images are ALWAYS uploaded — never embedded as data URLs.
+   * Uploads one file and resolves to the stored media `{ id, url }`. Defaults to
+   * the generic image-upload endpoint; pass a custom one (e.g. the avatar endpoint)
+   * to route the file elsewhere. Images are ALWAYS uploaded — never data URLs.
    */
-  uploader?: (file: File) => Promise<string>;
+  uploader?: (file: File) => Promise<UploadedImage>;
 }
 const props = withDefaults(defineProps<Props>(), { max: 4 });
-const emit = defineEmits<{ 'update:modelValue': [v: string[]] }>();
+const emit = defineEmits<{
+  'update:modelValue': [v: string[]];
+  // Aligned media references for callers that submit ids (e.g. review photos).
+  'update:refs': [v: { id?: string; url: string }[]];
+}>();
 
 const fileInput = ref<HTMLInputElement | null>(null);
 const uploading = ref(0);
 const error = ref('');
+// Remembers the media id for each uploaded URL so we can emit {id,url} refs.
+const urlToId = new Map<string, string>();
 
-function defaultUploader(file: File): Promise<string> {
-  return Promise.resolve(uploadsApi.image(file)).then((media) => media.url);
+// Keep the id-bearing refs in step with the URL model (handles uploads, removals,
+// and externally-set initial values).
+watch(
+  () => props.modelValue,
+  (urls) => emit('update:refs', urls.map((url) => ({ url, id: urlToId.get(url) }))),
+  { immediate: true, deep: true },
+);
+
+function defaultUploader(file: File): Promise<UploadedImage> {
+  return Promise.resolve(uploadsApi.image(file));
 }
 
 async function pick(event: Event) {
@@ -41,8 +55,9 @@ async function pick(event: Event) {
 
   for (const file of allowed) {
     try {
-      const url = await upload(file);
-      emit('update:modelValue', [...props.modelValue, url]);
+      const media = await upload(file);
+      urlToId.set(media.url, media.id);
+      emit('update:modelValue', [...props.modelValue, media.url]);
     } catch {
       error.value = 'Could not upload that image — please try again.';
     } finally {

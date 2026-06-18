@@ -22,9 +22,9 @@ const ui = useUiStore();
 const { track } = useGamificationTracker();
 
 // Avatar files upload through the dedicated /me/avatar endpoint (axios/multipart);
-// PhotoUploader calls this and stores the returned URL — never a data URL.
-function uploadAvatar(file: File): Promise<string> {
-  return Promise.resolve(avatarApi.upload(file)).then((media) => media.url);
+// PhotoUploader calls this and stores the returned media — never a data URL.
+function uploadAvatar(file: File): Promise<{ id: string; url: string }> {
+  return Promise.resolve(avatarApi.upload(file));
 }
 
 const { send: saveProfile } = useRequest(

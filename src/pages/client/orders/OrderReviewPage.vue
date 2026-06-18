@@ -29,6 +29,8 @@ const rating = ref(0);
 const hoverRating = ref(0);
 const body = ref('');
 const photos = ref<string[]>([]);
+// Media references from the uploader; we submit ids, the backend attaches them.
+const photoRefs = ref<{ id?: string; url: string }[]>([]);
 
 const canSubmit = computed(() => rating.value > 0 && body.value.trim().length >= 10);
 
@@ -50,7 +52,7 @@ const {
       rating: rating.value,
       body: body.value.trim(),
       garmentTag: order.value?.title,
-      photos: photos.value,
+      photos: photoRefs.value.map((ref) => ref.id).filter((id): id is string => Boolean(id)),
     }),
   { immediate: false },
 );
@@ -145,6 +147,7 @@ void error;
         :max="3"
         label="Photos (optional)"
         hint="Show off the finished piece, boosts trust for future customers."
+        @update:refs="(refs) => (photoRefs = refs)"
       />
 
       <!-- Field/general validation (422) + 403/409 from the review endpoint -->
