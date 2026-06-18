@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { usePagination } from '@/services/alova';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import HeroShell from '@/components/layout/HeroShell.vue';
@@ -13,12 +13,13 @@ import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { dayKey } from '@/utils/gamification';
 import type { MarketProduct, MarketKind } from '@/types/domain';
 
+const route = useRoute();
 const router = useRouter();
 const { track } = useGamificationTracker();
 
 const search = ref('');
 const kind = ref<MarketKind | 'all'>('all');
-const category = ref<string>('all');
+const category = ref<string>(<never>route.query.category ?? 'all');
 
 const mainCats: { key: MarketKind | 'all'; label: string }[] = [
   { key: 'all', label: 'All' },
@@ -30,7 +31,13 @@ const mainCats: { key: MarketKind | 'all'; label: string }[] = [
 const subCats = computed(() => ['all', ...marketApi.subCategories(kind.value)]);
 
 // Paginated grid (infinite scroll); re-paginates from page 1 when filters/search change.
-const { data: products, loading, page, isLastPage, fetching } = usePagination(
+const {
+  data: products,
+  loading,
+  page,
+  isLastPage,
+  fetching,
+} = usePagination(
   (page, pageSize) =>
     marketApi.list({
       kind: kind.value,
@@ -49,7 +56,9 @@ const { data: products, loading, page, isLastPage, fetching } = usePagination(
 );
 
 const canLoadMore = computed(() => !isLastPage.value && !fetching.value);
-const { sentinel } = useInfiniteScroll(() => { page.value += 1; }, canLoadMore);
+const { sentinel } = useInfiniteScroll(() => {
+  page.value += 1;
+}, canLoadMore);
 
 onMounted(() => {
   track('marketplace-viewed', {
@@ -87,8 +96,14 @@ function priceSuffix(p: MarketProduct): string {
 
   <!-- Search -->
   <div class="px-5 pt-4">
-    <div class="bg-white border-[1.5px] border-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 focus-within:border-gold transition-colors">
-      <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-ink-3 fill-none flex-shrink-0" stroke-width="2">
+    <div
+      class="bg-white border-[1.5px] border-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 focus-within:border-gold transition-colors"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        class="w-4 h-4 stroke-ink-3 fill-none flex-shrink-0"
+        stroke-width="2"
+      >
         <circle cx="11" cy="11" r="8" />
         <line x1="21" y1="21" x2="16.65" y2="16.65" />
       </svg>
@@ -123,7 +138,9 @@ function priceSuffix(p: MarketProduct): string {
       :key="sc"
       :class="[
         'px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border transition-colors capitalize',
-        category === sc ? 'bg-gold text-navy-1 border-gold' : 'bg-white text-ink-2 border-line hover:border-gold',
+        category === sc
+          ? 'bg-gold text-navy-1 border-gold'
+          : 'bg-white text-ink-2 border-line hover:border-gold',
       ]"
       @click="category = sc"
     >
@@ -156,11 +173,18 @@ function priceSuffix(p: MarketProduct): string {
             loading="lazy"
             class="absolute inset-0 w-full h-full object-cover"
           />
-          <div class="absolute inset-0 mix-blend-multiply opacity-55" :style="{ background: p.swatch }" />
-          <span class="absolute top-2 left-2 text-[8.5px] font-bold text-white bg-navy-1/70 backdrop-blur px-2 py-0.5 rounded-md tracking-wider uppercase z-10">
+          <div
+            class="absolute inset-0 mix-blend-multiply opacity-55"
+            :style="{ background: p.swatch }"
+          />
+          <span
+            class="absolute top-2 left-2 text-[8.5px] font-bold text-white bg-navy-1/70 backdrop-blur px-2 py-0.5 rounded-md tracking-wider uppercase z-10"
+          >
             {{ kindLabel(p.kind) }}
           </span>
-          <span class="absolute bottom-1.5 right-2 text-[8px] font-bold text-white/90 bg-navy-1/60 backdrop-blur px-1.5 py-0.5 rounded-md z-10">
+          <span
+            class="absolute bottom-1.5 right-2 text-[8px] font-bold text-white/90 bg-navy-1/60 backdrop-blur px-1.5 py-0.5 rounded-md z-10"
+          >
             {{ p.fashionId }}
           </span>
         </div>
@@ -168,12 +192,15 @@ function priceSuffix(p: MarketProduct): string {
           <div class="text-xs font-bold text-ink-1 truncate">{{ p.name }}</div>
           <div class="text-[10px] text-ink-3 truncate mt-0.5">by {{ p.sellerName }}</div>
           <div class="text-xs font-extrabold text-navy-1 mt-1">
-            {{ formatNaira(p.price) }}<span class="text-[9px] text-ink-3 font-medium">{{ priceSuffix(p) }}</span>
+            {{ formatNaira(p.price)
+            }}<span class="text-[9px] text-ink-3 font-medium">{{ priceSuffix(p) }}</span>
           </div>
         </div>
       </article>
     </div>
-    <div v-if="fetching && products.length" class="py-4 text-center text-xs text-ink-3">Loading more…</div>
+    <div v-if="fetching && products.length" class="py-4 text-center text-xs text-ink-3">
+      Loading more…
+    </div>
     <div ref="sentinel" class="h-px" />
   </section>
 </template>

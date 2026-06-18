@@ -1,27 +1,57 @@
 <script setup lang="ts">
-import { useRouter, RouterLink } from 'vue-router';
+import { RouterLink } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import { useAuthStore } from '@/stores/auth';
 
-const router = useRouter();
 const auth = useAuthStore();
 const APP_VERSION = 'v0.1.0';
 
-async function logout() {
-  await router.replace('/auth/logout');
-}
-
 const rows = [
-  { icon: 'pencil', label: 'Profile', sub: 'Name, avatar, bio, specialisms', to: '/settings/profile' },
-  { icon: 'switch', label: 'Linked accounts', sub: 'Switch between Client and Creator', to: '/settings/accounts' },
-  { icon: 'check', label: 'Verification (KYC)', sub: 'Verify your identity to unlock more', to: '/settings/verification' },
-  { icon: 'user', label: 'Account & security', sub: 'Email, password, 2FA', to: '/settings/account' },
-  { icon: 'bell', label: 'Notifications', sub: 'What you get pinged about', to: '/settings/notifications' },
-  { icon: 'sparkle', label: 'Itta Plus / Pro', sub: 'Subscription & billing', to: '/settings/subscription' },
+  {
+    icon: 'pencil',
+    label: 'Profile',
+    sub: 'Name, avatar, bio, specialisms',
+    to: '/settings/profile',
+  },
+  {
+    icon: 'switch',
+    label: 'Linked accounts',
+    sub: 'Switch between Client and Creator',
+    to: '/settings/accounts',
+  },
+  {
+    icon: 'check',
+    label: 'Verification (KYC)',
+    sub: 'Verify your identity to unlock more',
+    to: '/settings/verification',
+  },
+  {
+    icon: 'user',
+    label: 'Account & security',
+    sub: 'Email, password, 2FA',
+    to: '/settings/account',
+  },
+  {
+    icon: 'bell',
+    label: 'Notifications',
+    sub: 'What you get pinged about',
+    to: '/settings/notifications',
+  },
+  {
+    icon: 'sparkle',
+    label: 'Itta Plus / Pro',
+    sub: 'Subscription & billing',
+    to: '/settings/subscription',
+  },
   { icon: 'globe', label: 'Region & currency', sub: 'Nigeria · NGN', to: '/settings/region' },
-  { icon: 'shield', label: 'Privacy & data', sub: 'Profile visibility, data export', to: '/settings/privacy' },
+  {
+    icon: 'shield',
+    label: 'Privacy & data',
+    sub: 'Profile visibility, data export',
+    to: '/settings/privacy',
+  },
   { icon: 'info', label: 'About Itta', sub: 'Terms, help, version', to: '/settings/about' },
 ];
 </script>
@@ -31,7 +61,7 @@ const rows = [
 
   <!-- User strip -->
   <section v-if="auth.user" class="px-5 py-4 flex items-center gap-3 border-b border-line">
-    <AppAvatar :name="auth.user.name" size="md" tone="navy" />
+    <AppAvatar :name="auth.user.name" :src="auth.user.avatarUrl" size="md" tone="navy" />
     <div class="min-w-0 flex-1">
       <div class="text-sm font-bold text-ink-1 truncate">{{ auth.user.name }}</div>
       <div class="text-[11px] text-ink-3 truncate">
@@ -49,7 +79,13 @@ const rows = [
       class="px-5 py-3.5 flex items-center gap-3 border-t border-line/50 hover:bg-warm/40 transition-colors"
     >
       <span class="w-9 h-9 rounded-[12px] bg-warm grid place-items-center flex-shrink-0">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-navy-1 fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <template v-if="row.icon === 'user'">
             <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
             <circle cx="12" cy="7" r="4" />
@@ -64,7 +100,9 @@ const rows = [
           <template v-else-if="row.icon === 'globe'">
             <circle cx="12" cy="12" r="10" />
             <line x1="2" y1="12" x2="22" y2="12" />
-            <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
+            <path
+              d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"
+            />
           </template>
           <template v-else-if="row.icon === 'shield'">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -100,14 +138,14 @@ const rows = [
 
   <!-- Logout + footer -->
   <section class="mt-6 pb-10 flex flex-col items-center gap-4">
-    <button
+    <RouterLink
       type="button"
       class="w-[80%] py-2.5 rounded-btn text-center text-white text-sm font-bold transition-opacity hover:opacity-90"
       style="background-color: #f00633"
-      @click="logout"
+      :to="{ name: 'logout' }"
     >
       Log out
-    </button>
+    </RouterLink>
     <AppLogo tone="dark" :height="28" />
     <div class="text-[10px] text-ink-3 text-center leading-relaxed">
       <div>{{ APP_VERSION }}</div>

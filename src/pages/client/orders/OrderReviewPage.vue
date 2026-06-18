@@ -20,10 +20,11 @@ const ui = useUiStore();
 // Load the order via Alova's useRequest. `data` starts null; on 404 the
 // Method throws, leaving `data` null and surfacing on `error` (the template's
 // v-else "Order not found." covers the not-found/error case).
-const { data: order, loading, error } = useRequest(
-  () => ordersApi.detail(route.params.id as string),
-  { immediate: true },
-);
+const {
+  data: order,
+  loading,
+  error,
+} = useRequest(() => ordersApi.detail(route.params.id as string), { immediate: true });
 
 const rating = ref(0);
 const hoverRating = ref(0);
@@ -70,7 +71,7 @@ onReviewSuccess(() => {
 });
 
 function submit() {
-  if (!canSubmit.value || !order.value || submitting.value) return;
+  if (!canSubmit.value || !order.value || submitting.value || !!order.value.reviewed) return;
   void submitReview();
 }
 
@@ -84,7 +85,9 @@ void error;
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="order">
-    <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+    <section
+      class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+    >
       <BackButton :fallback="`/client/orders/${order.id}`" />
       <h1 class="text-base font-bold text-ink-1">Write a review</h1>
       <span class="w-9 h-9" />
@@ -120,12 +123,18 @@ void error;
             stroke-linecap="round"
             stroke-linejoin="round"
           >
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            <polygon
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+            />
           </svg>
         </button>
       </div>
       <p class="text-[11px] text-ink-3 mt-2">
-        {{ rating === 0 ? 'Tap a star' : ['', 'Hated it', 'Disappointed', 'Decent', 'Good', 'Loved it'][rating] }}
+        {{
+          rating === 0
+            ? 'Tap a star'
+            : ['', 'Hated it', 'Disappointed', 'Decent', 'Good', 'Loved it'][rating]
+        }}
       </p>
     </section>
 

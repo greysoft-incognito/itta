@@ -19,10 +19,9 @@ const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
 
-const { data: order, loading } = useRequest(
-  () => ordersApi.detail(route.params.id as string),
-  { immediate: true },
-);
+const { data: order, loading } = useRequest(() => ordersApi.detail(route.params.id as string), {
+  immediate: true,
+});
 
 const {
   loading: approving,
@@ -44,10 +43,9 @@ const {
   send: doDeny,
   onSuccess: onDenySuccess,
   onError: onDenyError,
-} = useRequest(
-  (payload: Parameters<typeof extensionsApi.deny>[0]) => extensionsApi.deny(payload),
-  { immediate: false },
-);
+} = useRequest((payload: Parameters<typeof extensionsApi.deny>[0]) => extensionsApi.deny(payload), {
+  immediate: false,
+});
 onDenySuccess(({ data: updated }) => {
   order.value = { ...updated };
   ui.toast('Extension denied', 'info');
@@ -57,9 +55,11 @@ onDenyError(() => ui.toast('Could not deny the extension', 'error'));
 const acting = computed(() => approving.value || denying.value);
 
 const deadline = computed(() => (order.value ? orderDeadline(order.value) : null));
-const deadlineMeta = computed(() => (deadline.value ? deadlineStateLabel(deadline.value.state) : null));
-const pendingExtension = computed(() =>
-  order.value?.extensions?.find((e) => e.status === 'pending') ?? null,
+const deadlineMeta = computed(() =>
+  deadline.value ? deadlineStateLabel(deadline.value.state) : null,
+);
+const pendingExtension = computed(
+  () => order.value?.extensions?.find((e) => e.status === 'pending') ?? null,
 );
 const extensionOvershoots = computed(() => {
   if (!pendingExtension.value || !order.value?.hardStopDate) return false;
@@ -199,7 +199,12 @@ const statusLabel = computed((): string => {
           deadlineMeta.tone === 'navy' && 'bg-navy-1 text-white',
         ]"
       >
-        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-current fill-none" stroke-width="2" stroke-linecap="round">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-5 h-5 stroke-current fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
           <circle cx="12" cy="12" r="10" />
           <polyline points="12 6 12 12 16 14" />
         </svg>
@@ -208,14 +213,28 @@ const statusLabel = computed((): string => {
         <div class="text-sm font-bold text-ink-1">{{ deadlineMeta.label }}</div>
         <div class="text-[12px] text-ink-2 mt-0.5">
           <template v-if="deadline.state === 'on-track' || deadline.state === 'due-soon'">
-            Final deadline in {{ Math.max(0, deadline.daysLeft) }} day{{ deadline.daysLeft === 1 ? '' : 's' }}
-            ({{ new Date(deadline.finalDeadline).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' }) }})
+            Final deadline in {{ Math.max(0, deadline.daysLeft) }} day{{
+              deadline.daysLeft === 1 ? '' : 's'
+            }}
+            ({{
+              new Date(deadline.finalDeadline).toLocaleDateString('en-NG', {
+                month: 'short',
+                day: 'numeric',
+              })
+            }})
           </template>
           <template v-else-if="deadline.state === 'overdue'">
-            {{ Math.abs(deadline.daysLeft) }} day{{ deadline.daysLeft === -1 ? '' : 's' }} past the final deadline
+            {{ Math.abs(deadline.daysLeft) }} day{{ deadline.daysLeft === -1 ? '' : 's' }} past the
+            final deadline
           </template>
           <template v-else>
-            Promised {{ new Date(deadline.promisedDate).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' }) }}
+            Promised
+            {{
+              new Date(deadline.promisedDate).toLocaleDateString('en-NG', {
+                month: 'short',
+                day: 'numeric',
+              })
+            }}
             · {{ deadline.graceDays }}-day grace
           </template>
         </div>
@@ -223,17 +242,24 @@ const statusLabel = computed((): string => {
     </section>
 
     <!-- Pending extension request, Client approves or denies (flat gold strip) -->
-    <section
-      v-if="pendingExtension"
-      class="px-5 py-4 bg-gold-light/60 border-b border-gold/25"
-    >
+    <section v-if="pendingExtension" class="px-5 py-4 bg-gold-light/60 border-b border-gold/25">
       <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-1">
         EXTENSION REQUESTED
       </div>
       <div class="text-sm text-ink-1 leading-snug">
         <span class="font-bold">{{ order.creatorName }}</span> needs until
         <span class="font-bold">{{ fmtDate(pendingExtension.toPromisedDate) }}</span>
-        ({{ Math.max(1, Math.round((new Date(pendingExtension.toPromisedDate).getTime() - new Date(pendingExtension.fromPromisedDate).getTime()) / 86400000)) }} extra days).
+        ({{
+          Math.max(
+            1,
+            Math.round(
+              (new Date(pendingExtension.toPromisedDate).getTime() -
+                new Date(pendingExtension.fromPromisedDate).getTime()) /
+                86400000,
+            ),
+          )
+        }}
+        extra days).
       </div>
       <div v-if="pendingExtension.reason" class="text-[12px] text-ink-2 mt-1.5 italic">
         "{{ pendingExtension.reason }}"
@@ -276,18 +302,26 @@ const statusLabel = computed((): string => {
       <MilestoneTracker :milestones="order.milestones" :current-stage="order.currentStage" />
     </section>
 
-
     <!-- Sticky bottom actions: Message [tailor] + Confirm received / Write a review.
          Pill-bordered, compact, side-by-side. -->
     <BottomActionBar>
       <div class="flex items-center justify-center gap-2">
         <button
+          v-if="order.status !== 'completed'"
           type="button"
           class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-coral text-coral text-[13px] font-bold hover:bg-coral/5 transition-colors"
           @click="goDispute"
         >
-          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-coral fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          <svg
+            viewBox="0 0 24 24"
+            class="w-3.5 h-3.5 stroke-coral fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+            />
             <line x1="12" y1="9" x2="12" y2="13" />
             <line x1="12" y1="17" x2="12.01" y2="17" />
           </svg>
@@ -303,7 +337,7 @@ const statusLabel = computed((): string => {
           Write a review
         </button>
         <button
-          v-else
+          v-else-if="order.status !== 'completed'"
           type="button"
           class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-navy-1 text-navy-1 text-[13px] font-extrabold hover:bg-navy-1 hover:text-white transition-colors"
           @click="confirmReceived"
