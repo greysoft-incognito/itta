@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type Router, type RouteRecordRaw } from 'vue-router';
 import type { UserRole } from '@/types/domain';
 import { useAuthStore } from '@/stores/auth';
+import { authApi } from '@/services/api/auth';
 
 const routes: RouteRecordRaw[] = [
   // ─── Public + auth ──────────────────────────────────────────────────────────
@@ -24,6 +25,10 @@ const routes: RouteRecordRaw[] = [
         path: 'logout',
         name: 'logout',
         meta: { public: true, requiresAuth: false },
+        beforeEnter: async () => {
+          await authApi.logout()
+          return '/auth/login'
+        },
         component: () => import('@/pages/auth/LogoutPage.vue'),
       },
     ],
@@ -301,6 +306,8 @@ const routes: RouteRecordRaw[] = [
         name: 'settings.account',
         component: () => import('@/pages/settings/AccountPage.vue'),
       },
+      // Account & security live on the account page; keep /settings/security working.
+      { path: 'security', redirect: '/settings/account' },
       {
         path: 'notifications',
         name: 'settings.notifications',
@@ -391,13 +398,13 @@ const routes: RouteRecordRaw[] = [
 const router: Router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior(_to, _from, saved) {
+  scrollBehavior (_to, _from, saved) {
     if (saved) return saved;
     return { top: 0 };
   },
 });
 
-export function installAuthGuard(r: Router) {
+export function installAuthGuard (r: Router) {
   r.beforeEach((to) => {
     const auth = useAuthStore();
     if (!auth.initialised) auth.initialise();
