@@ -48,6 +48,12 @@ export const designsApi = {
       transform: (res) => res.data,
     }),
 
+  // PATCH /designs/:design — DesignController.update (creator-gated, partial).
+  update: (id: string, input: Partial<CreateDesignInput>) =>
+    alova.Patch<Design, ApiResponse<Design>>(`/designs/${id}`, input, {
+      transform: (res) => res.data,
+    }),
+
   // GET /designs/trending — trending discovery rail, ranked by engagement.
   // Flat (non-paginated) collection.
   trending: () =>

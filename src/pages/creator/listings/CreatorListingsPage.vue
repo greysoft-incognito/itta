@@ -38,12 +38,16 @@ const loading = computed(() => loadingDesigns.value || loadingCatalogs.value);
 
 function goCreate(kind: 'catalog' | 'design') {
   showCreate.value = false;
-  void router.push(kind === 'catalog' ? '/creator/listings/catalogs/new' : '/creator/listings/designs/new');
+  void router.push(
+    kind === 'catalog' ? '/creator/listings/catalogs/new' : '/creator/listings/designs/new',
+  );
 }
 </script>
 
 <template>
-  <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+  <section
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+  >
     <BackButton fallback="/creator" />
     <h1 class="text-base font-bold text-ink-1">My listings</h1>
     <button
@@ -52,14 +56,23 @@ function goCreate(kind: 'catalog' | 'design') {
       aria-label="New listing"
       @click="showCreate = true"
     >
-      <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-white fill-none" stroke-width="2.5" stroke-linecap="round">
+      <svg
+        viewBox="0 0 24 24"
+        class="w-4 h-4 stroke-white fill-none"
+        stroke-width="2.5"
+        stroke-linecap="round"
+      >
         <line x1="12" y1="5" x2="12" y2="19" />
         <line x1="5" y1="12" x2="19" y2="12" />
       </svg>
     </button>
   </section>
 
-  <AppBottomSheet v-model="showCreate" title="Add to your listings" sub="What do you want to create?">
+  <AppBottomSheet
+    v-model="showCreate"
+    title="Add to your listings"
+    sub="What do you want to create?"
+  >
     <div class="grid gap-2.5">
       <button
         type="button"
@@ -67,8 +80,17 @@ function goCreate(kind: 'catalog' | 'design') {
         @click="goCreate('catalog')"
       >
         <div class="w-10 h-10 rounded-[14px] bg-teal-light grid place-items-center flex-shrink-0">
-          <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-teal fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 3h7v7H3z" /><path d="M14 3h7v7h-7z" /><path d="M14 14h7v7h-7z" /><path d="M3 14h7v7H3z" />
+          <svg
+            viewBox="0 0 24 24"
+            class="w-5 h-5 stroke-teal fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 3h7v7H3z" />
+            <path d="M14 3h7v7h-7z" />
+            <path d="M14 14h7v7h-7z" />
+            <path d="M3 14h7v7H3z" />
           </svg>
         </div>
         <div>
@@ -82,7 +104,13 @@ function goCreate(kind: 'catalog' | 'design') {
         @click="goCreate('design')"
       >
         <div class="w-10 h-10 rounded-[14px] bg-gold-light grid place-items-center flex-shrink-0">
-          <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-gold-dark fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            class="w-5 h-5 stroke-gold-dark fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
             <circle cx="12" cy="13" r="4" />
           </svg>
@@ -110,7 +138,13 @@ function goCreate(kind: 'catalog' | 'design') {
     <div v-if="!myCatalogs.length" class="text-center text-ink-3 text-sm py-8 px-5">
       No catalogs yet. Create one to bundle related designs.
     </div>
-    <CatalogCard v-for="c in myCatalogs" :key="c.id" :catalog="c" />
+    <CatalogCard
+      v-for="c in myCatalogs"
+      :key="c.id"
+      :catalog="c"
+      class="cursor-pointer"
+      @click="router.push(`/creator/listings/catalogs/${c.id}/edit`)"
+    />
   </section>
 
   <!-- Designs -->
@@ -121,16 +155,25 @@ function goCreate(kind: 'catalog' | 'design') {
         v-for="d in myDesigns"
         :key="d.id"
         class="bg-white rounded-card overflow-hidden cursor-pointer transition-transform active:scale-[0.99]"
+        @click="router.push(`/creator/listings/designs/${d.id}/edit`)"
       >
         <div class="h-[160px] relative overflow-hidden bg-warm">
           <img
-            :src="designImage(d.id)"
+            :src="d.imageUrl || designImage(d.id)"
             :alt="d.title"
             loading="lazy"
             class="absolute inset-0 w-full h-full object-cover"
           />
-          <div class="absolute inset-0 mix-blend-multiply opacity-55" :style="{ background: d.swatch }" />
-          <AppBadge v-if="d.isPremium" tone="gold" filled class="absolute top-2 left-2 !text-[8px] z-10">
+          <div
+            class="absolute inset-0 mix-blend-multiply opacity-55"
+            :style="{ background: d.swatch }"
+          />
+          <AppBadge
+            v-if="d.isPremium"
+            tone="gold"
+            filled
+            class="absolute top-2 left-2 !text-[8px] z-10"
+          >
             PREMIUM
           </AppBadge>
         </div>

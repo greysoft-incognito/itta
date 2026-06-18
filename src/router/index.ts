@@ -248,6 +248,16 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/pages/creator/listings/DesignCreatePage.vue'),
       },
       {
+        path: 'listings/designs/:id/edit',
+        name: 'creator.design.edit',
+        component: () => import('@/pages/creator/listings/DesignEditPage.vue'),
+      },
+      {
+        path: 'listings/catalogs/:id/edit',
+        name: 'creator.catalog.edit',
+        component: () => import('@/pages/creator/listings/CatalogEditPage.vue'),
+      },
+      {
         path: 'sew-posts',
         name: 'creator.sew-posts',
         component: () => import('@/pages/creator/sew-posts/CreatorSewPostsListPage.vue'),
