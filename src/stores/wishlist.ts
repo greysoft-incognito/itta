@@ -1,15 +1,18 @@
 import { computed, ref } from 'vue';
 
 import { defineStore } from 'pinia';
-import { useAuthStore } from '@/stores/auth';
-import { useGamificationStore } from '@/stores/gamification';
+import { designsApi } from '@/services/api/designs';
+import { fabricsApi } from '@/services/api/fabrics';
+import { followsApi } from '@/services/api/follows';
 
-function track (type: 'design-saved' | 'creator-followed', key: string) {
-  const auth = useAuthStore();
+// Saving a design / fabric and following a creator/client persist server-side
+// (which also awards the related gamification event — `design-saved`,
+// `creator-followed` — so the client must NOT track those itself). The local
+// arrays are an optimistic mirror for instant heart/follow state.
 
-  if (!auth.user || auth.user.role !== 'client') return;
-
-  useGamificationStore().track(type, { key });
+/** Fire an Alova method imperatively (fire-and-forget), swallowing errors. */
+function fire (method: PromiseLike<unknown>): void {
+  void Promise.resolve(method).catch(() => undefined);
 }
 
 export const useWishlistStore = defineStore(
@@ -50,11 +53,12 @@ export const useWishlistStore = defineStore(
 
       if (i >= 0) {
         designs.value.splice(i, 1);
+        fire(designsApi.unlike(id));
         return;
       }
 
       designs.value.push(id);
-      track('design-saved', `design-${id}`);
+      fire(designsApi.like(id));
     }
 
     function toggleFabric (id: string) {
@@ -62,10 +66,12 @@ export const useWishlistStore = defineStore(
 
       if (i >= 0) {
         fabrics.value.splice(i, 1);
+        fire(fabricsApi.unlike(id));
         return;
       }
 
       fabrics.value.push(id);
+      fire(fabricsApi.like(id));
     }
 
     function toggleCreator (id: string) {
@@ -73,11 +79,12 @@ export const useWishlistStore = defineStore(
 
       if (i >= 0) {
         creators.value.splice(i, 1);
+        fire(followsApi.unfollowCreator(id));
         return;
       }
 
       creators.value.push(id);
-      track('creator-followed', `follow-${id}`);
+      fire(followsApi.followCreator(id));
     }
 
     function toggleClient (id: string) {
@@ -85,10 +92,12 @@ export const useWishlistStore = defineStore(
 
       if (i >= 0) {
         clients.value.splice(i, 1);
+        fire(followsApi.unfollowClient(id));
         return;
       }
 
       clients.value.push(id);
+      fire(followsApi.followClient(id));
     }
 
     function clear () {

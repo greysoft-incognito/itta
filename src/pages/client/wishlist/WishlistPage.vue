@@ -60,8 +60,9 @@ const counts = computed(() => ({
 function openDesign(id: string) {
   void router.push(`/designs/${id}`);
 }
-function openFabric(id: string) {
-  void router.push(`/marketplace/${id}`);
+function openFabric(listingId?: string) {
+  // A fabric is browsed via its marketplace listing, not its own id.
+  if (listingId) void router.push(`/marketplace/${listingId}`);
 }
 function openCreator(id: string) {
   void router.push(`/creators/${id}`);
@@ -127,7 +128,7 @@ const tabs = [
         v-for="f in savedFabrics"
         :key="f.id"
         class="bg-white border border-line rounded-[18px] overflow-hidden cursor-pointer hover:border-gold transition-colors"
-        @click="openFabric(f.id)"
+        @click="openFabric(f.listingId)"
       >
         <div class="h-[110px] relative overflow-hidden bg-warm">
           <img :src="squareImage(`fabric-${f.id}`)" :alt="f.name" loading="lazy" class="absolute inset-0 w-full h-full object-cover" />

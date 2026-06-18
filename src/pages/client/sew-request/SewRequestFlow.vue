@@ -44,6 +44,10 @@ const total = 4;
 // Loaded creator context
 const creator = ref<Creator | null>(null);
 
+// A design can be pre-selected (from a design page's "Request this design"); the
+// flow then skips the "what should we sew" step.
+const preselectedDesignId = ref<string | null>((route.query.design as string) || null);
+
 // Form state
 const designKind = ref<DesignReferenceKind | null>('catalog');
 const designIdInput = ref('');
@@ -65,9 +69,19 @@ const attachedComplete = computed(() =>
 );
 
 onMounted(async () => {
-  const fid = route.query.creator as string | undefined;
-  if (fid) {
-    creator.value = await creatorsApi.detail(fid);
+  // `?creator=` is the creator's handle.
+  const handle = route.query.creator as string | undefined;
+  if (handle) {
+    try {
+      creator.value = await creatorsApi.detailByHandle(handle);
+    } catch {
+      creator.value = null;
+    }
+  }
+  // A pre-selected design means step 1 (what to sew) is already answered.
+  if (preselectedDesignId.value) {
+    designKind.value = 'catalog';
+    step.value = 2;
   }
   await measurements.load();
 });
@@ -178,7 +192,9 @@ function next() {
   }
 }
 function back() {
-  if (step.value > 1) {
+  // When a design is pre-selected, step 1 is skipped — don't return to it.
+  const minStep = preselectedDesignId.value ? 2 : 1;
+  if (step.value > minStep) {
     step.value -= 1;
     window.scrollTo({ top: 0 });
   } else {
@@ -204,7 +220,9 @@ function buildDesignReference(): DesignReference {
       return { kind: 'upload' };
     case 'catalog':
     default:
-      return { kind: 'catalog' };
+      return preselectedDesignId.value
+        ? { kind: 'catalog', designId: preselectedDesignId.value }
+        : { kind: 'catalog' };
   }
 }
 
@@ -223,7 +241,7 @@ onCreateSuccess(() => {
   ui.toast(`Request sent to ${creatorName.value}`, 'success');
   void router.replace('/client');
 });
-onCreateError(() => ui.toast('Could not send your sew request', 'error'));
+onCreateError(({ error }) => ui.toast(error.message || 'Could not send your sew request', 'error'));
 
 function submit() {
   if (!creator.value || submitting.value) return;
@@ -362,7 +380,11 @@ function submit() {
       <!-- Measurement profile attachment -->
       <div v-if="attachedProfile" class="bg-gold-light rounded-[14px] px-3.5 py-3">
         <div class="flex items-center gap-2.5">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-gold-dark fill-none flex-shrink-0" stroke-width="2">
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 stroke-gold-dark fill-none flex-shrink-0"
+            stroke-width="2"
+          >
             <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
             <circle cx="12" cy="7" r="4" />
           </svg>
@@ -379,9 +401,15 @@ function submit() {
             Switch
           </button>
         </div>
-        <div v-if="attachedComplete < 100" class="text-[10px] text-gold-dark/80 mt-1.5 leading-relaxed">
+        <div
+          v-if="attachedComplete < 100"
+          class="text-[10px] text-gold-dark/80 mt-1.5 leading-relaxed"
+        >
           This profile is partial, the creator will see the missing fields.
-          <RouterLink :to="`/client/profile/measurements/${attachedProfile.id}`" class="underline font-bold">
+          <RouterLink
+            :to="`/client/profile/measurements/${attachedProfile.id}`"
+            class="underline font-bold"
+          >
             Finish measuring
           </RouterLink>
         </div>
@@ -392,8 +420,14 @@ function submit() {
         to="/client/profile/measurements"
         class="bg-coral-light border border-coral/30 rounded-[14px] px-3.5 py-3 flex items-center gap-2.5"
       >
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-coral fill-none flex-shrink-0" stroke-width="2">
-          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-coral fill-none flex-shrink-0"
+          stroke-width="2"
+        >
+          <path
+            d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+          />
           <line x1="12" y1="9" x2="12" y2="13" />
           <line x1="12" y1="17" x2="12.01" y2="17" />
         </svg>

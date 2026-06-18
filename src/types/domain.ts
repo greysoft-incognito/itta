@@ -173,7 +173,10 @@ export interface Fabric {
   rating?: number;
   reviewCount?: number;
   soldCount?: number;
+  imageUrl?: string;
   images?: string[];
+  /** Marketplace listing id — a fabric is viewed via /marketplace/:listingId. */
+  listingId?: string;
   /** Colourway variants, same fabric in different palettes. */
   colorVariants?: ProductVariant[];
 }

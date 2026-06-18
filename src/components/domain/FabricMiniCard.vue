@@ -8,7 +8,10 @@ interface Props {
   fabric: Fabric;
 }
 const props = defineProps<Props>();
-const imageSrc = computed(() => squareImage(`fabric-${props.fabric.id}`));
+// Prefer the fabric's real image; fall back to a deterministic placeholder.
+const imageSrc = computed(
+  () => props.fabric.imageUrl || props.fabric.images?.[0] || squareImage(`fabric-${props.fabric.id}`),
+);
 </script>
 
 <template>

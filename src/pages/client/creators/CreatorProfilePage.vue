@@ -92,7 +92,8 @@ function sendRequest() {
   if (!creator.value) return;
   void router.push({
     path: '/client/sew-request',
-    query: { creator: creator.value.id },
+    // The flow resolves the creator by handle.
+    query: { creator: creator.value.username },
   });
 }
 

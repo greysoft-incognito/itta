@@ -6,7 +6,6 @@ import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useWatcher } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
-import AppButton from '@/components/ui/AppButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import ProductCarousel from '@/components/product/ProductCarousel.vue';
 import VariantPicker from '@/components/product/VariantPicker.vue';
@@ -55,18 +54,14 @@ const selectedVariant = ref<string | null>(null);
 // refresh on param-to-param navigation (the related rail links to siblings).
 // Reviews arrive paginated (`Paginated<Review>`) — unwrap `data`; related is a
 // bare `Design[]`.
-const { data: reviewsRes } = useWatcher(
-  () => productReviewsApi.list('design', id.value),
-  [id],
-  { immediate: true },
-);
+const { data: reviewsRes } = useWatcher(() => productReviewsApi.list('design', id.value), [id], {
+  immediate: true,
+});
 const reviews = computed(() => reviewsRes.value?.data ?? []);
 
-const { data: relatedDesignsRes } = useWatcher(
-  () => designsApi.related(id.value),
-  [id],
-  { immediate: true },
-);
+const { data: relatedDesignsRes } = useWatcher(() => designsApi.related(id.value), [id], {
+  immediate: true,
+});
 const related = computed<RelatedItem[]>(() =>
   (relatedDesignsRes.value ?? []).map((r) => ({
     id: r.id,
@@ -140,7 +135,8 @@ function requestThis() {
   if (!design.value) return;
   void router.push({
     path: '/client/sew-request',
-    query: { creator: design.value.creatorId, design: design.value.id },
+    // `creator` is the creator's handle (the flow resolves it); pre-select this design.
+    query: { creator: design.value.creatorUsername, design: design.value.id },
   });
 }
 function viewCreator() {
@@ -186,12 +182,7 @@ function viewCreator() {
         marginTop: 'calc(-1 * (max(0.75rem, env(safe-area-inset-top)) + 3rem))',
       }"
     >
-      <ProductCarousel
-        :images="images"
-        :swatch="design.swatch"
-        :alt="design.title"
-        ratio="square"
-      >
+      <ProductCarousel :images="images" :swatch="design.swatch" :alt="design.title" ratio="square">
         <template #bottomRight>
           <button
             type="button"
@@ -274,8 +265,8 @@ function viewCreator() {
       <h3 class="text-xs font-bold text-ink-3 tracking-wider mb-2">ABOUT THIS DESIGN</h3>
       <p class="text-sm text-ink-2 leading-relaxed">
         Curated piece from <strong class="text-ink-1">{{ creator?.name }}</strong
-        >. The design is fully bespoke, you'll be measured, fabric selected, and the cut adjusted
-        to your body. Use this as a starting point or send the Fashion ID directly to any creator.
+        >. The design is fully bespoke, you'll be measured, fabric selected, and the cut adjusted to
+        your body. Use this as a starting point or send the Fashion ID directly to any creator.
       </p>
     </section>
 
@@ -289,7 +280,12 @@ function viewCreator() {
     <!-- Related designs -->
     <RelatedProductsRail :items="related" title="More from this creator" />
 
-    <BottomActionBar v-if="!isPremium" label="Request this design" variant="primary" @click="requestThis" />
+    <BottomActionBar
+      v-if="!isPremium"
+      label="Request this design"
+      variant="primary"
+      @click="requestThis"
+    />
     <BottomActionBar v-else label="Unlock with Itta Plus" variant="gold" />
   </template>
 
