@@ -5,20 +5,23 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import { creatorsApi } from '@/services/api/creators';
 import { useRequest } from '@/services/alova';
+import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatTimeAgo } from '@/utils/format';
 import type { Review } from '@/types/domain';
 
 const ui = useUiStore();
+const auth = useAuthStore();
 const { track } = useGamificationTracker();
-const MY_ID = 'creator-001';
+// The signed-in creator's reviews — /creators/:id/reviews resolves by profile id.
+const myCreatorId = computed(() => auth.activeAccountId ?? '');
 
 const replyDrafts = ref<Record<string, string>>({});
 const replyingId = ref<string | null>(null);
 
-const { data: reviews, loading } = useRequest(() => creatorsApi.reviews(MY_ID), {
-  immediate: true,
+const { data: reviews, loading } = useRequest(() => creatorsApi.reviews(myCreatorId.value), {
+  immediate: !!auth.activeAccountId,
   initialData: [] as Review[],
 });
 

@@ -43,9 +43,10 @@ const { data: bids, send: reloadBids } = useRequest(() => bidsApi.listForPost(po
   initialData: [] as Bid[],
 });
 
-// Pretend the logged-in creator is creator-001
-const { data: me } = useRequest(() => creatorsApi.detail('creator-001'), {
-  immediate: true,
+// The signed-in creator's own profile (resolves by profile id). Needed to gate
+// bidding/eligibility; the backend derives the bid's creator from the session.
+const { data: me } = useRequest(() => creatorsApi.detail(auth.activeAccountId ?? ''), {
+  immediate: !!auth.activeAccountId,
 });
 
 void error; // 404 leaves `post` null → template shows "Post not found."

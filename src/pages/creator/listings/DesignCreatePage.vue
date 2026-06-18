@@ -7,14 +7,14 @@ import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
-import { creatorsApi } from '@/services/api/creators';
+import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
+import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 
 const router = useRouter();
 const ui = useUiStore();
-
-const MY_ID = 'creator-001';
+const auth = useAuthStore();
 
 const title = ref('');
 const price = ref('');
@@ -22,11 +22,14 @@ const catalogId = ref('');
 const photos = ref<string[]>([]);
 const photoRefs = ref<{ id?: string; url: string }[]>([]);
 
-// Incidental load of the creator (for their catalogs) via useRequest. `data`
-// starts undefined until the request resolves, so guard with `?.`.
-const { data: me } = useRequest(() => creatorsApi.detail(MY_ID), { immediate: true });
+// The signed-in creator's own catalogs. /catalogs filters `creatorId` by the
+// owning USER id, so use the auth user id (not the profile id).
+const { data: catalogsRes } = useRequest(
+  () => catalogsApi.list({ creatorId: auth.authUser?.id ?? '', perPage: 50 }),
+  { immediate: !!auth.authUser },
+);
 
-const catalogs = computed(() => me.value?.catalogs ?? []);
+const catalogs = computed(() => catalogsRes.value?.data ?? []);
 
 // Default the catalog selection to the first one once catalogs arrive.
 watch(catalogs, (list) => {
