@@ -35,15 +35,17 @@ function roleSub(role: UserRole) {
   return role === 'creator' ? 'Selling your craft' : 'Ordering custom pieces';
 }
 
-function pick(id: string) {
+async function pick(id: string) {
   if (id === auth.activeAccountId) {
     open.value = false;
     return;
   }
-  auth.switchAccount(id);
+  // Await the switch so role/session are updated before we toast + navigate;
+  // otherwise we'd route into the OLD role's dashboard and need a refresh.
+  await auth.switchAccount(id);
   open.value = false;
   ui.toast(`Switched to ${roleLabel(auth.role ?? 'client')} account`, 'success');
-  void router.push(auth.dashboardPath());
+  void router.replace(auth.dashboardPath());
 }
 
 function goLink(role: UserRole) {

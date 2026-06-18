@@ -26,11 +26,12 @@ function roleSub(role: UserRole) {
   return role === 'creator' ? 'Selling your craft' : 'Ordering custom pieces';
 }
 
-function pick(id: string) {
+async function pick(id: string) {
   if (id === auth.activeAccountId) return;
-  auth.switchAccount(id);
+  // Await so role/session update before we navigate (otherwise: old context).
+  await auth.switchAccount(id);
   ui.toast(`Switched to ${roleLabel(auth.role ?? 'client')} account`, 'success');
-  void router.push(auth.dashboardPath());
+  void router.replace(auth.dashboardPath());
 }
 </script>
 
