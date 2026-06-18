@@ -291,7 +291,7 @@ const topCreators = computed(() => rankCreators(filterDiscoverable(creators.valu
   <!-- Top creators -->
   <div class="itta-section">
     <h2 class="itta-section-title">Top creators near you</h2>
-    <RouterLink to="/marketplace" class="itta-section-link">See all ›</RouterLink>
+    <RouterLink to="/creators" class="itta-section-link">See all ›</RouterLink>
   </div>
   <div class="flex gap-3 px-5 pb-1 overflow-x-auto no-scrollbar stagger">
     <CreatorCard v-for="f in topCreators" :key="f.id" :creator="f" @click="goToCreator(f.id)" />

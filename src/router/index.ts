@@ -50,6 +50,11 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
     children: [
       {
+        path: '',
+        name: 'creators',
+        component: () => import('@/pages/client/creators/CreatorsListPage.vue'),
+      },
+      {
         path: '@:handle',
         name: 'creator-profile-handle',
         component: () => import('@/pages/client/creators/CreatorProfilePage.vue'),

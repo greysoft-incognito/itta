@@ -26,7 +26,7 @@ export const heroSlides: HeroSlide[] = [
     title: "Aisha Kalu's<br>Royal Collection",
     sub: '12 new designs · Agbada · Kaftan specialist',
     bg: swatch('#2A1A08', '#4A3018', '#8A6030'),
-    href: '/creators/creator-001',
+    href: '/creators',
   },
   {
     id: 'h2',
