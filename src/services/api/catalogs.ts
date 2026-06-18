@@ -29,9 +29,9 @@ export const catalogsApi = {
       transform: (res) => res.data,
     }),
 
-  // PATCH /catalogs/:catalog — CatalogController.update (creator-gated, partial).
+  // PUT /catalogs/:catalog — CatalogController.update (creator-gated, partial).
   update: (id: string, input: Partial<CreateCatalogInput>) =>
-    alova.Patch<Catalog, ApiResponse<Catalog>>(`/catalogs/${id}`, input, {
+    alova.Put<Catalog, ApiResponse<Catalog>>(`/catalogs/${id}`, input, {
       name: 'catalogs:mutate',
       transform: (res) => res.data,
     }),

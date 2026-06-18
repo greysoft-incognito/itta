@@ -49,9 +49,9 @@ export const designsApi = {
       transform: (res) => res.data,
     }),
 
-  // PATCH /designs/:design — DesignController.update (creator-gated, partial).
+  // PUT /designs/:design — DesignController.update (creator-gated, partial).
   update: (id: string, input: Partial<CreateDesignInput>) =>
-    alova.Patch<Design, ApiResponse<Design>>(`/designs/${id}`, input, {
+    alova.Put<Design, ApiResponse<Design>>(`/designs/${id}`, input, {
       name: 'designs:mutate',
       transform: (res) => res.data,
     }),
