@@ -13,6 +13,8 @@ interface Props {
    * to route the file elsewhere. Images are ALWAYS uploaded — never data URLs.
    */
   uploader?: (file: File) => Promise<UploadedImage>;
+  /** Known { id, url } for pre-existing images (edit screens) so their ids survive. */
+  initialRefs?: { id?: string; url: string }[];
 }
 const props = withDefaults(defineProps<Props>(), { max: 4 });
 const emit = defineEmits<{
@@ -27,11 +29,14 @@ const error = ref('');
 // Remembers the media id for each uploaded URL so we can emit {id,url} refs.
 const urlToId = new Map<string, string>();
 
-// Keep the id-bearing refs in step with the URL model (handles uploads, removals,
-// and externally-set initial values).
+// Keep the id-bearing refs in step with the URL model (uploads, removals, and
+// pre-existing images seeded via `initialRefs`).
 watch(
-  () => props.modelValue,
-  (urls) => emit('update:refs', urls.map((url) => ({ url, id: urlToId.get(url) }))),
+  [() => props.modelValue, () => props.initialRefs],
+  () => {
+    for (const ref of props.initialRefs ?? []) if (ref.id) urlToId.set(ref.url, ref.id);
+    emit('update:refs', props.modelValue.map((url) => ({ url, id: urlToId.get(url) })));
+  },
   { immediate: true, deep: true },
 );
 

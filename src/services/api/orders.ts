@@ -22,21 +22,24 @@ export const ordersApi = {
   // The backend scopes by role; an optional `status` filter is supported.
   // Paginated — drive with `usePagination`.
   list: (params: { status?: OrderStatus } & PageParams = {}) =>
-    alova.Get<Paginated<Order>>('/orders', { params }),
+    alova.Get<Paginated<Order>>('/orders', { params, hitSource: 'orders:mutate' }),
   detail: (id: string) =>
     alova.Get<Order, ApiResponse<Order>>(`/orders/${id}`, {
+      hitSource: 'orders:mutate',
       transform: (res) => res.data,
     }),
   // POST /orders/:job/reviews — ReviewController.create (client reviews a
   // completed order; one review per order).
   review: (orderId: string, input: CreateReviewInput) =>
     alova.Post<Review, ApiResponse<Review>>(`/orders/${orderId}/reviews`, input, {
+      name: 'orders:mutate',
       transform: (res) => res.data,
     }),
   // PATCH /orders/:job/milestones — OrderController.advance (creator completes the
   // next milestone with an optional note + progress photo media ids).
   advance: (orderId: string, input: AdvanceMilestoneInput) =>
     alova.Patch<Order, ApiResponse<Order>>(`/orders/${orderId}/milestones`, input, {
+      name: 'orders:mutate',
       transform: (res) => res.data,
     }),
 };

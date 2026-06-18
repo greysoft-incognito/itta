@@ -5,8 +5,10 @@ import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
+import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { useUiStore } from '@/stores/ui';
+import type { MediaRef } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -16,16 +18,26 @@ const id = route.params.id as string;
 
 const name = ref('');
 const visibility = ref<'public' | 'premium'>('public');
+const cover = ref<string[]>([]);
+const coverRefs = ref<{ id?: string; url: string }[]>([]);
+const initialCover = ref<MediaRef[]>([]);
 
 const { data: res, loading } = useRequest(() => catalogsApi.detail(id), { immediate: true });
 watch(res, (r) => {
   if (!r?.catalog) return;
   name.value = r.catalog.name;
   visibility.value = r.catalog.visibility === 'premium' ? 'premium' : 'public';
+  initialCover.value = r.catalog.previewMedia ?? [];
+  cover.value = initialCover.value.map((m) => m.url);
 });
 
 const { send: save, loading: saving, onSuccess, onError } = useRequest(
-  () => catalogsApi.update(id, { name: name.value.trim(), visibility: visibility.value }),
+  () =>
+    catalogsApi.update(id, {
+      name: name.value.trim(),
+      visibility: visibility.value,
+      previewSwatches: coverRefs.value.map((r) => r.id).filter((x): x is string => Boolean(x)),
+    }),
   { immediate: false },
 );
 onSuccess(async () => {
@@ -47,6 +59,15 @@ function submit() {
 
   <template v-else-if="res?.catalog">
     <section class="px-5 py-5 grid gap-5">
+      <PhotoUploader
+        v-model="cover"
+        :initial-refs="initialCover"
+        :max="4"
+        label="Cover & previews"
+        hint="First image is the cover; the rest preview the catalog on its card."
+        @update:refs="(refs) => (coverRefs = refs)"
+      />
+
       <AppInput v-model="name" label="Catalog name" placeholder="e.g. Royal Collection" />
 
       <div>

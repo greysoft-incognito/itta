@@ -116,6 +116,12 @@ export interface Creator extends UserProfile {
 
 export type CatalogVisibility = 'public' | 'premium';
 
+/** An uploaded image as both its media id (for submitting) and URL (for display). */
+export interface MediaRef {
+  id: string;
+  url: string;
+}
+
 export interface Catalog {
   id: string;
   fashionId: FashionId;
@@ -126,6 +132,8 @@ export interface Catalog {
   visibility: CatalogVisibility;
   designCount: number;
   previewSwatches: string[]; // gradient css strings or image urls
+  /** The same images as { id, url } refs (detail endpoints) — used by the edit screen. */
+  previewMedia?: MediaRef[];
   /** Server-set: a premium catalog the viewer can't access; `designs` omitted. */
   locked?: boolean;
   designs?: Design[];
@@ -156,6 +164,8 @@ export interface Design {
   imageUrl?: string; // explicit uploaded image, overrides the auto picsum image
   /** Multiple images for the product carousel (newer field; falls back to imageUrl). */
   images?: string[];
+  /** The gallery as { id, url } refs (detail endpoints) — used by the edit screen. */
+  imageMedia?: MediaRef[];
   /** Selectable variants, typically colour for designs. */
   variants?: ProductVariant[];
   isPremium?: boolean;

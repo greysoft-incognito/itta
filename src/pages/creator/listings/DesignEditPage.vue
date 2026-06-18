@@ -5,10 +5,12 @@ import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
+import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import type { MediaRef } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -20,6 +22,9 @@ const id = route.params.id as string;
 const title = ref('');
 const price = ref('');
 const catalogId = ref('');
+const photos = ref<string[]>([]);
+const photoRefs = ref<{ id?: string; url: string }[]>([]);
+const initialPhotos = ref<MediaRef[]>([]);
 
 const { data: design, loading } = useRequest(() => designsApi.detail(id), { immediate: true });
 watch(design, (d) => {
@@ -27,6 +32,8 @@ watch(design, (d) => {
   title.value = d.title;
   price.value = String(d.price ?? '');
   catalogId.value = d.catalogId ?? '';
+  initialPhotos.value = d.imageMedia ?? [];
+  photos.value = initialPhotos.value.map((m) => m.url);
 });
 
 const { data: catalogsRes } = useRequest(
@@ -41,6 +48,7 @@ const { send: save, loading: saving, onSuccess, onError } = useRequest(
       title: title.value.trim(),
       price: Number(price.value) || 0,
       catalogId: catalogId.value || undefined,
+      images: photoRefs.value.map((r) => r.id).filter((x): x is string => Boolean(x)),
     }),
   { immediate: false },
 );
@@ -63,9 +71,14 @@ function submit() {
 
   <template v-else-if="design">
     <section class="px-5 py-5 grid gap-5">
-      <div v-if="design.imageUrl" class="rounded-card overflow-hidden bg-warm aspect-[4/3]">
-        <img :src="design.imageUrl" alt="" class="w-full h-full object-cover" />
-      </div>
+      <PhotoUploader
+        v-model="photos"
+        :initial-refs="initialPhotos"
+        :max="6"
+        label="Photos"
+        hint="First photo is the cover. Up to 6."
+        @update:refs="(refs) => (photoRefs = refs)"
+      />
 
       <AppInput v-model="title" label="Design name" placeholder="e.g. Embroidered agbada in navy" />
       <AppInput v-model="price" type="text" inputmode="numeric" label="Price (NGN)" placeholder="45000" />
