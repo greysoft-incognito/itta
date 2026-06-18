@@ -32,6 +32,7 @@ const deadlineMeta = computed(() => (deadline.value ? deadlineStateLabel(deadlin
 const showUpdate = ref(false);
 const noteInput = ref('');
 const photoInput = ref<string[]>([]);
+const photoRefs = ref<{ id?: string; url: string }[]>([]);
 const saving = ref(false);
 
 const stageOrder: MilestoneStage[] = [
@@ -57,6 +58,7 @@ const nextStageLabel = computed(() => {
 function openUpdate() {
   noteInput.value = '';
   photoInput.value = [];
+  photoRefs.value = [];
   showUpdate.value = true;
 }
 
@@ -64,41 +66,27 @@ async function publishUpdate() {
   if (!order.value || !nextStage.value || saving.value) return;
   saving.value = true;
   const stage = nextStage.value;
-  const ms = order.value.milestones.find((m) => m.stage === stage);
-  const reachedAt = new Date().toISOString();
-  if (ms) {
-    ms.reachedAt = reachedAt;
-    if (noteInput.value.trim()) ms.note = noteInput.value.trim();
-    if (photoInput.value.length) ms.photos = [...photoInput.value];
-  }
-  order.value.currentStage = stage;
-
-  // Per-stage update event (Creator-side).
-  track('milestone-updated', {
-    forRole: 'creator',
-    key: `ms-${order.value.id}-${stage}`,
-  });
-
-  // Just delivered? Stamp the delivery date and emit order-completed with
-  // onTime/early meta derived from the deadline matrix.
-  if (stage === 'delivered') {
-    order.value.deliveredDate = reachedAt;
-    const promised = orderDeadline(order.value).promisedDate;
-    const delivered = new Date(reachedAt).getTime();
-    const promisedMs = new Date(promised).getTime();
-    const DAY = 86_400_000;
-    const early = delivered <= promisedMs - DAY;
-    const onTime = !early && delivered <= promisedMs;
-    track('order-completed', {
-      forRole: 'creator',
-      key: `order-${order.value.id}`,
-      meta: { onTime, early },
+  const label = order.value.milestones.find((m) => m.stage === stage)?.label;
+  try {
+    // The backend advances the milestone, stamps reached/delivered dates, and
+    // attaches the progress photos (media ids); we adopt the returned order.
+    order.value = await ordersApi.advance(order.value.id, {
+      stage,
+      note: noteInput.value.trim() || undefined,
+      photos: photoRefs.value.map((r) => r.id).filter((id): id is string => Boolean(id)),
     });
-  }
 
-  showUpdate.value = false;
-  saving.value = false;
-  ui.toast(`${ms?.label ?? 'Milestone'} update published`, 'success');
+    // `milestone-updated` is a client event; `order-completed` is server-awarded
+    // (and only on the client's receipt confirmation), so we don't fire it here.
+    track('milestone-updated', { forRole: 'creator', key: `ms-${order.value.id}-${stage}` });
+
+    showUpdate.value = false;
+    ui.toast(`${label ?? 'Milestone'} update published`, 'success');
+  } catch (e) {
+    ui.toast(e instanceof Error ? e.message : 'Could not publish update', 'error');
+  } finally {
+    saving.value = false;
+  }
 }
 
 // ─── Extension request ─────────────────────────────────────────────────────
@@ -299,6 +287,7 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
           :max="4"
           label="Photos (optional)"
           hint="Snap progress photos so the customer can see the work as it happens."
+          @update:refs="(refs) => (photoRefs = refs)"
         />
       </div>
       <AppButton variant="primary" class="mt-4" :loading="saving" @click="publishUpdate">

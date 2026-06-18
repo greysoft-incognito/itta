@@ -1,12 +1,19 @@
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import type { Order, OrderStatus, Review } from '@/types/domain';
+import type { MilestoneStage, Order, OrderStatus, Review } from '@/types/domain';
 
 export interface CreateReviewInput {
   rating: number; // 1..5
   body: string; // min 10 chars (backend-validated)
   garmentTag?: string;
   /** Uploaded-media ids for garment photos; the backend attaches them to the review. */
+  photos?: string[];
+}
+
+export interface AdvanceMilestoneInput {
+  stage: MilestoneStage;
+  note?: string;
+  /** Uploaded-media ids for progress photos; the backend attaches them to the milestone. */
   photos?: string[];
 }
 
@@ -24,6 +31,12 @@ export const ordersApi = {
   // completed order; one review per order).
   review: (orderId: string, input: CreateReviewInput) =>
     alova.Post<Review, ApiResponse<Review>>(`/orders/${orderId}/reviews`, input, {
+      transform: (res) => res.data,
+    }),
+  // PATCH /orders/:job/milestones — OrderController.advance (creator completes the
+  // next milestone with an optional note + progress photo media ids).
+  advance: (orderId: string, input: AdvanceMilestoneInput) =>
+    alova.Patch<Order, ApiResponse<Order>>(`/orders/${orderId}/milestones`, input, {
       transform: (res) => res.data,
     }),
 };
