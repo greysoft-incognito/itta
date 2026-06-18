@@ -2,6 +2,7 @@
 // frontend's `User -> profiles` shape. The auth store is a pure container; the
 // auth pages call these (after their Alova form hooks resolve) and feed the store.
 
+import { invalidateCache } from 'alova';
 import { authApi, type AuthEnvelope, type BackendAuthUser } from '@/services/api/auth';
 import { profilesApi, type ProfileSummary, type ProfilesEnvelope } from '@/services/api/profiles';
 import type { Account, AccountKyc, Client, Creator, FashionId, User, UserRole } from '@/types/domain';
@@ -71,6 +72,9 @@ export async function sessionFromAuth(envelope: AuthEnvelope): Promise<Session> 
 
 /** Re-pull the current session (after a profile switch/link, or on app open). */
 export async function currentSession(): Promise<Session> {
+  // Re-pull fresh: drop any cached /auth/me + /me/profiles so an edit (e.g. a
+  // profile update) is reflected immediately rather than serving a stale cache.
+  await invalidateCache([authApi.me(), profilesApi.list()]);
   const me = (await authApi.me()).data;
   const list = await profilesApi.list();
   return { user: buildUser(me, list), activeRole: list.activeRole };

@@ -25,7 +25,6 @@ import { creatorsApi } from '@/services/api/creators';
 import { designsApi } from '@/services/api/designs';
 import { fabricsApi } from '@/services/api/fabrics';
 import { sewPostsApi } from '@/services/api/sew-posts';
-import { useAuthStore } from '@/stores/auth';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationStore } from '@/stores/gamification';
@@ -33,10 +32,11 @@ import { useMeasurementsStore } from '@/stores/measurements';
 import { completionPercent } from '@/data/measurements-mock';
 import { filterDiscoverable, rankCreators } from '@/utils/discovery';
 import { formatTimeAgo } from '@/utils/format';
+import { resolveActivityHref } from '@/utils/activity-href';
 import type { ActivityEvent } from '@/types/domain';
+import { commonMarketplaceCategories } from '@/data/classifications';
 
 const router = useRouter();
-const auth = useAuthStore();
 const wishlist = useWishlistStore();
 const ui = useUiStore();
 const game = useGamificationStore();
@@ -49,10 +49,9 @@ const { data: activityRes } = useRequest(() => activityApi.list({ perPage: 8 }),
 const recentActivity = computed<ActivityEvent[]>(() => activityRes.value?.data ?? []);
 
 // Active-order count for the nav tile; scope server-side and read the meta total.
-const { data: ordersRes } = useRequest(
-  () => ordersApi.list({ status: 'active', perPage: 1 }),
-  { immediate: true },
-);
+const { data: ordersRes } = useRequest(() => ordersApi.list({ status: 'active', perPage: 1 }), {
+  immediate: true,
+});
 const activeOrders = computed(() => ordersRes.value?.meta.total ?? 0);
 
 // Discovery rails — fire in parallel on mount. Paginated lists unwrap `.data`;
@@ -82,6 +81,9 @@ onMounted(() => {
 });
 
 const latestActivity = computed<ActivityEvent | null>(() => recentActivity.value[0] ?? null);
+const latestActivityHref = computed(
+  () => resolveActivityHref(latestActivity.value?.href, 'client') ?? '/client/activity',
+);
 
 // Counts that hang on the home nav tiles.
 const rewardsCount = computed(() => game.claimableCount);
@@ -222,7 +224,7 @@ const topCreators = computed(() => rankCreators(filterDiscoverable(creators.valu
   <!-- Recent activity, one compact line, view-all inline -->
   <RouterLink
     v-if="latestActivity"
-    :to="latestActivity.href || '/client/activity'"
+    :to="latestActivityHref"
     class="mx-5 mb-4 flex items-center gap-2.5 bg-white border border-line rounded-card px-3.5 py-2.5 hover:border-gold transition-colors"
   >
     <span class="w-7 h-7 rounded-full bg-warm grid place-items-center flex-shrink-0 text-navy-1">
@@ -231,7 +233,9 @@ const topCreators = computed(() => rankCreators(filterDiscoverable(creators.valu
     <div class="flex-1 min-w-0">
       <div class="text-[12px] text-ink-1 font-bold truncate">{{ latestActivity.title }}</div>
     </div>
-    <span class="text-[10px] text-ink-3 flex-shrink-0">{{ formatTimeAgo(latestActivity.createdAt) }}</span>
+    <span class="text-[10px] text-ink-3 flex-shrink-0">{{
+      formatTimeAgo(latestActivity.createdAt)
+    }}</span>
     <span class="text-[10px] font-bold text-gold flex-shrink-0">All ›</span>
   </RouterLink>
 
@@ -290,12 +294,7 @@ const topCreators = computed(() => rankCreators(filterDiscoverable(creators.valu
     <RouterLink to="/marketplace" class="itta-section-link">See all ›</RouterLink>
   </div>
   <div class="flex gap-3 px-5 pb-1 overflow-x-auto no-scrollbar stagger">
-    <CreatorCard
-      v-for="f in topCreators"
-      :key="f.id"
-      :creator="f"
-      @click="goToCreator(f.id)"
-    />
+    <CreatorCard v-for="f in topCreators" :key="f.id" :creator="f" @click="goToCreator(f.id)" />
   </div>
 
   <!-- Trending designs -->
@@ -320,22 +319,20 @@ const topCreators = computed(() => rankCreators(filterDiscoverable(creators.valu
     <RouterLink to="/marketplace" class="itta-section-link">Shop all ›</RouterLink>
   </div>
   <div class="flex gap-2.5 px-5 pb-1 overflow-x-auto no-scrollbar stagger">
-    <FabricMiniCard
-      v-for="f in fabrics"
-      :key="f.id"
-      :fabric="f"
-      @click="goToFabric(f.listingId)"
-    />
+    <FabricMiniCard v-for="f in fabrics" :key="f.id" :fabric="f" @click="goToFabric(f.listingId)" />
   </div>
 
   <!-- Marketplace peek, full-bleed so the cream gradient runs edge to edge.
        Internal px-5 keeps content alignment with neighbouring sections. -->
-  <RouterLink
-    to="/marketplace"
+  <div
     class="block my-4 px-5 py-4 relative overflow-hidden cursor-pointer transition-transform hover:translate-x-0.5"
-    style="background: linear-gradient(135deg, #f7f3ec, #ede7da); border-top: 1px solid #e0ddd5; border-bottom: 1px solid #e0ddd5"
+    style="
+      background: linear-gradient(135deg, #f7f3ec, #ede7da);
+      border-top: 1px solid #e0ddd5;
+      border-bottom: 1px solid #e0ddd5;
+    "
   >
-    <div class="relative z-10 flex items-center gap-2.5 mb-3">
+    <RouterLink :to="{ name: 'marketplace' }" class="relative z-10 flex items-center gap-2.5 mb-3">
       <div class="w-10 h-10 rounded-xl bg-gold grid place-items-center flex-shrink-0">
         <svg
           viewBox="0 0 24 24"
@@ -353,50 +350,23 @@ const topCreators = computed(() => rankCreators(filterDiscoverable(creators.valu
         <div class="text-[10px] text-ink-3 mt-0.5">420+ fabrics · Buy & ship to your creator</div>
       </div>
       <div class="ml-auto text-lg text-gold">›</div>
-    </div>
+    </RouterLink>
     <div class="relative z-10 flex gap-1.5">
-      <div
+      <RouterLink
         class="flex-1 h-[60px] rounded-xl relative overflow-hidden"
-        style="background: linear-gradient(135deg, #cd853f, #a0522d)"
+        :style="{ background: cat.bg }"
+        :to="{ name: 'marketplace', query: { category: cat.value } }"
+        v-for="cat in commonMarketplaceCategories"
       >
         <span
           class="absolute bottom-1 left-1.5 text-[8px] font-bold text-white"
           style="text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4)"
-          >Ankara</span
         >
-      </div>
-      <div
-        class="flex-1 h-[60px] rounded-xl relative overflow-hidden"
-        style="background: linear-gradient(135deg, #daa520, #b8860b)"
-      >
-        <span
-          class="absolute bottom-1 left-1.5 text-[8px] font-bold text-white"
-          style="text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4)"
-          >Aso-Oke</span
-        >
-      </div>
-      <div
-        class="flex-1 h-[60px] rounded-xl relative overflow-hidden"
-        style="background: linear-gradient(135deg, #e0d0e0, #c0a0c0)"
-      >
-        <span
-          class="absolute bottom-1 left-1.5 text-[8px] font-bold text-white"
-          style="text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4)"
-          >Lace</span
-        >
-      </div>
-      <div
-        class="flex-1 h-[60px] rounded-xl relative overflow-hidden"
-        style="background: linear-gradient(135deg, #4a8a8a, #2f4f4f)"
-      >
-        <span
-          class="absolute bottom-1 left-1.5 text-[8px] font-bold text-white"
-          style="text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4)"
-          >Guinea</span
-        >
-      </div>
+          {{ cat.label }}
+        </span>
+      </RouterLink>
     </div>
-  </RouterLink>
+  </div>
 
   <!-- Trending styles, edge-to-edge twitter-style feed; cards separated by
        a hairline only, no top border under the heading. -->
@@ -414,4 +384,3 @@ const topCreators = computed(() => rankCreators(filterDiscoverable(creators.valu
     />
   </div>
 </template>
-

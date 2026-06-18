@@ -125,9 +125,7 @@ export const useMeasurementsStore = defineStore(
       setDefault,
     };
   },
-  {
-    persist: {
-      key: 'itta.measurements.v1',
-    },
-  },
 );
+// Measurement profiles are server-owned; they are NOT persisted. Persisting them
+// (with `loaded`) made `load()` early-return with stale ids across sessions/seeds,
+// which surfaced as "Measurement profile not found" when attaching to a request.
