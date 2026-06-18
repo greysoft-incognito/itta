@@ -63,7 +63,8 @@ onAcceptSuccess(({ data }) => {
   item.value = data;
   trackResponse(id);
   ui.toast('Request accepted, Client notified', 'success');
-  void router.replace('/creator/jobs');
+  // Jump straight to the new order's job page when we have it.
+  void router.replace(data.orderId ? `/creator/jobs/${data.orderId}` : '/creator/jobs');
 });
 onAcceptError(() => ui.toast('Could not accept this request', 'error'));
 
@@ -213,8 +214,15 @@ function sendReply() {
         </button>
       </div>
     </section>
-    <section v-else class="px-5 py-4 text-center text-ink-3 text-sm">
-      You {{ item.status }} this request.
+    <section v-else class="px-5 py-4 grid gap-3 text-center">
+      <p class="text-ink-3 text-sm">You {{ item.status }} this request.</p>
+      <AppButton
+        v-if="item.status === 'accepted' && item.orderId"
+        variant="primary"
+        @click="router.push(`/creator/jobs/${item.orderId}`)"
+      >
+        View order
+      </AppButton>
     </section>
 
     <!-- Questions you've sent (when replied) -->

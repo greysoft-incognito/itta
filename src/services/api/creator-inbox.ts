@@ -19,6 +19,8 @@ export interface CreatorInboxItem {
   status: 'new' | 'replied' | 'accepted' | 'declined';
   /** The creator's "reply with questions" message, once sent. */
   replyMessage?: string | null;
+  /** The order created on accept — link to its job management page. */
+  orderId?: string | null;
   createdAt: string;
 }
 
