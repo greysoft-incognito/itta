@@ -86,11 +86,16 @@ export interface Client extends UserProfile {
   plusSubscriber?: boolean;
 }
 
+/** What a creator is, distinct from their `specialisms` (what they make). */
+export type CreatorType = 'tailor' | 'designer' | 'seller' | 'stylist' | 'fabric-vendor';
+
 export interface Creator extends UserProfile {
   role: 'creator';
   /** Public handle for pretty profile URLs (/creators/@:username). */
   username?: string;
   specialisms: string[];
+  /** Predefined creator type (tailor/designer/seller/…), set at signup/profile. */
+  creatorType?: CreatorType | null;
   bio?: string;
   rating: number;
   reviewCount: number;

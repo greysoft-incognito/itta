@@ -63,6 +63,16 @@ const { data: reviews } = useWatcher(
 );
 
 const specStr = computed(() => (creator.value?.specialisms ?? []).join(' · '));
+const typeLabel = computed(() => {
+  const labels: Record<string, string> = {
+    tailor: 'Tailor',
+    designer: 'Designer',
+    seller: 'Seller',
+    stylist: 'Stylist',
+    'fabric-vendor': 'Fabric vendor',
+  };
+  return creator.value?.creatorType ? labels[creator.value.creatorType] ?? null : null;
+});
 const reliability = computed(() => {
   const score = creator.value?.reliabilityScore;
   if (score == null) return null;
@@ -147,6 +157,12 @@ function stars(n: number) {
         <span class="truncate">{{ creator.name }}</span>
         <VerifiedBadge :tier="creator.verifiedTier ?? 0" :size="18" />
       </h1>
+      <div
+        v-if="typeLabel"
+        class="relative z-10 inline-block mt-1.5 text-[9px] font-extrabold tracking-wider uppercase bg-gold/20 text-gold px-2 py-0.5 rounded-md"
+      >
+        {{ typeLabel }}
+      </div>
       <div class="relative z-10 text-xs text-white/50 mt-1 flex items-center gap-1.5">
         <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-gold fill-none" stroke-width="2">
           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />

@@ -45,6 +45,15 @@ const avatarImages = ref<string[]>([]); // single-image uploader
 const bio = ref('');
 const startingPrice = ref('');
 const specialismsInput = ref('');
+const creatorType = ref<NonNullable<Creator['creatorType']> | ''>('');
+
+const creatorTypes: { key: NonNullable<Creator['creatorType']>; label: string }[] = [
+  { key: 'tailor', label: 'Tailor' },
+  { key: 'designer', label: 'Designer' },
+  { key: 'seller', label: 'Seller' },
+  { key: 'stylist', label: 'Stylist' },
+  { key: 'fabric-vendor', label: 'Fabric vendor' },
+];
 
 onMounted(() => {
   if (!auth.user) return;
@@ -56,6 +65,7 @@ onMounted(() => {
     bio.value = f.bio ?? '';
     startingPrice.value = String(f.startingPrice ?? '');
     specialismsInput.value = f.specialisms.join(', ');
+    creatorType.value = f.creatorType ?? '';
   }
 });
 
@@ -76,6 +86,7 @@ async function save() {
     };
     if (isCreator.value) {
       payload.bio = bio.value;
+      if (creatorType.value) payload.creatorType = creatorType.value;
       const n = Number(startingPrice.value);
       if (n > 0) payload.startingPrice = n;
       payload.specialisms = specialismsInput.value
@@ -153,6 +164,26 @@ const startingPriceHint = computed(() => {
 
     <!-- Creator-only fields -->
     <template v-if="isCreator">
+      <div>
+        <span class="block text-xs font-bold text-ink-2 mb-1.5">I am a…</span>
+        <div class="flex flex-wrap gap-2">
+          <button
+            v-for="t in creatorTypes"
+            :key="t.key"
+            type="button"
+            :class="[
+              'px-3.5 py-2 rounded-full text-sm font-semibold border transition-colors',
+              creatorType === t.key
+                ? 'border-navy-1 bg-navy-1 text-white'
+                : 'border-line/60 text-ink-2 hover:bg-warm/40',
+            ]"
+            @click="creatorType = t.key; markDirty()"
+          >
+            {{ t.label }}
+          </button>
+        </div>
+      </div>
+
       <label class="block">
         <span class="block text-xs font-bold text-ink-2 mb-1.5">Bio</span>
         <textarea
