@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppToggle from '@/components/ui/AppToggle.vue';
+import { preferencesApi, type UpdatePreferencesPayload } from '@/services/api/preferences';
 import { useUiStore } from '@/stores/ui';
 
 const ui = useUiStore();
@@ -9,6 +10,39 @@ const ui = useUiStore();
 const visibility = ref<'public' | 'followers'>('public');
 const showMeasurements = ref(false);
 const allowMessages = ref(true);
+const loaded = ref(false);
+
+onMounted(async () => {
+  try {
+    const prefs = await preferencesApi.get();
+    visibility.value = prefs.privacy.visibility;
+    showMeasurements.value = prefs.privacy.showMeasurements;
+    allowMessages.value = prefs.privacy.allowMessages;
+  } catch {
+    /* keep defaults */
+  } finally {
+    loaded.value = true;
+  }
+});
+
+async function persist(payload: UpdatePreferencesPayload) {
+  try {
+    await preferencesApi.update(payload);
+    ui.toast('Privacy updated', 'success');
+  } catch (e) {
+    ui.toast(e instanceof Error ? e.message : 'Could not update privacy', 'error');
+  }
+}
+
+function setVisibility(value: 'public' | 'followers') {
+  if (value === visibility.value) return;
+  visibility.value = value;
+  void persist({ visibility: value });
+}
+
+// Persist toggle changes (but not the initial load-set).
+watch(showMeasurements, (v) => loaded.value && void persist({ showMeasurements: v }));
+watch(allowMessages, (v) => loaded.value && void persist({ allowMessages: v }));
 
 function exportData() {
   ui.toast('Data export requested, we\'ll email you a link', 'info');
@@ -27,7 +61,7 @@ function exportData() {
     <button
       type="button"
       class="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-warm/40 transition-colors"
-      @click="visibility = 'public'"
+      @click="setVisibility('public')"
     >
       <div>
         <div class="text-sm font-semibold text-ink-1">Public</div>
@@ -40,7 +74,7 @@ function exportData() {
     <button
       type="button"
       class="w-full flex items-center justify-between px-5 py-3.5 text-left border-t border-line/50 hover:bg-warm/40 transition-colors"
-      @click="visibility = 'followers'"
+      @click="setVisibility('followers')"
     >
       <div>
         <div class="text-sm font-semibold text-ink-1">Followers only</div>

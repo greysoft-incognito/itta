@@ -1,33 +1,63 @@
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { onMounted, reactive, ref, watch } from 'vue';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppToggle from '@/components/ui/AppToggle.vue';
+import { notificationsApi } from '@/services/api/notifications';
+import { useUiStore } from '@/stores/ui';
 
-interface Channel {
-  push: boolean;
-  email: boolean;
-  sms: boolean;
-}
-const prefs = reactive<Record<string, Channel>>({
-  orders: { push: true, email: true, sms: false },
-  bids: { push: true, email: false, sms: false },
-  posts: { push: true, email: false, sms: false },
-  messages: { push: true, email: true, sms: true },
-  marketing: { push: false, email: false, sms: false },
-});
+const ui = useUiStore();
+const loaded = ref(false);
 
+// Categories/channels are the backend's canonical keys — anything else is
+// sanitized away on save, so the labels here map onto those exact keys.
 const categories = [
-  { key: 'orders', label: 'Order updates', sub: 'Milestones, fittings, delivery' },
-  { key: 'bids', label: 'Bids', sub: 'New bids on your posts' },
-  { key: 'posts', label: 'Sew posts', sub: 'Activity on posts you follow' },
-  { key: 'messages', label: 'Messages', sub: 'Chat from creators' },
-  { key: 'marketing', label: 'Offers & tips', sub: 'Flash sales, product news' },
+  { key: 'milestone', label: 'Order milestones', sub: 'Fittings, progress, delivery' },
+  { key: 'bid', label: 'Bids', sub: 'New bids on your posts' },
+  { key: 'request', label: 'Sew requests', sub: 'Direct requests sent to you' },
+  { key: 'message', label: 'Messages', sub: 'Chat from creators & clients' },
+  { key: 'order', label: 'Orders', sub: 'Order status changes' },
+  { key: 'system', label: 'System & offers', sub: 'Announcements and tips' },
 ];
 const channels = [
-  { key: 'push' as const, label: 'Push' },
-  { key: 'email' as const, label: 'Email' },
-  { key: 'sms' as const, label: 'SMS' },
+  { key: 'in_app', label: 'In-app' },
+  { key: 'push', label: 'Push' },
+  { key: 'email', label: 'Email' },
 ];
+
+// Seed every category/channel so toggles are always bound to a defined value.
+const prefs = reactive<Record<string, Record<string, boolean>>>(
+  Object.fromEntries(
+    categories.map((c) => [c.key, Object.fromEntries(channels.map((ch) => [ch.key, false]))]),
+  ),
+);
+
+onMounted(async () => {
+  try {
+    const server = await notificationsApi.preferences();
+    for (const [category, chans] of Object.entries(server)) {
+      if (!prefs[category]) continue;
+      for (const [channel, value] of Object.entries(chans)) {
+        if (channel in prefs[category]!) prefs[category]![channel] = Boolean(value);
+      }
+    }
+  } catch {
+    /* keep defaults */
+  } finally {
+    loaded.value = true;
+  }
+});
+
+// Persist whenever a toggle changes (the backend replaces the whole set).
+watch(
+  prefs,
+  () => {
+    if (!loaded.value) return;
+    Promise.resolve(
+      notificationsApi.updatePreferences(JSON.parse(JSON.stringify(prefs))),
+    ).catch(() => ui.toast('Could not save notification settings', 'error'));
+  },
+  { deep: true },
+);
 </script>
 
 <template>

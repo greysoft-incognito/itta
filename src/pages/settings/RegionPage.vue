@@ -1,25 +1,43 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import BackButton from '@/components/layout/BackButton.vue';
+import { preferencesApi } from '@/services/api/preferences';
 import { useUiStore } from '@/stores/ui';
 
 const ui = useUiStore();
 
 const country = ref('Nigeria');
 const currency = ref('NGN');
-const language = ref('English');
+const saving = ref(false);
 
 const countries = ['Nigeria', 'Ghana', 'Kenya', 'South Africa', 'United Kingdom'];
+// Language selection is not available yet — shown greyed out.
 const languages = ['English', 'Yorùbá', 'Hausa', 'Igbo', 'Pidgin'];
 
-function pickCountry(c: string) {
+onMounted(async () => {
+  try {
+    const prefs = await preferencesApi.get();
+    country.value = prefs.region.country;
+    currency.value = prefs.region.currency;
+  } catch {
+    /* keep defaults if preferences can't be loaded */
+  }
+});
+
+async function pickCountry(c: string) {
+  if (saving.value || c === country.value) return;
+  const previous = country.value;
   country.value = c;
-  // Currency is locked to NGN for this build
-  ui.toast(`Region set to ${c}`, 'success');
-}
-function pickLanguage(l: string) {
-  language.value = l;
-  ui.toast(`Language: ${l}`, 'success');
+  saving.value = true;
+  try {
+    await preferencesApi.update({ country: c });
+    ui.toast(`Region set to ${c}`, 'success');
+  } catch (e) {
+    country.value = previous;
+    ui.toast(e instanceof Error ? e.message : 'Could not update region', 'error');
+  } finally {
+    saving.value = false;
+  }
 }
 </script>
 
@@ -52,20 +70,21 @@ function pickLanguage(l: string) {
     <span class="text-[10px] font-bold text-ink-3 bg-warm px-2 py-1 rounded-md">{{ currency }}</span>
   </section>
 
-  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-ink-3 tracking-wider">LANGUAGE</div>
-  <section class="bg-white border-y border-line/50">
-    <button
+  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-ink-3 tracking-wider flex items-center justify-between">
+    <span>LANGUAGE</span>
+    <span class="text-[9px] font-bold text-ink-3 bg-warm px-2 py-0.5 rounded-md normal-case tracking-normal">Coming soon</span>
+  </div>
+  <section class="bg-white border-y border-line/50 opacity-50">
+    <div
       v-for="(l, i) in languages"
       :key="l"
-      type="button"
-      :class="['w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-warm/40 transition-colors', i > 0 && 'border-t border-line/50']"
-      @click="pickLanguage(l)"
+      :class="['w-full flex items-center justify-between px-5 py-3.5 text-left cursor-not-allowed', i > 0 && 'border-t border-line/50']"
     >
       <span class="text-sm font-semibold text-ink-1">{{ l }}</span>
-      <svg v-if="language === l" viewBox="0 0 24 24" class="w-4 h-4 stroke-teal fill-none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <svg v-if="l === 'English'" viewBox="0 0 24 24" class="w-4 h-4 stroke-teal fill-none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="20 6 9 17 4 12" />
       </svg>
-    </button>
+    </div>
   </section>
   <div class="h-6" />
 </template>
