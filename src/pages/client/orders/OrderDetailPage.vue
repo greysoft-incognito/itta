@@ -155,6 +155,7 @@ const statusLabel = computed((): string => {
         <AppAvatar
           :name="order.creatorName"
           :initials="order.creatorAvatarInitials"
+          :src="order.creatorAvatar ?? undefined"
           size="lg"
           tone="gold"
         />
