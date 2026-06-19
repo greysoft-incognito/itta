@@ -1,18 +1,29 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { useRequest } from '@/services/alova';
+import { usePagination } from '@/services/alova';
+import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import BackButton from '@/components/layout/BackButton.vue';
 import CreatorCard from '@/components/domain/CreatorCard.vue';
 import { creatorsApi } from '@/services/api/creators';
-import { filterDiscoverable, rankCreators } from '@/utils/discovery';
 
 const router = useRouter();
 
-const { data: res, loading } = useRequest(() => creatorsApi.list({ perPage: 50 }), {
-  immediate: true,
-});
-const creators = computed(() => rankCreators(filterDiscoverable(res.value?.data ?? [])));
+// The directory is ranked + filtered server-side (`filter: 'top'`) and paged, so
+// every creator is reachable via infinite scroll — no client-side re-ranking
+// (which only sees one page and would drop creators on later pages).
+const { data: creators, loading, page, isLastPage, fetching } = usePagination(
+  (page, pageSize) => creatorsApi.list({ filter: 'top', page, perPage: pageSize }),
+  {
+    data: (r) => r.data,
+    total: (r) => r.meta.total,
+    append: true,
+    initialPageSize: 20,
+  },
+);
+
+const canLoadMore = computed(() => !isLastPage.value && !fetching.value);
+const { sentinel } = useInfiniteScroll(() => { page.value += 1; }, canLoadMore);
 
 function open(id: string) {
   void router.push(`/creators/${id}`);
@@ -28,14 +39,25 @@ function open(id: string) {
     <span class="w-9 h-9" />
   </section>
 
-  <main v-if="loading" class="min-h-[40vh] grid place-items-center text-ink-3 text-sm">Loading…</main>
+  <main v-if="loading" class="min-h-[40vh] grid place-items-center text-ink-3 text-sm">
+    Loading…
+  </main>
 
   <section v-else class="px-5 py-4">
     <div v-if="!creators.length" class="text-center text-ink-3 text-sm py-12">
       No creators to show yet.
     </div>
     <div v-else class="grid grid-cols-2 gap-3 stagger">
-      <CreatorCard v-for="c in creators" :key="c.id" :creator="c" @click="open(c.id)" />
+      <CreatorCard
+        v-for="c in creators"
+        :key="c.id"
+        :creator="c"
+        @click="open(c.id)"
+        class="w-full h-full"
+      />
     </div>
+
+    <div v-if="fetching && creators.length" class="py-4 text-center text-xs text-ink-3">Loading more…</div>
+    <div ref="sentinel" class="h-px" />
   </section>
 </template>

@@ -7,6 +7,8 @@ export interface CreatorFilters {
   search?: string;
   location?: string;
   proOnly?: boolean;
+  /** `'top'` ranks creators server-side for discovery (best-first across pages). */
+  filter?: 'top';
 }
 
 export const creatorsApi = {

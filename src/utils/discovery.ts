@@ -94,17 +94,9 @@ export function discoveryInputFor(f: Creator): DiscoveryInput {
   };
 }
 
-/** Convenience: rank a list of creators by discoveryScore. */
-export function rankCreators<T extends Creator>(list: T[]): T[] {
-  return [...list].sort(
-    (a, b) => discoveryScore(discoveryInputFor(b)) - discoveryScore(discoveryInputFor(a)),
-  );
-}
-
-/** Convenience: filter hidden creators out of default rails. */
-export function filterDiscoverable<T extends Creator>(list: T[]): T[] {
-  return list.filter((f) => discoveryScore(discoveryInputFor(f)) >= DISCOVERY_HIDE_FLOOR);
-}
+// Creator ranking/filtering for discovery now happens server-side
+// (`GET /creators?filter=top`), so the former `rankCreators`/`filterDiscoverable`
+// client helpers were removed — paginated clients can't re-rank a single page.
 
 // ─── Bid eligibility ─────────────────────────────────────────────────────────
 

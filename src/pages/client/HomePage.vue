@@ -30,7 +30,6 @@ import { useUiStore } from '@/stores/ui';
 import { useGamificationStore } from '@/stores/gamification';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { completionPercent } from '@/data/measurements-mock';
-import { filterDiscoverable, rankCreators } from '@/utils/discovery';
 import { formatTimeAgo } from '@/utils/format';
 import { resolveActivityHref } from '@/utils/activity-href';
 import type { ActivityEvent } from '@/types/domain';
@@ -56,7 +55,8 @@ const activeOrders = computed(() => ordersRes.value?.meta.total ?? 0);
 
 // Discovery rails — fire in parallel on mount. Paginated lists unwrap `.data`;
 // trending designs and the sew-post preview return bare arrays.
-const { data: creatorsRes } = useRequest(() => creatorsApi.list({ perPage: 12 }), {
+// Top-ranked server-side (`filter: 'top'`); the rail shows the best handful.
+const { data: creatorsRes } = useRequest(() => creatorsApi.list({ filter: 'top', perPage: 12 }), {
   immediate: true,
 });
 const creators = computed(() => creatorsRes.value?.data ?? []);
@@ -144,7 +144,7 @@ const designsWithBookmark = computed(() =>
   trendingDesigns.value.map((d) => ({ ...d, bookmarked: wishlist.hasDesign(d.id) })),
 );
 
-const topCreators = computed(() => rankCreators(filterDiscoverable(creators.value)));
+const topCreators = computed(() => creators.value);
 </script>
 
 <template>
