@@ -3,9 +3,32 @@ import { onMounted, ref, watch } from 'vue';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppToggle from '@/components/ui/AppToggle.vue';
 import { preferencesApi, type UpdatePreferencesPayload } from '@/services/api/preferences';
+import { blocksApi } from '@/services/api/blocks';
+import type { BlockedAccount } from '@/types/domain';
 import { useUiStore } from '@/stores/ui';
 
 const ui = useUiStore();
+
+const blocked = ref<BlockedAccount[]>([]);
+async function loadBlocked() {
+  try {
+    const res = await blocksApi.list({ perPage: 100 });
+    blocked.value = res.data;
+  } catch {
+    /* leave empty if it can't load */
+  }
+}
+
+async function unblock(account: BlockedAccount) {
+  try {
+    if (account.creatorId) await blocksApi.unblockCreator(account.creatorId);
+    else await blocksApi.unblockClient(account.userId);
+    blocked.value = blocked.value.filter((b) => b.id !== account.id);
+    ui.toast(`Unblocked ${account.name}`, 'success');
+  } catch (e) {
+    ui.toast(e instanceof Error ? e.message : 'Could not unblock', 'error');
+  }
+}
 
 const visibility = ref<'public' | 'followers'>('public');
 const showMeasurements = ref(false);
@@ -23,6 +46,7 @@ onMounted(async () => {
   } finally {
     loaded.value = true;
   }
+  void loadBlocked();
 });
 
 async function persist(payload: UpdatePreferencesPayload) {
@@ -115,5 +139,26 @@ function exportData() {
     </div>
     <span class="text-lg text-ink-3">›</span>
   </button>
+
+  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-ink-3 tracking-wider">BLOCKED ACCOUNTS</div>
+  <section class="bg-white border-y border-line/50">
+    <div v-if="!blocked.length" class="px-5 py-3.5 text-[13px] text-ink-3">
+      You haven't blocked anyone.
+    </div>
+    <div
+      v-for="(b, i) in blocked"
+      :key="b.id"
+      :class="['flex items-center justify-between px-5 py-3.5', i > 0 && 'border-t border-line/50']"
+    >
+      <span class="text-sm font-semibold text-ink-1 truncate pr-3">{{ b.name }}</span>
+      <button
+        type="button"
+        class="text-xs font-bold text-teal shrink-0 tap-press"
+        @click="unblock(b)"
+      >
+        Unblock
+      </button>
+    </div>
+  </section>
   <div class="h-6" />
 </template>

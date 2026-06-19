@@ -6,9 +6,13 @@ import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import CatalogCard from '@/components/domain/CatalogCard.vue';
 import VerifiedBadge from '@/components/domain/VerifiedBadge.vue';
+import ReportSheet from '@/components/domain/ReportSheet.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import { useRequest, useWatcher } from '@/services/alova';
 import { creatorsApi } from '@/services/api/creators';
+import { reportsApi } from '@/services/api/reports';
+import { blocksApi } from '@/services/api/blocks';
+import type { ReportReason } from '@/types/domain';
 import { formatTimeAgo } from '@/utils/format';
 import { squareImage } from '@/utils/images';
 import { reliabilityLabel, effectiveRating } from '@/utils/deadline';
@@ -97,6 +101,48 @@ function sendRequest() {
     // The flow resolves the creator by handle.
     query: { creator: creator.value.username },
   });
+}
+
+// ─── Moderation: report + block ──────────────────────────────────────────────
+const reportOpen = ref(false);
+const blocked = ref(false);
+const blocking = ref(false);
+
+async function submitReport(payload: { reason: ReportReason; details: string }) {
+  if (!creator.value) return;
+  try {
+    await reportsApi.create({
+      targetType: 'creator',
+      targetId: creator.value.id,
+      reason: payload.reason,
+      details: payload.details || undefined,
+    });
+    ui.toast('Report submitted — thank you', 'success');
+  } catch (e) {
+    ui.toast(e instanceof Error ? e.message : 'Could not submit the report', 'error');
+  }
+}
+
+async function toggleBlock() {
+  if (!creator.value || blocking.value) return;
+  const id = creator.value.id;
+  const name = creator.value.name;
+  blocking.value = true;
+  try {
+    if (blocked.value) {
+      await blocksApi.unblockCreator(id);
+      blocked.value = false;
+      ui.toast(`Unblocked ${name}`, 'success');
+    } else {
+      await blocksApi.blockCreator(id);
+      blocked.value = true;
+      ui.toast(`Blocked ${name}`, 'success');
+    }
+  } catch (e) {
+    ui.toast(e instanceof Error ? e.message : 'Could not update block', 'error');
+  } finally {
+    blocking.value = false;
+  }
 }
 
 function openCatalog(id: string) {
@@ -219,8 +265,32 @@ function stars(n: number) {
         >
           {{ isFollowing ? 'Following ✓' : 'Follow' }}
         </button>
+        <div class="flex items-center justify-center gap-4 mt-2.5">
+          <button
+            type="button"
+            class="text-[11px] font-bold text-white/55 hover:text-white tap-press"
+            @click="reportOpen = true"
+          >
+            Report
+          </button>
+          <span class="text-white/20">·</span>
+          <button
+            type="button"
+            :disabled="blocking"
+            class="text-[11px] font-bold text-white/55 hover:text-white tap-press disabled:opacity-50"
+            @click="toggleBlock"
+          >
+            {{ blocked ? 'Unblock' : 'Block' }}
+          </button>
+        </div>
       </div>
     </HeroShell>
+
+    <ReportSheet
+      v-model="reportOpen"
+      :target-label="`${creator.name}`"
+      @submit="submitReport"
+    />
 
     <!-- Tabs -->
     <AppTabs

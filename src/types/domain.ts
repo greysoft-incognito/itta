@@ -390,6 +390,8 @@ export interface Order {
   creatorId: string;
   creatorName: string;
   creatorAvatarInitials: string;
+  /** Creator's avatar URL (server-hydrated); null when unset — fall back to initials. */
+  creatorAvatar?: string | null;
   title: string;
   price: number;
   status: OrderStatus;
@@ -772,4 +774,38 @@ export interface SupportTicket {
   response: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+// ─── Moderation: reports + blocks (Phase 7) ──────────────────────────────────
+
+export type ReportTargetType = 'creator' | 'client' | 'sew-post' | 'review';
+export type ReportReason =
+  | 'spam' | 'inappropriate' | 'scam' | 'harassment' | 'counterfeit' | 'other';
+export type ReportStatus = 'pending' | 'reviewing' | 'actioned' | 'dismissed';
+
+export interface Report {
+  id: string;
+  targetType: ReportTargetType;
+  targetId: string;
+  reason: ReportReason;
+  details: string | null;
+  status: ReportStatus;
+  /** Admin resolution note, once triaged. */
+  resolution: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** A blocked account, as surfaced in the blocked-accounts management list. */
+export interface BlockedAccount {
+  /** Block row id. */
+  id: string;
+  /** Blocked user's id. */
+  userId: string;
+  name: string;
+  /** The blocked account's creator-profile id, if any. */
+  creatorId: string | null;
+  /** The blocked account's client-profile id, if any. */
+  clientId: string | null;
+  createdAt: string;
 }
