@@ -753,3 +753,23 @@ export interface ReferralRecord {
   coinsAwarded: number;
   createdAt: string;
 }
+
+// ─── Support (Phase 9) ───────────────────────────────────────────────────────
+
+export type SupportTicketKind = 'question' | 'suggestion' | 'problem' | 'rating';
+export type SupportTicketStatus = 'open' | 'in-progress' | 'resolved' | 'closed';
+
+export interface SupportTicket {
+  id: string;
+  kind: SupportTicketKind;
+  subject: string | null;
+  category: string | null;
+  message: string;
+  /** 1–5 score; only set when `kind` is `rating`. */
+  rating: number | null;
+  status: SupportTicketStatus;
+  /** Admin reply, once triaged. */
+  response: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

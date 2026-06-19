@@ -358,6 +358,11 @@ const routes: RouteRecordRaw[] = [
         name: 'settings.verification',
         component: () => import('@/pages/settings/VerificationPage.vue'),
       },
+      {
+        path: 'support',
+        name: 'settings.support',
+        component: () => import('@/pages/settings/SupportPage.vue'),
+      },
     ],
   },
 
