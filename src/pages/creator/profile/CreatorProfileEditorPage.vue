@@ -119,7 +119,7 @@ const visibilityAdvice = computed(() => {
       </template>
 
       <div class="flex items-center gap-3.5">
-        <AppAvatar :name="me.name" size="lg" tone="gold" />
+        <AppAvatar :src="me.avatarUrl" :name="me.name" size="lg" tone="gold" />
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-display text-xl truncate">{{ me.name }}</span>

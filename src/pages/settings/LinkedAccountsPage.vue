@@ -52,6 +52,7 @@ async function pick(id: string) {
       @click="pick(acc.id)"
     >
       <AppAvatar
+        :src="acc.user.avatarUrl"
         :name="acc.user.name"
         size="md"
         :tone="acc.role === 'creator' ? 'gold' : 'warm'"

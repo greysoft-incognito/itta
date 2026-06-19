@@ -87,7 +87,7 @@ const followingCount = computed(() => wishlist.followingCount);
     </template>
 
     <div v-if="auth.user" class="flex items-center gap-3.5">
-      <AppAvatar :name="auth.user.name" size="lg" tone="gold" />
+      <AppAvatar :src="auth.user.avatarUrl" :name="auth.user.name" size="lg" tone="gold" />
       <div class="min-w-0 flex-1">
         <div class="font-display text-xl flex items-center gap-1.5">
           <span class="truncate">{{ auth.user.name }}</span>

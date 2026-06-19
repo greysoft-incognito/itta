@@ -241,7 +241,7 @@ function viewCreator() {
     <!-- Creator card -->
     <section v-if="creator" class="px-5 py-4 border-t border-line">
       <button type="button" class="flex items-center gap-3 w-full text-left" @click="viewCreator">
-        <AppAvatar :name="creator.name" size="md" tone="navy" />
+        <AppAvatar :src="creator.avatarUrl" :name="creator.name" size="md" tone="navy" />
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="text-sm font-bold text-ink-1 truncate">{{ creator.name }}</span>

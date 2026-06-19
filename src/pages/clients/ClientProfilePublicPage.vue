@@ -61,7 +61,7 @@ function openPost(id: string) {
       gradient="linear-gradient(160deg, #0d1b2a, #1b2d45 55%, #2e4057)"
     >
       <div class="flex items-center gap-4">
-        <AppAvatar :name="client.name" size="xl" tone="gold" shape="square" />
+        <AppAvatar :src="client.avatarUrl" :name="client.name" size="xl" tone="gold" shape="square" />
         <div class="min-w-0 flex-1">
           <h1 class="font-display text-2xl font-extrabold truncate">{{ client.name }}</h1>
           <div class="text-[11px] text-white/55 mt-0.5 flex items-center gap-1.5">

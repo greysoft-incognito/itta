@@ -350,7 +350,7 @@ function confirmShip() {
           ]"
           @click="chosenCreatorId = f.id"
         >
-          <AppAvatar :name="f.name" size="sm" tone="warm" />
+          <AppAvatar :src="f.avatarUrl" :name="f.name" size="sm" tone="warm" />
           <div class="flex-1 min-w-0">
             <div class="text-sm font-bold text-ink-1 truncate">{{ f.name }}</div>
             <div class="text-[11px] text-ink-3 truncate">{{ f.location }}</div>

@@ -102,7 +102,7 @@ function viewCreator() {
       class="w-full px-5 py-3.5 flex items-center gap-3 border-b border-line hover:bg-warm transition-colors"
       @click="viewCreator"
     >
-      <AppAvatar :name="creator.name" size="sm" tone="navy" />
+      <AppAvatar :src="creator.avatarUrl" :name="creator.name" size="sm" tone="navy" />
       <div class="flex-1 text-left min-w-0">
         <div class="text-sm font-bold text-ink-1 truncate">{{ creator.name }}</div>
         <div class="text-[11px] text-ink-3">

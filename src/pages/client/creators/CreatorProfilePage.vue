@@ -34,10 +34,7 @@ const tab = ref<'portfolio' | 'catalogs' | 'reviews'>('portfolio');
 
 // Single-object detail starts null (template guards with v-if); the request throws
 // on 404 — the template falls through to "not found".
-const {
-  data: creator,
-  loading,
-} = useRequest(
+const { data: creator, loading } = useRequest(
   () => (handle ? creatorsApi.detailByHandle(handle) : creatorsApi.detail(id as string)),
   { immediate: true },
 ).onSuccess(({ data }) => {
@@ -71,7 +68,7 @@ const typeLabel = computed(() => {
     stylist: 'Stylist',
     'fabric-vendor': 'Fabric vendor',
   };
-  return creator.value?.creatorType ? labels[creator.value.creatorType] ?? null : null;
+  return creator.value?.creatorType ? (labels[creator.value.creatorType] ?? null) : null;
 });
 const reliability = computed(() => {
   const score = creator.value?.reliabilityScore;
@@ -85,17 +82,12 @@ const effRating = computed(() => {
 });
 
 const isSelf = computed(() => creator.value?.id === auth.user?.id);
-const isFollowing = computed(() =>
-  creator.value ? wishlist.hasCreator(creator.value.id) : false,
-);
+const isFollowing = computed(() => (creator.value ? wishlist.hasCreator(creator.value.id) : false));
 function toggleFollow() {
   if (!creator.value) return;
   const was = isFollowing.value;
   wishlist.toggleCreator(creator.value.id);
-  ui.toast(
-    was ? `Unfollowed ${creator.value.name}` : `Following ${creator.value.name}`,
-    'success',
-  );
+  ui.toast(was ? `Unfollowed ${creator.value.name}` : `Following ${creator.value.name}`, 'success');
 }
 
 function sendRequest() {
@@ -150,6 +142,7 @@ function stars(n: number) {
           size="xl"
           tone="gold"
           shape="square"
+          :src="creator.avatarUrl"
           :online="creator.online"
         />
       </div>
@@ -260,7 +253,10 @@ function stars(n: number) {
             loading="lazy"
             class="absolute inset-0 w-full h-full object-cover"
           />
-          <div class="absolute inset-0 mix-blend-multiply opacity-30" :style="{ background: p.swatch }" />
+          <div
+            class="absolute inset-0 mix-blend-multiply opacity-30"
+            :style="{ background: p.swatch }"
+          />
           <div
             v-if="p.garmentTag"
             class="absolute bottom-2 left-2 text-[9px] font-bold text-white bg-navy-1/60 backdrop-blur px-2 py-0.5 rounded-md uppercase tracking-wider z-10"
@@ -296,7 +292,9 @@ function stars(n: number) {
     <!-- Tab content: Reviews -->
     <section v-if="tab === 'reviews'" class="pb-32 px-5">
       <div class="flex items-center gap-4 py-5 border-b border-line mb-3">
-        <div class="font-display text-5xl font-extrabold text-navy-1">{{ creator.rating.toFixed(1) }}</div>
+        <div class="font-display text-5xl font-extrabold text-navy-1">
+          {{ creator.rating.toFixed(1) }}
+        </div>
         <div>
           <div class="flex gap-0.5 text-gold mb-1">
             <svg
@@ -309,7 +307,9 @@ function stars(n: number) {
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+              />
             </svg>
           </div>
           <div class="text-xs text-ink-3 font-semibold">
@@ -318,13 +318,13 @@ function stars(n: number) {
         </div>
       </div>
 
-      <div v-if="!reviews.length" class="text-center text-ink-3 text-sm py-10">
-        No reviews yet.
-      </div>
+      <div v-if="!reviews.length" class="text-center text-ink-3 text-sm py-10">No reviews yet.</div>
       <ul v-else class="grid gap-3">
         <li v-for="r in reviews" :key="r.id" class="bg-white border border-line rounded-card p-4">
           <header class="flex items-center gap-2.5 mb-2">
-            <div class="w-9 h-9 rounded-full bg-warm grid place-items-center text-xs font-extrabold text-navy-3">
+            <div
+              class="w-9 h-9 rounded-full bg-warm grid place-items-center text-xs font-extrabold text-navy-3"
+            >
               {{ r.clientInitials }}
             </div>
             <div class="min-w-0 flex-1">
@@ -338,7 +338,9 @@ function stars(n: number) {
                   :class="filled ? 'fill-gold' : 'fill-none'"
                   stroke-width="2"
                 >
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                  <polygon
+                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                  />
                 </svg>
                 <span class="text-[10px] text-ink-3 ml-1">{{ formatTimeAgo(r.createdAt) }}</span>
               </div>
@@ -352,19 +354,16 @@ function stars(n: number) {
           </header>
           <p class="text-[13px] text-ink-2 leading-relaxed">{{ r.body }}</p>
           <div v-if="r.creatorReply" class="mt-2.5 pl-3 border-l-2 border-gold">
-            <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-0.5">CREATOR REPLIED</div>
+            <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-0.5">
+              CREATOR REPLIED
+            </div>
             <p class="text-[12px] text-ink-2 leading-relaxed">{{ r.creatorReply }}</p>
           </div>
         </li>
       </ul>
     </section>
 
-    <BottomActionBar
-      v-if="!isSelf"
-      label="Send a request"
-      variant="primary"
-      @click="sendRequest"
-    />
+    <BottomActionBar v-if="!isSelf" label="Send a request" variant="primary" @click="sendRequest" />
   </template>
 
   <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Creator not found.</main>
