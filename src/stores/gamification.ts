@@ -4,19 +4,19 @@ import type {
   GamificationProfile,
   GamificationEventType,
   MomentPrompt,
+  QuestDef,
   TierDef,
   UserRole,
 } from '@/types/domain';
-import { gamificationApi } from '@/services/api/gamification';
-import { TIER_DEFS, questDefsFor, tierDefsFor } from '@/data/gamification-mock';
-import { tierProgress, type TierProgress } from '@/utils/gamification';
+import { gamificationApi, type GamificationConfig } from '@/services/api/gamification';
+import { questsForRole, tierProgress, tiersForRole, type TierProgress } from '@/utils/gamification';
 
 const DISMISSED_CAP = 50;
 
 const uid = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 export interface QuestView {
-  def: ReturnType<typeof questDefsFor>[number];
+  def: QuestDef;
   count: number;
   completed: boolean;
   claimed: boolean;
@@ -32,6 +32,9 @@ export const useGamificationStore = defineStore(
   'gamification',
   () => {
     const profile = ref<GamificationProfile | null>(null);
+    // Server-owned static config (tiers, quests, economy). Loaded once via
+    // `loadConfig()`; the tier/quest computeds narrow it to the active role.
+    const config = ref<GamificationConfig | null>(null);
 
     const coins = computed<number>(() => {
       return profile.value?.coins ?? 0;
@@ -54,21 +57,25 @@ export const useGamificationStore = defineStore(
     });
 
     const tierDef = computed<TierDef | null>(() => {
-      if (!profile.value) return null;
+      if (!profile.value || !config.value) return null;
 
-      return tierDefsFor(profile.value.role).find((d) => d.key === profile.value!.tierKey) ?? null;
+      return (
+        tiersForRole(config.value.tiers, profile.value.role).find(
+          (d) => d.key === profile.value!.tierKey,
+        ) ?? null
+      );
     });
 
     const tierProgressInfo = computed<TierProgress | null>(() => {
-      if (!profile.value) return null;
+      if (!profile.value || !config.value) return null;
 
-      return tierProgress(TIER_DEFS, profile.value.role, profile.value.tierKey, profile.value);
+      return tierProgress(config.value.tiers, profile.value.role, profile.value.tierKey, profile.value);
     });
 
     const allQuests = computed<QuestView[]>(() => {
-      if (!profile.value) return [];
+      if (!profile.value || !config.value) return [];
 
-      return questDefsFor(profile.value.role).map((def) => {
+      return questsForRole(config.value.quests, profile.value.role).map((def) => {
         const pr = profile.value!.questProgress.find((x) => x.questId === def.id);
 
         return {
@@ -107,6 +114,8 @@ export const useGamificationStore = defineStore(
      * swallowed — the view shows its loading state until a profile lands.
      */
     function ensure (userId: string, role: UserRole) {
+      loadConfig();
+
       if (profile.value && profile.value.userId === userId && profile.value.role === role) {
         return;
       }
@@ -116,6 +125,24 @@ export const useGamificationStore = defineStore(
           profile.value = await gamificationApi.show();
         } catch {
           /* leave profile as-is; view falls back to its loading state */
+        }
+      })();
+    }
+
+    /**
+     * Fetch the server-owned static config (tiers/quests/economy) once. Cached
+     * thereafter (and rehydrated from persistence), so it's cheap to call on
+     * every `ensure`. Fire-and-forget; failures leave config null and the
+     * tier/quest views render empty until it lands.
+     */
+    function loadConfig () {
+      if (config.value) return;
+
+      void (async () => {
+        try {
+          config.value = await gamificationApi.config();
+        } catch {
+          /* leave config null; tier/quest computeds stay empty */
         }
       })();
     }
@@ -220,6 +247,7 @@ export const useGamificationStore = defineStore(
 
     return {
       profile,
+      config,
 
       coins,
       xp,
@@ -233,6 +261,7 @@ export const useGamificationStore = defineStore(
       momentsQueueCount,
 
       ensure,
+      loadConfig,
       track,
       claim,
       spend,

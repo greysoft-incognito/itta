@@ -5,10 +5,26 @@ import type {
   TierDef,
   TierKey,
   UserRole,
+  QuestDef,
   GamificationStats,
   QuestCadence,
   CoinLedgerEntry,
 } from '@/types/domain';
+
+// ─── Config role-filtering ───────────────────────────────────────────────────
+// The server serves the full tier/quest config (both roles) from
+// GET /me/gamification/config; these narrow it to the signed-in role, mirroring
+// the former `tierDefsFor`/`questDefsFor` mock helpers.
+
+/** Tiers for `role`, ordered by ladder rank. */
+export function tiersForRole(tiers: TierDef[], role: UserRole): TierDef[] {
+  return tiers.filter((t) => t.role === role).sort((a, b) => a.order - b.order);
+}
+
+/** Quests for `role` (including role-agnostic `'both'` quests). */
+export function questsForRole(quests: QuestDef[], role: UserRole): QuestDef[] {
+  return quests.filter((q) => q.role === role || q.role === 'both');
+}
 
 // ─── Date / period buckets ───────────────────────────────────────────────────
 

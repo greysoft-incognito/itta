@@ -9,7 +9,7 @@
 import { useGamificationStore } from '@/stores/gamification';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
-import { tierDefsFor } from '@/data/gamification-mock';
+import { tiersForRole } from '@/utils/gamification';
 import type { GamificationEventType, UserRole } from '@/types/domain';
 
 export interface TrackResult {
@@ -102,7 +102,7 @@ export function useGamificationTracker() {
       // since the tier-up coins land on the same track() call.
       ui.coinBurst(result.coinsDelta || 100, 'tier-up');
       // Surface the moment modal via the prompt queue.
-      const tierLabel = tierDefsFor(auth.user.role).find(
+      const tierLabel = tiersForRole(game.config?.tiers ?? [], auth.user.role).find(
         (d) => d.key === game.profile?.tierKey,
       )?.label;
       game.enqueueMoment({
