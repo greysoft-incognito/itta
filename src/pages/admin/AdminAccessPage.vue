@@ -2,29 +2,58 @@
 import { ref } from 'vue';
 import { useRequest } from '@/services/alova';
 import { adminApi, type UserAccess } from '@/services/api/admin';
-import { useUiStore } from '@/stores/ui';
+import { useAdminAction } from '@/composables/useAdminAction';
 
-const ui = useUiStore();
-const { data: roles, send: reloadRoles } = useRequest(() => adminApi.roles(), { immediate: true, initialData: [] });
+const { data: roles } = useRequest(() => adminApi.roles(), { immediate: true, initialData: [] });
 const { data: permissions } = useRequest(() => adminApi.permissions(), { immediate: true, initialData: [] });
 
-// Per-user access lookup
+// Per-user access lookup.
 const userId = ref('');
 const access = ref<UserAccess | null>(null);
-async function lookup() {
-  if (!userId.value.trim()) return;
-  try { access.value = await adminApi.userAccess(userId.value.trim()); }
-  catch (e) { ui.toast(e instanceof Error ? e.message : 'Not found', 'error'); access.value = null; }
+
+const { send: fetchAccess } = useRequest((id: string) => adminApi.userAccess(id), { immediate: false })
+  .onSuccess((event) => {
+    access.value = event.data;
+  })
+  .onError(() => {
+    access.value = null;
+  });
+
+function lookup (): void {
+  const id = userId.value.trim();
+  if (id) {
+    fetchAccess(id);
+  }
 }
-async function assign(role: string) {
-  if (!access.value) return;
-  try { await adminApi.assignRole(access.value.userId, role); ui.toast('Role assigned', 'success'); await lookup(); }
-  catch (e) { ui.toast(e instanceof Error ? e.message : 'Failed', 'error'); }
+
+function refreshAccess (): void {
+  if (access.value) {
+    fetchAccess(access.value.userId);
+  }
 }
-async function revoke(role: string) {
-  if (!access.value) return;
-  try { await adminApi.revokeRole(access.value.userId, role); ui.toast('Role revoked', 'success'); await lookup(); }
-  catch (e) { ui.toast(e instanceof Error ? e.message : 'Failed', 'error'); }
+
+const { run: assignRole } = useAdminAction(
+  (payload: { userId: string; role: string }) => adminApi.assignRole(payload.userId, payload.role),
+  'Role assigned',
+  refreshAccess,
+);
+
+const { run: revokeRole } = useAdminAction(
+  (payload: { userId: string; role: string }) => adminApi.revokeRole(payload.userId, payload.role),
+  'Role revoked',
+  refreshAccess,
+);
+
+function toggleRole (roleKey: string): void {
+  if (!access.value) {
+    return;
+  }
+  const payload = { userId: access.value.userId, role: roleKey };
+  if (access.value.roles.includes(roleKey)) {
+    revokeRole(payload);
+  } else {
+    assignRole(payload);
+  }
 }
 </script>
 
@@ -45,8 +74,14 @@ async function revoke(role: string) {
     <div>
       <h2 class="font-display text-lg font-extrabold text-navy-1 mb-3">Manage a user's access</h2>
       <div class="flex gap-2 mb-4">
-        <input v-model="userId" placeholder="User id…" class="flex-1 max-w-sm bg-white border border-line rounded-btn px-3 py-2 text-sm" />
-        <button class="bg-navy-1 text-white text-sm font-bold px-4 py-2 rounded-btn" @click="lookup">Look up</button>
+        <input
+          v-model="userId"
+          placeholder="User id…"
+          class="flex-1 max-w-sm bg-white border border-line rounded-btn px-3 py-2 text-sm"
+        />
+        <button class="bg-navy-1 text-white text-sm font-bold px-4 py-2 rounded-btn" @click="lookup">
+          Look up
+        </button>
       </div>
 
       <div v-if="access" class="bg-white border border-line rounded-card p-4 grid gap-3">
@@ -57,12 +92,20 @@ async function revoke(role: string) {
         <div>
           <div class="text-[11px] uppercase tracking-wider text-ink-3 mb-1">Roles</div>
           <div class="flex flex-wrap gap-2">
-            <span v-for="role in roles" :key="role.key"
-              :class="['text-xs font-semibold px-2.5 py-1 rounded-md cursor-pointer border',
-                access.roles.includes(role.key) ? 'bg-gold/20 border-gold text-gold-dark' : 'border-line text-ink-3']"
-              @click="access.roles.includes(role.key) ? revoke(role.key) : assign(role.key)">
+            <button
+              v-for="role in roles"
+              :key="role.key"
+              type="button"
+              :class="[
+                'text-xs font-semibold px-2.5 py-1 rounded-md border',
+                access.roles.includes(role.key)
+                  ? 'bg-gold/20 border-gold text-gold-dark'
+                  : 'border-line text-ink-3',
+              ]"
+              @click="toggleRole(role.key)"
+            >
               {{ role.key }} {{ access.roles.includes(role.key) ? '✓' : '+' }}
-            </span>
+            </button>
           </div>
         </div>
       </div>
@@ -72,7 +115,8 @@ async function revoke(role: string) {
       <h2 class="font-display text-lg font-extrabold text-navy-1 mb-3">Permission catalog</h2>
       <div class="bg-white border border-line rounded-card divide-y divide-line">
         <div v-for="p in permissions" :key="p.key" class="px-4 py-2 flex justify-between text-sm">
-          <span class="font-mono text-ink-2">{{ p.key }}</span><span class="text-ink-3 text-xs">{{ p.description }}</span>
+          <span class="font-mono text-ink-2">{{ p.key }}</span>
+          <span class="text-ink-3 text-xs">{{ p.description }}</span>
         </div>
       </div>
     </div>

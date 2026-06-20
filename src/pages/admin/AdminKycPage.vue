@@ -2,48 +2,41 @@
 import { ref } from 'vue';
 import { usePagination } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
-import { useUiStore } from '@/stores/ui';
+import { useAdminAction } from '@/composables/useAdminAction';
 
-const ui = useUiStore();
 const status = ref('pending');
 
-const {
-  data: rows,
-  loading,
-  page,
-  isLastPage,
-  fetching,
-  reload,
-} = usePagination(
-  (page, pageSize) =>
-    adminApi.kycList({ page, perPage: pageSize, status: status.value || undefined }),
+const { data: rows, loading, page, isLastPage, fetching, reload } = usePagination(
+  (page, pageSize) => adminApi.kycList({
+    page,
+    perPage: pageSize,
+    status: status.value || undefined,
+  }),
   {
-    data: (r) => r.data,
-    total: (r) => r.meta.total,
+    data: (res) => res.data,
+    total: (res) => res.meta.total,
     append: true,
     initialPageSize: 25,
     watchingStates: [status],
   },
 );
 
-async function approve(id: string) {
-  try {
-    await adminApi.approveKyc(id);
-    ui.toast('Approved', 'success');
-    reload();
-  } catch (e) {
-    ui.toast(e instanceof Error ? e.message : 'Failed', 'error');
-  }
-}
-async function reject(id: string) {
+const { run: approve } = useAdminAction(
+  (id: string) => adminApi.approveKyc(id),
+  'KYC approved',
+  reload,
+);
+
+const { run: reject } = useAdminAction(
+  (payload: { id: string; reason: string }) => adminApi.rejectKyc(payload.id, payload.reason),
+  'KYC rejected',
+  reload,
+);
+
+function onReject (id: string): void {
   const reason = window.prompt('Rejection reason:');
-  if (!reason) return;
-  try {
-    await adminApi.rejectKyc(id, reason);
-    ui.toast('Rejected', 'success');
-    reload();
-  } catch (e) {
-    ui.toast(e instanceof Error ? e.message : 'Failed', 'error');
+  if (reason) {
+    reject({ id, reason });
   }
 }
 </script>
@@ -51,12 +44,14 @@ async function reject(id: string) {
 <template>
   <section class="px-8 py-6">
     <h1 class="font-display text-2xl font-extrabold text-navy-1 mb-4">KYC review</h1>
+
     <select v-model="status" class="bg-white border border-line rounded-btn px-3 py-2 text-sm mb-4">
       <option value="pending">Pending</option>
       <option value="verified">Verified</option>
       <option value="rejected">Rejected</option>
       <option value="">All</option>
     </select>
+
     <div class="bg-white border border-line rounded-card overflow-hidden">
       <table class="w-full text-sm">
         <thead class="bg-warm text-ink-3 text-[11px] uppercase tracking-wider">
@@ -76,9 +71,7 @@ async function reject(id: string) {
             <td class="px-4 py-2.5 text-ink-2">{{ k.status }}</td>
             <td class="px-4 py-2.5 text-right whitespace-nowrap">
               <button class="text-xs font-bold text-teal" @click="approve(k.id)">Approve</button>
-              <button class="text-xs font-bold text-coral ml-3" @click="reject(k.id)">
-                Reject
-              </button>
+              <button class="text-xs font-bold text-coral ml-3" @click="onReject(k.id)">Reject</button>
             </td>
           </tr>
           <tr v-if="!rows.length && !loading">
@@ -87,6 +80,7 @@ async function reject(id: string) {
         </tbody>
       </table>
     </div>
+
     <div class="mt-4 text-center">
       <button
         v-if="!isLastPage"
