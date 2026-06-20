@@ -1,0 +1,52 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+import { usePagination } from '@/services/alova';
+import { adminApi } from '@/services/api/admin';
+import { useUiStore } from '@/stores/ui';
+
+const ui = useUiStore();
+const status = ref('');
+
+const { data: listings, loading, page, isLastPage, fetching, reload } = usePagination(
+  (page, pageSize) => adminApi.listings({ page, perPage: pageSize, status: status.value || undefined }),
+  { data: (r) => r.data, total: (r) => r.meta.total, append: true, initialPageSize: 25, watchingStates: [status] },
+);
+
+async function act(fn: Promise<unknown>, ok: string) {
+  try { await fn; ui.toast(ok, 'success'); reload(); }
+  catch (e) { ui.toast(e instanceof Error ? e.message : 'Failed', 'error'); }
+}
+const naira = (n: number) => `₦${Number(n ?? 0).toLocaleString()}`;
+</script>
+
+<template>
+  <section class="px-8 py-6">
+    <h1 class="font-display text-2xl font-extrabold text-navy-1 mb-4">Listings</h1>
+    <select v-model="status" class="bg-white border border-line rounded-btn px-3 py-2 text-sm mb-4">
+      <option value="">All</option><option value="published">Published</option><option value="unpublished">Unpublished</option>
+    </select>
+    <div class="bg-white border border-line rounded-card overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-warm text-ink-3 text-[11px] uppercase tracking-wider">
+          <tr><th class="text-left px-4 py-2.5">Name</th><th class="text-left px-4 py-2.5">Kind</th><th class="text-left px-4 py-2.5">Price</th><th class="text-left px-4 py-2.5">State</th><th class="px-4 py-2.5"></th></tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          <tr v-for="l in listings" :key="l.id" class="hover:bg-warm/40">
+            <td class="px-4 py-2.5 font-semibold text-ink-1">{{ l.name }}</td>
+            <td class="px-4 py-2.5 text-ink-3">{{ l.kind }}</td>
+            <td class="px-4 py-2.5 text-ink-2">{{ naira(l.price) }}</td>
+            <td class="px-4 py-2.5"><span :class="l.takenDownAt ? 'text-coral font-semibold' : 'text-teal'">{{ l.takenDownAt ? 'Unpublished' : 'Published' }}</span></td>
+            <td class="px-4 py-2.5 text-right">
+              <button v-if="!l.takenDownAt" class="text-xs font-bold text-coral" @click="act(adminApi.unpublishListing(l.id), 'Unpublished')">Unpublish</button>
+              <button v-else class="text-xs font-bold text-teal" @click="act(adminApi.publishListing(l.id), 'Published')">Publish</button>
+            </td>
+          </tr>
+          <tr v-if="!listings.length && !loading"><td colspan="5" class="px-4 py-6 text-center text-ink-3">No listings.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-4 text-center">
+      <button v-if="!isLastPage" :disabled="fetching" class="text-sm font-bold text-navy-1 disabled:opacity-50" @click="page++">{{ fetching ? 'Loading…' : 'Load more' }}</button>
+    </div>
+  </section>
+</template>

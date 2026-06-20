@@ -26,6 +26,14 @@ interface NavItem {
 }
 const NAV: NavItem[] = [
   { label: 'Dashboard', to: '/admin', permission: 'metrics.view' },
+  { label: 'Users', to: '/admin/users', permission: 'users.manage' },
+  { label: 'Reports', to: '/admin/reports', permission: 'reports.moderate' },
+  { label: 'Support', to: '/admin/support', permission: 'support.manage' },
+  { label: 'KYC', to: '/admin/kyc', permission: 'kyc.review' },
+  { label: 'Refunds', to: '/admin/refunds', permission: 'refunds.manage' },
+  { label: 'Listings', to: '/admin/listings', permission: 'marketplace.manage' },
+  { label: 'Access', to: '/admin/access', permission: 'admin.manage' },
+  { label: 'Audit', to: '/admin/audit', permission: 'audit.view' },
 ];
 const nav = computed(() => NAV.filter((item) => admin.can(item.permission)));
 

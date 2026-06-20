@@ -1,14 +1,16 @@
 // Admin dashboard API (Phase 12). Reachable only on the admin host (the backend
 // 404s /admin/* off-host); the SPA gates rendering on the caller's permissions.
+// List methods return the paginated envelope (for usePagination selectors);
+// single/action methods unwrap to the resource via `transform`.
+
+import type { ApiResponse, Paginated } from '@/services/alova';
 
 import { alova } from '@/services/alova';
-import type { ApiResponse } from '@/services/alova';
 
-/** The caller's effective admin permissions (drives what the SPA renders). */
-export interface AdminMe {
-  permissions: string[];
-  isAdmin: boolean;
-}
+const unwrap = <T> (res: ApiResponse<T>): T => res.data;
+
+// ─── Core ────────────────────────────────────────────────────────────────────
+export interface AdminMe { permissions: string[]; isAdmin: boolean }
 
 export interface AdminMetrics {
   users: { total: number; suspended: number; clients: number; creators: number };
@@ -16,28 +18,75 @@ export interface AdminMetrics {
   marketplaceOrders: { paid: number; awaitingPayment: number; refunded: number };
   revenue: { gmv: number; refundedTotal: number; net: number; refundsProcessed: number };
   queues: { openReports: number; openTickets: number; activeDisputes: number };
-  recentActivity: Array<{
-    action: string;
-    adminId: string | null;
-    targetType: string | null;
-    targetId: string | null;
-    createdAt: string;
-  }>;
+  recentActivity: Array<{ action: string; adminId: string | null; targetType: string | null; targetId: string | null; createdAt: string }>;
 }
 
-export const adminApi = {
-  // GET /admin/me — the caller's effective permissions.
-  me: () =>
-    alova.Get<AdminMe, ApiResponse<AdminMe>>('/admin/me', {
-      transform: (res) => res.data,
-      // Off-host this 404s and not-admins get an empty set — the store treats
-      // either as "no admin access" rather than surfacing the global 401 handler.
-      meta: { handle401: 'local' },
-    }),
+// ─── Domain shapes (only the fields the UI renders) ──────────────────────────
+export interface AdminUser { id: string; name: string; email: string; role: string; suspendedAt: string | null; suspensionReason: string | null; createdAt: string }
+export interface AdminUserDetail extends AdminUser { phone: string | null; emailVerifiedAt: string | null; phoneVerifiedAt: string | null; profileId: string | null; entitlements: Array<{ audience: string; status: string; expiresAt: string | null }> }
+export interface AdminReport { id: string; targetType: string; targetId: string; reason: string; details: string | null; status: string; resolution: string | null; createdAt: string }
+export interface AdminTicket { id: string; kind: string; subject: string | null; category: string | null; message: string; rating: number | null; status: string; response: string | null; createdAt: string }
+export interface AdminKyc { id: string; ownerType: string; ownerId: string; tier: number; status: string; legalName: string | null; submittedAt: string | null; verifiedAt: string | null; rejectionReason: string | null }
+export interface AdminKycDetail extends AdminKyc { nin: string | null; ninStatus: string | null; phone: string | null; bvn: string | null; businessAddress: string | null; city: string | null; state: string | null; selfieUrl: string | null }
+export interface AdminRefund { id: string; orderId: string; amount: number; currency: string; reason: string | null; status: string; providerReference: string | null; createdAt: string }
+export interface Reconciliation { payments: { count: number; total: number }; refunds: { processed: number; processedTotal: number; pending: number; failed: number }; net: number; discrepancies: Array<{ refundId: string; orderId: string; amount: number; status: string }> }
+export interface AdminListing { id: string; name: string; kind: string; category: string | null; sellerId: string; price: number; soldCount: number; takenDownAt: string | null }
+export interface AdminRole { id: string; key: string; description: string | null; permissions: string[] }
+export interface AdminPermission { key: string; description: string | null }
+export interface UserAccess { userId: string; roles: string[]; overrides: Array<{ key: string; effect: string }>; grants: string[]; denies: string[] }
+export interface AuditEntry { id: string; adminId: string | null; permission: string | null; action: string; targetType: string | null; targetId: string | null; meta: Record<string, unknown> | null; createdAt: string }
 
-  // GET /admin/metrics — dashboard overview summary.
-  metrics: () =>
-    alova.Get<AdminMetrics, ApiResponse<AdminMetrics>>('/admin/metrics', {
-      transform: (res) => res.data,
-    }),
+type Params = Record<string, unknown>;
+
+export const adminApi = {
+  me: () => alova.Get<AdminMe, ApiResponse<AdminMe>>('/admin/me', { transform: unwrap, meta: { handle401: 'local' } }),
+  metrics: () => alova.Get<AdminMetrics, ApiResponse<AdminMetrics>>('/admin/metrics', { transform: unwrap }),
+
+  // Users
+  users: (params: Params) => alova.Get<Paginated<AdminUser>>('/admin/users', { params }),
+  user: (id: string) => alova.Get<AdminUserDetail, ApiResponse<AdminUserDetail>>(`/admin/users/${id}`, { transform: unwrap }),
+  suspendUser: (id: string, reason?: string) => alova.Post<AdminUser, ApiResponse<AdminUser>>(`/admin/users/${id}/suspend`, { reason }, { transform: unwrap }),
+  reactivateUser: (id: string) => alova.Post<AdminUser, ApiResponse<AdminUser>>(`/admin/users/${id}/reactivate`, undefined, { transform: unwrap }),
+  forceLogout: (id: string) => alova.Post<unknown, ApiResponse<unknown>>(`/admin/users/${id}/logout`, undefined, { transform: unwrap }),
+
+  // Reports + content takedown
+  reports: (params: Params) => alova.Get<Paginated<AdminReport>>('/admin/reports', { params }),
+  updateReport: (id: string, body: { status?: string; resolution?: string }) => alova.Patch<AdminReport, ApiResponse<AdminReport>>(`/admin/reports/${id}`, body, { transform: unwrap }),
+  takedown: (type: string, id: string, reason?: string) => alova.Post<unknown, ApiResponse<unknown>>(`/admin/content/${type}/${id}/takedown`, { reason }, { transform: unwrap }),
+  restore: (type: string, id: string) => alova.Post<unknown, ApiResponse<unknown>>(`/admin/content/${type}/${id}/restore`, undefined, { transform: unwrap }),
+
+  // Support
+  tickets: (params: Params) => alova.Get<Paginated<AdminTicket>>('/admin/support', { params }),
+  updateTicket: (id: string, body: { status?: string; response?: string }) => alova.Patch<AdminTicket, ApiResponse<AdminTicket>>(`/admin/support/${id}`, body, { transform: unwrap }),
+
+  // KYC
+  kycList: (params: Params) => alova.Get<Paginated<AdminKyc>>('/admin/kyc', { params }),
+  kyc: (id: string) => alova.Get<AdminKycDetail, ApiResponse<AdminKycDetail>>(`/admin/kyc/${id}`, { transform: unwrap }),
+  approveKyc: (id: string, tier?: number) => alova.Post<AdminKycDetail, ApiResponse<AdminKycDetail>>(`/admin/kyc/${id}/approve`, { tier }, { transform: unwrap }),
+  rejectKyc: (id: string, reason: string) => alova.Post<AdminKycDetail, ApiResponse<AdminKycDetail>>(`/admin/kyc/${id}/reject`, { reason }, { transform: unwrap }),
+
+  // Refunds
+  refunds: (params: Params) => alova.Get<Paginated<AdminRefund>>('/admin/refunds', { params }),
+  reconciliation: () => alova.Get<Reconciliation, ApiResponse<Reconciliation>>('/admin/payments/reconciliation', { transform: unwrap }),
+  issueRefund: (orderId: string, body: { amount?: number; reason?: string }) => alova.Post<AdminRefund, ApiResponse<AdminRefund>>(`/admin/marketplace-orders/${orderId}/refund`, body, { transform: unwrap }),
+
+  // Marketplace listings
+  listings: (params: Params) => alova.Get<Paginated<AdminListing>>('/admin/listings', { params }),
+  unpublishListing: (id: string) => alova.Post<unknown, ApiResponse<unknown>>(`/admin/listings/${id}/unpublish`, undefined, { transform: unwrap }),
+  publishListing: (id: string) => alova.Post<unknown, ApiResponse<unknown>>(`/admin/listings/${id}/publish`, undefined, { transform: unwrap }),
+
+  // Access (RBAC)
+  permissions: () => alova.Get<AdminPermission[], ApiResponse<AdminPermission[]>>('/admin/permissions', { transform: unwrap }),
+  roles: () => alova.Get<AdminRole[], ApiResponse<AdminRole[]>>('/admin/roles', { transform: unwrap }),
+  createRole: (body: { key: string; description?: string; permissions?: string[] }) => alova.Post<AdminRole, ApiResponse<AdminRole>>('/admin/roles', body, { transform: unwrap }),
+  updateRole: (key: string, body: { description?: string; permissions?: string[] }) => alova.Patch<AdminRole, ApiResponse<AdminRole>>(`/admin/roles/${key}`, body, { transform: unwrap }),
+  deleteRole: (key: string) => alova.Delete<unknown, ApiResponse<unknown>>(`/admin/roles/${key}`, undefined, { transform: unwrap }),
+  userAccess: (userId: string) => alova.Get<UserAccess, ApiResponse<UserAccess>>(`/admin/users/${userId}/access`, { transform: unwrap }),
+  assignRole: (userId: string, role: string) => alova.Post<unknown, ApiResponse<unknown>>(`/admin/users/${userId}/roles`, { role }, { transform: unwrap }),
+  revokeRole: (userId: string, role: string) => alova.Delete<unknown, ApiResponse<unknown>>(`/admin/users/${userId}/roles/${role}`, undefined, { transform: unwrap }),
+  setUserPermission: (userId: string, key: string, effect: 'grant' | 'deny') => alova.Put<unknown, ApiResponse<unknown>>(`/admin/users/${userId}/permissions`, { key, effect }, { transform: unwrap }),
+  clearUserPermission: (userId: string, key: string) => alova.Delete<unknown, ApiResponse<unknown>>(`/admin/users/${userId}/permissions/${key}`, undefined, { transform: unwrap }),
+
+  // Audit
+  audit: (params: Params) => alova.Get<Paginated<AuditEntry>>('/admin/audit', { params }),
 };

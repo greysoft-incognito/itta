@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+import { usePagination } from '@/services/alova';
+import { adminApi } from '@/services/api/admin';
+import { useUiStore } from '@/stores/ui';
+
+const ui = useUiStore();
+const q = ref('');
+const status = ref('');
+
+const { data: users, loading, page, isLastPage, fetching, reload } = usePagination(
+  (page, pageSize) => adminApi.users({ page, perPage: pageSize, q: q.value || undefined, status: status.value || undefined }),
+  { data: (r) => r.data, total: (r) => r.meta.total, append: true, initialPageSize: 25, watchingStates: [q, status] },
+);
+
+async function act(fn: Promise<unknown>, ok: string) {
+  try { await fn; ui.toast(ok, 'success'); reload(); }
+  catch (e) { ui.toast(e instanceof Error ? e.message : 'Action failed', 'error'); }
+}
+</script>
+
+<template>
+  <section class="px-8 py-6">
+    <h1 class="font-display text-2xl font-extrabold text-navy-1 mb-4">Users</h1>
+
+    <div class="flex gap-3 mb-4">
+      <input v-model="q" placeholder="Search name or email…" class="flex-1 max-w-xs bg-white border border-line rounded-btn px-3 py-2 text-sm" />
+      <select v-model="status" class="bg-white border border-line rounded-btn px-3 py-2 text-sm">
+        <option value="">All</option>
+        <option value="active">Active</option>
+        <option value="suspended">Suspended</option>
+      </select>
+    </div>
+
+    <div class="bg-white border border-line rounded-card overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-warm text-ink-3 text-[11px] uppercase tracking-wider">
+          <tr><th class="text-left px-4 py-2.5">Name</th><th class="text-left px-4 py-2.5">Email</th><th class="text-left px-4 py-2.5">Role</th><th class="text-left px-4 py-2.5">Status</th><th class="px-4 py-2.5"></th></tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          <tr v-for="u in users" :key="u.id" class="hover:bg-warm/40">
+            <td class="px-4 py-2.5 font-semibold text-ink-1">{{ u.name }}</td>
+            <td class="px-4 py-2.5 text-ink-2">{{ u.email }}</td>
+            <td class="px-4 py-2.5 text-ink-3">{{ u.role }}</td>
+            <td class="px-4 py-2.5">
+              <span :class="u.suspendedAt ? 'text-coral font-semibold' : 'text-teal'">{{ u.suspendedAt ? 'Suspended' : 'Active' }}</span>
+            </td>
+            <td class="px-4 py-2.5 text-right whitespace-nowrap">
+              <button v-if="!u.suspendedAt" class="text-xs font-bold text-coral" @click="act(adminApi.suspendUser(u.id, 'Admin action'), 'Suspended')">Suspend</button>
+              <button v-else class="text-xs font-bold text-teal" @click="act(adminApi.reactivateUser(u.id), 'Reactivated')">Reactivate</button>
+              <button class="text-xs font-bold text-ink-3 ml-3" @click="act(adminApi.forceLogout(u.id), 'Sessions revoked')">Log out</button>
+            </td>
+          </tr>
+          <tr v-if="!users.length && !loading"><td colspan="5" class="px-4 py-6 text-center text-ink-3">No users.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-4 text-center">
+      <button v-if="!isLastPage" :disabled="fetching" class="text-sm font-bold text-navy-1 disabled:opacity-50" @click="page++">
+        {{ fetching ? 'Loading…' : 'Load more' }}
+      </button>
+    </div>
+  </section>
+</template>
