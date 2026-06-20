@@ -68,7 +68,7 @@ const thread = computed<ChatMessage[]>(() => {
 
 <template>
   <section class="px-8 py-6 max-w-3xl mx-auto">
-    <div v-if="loading" class="text-ink-3 text-sm py-10">Loading…</div>
+    <div v-if="loading && !ticket" class="text-ink-3 text-sm py-10">Loading…</div>
     <template v-else-if="ticket">
       <AdminPageHeader
         :title="ticket.subject || ticket.kind"

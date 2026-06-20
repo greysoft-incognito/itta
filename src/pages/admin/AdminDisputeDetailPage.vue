@@ -61,7 +61,7 @@ function submit(): void {
 
 <template>
   <section class="px-8 py-6 max-w-3xl mx-auto">
-    <div v-if="loading" class="text-ink-3 text-sm py-10">Loading…</div>
+    <div v-if="loading && !dispute" class="text-ink-3 text-sm py-10">Loading…</div>
     <template v-else-if="dispute">
       <AdminPageHeader
         :title="`Dispute · ${dispute.category}`"

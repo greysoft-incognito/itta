@@ -58,7 +58,7 @@ function fmt(iso: string): string {
 
 <template>
   <section class="px-8 py-6 max-w-4xl mx-auto">
-    <div v-if="loading" class="text-ink-3 text-sm py-10">Loading…</div>
+    <div v-if="loading && !report" class="text-ink-3 text-sm py-10">Loading…</div>
     <template v-else-if="report">
       <AdminPageHeader
         :title="`Report · ${report.reason}`"

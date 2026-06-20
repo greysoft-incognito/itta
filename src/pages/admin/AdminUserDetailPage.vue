@@ -61,7 +61,7 @@ function date(iso: string): string {
 
 <template>
   <section class="px-8 py-6 max-w-4xl mx-auto">
-    <div v-if="loading" class="text-ink-3 text-sm py-10">Loading…</div>
+    <div v-if="loading && !user" class="text-ink-3 text-sm py-10">Loading…</div>
     <template v-else-if="user">
       <AdminPageHeader :title="user.name" :sub="user.email" back="/admin/users">
         <template #actions>
