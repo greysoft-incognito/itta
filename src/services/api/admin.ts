@@ -207,6 +207,30 @@ export interface AuditEntry {
   createdAt: string;
 }
 
+export interface CoinAdjustment {
+  id: string;
+  userId: string;
+  adminId: string | null;
+  delta: number;
+  applied: number;
+  balanceAfter: number;
+  reason: string;
+  createdAt: string;
+}
+
+export type SweepKind = 'gamification' | 'orders' | 'accounts' | 'media';
+
+export interface AdminDispute {
+  id: string;
+  orderId: string;
+  openedBy: string;
+  category: string;
+  status: string;
+  resolution: string | null;
+  refundAmount: number | null;
+  createdAt: string;
+}
+
 // ─── Methods ──────────────────────────────────────────────────────────────────
 
 export const adminApi = {
@@ -438,5 +462,40 @@ export const adminApi = {
   // ── Audit ──
   audit (params: Params) {
     return alova.Get<Paginated<AuditEntry>>('/admin/audit', { params });
+  },
+
+  // ── Coin ledger ──
+  coinAdjustments (params: Params) {
+    return alova.Get<Paginated<CoinAdjustment>>('/admin/gamification/adjustments', { params });
+  },
+
+  adjustCoins (userId: string, body: { delta: number; reason: string }) {
+    return alova.Post<CoinAdjustment, ApiResponse<CoinAdjustment>>(
+      `/admin/gamification/${userId}/coins`,
+      body,
+      { transform: unwrap },
+    );
+  },
+
+  // ── Maintenance sweeps ── (gamification under /admin, the rest under /admin/<kind>/sweep)
+  runSweep (kind: SweepKind) {
+    const path = kind === 'gamification' ? '/admin/gamification/sweep' : `/admin/${kind}/sweep`;
+
+    return alova.Post<Record<string, number>, ApiResponse<Record<string, number>>>(
+      path,
+      undefined,
+      { transform: unwrap },
+    );
+  },
+
+  // ── Disputes ──
+  disputes (params: Params) {
+    return alova.Get<Paginated<AdminDispute>>('/admin/disputes', { params });
+  },
+
+  resolveDispute (id: string, body: { outcome: 'refund' | 'no-action'; notes: string; refundAmount?: number }) {
+    return alova.Post<unknown, ApiResponse<unknown>>(`/disputes/${id}/resolve`, body, {
+      transform: unwrap,
+    });
   },
 };

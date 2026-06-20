@@ -32,6 +32,9 @@ const NAV: NavItem[] = [
   { label: 'KYC', to: '/admin/kyc', permission: 'kyc.review' },
   { label: 'Refunds', to: '/admin/refunds', permission: 'refunds.manage' },
   { label: 'Listings', to: '/admin/listings', permission: 'marketplace.manage' },
+  { label: 'Disputes', to: '/admin/disputes', permission: 'disputes.resolve' },
+  { label: 'Coin ledger', to: '/admin/ledger', permission: 'gamification.adjust' },
+  { label: 'Maintenance', to: '/admin/maintenance', permission: 'maintenance.run' },
   { label: 'Access', to: '/admin/access', permission: 'admin.manage' },
   { label: 'Audit', to: '/admin/audit', permission: 'audit.view' },
 ];
