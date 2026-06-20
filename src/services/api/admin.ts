@@ -82,6 +82,14 @@ export interface AdminPlan {
   updatedAt: string;
 }
 
+/** An assignable feature key from the server-defined catalogue (dropdown source). */
+export interface AdminFeatureCatalogEntry {
+  key: string;
+  label: string;
+  description: string;
+  audience: 'client' | 'creator';
+}
+
 /** Create/update payload — `features`, when present, replaces the plan's feature set. */
 export interface AdminPlanInput {
   code?: string;
@@ -671,6 +679,13 @@ export const adminApi = {
   // ── Plans & subscriptions ──
   plans () {
     return alova.Get<AdminPlan[], ApiResponse<AdminPlan[]>>('/admin/plans', { transform: unwrap });
+  },
+
+  featureCatalog () {
+    return alova.Get<AdminFeatureCatalogEntry[], ApiResponse<AdminFeatureCatalogEntry[]>>(
+      '/admin/plans/feature-catalog',
+      { transform: unwrap },
+    );
   },
 
   plan (id: string) {

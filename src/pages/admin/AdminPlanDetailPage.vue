@@ -2,7 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
-import { adminApi, type AdminPlanFeature, type AdminPlanInput } from '@/services/api/admin';
+import { adminApi, type AdminFeatureCatalogEntry, type AdminPlanFeature, type AdminPlanInput } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 
@@ -12,6 +12,38 @@ const id = route.params.id as string;
 const isNew = computed(() => id === 'new');
 
 type FeatureRow = Omit<AdminPlanFeature, 'id'>;
+
+// The assignable feature-key vocabulary, served by the API (never hard-coded).
+const { data: catalog } = useRequest(() => adminApi.featureCatalog(), { immediate: true, initialData: [] });
+
+// Keys that already existed when the plan loaded — their key is locked (only new
+// rows pick a key from the dropdown).
+const existingKeys = ref(new Set<string>());
+
+function isExistingKey (key: string): boolean {
+  return existingKeys.value.has(key);
+}
+
+// Catalog options for a given row: every key not already used by another row.
+function optionsFor (index: number): AdminFeatureCatalogEntry[] {
+  const usedElsewhere = new Set(form.features.filter((_, i) => i !== index).map((f) => f.key));
+
+  return catalog.value.filter((entry) => !usedElsewhere.has(entry.key));
+}
+
+// When a key is chosen for a new row, seed its label/description from the catalog.
+function onKeySelect (row: FeatureRow): void {
+  const entry = catalog.value.find((c) => c.key === row.key);
+  if (!entry) {
+    return;
+  }
+  if (!row.label) {
+    row.label = entry.label;
+  }
+  if (!row.description) {
+    row.description = entry.description;
+  }
+}
 
 const form = reactive<{
   code: string;
@@ -62,6 +94,7 @@ watch(plan, (value) => {
     quota: f.quota,
     sortOrder: f.sortOrder,
   }));
+  existingKeys.value = new Set(value.features.map((f) => f.key));
 });
 
 function payload (): AdminPlanInput {
@@ -232,7 +265,24 @@ function confirmDelete (): void {
             class="bg-white border border-line rounded-card p-3 grid gap-2"
           >
             <div class="grid grid-cols-2 gap-2">
-              <input v-model="feature.key" placeholder="key (e.g. premium_catalogs)" class="bg-white border border-line rounded-btn px-3 py-1.5 text-sm font-mono" />
+              <!-- Existing feature: key is locked. New feature: pick from the API catalog. -->
+              <input
+                v-if="isExistingKey(feature.key)"
+                :value="feature.key"
+                disabled
+                class="bg-warm border border-line rounded-btn px-3 py-1.5 text-sm font-mono text-ink-3"
+              />
+              <select
+                v-else
+                v-model="feature.key"
+                class="bg-white border border-line rounded-btn px-3 py-1.5 text-sm font-mono"
+                @change="onKeySelect(feature)"
+              >
+                <option value="" disabled>Select a feature key…</option>
+                <option v-for="entry in optionsFor(i)" :key="entry.key" :value="entry.key">
+                  {{ entry.key }}
+                </option>
+              </select>
               <input v-model="feature.label" placeholder="Label" class="bg-white border border-line rounded-btn px-3 py-1.5 text-sm" />
             </div>
             <input v-model="feature.description" placeholder="Description" class="bg-white border border-line rounded-btn px-3 py-1.5 text-sm" />
