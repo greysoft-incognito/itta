@@ -2,12 +2,9 @@
 // Operator overview: headline counts + moderation-queue depths + recent activity.
 import { useRequest } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
+import { formatNaira } from '@/utils/format';
 
 const { data: metrics, loading, error } = useRequest(() => adminApi.metrics(), { immediate: true });
-
-function naira(n: number | undefined): string {
-  return `₦${Number(n ?? 0).toLocaleString()}`;
-}
 </script>
 
 <template>
@@ -30,8 +27,8 @@ function naira(n: number | undefined): string {
         </div>
         <div class="bg-white border border-line rounded-card p-4">
           <div class="text-[11px] font-bold text-ink-3 tracking-wider uppercase">GMV</div>
-          <div class="font-display text-3xl font-extrabold text-navy-1 mt-1">{{ naira(metrics.revenue.gmv) }}</div>
-          <div class="text-xs text-ink-3 mt-1">net {{ naira(metrics.revenue.net) }} · {{ naira(metrics.revenue.refundedTotal) }} refunded</div>
+          <div class="font-display text-3xl font-extrabold text-navy-1 mt-1">{{ formatNaira(metrics.revenue.gmv) }}</div>
+          <div class="text-xs text-ink-3 mt-1">net {{ formatNaira(metrics.revenue.net) }} · {{ formatNaira(metrics.revenue.refundedTotal) }} refunded</div>
         </div>
         <div class="bg-white border border-line rounded-card p-4">
           <div class="text-[11px] font-bold text-ink-3 tracking-wider uppercase">Sew orders</div>

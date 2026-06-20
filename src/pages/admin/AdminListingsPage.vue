@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { usePagination } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
+import { formatNaira } from '@/utils/format';
 
 const status = ref('');
 
@@ -32,10 +33,6 @@ const { run: publish } = useAdminAction(
   'Listing published',
   reload,
 );
-
-function naira (value: number | undefined): string {
-  return `₦${Number(value ?? 0).toLocaleString()}`;
-}
 </script>
 
 <template>
@@ -63,7 +60,7 @@ function naira (value: number | undefined): string {
           <tr v-for="l in listings" :key="l.id" class="hover:bg-warm/40">
             <td class="px-4 py-2.5 font-semibold text-ink-1">{{ l.name }}</td>
             <td class="px-4 py-2.5 text-ink-3">{{ l.kind }}</td>
-            <td class="px-4 py-2.5 text-ink-2">{{ naira(l.price) }}</td>
+            <td class="px-4 py-2.5 text-ink-2">{{ formatNaira(l.price) }}</td>
             <td class="px-4 py-2.5">
               <span :class="l.takenDownAt ? 'text-coral font-semibold' : 'text-teal'">
                 {{ l.takenDownAt ? 'Unpublished' : 'Published' }}

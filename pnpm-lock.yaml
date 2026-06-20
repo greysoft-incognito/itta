@@ -11,6 +11,9 @@ importers:
       '@alova/adapter-axios':
         specifier: ^2.0.18
         version: 2.0.18(alova@3.5.1)(axios@1.18.0)
+      '@toneflix/money':
+        specifier: ^0.1.10
+        version: 0.1.10
       alova:
         specifier: ^3.5.1
         version: 3.5.1
@@ -488,6 +491,9 @@ packages:
     resolution: {integrity: sha512-X+zaP2x+j4RXGfbp/seSoRHWnPxzApilDszisZxbYH5C/jTxFhCtDNdPGZb9lJyYPs24wGxruPF7Y+sIXt9Gzw==}
     cpu: [x64]
     os: [win32]
+
+  '@toneflix/money@0.1.10':
+    resolution: {integrity: sha512-cERg4J6CXBV+p/XFn30//EdHtMX5Dga6VeoHHGx+X7jjH5f0T7lFxr9UsLWqYFnsHyY7tXuqjwI5jMuP2LtOag==}
 
   '@tsconfig/node22@22.0.5':
     resolution: {integrity: sha512-hLf2ld+sYN/BtOJjHUWOk568dvjFQkHnLNa6zce25GIH+vxKfvTgm3qpaH6ToF5tu/NN0IH66s+Bb5wElHrLcw==}
@@ -1901,6 +1907,8 @@ snapshots:
 
   '@rollup/rollup-win32-x64-msvc@4.61.1':
     optional: true
+
+  '@toneflix/money@0.1.10': {}
 
   '@tsconfig/node22@22.0.5': {}
 

@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import { useAuthStore } from '@/stores/auth';
+import { formatNaira } from '@/utils/format';
 
 const auth = useAuthStore();
 
@@ -45,7 +46,7 @@ const monthlyPrice = computed(() => (isCreator.value ? 4500 : 2500));
       Unlock {{ isCreator ? 'more visibility and the tools to manage scale' : 'premium designs and a smoother experience' }}.
     </p>
     <div class="mt-5 flex items-baseline gap-1.5">
-      <span class="font-display text-4xl font-extrabold text-gold">₦{{ monthlyPrice.toLocaleString() }}</span>
+      <span class="font-display text-4xl font-extrabold text-gold">{{ formatNaira(monthlyPrice) }}</span>
       <span class="text-sm text-white/60">/month</span>
     </div>
   </HeroShell>
@@ -74,7 +75,7 @@ const monthlyPrice = computed(() => (isCreator.value ? 4500 : 2500));
       Start free trial · 14 days
     </AppButton>
     <p class="text-[11px] text-ink-3 text-center leading-relaxed">
-      Cancel any time during the trial. After trial: ₦{{ monthlyPrice.toLocaleString() }}/month, billed monthly.
+      Cancel any time during the trial. After trial: {{ formatNaira(monthlyPrice) }}/month, billed monthly.
     </p>
   </section>
 </template>
