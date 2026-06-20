@@ -90,6 +90,25 @@ function priceSuffix(p: MarketProduct): string {
     back-fallback="/client"
     gradient="linear-gradient(155deg, #2A1A08, #1A1008, #0D1B2A)"
   >
+    <template #action>
+      <button
+        class="w-9 h-9 rounded-full bg-white/10 grid place-items-center"
+        aria-label="My purchases"
+        @click="router.push('/purchases')"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-white fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+      </button>
+    </template>
     <div class="font-display text-2xl mb-1">Shop Itta</div>
     <div class="text-xs text-gold/70">Ready-made outfits, fabrics &amp; accessories</div>
   </HeroShell>

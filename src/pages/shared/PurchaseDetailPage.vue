@@ -1,0 +1,104 @@
+<script setup lang="ts">
+// A single marketplace purchase: lines, totals, fulfilment timeline, refund state.
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+import { useRequest } from '@/services/alova';
+import { marketplaceOrdersApi } from '@/services/api/marketplaceOrders';
+import { formatNaira } from '@/utils/format';
+import HeroShell from '@/components/layout/HeroShell.vue';
+
+const route = useRoute();
+const id = route.params.id as string;
+
+const { data: order, loading, error } = useRequest(() => marketplaceOrdersApi.detail(id), {
+  immediate: true,
+});
+
+interface Step {
+  key: string;
+  label: string;
+  at: string | null;
+}
+
+// Fulfilment timeline derived from the order's timestamps.
+const steps = computed<Step[]>(() => {
+  const o = order.value;
+  if (!o) return [];
+  return [
+    { key: 'paid', label: 'Paid', at: o.paidAt },
+    { key: 'shipped', label: 'Shipped', at: o.shippedAt },
+    { key: 'delivered', label: 'Delivered', at: o.deliveredAt },
+  ];
+});
+
+function fmtDate (iso: string | null): string {
+  return iso ? new Date(iso).toLocaleString() : '';
+}
+</script>
+
+<template>
+  <HeroShell title="Purchase" back-fallback="/purchases" gradient="linear-gradient(155deg, #2A1A08, #0D1B2A)">
+    <div class="font-display text-xl">Order details</div>
+  </HeroShell>
+
+  <main class="px-5 py-4">
+    <div v-if="loading" class="text-ink-3 text-sm py-10 text-center">Loading…</div>
+    <div v-else-if="error || !order" class="text-coral text-sm py-10 text-center">Order not found.</div>
+
+    <div v-else class="grid gap-4">
+      <!-- Refund banner -->
+      <div
+        v-if="order.status === 'refunded' || order.refundStatus"
+        class="bg-coral-light border border-coral/30 rounded-card px-4 py-3"
+      >
+        <div class="font-semibold text-coral text-sm">
+          {{ order.refundStatus === 'processed' ? 'Refunded' : 'Refund in progress' }}
+        </div>
+        <div v-if="order.refundedAmount" class="text-xs text-ink-2 mt-0.5">
+          {{ formatNaira(order.refundedAmount) }} back to your payment method.
+        </div>
+      </div>
+
+      <!-- Fulfilment timeline -->
+      <div class="bg-white border border-line rounded-card p-4">
+        <div class="text-[11px] font-bold text-ink-3 uppercase tracking-wider mb-3">Fulfilment</div>
+        <ol class="grid gap-3">
+          <li v-for="s in steps" :key="s.key" class="flex items-center gap-3">
+            <span
+              class="w-2.5 h-2.5 rounded-full shrink-0"
+              :class="s.at ? 'bg-teal' : 'bg-line'"
+            />
+            <span class="text-sm" :class="s.at ? 'text-ink-1 font-semibold' : 'text-ink-3'">{{ s.label }}</span>
+            <span v-if="s.at" class="text-[11px] text-ink-3 ml-auto">{{ fmtDate(s.at) }}</span>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Items -->
+      <div class="bg-white border border-line rounded-card divide-y divide-line">
+        <div v-for="l in order.lines" :key="l.id" class="px-4 py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="font-semibold text-ink-1 truncate">{{ l.name }}</div>
+            <div class="text-[11px] text-ink-3">
+              <span v-if="l.variant">{{ l.variant }} · </span>{{ l.quantity }} × {{ formatNaira(l.unitPrice) }}
+            </div>
+          </div>
+          <span class="font-semibold text-ink-1 whitespace-nowrap">{{ formatNaira(l.lineTotal) }}</span>
+        </div>
+      </div>
+
+      <!-- Totals -->
+      <div class="bg-white border border-line rounded-card p-4 grid gap-1.5 text-sm">
+        <div class="flex justify-between text-ink-2">
+          <span>Subtotal</span><span>{{ formatNaira(order.subtotal) }}</span>
+        </div>
+        <div class="flex justify-between text-ink-2">
+          <span>Shipping</span><span>{{ order.shippingFee ? formatNaira(order.shippingFee) : 'Free' }}</span>
+        </div>
+        <div class="flex justify-between font-display font-extrabold text-navy-1 text-base pt-1.5 border-t border-line mt-1">
+          <span>Total</span><span>{{ formatNaira(order.total) }}</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</template>

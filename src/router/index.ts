@@ -100,6 +100,17 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
+  // Marketplace purchases (buyer order tracking — both roles can buy).
+  {
+    path: '/purchases',
+    component: () => import('@/layouts/SharedLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      { path: '', name: 'purchases', component: () => import('@/pages/shared/PurchasesPage.vue') },
+      { path: ':id', name: 'purchase', component: () => import('@/pages/shared/PurchaseDetailPage.vue') },
+    ],
+  },
+
   // ─── Client (role-scoped) ────────────────────────────────────────────────────
   {
     path: '/client',

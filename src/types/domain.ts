@@ -222,6 +222,54 @@ export interface MarketProduct {
   soldCount?: number;
 }
 
+// ─── Marketplace purchases (buyer orders) ───────────────────────────────────
+
+export type MarketplaceOrderStatus =
+  | 'pending_payment'
+  | 'paid'
+  | 'fulfilling'
+  | 'shipped'
+  | 'delivered'
+  | 'cancelled'
+  | 'refunded';
+
+export interface MarketplaceOrderLine {
+  id: string;
+  marketListingId: string | null;
+  listableType: string;
+  listableId: string;
+  name: string;
+  variant: string | null;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+/** A buyer's purchase from one seller — distinct from the sew-job `Order`. */
+export interface MarketplaceOrder {
+  id: string;
+  buyerId: string;
+  sellerId: string;
+  addressId: string | null;
+  shipToCreatorId: string | null;
+  sewRequestId: string | null;
+  subtotal: number;
+  shippingFee: number;
+  total: number;
+  currency: string;
+  status: MarketplaceOrderStatus;
+  fulfilmentStatus: string;
+  paymentReference: string | null;
+  paidAt: string | null;
+  shippedAt: string | null;
+  deliveredAt: string | null;
+  refundStatus: string | null;
+  refundedAmount: number | null;
+  lines: MarketplaceOrderLine[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** Customer review on a product (Design / Fabric / MarketProduct). */
 export interface ProductReview {
   id: string;
