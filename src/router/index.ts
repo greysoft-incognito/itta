@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type Router, type RouteRecordRaw } from 'vue-router';
 import type { UserRole } from '@/types/domain';
 import { useAuthStore } from '@/stores/auth';
+import { useAdminStore } from '@/stores/admin';
 import { authApi } from '@/services/api/auth';
 
 const routes: RouteRecordRaw[] = [
@@ -406,6 +407,24 @@ const routes: RouteRecordRaw[] = [
     name: 'dev.gamification',
     meta: { public: true },
     component: () => import('@/pages/dev/GamificationDevPage.vue'),
+  },
+
+  // ─── Admin dashboard (host-restricted by the backend; desktop-only) ─────────
+  // Any authenticated user may navigate here, but access resolves from their
+  // effective admin permissions (`/admin/me`) — empty off-host or for non-admins,
+  // which redirects home. The desktop gate lives in AdminLayout.
+  {
+    path: '/admin',
+    component: () => import('@/layouts/AdminLayout.vue'),
+    meta: { requiresAuth: true },
+    beforeEnter: async () => {
+      const admin = useAdminStore();
+      await admin.load();
+      return admin.isAdmin ? true : '/';
+    },
+    children: [
+      { path: '', name: 'admin.dashboard', component: () => import('@/pages/admin/AdminDashboardPage.vue') },
+    ],
   },
 
   {
