@@ -10,6 +10,12 @@ const APP_VERSION = 'v0.1.0';
 
 const rows = [
   {
+    icon: 'bag',
+    label: 'My purchases',
+    sub: 'Marketplace orders & payment',
+    to: '/purchases',
+  },
+  {
     icon: 'pencil',
     label: 'Profile',
     sub: 'Name, avatar, bio, specialisms',
@@ -120,6 +126,11 @@ const rows = [
           <template v-else-if="row.icon === 'check'">
             <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
             <polyline points="22 4 12 14.01 9 11.01" />
+          </template>
+          <template v-else-if="row.icon === 'bag'">
+            <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <path d="M16 10a4 4 0 01-8 0" />
           </template>
           <template v-else>
             <circle cx="12" cy="12" r="10" />
