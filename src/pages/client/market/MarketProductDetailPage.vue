@@ -22,6 +22,7 @@ import { marketApi } from '@/services/api/market';
 import { creatorsApi } from '@/services/api/creators';
 import { productReviewsApi } from '@/services/api/product-reviews';
 import { useMarketCheckout } from '@/composables/useMarketCheckout';
+import AddressSelectSheet from '@/components/commerce/AddressSelectSheet.vue';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import { squareImage, designImage } from '@/utils/images';
@@ -139,6 +140,13 @@ function dec() {
   if (quantity.value > 1) quantity.value--;
 }
 const { busy: buying, buy: runCheckout } = useMarketCheckout();
+const showAddressSheet = ref(false);
+
+function variantPayload(): Record<string, unknown> | null {
+  return chosenVariant.value || chosenSize.value
+    ? { ...(chosenVariant.value ? { id: chosenVariant.value } : {}), ...(chosenSize.value ? { size: chosenSize.value } : {}) }
+    : null;
+}
 
 function buy() {
   if (!product.value || !canBuy.value) return;
@@ -146,16 +154,27 @@ function buy() {
     showShipSheet.value = true;
     return;
   }
-  // Ready-made / accessory checkout needs a delivery address (no picker here yet).
-  ui.toast('Address selection for direct delivery is coming soon', 'info');
+  // Ready-made / accessory: deliver to a saved/new address, then pay.
+  showAddressSheet.value = true;
 }
+
+// Direct delivery: checkout to the chosen address and pay inline.
+function buyToAddress(addressId: string) {
+  const listingId = product.value?.id;
+  if (!listingId) return;
+  void runCheckout({
+    items: [{ listingId, quantity: quantity.value, variant: variantPayload() }],
+    addressId,
+  });
+}
+
 // Create the order (fabric shipped to the chosen creator) and pay inline.
 function confirmShip() {
   const listingId = product.value?.id;
   if (!listingId || !chosenCreatorId.value) return;
   showShipSheet.value = false;
   void runCheckout({
-    items: [{ listingId, quantity: quantity.value, variant: chosenVariant.value ? { id: chosenVariant.value } : null }],
+    items: [{ listingId, quantity: quantity.value, variant: variantPayload() }],
     shipToCreatorId: chosenCreatorId.value,
   });
 }
@@ -368,6 +387,9 @@ function confirmShip() {
         {{ buying ? 'Processing…' : `Pay & ship (${formatNaira(total)})` }}
       </AppButton>
     </AppBottomSheet>
+
+    <!-- Direct-delivery address picker (ready-made / accessory). -->
+    <AddressSelectSheet v-model="showAddressSheet" @select="buyToAddress" />
   </template>
 
   <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Product not found.</main>

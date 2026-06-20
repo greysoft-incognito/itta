@@ -233,6 +233,22 @@ export type MarketplaceOrderStatus =
   | 'cancelled'
   | 'refunded';
 
+export interface Address {
+  id: string;
+  label: string | null;
+  recipientName: string | null;
+  phone: string | null;
+  line1: string;
+  line2: string | null;
+  city: string;
+  state: string;
+  country: string;
+  postalCode: string | null;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface MarketplaceOrderLine {
   id: string;
   marketListingId: string | null;

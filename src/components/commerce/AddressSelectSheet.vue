@@ -1,0 +1,136 @@
+<script setup lang="ts">
+// Pick a delivery address (or add one) before checkout. Emits the chosen
+// address id; the parent runs the actual checkout/payment.
+import { ref, watch } from 'vue';
+import { useRequest } from '@/services/alova';
+import { addressesApi, type AddressInput } from '@/services/api/addresses';
+import { useUiStore } from '@/stores/ui';
+import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
+import AppInput from '@/components/ui/AppInput.vue';
+import AppButton from '@/components/ui/AppButton.vue';
+
+const props = defineProps<{ modelValue: boolean }>();
+const emit = defineEmits<{ 'update:modelValue': [v: boolean]; select: [addressId: string] }>();
+
+const ui = useUiStore();
+
+const { data: addresses, loading, send: loadAddresses } = useRequest(() => addressesApi.list(), {
+  immediate: false,
+  initialData: [],
+});
+
+const selectedId = ref<string | null>(null);
+const adding = ref(false);
+
+interface AddressForm {
+  recipientName: string;
+  phone: string;
+  line1: string;
+  city: string;
+  state: string;
+  label: string;
+}
+const blank = (): AddressForm => ({ recipientName: '', phone: '', line1: '', city: '', state: '', label: 'Home' });
+const form = ref<AddressForm>(blank());
+
+// Load addresses each time the sheet opens; preselect the default.
+watch(
+  () => props.modelValue,
+  async (open) => {
+    if (!open) return;
+    await loadAddresses();
+    const list = addresses.value;
+    adding.value = list.length === 0;
+    selectedId.value = (list.find((a) => a.isDefault) ?? list[0])?.id ?? null;
+  },
+);
+
+const { send: createAddress, loading: creating } = useRequest((body: AddressInput) => addressesApi.create(body), {
+  immediate: false,
+});
+
+async function saveNewAddress(): Promise<void> {
+  if (!form.value.line1 || !form.value.city || !form.value.state) {
+    ui.toast('Enter at least street, city and state', 'error');
+    return;
+  }
+  try {
+    const created = await createAddress({ ...form.value, isDefault: addresses.value.length === 0 });
+    await loadAddresses();
+    selectedId.value = created.id;
+    adding.value = false;
+    form.value = blank();
+  } catch (error) {
+    ui.toast((error as { message?: string })?.message ?? 'Could not save address', 'error');
+  }
+}
+
+function confirm(): void {
+  if (!selectedId.value) {
+    ui.toast('Select a delivery address', 'error');
+    return;
+  }
+  emit('select', selectedId.value);
+  emit('update:modelValue', false);
+}
+</script>
+
+<template>
+  <AppBottomSheet
+    :model-value="modelValue"
+    title="Delivery address"
+    sub="Where should this order be delivered?"
+    @update:model-value="emit('update:modelValue', $event)"
+  >
+    <div v-if="loading" class="text-ink-3 text-sm py-4">Loading addresses…</div>
+
+    <template v-else>
+      <!-- Saved addresses -->
+      <div v-if="!adding" class="grid gap-2 max-h-[280px] overflow-y-auto pr-1">
+        <button
+          v-for="a in addresses"
+          :key="a.id"
+          type="button"
+          :class="[
+            'p-3 rounded-card border-[1.5px] text-left transition-colors',
+            selectedId === a.id ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line hover:border-gold',
+          ]"
+          @click="selectedId = a.id"
+        >
+          <div class="text-sm font-bold text-ink-1">
+            {{ a.label || a.recipientName || 'Address' }}
+            <span v-if="a.isDefault" class="text-[10px] font-bold text-teal ml-1">DEFAULT</span>
+          </div>
+          <div class="text-[12px] text-ink-2 mt-0.5">{{ a.line1 }}, {{ a.city }}, {{ a.state }}</div>
+        </button>
+
+        <button type="button" class="text-sm font-bold text-navy-1 py-2 text-left" @click="adding = true">
+          + Add a new address
+        </button>
+      </div>
+
+      <!-- New-address form -->
+      <div v-else class="grid gap-2.5">
+        <AppInput v-model="form.recipientName" label="Recipient name" placeholder="Full name" />
+        <AppInput v-model="form.phone" label="Phone" placeholder="080…" />
+        <AppInput v-model="form.line1" label="Street address" placeholder="House no, street" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <AppInput v-model="form.city" label="City" />
+          <AppInput v-model="form.state" label="State" />
+        </div>
+        <div class="flex gap-2">
+          <AppButton variant="primary" class="flex-1" :disabled="creating" @click="saveNewAddress">
+            {{ creating ? 'Saving…' : 'Save address' }}
+          </AppButton>
+          <button v-if="addresses.length" type="button" class="itta-btn itta-btn-ghost" @click="adding = false">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <AppButton v-if="!adding" variant="primary" class="mt-4" :disabled="!selectedId" @click="confirm">
+        Continue to payment
+      </AppButton>
+    </template>
+  </AppBottomSheet>
+</template>

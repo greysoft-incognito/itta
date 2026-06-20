@@ -37,9 +37,9 @@
 
 <script setup lang="ts">
 const accounts = [
-  { email: 'client@itta.demo', password: 'password', role: 'client', label: 'Demo Client' },
-  { email: 'creator@itta.demo', password: 'password', role: 'creator', label: 'Demo Creator' },
-  { email: 'superadmin@itta.demo', password: 'password', role: 'client', label: 'Demo Admin' },
+  { email: 'client@itta.demo.ng', password: 'password', role: 'client', label: 'Demo Client' },
+  { email: 'creator@itta.demo.ng', password: 'password', role: 'creator', label: 'Demo Creator' },
+  { email: 'superadmin@itta.demo.ng', password: 'password', role: 'client', label: 'Demo Admin' },
 ] as const;
 
 const { loading, demoLoading } = defineProps<{
