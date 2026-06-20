@@ -185,7 +185,7 @@ function back() {
         <div class="tabular-nums">{{ maskedBvn }}</div>
       </div>
       <p class="text-[11px] text-ink-3 leading-relaxed">
-        Funds arrive in 1-2 business days. A 1.5% processing fee applies above ₦50,000.
+        Funds arrive in 1-2 business days. A 1.5% processing fee applies above {{ formatNaira(50_000) }}.
       </p>
     </div>
     <AppButton

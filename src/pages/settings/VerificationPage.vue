@@ -5,6 +5,7 @@ import TopBar from '@/components/layout/TopBar.vue';
 import KycWizardSheet from '@/components/domain/KycWizardSheet.vue';
 import { useAuthStore } from '@/stores/auth';
 import { tierLabel } from '@/services/api/kyc';
+import { formatNaira } from '@/utils/format';
 
 const auth = useAuthStore();
 
@@ -33,7 +34,7 @@ const statusTone = computed(() => {
 
 const tier1Unlocks = [
   'Place bids on public sew posts (Creators)',
-  'Place orders above ₦50,000 (Clients)',
+  `Place orders above ${formatNaira(50_000)} (Clients)`,
   '"Verified" badge on your profile',
   'Higher trust score in search rankings',
 ];

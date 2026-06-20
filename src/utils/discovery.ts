@@ -8,6 +8,7 @@
 
 import type { BidGateSpec, Creator, SewPost } from '@/types/domain';
 import { reliabilityLabel } from '@/utils/deadline';
+import { formatNaira } from '@/utils/format';
 
 const DAY = 86_400_000;
 
@@ -117,7 +118,7 @@ export function creatorEligibility(creator: Creator, post: SewPost): Eligibility
   ) {
     return {
       eligible: false,
-      reason: `Reliability ${rel} is below 50, can't bid on posts ≥ ₦100k.`,
+      reason: `Reliability ${rel} is below 50, can't bid on posts ≥ ${formatNaira(100_000, { compact: true })}.`,
     };
   }
   const relLabel = reliabilityLabel(rel);

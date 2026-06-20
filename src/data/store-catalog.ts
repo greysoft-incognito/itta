@@ -3,6 +3,7 @@
 // this seeds the UI + economy until that lands.
 
 import type { UserRole } from '@/types/domain';
+import { formatNaira } from '@/utils/format';
 
 export type StoreCategory = 'boost' | 'cosmetic' | 'utility' | 'subscription';
 
@@ -120,7 +121,7 @@ export const STORE_CATALOG: StoreItem[] = [
   {
     id: 'sub:discount',
     category: 'subscription',
-    name: '₦500 off Itta Pro',
+    name: `${formatNaira(500)} off Itta Pro`,
     description: 'Applied to your next monthly bill.',
     price: 1000,
     emoji: '💎',
