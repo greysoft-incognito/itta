@@ -35,6 +35,8 @@ export const adminRoutes: RouteRecordRaw = {
     { path: 'maintenance', name: 'admin.maintenance', component: () => import('@/pages/admin/AdminMaintenancePage.vue') },
     { path: 'disputes', name: 'admin.disputes', component: () => import('@/pages/admin/AdminDisputesPage.vue') },
     { path: 'disputes/:id', name: 'admin.dispute', component: () => import('@/pages/admin/AdminDisputeDetailPage.vue') },
+    { path: 'plans', name: 'admin.plans', component: () => import('@/pages/admin/AdminPlansPage.vue') },
+    { path: 'plans/:id', name: 'admin.plan', component: () => import('@/pages/admin/AdminPlanDetailPage.vue') },
     { path: 'access', name: 'admin.access', component: () => import('@/pages/admin/AdminAccessPage.vue') },
     { path: 'audit', name: 'admin.audit', component: () => import('@/pages/admin/AdminAuditPage.vue') },
   ],

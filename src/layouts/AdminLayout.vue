@@ -35,6 +35,7 @@ const NAV: NavItem[] = [
   { label: 'Refunds', description: 'Payments & reconciliation', icon: 'ri-refund-2-line', to: '/admin/refunds', permission: 'refunds.manage' },
   { label: 'Listings', description: 'Marketplace oversight', icon: 'ri-store-2-line', to: '/admin/listings', permission: 'marketplace.manage' },
   { label: 'Disputes', description: 'Order disputes', icon: 'ri-scales-3-line', to: '/admin/disputes', permission: 'disputes.resolve' },
+  { label: 'Plans', description: 'Subscriptions & pricing', icon: 'ri-price-tag-3-line', to: '/admin/plans', permission: 'plans.manage' },
   { label: 'Coin ledger', description: 'Manual adjustments', icon: 'ri-coin-line', to: '/admin/ledger', permission: 'gamification.adjust' },
   { label: 'Maintenance', description: 'Scheduled sweeps', icon: 'ri-tools-line', to: '/admin/maintenance', permission: 'maintenance.run' },
   { label: 'Access', description: 'Roles & permissions', icon: 'ri-key-2-line', to: '/admin/access', permission: 'admin.manage' },

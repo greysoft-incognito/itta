@@ -55,6 +55,67 @@ export interface AdminRefundOrder {
   lines: Array<{ name: string; quantity: number; lineTotal: number }>;
 }
 
+export interface AdminPlanFeature {
+  id?: string;
+  key: string;
+  label: string;
+  description: string | null;
+  included: boolean;
+  quota: number | null;
+  sortOrder: number;
+}
+
+export interface AdminPlan {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  audience: 'client' | 'creator';
+  entitlementPlan: 'itta_plus' | 'creator_pro';
+  amount: number;
+  currency: string;
+  interval: 'monthly' | 'quarterly' | 'yearly';
+  status: 'active' | 'inactive';
+  sortOrder: number;
+  features: AdminPlanFeature[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Create/update payload — `features`, when present, replaces the plan's feature set. */
+export interface AdminPlanInput {
+  code?: string;
+  name?: string;
+  description?: string | null;
+  audience?: 'client' | 'creator';
+  entitlementPlan?: 'itta_plus' | 'creator_pro';
+  amount?: number;
+  currency?: string;
+  interval?: 'monthly' | 'quarterly' | 'yearly';
+  status?: 'active' | 'inactive';
+  sortOrder?: number;
+  features?: Array<Partial<AdminPlanFeature> & { key: string; label: string }>;
+}
+
+export interface AdminSubscription {
+  id: string;
+  planId: string;
+  status: string;
+  amount: number;
+  currency: string;
+  interval: string;
+  autoRenew: boolean;
+  cancelAtPeriodEnd: boolean;
+  currentPeriodStart: string | null;
+  currentPeriodEnd: string | null;
+  cancelledAt: string | null;
+  userId: string;
+  user: AdminUserRef | null;
+  plan: { id: string; code: string; name: string; audience: string; amount: number; interval: string } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 // ─── Core ─────────────────────────────────────────────────────────────────────
 
 export interface AdminMe {
@@ -605,5 +666,42 @@ export const adminApi = {
     return alova.Post<unknown, ApiResponse<unknown>>(`/disputes/${id}/resolve`, body, {
       transform: unwrap,
     });
+  },
+
+  // ── Plans & subscriptions ──
+  plans () {
+    return alova.Get<AdminPlan[], ApiResponse<AdminPlan[]>>('/admin/plans', { transform: unwrap });
+  },
+
+  plan (id: string) {
+    return alova.Get<AdminPlan, ApiResponse<AdminPlan>>(`/admin/plans/${id}`, { transform: unwrap });
+  },
+
+  createPlan (body: AdminPlanInput) {
+    return alova.Post<AdminPlan, ApiResponse<AdminPlan>>('/admin/plans', body, { transform: unwrap });
+  },
+
+  updatePlan (id: string, body: AdminPlanInput) {
+    return alova.Patch<AdminPlan, ApiResponse<AdminPlan>>(`/admin/plans/${id}`, body, { transform: unwrap });
+  },
+
+  deletePlan (id: string) {
+    return alova.Delete<unknown, ApiResponse<unknown>>(`/admin/plans/${id}`, undefined, { transform: unwrap });
+  },
+
+  subscriptions (params: Params) {
+    return alova.Get<Paginated<AdminSubscription>>('/admin/subscriptions', { params });
+  },
+
+  subscription (id: string) {
+    return alova.Get<AdminSubscription, ApiResponse<AdminSubscription>>(`/admin/subscriptions/${id}`, { transform: unwrap });
+  },
+
+  cancelSubscription (id: string, immediate = false) {
+    return alova.Post<AdminSubscription, ApiResponse<AdminSubscription>>(
+      `/admin/subscriptions/${id}/cancel`,
+      { immediate },
+      { transform: unwrap },
+    );
   },
 };

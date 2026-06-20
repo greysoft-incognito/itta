@@ -1,35 +1,80 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
+import { useRequest } from '@/services/alova';
+import { subscriptionsApi, type Plan, type Subscription } from '@/services/api/subscriptions';
 import { formatNaira } from '@/utils/format';
 
 const auth = useAuthStore();
+const ui = useUiStore();
+const route = useRoute();
 
 const isCreator = computed(() => auth.role === 'creator');
-const planName = computed(() => (isCreator.value ? 'Itta Pro' : 'Itta Plus'));
 const audience = computed(() => (isCreator.value ? 'Creators' : 'Clients'));
 
-const clientPlusFeatures = [
-  { icon: '🔓', title: 'Premium catalogs', body: 'See and request designs from premium-only catalogs.' },
-  { icon: '📏', title: 'Unlimited measurement profiles', body: 'Save as many bodies as you need (multi-person households, history).' },
-  { icon: '⭐', title: 'Priority in bid feeds', body: 'Your sew posts get surfaced first to top creators.' },
-  { icon: '💸', title: 'Reduced marketplace fees', body: '0% platform fee on fabric orders.' },
-  { icon: '❤️', title: 'Expanded wishlist', body: 'Save unlimited designs across catalogs.' },
-];
+// Live plans + the caller's subscriptions.
+const { data: plans, loading } = useRequest(() => subscriptionsApi.plans(), { immediate: true, initialData: [] as Plan[] });
+const { data: subscriptions, send: reloadSubs } = useRequest(() => subscriptionsApi.mine(), {
+  immediate: true,
+  initialData: [] as Subscription[],
+});
 
-const creatorProFeatures = [
-  { icon: '⚡', title: 'Boosted search visibility', body: 'Your profile ranks higher in Client discovery.' },
-  { icon: '🥇', title: 'PRO badge', body: 'Trust signal, Clients pick PRO creators 3× more often.' },
-  { icon: '💎', title: 'Premium catalogs', body: 'Gate part of your portfolio behind Itta Plus.' },
-  { icon: '📊', title: 'Advanced analytics', body: 'See profile views, conversion, churn, all in one place.' },
-  { icon: '✨', title: 'Featured placement', body: 'Periodic placement on the home carousel.' },
-  { icon: '♾️', title: 'Unlimited bids', body: 'Bid on as many public posts as you want.' },
-];
+// The plan that applies to this user's role.
+const plan = computed<Plan | null>(
+  () => plans.value.find((p) => p.audience === auth.role && p.status === 'active') ?? null,
+);
 
-const features = computed(() => (isCreator.value ? creatorProFeatures : clientPlusFeatures));
-const monthlyPrice = computed(() => (isCreator.value ? 4500 : 2500));
+const activeSub = computed<Subscription | null>(
+  () => subscriptions.value.find((s) => s.status === 'active' && s.plan?.audience === auth.role) ?? null,
+);
+
+const planName = computed(() => plan.value?.name ?? (isCreator.value ? 'Itta Pro' : 'Itta Plus'));
+const monthlyPrice = computed(() => plan.value?.amount ?? (isCreator.value ? 4500 : 2500));
+const features = computed(() => (plan.value?.features ?? []).filter((f) => f.included));
+
+// Start the subscription → redirect to Paystack's hosted page.
+const starting = ref(false);
+const { send: startSubscribe } = useRequest(
+  (planId: string) => subscriptionsApi.subscribe(planId, `${window.location.origin}${route.fullPath.split('?')[0]}`),
+  { immediate: false },
+)
+  .onSuccess((event) => {
+    window.location.href = event.data.authorizationUrl;
+  })
+  .onError((event) => {
+    starting.value = false;
+    ui.toast(event.error?.message ?? 'Could not start subscription', 'error');
+  });
+
+function subscribe (): void {
+  if (!plan.value) {
+    return;
+  }
+  starting.value = true;
+  startSubscribe(plan.value.id);
+}
+
+// On return from Paystack (?reference=…), confirm the charge.
+const { send: verify } = useRequest((reference: string) => subscriptionsApi.verify(reference), { immediate: false })
+  .onSuccess((event) => {
+    if (event.data.active) {
+      ui.toast('Subscription active 🎉', 'success');
+    } else {
+      ui.toast('Payment not completed', 'error');
+    }
+    void reloadSubs();
+  });
+
+onMounted(() => {
+  const reference = (route.query.reference ?? route.query.trxref) as string | undefined;
+  if (reference) {
+    verify(reference);
+  }
+});
 </script>
 
 <template>
@@ -47,35 +92,45 @@ const monthlyPrice = computed(() => (isCreator.value ? 4500 : 2500));
     </p>
     <div class="mt-5 flex items-baseline gap-1.5">
       <span class="font-display text-4xl font-extrabold text-gold">{{ formatNaira(monthlyPrice) }}</span>
-      <span class="text-sm text-white/60">/month</span>
+      <span class="text-sm text-white/60">/{{ plan?.interval ?? 'month' }}</span>
+    </div>
+    <div
+      v-if="activeSub"
+      class="mt-3 inline-flex items-center gap-1.5 bg-green-500/15 border border-green-400/30 px-2.5 py-1 rounded-md text-[11px] font-bold text-green-300"
+    >
+      ✓ Active{{ activeSub.currentPeriodEnd ? ` · renews ${new Date(activeSub.currentPeriodEnd).toLocaleDateString()}` : '' }}
     </div>
   </HeroShell>
 
   <!-- Features, edge-to-edge list, hairline separators. -->
-  <section class="bg-white border-y border-line/50 mt-4">
+  <section v-if="loading && !plan" class="px-5 py-8 text-sm text-ink-3">Loading plan…</section>
+  <section v-else class="bg-white border-y border-line/50 mt-4">
     <article
       v-for="(f, i) in features"
-      :key="f.title"
+      :key="f.id"
       :class="['px-5 py-4 flex gap-3', i > 0 && 'border-t border-line/50']"
     >
-      <span class="text-2xl flex-shrink-0">{{ f.icon }}</span>
+      <span class="text-xl flex-shrink-0 text-gold">✦</span>
       <div class="flex-1 min-w-0">
-        <div class="text-sm font-bold text-ink-1">{{ f.title }}</div>
-        <p class="text-[12px] text-ink-2 leading-relaxed mt-0.5">{{ f.body }}</p>
+        <div class="text-sm font-bold text-ink-1">{{ f.label }}</div>
+        <p v-if="f.description" class="text-[12px] text-ink-2 leading-relaxed mt-0.5">{{ f.description }}</p>
       </div>
     </article>
   </section>
 
   <!-- CTA -->
   <section class="px-5 pb-8 grid gap-2.5">
-    <AppButton variant="gold">
+    <AppButton v-if="activeSub" variant="gold" disabled>
+      You're subscribed
+    </AppButton>
+    <AppButton v-else variant="gold" :disabled="starting || !plan" @click="subscribe">
       <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2.5" stroke-linecap="round">
         <polygon points="12 2 15 9 22 10 17 15 18 22 12 19 6 22 7 15 2 10 9 9 12 2" />
       </svg>
-      Start free trial · 14 days
+      {{ starting ? 'Redirecting…' : `Subscribe · ${formatNaira(monthlyPrice)}/${plan?.interval ?? 'month'}` }}
     </AppButton>
     <p class="text-[11px] text-ink-3 text-center leading-relaxed">
-      Cancel any time during the trial. After trial: {{ formatNaira(monthlyPrice) }}/month, billed monthly.
+      Secure payment via Paystack. {{ formatNaira(monthlyPrice) }} billed each {{ plan?.interval ?? 'month' }}; cancel anytime.
     </p>
   </section>
 </template>

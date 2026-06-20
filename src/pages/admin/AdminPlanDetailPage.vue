@@ -1,0 +1,256 @@
+<script setup lang="ts">
+import { computed, reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useRequest } from '@/services/alova';
+import { adminApi, type AdminPlanFeature, type AdminPlanInput } from '@/services/api/admin';
+import { useAdminAction } from '@/composables/useAdminAction';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
+
+const route = useRoute();
+const router = useRouter();
+const id = route.params.id as string;
+const isNew = computed(() => id === 'new');
+
+type FeatureRow = Omit<AdminPlanFeature, 'id'>;
+
+const form = reactive<{
+  code: string;
+  name: string;
+  description: string;
+  audience: 'client' | 'creator';
+  entitlementPlan: 'itta_plus' | 'creator_pro';
+  amount: number;
+  interval: 'monthly' | 'quarterly' | 'yearly';
+  status: 'active' | 'inactive';
+  sortOrder: number;
+  features: FeatureRow[];
+}>({
+  code: '',
+  name: '',
+  description: '',
+  audience: 'client',
+  entitlementPlan: 'itta_plus',
+  amount: 0,
+  interval: 'monthly',
+  status: 'active',
+  sortOrder: 0,
+  features: [],
+});
+
+const { data: plan, loading } = useRequest(() => adminApi.plan(id), {
+  immediate: !isNew.value,
+});
+
+watch(plan, (value) => {
+  if (!value) {
+    return;
+  }
+  form.code = value.code;
+  form.name = value.name;
+  form.description = value.description ?? '';
+  form.audience = value.audience;
+  form.entitlementPlan = value.entitlementPlan;
+  form.amount = value.amount;
+  form.interval = value.interval;
+  form.status = value.status;
+  form.sortOrder = value.sortOrder;
+  form.features = value.features.map((f) => ({
+    key: f.key,
+    label: f.label,
+    description: f.description ?? null,
+    included: f.included,
+    quota: f.quota,
+    sortOrder: f.sortOrder,
+  }));
+});
+
+function payload (): AdminPlanInput {
+  return {
+    ...(isNew.value ? { code: form.code } : {}),
+    name: form.name,
+    description: form.description || null,
+    audience: form.audience,
+    entitlementPlan: form.entitlementPlan,
+    amount: Number(form.amount),
+    interval: form.interval,
+    status: form.status,
+    sortOrder: Number(form.sortOrder),
+    features: form.features
+      .filter((f) => f.key && f.label)
+      .map((f, i) => ({
+        key: f.key,
+        label: f.label,
+        description: f.description || null,
+        included: f.included,
+        quota: f.quota === null || (f.quota as unknown) === '' ? null : Number(f.quota),
+        sortOrder: i,
+      })),
+  };
+}
+
+const saving = ref(false);
+
+const { run: create } = useAdminAction(
+  () => adminApi.createPlan(payload()),
+  'Plan created',
+  () => router.push('/admin/plans'),
+);
+
+const { run: update } = useAdminAction(
+  () => adminApi.updatePlan(id, payload()),
+  'Plan updated',
+  () => router.push('/admin/plans'),
+);
+
+const { run: remove } = useAdminAction(
+  () => adminApi.deletePlan(id),
+  'Plan deleted',
+  () => router.push('/admin/plans'),
+);
+
+function save (): void {
+  saving.value = true;
+  (isNew.value ? create(undefined) : update(undefined));
+  saving.value = false;
+}
+
+function addFeature (): void {
+  form.features.push({ key: '', label: '', description: null, included: true, quota: null, sortOrder: form.features.length });
+}
+
+function removeFeature (index: number): void {
+  form.features.splice(index, 1);
+}
+
+function confirmDelete (): void {
+  if (window.confirm('Delete this plan? This cannot be undone.')) {
+    remove(undefined);
+  }
+}
+</script>
+
+<template>
+  <section class="px-8 py-6 max-w-3xl">
+    <div v-if="loading && !isNew" class="text-ink-3 text-sm py-10">Loading…</div>
+    <template v-else>
+      <AdminPageHeader :title="isNew ? 'New plan' : form.name || 'Plan'" back="/admin/plans">
+        <template #actions>
+          <button
+            v-if="!isNew"
+            class="text-sm font-bold text-coral px-3 py-2"
+            @click="confirmDelete"
+          >
+            Delete
+          </button>
+          <button
+            class="bg-navy-1 text-white text-sm font-bold px-4 py-2 rounded-btn disabled:opacity-50"
+            :disabled="saving"
+            @click="save"
+          >
+            {{ isNew ? 'Create plan' : 'Save changes' }}
+          </button>
+        </template>
+      </AdminPageHeader>
+
+      <div class="bg-white border border-line rounded-card p-5 grid gap-4">
+        <div class="grid grid-cols-2 gap-4">
+          <label class="grid gap-1 text-sm">
+            <span class="text-ink-3 text-xs font-semibold uppercase tracking-wider">Code</span>
+            <input
+              v-model="form.code"
+              :disabled="!isNew"
+              placeholder="itta_plus"
+              class="bg-white border border-line rounded-btn px-3 py-2 text-sm disabled:bg-warm disabled:text-ink-3"
+            />
+          </label>
+          <label class="grid gap-1 text-sm">
+            <span class="text-ink-3 text-xs font-semibold uppercase tracking-wider">Name</span>
+            <input v-model="form.name" class="bg-white border border-line rounded-btn px-3 py-2 text-sm" />
+          </label>
+        </div>
+
+        <label class="grid gap-1 text-sm">
+          <span class="text-ink-3 text-xs font-semibold uppercase tracking-wider">Description</span>
+          <textarea v-model="form.description" rows="2" class="bg-white border border-line rounded-btn px-3 py-2 text-sm" />
+        </label>
+
+        <div class="grid grid-cols-3 gap-4">
+          <label class="grid gap-1 text-sm">
+            <span class="text-ink-3 text-xs font-semibold uppercase tracking-wider">Audience</span>
+            <select v-model="form.audience" class="bg-white border border-line rounded-btn px-3 py-2 text-sm">
+              <option value="client">Client</option>
+              <option value="creator">Creator</option>
+            </select>
+          </label>
+          <label class="grid gap-1 text-sm">
+            <span class="text-ink-3 text-xs font-semibold uppercase tracking-wider">Entitlement</span>
+            <select v-model="form.entitlementPlan" class="bg-white border border-line rounded-btn px-3 py-2 text-sm">
+              <option value="itta_plus">itta_plus</option>
+              <option value="creator_pro">creator_pro</option>
+            </select>
+          </label>
+          <label class="grid gap-1 text-sm">
+            <span class="text-ink-3 text-xs font-semibold uppercase tracking-wider">Status</span>
+            <select v-model="form.status" class="bg-white border border-line rounded-btn px-3 py-2 text-sm">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <label class="grid gap-1 text-sm">
+            <span class="text-ink-3 text-xs font-semibold uppercase tracking-wider">Amount (₦)</span>
+            <input v-model.number="form.amount" type="number" min="0" class="bg-white border border-line rounded-btn px-3 py-2 text-sm" />
+          </label>
+          <label class="grid gap-1 text-sm">
+            <span class="text-ink-3 text-xs font-semibold uppercase tracking-wider">Interval</span>
+            <select v-model="form.interval" class="bg-white border border-line rounded-btn px-3 py-2 text-sm">
+              <option value="monthly">Monthly</option>
+              <option value="quarterly">Quarterly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </label>
+          <label class="grid gap-1 text-sm">
+            <span class="text-ink-3 text-xs font-semibold uppercase tracking-wider">Sort order</span>
+            <input v-model.number="form.sortOrder" type="number" class="bg-white border border-line rounded-btn px-3 py-2 text-sm" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Features -->
+      <div class="mt-6">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display text-lg font-extrabold text-navy-1">Features</h2>
+          <button class="text-sm font-bold text-navy-1" @click="addFeature">+ Add feature</button>
+        </div>
+
+        <div class="grid gap-3">
+          <div
+            v-for="(feature, i) in form.features"
+            :key="i"
+            class="bg-white border border-line rounded-card p-3 grid gap-2"
+          >
+            <div class="grid grid-cols-2 gap-2">
+              <input v-model="feature.key" placeholder="key (e.g. premium_catalogs)" class="bg-white border border-line rounded-btn px-3 py-1.5 text-sm font-mono" />
+              <input v-model="feature.label" placeholder="Label" class="bg-white border border-line rounded-btn px-3 py-1.5 text-sm" />
+            </div>
+            <input v-model="feature.description" placeholder="Description" class="bg-white border border-line rounded-btn px-3 py-1.5 text-sm" />
+            <div class="flex items-center gap-4 text-sm">
+              <label class="flex items-center gap-1.5">
+                <input v-model="feature.included" type="checkbox" />
+                <span class="text-ink-2">Included</span>
+              </label>
+              <label class="flex items-center gap-1.5">
+                <span class="text-ink-3 text-xs">Quota</span>
+                <input v-model.number="feature.quota" type="number" placeholder="∞" class="w-20 bg-white border border-line rounded-btn px-2 py-1 text-sm" />
+              </label>
+              <button class="ml-auto text-xs font-bold text-coral" @click="removeFeature(i)">Remove</button>
+            </div>
+          </div>
+          <div v-if="!form.features.length" class="text-sm text-ink-3">No features. Add one to gate capabilities.</div>
+        </div>
+      </div>
+    </template>
+  </section>
+</template>
