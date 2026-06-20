@@ -4,15 +4,38 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import { marketplaceOrdersApi } from '@/services/api/marketplaceOrders';
+import { usePaystackCheckout } from '@/composables/usePaystackCheckout';
+import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import HeroShell from '@/components/layout/HeroShell.vue';
 
 const route = useRoute();
 const id = route.params.id as string;
+const ui = useUiStore();
+const { busy: paying, checkout } = usePaystackCheckout();
 
-const { data: order, loading, error } = useRequest(() => marketplaceOrdersApi.detail(id), {
+const { data: order, loading, error, send: reloadOrder } = useRequest(() => marketplaceOrdersApi.detail(id), {
   immediate: true,
 });
+
+const { send: startPay } = useRequest(() => marketplaceOrdersApi.pay(id), { immediate: false });
+const { send: verifyPay } = useRequest((reference: string) => marketplaceOrdersApi.verifyPayment(reference), { immediate: false });
+
+// Pay a pending-payment order via the shared Paystack Inline popup (no redirect).
+function payNow (): void {
+  void checkout(
+    async () => {
+      const { accessCode, reference } = await startPay();
+
+      return { accessCode, reference };
+    },
+    async (reference) => {
+      const result = await verifyPay(reference);
+      ui.toast(result.paid ? 'Payment confirmed 🎉' : 'Payment is processing…', result.paid ? 'success' : 'info');
+      await reloadOrder();
+    },
+  );
+}
 
 interface Step {
   key: string;
@@ -46,6 +69,24 @@ function fmtDate (iso: string | null): string {
     <div v-else-if="error || !order" class="text-coral text-sm py-10 text-center">Order not found.</div>
 
     <div v-else class="grid gap-4">
+      <!-- Awaiting payment -->
+      <div
+        v-if="order.status === 'pending_payment'"
+        class="bg-gold/10 border border-gold/30 rounded-card px-4 py-3 flex items-center gap-3"
+      >
+        <div class="flex-1 min-w-0">
+          <div class="font-semibold text-ink-1 text-sm">Awaiting payment</div>
+          <div class="text-xs text-ink-2 mt-0.5">Pay {{ formatNaira(order.total) }} to send this order to the seller.</div>
+        </div>
+        <button
+          class="bg-navy-1 text-white text-sm font-bold px-4 py-2 rounded-btn shrink-0 disabled:opacity-50"
+          :disabled="paying"
+          @click="payNow"
+        >
+          {{ paying ? 'Processing…' : 'Pay now' }}
+        </button>
+      </div>
+
       <!-- Refund banner -->
       <div
         v-if="order.status === 'refunded' || order.refundStatus"

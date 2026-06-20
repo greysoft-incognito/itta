@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import PaystackPop from '@paystack/inline-js';
+import { computed } from 'vue';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useRequest } from '@/services/alova';
+import { usePaystackCheckout } from '@/composables/usePaystackCheckout';
 import { subscriptionsApi, type Plan, type Subscription } from '@/services/api/subscriptions';
 import { formatNaira } from '@/utils/format';
 
 const auth = useAuthStore();
 const ui = useUiStore();
+const { busy: starting, checkout } = usePaystackCheckout();
 
 const isCreator = computed(() => auth.role === 'creator');
 const audience = computed(() => (isCreator.value ? 'Creators' : 'Clients'));
@@ -35,56 +36,33 @@ const planName = computed(() => plan.value?.name ?? (isCreator.value ? 'Itta Pro
 const monthlyPrice = computed(() => plan.value?.amount ?? (isCreator.value ? 4500 : 2500));
 const features = computed(() => (plan.value?.features ?? []).filter((f) => f.included));
 
-// Start the subscription, then open Paystack Inline (popup, no redirect — this
-// is a mobile app). The transaction is initialised server-side; the popup just
-// renders it via the access code, so amount/metadata stay server-controlled.
-const starting = ref(false);
+// Subscribe via the shared Paystack Inline checkout (popup, no redirect). The
+// transaction is initialised server-side; the popup just renders it.
 const { send: startSubscribe } = useRequest((planId: string) => subscriptionsApi.subscribe(planId), { immediate: false });
 const { send: verify } = useRequest((reference: string) => subscriptionsApi.verify(reference), { immediate: false });
 
-async function subscribe (): Promise<void> {
+function subscribe (): void {
   if (!plan.value) {
     return;
   }
-  starting.value = true;
-  try {
-    const { accessCode, reference } = await startSubscribe(plan.value.id);
-    const popup = new PaystackPop();
-    popup.resumeTransaction(accessCode, {
-      onSuccess: () => {
-        void confirmPayment(reference);
-      },
-      onCancel: () => {
-        starting.value = false;
-        ui.toast('Payment cancelled', 'info');
-      },
-      onError: () => {
-        starting.value = false;
-        ui.toast('Payment failed', 'error');
-      },
-    });
-  } catch (error) {
-    starting.value = false;
-    ui.toast((error as { message?: string })?.message ?? 'Could not start subscription', 'error');
-  }
-}
+  const planId = plan.value.id;
+  void checkout(
+    async () => {
+      const { accessCode, reference } = await startSubscribe(planId);
 
-// Confirm with the API, then refresh state in place (no manual reload needed).
-async function confirmPayment (reference: string): Promise<void> {
-  try {
-    const result = await verify(reference);
-    if (result.active) {
-      auth.setSubscriber(true);
-      ui.toast('Subscription active 🎉', 'success');
-    } else {
-      ui.toast('Payment is processing — your subscription will activate shortly', 'info');
-    }
-    await reloadSubs();
-  } catch (error) {
-    ui.toast((error as { message?: string })?.message ?? 'Could not confirm payment', 'error');
-  } finally {
-    starting.value = false;
-  }
+      return { accessCode, reference };
+    },
+    async (reference) => {
+      const result = await verify(reference);
+      if (result.active) {
+        auth.setSubscriber(true);
+        ui.toast('Subscription active 🎉', 'success');
+      } else {
+        ui.toast('Payment is processing — your subscription will activate shortly', 'info');
+      }
+      await reloadSubs();
+    },
+  );
 }
 </script>
 

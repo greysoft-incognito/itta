@@ -9,7 +9,10 @@ import AdminPagination from '@/components/admin/AdminPagination.vue';
 
 const router = useRouter();
 
-const { data: plans, loading } = useRequest(() => adminApi.plans(), { immediate: true, initialData: [] });
+const { data: plans, loading } = useRequest(() => adminApi.plans(), {
+  immediate: true,
+  initialData: [],
+});
 
 const status = ref('');
 const {
@@ -21,7 +24,8 @@ const {
   fetching,
   reload: reloadSubs,
 } = usePagination(
-  (p, size) => adminApi.subscriptions({ page: p, perPage: size, status: status.value || undefined }),
+  (p, size) =>
+    adminApi.subscriptions({ page: p, perPage: size, status: status.value || undefined }),
   {
     data: (res) => res.data,
     total: (res) => res.meta.total,
@@ -37,11 +41,11 @@ const { run: cancelSub } = useAdminAction(
   reloadSubs,
 );
 
-function openPlan (id: string): void {
+function openPlan(id: string): void {
   void router.push(`/admin/plans/${id}`);
 }
 
-function memberName (sub: AdminSubscription): string {
+function memberName(sub: AdminSubscription): string {
   const name = [sub.user?.firstName, sub.user?.lastName].filter(Boolean).join(' ');
 
   return name || sub.user?.email || sub.userId;
@@ -49,7 +53,7 @@ function memberName (sub: AdminSubscription): string {
 </script>
 
 <template>
-  <section class="px-8 py-6 grid gap-8 max-w-5xl">
+  <section class="px-8 py-6 grid gap-8 max-w-5xl mx-auto">
     <!-- Plans -->
     <div>
       <div class="flex items-center justify-between mb-4">
@@ -85,7 +89,9 @@ function memberName (sub: AdminSubscription): string {
                 <div class="text-[11px] font-mono text-ink-3">{{ plan.code }}</div>
               </td>
               <td class="px-4 py-3 capitalize">{{ plan.audience }}</td>
-              <td class="px-4 py-3">{{ formatNaira(plan.amount) }}<span class="text-ink-3">/{{ plan.interval }}</span></td>
+              <td class="px-4 py-3">
+                {{ formatNaira(plan.amount) }}<span class="text-ink-3">/{{ plan.interval }}</span>
+              </td>
               <td class="px-4 py-3">{{ plan.features.length }}</td>
               <td class="px-4 py-3">
                 <span
@@ -110,7 +116,10 @@ function memberName (sub: AdminSubscription): string {
     <div>
       <div class="flex items-center justify-between mb-3">
         <h2 class="font-display text-lg font-extrabold text-navy-1">Subscriptions</h2>
-        <select v-model="status" class="bg-white border border-line rounded-btn px-3 py-1.5 text-sm">
+        <select
+          v-model="status"
+          class="bg-white border border-line rounded-btn px-3 py-1.5 text-sm"
+        >
           <option value="">All statuses</option>
           <option value="active">Active</option>
           <option value="pending">Pending</option>
@@ -136,7 +145,9 @@ function memberName (sub: AdminSubscription): string {
               <td class="px-4 py-3">{{ sub.plan?.name ?? sub.planId }}</td>
               <td class="px-4 py-3 capitalize">{{ sub.status }}</td>
               <td class="px-4 py-3 text-ink-3">
-                {{ sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : '—' }}
+                {{
+                  sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : '—'
+                }}
               </td>
               <td class="px-4 py-3 text-right">
                 <button
@@ -146,7 +157,9 @@ function memberName (sub: AdminSubscription): string {
                 >
                   Cancel
                 </button>
-                <span v-else-if="sub.cancelAtPeriodEnd" class="text-[11px] text-ink-3">cancels at period end</span>
+                <span v-else-if="sub.cancelAtPeriodEnd" class="text-[11px] text-ink-3"
+                  >cancels at period end</span
+                >
               </td>
             </tr>
             <tr v-if="!subscriptions.length">
