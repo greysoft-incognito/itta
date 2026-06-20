@@ -2,18 +2,22 @@
 import { ref } from 'vue';
 import { usePagination, useRequest } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
+import AdminPagination from '@/components/admin/AdminPagination.vue';
+import { useRouter } from 'vue-router';
 import { useAdminAction } from '@/composables/useAdminAction';
 import { formatNaira } from '@/utils/format';
 import AdminModal from '@/components/admin/AdminModal.vue';
 
 const { data: recon } = useRequest(() => adminApi.reconciliation(), { immediate: true });
 
-const { data: refunds, loading, page, isLastPage, fetching, reload } = usePagination(
+const router = useRouter();
+function open (id: string) { void router.push('/admin/refunds/' + id); }
+
+const { data: refunds, loading, page, pageCount, total, pageSize, fetching, reload } = usePagination(
   (page, pageSize) => adminApi.refunds({ page, perPage: pageSize }),
   {
     data: (res) => res.data,
     total: (res) => res.meta.total,
-    append: true,
     initialPageSize: 25,
   },
 );
@@ -94,7 +98,7 @@ function confirmIssue (): void {
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
-          <tr v-for="r in refunds" :key="r.id" class="hover:bg-warm/40">
+          <tr v-for="r in refunds" :key="r.id" class="hover:bg-warm/40 cursor-pointer" @click="open(r.id)">
             <td class="px-4 py-2.5 font-mono text-[11px] text-ink-3">{{ r.orderId }}</td>
             <td class="px-4 py-2.5 text-ink-1">{{ formatNaira(r.amount) }}</td>
             <td class="px-4 py-2.5 text-ink-2">{{ r.status }}</td>
@@ -107,16 +111,7 @@ function confirmIssue (): void {
       </table>
     </div>
 
-    <div class="mt-4 text-center">
-      <button
-        v-if="!isLastPage"
-        :disabled="fetching"
-        class="text-sm font-bold text-navy-1 disabled:opacity-50"
-        @click="page++"
-      >
-        {{ fetching ? 'Loading…' : 'Load more' }}
-      </button>
-    </div>
+    <AdminPagination v-model:page="page" :page-count="pageCount" :total="total" :page-size="pageSize" :disabled="fetching" />
 
     <AdminModal
       v-model="issuing"

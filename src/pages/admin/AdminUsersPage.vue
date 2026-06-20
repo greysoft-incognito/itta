@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { usePagination } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
+import AdminPagination from '@/components/admin/AdminPagination.vue';
+import AdminAvatar from '@/components/admin/AdminAvatar.vue';
 
+const router = useRouter();
 const q = ref('');
 const status = ref('');
 
-const { data: users, loading, page, isLastPage, fetching, reload } = usePagination(
+const { data: users, loading, page, pageCount, total, pageSize, fetching, reload } = usePagination(
   (page, pageSize) => adminApi.users({
     page,
     perPage: pageSize,
@@ -17,7 +21,6 @@ const { data: users, loading, page, isLastPage, fetching, reload } = usePaginati
   {
     data: (res) => res.data,
     total: (res) => res.meta.total,
-    append: true,
     initialPageSize: 25,
     watchingStates: [q, status],
   },
@@ -40,6 +43,10 @@ const { run: logout } = useAdminAction(
   'Sessions revoked',
   reload,
 );
+
+function open (id: string): void {
+  void router.push(`/admin/users/${id}`);
+}
 </script>
 
 <template>
@@ -71,32 +78,37 @@ const { run: logout } = useAdminAction(
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
-          <tr v-for="u in users" :key="u.id" class="hover:bg-warm/40">
-            <td class="px-4 py-2.5 font-semibold text-ink-1">{{ u.name }}</td>
+          <tr v-for="u in users" :key="u.id" class="hover:bg-warm/40 cursor-pointer" @click="open(u.id)">
+            <td class="px-4 py-2.5">
+              <div class="flex items-center gap-2.5">
+                <AdminAvatar :name="u.name" :src="u.avatarUrl" :size="32" />
+                <span class="font-semibold text-ink-1">{{ u.name }}</span>
+              </div>
+            </td>
             <td class="px-4 py-2.5 text-ink-2">{{ u.email }}</td>
-            <td class="px-4 py-2.5 text-ink-3">{{ u.role }}</td>
+            <td class="px-4 py-2.5 text-ink-3 capitalize">{{ u.role }}</td>
             <td class="px-4 py-2.5">
               <span :class="u.suspendedAt ? 'text-coral font-semibold' : 'text-teal'">
                 {{ u.suspendedAt ? 'Suspended' : 'Active' }}
               </span>
             </td>
-            <td class="px-4 py-2.5 text-right whitespace-nowrap">
+            <td class="px-4 py-2.5 text-right whitespace-nowrap" @click.stop>
               <button
                 v-if="!u.suspendedAt"
-                class="text-xs font-bold text-coral"
+                class="inline-flex items-center gap-1 text-xs font-bold text-coral"
                 @click="suspend(u.id)"
               >
-                Suspend
+                <i class="ri-forbid-2-line" /> Suspend
               </button>
               <button
                 v-else
-                class="text-xs font-bold text-teal"
+                class="inline-flex items-center gap-1 text-xs font-bold text-teal"
                 @click="reactivate(u.id)"
               >
-                Reactivate
+                <i class="ri-check-line" /> Reactivate
               </button>
-              <button class="text-xs font-bold text-ink-3 ml-3" @click="logout(u.id)">
-                Log out
+              <button class="inline-flex items-center gap-1 text-xs font-bold text-ink-3 ml-3" @click="logout(u.id)">
+                <i class="ri-logout-circle-line" /> Log out
               </button>
             </td>
           </tr>
@@ -107,15 +119,6 @@ const { run: logout } = useAdminAction(
       </table>
     </div>
 
-    <div class="mt-4 text-center">
-      <button
-        v-if="!isLastPage"
-        :disabled="fetching"
-        class="text-sm font-bold text-navy-1 disabled:opacity-50"
-        @click="page++"
-      >
-        {{ fetching ? 'Loading…' : 'Load more' }}
-      </button>
-    </div>
+    <AdminPagination v-model:page="page" :page-count="pageCount" :total="total" :page-size="pageSize" :disabled="fetching" />
   </section>
 </template>

@@ -5,6 +5,7 @@ import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
 import App from './App.vue';
 import router, { installAuthGuard } from './router';
 
+import 'remixicon/fonts/remixicon.css';
 import './styles/index.css';
 
 const app = createApp(App);

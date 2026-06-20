@@ -2,12 +2,13 @@
 import { ref } from 'vue';
 import { usePagination } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
+import AdminPagination from '@/components/admin/AdminPagination.vue';
 import { useAdminAction } from '@/composables/useAdminAction';
 import AdminModal from '@/components/admin/AdminModal.vue';
 
 const userFilter = ref('');
 
-const { data: adjustments, loading, page, isLastPage, fetching, reload } = usePagination(
+const { data: adjustments, loading, page, pageCount, total, pageSize, fetching, reload } = usePagination(
   (page, pageSize) => adminApi.coinAdjustments({
     page,
     perPage: pageSize,
@@ -16,7 +17,6 @@ const { data: adjustments, loading, page, isLastPage, fetching, reload } = usePa
   {
     data: (res) => res.data,
     total: (res) => res.meta.total,
-    append: true,
     initialPageSize: 25,
     watchingStates: [userFilter],
   },
@@ -93,16 +93,7 @@ function confirmAdjust (): void {
       </table>
     </div>
 
-    <div class="mt-4 text-center">
-      <button
-        v-if="!isLastPage"
-        :disabled="fetching"
-        class="text-sm font-bold text-navy-1 disabled:opacity-50"
-        @click="page++"
-      >
-        {{ fetching ? 'Loading…' : 'Load more' }}
-      </button>
-    </div>
+    <AdminPagination v-model:page="page" :page-count="pageCount" :total="total" :page-size="pageSize" :disabled="fetching" />
 
     <AdminModal v-model="open" title="Adjust coins" sub="Credit (+) or debit (−) a user's balance.">
       <div class="grid gap-3">

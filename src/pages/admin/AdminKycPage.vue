@@ -2,12 +2,17 @@
 import { ref } from 'vue';
 import { usePagination } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
+import AdminPagination from '@/components/admin/AdminPagination.vue';
+import { useRouter } from 'vue-router';
 import { useAdminAction } from '@/composables/useAdminAction';
 import AdminModal from '@/components/admin/AdminModal.vue';
 
 const status = ref('pending');
 
-const { data: rows, loading, page, isLastPage, fetching, reload } = usePagination(
+const router = useRouter();
+function open (id: string) { void router.push('/admin/kyc/' + id); }
+
+const { data: rows, loading, page, pageCount, total, pageSize, fetching, reload } = usePagination(
   (page, pageSize) => adminApi.kycList({
     page,
     perPage: pageSize,
@@ -16,7 +21,6 @@ const { data: rows, loading, page, isLastPage, fetching, reload } = usePaginatio
   {
     data: (res) => res.data,
     total: (res) => res.meta.total,
-    append: true,
     initialPageSize: 25,
     watchingStates: [status],
   },
@@ -77,12 +81,12 @@ function confirmReject (): void {
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
-          <tr v-for="k in rows" :key="k.id" class="hover:bg-warm/40">
+          <tr v-for="k in rows" :key="k.id" class="hover:bg-warm/40 cursor-pointer" @click="open(k.id)">
             <td class="px-4 py-2.5 font-semibold text-ink-1">{{ k.legalName ?? '—' }}</td>
             <td class="px-4 py-2.5 text-[11px] text-ink-3">{{ k.ownerType }}</td>
             <td class="px-4 py-2.5 text-ink-2">{{ k.tier }}</td>
             <td class="px-4 py-2.5 text-ink-2">{{ k.status }}</td>
-            <td class="px-4 py-2.5 text-right whitespace-nowrap">
+            <td class="px-4 py-2.5 text-right whitespace-nowrap" @click.stop>
               <button class="text-xs font-bold text-teal" @click="approve(k.id)">Approve</button>
               <button class="text-xs font-bold text-coral ml-3" @click="openReject(k.id)">Reject</button>
             </td>
@@ -94,16 +98,7 @@ function confirmReject (): void {
       </table>
     </div>
 
-    <div class="mt-4 text-center">
-      <button
-        v-if="!isLastPage"
-        :disabled="fetching"
-        class="text-sm font-bold text-navy-1 disabled:opacity-50"
-        @click="page++"
-      >
-        {{ fetching ? 'Loading…' : 'Load more' }}
-      </button>
-    </div>
+    <AdminPagination v-model:page="page" :page-count="pageCount" :total="total" :page-size="pageSize" :disabled="fetching" />
 
     <AdminModal
       :model-value="rejectingId !== null"

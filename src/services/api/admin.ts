@@ -17,6 +17,44 @@ function unwrap<T> (res: ApiResponse<T>): T {
 /** List-filter / pagination query params (page, perPage, status, q, …). */
 type Params = Record<string, unknown>;
 
+/** A compact user reference embedded in detail payloads. */
+export interface AdminUserRef {
+  id: string;
+  firstName: string | null;
+  lastName: string | null;
+  email: string | null;
+}
+
+export interface AdminTicketMessage {
+  id: string;
+  authorType: 'user' | 'admin';
+  authorId: string | null;
+  authorName: string | null;
+  body: string;
+  at: string;
+}
+
+export interface AdminDisputeMessage {
+  id: string;
+  party: string;
+  authorName: string;
+  body: string;
+  photos: string[];
+  at: string | null;
+  statusChange: string | null;
+}
+
+export interface AdminRefundOrder {
+  id: string;
+  status: string;
+  buyerId: string;
+  sellerId: string;
+  subtotal: number;
+  shippingFee: number;
+  total: number;
+  lines: Array<{ name: string; quantity: number; lineTotal: number }>;
+}
+
 // ─── Core ─────────────────────────────────────────────────────────────────────
 
 export interface AdminMe {
@@ -68,9 +106,18 @@ export interface AdminUser {
   name: string;
   email: string;
   role: string;
+  avatarUrl: string | null;
   suspendedAt: string | null;
   suspensionReason: string | null;
   createdAt: string;
+}
+
+export interface AdminAccount {
+  type: 'client' | 'creator';
+  id: string;
+  avatarUrl: string | null;
+  rating?: number;
+  specialisms?: string[];
 }
 
 export interface AdminUserDetail extends AdminUser {
@@ -78,11 +125,14 @@ export interface AdminUserDetail extends AdminUser {
   emailVerifiedAt: string | null;
   phoneVerifiedAt: string | null;
   profileId: string | null;
+  accounts: AdminAccount[];
   entitlements: Array<{
     audience: string;
     status: string;
     expiresAt: string | null;
   }>;
+  supportTickets: Array<{ id: string; kind: string; subject: string | null; status: string; createdAt: string }>;
+  disputes: Array<{ id: string; orderId: string; category: string; status: string; createdAt: string }>;
 }
 
 export interface AdminReport {
@@ -93,6 +143,7 @@ export interface AdminReport {
   details: string | null;
   status: string;
   resolution: string | null;
+  reporter?: AdminUserRef | null;
   createdAt: string;
 }
 
@@ -105,6 +156,8 @@ export interface AdminTicket {
   rating: number | null;
   status: string;
   response: string | null;
+  user?: AdminUserRef | null;
+  messages?: AdminTicketMessage[];
   createdAt: string;
 }
 
@@ -139,6 +192,7 @@ export interface AdminRefund {
   reason: string | null;
   status: string;
   providerReference: string | null;
+  order?: AdminRefundOrder | null;
   createdAt: string;
 }
 
@@ -168,9 +222,20 @@ export interface AdminListing {
   kind: string;
   category: string | null;
   sellerId: string;
+  sellerName: string | null;
+  sellerEmail: string | null;
+  sellerAvatarUrl: string | null;
   price: number;
   soldCount: number;
   takenDownAt: string | null;
+  orders?: Array<{
+    id: string;
+    status: string;
+    buyerId: string;
+    quantity: number;
+    total: number;
+    createdAt: string;
+  }>;
 }
 
 export interface AdminRole {
@@ -228,6 +293,7 @@ export interface AdminDispute {
   status: string;
   resolution: string | null;
   refundAmount: number | null;
+  messages?: AdminDisputeMessage[];
   createdAt: string;
 }
 
@@ -260,6 +326,10 @@ export const adminApi = {
     });
   },
 
+  userListings (id: string, params: Params) {
+    return alova.Get<Paginated<AdminListing>>(`/admin/users/${id}/listings`, { params });
+  },
+
   suspendUser (id: string, reason?: string) {
     return alova.Post<AdminUser, ApiResponse<AdminUser>>(
       `/admin/users/${id}/suspend`,
@@ -289,6 +359,12 @@ export const adminApi = {
     return alova.Get<Paginated<AdminReport>>('/admin/reports', { params });
   },
 
+  report (id: string) {
+    return alova.Get<AdminReport, ApiResponse<AdminReport>>(`/admin/reports/${id}`, {
+      transform: unwrap,
+    });
+  },
+
   updateReport (id: string, body: { status?: string; resolution?: string }) {
     return alova.Patch<AdminReport, ApiResponse<AdminReport>>(`/admin/reports/${id}`, body, {
       transform: unwrap,
@@ -314,6 +390,20 @@ export const adminApi = {
   // ── Support ──
   tickets (params: Params) {
     return alova.Get<Paginated<AdminTicket>>('/admin/support', { params });
+  },
+
+  ticket (id: string) {
+    return alova.Get<AdminTicket, ApiResponse<AdminTicket>>(`/admin/support/${id}`, {
+      transform: unwrap,
+    });
+  },
+
+  sendTicketMessage (id: string, body: string) {
+    return alova.Post<AdminTicket, ApiResponse<AdminTicket>>(
+      `/admin/support/${id}/messages`,
+      { body },
+      { transform: unwrap },
+    );
   },
 
   updateTicket (id: string, body: { status?: string; response?: string }) {
@@ -354,6 +444,12 @@ export const adminApi = {
     return alova.Get<Paginated<AdminRefund>>('/admin/refunds', { params });
   },
 
+  refund (id: string) {
+    return alova.Get<AdminRefund, ApiResponse<AdminRefund>>(`/admin/refunds/${id}`, {
+      transform: unwrap,
+    });
+  },
+
   reconciliation () {
     return alova.Get<Reconciliation, ApiResponse<Reconciliation>>(
       '/admin/payments/reconciliation',
@@ -372,6 +468,12 @@ export const adminApi = {
   // ── Marketplace listings ──
   listings (params: Params) {
     return alova.Get<Paginated<AdminListing>>('/admin/listings', { params });
+  },
+
+  listing (id: string) {
+    return alova.Get<AdminListing, ApiResponse<AdminListing>>(`/admin/listings/${id}`, {
+      transform: unwrap,
+    });
   },
 
   unpublishListing (id: string) {
@@ -491,6 +593,12 @@ export const adminApi = {
   // ── Disputes ──
   disputes (params: Params) {
     return alova.Get<Paginated<AdminDispute>>('/admin/disputes', { params });
+  },
+
+  dispute (id: string) {
+    return alova.Get<AdminDispute, ApiResponse<AdminDispute>>(`/admin/disputes/${id}`, {
+      transform: unwrap,
+    });
   },
 
   resolveDispute (id: string, body: { outcome: 'refund' | 'no-action'; notes: string; refundAmount?: number }) {

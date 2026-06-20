@@ -21,22 +21,24 @@ const isDesktop = computed(() => width.value >= 1024);
 
 interface NavItem {
   label: string;
+  description: string;
+  icon: string;
   to: string;
   permission: string;
 }
 const NAV: NavItem[] = [
-  { label: 'Dashboard', to: '/admin', permission: 'metrics.view' },
-  { label: 'Users', to: '/admin/users', permission: 'users.manage' },
-  { label: 'Reports', to: '/admin/reports', permission: 'reports.moderate' },
-  { label: 'Support', to: '/admin/support', permission: 'support.manage' },
-  { label: 'KYC', to: '/admin/kyc', permission: 'kyc.review' },
-  { label: 'Refunds', to: '/admin/refunds', permission: 'refunds.manage' },
-  { label: 'Listings', to: '/admin/listings', permission: 'marketplace.manage' },
-  { label: 'Disputes', to: '/admin/disputes', permission: 'disputes.resolve' },
-  { label: 'Coin ledger', to: '/admin/ledger', permission: 'gamification.adjust' },
-  { label: 'Maintenance', to: '/admin/maintenance', permission: 'maintenance.run' },
-  { label: 'Access', to: '/admin/access', permission: 'admin.manage' },
-  { label: 'Audit', to: '/admin/audit', permission: 'audit.view' },
+  { label: 'Dashboard', description: 'Overview metrics', icon: 'ri-dashboard-3-line', to: '/admin', permission: 'metrics.view' },
+  { label: 'Users', description: 'Accounts & access', icon: 'ri-group-line', to: '/admin/users', permission: 'users.manage' },
+  { label: 'Reports', description: 'Moderation queue', icon: 'ri-flag-2-line', to: '/admin/reports', permission: 'reports.moderate' },
+  { label: 'Support', description: 'Tickets & replies', icon: 'ri-customer-service-2-line', to: '/admin/support', permission: 'support.manage' },
+  { label: 'KYC', description: 'Identity review', icon: 'ri-shield-check-line', to: '/admin/kyc', permission: 'kyc.review' },
+  { label: 'Refunds', description: 'Payments & reconciliation', icon: 'ri-refund-2-line', to: '/admin/refunds', permission: 'refunds.manage' },
+  { label: 'Listings', description: 'Marketplace oversight', icon: 'ri-store-2-line', to: '/admin/listings', permission: 'marketplace.manage' },
+  { label: 'Disputes', description: 'Order disputes', icon: 'ri-scales-3-line', to: '/admin/disputes', permission: 'disputes.resolve' },
+  { label: 'Coin ledger', description: 'Manual adjustments', icon: 'ri-coin-line', to: '/admin/ledger', permission: 'gamification.adjust' },
+  { label: 'Maintenance', description: 'Scheduled sweeps', icon: 'ri-tools-line', to: '/admin/maintenance', permission: 'maintenance.run' },
+  { label: 'Access', description: 'Roles & permissions', icon: 'ri-key-2-line', to: '/admin/access', permission: 'admin.manage' },
+  { label: 'Audit', description: 'Action history', icon: 'ri-file-list-3-line', to: '/admin/audit', permission: 'audit.view' },
 ];
 const nav = computed(() => NAV.filter((item) => admin.can(item.permission)));
 
@@ -58,34 +60,47 @@ async function signOut() {
     </div>
   </div>
 
-  <div v-else class="min-h-screen flex bg-warm text-ink-1">
-    <aside class="w-60 shrink-0 bg-navy-1 text-white flex flex-col">
-      <div class="px-5 py-5 border-b border-white/10">
+  <div v-else class="min-h-screen bg-warm text-ink-1">
+    <!-- Fixed sidebar (does not scroll with the page); content is offset by its width. -->
+    <aside class="fixed inset-y-0 left-0 w-64 bg-navy-1 text-white flex flex-col z-20">
+      <div class="px-5 py-5 border-b border-white/10 shrink-0">
         <div class="font-display text-xl font-extrabold">
           I<span class="text-gold">TT</span>A
           <span class="text-[10px] tracking-widest text-white/50 ml-1 align-middle">ADMIN</span>
         </div>
       </div>
-      <nav class="flex-1 px-3 py-4 space-y-1">
+      <!-- Only the nav list scrolls if it overflows; the shell itself stays put. -->
+      <nav class="flex-1 min-h-0 overflow-y-auto px-3 py-4 space-y-1">
         <RouterLink
           v-for="item in nav"
           :key="item.to"
           :to="item.to"
           :class="[
-            'block px-3 py-2 rounded-lg text-sm font-semibold transition-colors',
-            isActive(item.to) ? 'bg-gold text-navy-1' : 'text-white/70 hover:bg-white/10 hover:text-white',
+            'flex items-start gap-3 px-3 py-2.5 rounded-xl transition-colors',
+            isActive(item.to) ? 'bg-gold text-navy-1' : 'text-white/75 hover:bg-white/10 hover:text-white',
           ]"
         >
-          {{ item.label }}
+          <i :class="[item.icon, 'text-lg leading-5 mt-0.5 shrink-0']" />
+          <span class="min-w-0">
+            <span class="block text-sm font-bold leading-tight">{{ item.label }}</span>
+            <span
+              class="block text-[11px] leading-tight truncate"
+              :class="isActive(item.to) ? 'text-navy-1/70' : 'text-white/45'"
+            >
+              {{ item.description }}
+            </span>
+          </span>
         </RouterLink>
       </nav>
-      <div class="px-5 py-4 border-t border-white/10 text-xs text-white/50">
+      <div class="px-5 py-4 border-t border-white/10 text-xs text-white/50 shrink-0">
         <div class="truncate">{{ auth.user?.name }}</div>
-        <button class="mt-2 text-gold hover:underline" @click="signOut">Sign out</button>
+        <button class="mt-2 text-gold hover:underline inline-flex items-center gap-1" @click="signOut">
+          <i class="ri-logout-box-r-line" /> Sign out
+        </button>
       </div>
     </aside>
 
-    <main class="flex-1 min-w-0 overflow-y-auto">
+    <main class="ml-64 min-h-screen min-w-0">
       <RouterView />
     </main>
   </div>

@@ -41,12 +41,6 @@ export interface AuthEnvelope {
   data: BackendAuthUser;
 }
 
-export const DEMO_EMAILS = {
-  client: 'client@itta.demo',
-  creator: 'creator@itta.demo',
-} as const;
-export const DEMO_PASSWORD = 'password';
-
 export const authApi = {
   login: (payload: LoginPayload) => {
     return alova.Post<AuthEnvelope>('/auth/login', payload, {

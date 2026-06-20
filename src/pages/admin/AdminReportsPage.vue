@@ -2,12 +2,17 @@
 import { ref } from 'vue';
 import { usePagination } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
+import AdminPagination from '@/components/admin/AdminPagination.vue';
+import { useRouter } from 'vue-router';
 import { useAdminAction } from '@/composables/useAdminAction';
 
 const status = ref('');
 const CONTENT_TYPES = new Set(['sew-post', 'review']);
 
-const { data: reports, loading, page, isLastPage, fetching, reload } = usePagination(
+const router = useRouter();
+function open (id: string) { void router.push('/admin/reports/' + id); }
+
+const { data: reports, loading, page, pageCount, total, pageSize, fetching, reload } = usePagination(
   (page, pageSize) => adminApi.reports({
     page,
     perPage: pageSize,
@@ -16,7 +21,6 @@ const { data: reports, loading, page, isLastPage, fetching, reload } = usePagina
   {
     data: (res) => res.data,
     total: (res) => res.meta.total,
-    append: true,
     initialPageSize: 25,
     watchingStates: [status],
   },
@@ -58,7 +62,7 @@ const { run: takeDown } = useAdminAction(
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
-          <tr v-for="r in reports" :key="r.id" class="hover:bg-warm/40 align-top">
+          <tr v-for="r in reports" :key="r.id" class="hover:bg-warm/40 align-top cursor-pointer" @click="open(r.id)">
             <td class="px-4 py-2.5">
               <div class="font-semibold text-ink-1">{{ r.targetType }}</div>
               <div class="text-[11px] text-ink-3 font-mono">{{ r.targetId }}</div>
@@ -68,7 +72,7 @@ const { run: takeDown } = useAdminAction(
               <div v-if="r.details" class="text-[11px] text-ink-3">{{ r.details }}</div>
             </td>
             <td class="px-4 py-2.5 text-ink-2">{{ r.status }}</td>
-            <td class="px-4 py-2.5 text-right whitespace-nowrap">
+            <td class="px-4 py-2.5 text-right whitespace-nowrap" @click.stop>
               <button
                 v-if="r.status !== 'dismissed'"
                 class="text-xs font-bold text-ink-3"
@@ -92,15 +96,6 @@ const { run: takeDown } = useAdminAction(
       </table>
     </div>
 
-    <div class="mt-4 text-center">
-      <button
-        v-if="!isLastPage"
-        :disabled="fetching"
-        class="text-sm font-bold text-navy-1 disabled:opacity-50"
-        @click="page++"
-      >
-        {{ fetching ? 'Loading…' : 'Load more' }}
-      </button>
-    </div>
+    <AdminPagination v-model:page="page" :page-count="pageCount" :total="total" :page-size="pageSize" :disabled="fetching" />
   </section>
 </template>

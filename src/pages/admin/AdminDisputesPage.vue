@@ -2,12 +2,17 @@
 import { ref } from 'vue';
 import { usePagination } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
+import AdminPagination from '@/components/admin/AdminPagination.vue';
+import { useRouter } from 'vue-router';
 import { useAdminAction } from '@/composables/useAdminAction';
 import AdminModal from '@/components/admin/AdminModal.vue';
 
 const status = ref('');
 
-const { data: disputes, loading, page, isLastPage, fetching, reload } = usePagination(
+const router = useRouter();
+function open (id: string) { void router.push('/admin/disputes/' + id); }
+
+const { data: disputes, loading, page, pageCount, total, pageSize, fetching, reload } = usePagination(
   (page, pageSize) => adminApi.disputes({
     page,
     perPage: pageSize,
@@ -16,7 +21,6 @@ const { data: disputes, loading, page, isLastPage, fetching, reload } = usePagin
   {
     data: (res) => res.data,
     total: (res) => res.meta.total,
-    append: true,
     initialPageSize: 25,
     watchingStates: [status],
   },
@@ -88,12 +92,12 @@ const OPEN_STATUSES = new Set(['open', 'under-review', 'awaiting-info']);
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
-          <tr v-for="d in disputes" :key="d.id" class="hover:bg-warm/40">
+          <tr v-for="d in disputes" :key="d.id" class="hover:bg-warm/40 cursor-pointer" @click="open(d.id)">
             <td class="px-4 py-2.5 font-mono text-[11px] text-ink-3">{{ d.orderId }}</td>
             <td class="px-4 py-2.5 text-ink-2">{{ d.category }}</td>
             <td class="px-4 py-2.5 text-ink-3">{{ d.openedBy }}</td>
             <td class="px-4 py-2.5 text-ink-2">{{ d.status }}</td>
-            <td class="px-4 py-2.5 text-right">
+            <td class="px-4 py-2.5 text-right" @click.stop>
               <button
                 v-if="OPEN_STATUSES.has(d.status)"
                 class="text-xs font-bold text-teal"
@@ -110,16 +114,7 @@ const OPEN_STATUSES = new Set(['open', 'under-review', 'awaiting-info']);
       </table>
     </div>
 
-    <div class="mt-4 text-center">
-      <button
-        v-if="!isLastPage"
-        :disabled="fetching"
-        class="text-sm font-bold text-navy-1 disabled:opacity-50"
-        @click="page++"
-      >
-        {{ fetching ? 'Loading…' : 'Load more' }}
-      </button>
-    </div>
+    <AdminPagination v-model:page="page" :page-count="pageCount" :total="total" :page-size="pageSize" :disabled="fetching" />
 
     <AdminModal :model-value="resolvingId !== null" title="Resolve dispute" @update:model-value="resolvingId = null">
       <div class="grid gap-3">

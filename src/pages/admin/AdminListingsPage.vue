@@ -2,12 +2,18 @@
 import { ref } from 'vue';
 import { usePagination } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
+import AdminPagination from '@/components/admin/AdminPagination.vue';
+import { useRouter } from 'vue-router';
 import { useAdminAction } from '@/composables/useAdminAction';
 import { formatNaira } from '@/utils/format';
+import AdminAvatar from '@/components/admin/AdminAvatar.vue';
 
 const status = ref('');
 
-const { data: listings, loading, page, isLastPage, fetching, reload } = usePagination(
+const router = useRouter();
+function open (id: string) { void router.push('/admin/listings/' + id); }
+
+const { data: listings, loading, page, pageCount, total, pageSize, fetching, reload } = usePagination(
   (page, pageSize) => adminApi.listings({
     page,
     perPage: pageSize,
@@ -16,7 +22,6 @@ const { data: listings, loading, page, isLastPage, fetching, reload } = usePagin
   {
     data: (res) => res.data,
     total: (res) => res.meta.total,
-    append: true,
     initialPageSize: 25,
     watchingStates: [status],
   },
@@ -50,6 +55,7 @@ const { run: publish } = useAdminAction(
         <thead class="bg-warm text-ink-3 text-[11px] uppercase tracking-wider">
           <tr>
             <th class="text-left px-4 py-2.5">Name</th>
+            <th class="text-left px-4 py-2.5">Seller</th>
             <th class="text-left px-4 py-2.5">Kind</th>
             <th class="text-left px-4 py-2.5">Price</th>
             <th class="text-left px-4 py-2.5">State</th>
@@ -57,8 +63,14 @@ const { run: publish } = useAdminAction(
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
-          <tr v-for="l in listings" :key="l.id" class="hover:bg-warm/40">
+          <tr v-for="l in listings" :key="l.id" class="hover:bg-warm/40 cursor-pointer" @click="open(l.id)">
             <td class="px-4 py-2.5 font-semibold text-ink-1">{{ l.name }}</td>
+            <td class="px-4 py-2.5">
+              <div class="flex items-center gap-2">
+                <AdminAvatar :name="l.sellerName" :src="l.sellerAvatarUrl" :size="26" />
+                <span class="text-ink-2 truncate">{{ l.sellerName || '—' }}</span>
+              </div>
+            </td>
             <td class="px-4 py-2.5 text-ink-3">{{ l.kind }}</td>
             <td class="px-4 py-2.5 text-ink-2">{{ formatNaira(l.price) }}</td>
             <td class="px-4 py-2.5">
@@ -66,7 +78,7 @@ const { run: publish } = useAdminAction(
                 {{ l.takenDownAt ? 'Unpublished' : 'Published' }}
               </span>
             </td>
-            <td class="px-4 py-2.5 text-right">
+            <td class="px-4 py-2.5 text-right" @click.stop>
               <button
                 v-if="!l.takenDownAt"
                 class="text-xs font-bold text-coral"
@@ -80,21 +92,12 @@ const { run: publish } = useAdminAction(
             </td>
           </tr>
           <tr v-if="!listings.length && !loading">
-            <td colspan="5" class="px-4 py-6 text-center text-ink-3">No listings.</td>
+            <td colspan="6" class="px-4 py-6 text-center text-ink-3">No listings.</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <div class="mt-4 text-center">
-      <button
-        v-if="!isLastPage"
-        :disabled="fetching"
-        class="text-sm font-bold text-navy-1 disabled:opacity-50"
-        @click="page++"
-      >
-        {{ fetching ? 'Loading…' : 'Load more' }}
-      </button>
-    </div>
+    <AdminPagination v-model:page="page" :page-count="pageCount" :total="total" :page-size="pageSize" :disabled="fetching" />
   </section>
 </template>

@@ -2,11 +2,12 @@
 import { ref } from 'vue';
 import { usePagination } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
+import AdminPagination from '@/components/admin/AdminPagination.vue';
 
 const action = ref('');
-const { data: entries, loading, page, isLastPage, fetching } = usePagination(
+const { data: entries, loading, page, pageCount, total, pageSize, fetching } = usePagination(
   (page, pageSize) => adminApi.audit({ page, perPage: pageSize, action: action.value || undefined }),
-  { data: (r) => r.data, total: (r) => r.meta.total, append: true, initialPageSize: 40, watchingStates: [action] },
+  { data: (r) => r.data, total: (r) => r.meta.total, initialPageSize: 40, watchingStates: [action] },
 );
 </script>
 
@@ -30,8 +31,6 @@ const { data: entries, loading, page, isLastPage, fetching } = usePagination(
         </tbody>
       </table>
     </div>
-    <div class="mt-4 text-center">
-      <button v-if="!isLastPage" :disabled="fetching" class="text-sm font-bold text-navy-1 disabled:opacity-50" @click="page++">{{ fetching ? 'Loading…' : 'Load more' }}</button>
-    </div>
+    <AdminPagination v-model:page="page" :page-count="pageCount" :total="total" :page-size="pageSize" :disabled="fetching" />
   </section>
 </template>
