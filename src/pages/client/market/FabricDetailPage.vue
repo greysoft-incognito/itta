@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { useRoute, RouterLink } from 'vue-router';
 import { useWatcher, useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
@@ -11,12 +11,13 @@ import ShareDropdown from '@/components/product/ShareDropdown.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import { fabricsApi } from '@/services/api/fabrics';
 import { creatorsApi } from '@/services/api/creators';
+import { useMarketCheckout } from '@/composables/useMarketCheckout';
+import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import { squareImage } from '@/utils/images';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 
 const route = useRoute();
-const router = useRouter();
 
 const id = computed(() => route.params.id as string);
 
@@ -65,12 +66,27 @@ function inc() {
 function dec() {
   if (quantity.value > 1) quantity.value--;
 }
+const ui = useUiStore();
+const { busy: buying, buy } = useMarketCheckout();
+
 function openShipSheet() {
   showShipSheet.value = true;
 }
+// Create the order (fabric shipped to the chosen creator) and pay inline.
 function confirmShip() {
+  const listingId = fabric.value?.listingId;
+  if (!listingId) {
+    ui.toast('This fabric is not available for purchase', 'error');
+    return;
+  }
+  if (!chosenCreatorId.value) {
+    return;
+  }
   showShipSheet.value = false;
-  void router.push('/client/orders');
+  void buy({
+    items: [{ listingId, quantity: quantity.value }],
+    shipToCreatorId: chosenCreatorId.value,
+  });
 }
 </script>
 
@@ -209,8 +225,8 @@ function confirmShip() {
           </div>
         </button>
       </div>
-      <AppButton variant="primary" class="mt-4" :disabled="!chosenCreatorId" @click="confirmShip">
-        Confirm shipment ({{ formatNaira(total) }})
+      <AppButton variant="primary" class="mt-4" :disabled="!chosenCreatorId || buying" @click="confirmShip">
+        {{ buying ? 'Processing…' : `Pay & ship (${formatNaira(total)})` }}
       </AppButton>
     </AppBottomSheet>
   </template>

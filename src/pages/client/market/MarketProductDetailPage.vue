@@ -2,7 +2,7 @@
 // Marketplace product page, e-commerce layout shared across ready-made / fabric / accessory.
 // Carousel up, details below: title · rating · sold · price · variants · size · qty · total.
 import { computed, ref, watch } from 'vue';
-import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { useRoute, RouterLink } from 'vue-router';
 import { useWatcher, useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
@@ -21,6 +21,7 @@ import RelatedProductsRail, {
 import { marketApi } from '@/services/api/market';
 import { creatorsApi } from '@/services/api/creators';
 import { productReviewsApi } from '@/services/api/product-reviews';
+import { useMarketCheckout } from '@/composables/useMarketCheckout';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import { squareImage, designImage } from '@/utils/images';
@@ -28,7 +29,6 @@ import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 import type { MarketProduct } from '@/types/domain';
 
 const route = useRoute();
-const router = useRouter();
 const ui = useUiStore();
 
 const id = computed(() => route.params.id as string);
@@ -138,19 +138,26 @@ function inc() {
 function dec() {
   if (quantity.value > 1) quantity.value--;
 }
+const { busy: buying, buy: runCheckout } = useMarketCheckout();
+
 function buy() {
   if (!product.value || !canBuy.value) return;
   if (product.value.kind === 'fabric') {
     showShipSheet.value = true;
     return;
   }
-  ui.toast(`${product.value.name} added to your orders`, 'success');
-  void router.push('/client/orders');
+  // Ready-made / accessory checkout needs a delivery address (no picker here yet).
+  ui.toast('Address selection for direct delivery is coming soon', 'info');
 }
+// Create the order (fabric shipped to the chosen creator) and pay inline.
 function confirmShip() {
+  const listingId = product.value?.id;
+  if (!listingId || !chosenCreatorId.value) return;
   showShipSheet.value = false;
-  ui.toast('Fabric on its way to your creator', 'success');
-  void router.push('/client/orders');
+  void runCheckout({
+    items: [{ listingId, quantity: quantity.value, variant: chosenVariant.value ? { id: chosenVariant.value } : null }],
+    shipToCreatorId: chosenCreatorId.value,
+  });
 }
 </script>
 
@@ -357,8 +364,8 @@ function confirmShip() {
           </div>
         </button>
       </div>
-      <AppButton variant="primary" class="mt-4" :disabled="!chosenCreatorId" @click="confirmShip">
-        Confirm shipment ({{ formatNaira(total) }})
+      <AppButton variant="primary" class="mt-4" :disabled="!chosenCreatorId || buying" @click="confirmShip">
+        {{ buying ? 'Processing…' : `Pay & ship (${formatNaira(total)})` }}
       </AppButton>
     </AppBottomSheet>
   </template>

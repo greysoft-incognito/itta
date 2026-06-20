@@ -5,10 +5,29 @@ import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
 import type { MarketplaceOrder } from '@/types/domain';
 
+export interface CheckoutItem {
+  listingId: string;
+  quantity: number;
+  variant?: Record<string, unknown> | null;
+}
+
+export interface CheckoutBody {
+  items: CheckoutItem[];
+  addressId?: string | null;
+  shipToCreatorId?: string | null;
+  sewRequestId?: string | null;
+}
+
 export const marketplaceOrdersApi = {
   // GET /me/orders — the buyer's purchases, newest first.
   mine: (params?: PageParams & { status?: string }) =>
     alova.Get<Paginated<MarketplaceOrder>>('/me/orders', { params }),
+
+  // POST /checkout — turn a cart into pending-payment orders (one per seller).
+  checkout: (body: CheckoutBody) =>
+    alova.Post<MarketplaceOrder[], ApiResponse<MarketplaceOrder[]>>('/checkout', body, {
+      transform: (res) => res.data,
+    }),
 
   // GET /me/orders/:order — a single purchase (lines + fulfilment + refund state).
   detail: (id: string) =>
