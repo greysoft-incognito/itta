@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { usePagination } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
+import AdminModal from '@/components/admin/AdminModal.vue';
 
 const status = ref('pending');
 
@@ -33,11 +34,23 @@ const { run: reject } = useAdminAction(
   reload,
 );
 
-function onReject (id: string): void {
-  const reason = window.prompt('Rejection reason:');
-  if (reason) {
-    reject({ id, reason });
+// Reject dialog.
+const rejectingId = ref<string | null>(null);
+const rejectReason = ref('');
+
+function openReject (id: string): void {
+  rejectingId.value = id;
+  rejectReason.value = '';
+}
+
+function confirmReject (): void {
+  const id = rejectingId.value;
+  const reason = rejectReason.value.trim();
+  if (!id || !reason) {
+    return;
   }
+  reject({ id, reason });
+  rejectingId.value = null;
 }
 </script>
 
@@ -71,7 +84,7 @@ function onReject (id: string): void {
             <td class="px-4 py-2.5 text-ink-2">{{ k.status }}</td>
             <td class="px-4 py-2.5 text-right whitespace-nowrap">
               <button class="text-xs font-bold text-teal" @click="approve(k.id)">Approve</button>
-              <button class="text-xs font-bold text-coral ml-3" @click="onReject(k.id)">Reject</button>
+              <button class="text-xs font-bold text-coral ml-3" @click="openReject(k.id)">Reject</button>
             </td>
           </tr>
           <tr v-if="!rows.length && !loading">
@@ -91,5 +104,29 @@ function onReject (id: string): void {
         {{ fetching ? 'Loading…' : 'Load more' }}
       </button>
     </div>
+
+    <AdminModal
+      :model-value="rejectingId !== null"
+      title="Reject submission"
+      sub="The applicant sees this reason."
+      @update:model-value="rejectingId = null"
+    >
+      <textarea
+        v-model="rejectReason"
+        rows="3"
+        placeholder="Why is this being rejected?"
+        class="w-full bg-white border border-line rounded-btn px-3 py-2 text-sm"
+      />
+      <div class="flex justify-end gap-2 mt-4">
+        <button class="text-sm font-bold text-ink-3 px-3 py-2" @click="rejectingId = null">Cancel</button>
+        <button
+          :disabled="!rejectReason.trim()"
+          class="bg-coral text-white text-sm font-bold px-4 py-2 rounded-btn disabled:opacity-50"
+          @click="confirmReject"
+        >
+          Reject
+        </button>
+      </div>
+    </AdminModal>
   </section>
 </template>

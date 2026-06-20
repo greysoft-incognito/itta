@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { usePagination } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
+import AdminModal from '@/components/admin/AdminModal.vue';
 
 const status = ref('');
 
@@ -28,9 +29,22 @@ const { run: resolveTicket } = useAdminAction(
   reload,
 );
 
-function onResolve (id: string): void {
-  const response = window.prompt('Reply to the user (optional):') ?? undefined;
-  resolveTicket({ id, response });
+// Resolve dialog.
+const resolvingId = ref<string | null>(null);
+const reply = ref('');
+
+function openResolve (id: string): void {
+  resolvingId.value = id;
+  reply.value = '';
+}
+
+function confirmResolve (): void {
+  const id = resolvingId.value;
+  if (!id) {
+    return;
+  }
+  resolveTicket({ id, response: reply.value.trim() || undefined });
+  resolvingId.value = null;
 }
 </script>
 
@@ -68,7 +82,7 @@ function onResolve (id: string): void {
               <button
                 v-if="t.status !== 'resolved' && t.status !== 'closed'"
                 class="text-xs font-bold text-teal"
-                @click="onResolve(t.id)"
+                @click="openResolve(t.id)"
               >
                 Resolve
               </button>
@@ -91,5 +105,25 @@ function onResolve (id: string): void {
         {{ fetching ? 'Loading…' : 'Load more' }}
       </button>
     </div>
+
+    <AdminModal
+      :model-value="resolvingId !== null"
+      title="Resolve ticket"
+      sub="Optionally reply to the user."
+      @update:model-value="resolvingId = null"
+    >
+      <textarea
+        v-model="reply"
+        rows="3"
+        placeholder="Reply (optional)…"
+        class="w-full bg-white border border-line rounded-btn px-3 py-2 text-sm"
+      />
+      <div class="flex justify-end gap-2 mt-4">
+        <button class="text-sm font-bold text-ink-3 px-3 py-2" @click="resolvingId = null">Cancel</button>
+        <button class="bg-teal text-white text-sm font-bold px-4 py-2 rounded-btn" @click="confirmResolve">
+          Mark resolved
+        </button>
+      </div>
+    </AdminModal>
   </section>
 </template>
