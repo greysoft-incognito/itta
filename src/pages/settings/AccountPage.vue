@@ -58,6 +58,7 @@ async function save() {
     }
     if (emailChanged) {
       await sendChangeEmail(email.value.trim(), currentPassword.value);
+      auth.updateEmail(email.value.trim());
       ui.toast('Email updated — check your inbox to verify it', 'success');
     }
     if (wantsPassword && !emailChanged) {

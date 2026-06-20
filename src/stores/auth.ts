@@ -159,6 +159,41 @@ export const useAuthStore = defineStore(
       );
     }
 
+    /**
+     * Reflect an email change in the persisted session. Email is person-level
+     * (shared across role profiles), so update the identity and every profile's
+     * user so the UI doesn't need a reload.
+     */
+    function updateEmail (email: string) {
+      if (!authUser.value) return;
+
+      authUser.value.email = email;
+      authUser.value.profiles = authUser.value.profiles.map((a) => ({
+        ...a,
+        user: { ...a.user, email },
+      }));
+    }
+
+    /**
+     * Flip the active profile's premium flag (`plusSubscriber` for clients,
+     * `proSubscriber` for creators) so subscription-gated UI updates immediately
+     * after a successful subscribe/cancel.
+     */
+    function setSubscriber (value: boolean) {
+      if (!authUser.value) return;
+
+      authUser.value.profiles = authUser.value.profiles.map((a) =>
+        a.role === activeRole.value
+          ? {
+            ...a,
+            user: a.role === 'creator'
+              ? { ...a.user, proSubscriber: value }
+              : { ...a.user, plusSubscriber: value },
+          }
+          : a,
+      );
+    }
+
     async function switchAccount (accountId: string) {
       const target = authUser.value?.profiles.find((p) => p.id === accountId);
 
@@ -221,6 +256,8 @@ export const useAuthStore = defineStore(
       canAccess,
       setActiveKyc,
       updateIdentity,
+      updateEmail,
+      setSubscriber,
       switchAccount,
       linkAccount,
     };
