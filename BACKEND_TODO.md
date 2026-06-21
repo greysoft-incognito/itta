@@ -68,14 +68,17 @@ After the fix, restart workers: `php artisan config:clear && php artisan queue:r
 
 ## 🟡 Open — Important
 
-### 2. Role vocabulary: `customer`/`fashioneer` → `sewee`/`fashioner`
+### 2. Role vocabulary: `customer`/`fashioneer` → `client`/`creator`/`seller`
 
-**Symptom:** Backend stores and returns `role: 'customer' | 'fashioneer'`. The product (per `concept/ITTA_System_Prompt.md`) calls them **Sewee** and **Fashioner**. Frontend is currently mapping at the API boundary in `src/services/api/auth.ts` — both directions — but every endpoint that mentions a role is one more place to drift.
+**Symptom:** Backend stores and returns `role: 'customer' | 'fashioneer'`. Frontend has since landed three first-class roles — **Client** (buyer), **Creator** (tailor/designer) and **Seller** (storefront vendor for fabric / ready-made / accessories). Frontend currently maps at the API boundary in `src/services/api/auth.ts`, but every endpoint that mentions a role is one more place to drift.
 
 **Suggested approach:**
 
-- Add an enum/cast and rename DB column values (data migration: `UPDATE users SET role = 'sewee' WHERE role = 'customer'; UPDATE users SET role = 'fashioner' WHERE role = 'fashioneer';`).
-- Update validation rules (`Rule::in(['sewee', 'fashioner'])`) and any seeders/factories.
+- Add an enum/cast and rename DB column values (data migration:
+  `UPDATE users SET role = 'client' WHERE role = 'customer';`
+  `UPDATE users SET role = 'creator' WHERE role = 'fashioneer';`).
+- Add `'seller'` as a brand-new role value (not a creator sub-type). Multi-account model: a single Person can hold one Client + one Creator + one Seller `Account` row, sharing identity/KYC.
+- Update validation rules (`Rule::in(['client', 'creator', 'seller'])`) and any seeders/factories.
 - Bump API version or coordinate a single deploy with the frontend mapping removal.
 
 **Frontend cleanup once done:** drop `mapRole` / `reverseMapRole` in `src/services/api/auth.ts`.
@@ -329,6 +332,73 @@ Surface the failing gate in the error response so the client can open the KYC ga
 ### 20. Verified badge projection
 
 The public Creator profile (`/creators/:id`) shows a "Verified" / "Pro Verified" badge from `Creator.verifiedTier`. Backend should project the account-level KYC tier onto the public Creator resource (don't leak the full AccountKyc shape). Recompute when KYC status changes.
+
+---
+
+## 🟡 Seller role (new — Round 10)
+
+### 21. Seller storefront endpoints
+
+Seller is a **third first-class role** (not a Creator sub-type). A single Person can hold any combination of Client / Creator / Seller `Account` rows. Frontend is wired against alova Methods at the URLs below — `src/services/api/sellers.ts` is the canonical shape. Server should publish a public `Seller` resource (the storefront identity) without leaking the underlying account / KYC structure.
+
+| Endpoint                                              | Purpose                                          | Notes                                                                                                  |
+| ----------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `GET /sellers?category=&location=&search=&sort=`      | Browse / search sellers                          | Paginated. Returns the `Seller` shape (see `src/types/domain.ts`)                                      |
+| `GET /sellers/:id`                                    | Public storefront                                | Include rating, reviewCount, fulfilledCount, avgFulfilmentDays, online, reliabilityScore, verifiedTier |
+| `GET /sellers/by-handle/:handle`                      | Storefront by handle                             | Same shape as `:id`; supports vanity URLs (e.g. `/sellers/by-handle/aisha-fabrics`)                    |
+| `GET /sellers/:id/reviews`                            | Reviews + histogram                              | Returns `{ items: Review[], summary: { avg, count, histogram: { 1..5 → n } } }`                        |
+| `GET /me/seller/products?kind=&status=`               | Own product list                                 | `kind: 'ready-made' \| 'fabric' \| 'accessory'`; status: `'live' \| 'draft' \| 'delisted'`             |
+| `GET /me/seller/products/:id`                         | Own product detail                               | Returns `MarketProduct` w/ `imageIds[]`, `targetGender`, audience tags                                 |
+| `POST /me/seller/products`                            | Create product (KYC Tier 1 gated)                | Body: `{ kind, title, price, imageIds[], targetGender, sizes?, description }`                          |
+| `PATCH /me/seller/products/:id`                       | Update product                                   |                                                                                                        |
+| `DELETE /me/seller/products/:id` _or_ `POST .../delist` | Take product off-store                         | Soft delete preferred — orders may still reference it                                                  |
+
+**Server-side gates:**
+
+- `POST /me/seller/products` must reject if the seller's KYC tier < T1 (`tier 0` accounts cannot list).
+- Storefront listing requires `verifiedTier >= 1` to appear in public browse.
+
+---
+
+### 22. Seller order fulfilment
+
+Reuses the existing `MarketplaceOrder` + `MarketplaceOrderLine` shape (no separate "SellerOrder" entity) — fulfilment is the seller-side view of the same orders the Client placed.
+
+| Endpoint                                          | Purpose                              | Notes                                                                                                                                  |
+| ------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /me/seller/orders?status=`                   | Seller's order queue                 | Filter by `'open' \| 'shipped' \| 'delivered' \| 'cancelled'`. Returns `MarketplaceOrder[]` scoped to lines fulfilled by this seller   |
+| `GET /me/seller/orders/:id`                       | Order detail (fulfilment view)       | Includes `lines[]`, shipping address, paid amount, current stage                                                                       |
+| `PATCH /me/seller/orders/:id/status`              | Advance stage                        | Body: `{ status: 'shipped' \| 'delivered', trackingNumber?: string }`. `shipped` requires `trackingNumber`                             |
+
+**Notes:**
+
+- Status transitions: `open → shipped → delivered`. Reverse not allowed; cancellation goes through dispute (see existing dispute flow, item #x in the disputes plan).
+- When status transitions to `delivered`, queue a payable-balance entry for the seller (see #23).
+- A single `MarketplaceOrder` may span multiple sellers (cart with mixed-store lines). `/me/seller/orders` returns only orders containing at least one line owned by this seller; the seller advances **their** lines independently.
+
+---
+
+### 23. Seller payouts (separate from creator payouts)
+
+Mirrors the creator payout mechanic but earnings come from completed marketplace orders, not job milestones.
+
+| Endpoint                       | Purpose                | Notes                                                                                                                       |
+| ------------------------------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `GET /me/seller/balance`       | Available + pending    | Returns `{ available: number, pending: number, currency: 'NGN', lastPayoutAt?: string }`                                    |
+| `GET /me/seller/payouts`       | Withdrawal history     | Paginated `SellerWithdrawal[]`: `{ id, amount, fee, status, requestedAt, settledAt?, reference? }`                          |
+| `POST /me/seller/payouts`      | Request withdrawal     | Body: `{ amount: number }`. Reject if `amount > available`, if KYC tier < T2, or if amount below floor (currently ₦5,000)   |
+
+**KYC gate:** Tier 2 required to request a payout (matches existing creator payout gate — see item #18).
+
+**Disbursement:** Same provider story as creator payouts (item #19) — Paystack Transfers / NIBSS NIP / Flutterwave Transfers.
+
+**Fees:** Backend owns canonical fee schedule. Frontend currently shows the same 1.5% > ₦50,000 placeholder as creator payouts.
+
+---
+
+### 24. Seller tier projection
+
+Seller has its own gem ladder (stall / vendor / merchant / premier — see `SellerTierKey` in `src/types/domain.ts` and `TIER_DEFS` in `src/data/gamification-mock.ts`). Server should compute tier from the same gamification config endpoint (`/me/gamification/config` + role) — no new endpoint needed, but ensure the seller ladder entries are seeded server-side once gamification leaves mock.
 
 ---
 
