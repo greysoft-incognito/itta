@@ -2,59 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
-/* TT Norms Pro — self-hosted from public/fonts/TTF. Registered with the six
-   weights we actually use (Regular through Black) plus a single Italic for the
-   handful of italic mentions in the app. The full TTF family is 102 files;
-   loading only what's referenced keeps the cost honest.
+/* TT Norms Pro — self-hosted from public/fonts/woff2. Brotli-compressed
+   WOFF2, ~40% smaller than the source TTF. Registered with the six weights
+   we use (Regular through Black) plus a single Italic for the handful of
+   italic mentions in the app.
    font-display: swap so first paint isn't blocked by font download. */
 @font-face {
   font-family: 'TT Norms Pro';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/TTF/TTNormsPro-Regular.ttf') format('truetype');
+  src: url('/fonts/woff2/TTNormsPro-Regular.woff2') format('woff2');
 }
 @font-face {
   font-family: 'TT Norms Pro';
   font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/TTF/TTNormsPro-Italic.ttf') format('truetype');
+  src: url('/fonts/woff2/TTNormsPro-Italic.woff2') format('woff2');
 }
 @font-face {
   font-family: 'TT Norms Pro';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('/fonts/TTF/TTNormsPro-Medium.ttf') format('truetype');
+  src: url('/fonts/woff2/TTNormsPro-Medium.woff2') format('woff2');
 }
 @font-face {
   font-family: 'TT Norms Pro';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/TTF/TTNormsPro-DemiBold.ttf') format('truetype');
+  src: url('/fonts/woff2/TTNormsPro-DemiBold.woff2') format('woff2');
 }
 @font-face {
   font-family: 'TT Norms Pro';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/fonts/TTF/TTNormsPro-Bold.ttf') format('truetype');
+  src: url('/fonts/woff2/TTNormsPro-Bold.woff2') format('woff2');
 }
 @font-face {
   font-family: 'TT Norms Pro';
   font-style: normal;
   font-weight: 800;
   font-display: swap;
-  src: url('/fonts/TTF/TTNormsPro-ExtraBold.ttf') format('truetype');
+  src: url('/fonts/woff2/TTNormsPro-ExtraBold.woff2') format('woff2');
 }
 @font-face {
   font-family: 'TT Norms Pro';
   font-style: normal;
   font-weight: 900;
   font-display: swap;
-  src: url('/fonts/TTF/TTNormsPro-Black.ttf') format('truetype');
+  src: url('/fonts/woff2/TTNormsPro-Black.woff2') format('woff2');
 }
 
 /* Keyframes are declared at the root, not inside @layer.
