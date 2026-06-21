@@ -74,6 +74,36 @@ export const TIER_DEFS: TierDef[] = [
     gates: { reliability: 92, rating: 4.7, completedOrders: 100 },
     tone: 'plum',
   },
+
+  // Seller retail ladder (storefront reputation), composite-gated, losable.
+  { key: 'stall', role: 'seller', order: 0, label: 'Stall', xpFloor: 0, tone: 'navy' },
+  {
+    key: 'vendor',
+    role: 'seller',
+    order: 1,
+    label: 'Vendor',
+    xpFloor: 500,
+    gates: { reliability: 75, rating: 4.0, completedOrders: 5 },
+    tone: 'teal',
+  },
+  {
+    key: 'merchant',
+    role: 'seller',
+    order: 2,
+    label: 'Merchant',
+    xpFloor: 2000,
+    gates: { reliability: 85, rating: 4.4, completedOrders: 25 },
+    tone: 'gold',
+  },
+  {
+    key: 'premier',
+    role: 'seller',
+    order: 3,
+    label: 'Premier',
+    xpFloor: 6000,
+    gates: { reliability: 90, rating: 4.6, completedOrders: 75 },
+    tone: 'coral',
+  },
 ];
 
 export function tierDefsFor(role: UserRole): TierDef[] {
@@ -365,6 +395,22 @@ export const DEMO_SEED: Record<UserRole, DemoSeed> = {
       referralsConverted: 1,
       reliability: 85,
       rating: 4.5,
+    },
+  },
+  seller: {
+    coins: 220,
+    xp: 1450,
+    streakCurrent: 4,
+    streakLongest: 9,
+    freezes: 1,
+    stats: {
+      completedOrders: 12,
+      paidOrders: 12,
+      reviewsLeft: 0,
+      fiveStarReviews: 4,
+      referralsConverted: 0,
+      reliability: 92,
+      rating: 4.7,
     },
   },
 };

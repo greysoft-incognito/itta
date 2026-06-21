@@ -9,20 +9,20 @@
       </span>
       <span class="text-[11px] text-ink-3 font-semibold">One-tap demo accounts</span>
     </div>
-    <div class="grid grid-cols-3 gap-2">
+    <div class="grid grid-cols-4 gap-2">
       <button
         type="button"
         :disabled="!!demoLoading || loading"
         :key="account.email"
         v-for="account in accounts"
         :class="[
-          'px-2 py-3 rounded-btn text-xs font-bold border-[1.5px] border-gold bg-gold text-navy-1 hover:bg-gold-dark hover:text-white hover:border-gold-dark transition-colors flex items-center justify-center gap-1.5',
+          'px-2 py-3 rounded-btn text-[11px] font-bold border-[1.5px] border-gold bg-gold text-navy-1 hover:bg-gold-dark hover:text-white hover:border-gold-dark transition-colors flex items-center justify-center gap-1',
           demoLoading === account.role && 'opacity-60',
         ]"
         @click="$emit('login', account)"
       >
         <span class="w-1.5 h-1.5 rounded-full bg-navy-1" />
-        {{ demoLoading === account.role ? 'Signing in…' : account.label }}
+        {{ demoLoading === account.role ? '…' : account.label }}
       </button>
     </div>
   </section>
@@ -37,14 +37,15 @@
 
 <script setup lang="ts">
 const accounts = [
-  { email: 'client@itta.demo.ng', password: 'password', role: 'client', label: 'Demo Client' },
-  { email: 'creator@itta.demo.ng', password: 'password', role: 'creator', label: 'Demo Creator' },
-  { email: 'superadmin@itta.demo.ng', password: 'password', role: 'client', label: 'Demo Admin' },
+  { email: 'client@itta.demo.ng', password: 'password', role: 'client', label: 'Client' },
+  { email: 'creator@itta.demo.ng', password: 'password', role: 'creator', label: 'Creator' },
+  { email: 'seller@itta.demo.ng', password: 'password', role: 'seller', label: 'Seller' },
+  { email: 'superadmin@itta.demo.ng', password: 'password', role: 'client', label: 'Admin' },
 ] as const;
 
 const { loading, demoLoading } = defineProps<{
   loading?: boolean;
-  demoLoading?: 'creator' | 'client' | 'admin' | null;
+  demoLoading?: 'creator' | 'client' | 'seller' | 'admin' | null;
 }>();
 
 defineEmits<{

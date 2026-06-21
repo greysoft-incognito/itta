@@ -29,10 +29,19 @@ const accounts = computed(() => auth.linkedAccounts);
 const linkable = computed(() => auth.linkableRoles);
 
 function roleLabel(role: UserRole) {
-  return role === 'creator' ? 'Creator' : 'Client';
+  if (role === 'creator') return 'Creator';
+  if (role === 'seller') return 'Seller';
+  return 'Client';
 }
 function roleSub(role: UserRole) {
-  return role === 'creator' ? 'Selling your craft' : 'Ordering custom pieces';
+  if (role === 'creator') return 'Selling your craft';
+  if (role === 'seller') return 'Stocking the marketplace';
+  return 'Ordering custom pieces';
+}
+function avatarTone(role: UserRole): 'gold' | 'warm' | 'navy' {
+  if (role === 'creator') return 'gold';
+  if (role === 'seller') return 'navy';
+  return 'warm';
 }
 
 async function pick(id: string) {
@@ -101,7 +110,7 @@ function goLink(role: UserRole) {
             :src="acc.user.avatarUrl"
             :name="acc.user.name"
             size="md"
-            :tone="acc.role === 'creator' ? 'gold' : 'warm'"
+            :tone="avatarTone(acc.role)"
           />
           <div class="min-w-0 flex-1">
             <div class="text-sm font-bold text-ink-1 truncate">{{ acc.user.name }}</div>

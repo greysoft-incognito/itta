@@ -1,7 +1,7 @@
 // Itta domain types. Vocabulary is enforced, never substitute synonyms.
 // See concept/ITTA_System_Prompt.md.
 
-export type UserRole = 'client' | 'creator';
+export type UserRole = 'client' | 'creator' | 'seller';
 
 export type Gender = 'female' | 'male' | 'other';
 
@@ -119,6 +119,34 @@ export interface Creator extends UserProfile {
    * Server-projected KYC tier for public viewers. Mirrors the active-account
    * KYC tier from the auth side; clients can't see the full AccountKyc shape.
    */
+  verifiedTier?: KycTier;
+}
+
+/**
+ * Seller: stocks the marketplace with ready-mades, fabrics, accessories.
+ * First-class role alongside Client and Creator. A Seller does not bid on
+ * sew posts or take custom commissions; sales are direct buy + ship.
+ */
+export interface Seller extends UserProfile {
+  role: 'seller';
+  /** Public handle for pretty profile URLs (/sellers/@:username). */
+  username?: string;
+  businessName: string;
+  bio?: string;
+  /** Aggregate rating across all listings (0..5). */
+  rating: number;
+  reviewCount: number;
+  /** Total units shipped. */
+  fulfilledCount: number;
+  /** Average days from order to shipment. */
+  avgFulfilmentDays: number;
+  proSubscriber: boolean;
+  online?: boolean;
+  /** On-time fulfilment reliability, 0..100. */
+  reliabilityScore?: number;
+  /** Categories the seller stocks, drives discoverability. */
+  categories?: string[];
+  /** Server-projected KYC tier for public viewers. */
   verifiedTier?: KycTier;
 }
 
@@ -637,7 +665,9 @@ export interface ActivityEvent {
 export type ClientTierKey = 'silver' | 'gold' | 'diamond';
 /** Creator craft ladder (maker reputation). */
 export type CreatorTierKey = 'apprentice' | 'tailor' | 'master' | 'couturier' | 'atelier';
-export type TierKey = ClientTierKey | CreatorTierKey;
+/** Seller retail ladder (storefront reputation). */
+export type SellerTierKey = 'stall' | 'vendor' | 'merchant' | 'premier';
+export type TierKey = ClientTierKey | CreatorTierKey | SellerTierKey;
 
 /** Maintenance gates a creator must *currently* meet to hold a tier (losable). */
 export interface TierGates {

@@ -3,6 +3,7 @@ import { defineStore } from 'pinia';
 import type {
   Client,
   Creator,
+  Seller,
   UserRole,
   User,
   Account,
@@ -37,7 +38,7 @@ export const useAuthStore = defineStore(
       );
     });
 
-    const user = computed<Client | Creator | null>(() => {
+    const user = computed<Client | Creator | Seller | null>(() => {
       return currentAccount.value?.user ?? null;
     });
 
@@ -64,6 +65,10 @@ export const useAuthStore = defineStore(
       return role.value === 'creator';
     });
 
+    const isSeller = computed<boolean>(() => {
+      return role.value === 'seller';
+    });
+
     /**
      * Profiles the user owns; also what the account switcher lists.
      */
@@ -77,7 +82,7 @@ export const useAuthStore = defineStore(
     const linkableRoles = computed<UserRole[]>(() => {
       const have = new Set(linkedAccounts.value.map((a) => a.role));
 
-      return (['client', 'creator'] as UserRole[]).filter((r) => !have.has(r));
+      return (['client', 'creator', 'seller'] as UserRole[]).filter((r) => !have.has(r));
     });
 
     /**
@@ -116,6 +121,7 @@ export const useAuthStore = defineStore(
     function dashboardPath (): string {
       if (role.value === 'client') return '/client';
       if (role.value === 'creator') return '/creator';
+      if (role.value === 'seller') return '/seller';
 
       return '/';
     }
@@ -186,9 +192,10 @@ export const useAuthStore = defineStore(
         a.role === activeRole.value
           ? {
             ...a,
-            user: a.role === 'creator'
-              ? { ...a.user, proSubscriber: value }
-              : { ...a.user, plusSubscriber: value },
+            user:
+              a.role === 'creator' || a.role === 'seller'
+                ? { ...a.user, proSubscriber: value }
+                : { ...a.user, plusSubscriber: value },
           }
           : a,
       );
@@ -243,6 +250,7 @@ export const useAuthStore = defineStore(
       identity,
       isClient,
       isCreator,
+      isSeller,
       linkedAccounts,
       linkableRoles,
       activeAccountId,

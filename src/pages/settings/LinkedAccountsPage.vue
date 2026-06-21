@@ -20,10 +20,19 @@ const accounts = computed(() => auth.linkedAccounts);
 const linkable = computed(() => auth.linkableRoles);
 
 function roleLabel(role: UserRole) {
-  return role === 'creator' ? 'Creator' : 'Client';
+  if (role === 'creator') return 'Creator';
+  if (role === 'seller') return 'Seller';
+  return 'Client';
 }
 function roleSub(role: UserRole) {
-  return role === 'creator' ? 'Selling your craft' : 'Ordering custom pieces';
+  if (role === 'creator') return 'Selling your craft';
+  if (role === 'seller') return 'Stocking the marketplace';
+  return 'Ordering custom pieces';
+}
+function avatarTone(role: UserRole): 'gold' | 'warm' | 'navy' {
+  if (role === 'creator') return 'gold';
+  if (role === 'seller') return 'navy';
+  return 'warm';
 }
 
 async function pick(id: string) {
@@ -39,8 +48,8 @@ async function pick(id: string) {
   <TopBar title="Linked accounts" back-fallback="/settings" />
 
   <p class="px-5 pt-4 pb-2 text-[12px] text-ink-2 leading-relaxed">
-    One Itta sign-in, two identities. Use a Client account to order custom outfits and a Creator
-    account to sell your work. Switch any time.
+    One Itta sign-in, multiple identities. Order custom outfits as a Client, sell your craft as
+    a Creator, stock the marketplace as a Seller. Switch any time.
   </p>
 
   <section class="bg-white border-y border-line/50">
@@ -55,7 +64,7 @@ async function pick(id: string) {
         :src="acc.user.avatarUrl"
         :name="acc.user.name"
         size="md"
-        :tone="acc.role === 'creator' ? 'gold' : 'warm'"
+        :tone="avatarTone(acc.role)"
       />
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5">
@@ -110,7 +119,7 @@ async function pick(id: string) {
   </section>
 
   <p class="px-5 pt-6 pb-10 text-[11px] text-ink-3 leading-relaxed">
-    Identity data (legal name, NIN, phone) is shared across both accounts. Account-specific
-    profile fields (display name, specialisms, ratings) stay separate.
+    Identity data (legal name, NIN, phone) is shared across your accounts. Account-specific
+    profile fields (display name, specialisms, ratings) stay separate per role.
   </p>
 </template>

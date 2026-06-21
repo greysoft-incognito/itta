@@ -103,7 +103,12 @@ export function computeTier(
   profile: { xp: number; stats: GamificationStats },
 ): TierKey {
   const ladder = defs.filter((d) => d.role === role).sort((a, b) => a.order - b.order);
-  let best = ladder[0];
+  if (!ladder.length) {
+    // No ladder defined for this role: hand back a neutral key. Consumers
+    // tolerate a missing tierDef lookup; we never crash on .key access.
+    return 'silver' as TierKey;
+  }
+  let best = ladder[0]!;
   for (const def of ladder) {
     if (profile.xp >= def.xpFloor && gatesMet(def, profile.stats)) best = def;
   }

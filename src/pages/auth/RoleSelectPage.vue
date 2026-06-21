@@ -45,7 +45,7 @@ function next() {
           Which side of Itta are you on?
         </h1>
         <p class="text-sm text-white/70 mt-3 max-w-xs mx-auto leading-relaxed">
-          Tell us who you are, Client or Creator, so we can show you the right tools.
+          Tell us how you'll use Itta. You can add a second role from settings later.
         </p>
       </div>
     </section>
@@ -139,6 +139,56 @@ function next() {
           >
             <svg
               v-if="selected === 'creator'"
+              viewBox="0 0 24 24"
+              class="w-3.5 h-3.5 stroke-white fill-none"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+        </div>
+      </button>
+
+      <button
+        type="button"
+        :class="[
+          'text-left bg-white border-[1.5px] rounded-card p-5 transition-all',
+          selected === 'seller'
+            ? 'border-navy-1 ring-4 ring-navy-1/10 shadow-card'
+            : 'border-line hover:border-gold',
+        ]"
+        @click="pick('seller')"
+      >
+        <div class="flex items-start gap-4">
+          <div class="w-14 h-14 rounded-[16px] bg-coral-light grid place-items-center flex-shrink-0">
+            <svg
+              viewBox="0 0 24 24"
+              class="w-7 h-7 stroke-coral fill-none"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 01-8 0" />
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-display text-xl font-extrabold text-ink-1">I'm a Seller</div>
+            <p class="text-[13px] text-ink-2 mt-1 leading-relaxed">
+              I stock fabrics, ready-mades, or accessories. I want a storefront and fulfilment.
+            </p>
+          </div>
+          <span
+            :class="[
+              'w-6 h-6 rounded-full border-2 grid place-items-center flex-shrink-0 mt-1 transition-colors',
+              selected === 'seller' ? 'bg-navy-1 border-navy-1' : 'border-line',
+            ]"
+          >
+            <svg
+              v-if="selected === 'seller'"
               viewBox="0 0 24 24"
               class="w-3.5 h-3.5 stroke-white fill-none"
               stroke-width="3"
