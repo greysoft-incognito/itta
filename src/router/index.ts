@@ -297,6 +297,51 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
+  // ─── Seller (role-scoped) ────────────────────────────────────────────────
+  {
+    path: '/seller',
+    component: () => import('@/layouts/SellerLayout.vue'),
+    meta: { requiresAuth: true, role: 'seller' },
+    children: [
+      { path: '', name: 'seller.home', component: () => import('@/pages/seller/SellerHomePage.vue') },
+      {
+        path: 'products',
+        name: 'seller.products',
+        component: () => import('@/pages/seller/SellerListingsPage.vue'),
+      },
+      {
+        path: 'products/new',
+        name: 'seller.products.new',
+        component: () => import('@/pages/seller/SellerProductCreatePage.vue'),
+      },
+      {
+        path: 'orders',
+        name: 'seller.orders',
+        component: () => import('@/pages/seller/SellerOrdersListPage.vue'),
+      },
+      {
+        path: 'orders/:id',
+        name: 'seller.order',
+        component: () => import('@/pages/seller/SellerOrderDetailPage.vue'),
+      },
+      {
+        path: 'payouts',
+        name: 'seller.payouts',
+        component: () => import('@/pages/seller/SellerPayoutsPage.vue'),
+      },
+      {
+        path: 'profile',
+        name: 'seller.profile',
+        component: () => import('@/pages/seller/SellerProfileEditorPage.vue'),
+      },
+      {
+        path: 'notifications',
+        name: 'seller.notifications',
+        component: () => import('@/pages/seller/SellerNotificationsPage.vue'),
+      },
+    ],
+  },
+
   // ─── Admin-mediated dispute threads (replaces direct messaging) ─────────────
   {
     path: '/client/orders/:id/dispute',
@@ -308,6 +353,12 @@ const routes: RouteRecordRaw[] = [
     path: '/creator/jobs/:id/dispute',
     name: 'creator.job.dispute',
     meta: { requiresAuth: true, role: 'creator' },
+    component: () => import('@/pages/shared/DisputeThreadPage.vue'),
+  },
+  {
+    path: '/seller/orders/:id/dispute',
+    name: 'seller.order.dispute',
+    meta: { requiresAuth: true, role: 'seller' },
     component: () => import('@/pages/shared/DisputeThreadPage.vue'),
   },
 

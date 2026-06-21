@@ -11,6 +11,7 @@ import IconNavProfile from '@/components/icons/IconNavProfile.vue';
 import IconNavInbox from '@/components/icons/IconNavInbox.vue';
 import IconNavJobs from '@/components/icons/IconNavJobs.vue';
 import IconNavListings from '@/components/icons/IconNavListings.vue';
+import IconNavWallet from '@/components/icons/IconNavWallet.vue';
 
 export type NavIconKey =
   | 'home'
@@ -20,7 +21,8 @@ export type NavIconKey =
   | 'profile'
   | 'inbox'
   | 'jobs'
-  | 'listings';
+  | 'listings'
+  | 'wallet';
 
 export interface NavItem {
   label: string;
@@ -42,6 +44,7 @@ const ICON_MAP: Record<NavIconKey, Component> = {
   inbox: markRaw(IconNavInbox),
   jobs: markRaw(IconNavJobs),
   listings: markRaw(IconNavListings),
+  wallet: markRaw(IconNavWallet),
 };
 
 const route = useRoute();
@@ -58,7 +61,7 @@ function showDot(item: NavItem): boolean {
 }
 
 // Role roots only match exactly (otherwise "/client" prefixes every route).
-const ROLE_ROOTS = new Set(['/client', '/creator', '/']);
+const ROLE_ROOTS = new Set(['/client', '/creator', '/seller', '/']);
 
 function matchLen(item: NavItem): number {
   if (route.path === item.to) return item.to.length;
