@@ -2,7 +2,9 @@
 // Native scroll-snap swipeable image carousel for product detail pages.
 // Indicator: "Item n / N" pill at bottom-left. Parent can drop an action
 // (e.g. wishlist heart) into the bottom-right via the #bottomRight slot.
+// Tap any image to open the shared full-screen ImageViewer.
 import { computed, onMounted, ref, watch } from 'vue';
+import ImageViewer from '@/components/ui/ImageViewer.vue';
 
 interface Props {
   images: string[];
@@ -17,6 +19,14 @@ const props = withDefaults(defineProps<Props>(), { swatch: '', alt: '', ratio: '
 const slides = computed(() => (props.images.length ? props.images : ['']));
 const idx = ref(0);
 const scroller = ref<HTMLElement | null>(null);
+const viewerOpen = ref(false);
+const viewerStart = ref(0);
+
+function openViewer(i: number) {
+  if (!props.images.length) return;
+  viewerStart.value = i;
+  viewerOpen.value = true;
+}
 
 function onScroll() {
   const el = scroller.value;
@@ -50,10 +60,14 @@ watch(
       class="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
       @scroll.passive="onScroll"
     >
-      <div
+      <button
         v-for="(src, i) in slides"
         :key="i"
-        class="relative shrink-0 w-full h-full snap-start snap-always"
+        type="button"
+        class="relative shrink-0 w-full h-full snap-start snap-always cursor-zoom-in"
+        :aria-label="src ? `Open image ${i + 1}` : undefined"
+        :disabled="!src"
+        @click="openViewer(i)"
       >
         <img
           v-if="src"
@@ -65,11 +79,13 @@ watch(
         <!-- Subtle swatch wash to harmonize multiple picsum images with brand colours. -->
         <div
           v-if="swatch"
-          class="absolute inset-0 mix-blend-multiply opacity-20"
+          class="absolute inset-0 mix-blend-multiply opacity-20 pointer-events-none"
           :style="{ background: swatch }"
         />
-      </div>
+      </button>
     </div>
+
+    <ImageViewer v-model="viewerOpen" :images="images" :initial-index="viewerStart" :alt="alt" />
 
     <!-- Bottom-left: "Item n / N" count pill (only when multiple images).
          Semi-transparent so the image shows through. -->

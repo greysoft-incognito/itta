@@ -11,6 +11,7 @@ import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import ImageViewer from '@/components/ui/ImageViewer.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import {
   disputesApi,
@@ -209,6 +210,15 @@ function partyMeta(m: DisputeMessage) {
     label: m.authorName,
     labelTone: 'text-ink-3',
   };
+}
+
+const viewerOpen = ref(false);
+const viewerImages = ref<string[]>([]);
+const viewerStart = ref(0);
+function openViewer(photos: string[], i: number) {
+  viewerImages.value = photos;
+  viewerStart.value = i;
+  viewerOpen.value = true;
 }
 
 watch(dispute, () => void nextTick(scrollToBottom));
@@ -416,14 +426,16 @@ function goBack() {
               </div>
               <div>{{ m.body }}</div>
               <div v-if="m.photos?.length" class="flex gap-1.5 mt-2 flex-wrap">
-                <img
+                <button
                   v-for="(p, pi) in m.photos"
                   :key="pi"
-                  :src="p"
-                  alt=""
-                  loading="lazy"
-                  class="w-16 h-16 object-cover rounded-lg"
-                />
+                  type="button"
+                  class="w-16 h-16 rounded-lg overflow-hidden cursor-zoom-in"
+                  aria-label="Open photo"
+                  @click="openViewer(m.photos!, pi)"
+                >
+                  <img :src="p" alt="" loading="lazy" class="w-full h-full object-cover" />
+                </button>
               </div>
             </div>
             <div
@@ -527,4 +539,6 @@ function goBack() {
       </button>
     </section>
   </template>
+
+  <ImageViewer v-model="viewerOpen" :images="viewerImages" :initial-index="viewerStart" />
 </template>

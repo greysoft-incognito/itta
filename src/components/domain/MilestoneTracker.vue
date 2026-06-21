@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import ImageViewer from '@/components/ui/ImageViewer.vue';
 import type { Milestone, MilestoneStage } from '@/types/domain';
 
 interface Props {
@@ -34,6 +35,16 @@ const stages = computed(() => {
     };
   });
 });
+
+const viewerOpen = ref(false);
+const viewerImages = ref<string[]>([]);
+const viewerStart = ref(0);
+
+function openViewer(photos: string[], index: number) {
+  viewerImages.value = photos;
+  viewerStart.value = index;
+  viewerOpen.value = true;
+}
 
 function defaultLabel(stage: MilestoneStage): string {
   switch (stage) {
@@ -118,15 +129,18 @@ function defaultLabel(stage: MilestoneStage): string {
       </div>
       <p v-if="s.note" class="text-xs text-ink-2 mt-1.5 leading-relaxed">{{ s.note }}</p>
       <div v-if="s.photos?.length" class="flex gap-1.5 mt-2">
-        <img
+        <button
           v-for="(p, pi) in s.photos"
           :key="pi"
-          :src="p"
-          alt=""
-          loading="lazy"
-          class="w-14 h-14 rounded-lg bg-warm object-cover"
-        />
+          type="button"
+          class="w-14 h-14 rounded-lg bg-warm overflow-hidden cursor-zoom-in"
+          aria-label="Open photo"
+          @click="openViewer(s.photos!, pi)"
+        >
+          <img :src="p" alt="" loading="lazy" class="w-full h-full object-cover" />
+        </button>
       </div>
     </li>
   </ol>
+  <ImageViewer v-model="viewerOpen" :images="viewerImages" :initial-index="viewerStart" />
 </template>
