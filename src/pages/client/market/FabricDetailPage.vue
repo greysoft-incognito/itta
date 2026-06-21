@@ -139,7 +139,7 @@ function confirmShip() {
         <div class="inline-block text-[9px] font-extrabold tracking-wider bg-white/20 backdrop-blur px-2 py-0.5 rounded-md uppercase">
           {{ fabric.category }}
         </div>
-        <h1 class="font-display text-3xl font-extrabold mt-2">{{ fabric.name }}</h1>
+        <h1 class="text-[15px] font-medium leading-snug mt-2">{{ fabric.name }}</h1>
         <div class="text-xs text-white/70 mt-1">by {{ fabric.sellerName }} · {{ fabric.sellerLocation }}</div>
       </div>
     </section>
@@ -184,7 +184,7 @@ function confirmShip() {
       </div>
       <div class="flex items-center justify-between p-4 bg-warm rounded-card">
         <span class="text-xs font-bold text-ink-2">TOTAL</span>
-        <span class="text-2xl font-extrabold font-display text-navy-1">{{ formatNaira(total) }}</span>
+        <span class="text-xl font-bold text-navy-1 tabular-nums">{{ formatNaira(total) }}</span>
       </div>
     </section>
 

@@ -25,7 +25,7 @@ import { useMarketCheckout } from '@/composables/useMarketCheckout';
 import AddressSelectSheet from '@/components/commerce/AddressSelectSheet.vue';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
-import { squareImage, designImage } from '@/utils/images';
+import { marketImageFor } from '@/utils/images';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 import type { MarketProduct } from '@/types/domain';
 
@@ -52,6 +52,7 @@ const related = computed<RelatedItem[]>(() =>
     price: p.price,
     swatch: p.swatch,
     imageUrl: p.imageUrl,
+    images: p.images,
     rating: p.rating,
     kind: 'market',
   })),
@@ -102,8 +103,7 @@ const images = computed(() => {
   const p = product.value;
   if (!p) return [];
   if (p.images?.length) return p.images;
-  if (p.imageUrl) return [p.imageUrl];
-  return [p.kind === 'fabric' ? squareImage(`market-${p.id}`) : designImage(`market-${p.id}`)];
+  return [marketImageFor(p)];
 });
 const quantityLabel = computed(() =>
   product.value?.kind === 'fabric' ? (product.value.unit ?? 'unit') : 'qty',
@@ -237,7 +237,7 @@ function confirmShip() {
           {{ product.category }}
         </span>
       </div>
-      <h2 class="font-display text-2xl font-extrabold text-ink-1 leading-tight">
+      <h2 class="text-[15px] font-medium text-ink-1 leading-snug">
         {{ product.name }}
       </h2>
       <div class="mt-1.5 text-[11px] text-ink-3 flex items-center gap-1.5">
@@ -253,11 +253,11 @@ function confirmShip() {
           · <span class="font-bold text-ink-1">{{ product.soldCount.toLocaleString() }}</span> sold
         </span>
       </div>
-      <div class="mt-3 flex items-baseline gap-2">
-        <span class="font-display text-3xl font-extrabold text-navy-1">
+      <div class="mt-3 flex items-baseline gap-1.5">
+        <span class="text-xl font-bold text-navy-1 tabular-nums">
           {{ formatNaira(product.price) }}
         </span>
-        <span v-if="product.kind === 'fabric' && product.unit" class="text-xs text-ink-3">
+        <span v-if="product.kind === 'fabric' && product.unit" class="text-[11px] text-ink-3">
           per {{ product.unit }}
         </span>
       </div>
@@ -322,7 +322,7 @@ function confirmShip() {
       </div>
       <div class="flex items-center justify-between p-4 bg-warm rounded-card">
         <span class="text-xs font-bold text-ink-2">TOTAL</span>
-        <span class="text-2xl font-extrabold font-display text-navy-1">{{ formatNaira(total) }}</span>
+        <span class="text-xl font-bold text-navy-1 tabular-nums">{{ formatNaira(total) }}</span>
       </div>
     </section>
 

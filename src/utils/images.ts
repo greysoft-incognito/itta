@@ -294,6 +294,42 @@ export function designImage (seed: string): string {
   return resolve(pick(FASHION_DESIGNS, seed), 600, 800);
 }
 
+/**
+ * Resolve the display image for a Design from anywhere — card thumbnail,
+ * detail-page hero, or related-products rail — so the same image always
+ * shows for the same record.
+ *
+ * `images[0]` wins over the legacy `imageUrl` so the card matches what the
+ * detail-page carousel shows first (the carousel iterates `images`, falling
+ * back to the helper only when the array is empty).
+ */
+export function designImageFor (d: {
+  id: string;
+  imageUrl?: string;
+  images?: string[];
+}): string {
+  if (d.images?.length) return d.images[0]!;
+  if (d.imageUrl) return d.imageUrl;
+  return designImage(d.id);
+}
+
+/**
+ * Resolve the display image for a Market product, same contract as
+ * designImageFor. Square 1:1 for fabrics + ready-mades.
+ */
+export function marketImageFor (p: {
+  id: string;
+  imageUrl?: string;
+  images?: string[];
+  kind?: string;
+}): string {
+  if (p.images?.length) return p.images[0]!;
+  if (p.imageUrl) return p.imageUrl;
+  return p.kind === 'fabric'
+    ? squareImage(`market-${p.id}`)
+    : designImage(`market-${p.id}`);
+}
+
 /** 600×600 square, fabrics + catalog covers */
 export function squareImage (seed: string): string {
   return resolve(pick(FABRICS, seed), 600, 600);

@@ -24,7 +24,7 @@ import { productReviewsApi } from '@/services/api/product-reviews';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
-import { designImage } from '@/utils/images';
+import { designImageFor } from '@/utils/images';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 import type { Design, Creator } from '@/types/domain';
 
@@ -69,6 +69,7 @@ const related = computed<RelatedItem[]>(() =>
     price: r.price,
     swatch: r.swatch,
     imageUrl: r.imageUrl,
+    images: r.images,
     rating: r.rating,
     kind: 'design',
   })),
@@ -116,8 +117,7 @@ const images = computed(() => {
   const d = design.value;
   if (!d) return [];
   if (d.images?.length) return d.images;
-  if (d.imageUrl) return [d.imageUrl];
-  return [designImage(`design-${d.id}`)];
+  return [designImageFor(d)];
 });
 
 function toggleBookmark() {
@@ -209,7 +209,7 @@ function viewCreator() {
         </svg>
         PLUS PREMIUM
       </span>
-      <h2 class="font-display text-2xl font-extrabold text-ink-1 leading-tight">
+      <h2 class="text-[15px] font-medium text-ink-1 leading-snug">
         {{ design.title }}
       </h2>
       <div class="mt-1.5 text-[11px] text-ink-3 flex items-center gap-1.5">
@@ -225,11 +225,11 @@ function viewCreator() {
           · <span class="font-bold text-ink-1">{{ design.soldCount }}</span> sold
         </span>
       </div>
-      <div class="mt-3 flex items-baseline gap-2">
-        <span class="font-display text-3xl font-extrabold text-navy-1">
+      <div class="mt-3 flex items-baseline gap-1.5">
+        <span class="text-xl font-bold text-navy-1 tabular-nums">
           {{ isPremium ? ', , ' : formatNaira(design.price) }}
         </span>
-        <span class="text-xs text-ink-3">starting price</span>
+        <span class="text-[11px] text-ink-3">starting price</span>
       </div>
     </section>
 

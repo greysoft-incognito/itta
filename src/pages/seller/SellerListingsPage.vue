@@ -10,6 +10,7 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { sellerProductsApi } from '@/services/api/sellers';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
+import { marketImageFor } from '@/utils/images';
 import type { MarketKind, MarketProduct } from '@/types/domain';
 
 const router = useRouter();
@@ -105,8 +106,7 @@ function openCreate() {
     >
       <div class="w-14 h-14 rounded-[12px] overflow-hidden bg-warm flex-shrink-0">
         <img
-          v-if="p.imageUrl || p.images?.[0]"
-          :src="p.imageUrl ?? p.images?.[0]"
+          :src="marketImageFor(p)"
           :alt="p.name"
           loading="lazy"
           class="w-full h-full object-cover"

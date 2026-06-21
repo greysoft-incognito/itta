@@ -5,7 +5,7 @@
 import { useRouter } from 'vue-router';
 import RatingStars from './RatingStars.vue';
 import { formatNaira } from '@/utils/format';
-import { designImage, squareImage } from '@/utils/images';
+import { designImageFor, marketImageFor } from '@/utils/images';
 
 export interface RelatedItem {
   id: string;
@@ -13,6 +13,7 @@ export interface RelatedItem {
   price: number;
   swatch: string;
   imageUrl?: string;
+  images?: string[];
   rating?: number;
   /** Hint for image fallback seed + destination route. */
   kind?: 'design' | 'market';
@@ -27,8 +28,9 @@ withDefaults(defineProps<Props>(), { title: 'More like this' });
 const router = useRouter();
 
 function imgFor(item: RelatedItem): string {
-  if (item.imageUrl) return item.imageUrl;
-  return item.kind === 'design' ? designImage(`design-${item.id}`) : squareImage(`market-${item.id}`);
+  return item.kind === 'design'
+    ? designImageFor(item)
+    : marketImageFor({ ...item, kind: 'ready-made' });
 }
 
 function open(item: RelatedItem) {

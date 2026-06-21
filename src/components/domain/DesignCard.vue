@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { formatNaira } from '@/utils/format';
-import { designImage } from '@/utils/images';
+import { designImageFor } from '@/utils/images';
 import type { Design } from '@/types/domain';
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), { showHeart: true });
 defineEmits<{ toggleBookmark: [id: string] }>();
 
-const imageSrc = computed(() => props.design.imageUrl || designImage(props.design.id));
+const imageSrc = computed(() => designImageFor(props.design));
 </script>
 
 <template>

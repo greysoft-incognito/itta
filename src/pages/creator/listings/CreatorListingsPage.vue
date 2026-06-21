@@ -11,7 +11,7 @@ import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
 import { formatNaira } from '@/utils/format';
-import { designImage } from '@/utils/images';
+import { designImageFor } from '@/utils/images';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -159,7 +159,7 @@ function goCreate(kind: 'catalog' | 'design') {
       >
         <div class="h-[160px] relative overflow-hidden bg-warm">
           <img
-            :src="d.imageUrl || designImage(d.id)"
+            :src="designImageFor(d)"
             :alt="d.title"
             loading="lazy"
             class="absolute inset-0 w-full h-full object-cover"

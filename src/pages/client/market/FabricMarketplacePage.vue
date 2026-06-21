@@ -8,7 +8,7 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import FabricCardSkeleton from '@/components/skeletons/FabricCardSkeleton.vue';
 import { marketApi } from '@/services/api/market';
 import { formatNaira } from '@/utils/format';
-import { squareImage } from '@/utils/images';
+import { marketImageFor } from '@/utils/images';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { dayKey } from '@/utils/gamification';
 import { filterByContentPref } from '@/utils/content-pref';
@@ -201,7 +201,7 @@ function priceSuffix(p: MarketProduct): string {
       >
         <div class="h-[150px] relative overflow-hidden bg-warm">
           <img
-            :src="p.imageUrl || squareImage(`market-${p.id}`)"
+            :src="marketImageFor(p)"
             :alt="p.name"
             loading="lazy"
             class="absolute inset-0 w-full h-full object-cover"
