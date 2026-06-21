@@ -9,6 +9,10 @@ import CreatorCard from '@/components/domain/CreatorCard.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import FabricMiniCard from '@/components/domain/FabricMiniCard.vue';
 import SewPostCard from '@/components/domain/SewPostCard.vue';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
+import CreatorCardSkeleton from '@/components/skeletons/CreatorCardSkeleton.vue';
+import DesignCardSkeleton from '@/components/skeletons/DesignCardSkeleton.vue';
+import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
 import IconBell from '@/components/icons/IconBell.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconGift from '@/components/icons/IconGift.vue';
@@ -49,9 +53,10 @@ const measurements = useMeasurementsStore();
 const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
 
 // Small incidental previews — unwrap the paginated envelope's `.data`.
-const { data: activityRes } = useRequest(() => activityApi.list({ perPage: 8 }), {
-  immediate: true,
-});
+const { data: activityRes, loading: loadingActivity } = useRequest(
+  () => activityApi.list({ perPage: 8 }),
+  { immediate: true },
+);
 const recentActivity = computed<ActivityEvent[]>(() => activityRes.value?.data ?? []);
 
 // Active-order count for the nav tile; scope server-side and read the meta total.
@@ -63,24 +68,28 @@ const activeOrders = computed(() => ordersRes.value?.meta.total ?? 0);
 // Discovery rails — fire in parallel on mount. Paginated lists unwrap `.data`;
 // trending designs and the sew-post preview return bare arrays.
 // Top-ranked server-side (`filter: 'top'`); the rail shows the best handful.
-const { data: creatorsRes } = useRequest(() => creatorsApi.list({ filter: 'top', perPage: 12 }), {
-  immediate: true,
-});
+const { data: creatorsRes, loading: loadingCreators } = useRequest(
+  () => creatorsApi.list({ filter: 'top', perPage: 12 }),
+  { immediate: true },
+);
 const creators = computed(() => creatorsRes.value?.data ?? []);
 
-const { data: trendingRes } = useRequest(() => designsApi.trending(), {
-  immediate: true,
-});
+const { data: trendingRes, loading: loadingTrending } = useRequest(
+  () => designsApi.trending(),
+  { immediate: true },
+);
 const trendingDesigns = computed(() => trendingRes.value ?? []);
 
-const { data: fabricsRes } = useRequest(() => fabricsApi.list({ perPage: 12 }), {
-  immediate: true,
-});
+const { data: fabricsRes, loading: loadingFabrics } = useRequest(
+  () => fabricsApi.list({ perPage: 12 }),
+  { immediate: true },
+);
 const fabrics = computed(() => fabricsRes.value?.data ?? []);
 
-const { data: sewPostsRes } = useRequest(() => sewPostsApi.preview(3), {
-  immediate: true,
-});
+const { data: sewPostsRes, loading: loadingSewPosts } = useRequest(
+  () => sewPostsApi.preview(3),
+  { immediate: true },
+);
 const sewPosts = computed(() => sewPostsRes.value ?? []);
 
 onMounted(() => {
@@ -231,9 +240,19 @@ const topCreators = computed(() => creators.value);
     </RouterLink>
   </div>
 
-  <!-- Recent activity, one compact line, view-all inline -->
+  <!-- Recent activity, one compact line, view-all inline. Skeleton row holds
+       the slot until the activity feed resolves, so the page below doesn't
+       jump when content lands. -->
+  <div
+    v-if="loadingActivity && !latestActivity"
+    class="mx-5 mb-4 flex items-center gap-2.5 bg-white border border-line rounded-card px-3.5 py-2.5"
+  >
+    <AppSkeleton w="w-7" h="h-7" rounded="full" />
+    <AppSkeleton w="w-2/3" h="h-3" class="flex-1" />
+    <AppSkeleton w="w-10" h="h-2.5" />
+  </div>
   <RouterLink
-    v-if="latestActivity"
+    v-else-if="latestActivity"
     :to="latestActivityHref"
     class="mx-5 mb-4 flex items-center gap-2.5 bg-white border border-line rounded-card px-3.5 py-2.5 hover:border-gold transition-colors"
   >
@@ -304,7 +323,16 @@ const topCreators = computed(() => creators.value);
     <RouterLink to="/creators" class="itta-section-link">See all ›</RouterLink>
   </div>
   <div class="flex gap-3 px-5 pb-1 overflow-x-auto no-scrollbar stagger">
-    <CreatorCard v-for="f in topCreators" :key="f.id" :creator="f" @click="goToCreator(f.id)" />
+    <template v-if="loadingCreators && !topCreators.length">
+      <CreatorCardSkeleton v-for="i in 4" :key="`cs-${i}`" />
+    </template>
+    <CreatorCard
+      v-else
+      v-for="f in topCreators"
+      :key="f.id"
+      :creator="f"
+      @click="goToCreator(f.id)"
+    />
   </div>
 
   <!-- Trending designs -->
@@ -313,7 +341,11 @@ const topCreators = computed(() => creators.value);
     <span class="itta-section-link">Explore ›</span>
   </div>
   <div class="flex gap-3 px-5 pb-1 overflow-x-auto no-scrollbar stagger">
+    <template v-if="loadingTrending && !designsWithBookmark.length">
+      <DesignCardSkeleton v-for="i in 4" :key="`ds-${i}`" />
+    </template>
     <DesignCard
+      v-else
       v-for="d in designsWithBookmark"
       :key="d.id"
       :design="d"
@@ -329,7 +361,24 @@ const topCreators = computed(() => creators.value);
     <RouterLink to="/marketplace" class="itta-section-link">Shop all ›</RouterLink>
   </div>
   <div class="flex gap-2.5 px-5 pb-1 overflow-x-auto no-scrollbar stagger">
-    <FabricMiniCard v-for="f in fabrics" :key="f.id" :fabric="f" @click="goToFabric(f.listingId)" />
+    <template v-if="loadingFabrics && !fabrics.length">
+      <article
+        v-for="i in 5"
+        :key="`fs-${i}`"
+        class="w-[110px] flex-shrink-0"
+      >
+        <AppSkeleton w="w-[110px]" h="h-[110px]" rounded="lg" />
+        <AppSkeleton w="w-3/4" h="h-3" class="mt-2" />
+        <AppSkeleton w="w-1/2" h="h-2.5" class="mt-1" />
+      </article>
+    </template>
+    <FabricMiniCard
+      v-else
+      v-for="f in fabrics"
+      :key="f.id"
+      :fabric="f"
+      @click="goToFabric(f.listingId)"
+    />
   </div>
 
   <!-- Marketplace peek, full-bleed so the cream gradient runs edge to edge.
@@ -385,7 +434,11 @@ const topCreators = computed(() => creators.value);
     <RouterLink to="/client/posts" class="itta-section-link">View all ›</RouterLink>
   </div>
   <div class="stagger">
+    <template v-if="loadingSewPosts && !sewPosts.length">
+      <SewPostCardSkeleton v-for="i in 3" :key="`ss-${i}`" variant="flat" />
+    </template>
     <SewPostCard
+      v-else
       v-for="p in sewPosts.slice(0, 3)"
       :key="p.id"
       :post="p"

@@ -1,15 +1,16 @@
 <script setup lang="ts">
 // First-paint splash. Renders a fullscreen navy backdrop with the brand logo
-// centred + a thin pulsing dot bar below. Fades out after ~1.1s. Gated by
-// App.vue using a sessionStorage flag so it shows once per browser session
-// (returning to the tab during the same session doesn't replay the splash).
+// centred + a thin pulsing dot bar below. Fades out after ~2.5s (the common
+// modern app-launch sweet spot — long enough to register the brand mark,
+// short enough not to drag). Gated by App.vue using a sessionStorage flag
+// so it shows once per browser session.
 import { onMounted, ref } from 'vue';
 
 const visible = ref(true);
 const fading = ref(false);
 
-const HOLD_MS = 900;
-const FADE_MS = 280;
+const HOLD_MS = 2500;
+const FADE_MS = 400;
 
 onMounted(() => {
   window.setTimeout(() => {
