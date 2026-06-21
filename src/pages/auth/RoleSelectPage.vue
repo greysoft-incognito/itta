@@ -20,10 +20,15 @@ function next() {
 </script>
 
 <template>
-  <main class="min-h-screen bg-white flex flex-col">
+  <main
+    class="min-h-screen bg-white md:bg-warm/50 md:grid md:place-items-center md:py-10"
+  >
+    <div
+      class="flex flex-col min-h-screen md:min-h-0 md:w-full md:max-w-md md:bg-white md:rounded-[32px] md:shadow-[0_30px_70px_-22px_rgba(13,27,42,0.35)] md:overflow-hidden"
+    >
     <!-- Hero pillow -->
     <section
-      class="relative overflow-hidden text-white px-5 pb-10 rounded-b-[36px]"
+      class="relative overflow-hidden text-white px-5 pb-10 rounded-b-[36px] md:rounded-b-[28px]"
       style="
         background: linear-gradient(155deg, #0d1b2a 0%, #1b2d45 55%, #2e4057 130%);
         padding-top: max(0.875rem, env(safe-area-inset-top));
@@ -212,6 +217,7 @@ function next() {
         Already have an account?
         <RouterLink to="/auth/login" class="text-navy-1 font-extrabold ml-1">Log in</RouterLink>
       </div>
+    </div>
     </div>
   </main>
 </template>

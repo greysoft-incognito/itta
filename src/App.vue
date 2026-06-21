@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onBeforeMount, ref, watch } from 'vue';
-import { RouterView, useRouter } from 'vue-router';
+import { computed, onBeforeMount, onMounted, onUnmounted, ref, watch } from 'vue';
+import { RouterView, useRoute, useRouter } from 'vue-router';
 import AppToastHost from '@/components/ui/AppToastHost.vue';
 import CoinBurstHost from '@/components/gamification/CoinBurstHost.vue';
 import GamificationHost from '@/components/gamification/GamificationHost.vue';
 import SplashScreen from '@/components/layout/SplashScreen.vue';
+import ComingSoonDesktop from '@/components/layout/ComingSoonDesktop.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useGamificationStore } from '@/stores/gamification';
 import { initImages } from './utils/images';
@@ -21,9 +22,28 @@ if (showSplash.value) sessionStorage.setItem(SPLASH_KEY, '1');
 const auth = useAuthStore();
 const game = useGamificationStore();
 const router = useRouter();
+const route = useRoute();
 onBeforeMount(async () => {
   await initImages();
 });
+
+// Platform gate. Itta v1 is mobile-only; the desktop client isn't built yet.
+// Anything at or above 768px (Tailwind md) sees the ComingSoonDesktop screen
+// unless the path is in EXEMPT_PATHS. /admin is desktop-only by design; the
+// auth pages stay accessible so admins can sign in on their way to /admin
+// and so anyone hitting the URL on the wrong device can still log out.
+const EXEMPT_PATHS = ['/admin', '/auth', '/logout'];
+const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 0);
+function onViewportResize() {
+  viewportWidth.value = window.innerWidth;
+}
+onMounted(() => window.addEventListener('resize', onViewportResize));
+onUnmounted(() => window.removeEventListener('resize', onViewportResize));
+const isMobileViewport = computed(() => viewportWidth.value > 0 && viewportWidth.value < 768);
+const isExemptPath = computed(() =>
+  EXEMPT_PATHS.some((p) => route.path === p || route.path.startsWith(`${p}/`)),
+);
+const showComingSoon = computed(() => !isMobileViewport.value && !isExemptPath.value);
 
 function syncGamification() {
   if (auth.isAuthenticated && auth.user && auth.role) {
@@ -73,9 +93,12 @@ setAxiosUnauthorizedHandler(handleUnauthorized);
 </script>
 
 <template>
-  <RouterView />
-  <AppToastHost />
-  <CoinBurstHost />
-  <GamificationHost />
-  <SplashScreen v-if="showSplash" />
+  <ComingSoonDesktop v-if="showComingSoon" />
+  <template v-else>
+    <RouterView />
+    <AppToastHost />
+    <CoinBurstHost />
+    <GamificationHost />
+    <SplashScreen v-if="showSplash" />
+  </template>
 </template>
