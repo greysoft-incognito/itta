@@ -6,11 +6,13 @@ import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
+import TargetGenderPicker from '@/components/ui/TargetGenderPicker.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
-import type { MediaRef } from '@/types/domain';
+import { defaultTargetGender } from '@/utils/content-pref';
+import type { MediaRef, TargetGender } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -25,6 +27,7 @@ const catalogId = ref('');
 const photos = ref<string[]>([]);
 const photoRefs = ref<{ id?: string; url: string }[]>([]);
 const initialPhotos = ref<MediaRef[]>([]);
+const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
 
 const { data: design, loading } = useRequest(() => designsApi.detail(id), { immediate: true });
 watch(design, (d) => {
@@ -34,6 +37,7 @@ watch(design, (d) => {
   catalogId.value = d.catalogId ?? '';
   initialPhotos.value = d.imageMedia ?? [];
   photos.value = initialPhotos.value.map((m) => m.url);
+  targetGender.value = d.targetGender ?? defaultTargetGender(auth.user?.gender);
 });
 
 const { data: catalogsRes } = useRequest(
@@ -49,6 +53,7 @@ const { send: save, loading: saving, onSuccess, onError } = useRequest(
       price: Number(price.value) || 0,
       catalogId: catalogId.value || undefined,
       images: photoRefs.value.map((r) => r.id).filter((x): x is string => Boolean(x)),
+      targetGender: targetGender.value,
     }),
   { immediate: false },
 );
@@ -105,6 +110,8 @@ function submit() {
           </button>
         </div>
       </div>
+
+      <TargetGenderPicker v-model="targetGender" label="Audience" />
     </section>
 
     <BottomActionBar

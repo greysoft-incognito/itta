@@ -8,11 +8,13 @@ import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
+import TargetGenderPicker from '@/components/ui/TargetGenderPicker.vue';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { sellerProductsApi } from '@/services/api/sellers';
 import { isTierMet } from '@/services/api/kyc';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { defaultTargetGender } from '@/utils/content-pref';
 import type { MarketKind, TargetGender } from '@/types/domain';
 
 const router = useRouter();
@@ -27,7 +29,7 @@ const unit = ref('');
 const sizesInput = ref('S, M, L, XL');
 const photos = ref<string[]>([]);
 const photoRefs = ref<{ id?: string; url: string }[]>([]);
-const targetGender = ref<TargetGender | ''>('');
+const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
 
 const kycGate = ref(false);
 
@@ -60,7 +62,7 @@ const { send: doCreate, loading: saving } = useRequest(
               .filter(Boolean)
           : undefined,
       imageIds: photoIds.value,
-      targetGender: targetGender.value || undefined,
+      targetGender: targetGender.value,
     }),
   { immediate: false },
 );
@@ -145,29 +147,11 @@ async function save() {
       placeholder="S, M, L, XL, XXL"
     />
 
-    <div>
-      <span class="block text-xs font-bold text-ink-2 mb-1.5">Audience tag</span>
-      <p class="text-[11px] text-ink-3 mb-2 leading-relaxed">
-        Helps Clients see content that matches their preference. Pick "unisex" if your piece
-        works for everyone.
-      </p>
-      <div class="grid grid-cols-3 gap-2">
-        <button
-          v-for="opt in (['female', 'male', 'unisex'] as TargetGender[])"
-          :key="opt"
-          type="button"
-          :class="[
-            'py-2.5 rounded-btn border text-xs font-bold capitalize transition-colors',
-            targetGender === opt
-              ? 'border-gold bg-gold-light text-gold-dark'
-              : 'border-line/50 text-ink-2 hover:bg-warm/40',
-          ]"
-          @click="targetGender = opt"
-        >
-          {{ opt === 'female' ? "Women's" : opt === 'male' ? "Men's" : 'Unisex' }}
-        </button>
-      </div>
-    </div>
+    <TargetGenderPicker
+      v-model="targetGender"
+      label="Audience"
+      hint="Helps Clients see content that matches their preference. Pick &quot;unisex&quot; if your piece works for everyone."
+    />
   </section>
 
   <BottomActionBar

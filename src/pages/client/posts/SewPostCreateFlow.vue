@@ -8,13 +8,15 @@ import FullScreenStep from '@/components/layout/FullScreenStep.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
+import TargetGenderPicker from '@/components/ui/TargetGenderPicker.vue';
 import { sewPostsApi, type CreateSewPostInput } from '@/services/api/sew-posts';
 import { fashionIdApi, type ResolvedStyle } from '@/services/api/fashion-id';
 import { isFashionId } from '@/utils/fashion-id';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
-import type { FashionId } from '@/types/domain';
+import { defaultTargetGender } from '@/utils/content-pref';
+import type { FashionId, TargetGender } from '@/types/domain';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -52,6 +54,7 @@ const bidGates = computed(() => {
 // Visuals: uploaded photos + tagged public styles (by Fashion ID)
 const images = ref<string[]>([]);
 const imageRefs = ref<{ id?: string; url: string }[]>([]);
+const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
 const styleIdInput = ref('');
 const styleIdError = ref<string | null>(null);
 const taggedStyles = ref<ResolvedStyle[]>([]);
@@ -216,6 +219,7 @@ async function submit() {
       ? taggedStyles.value.map((s) => s.fashionId)
       : undefined,
     bidGates: bidGates.value,
+    targetGender: targetGender.value,
   };
   await sendCreate(payload);
 }
@@ -299,6 +303,8 @@ const budgetLabel = computed(() =>
           </button>
         </div>
       </div>
+
+      <TargetGenderPicker v-model="targetGender" label="Who is this for?" />
     </div>
 
     <!-- Step 2 -->

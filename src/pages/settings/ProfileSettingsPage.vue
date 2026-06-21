@@ -15,6 +15,7 @@ import { profilesApi, type UpdateProfilePayload } from '@/services/api/profiles'
 import { avatarApi } from '@/services/api/avatar';
 import { currentSession } from '@/services/session';
 import { formatNaira } from '@/utils/format';
+import { contentPrefFromToggle } from '@/utils/content-pref';
 import type { Creator, Client, Gender, ContentGenderPref } from '@/types/domain';
 
 const auth = useAuthStore();
@@ -45,6 +46,19 @@ const avatarImages = ref<string[]>([]); // single-image uploader
 // Client-only
 const gender = ref<Gender | ''>('');
 const contentGender = ref<ContentGenderPref>('all');
+// Computed toggle on top of contentGender: ON = show everything; OFF = bias
+// to the user's gender. Users whose gender is unset or 'other' have no
+// opposite to filter — for them the toggle is read-only ON.
+const showAllGenders = computed({
+  get: () => contentGender.value === 'all',
+  set: (v: boolean) => {
+    contentGender.value = contentPrefFromToggle(v, gender.value || undefined);
+    markDirty();
+  },
+});
+const showAllToggleDisabled = computed(
+  () => !gender.value || gender.value === 'other',
+);
 
 // Creator-only
 const bio = ref('');
@@ -199,27 +213,42 @@ const startingPriceHint = computed(() => {
       </div>
 
       <div>
-        <span class="block text-xs font-bold text-ink-2 mb-1.5">Show me</span>
-        <p class="text-[11px] text-ink-3 mb-2 leading-relaxed">
-          We'll bias designs, fabrics, and ready-mades to your preference. Items tagged unisex
-          always show.
-        </p>
-        <div class="grid grid-cols-3 gap-2">
-          <button
-            v-for="opt in (['female', 'male', 'all'] as ContentGenderPref[])"
-            :key="opt"
-            type="button"
-            :class="[
-              'py-2.5 rounded-btn border text-xs font-bold transition-colors',
-              contentGender === opt
-                ? 'border-gold bg-gold-light text-gold-dark'
-                : 'border-line/50 text-ink-2 hover:bg-warm/40',
-            ]"
-            @click="contentGender = opt; markDirty()"
+        <label
+          :class="[
+            'flex items-center gap-3 rounded-card border bg-white px-4 py-3',
+            showAllToggleDisabled ? 'border-line/50 opacity-70' : 'border-line cursor-pointer',
+          ]"
+        >
+          <div class="flex-1 min-w-0">
+            <span class="block text-sm font-bold text-ink-1">Show all genders</span>
+            <span class="block text-[11px] text-ink-3 mt-0.5 leading-relaxed">
+              <template v-if="showAllToggleDisabled">
+                Set your gender above to filter discovery to it. Unisex content always shows.
+              </template>
+              <template v-else-if="showAllGenders">
+                Showing every audience. Toggle off to see {{ gender === 'female' ? "women's" : "men's" }} items only — unisex still shows.
+              </template>
+              <template v-else>
+                Biased to {{ gender === 'female' ? "women's" : "men's" }} items. Unisex items always show.
+              </template>
+            </span>
+          </div>
+          <input
+            type="checkbox"
+            class="sr-only peer"
+            :checked="showAllGenders"
+            :disabled="showAllToggleDisabled"
+            @change="showAllGenders = ($event.target as HTMLInputElement).checked"
+          />
+          <span
+            class="w-10 h-6 rounded-full bg-line peer-checked:bg-gold transition-colors relative shrink-0"
           >
-            {{ opt === 'female' ? "Women's" : opt === 'male' ? "Men's" : 'All' }}
-          </button>
-        </div>
+            <span
+              class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform"
+              :class="showAllGenders ? 'translate-x-4' : 'translate-x-0'"
+            />
+          </span>
+        </label>
       </div>
     </template>
 

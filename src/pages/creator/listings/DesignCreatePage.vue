@@ -7,10 +7,13 @@ import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
+import TargetGenderPicker from '@/components/ui/TargetGenderPicker.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { defaultTargetGender } from '@/utils/content-pref';
+import type { TargetGender } from '@/types/domain';
 
 const router = useRouter();
 const ui = useUiStore();
@@ -21,6 +24,7 @@ const price = ref('');
 const catalogId = ref('');
 const photos = ref<string[]>([]);
 const photoRefs = ref<{ id?: string; url: string }[]>([]);
+const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
 
 // The signed-in creator's own catalogs. /catalogs filters `creatorId` by the
 // owning USER id, so use the auth user id (not the profile id).
@@ -50,6 +54,7 @@ const { send: save, loading: saving, onSuccess, onError } = useForm(
       isPremium: isPremium.value,
       images: photoRefs.value.map((r) => r.id).filter((id): id is string => Boolean(id)),
       imageUrl: photos.value[0],
+      targetGender: targetGender.value,
     }),
   {
     immediate: false,
@@ -121,6 +126,8 @@ onError(({ error }) => {
         </button>
       </div>
     </div>
+
+    <TargetGenderPicker v-model="targetGender" label="Audience" />
   </section>
 
   <BottomActionBar

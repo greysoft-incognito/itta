@@ -1,7 +1,7 @@
 // Itta domain types. Vocabulary is enforced, never substitute synonyms.
 // See concept/ITTA_System_Prompt.md.
 
-export type UserRole = 'client' | 'creator' | 'seller';
+export type UserRole = 'client' | 'creator' | 'seller' | 'curator';
 
 export type Gender = 'female' | 'male' | 'other';
 
@@ -50,7 +50,7 @@ export interface AccountKyc {
 export interface Account {
   id: string;
   role: UserRole;
-  user: Client | Creator;
+  user: Client | Creator | Seller | Curator;
   kyc: AccountKyc;
   identity: PersonIdentity;
   createdAt: string;
@@ -84,11 +84,16 @@ export interface UserProfile {
   createdAt: string;
   /** Mocked here; server-owned later. Counts how many others follow this user. */
   followerCount?: number;
+  /**
+   * The user's own gender. Drives the default `targetGender` chip when this
+   * user creates a design / post / market product, and (for Clients) the
+   * default content-bias if they opt into single-gender discovery.
+   */
+  gender?: Gender;
 }
 
 export interface Client extends UserProfile {
   role: 'client';
-  gender?: Gender;
   /** What the Client wants to see in design / market / post feeds. Defaults to 'all'. */
   contentGender?: ContentGenderPref;
   plusSubscriber?: boolean;
@@ -148,6 +153,65 @@ export interface Seller extends UserProfile {
   categories?: string[];
   /** Server-projected KYC tier for public viewers. */
   verifiedTier?: KycTier;
+}
+
+/**
+ * Curator: internal-team role. Feeds designs into the discovery library —
+ * uploads photos, names them, tags category + sub-category, attributes to a
+ * fashion designer (existing or new). Curators don't transact; their work
+ * shows up on the public design feed once approved. First-class role so a
+ * single Person can hold it alongside Client / Creator / Seller.
+ */
+export interface Curator extends UserProfile {
+  role: 'curator';
+  /** Total designs the curator has submitted. */
+  submissionsCount: number;
+  /** Submissions accepted into the public library. */
+  approvedCount: number;
+}
+
+/** Curator submission lifecycle. */
+export type CuratorSubmissionStatus = 'pending' | 'approved' | 'rejected';
+
+/**
+ * A design submission queued by a curator. The backend resolves the
+ * designer reference, attaches it to the public Design library on approval,
+ * and stamps moderation metadata. Frontend stays light: this is the shape
+ * the curator's queue + form bind to.
+ */
+export interface CuratorSubmission {
+  id: string;
+  title: string;
+  /** URLs of uploaded images, ordered. First is the hero. */
+  images: string[];
+  category: string;
+  subCategory?: string;
+  /** Reference to a known designer entry, or null for a free-text new one. */
+  designerId?: string;
+  /** Inline designer name. Used when designerId is null (new designer). */
+  designerName: string;
+  /** Audience tag projected onto the public Design on approval. */
+  targetGender?: TargetGender;
+  /** Optional curator notes for the moderator. */
+  notes?: string;
+  status: CuratorSubmissionStatus;
+  createdAt: string;
+  reviewedAt?: string;
+  rejectionReason?: string;
+}
+
+/**
+ * A fashion designer / brand the curator can attribute submissions to. This
+ * is intentionally distinct from `Creator` (Itta tailors) — designers here
+ * are external attribution metadata, not platform users.
+ */
+export interface FashionDesigner {
+  id: string;
+  name: string;
+  /** ISO country code or city, optional. */
+  origin?: string;
+  /** Free-text bio shown on the public design detail page. */
+  bio?: string;
 }
 
 export type CatalogVisibility = 'public' | 'premium';
@@ -403,6 +467,8 @@ export interface SewPost {
   visuals?: PostVisual[];
   /** Client-set preference gates for who can place a bid on this post. */
   bidGates?: BidGateSpec;
+  /** Audience tag, drives Client content-gender filtering. Unset = unisex. */
+  targetGender?: TargetGender;
 }
 
 /** Client-defined eligibility gates. All optional, unset = no restriction. */

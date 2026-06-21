@@ -21,6 +21,8 @@ export interface CreateSewPostInput {
   images?: string[];
   taggedStyleIds?: FashionId[];
   bidGates?: BidGateSpec;
+  /** Audience tag for content-gender filtering on the public feed. */
+  targetGender?: 'female' | 'male' | 'unisex';
 }
 
 export interface UpdateSewPostInput {
@@ -32,6 +34,7 @@ export interface UpdateSewPostInput {
   images?: string[];
   taggedStyleIds?: FashionId[];
   bidGates?: BidGateSpec;
+  targetGender?: 'female' | 'male' | 'unisex';
 }
 
 export const sewPostsApi = {

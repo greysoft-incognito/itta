@@ -22,7 +22,10 @@ export interface CreateDesignInput {
   imageUrl?: string;
   imageRatio?: number;
   isPremium?: boolean;
+  /** Deprecated backend field; prefer `targetGender`. Kept for parity. */
   audience?: 'men' | 'women' | 'kids' | 'unisex';
+  /** Audience tag for Client content-gender filtering. */
+  targetGender?: 'female' | 'male' | 'unisex';
   location?: string;
   category?: string;
   sizes?: string[];
