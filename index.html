@@ -5,13 +5,25 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0D1B2A" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- TT Norms Pro is self-hosted from public/fonts/TTF — see @font-face
+         in src/styles/index.css. Preload the two weights used most (Regular
+         body, Bold cards/buttons) so first paint isn't held up by the
+         font download. The rest stream in via the swap policy. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800;900&family=DM+Serif+Display:ital@0;1&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/fonts/TTF/TTNormsPro-Regular.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
     />
-    <title>Itta — Fashion. Measured. Connected.</title>
+    <link
+      rel="preload"
+      href="/fonts/TTF/TTNormsPro-Bold.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <title>Itta · Fashion. Measured. Connected.</title>
   </head>
   <body class="font-sans text-ink-1 antialiased">
     <div id="app"></div>

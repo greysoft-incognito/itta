@@ -35,11 +35,12 @@ export default {
         line: '#E0DDD5',
       },
       fontFamily: {
-        // Display: DM Serif Display — chunkier modern serif that pairs
-        // natively with DM Sans (both from the same designer family).
-        // Single weight (400) carries enough confidence for headlines.
-        display: ['"DM Serif Display"', 'Georgia', 'serif'],
-        sans: ['"DM Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        // TT Norms Pro — geometric sans with crisp, unambiguous numerals.
+        // Same family for body + display: keeps the visual system tight,
+        // weight (700-900) carries the headline emphasis. Self-hosted from
+        // public/fonts/TTF — see @font-face in src/styles/index.css.
+        display: ['"TT Norms Pro"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        sans: ['"TT Norms Pro"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
       },
       borderRadius: {
         card: '20px',
