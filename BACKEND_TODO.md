@@ -402,6 +402,28 @@ Seller has its own gem ladder (stall / vendor / merchant / premier — see `Sell
 
 ---
 
+### 25. Creator payout endpoints (parity with seller)
+
+Mirrors the seller payout shape (see #23) so the `/creator/payouts` page, the Creator home "PAYABLE" tile and the profile earnings strip read the same numbers. Frontend is wired against alova Methods in `src/services/api/creator-payouts.ts`.
+
+| Endpoint                        | Purpose                | Notes                                                                                                                                                                                                          |
+| ------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /me/creator/balance`       | Available + clearing   | Returns `{ available: number, pendingClearance: number, lifetime: number, currency: 'NGN' }`. `available` = lifetime − paid withdrawals; `pendingClearance` = total of active orders still in flight           |
+| `GET /me/creator/payouts`       | Withdrawal history     | Paginated `CreatorWithdrawal[]`: `{ id, amount, bankSummary, status: 'pending'\|'paid'\|'failed', requestedAt, paidAt?, failureReason? }`                                                                       |
+| `POST /me/creator/payouts`      | Request withdrawal     | Body: `{ amount: number }`. Reject if `amount > available`, KYC tier < T2, or below floor (₦5,000)                                                                                                             |
+
+**KYC gate:** Tier 2 required to request a payout (same as seller — item #18).
+
+**Earnings derivation (server-side):**
+
+- `lifetime` = `SUM(order.price)` for orders where `creatorId = me AND status = 'completed'`.
+- `pendingClearance` = `SUM(order.price)` for orders where `creatorId = me AND status = 'active'` (clear on delivery).
+- `available` = `lifetime - SUM(creator_withdrawals.amount WHERE status = 'paid')`.
+
+**Disbursement:** Same provider story as item #19 — Paystack Transfers / NIBSS NIP / Flutterwave Transfers. Until landed, the page shows zeros and the withdraw button is disabled (`:disabled="available <= 0"`), which is the expected empty state.
+
+---
+
 ## ✅ Done
 
 _(Nothing yet — backend hasn't picked up any items from this list.)_
