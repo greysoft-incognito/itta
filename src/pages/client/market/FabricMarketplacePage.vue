@@ -11,11 +11,17 @@ import { formatNaira } from '@/utils/format';
 import { squareImage } from '@/utils/images';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { dayKey } from '@/utils/gamification';
-import type { MarketProduct, MarketKind } from '@/types/domain';
+import { filterByContentPref } from '@/utils/content-pref';
+import { useAuthStore } from '@/stores/auth';
+import type { Client, MarketProduct, MarketKind } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
+const auth = useAuthStore();
 const { track } = useGamificationTracker();
+
+// Client content preference biases the grid toward female / male / all.
+const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
 
 const search = ref('');
 const kind = ref<MarketKind | 'all'>('all');
@@ -32,7 +38,7 @@ const subCats = computed(() => ['all', ...marketApi.subCategories(kind.value)]);
 
 // Paginated grid (infinite scroll); re-paginates from page 1 when filters/search change.
 const {
-  data: products,
+  data: rawProducts,
   loading,
   page,
   isLastPage,
@@ -53,6 +59,14 @@ const {
     initialPageSize: 12,
     watchingStates: [kind, category, search],
   },
+);
+
+// Bias the rendered grid to the Client's content preference. Filtering
+// happens on the unwrapped paginated list; items tagged 'unisex' (or
+// untagged) always show. Server may apply the same filter later — at
+// which point this pass becomes a noop, which is fine.
+const products = computed<MarketProduct[]>(() =>
+  filterByContentPref(rawProducts.value ?? [], contentPref.value),
 );
 
 const canLoadMore = computed(() => !isLastPage.value && !fetching.value);

@@ -46,6 +46,8 @@ export interface UpdateProfilePayload {
   startingPrice?: number;
   // client-only
   gender?: 'female' | 'male' | 'other';
+  /** Feed bias for Client: 'female' / 'male' / 'all'. Server may persist + filter. */
+  contentGender?: 'female' | 'male' | 'all';
 }
 
 export const profilesApi = {

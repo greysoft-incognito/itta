@@ -25,6 +25,7 @@ import { creatorsApi } from '@/services/api/creators';
 import { designsApi } from '@/services/api/designs';
 import { fabricsApi } from '@/services/api/fabrics';
 import { sewPostsApi } from '@/services/api/sew-posts';
+import { useAuthStore } from '@/stores/auth';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationStore } from '@/stores/gamification';
@@ -32,14 +33,20 @@ import { useMeasurementsStore } from '@/stores/measurements';
 import { completionPercent } from '@/data/measurements-mock';
 import { formatTimeAgo } from '@/utils/format';
 import { resolveActivityHref } from '@/utils/activity-href';
-import type { ActivityEvent } from '@/types/domain';
+import { filterByContentPref } from '@/utils/content-pref';
+import type { ActivityEvent, Client } from '@/types/domain';
 import { commonMarketplaceCategories } from '@/data/classifications';
 
 const router = useRouter();
+const auth = useAuthStore();
 const wishlist = useWishlistStore();
 const ui = useUiStore();
 const game = useGamificationStore();
 const measurements = useMeasurementsStore();
+
+// Client content preference — drives a soft feed bias toward female / male
+// / all. Items tagged unisex (or untagged) always show.
+const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
 
 // Small incidental previews — unwrap the paginated envelope's `.data`.
 const { data: activityRes } = useRequest(() => activityApi.list({ perPage: 8 }), {
@@ -141,7 +148,10 @@ function toggleBookmark(id: string) {
 }
 
 const designsWithBookmark = computed(() =>
-  trendingDesigns.value.map((d) => ({ ...d, bookmarked: wishlist.hasDesign(d.id) })),
+  filterByContentPref(trendingDesigns.value, contentPref.value).map((d) => ({
+    ...d,
+    bookmarked: wishlist.hasDesign(d.id),
+  })),
 );
 
 const topCreators = computed(() => creators.value);

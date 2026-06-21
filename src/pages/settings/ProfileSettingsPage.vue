@@ -15,7 +15,7 @@ import { profilesApi, type UpdateProfilePayload } from '@/services/api/profiles'
 import { avatarApi } from '@/services/api/avatar';
 import { currentSession } from '@/services/session';
 import { formatNaira } from '@/utils/format';
-import type { Creator, Client } from '@/types/domain';
+import type { Creator, Client, Gender, ContentGenderPref } from '@/types/domain';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -33,6 +33,7 @@ const { send: saveProfile } = useRequest(
 );
 
 const isCreator = computed(() => auth.role === 'creator');
+const isClient = computed(() => auth.role === 'client');
 const dirty = ref(false);
 const saving = ref(false);
 
@@ -40,6 +41,10 @@ const saving = ref(false);
 const name = ref('');
 const location = ref('');
 const avatarImages = ref<string[]>([]); // single-image uploader
+
+// Client-only
+const gender = ref<Gender | ''>('');
+const contentGender = ref<ContentGenderPref>('all');
 
 // Creator-only
 const bio = ref('');
@@ -60,6 +65,11 @@ onMounted(() => {
   name.value = auth.user.name;
   location.value = auth.user.location ?? '';
   if (auth.user.avatarUrl) avatarImages.value = [auth.user.avatarUrl];
+  if (isClient.value) {
+    const c = auth.user as Client;
+    gender.value = c.gender ?? '';
+    contentGender.value = c.contentGender ?? 'all';
+  }
   if (isCreator.value) {
     const f = auth.user as Creator;
     bio.value = f.bio ?? '';
@@ -84,6 +94,10 @@ async function save() {
       name: name.value.trim() || undefined,
       location: location.value.trim() || undefined,
     };
+    if (isClient.value) {
+      payload.gender = gender.value || undefined;
+      payload.contentGender = contentGender.value;
+    }
     if (isCreator.value) {
       payload.bio = bio.value;
       if (creatorType.value) payload.creatorType = creatorType.value;
@@ -161,6 +175,53 @@ const startingPriceHint = computed(() => {
       placeholder="e.g. Lekki, Lagos"
       @update:model-value="markDirty"
     />
+
+    <!-- Client-only: gender + content preference -->
+    <template v-if="isClient">
+      <div>
+        <span class="block text-xs font-bold text-ink-2 mb-1.5">Gender</span>
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            v-for="opt in (['female', 'male', 'other'] as Gender[])"
+            :key="opt"
+            type="button"
+            :class="[
+              'py-2.5 rounded-btn border text-xs font-bold capitalize transition-colors',
+              gender === opt
+                ? 'border-navy-1 bg-navy-1/[0.04] text-navy-1'
+                : 'border-line/50 text-ink-2 hover:bg-warm/40',
+            ]"
+            @click="gender = opt; markDirty()"
+          >
+            {{ opt }}
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <span class="block text-xs font-bold text-ink-2 mb-1.5">Show me</span>
+        <p class="text-[11px] text-ink-3 mb-2 leading-relaxed">
+          We'll bias designs, fabrics, and ready-mades to your preference. Items tagged unisex
+          always show.
+        </p>
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            v-for="opt in (['female', 'male', 'all'] as ContentGenderPref[])"
+            :key="opt"
+            type="button"
+            :class="[
+              'py-2.5 rounded-btn border text-xs font-bold transition-colors',
+              contentGender === opt
+                ? 'border-gold bg-gold-light text-gold-dark'
+                : 'border-line/50 text-ink-2 hover:bg-warm/40',
+            ]"
+            @click="contentGender = opt; markDirty()"
+          >
+            {{ opt === 'female' ? "Women's" : opt === 'male' ? "Men's" : 'All' }}
+          </button>
+        </div>
+      </div>
+    </template>
 
     <!-- Creator-only fields -->
     <template v-if="isCreator">

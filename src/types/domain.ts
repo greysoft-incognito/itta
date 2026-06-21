@@ -5,6 +5,12 @@ export type UserRole = 'client' | 'creator';
 
 export type Gender = 'female' | 'male' | 'other';
 
+/** Content preference: what the Client wants biased toward in feeds. */
+export type ContentGenderPref = 'female' | 'male' | 'all';
+
+/** Tag on a piece of content describing who it's typically for. */
+export type TargetGender = 'female' | 'male' | 'unisex';
+
 // ─── KYC + multi-account ─────────────────────────────────────────────────────
 
 export type KycTier = 0 | 1 | 2;
@@ -83,6 +89,8 @@ export interface UserProfile {
 export interface Client extends UserProfile {
   role: 'client';
   gender?: Gender;
+  /** What the Client wants to see in design / market / post feeds. Defaults to 'all'. */
+  contentGender?: ContentGenderPref;
   plusSubscriber?: boolean;
 }
 
@@ -172,6 +180,8 @@ export interface Design {
   /** Server-set: a premium design the viewer can't fully access (no Itta Plus). */
   locked?: boolean;
   bookmarked?: boolean;
+  /** Audience tag, drives Client content-gender filtering. Unset = unisex (always shows). */
+  targetGender?: TargetGender;
 }
 
 export interface Fabric {
@@ -220,6 +230,8 @@ export interface MarketProduct {
   rating?: number;
   reviewCount?: number;
   soldCount?: number;
+  /** Audience tag, drives Client content-gender filtering. Unset = unisex. */
+  targetGender?: TargetGender;
 }
 
 // ─── Marketplace purchases (buyer orders) ───────────────────────────────────

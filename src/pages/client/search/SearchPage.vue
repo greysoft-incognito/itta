@@ -11,10 +11,15 @@ import { fabricsApi } from '@/services/api/fabrics';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { isFashionId, parseFashionId } from '@/utils/fashion-id';
 import { formatNaira } from '@/utils/format';
-import type { Creator, Design, Fabric, SewPost } from '@/types/domain';
+import { filterByContentPref } from '@/utils/content-pref';
+import { useAuthStore } from '@/stores/auth';
+import type { Client, Creator, Design, Fabric, SewPost } from '@/types/domain';
 
 const router = useRouter();
 const route = useRoute();
+const auth = useAuthStore();
+
+const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
 
 const query = ref((route.query.q as string) || '');
 const tab = ref<'creators' | 'designs' | 'fabrics' | 'posts'>('creators');
@@ -76,14 +81,15 @@ async function reload() {
     sewPostsApi.list({ search: query.value, perPage: 20 }),
   ]);
   creators.value = fa.data;
-  designs.value = de.data;
+  // Bias designs to the Client's content preference; unisex always shows.
+  designs.value = filterByContentPref(de.data, contentPref.value);
   fabrics.value = fb.data;
   posts.value = po.data;
   loading.value = false;
 }
 
 onMounted(reload);
-watch(query, () => {
+watch([query, contentPref], () => {
   void reload();
 });
 
