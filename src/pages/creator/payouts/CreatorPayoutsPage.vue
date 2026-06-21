@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Creator payouts hub. Available balance, withdraw button gated by Tier 2 KYC,
-// recent payout history. Mock-only: no real money moves, the request just toasts.
+// recent withdrawal history. Reads from creatorPayoutsApi (parallel shape to
+// sellerPayoutsApi) so this page, the home earnings tile and the profile
+// strip all stay in sync.
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
@@ -9,34 +11,46 @@ import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
-import IconChevronRight from '@/components/icons/IconChevronRight.vue';
-import { ordersApi } from '@/services/api/orders';
+import { creatorPayoutsApi } from '@/services/api/creator-payouts';
+import type { CreatorWithdrawal } from '@/services/api/creator-payouts';
 import { isTierMet } from '@/services/api/kyc';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
-import { formatNaira } from '@/utils/format';
-import type { Order } from '@/types/domain';
+import { formatNaira, formatTimeAgo } from '@/utils/format';
 
 const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
 
-// Earnings are derived from all orders (aggregated below), so pull a generous
-// page rather than scrolling — the list is computed over, never rendered raw.
-const { data: ordersRes } = useRequest(() => ordersApi.list({ perPage: 50 }), {
+const { data: balance, send: refreshBalance } = useRequest(
+  () => creatorPayoutsApi.balance(),
+  { immediate: true },
+);
+const {
+  data: withdrawalsRes,
+  send: refreshWithdrawals,
+  loading: loadingWithdrawals,
+} = useRequest(() => creatorPayoutsApi.listWithdrawals({ perPage: 20 }), {
   immediate: true,
 });
-const orders = computed<Order[]>(() => ordersRes.value?.data ?? []);
+const withdrawals = computed<CreatorWithdrawal[]>(() => withdrawalsRes.value?.data ?? []);
 
-const completed = computed(() => orders.value.filter((o) => o.status === 'completed'));
-const lifetime = computed(() => completed.value.reduce((sum, o) => sum + o.price, 0) + 412_000);
-const available = computed(() => Math.max(0, lifetime.value * 0.85 - 180_000)); // mock: 85% net, 180k already paid out
-const pendingHold = computed(() => Math.round(lifetime.value * 0.15)); // mock platform/escrow hold
+async function refresh() {
+  await Promise.all([refreshBalance(), refreshWithdrawals()]);
+}
+
+const available = computed(() => balance.value?.available ?? 0);
+const lifetime = computed(() => balance.value?.lifetime ?? 0);
+const pendingClearance = computed(() => balance.value?.pendingClearance ?? 0);
 
 const showSheet = ref(false);
 const showGate = ref(false);
 const amount = ref('');
-const submitting = ref(false);
+
+const { send: doRequest, loading: submitting } = useRequest(
+  (amt: number) => creatorPayoutsApi.request({ amount: amt }),
+  { immediate: false },
+);
 
 const canWithdraw = computed(() => isTierMet(auth.kyc, 2));
 const maskedBvn = computed(() => {
@@ -44,7 +58,7 @@ const maskedBvn = computed(() => {
   if (!b) return null;
   return `•••• •••• ${b.slice(-3)}`;
 });
-const bankName = computed(() => 'Demo Bank (linked via BVN)');
+const bankName = computed(() => 'Bank linked via BVN');
 
 function startWithdraw() {
   if (!canWithdraw.value) {
@@ -61,19 +75,22 @@ async function confirmWithdraw() {
     ui.toast('Enter a valid amount within your available balance', 'error');
     return;
   }
-  submitting.value = true;
-  await new Promise((r) => setTimeout(r, 400));
-  submitting.value = false;
-  showSheet.value = false;
-  ui.toast(`Payout of ${formatNaira(v)} requested. Funds in 1-2 business days.`, 'success');
-  amount.value = '';
+  try {
+    await doRequest(v);
+    showSheet.value = false;
+    ui.toast(`Payout of ${formatNaira(v)} requested. Funds in 1-2 business days.`, 'success');
+    amount.value = '';
+    await refresh();
+  } catch (err) {
+    ui.toast(err instanceof Error ? err.message : 'Could not request withdrawal', 'error');
+  }
 }
 
-// Mock recent payouts
-const recent = computed(() => [
-  { id: 'po-001', amount: 120_000, status: 'paid', at: '2026-05-20T10:00:00Z' },
-  { id: 'po-002', amount: 60_000, status: 'paid', at: '2026-04-12T10:00:00Z' },
-]);
+function statusTone(s: CreatorWithdrawal['status']): string {
+  if (s === 'paid') return 'bg-teal-light text-teal';
+  if (s === 'failed') return 'bg-coral-light text-coral';
+  return 'bg-gold-light text-gold-dark';
+}
 
 function back() {
   void router.push('/creator');
@@ -86,16 +103,16 @@ function back() {
   <!-- Available balance hero -->
   <section class="px-5 pt-6 pb-5 bg-gradient-to-br from-navy-1 to-navy-2 text-white">
     <div class="text-[10px] font-bold text-white/55 tracking-wider uppercase">Available to withdraw</div>
-    <div class="font-display text-4xl font-extrabold mt-1">
+    <div class="font-display text-4xl font-extrabold mt-1 tabular-nums">
       {{ formatNaira(available) }}
     </div>
-    <div class="text-[11px] text-white/55 mt-2">
+    <div class="text-[11px] text-white/55 mt-2 tabular-nums">
       Lifetime earnings {{ formatNaira(lifetime, { compact: true }) }} ·
-      Pending hold {{ formatNaira(pendingHold, { compact: true }) }}
+      Clearing {{ formatNaira(pendingClearance, { compact: true }) }}
     </div>
     <button
       type="button"
-      class="mt-5 w-full bg-gold text-navy-1 rounded-full py-3 text-sm font-extrabold transition-transform active:scale-[0.99]"
+      class="mt-5 w-full bg-gold text-navy-1 rounded-full py-3 text-sm font-extrabold transition-transform active:scale-[0.99] disabled:opacity-60"
       :disabled="available <= 0"
       @click="startWithdraw"
     >
@@ -138,16 +155,19 @@ function back() {
     </div>
   </section>
 
-  <!-- Recent payouts -->
+  <!-- Recent withdrawals -->
   <section class="mt-6 pb-10">
-    <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">RECENT PAYOUTS</h2>
-    <div v-if="!recent.length" class="px-5 py-6 text-center text-[12px] text-ink-3">
-      No payouts yet. Your first withdrawal will appear here.
+    <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">WITHDRAWALS</h2>
+    <div v-if="loadingWithdrawals && !withdrawals.length" class="px-5 py-6 text-center text-[12px] text-ink-3">
+      Loading…
+    </div>
+    <div v-else-if="!withdrawals.length" class="px-5 py-6 text-center text-[12px] text-ink-3">
+      No withdrawals yet. Your first request will appear here.
     </div>
     <div v-else class="bg-white border-y border-line/50">
-      <div
-        v-for="p in recent"
-        :key="p.id"
+      <article
+        v-for="w in withdrawals"
+        :key="w.id"
         class="px-5 py-3.5 flex items-center gap-3 border-t border-line/50 first:border-t-0"
       >
         <span class="w-9 h-9 rounded-[12px] bg-teal-light grid place-items-center flex-shrink-0">
@@ -156,13 +176,17 @@ function back() {
           </svg>
         </span>
         <div class="flex-1 min-w-0">
-          <div class="text-sm font-bold text-ink-1">{{ formatNaira(p.amount) }}</div>
+          <div class="text-sm font-bold text-ink-1 tabular-nums">{{ formatNaira(w.amount) }}</div>
           <div class="text-[11px] text-ink-3 mt-0.5">
-            {{ new Date(p.at).toLocaleDateString('en-NG', { month: 'short', day: 'numeric', year: 'numeric' }) }}
+            {{ w.bankSummary }} · {{ formatTimeAgo(w.requestedAt) }}
           </div>
         </div>
-        <span class="text-[9px] font-extrabold bg-teal-light text-teal px-2 py-0.5 rounded-md tracking-wider">PAID</span>
-      </div>
+        <span
+          :class="['text-[9px] font-extrabold px-2 py-0.5 rounded-md tracking-wider', statusTone(w.status)]"
+        >
+          {{ w.status.toUpperCase() }}
+        </span>
+      </article>
     </div>
   </section>
 
@@ -182,7 +206,7 @@ function back() {
       />
       <div class="bg-warm/40 border border-line/50 rounded-card px-3 py-2.5 text-[12px] text-ink-2 leading-relaxed">
         <div class="font-bold text-ink-1">{{ bankName }}</div>
-        <div class="tabular-nums">{{ maskedBvn }}</div>
+        <div v-if="maskedBvn" class="tabular-nums">{{ maskedBvn }}</div>
       </div>
       <p class="text-[11px] text-ink-3 leading-relaxed">
         Funds arrive in 1-2 business days. A 1.5% processing fee applies above {{ formatNaira(50_000) }}.

@@ -11,6 +11,7 @@ import { creatorInboxApi, type CreatorInboxItem } from '@/services/api/creator-i
 import { ordersApi } from '@/services/api/orders';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { notificationsApi } from '@/services/api/notifications';
+import { creatorPayoutsApi } from '@/services/api/creator-payouts';
 import { useAuthStore } from '@/stores/auth';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import type { Order, SewPost } from '@/types/domain';
@@ -36,6 +37,7 @@ const { data: posts, loading: loadingPosts } = useRequest(() => sewPostsApi.prev
 const { data: unreadRes } = useRequest(() => notificationsApi.unreadCount(), {
   immediate: true,
 });
+const { data: balance } = useRequest(() => creatorPayoutsApi.balance(), { immediate: true });
 
 const inbox = computed<CreatorInboxItem[]>(() => inboxRes.value?.data ?? []);
 const jobs = computed<Order[]>(() => jobsRes.value?.data ?? []);
@@ -43,9 +45,7 @@ const unread = computed(() => unreadRes.value?.unread ?? 0);
 const loading = computed(() => loadingInbox.value || loadingJobs.value || loadingPosts.value);
 
 const newRequests = computed(() => inbox.value.filter((i) => i.status === 'new'));
-const earningsTotal = computed(
-  () => jobs.value.reduce((sum, o) => sum + o.price, 0) + 412_000, // pre-existing earnings
-);
+const earningsAvailable = computed(() => balance.value?.available ?? 0);
 const completedThisMonth = computed(() => 12);
 </script>
 
@@ -134,12 +134,15 @@ const completedThisMonth = computed(() => 12);
         <div class="text-base font-extrabold font-display">{{ completedThisMonth }}</div>
         <div class="text-[9px] text-white/40 font-semibold tracking-wider">THIS MONTH</div>
       </div>
-      <div class="bg-gold/15 border border-gold/30 rounded-xl px-3 py-2.5 text-center">
+      <RouterLink
+        to="/creator/payouts"
+        class="bg-gold/15 border border-gold/30 rounded-xl px-3 py-2.5 text-center hover:bg-gold/20 transition-colors"
+      >
         <div class="text-base font-extrabold font-display text-gold">
-          {{ formatNaira(earningsTotal, { compact: true }) }}
+          {{ formatNaira(earningsAvailable, { compact: true }) }}
         </div>
-        <div class="text-[9px] text-gold/70 font-semibold tracking-wider">EARNED</div>
-      </div>
+        <div class="text-[9px] text-gold/70 font-semibold tracking-wider">PAYABLE</div>
+      </RouterLink>
     </div>
   </section>
 

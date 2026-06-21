@@ -13,6 +13,7 @@ import { ordersApi } from '@/services/api/orders';
 import { creatorInboxApi, type CreatorInboxItem } from '@/services/api/creator-inbox';
 import { creatorsApi } from '@/services/api/creators';
 import { designsApi } from '@/services/api/designs';
+import { creatorPayoutsApi } from '@/services/api/creator-payouts';
 import { useRequest } from '@/services/alova';
 import { reliabilityLabel, effectiveRating } from '@/utils/deadline';
 import { discoveryScore, discoveryInputFor, visibilityTier } from '@/utils/discovery';
@@ -36,6 +37,8 @@ const { data: res } = useRequest(
   { immediate: !!auth.authUser },
 );
 const designs = computed(() => res.value?.data ?? []);
+
+const { data: balance } = useRequest(() => creatorPayoutsApi.balance(), { immediate: true });
 
 const jobs = ref<Order[]>([]);
 const inbox = ref<CreatorInboxItem[]>([]);
@@ -65,9 +68,11 @@ const effRating = computed(() => {
   return score == null ? me.value.rating : effectiveRating(me.value.rating, score);
 });
 
-// Earnings (mirrors CreatorHomePage, server should own this; see BACKEND_TODO.md).
-const earningsThisMonth = computed(() => jobs.value.reduce((sum, o) => sum + o.price, 0));
-const earningsLifetime = computed(() => earningsThisMonth.value + 412_000);
+// Earnings — read from creatorPayoutsApi.balance() so the strip, the home
+// "PAYABLE" tile and the payouts page all show the same numbers.
+const earningsAvailable = computed(() => balance.value?.available ?? 0);
+const earningsClearing = computed(() => balance.value?.pendingClearance ?? 0);
+const earningsLifetime = computed(() => balance.value?.lifetime ?? 0);
 
 // Active work
 const activeJobs = computed(() => jobs.value.length);
@@ -169,17 +174,23 @@ const visibilityAdvice = computed(() => {
       </div>
     </HeroShell>
 
-    <!-- Earnings strip, full-bleed 2-col with shared hairlines, no card frames. -->
-    <section class="grid grid-cols-2 bg-white border-y border-line/50 divide-x divide-line/50 mt-4">
-      <div class="px-4 py-4">
-        <div class="text-[10px] text-ink-3 font-bold tracking-wider uppercase">This month</div>
-        <div class="font-display text-xl font-extrabold text-navy-1 mt-1">
-          {{ formatNaira(earningsThisMonth, { compact: true }) }}
+    <!-- Earnings strip, full-bleed 3-col with shared hairlines, no card frames. -->
+    <section class="grid grid-cols-3 bg-white border-y border-line/50 divide-x divide-line/50 mt-4">
+      <div class="px-3 py-4">
+        <div class="text-[10px] text-ink-3 font-bold tracking-wider uppercase">Payable</div>
+        <div class="font-display text-lg font-extrabold text-navy-1 mt-1 tabular-nums">
+          {{ formatNaira(earningsAvailable, { compact: true }) }}
         </div>
       </div>
-      <div class="px-4 py-4 bg-gold-light/40">
+      <div class="px-3 py-4">
+        <div class="text-[10px] text-ink-3 font-bold tracking-wider uppercase">Clearing</div>
+        <div class="font-display text-lg font-extrabold text-teal mt-1 tabular-nums">
+          {{ formatNaira(earningsClearing, { compact: true }) }}
+        </div>
+      </div>
+      <div class="px-3 py-4 bg-gold-light/40">
         <div class="text-[10px] text-gold-dark font-bold tracking-wider uppercase">Lifetime</div>
-        <div class="font-display text-xl font-extrabold text-gold-dark mt-1">
+        <div class="font-display text-lg font-extrabold text-gold-dark mt-1 tabular-nums">
           {{ formatNaira(earningsLifetime, { compact: true }) }}
         </div>
       </div>
