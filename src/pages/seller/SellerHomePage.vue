@@ -8,6 +8,7 @@ import AppLogo from '@/components/ui/AppLogo.vue';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import IconBell from '@/components/icons/IconBell.vue';
 import { sellerProductsApi } from '@/services/api/sellers';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import { sellerOrdersApi } from '@/services/api/seller-orders';
 import { sellerPayoutsApi } from '@/services/api/seller-payouts';
 import { useAuthStore } from '@/stores/auth';
@@ -18,15 +19,17 @@ import type { Seller } from '@/types/domain';
 const auth = useAuthStore();
 const me = computed(() => auth.user as Seller | null);
 
-const { data: productsRes } = useRequest(() => sellerProductsApi.list({ perPage: 6 }), {
-  immediate: true,
-});
+const { data: productsRes, loading: loadingProducts } = useRequest(
+  () => sellerProductsApi.list({ perPage: 6 }),
+  { immediate: true },
+);
 const products = computed(() => productsRes.value?.data ?? []);
 const liveCount = computed(() => productsRes.value?.meta?.total ?? products.value.length);
 
-const { data: ordersRes } = useRequest(() => sellerOrdersApi.list({ perPage: 5 }), {
-  immediate: true,
-});
+const { data: ordersRes, loading: loadingOrders } = useRequest(
+  () => sellerOrdersApi.list({ perPage: 5 }),
+  { immediate: true },
+);
 const orders = computed(() => ordersRes.value?.data ?? []);
 const newOrders = computed(() => orders.value.filter((o) => o.status === 'paid').length);
 const inProgress = computed(
@@ -191,7 +194,21 @@ const initials = computed(() =>
       <h2 class="itta-section-title">Active orders</h2>
       <RouterLink to="/seller/orders" class="itta-section-link">View all ›</RouterLink>
     </div>
-    <div v-if="!orders.length" class="text-center text-ink-3 text-sm py-6">No orders yet.</div>
+    <div v-if="loadingOrders && !orders.length">
+      <article
+        v-for="i in 3"
+        :key="`os-${i}`"
+        class="bg-white border-b border-line/50 px-5 py-3.5"
+      >
+        <header class="flex items-center justify-between mb-1.5">
+          <AppSkeleton w="w-24" h="h-3" />
+          <AppSkeleton w="w-12" h="h-4" />
+        </header>
+        <AppSkeleton w="w-3/4" h="h-3" />
+        <AppSkeleton w="w-1/3" h="h-2.5" class="mt-1.5" />
+      </article>
+    </div>
+    <div v-else-if="!orders.length" class="text-center text-ink-3 text-sm py-6">No orders yet.</div>
     <div v-else>
       <RouterLink
         v-for="o in orders.slice(0, 3)"
@@ -225,7 +242,10 @@ const initials = computed(() =>
       <h2 class="itta-section-title">Your listings</h2>
       <RouterLink to="/seller/products" class="itta-section-link">View all ›</RouterLink>
     </div>
-    <div v-if="!products.length" class="text-center text-ink-3 text-sm py-6 px-5">
+    <div v-if="loadingProducts && !products.length" class="px-5 grid grid-cols-3 gap-2">
+      <AppSkeleton v-for="i in 6" :key="`ls-${i}`" w="w-full" h="h-auto" rounded="md" class="aspect-square" />
+    </div>
+    <div v-else-if="!products.length" class="text-center text-ink-3 text-sm py-6 px-5">
       No products yet.
       <RouterLink to="/seller/products/new" class="font-bold text-gold-dark">
         List your first ›</RouterLink

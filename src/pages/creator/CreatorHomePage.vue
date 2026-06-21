@@ -7,6 +7,8 @@ import AppLogo from '@/components/ui/AppLogo.vue';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import HomeGamificationCard from '@/components/gamification/HomeGamificationCard.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
+import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
 import { creatorInboxApi, type CreatorInboxItem } from '@/services/api/creator-inbox';
 import { ordersApi } from '@/services/api/orders';
 import { sewPostsApi } from '@/services/api/sew-posts';
@@ -315,7 +317,25 @@ const completedThisMonth = computed(() => 12);
       <h2 class="itta-section-title">Active jobs</h2>
       <RouterLink to="/creator/jobs" class="itta-section-link">View all ›</RouterLink>
     </div>
-    <div v-if="loading" class="text-center text-ink-3 text-sm py-6">Loading…</div>
+    <div v-if="loadingJobs && !jobs.length">
+      <article
+        v-for="i in 3"
+        :key="`js-${i}`"
+        class="bg-white border-b border-line/50 px-5 py-3.5"
+      >
+        <header class="flex items-center gap-3 mb-3">
+          <AppSkeleton w="w-10" h="h-10" rounded="md" />
+          <div class="flex-1">
+            <AppSkeleton w="w-1/2" h="h-3" />
+            <AppSkeleton w="w-1/3" h="h-2.5" class="mt-1" />
+          </div>
+          <AppSkeleton w="w-16" h="h-4" />
+        </header>
+        <div class="flex gap-1.5">
+          <AppSkeleton v-for="d in 5" :key="d" w="w-full" h="h-2" rounded="sm" />
+        </div>
+      </article>
+    </div>
     <div v-else-if="!jobs.length" class="text-center text-ink-3 text-sm py-6">No active jobs.</div>
     <div v-else>
       <article
@@ -350,7 +370,10 @@ const completedThisMonth = computed(() => 12);
       <h2 class="itta-section-title">Bid on public posts</h2>
       <RouterLink to="/creator/sew-posts" class="itta-section-link">View all ›</RouterLink>
     </div>
-    <div>
+    <div v-if="loadingPosts && !posts?.length">
+      <SewPostCardSkeleton v-for="i in 3" :key="`ps-${i}`" variant="flat" />
+    </div>
+    <div v-else>
       <RouterLink
         v-for="p in posts"
         :key="p.id"

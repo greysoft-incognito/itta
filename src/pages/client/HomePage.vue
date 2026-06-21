@@ -427,10 +427,14 @@ const topCreators = computed(() => creators.value);
     </div>
   </div>
 
-  <!-- Trending styles, edge-to-edge twitter-style feed; cards separated by
-       a hairline only, no top border under the heading. -->
+  <!-- Open sew requests — Client posts other Clients have made, where
+       Creators are bidding. Twitter-style edge-to-edge feed; cards separated
+       by a hairline only, no top border under the heading.
+       Distinct from "Trending designs" above (which is Creator-listed
+       products you can order — these are Client requests other Creators
+       are bidding to fulfil). -->
   <div class="itta-section">
-    <h2 class="itta-section-title">Trending styles</h2>
+    <h2 class="itta-section-title">Open sew requests</h2>
     <RouterLink to="/client/posts" class="itta-section-link">View all ›</RouterLink>
   </div>
   <div class="stagger">
