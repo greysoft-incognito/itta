@@ -1,0 +1,126 @@
+<script setup lang="ts">
+// Designer registry: search the dropdown the submit form draws from, add
+// new entries inline. Designers are attribution metadata only (not Itta
+// platform users) — see types/domain.ts FashionDesigner.
+import { computed, ref, watch } from 'vue';
+import { useRequest } from '@/services/alova';
+import TopBar from '@/components/layout/TopBar.vue';
+import AppInput from '@/components/ui/AppInput.vue';
+import AppButton from '@/components/ui/AppButton.vue';
+import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
+import { designersApi } from '@/services/api/curator';
+import { useUiStore } from '@/stores/ui';
+import type { FashionDesigner } from '@/types/domain';
+
+const ui = useUiStore();
+
+const search = ref('');
+const {
+  data: res,
+  loading,
+  send: refresh,
+} = useRequest(() => designersApi.list({ search: search.value || undefined, perPage: 50 }), {
+  immediate: true,
+});
+const designers = computed<FashionDesigner[]>(() => res.value?.data ?? []);
+
+let searchTimer: ReturnType<typeof setTimeout> | null = null;
+watch(search, () => {
+  if (searchTimer) clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => void refresh(), 220);
+});
+
+// New designer sheet
+const showSheet = ref(false);
+const draftName = ref('');
+const draftOrigin = ref('');
+const draftBio = ref('');
+const saving = ref(false);
+
+const canSave = computed(() => draftName.value.trim().length > 1);
+
+function openSheet() {
+  draftName.value = search.value.trim();
+  draftOrigin.value = '';
+  draftBio.value = '';
+  showSheet.value = true;
+}
+
+async function save() {
+  if (!canSave.value || saving.value) return;
+  saving.value = true;
+  try {
+    await designersApi.create({
+      name: draftName.value.trim(),
+      origin: draftOrigin.value.trim() || undefined,
+      bio: draftBio.value.trim() || undefined,
+    });
+    ui.toast('Designer added', 'success');
+    showSheet.value = false;
+    await refresh();
+  } catch (err) {
+    ui.toast(err instanceof Error ? err.message : 'Could not save', 'error');
+  } finally {
+    saving.value = false;
+  }
+}
+</script>
+
+<template>
+  <TopBar title="Designers" back-fallback="/curator">
+    <template #action>
+      <button
+        type="button"
+        class="text-xs font-extrabold bg-gold text-navy-1 px-3 py-1.5 rounded-lg hover:bg-gold/90 transition-colors"
+        @click="openSheet"
+      >
+        + New
+      </button>
+    </template>
+  </TopBar>
+
+  <section class="px-5 py-4">
+    <AppInput v-model="search" label="" placeholder="Search designers…" />
+  </section>
+
+  <div v-if="loading && !designers.length" class="text-center text-ink-3 text-sm py-8">Loading…</div>
+
+  <div v-else-if="!designers.length" class="text-center py-10 px-5">
+    <p class="text-sm text-ink-3">No designers yet.</p>
+    <AppButton variant="primary" class="mt-4 inline-flex" @click="openSheet">
+      + Add the first designer
+    </AppButton>
+  </div>
+
+  <div v-else class="bg-white border-y border-line/50">
+    <article
+      v-for="d in designers"
+      :key="d.id"
+      class="px-5 py-3 border-t border-line/50 first:border-t-0"
+    >
+      <div class="text-sm font-bold text-ink-1">{{ d.name }}</div>
+      <div v-if="d.origin" class="text-[11px] text-ink-3 mt-0.5">{{ d.origin }}</div>
+      <p v-if="d.bio" class="text-[12px] text-ink-2 mt-1 leading-relaxed">{{ d.bio }}</p>
+    </article>
+  </div>
+
+  <!-- Add designer sheet -->
+  <AppBottomSheet v-model="showSheet" title="Add designer" sub="Attribution only — not an Itta user.">
+    <div class="grid gap-3">
+      <AppInput v-model="draftName" label="Name" placeholder="e.g. Aso-Oke Atelier" />
+      <AppInput v-model="draftOrigin" label="Origin (optional)" placeholder="Lagos, Nigeria" />
+      <div>
+        <label class="block text-[12px] font-bold text-ink-2 mb-1.5">Bio (optional)</label>
+        <textarea
+          v-model="draftBio"
+          rows="3"
+          placeholder="Short note shown on the public design page."
+          class="w-full bg-white border border-line rounded-card px-3.5 py-2.5 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20 resize-none"
+        />
+      </div>
+    </div>
+    <AppButton variant="primary" class="mt-4" :disabled="!canSave" :loading="saving" @click="save">
+      Save designer
+    </AppButton>
+  </AppBottomSheet>
+</template>

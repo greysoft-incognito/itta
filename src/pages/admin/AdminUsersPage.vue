@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { RouterLink, useRouter } from 'vue-router';
 import { usePagination } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
@@ -51,7 +51,15 @@ function open (id: string): void {
 
 <template>
   <section class="px-8 py-6">
-    <h1 class="font-display text-2xl font-extrabold text-navy-1 mb-4">Users</h1>
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="font-display text-2xl font-extrabold text-navy-1">Users</h1>
+      <RouterLink
+        to="/admin/users/new"
+        class="bg-gold text-navy-1 font-extrabold text-sm px-4 py-2 rounded-btn hover:bg-gold/90 transition-colors"
+      >
+        + Create user
+      </RouterLink>
+    </div>
 
     <div class="flex gap-3 mb-4">
       <input

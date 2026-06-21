@@ -58,15 +58,18 @@ watch(
   () => syncGamification(),
 );
 
-setUnauthorizedHandler(() => {
+// Frontend-only demo sessions (e.g. curator) live on a sentinel token the
+// backend rejects — any peripheral request (notifications, gamification)
+// would otherwise 401 and sign us out. Swallow those silently while a demo
+// session is active.
+function handleUnauthorized() {
+  if (auth.isDemoSession) return;
   clearToken();
   router.replace({ name: 'auth.login' });
-});
+}
 
-setAxiosUnauthorizedHandler(() => {
-  clearToken();
-  router.replace({ name: 'auth.login' });
-});
+setUnauthorizedHandler(handleUnauthorized);
+setAxiosUnauthorizedHandler(handleUnauthorized);
 </script>
 
 <template>

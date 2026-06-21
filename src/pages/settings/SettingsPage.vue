@@ -1,19 +1,34 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import { useAuthStore } from '@/stores/auth';
+import type { UserRole } from '@/types/domain';
 
 const auth = useAuthStore();
 const APP_VERSION = 'v0.1.0';
 
-const rows = [
+interface SettingsRow {
+  icon: string;
+  label: string;
+  sub: string;
+  to: string;
+  /** Roles this row applies to. Omitted = visible to everyone. */
+  roles?: UserRole[];
+}
+
+// Source of truth for the settings menu. The curator role (internal team,
+// admin-provisioned) doesn't transact, can't link a second account, has no
+// KYC tier or subscription — only universal account chrome applies.
+const ROWS: SettingsRow[] = [
   {
     icon: 'bag',
     label: 'My purchases',
     sub: 'Marketplace orders & payment',
     to: '/purchases',
+    roles: ['client', 'creator', 'seller'],
   },
   {
     icon: 'pencil',
@@ -24,14 +39,16 @@ const rows = [
   {
     icon: 'switch',
     label: 'Linked accounts',
-    sub: 'Switch between Client and Creator',
+    sub: 'Switch between Client, Creator, Seller',
     to: '/settings/accounts',
+    roles: ['client', 'creator', 'seller'],
   },
   {
     icon: 'check',
     label: 'Verification (KYC)',
     sub: 'Verify your identity to unlock more',
     to: '/settings/verification',
+    roles: ['client', 'creator', 'seller'],
   },
   {
     icon: 'user',
@@ -50,6 +67,7 @@ const rows = [
     label: 'Itta Plus / Pro',
     sub: 'Subscription & billing',
     to: '/settings/subscription',
+    roles: ['client', 'creator', 'seller'],
   },
   { icon: 'globe', label: 'Region & currency', sub: 'Nigeria · NGN', to: '/settings/region' },
   {
@@ -60,6 +78,18 @@ const rows = [
   },
   { icon: 'info', label: 'About Itta', sub: 'Terms, help, version', to: '/settings/about' },
 ];
+
+const rows = computed(() =>
+  ROWS.filter((r) => !r.roles || (auth.role && r.roles.includes(auth.role))),
+);
+
+const roleLabel = computed(() => {
+  if (auth.role === 'client') return 'Client';
+  if (auth.role === 'creator') return 'Creator';
+  if (auth.role === 'seller') return 'Seller';
+  if (auth.role === 'curator') return 'Curator';
+  return '';
+});
 </script>
 
 <template>
@@ -71,7 +101,7 @@ const rows = [
     <div class="min-w-0 flex-1">
       <div class="text-sm font-bold text-ink-1 truncate">{{ auth.user.name }}</div>
       <div class="text-[11px] text-ink-3 truncate">
-        {{ auth.user.email }} · {{ auth.role === 'client' ? 'Client' : 'Creator' }}
+        {{ auth.user.email }} · {{ roleLabel }}
       </div>
     </div>
   </section>

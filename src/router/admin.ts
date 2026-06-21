@@ -20,6 +20,7 @@ export const adminRoutes: RouteRecordRaw = {
   children: [
     { path: '', name: 'admin.dashboard', component: () => import('@/pages/admin/AdminDashboardPage.vue') },
     { path: 'users', name: 'admin.users', component: () => import('@/pages/admin/AdminUsersPage.vue') },
+    { path: 'users/new', name: 'admin.user.create', component: () => import('@/pages/admin/AdminUserCreatePage.vue') },
     { path: 'users/:id', name: 'admin.user', component: () => import('@/pages/admin/AdminUserDetailPage.vue') },
     { path: 'reports', name: 'admin.reports', component: () => import('@/pages/admin/AdminReportsPage.vue') },
     { path: 'reports/:id', name: 'admin.report', component: () => import('@/pages/admin/AdminReportDetailPage.vue') },

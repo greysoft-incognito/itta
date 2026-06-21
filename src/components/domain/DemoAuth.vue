@@ -9,7 +9,7 @@
       </span>
       <span class="text-[11px] text-ink-3 font-semibold">One-tap demo accounts</span>
     </div>
-    <div class="grid grid-cols-4 gap-2">
+    <div class="grid grid-cols-5 gap-2">
       <button
         type="button"
         :disabled="!!demoLoading || loading"
@@ -40,12 +40,13 @@ const accounts = [
   { email: 'client@itta.demo.ng', password: 'password', role: 'client', label: 'Client' },
   { email: 'creator@itta.demo.ng', password: 'password', role: 'creator', label: 'Creator' },
   { email: 'seller@itta.demo.ng', password: 'password', role: 'seller', label: 'Seller' },
+  { email: 'curator@itta.demo.ng', password: 'password', role: 'curator', label: 'Curator' },
   { email: 'superadmin@itta.demo.ng', password: 'password', role: 'client', label: 'Admin' },
 ] as const;
 
 const { loading, demoLoading } = defineProps<{
   loading?: boolean;
-  demoLoading?: 'creator' | 'client' | 'seller' | 'admin' | null;
+  demoLoading?: 'creator' | 'client' | 'seller' | 'curator' | 'admin' | null;
 }>();
 
 defineEmits<{

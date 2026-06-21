@@ -423,6 +423,23 @@ export const adminApi = {
     );
   },
 
+  // Admin-side user creation. Used to provision internal roles (curator,
+  // future moderator types) the public sign-up flow does not expose.
+  // Backend should send a temporary-password email on success.
+  createUser (payload: {
+    name: string;
+    email: string;
+    role: import('@/types/domain').UserRole;
+    location?: string;
+    notes?: string;
+  }) {
+    return alova.Post<AdminUser, ApiResponse<AdminUser>>(
+      '/admin/users',
+      payload,
+      { transform: unwrap },
+    );
+  },
+
   // ── Reports + content takedown ──
   reports (params: Params) {
     return alova.Get<Paginated<AdminReport>>('/admin/reports', { params });

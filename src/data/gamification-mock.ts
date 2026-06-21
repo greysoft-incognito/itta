@@ -413,4 +413,22 @@ export const DEMO_SEED: Record<UserRole, DemoSeed> = {
       rating: 4.7,
     },
   },
+  // Curator is an internal role with no gamification ladder; the seed is
+  // present only so DEMO_SEED stays exhaustive over UserRole.
+  curator: {
+    coins: 0,
+    xp: 0,
+    streakCurrent: 0,
+    streakLongest: 0,
+    freezes: 0,
+    stats: {
+      completedOrders: 0,
+      paidOrders: 0,
+      reviewsLeft: 0,
+      fiveStarReviews: 0,
+      referralsConverted: 0,
+      reliability: 0,
+      rating: 0,
+    },
+  },
 };

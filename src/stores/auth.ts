@@ -3,6 +3,7 @@ import { defineStore } from 'pinia';
 import type {
   Client,
   Creator,
+  Curator,
   Seller,
   UserRole,
   User,
@@ -20,6 +21,11 @@ export const useAuthStore = defineStore(
     const authUser = ref<User | null>(null);
     const activeRole = ref<UserRole | null>(null);
     const initialised = ref(false);
+    // True when the active session was synthesised client-side (e.g. the
+    // curator demo). The global 401 handler reads this and skips the
+    // sign-out, so backend routes that the demo's sentinel token can't reach
+    // (notifications, gamification, /me) don't kick us off the surface.
+    const isDemoSession = ref(false);
 
     const isAuthenticated = computed<boolean>(() => {
       return !!token.value && !!authUser.value && !!activeRole.value;
@@ -38,7 +44,7 @@ export const useAuthStore = defineStore(
       );
     });
 
-    const user = computed<Client | Creator | Seller | null>(() => {
+    const user = computed<Client | Creator | Seller | Curator | null>(() => {
       return currentAccount.value?.user ?? null;
     });
 
@@ -69,6 +75,10 @@ export const useAuthStore = defineStore(
       return role.value === 'seller';
     });
 
+    const isCurator = computed<boolean>(() => {
+      return role.value === 'curator';
+    });
+
     /**
      * Profiles the user owns; also what the account switcher lists.
      */
@@ -82,6 +92,8 @@ export const useAuthStore = defineStore(
     const linkableRoles = computed<UserRole[]>(() => {
       const have = new Set(linkedAccounts.value.map((a) => a.role));
 
+      // Curator is admin-provisioned only — users cannot self-link a curator
+      // account from settings. Only the consumer-facing roles are linkable.
       return (['client', 'creator', 'seller'] as UserRole[]).filter((r) => !have.has(r));
     });
 
@@ -108,10 +120,17 @@ export const useAuthStore = defineStore(
       activeRole.value = session.activeRole;
     }
 
+    function setDemoSession (session: Session) {
+      authUser.value = session.user;
+      activeRole.value = session.activeRole;
+      isDemoSession.value = true;
+    }
+
     function clear () {
       token.value = null;
       authUser.value = null;
       activeRole.value = null;
+      isDemoSession.value = false;
     }
 
     function initialise () {
@@ -122,6 +141,7 @@ export const useAuthStore = defineStore(
       if (role.value === 'client') return '/client';
       if (role.value === 'creator') return '/creator';
       if (role.value === 'seller') return '/seller';
+      if (role.value === 'curator') return '/curator';
 
       return '/';
     }
@@ -188,17 +208,17 @@ export const useAuthStore = defineStore(
     function setSubscriber (value: boolean) {
       if (!authUser.value) return;
 
-      authUser.value.profiles = authUser.value.profiles.map((a) =>
-        a.role === activeRole.value
-          ? {
-            ...a,
-            user:
-              a.role === 'creator' || a.role === 'seller'
-                ? { ...a.user, proSubscriber: value }
-                : { ...a.user, plusSubscriber: value },
-          }
-          : a,
-      );
+      authUser.value.profiles = authUser.value.profiles.map((a) => {
+        if (a.role !== activeRole.value) return a;
+        if (a.role === 'curator') return a; // curator has no subscription tier
+        return {
+          ...a,
+          user:
+            a.role === 'creator' || a.role === 'seller'
+              ? { ...a.user, proSubscriber: value }
+              : { ...a.user, plusSubscriber: value },
+        };
+      });
     }
 
     async function switchAccount (accountId: string) {
@@ -241,6 +261,7 @@ export const useAuthStore = defineStore(
       authUser,
       activeRole,
       initialised,
+      isDemoSession,
 
       isAuthenticated,
       currentAccount,
@@ -251,6 +272,7 @@ export const useAuthStore = defineStore(
       isClient,
       isCreator,
       isSeller,
+      isCurator,
       linkedAccounts,
       linkableRoles,
       activeAccountId,
@@ -258,6 +280,7 @@ export const useAuthStore = defineStore(
 
       setToken,
       setSession,
+      setDemoSession,
       clear,
       initialise,
       dashboardPath,
@@ -273,7 +296,7 @@ export const useAuthStore = defineStore(
   {
     persist: {
       key: 'itta.auth.v4',
-      pick: ['token', 'authUser', 'activeRole'],
+      pick: ['token', 'authUser', 'activeRole', 'isDemoSession'],
     },
   },
 );

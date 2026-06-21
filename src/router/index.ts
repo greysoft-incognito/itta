@@ -342,6 +342,36 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
+  // ─── Curator (internal team; design library ingestion) ─────────────────────
+  {
+    path: '/curator',
+    component: () => import('@/layouts/CuratorLayout.vue'),
+    meta: { requiresAuth: true, role: 'curator' },
+    children: [
+      { path: '', name: 'curator.home', component: () => import('@/pages/curator/CuratorHomePage.vue') },
+      {
+        path: 'submit',
+        name: 'curator.submit',
+        component: () => import('@/pages/curator/CuratorSubmitPage.vue'),
+      },
+      {
+        path: 'library',
+        name: 'curator.library',
+        component: () => import('@/pages/curator/CuratorLibraryPage.vue'),
+      },
+      {
+        path: 'library/:id',
+        name: 'curator.submission',
+        component: () => import('@/pages/curator/CuratorSubmissionDetailPage.vue'),
+      },
+      {
+        path: 'designers',
+        name: 'curator.designers',
+        component: () => import('@/pages/curator/CuratorDesignersPage.vue'),
+      },
+    ],
+  },
+
   // ─── Admin-mediated dispute threads (replaces direct messaging) ─────────────
   {
     path: '/client/orders/:id/dispute',
