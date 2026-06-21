@@ -424,6 +424,86 @@ Mirrors the seller payout shape (see #23) so the `/creator/payouts` page, the Cr
 
 ---
 
+## 🟡 Curator role (new — internal team)
+
+### 26. Curator as fourth first-class role + admin-only provisioning
+
+Curators ingest designs into the public discovery library — they don't transact. The role is **admin-provisioned only**: it is NOT in the public sign-up flow (`/auth/register`) and NOT in the self-link UI (`linkableRoles` excludes it in `src/stores/auth.ts`).
+
+- Extend role vocabulary (see #2): `Rule::in(['client', 'creator', 'seller', 'curator'])`.
+- Reject `role = 'curator'` on `POST /auth/register`.
+- New endpoint `POST /admin/users` provisions any role from the admin dashboard — see #29 below.
+
+The `Curator` shape (see `src/types/domain.ts`) is intentionally tiny: `submissionsCount` + `approvedCount`. Identity / KYC reuses the multi-account model — a single Person may hold a curator account alongside client/creator/seller.
+
+---
+
+### 27. Curator submission endpoints
+
+The submit form, library page, and submission detail bind against alova Methods in `src/services/api/curator.ts`.
+
+| Endpoint                                  | Purpose                                    | Notes                                                                                                                            |
+| ----------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /me/curator/stats`                   | Dashboard counters                         | Returns `{ pending, approved, rejected, totalSubmissions }`                                                                      |
+| `GET /me/curator/submissions?status=`     | Curator's own submission queue, paginated  | Filter: `pending` / `approved` / `rejected` / omitted                                                                            |
+| `GET /me/curator/submissions/:id`         | Single submission detail                   | Returns full `CuratorSubmission` shape incl. `rejectionReason` when applicable                                                   |
+| `POST /me/curator/submissions`            | Queue a new submission for moderation      | Body: `{ title, images[], category, subCategory?, designerId?, designerName, notes? }`. Images are already-uploaded URLs.        |
+| `PATCH /me/curator/submissions/:id`       | Edit a pending submission                  | Reject if status ≠ `pending`                                                                                                     |
+| `DELETE /me/curator/submissions/:id`      | Curator withdraws a pending submission     | Reject if status ≠ `pending`                                                                                                     |
+
+**Moderation flow:** Submissions enter as `pending`. Admin reviews on `/admin/listings` (or a dedicated `/admin/curator-queue`). Approval projects the submission into the public `Design` library; rejection stamps `rejectionReason` so the curator sees moderator feedback.
+
+**Image upload:** Curators upload through the existing `POST /me/uploads` endpoint (axios FormData), then send URL strings here — same pattern as every other image flow.
+
+---
+
+### 28. Fashion designer registry
+
+Designers are attribution metadata for curator submissions — they are NOT Itta platform users. Distinct from `Creator` (tailors) and `Seller` (vendors).
+
+| Endpoint                              | Purpose                                | Notes                                                                                                          |
+| ------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `GET /curator/designers?search=`      | Autocomplete the submit form dropdown  | Paginated. Returns `FashionDesigner[]`: `{ id, name, origin?, bio? }`                                          |
+| `GET /curator/designers/:id`          | Designer profile                       | Public — design detail pages link here for attribution                                                         |
+| `POST /curator/designers`             | Curator adds a new designer            | Body: `{ name, origin?, bio? }`. Backend dedupes case-insensitively on `name`                                  |
+
+On a submission with `designerId = null` and a free-text `designerName`, the backend should also create-or-find the designer entry so future submissions can pick it from the dropdown.
+
+---
+
+### 29.x Unify the audience-tag field on Design / SewPost / MarketProduct
+
+The frontend now writes a single `targetGender: 'female' | 'male' | 'unisex'` field on every create / edit surface (design, market product, sew-post, curator submission). Backend currently has:
+
+- `Design.audience: 'men' | 'women' | 'kids' | 'unisex'` (deprecated shape)
+- No `targetGender` on `SewPost`
+- `MarketProduct` shape unconfirmed
+
+**Action:**
+
+- Add `target_gender enum('female', 'male', 'unisex')` to `designs`, `sew_posts`, `market_products`, and `curator_submissions`. Migrate `designs.audience` (`men` → `male`, `women` → `female`, `kids` → `unisex`, `unisex` → `unisex`).
+- Accept both `targetGender` and the legacy `audience` on `POST /designs` for one release; emit only `targetGender` from now on. Drop `audience` after the release window.
+- Project `submission.target_gender` onto the public `Design` row when a curator submission is approved.
+
+**Frontend posture:** All write paths already send `targetGender`. Read paths fall back to `'unisex'` if the field is missing, so a backend lag is invisible to users — no items disappear, they just behave as unisex until tagged.
+
+---
+
+### 29. Admin-side user provisioning
+
+| Endpoint              | Purpose                                          | Notes                                                                                                                                                |
+| --------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /admin/users`   | Provision a new account of any role              | Body: `{ name, email, role: 'client'\|'creator'\|'seller'\|'curator', location?, notes? }`. Returns `AdminUser`. Sends a temporary-password email.    |
+
+This is the only way a `curator` row gets created. The admin UI is at `/admin/users/new`; the role picker exposes all four roles. Backend should:
+
+- Validate role against the same enum used everywhere (`'client' | 'creator' | 'seller' | 'curator'`).
+- Generate a strong temporary password, store hashed, email the cleartext to the user with a "must change on first login" flag.
+- Require `users.manage` permission (already gated in the admin store).
+- Audit-log the creation with the admin actor + role.
+
+---
+
 ## ✅ Done
 
 _(Nothing yet — backend hasn't picked up any items from this list.)_
