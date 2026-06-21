@@ -154,6 +154,7 @@ void error;
       <PhotoUploader
         v-model="photos"
         :max="3"
+        kind="milestone"
         label="Photos (optional)"
         hint="Show off the finished piece, boosts trust for future customers."
         @update:refs="(refs) => (photoRefs = refs)"

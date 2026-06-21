@@ -75,8 +75,9 @@ function submit() {
         v-model="photos"
         :initial-refs="initialPhotos"
         :max="6"
+        kind="design"
         label="Photos"
-        hint="First photo is the cover. Up to 6."
+        hint="First photo is the cover. Up to 6 portrait photos."
         @update:refs="(refs) => (photoRefs = refs)"
       />
 

@@ -297,6 +297,7 @@ function goBack() {
       <PhotoUploader
         v-model="openingPhotos"
         :max="4"
+        kind="dispute"
         label="Photos (optional)"
         hint="Show the issue if it's visual. Up to 4 photos."
         @update:refs="(refs) => (openingPhotoRefs = refs)"
@@ -430,6 +431,7 @@ function goBack() {
         v-if="showPhotoUploader"
         v-model="replyPhotos"
         :max="3"
+        kind="dispute"
         label=""
         class="px-2 pb-2"
         @update:refs="(refs) => (replyPhotoRefs = refs)"

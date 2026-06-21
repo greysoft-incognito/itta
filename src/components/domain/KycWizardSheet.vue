@@ -202,6 +202,7 @@ const stepTitle = computed(() => {
       <PhotoUploader
         v-model="selfie"
         :max="1"
+        kind="selfie"
         label="Take a clear selfie"
         hint="Face well lit, no sunglasses or hats. We compare against your ID."
         @update:refs="(refs) => (selfieRefs = refs)"

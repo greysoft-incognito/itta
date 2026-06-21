@@ -145,8 +145,8 @@ const startingPriceHint = computed(() => {
       <PhotoUploader
         v-model="avatarImages"
         :max="1"
+        kind="avatar"
         :uploader="uploadAvatar"
-        hint="One photo. JPG / PNG."
         @update:model-value="markDirty"
       />
     </div>

@@ -365,8 +365,9 @@ const budgetLabel = computed(() =>
       <PhotoUploader
         v-model="images"
         :max="4"
+        kind="sew-post"
         label="Upload photos"
-        hint="Up to 4 images. Tap an image to remove."
+        hint="Up to 4 portrait photos. Tap an image to remove."
         @update:refs="(refs) => (imageRefs = refs)"
       />
 

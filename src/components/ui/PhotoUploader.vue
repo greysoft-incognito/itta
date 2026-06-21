@@ -1,6 +1,14 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+// Multi-image uploader. Each picked file is routed through the shared
+// ImageCropperSheet (aspect + min-dimensions enforced from MediaSpec), then
+// the cropped File is shipped to the upload endpoint via uploadsApi.image
+// (FormData/multipart on the axios Alova instance). The model holds the
+// stored media URLs; refs ({id,url}) are emitted alongside for callers that
+// submit ids.
+import { computed, ref, watch } from 'vue';
 import { uploadsApi, type UploadedImage } from '@/services/api/uploads';
+import ImageCropperSheet from '@/components/ui/ImageCropperSheet.vue';
+import { MEDIA_SPECS, readAsDataUrl, validateFile, type MediaKind } from '@/utils/media-spec';
 
 interface Props {
   modelValue: string[];
@@ -15,8 +23,10 @@ interface Props {
   uploader?: (file: File) => Promise<UploadedImage>;
   /** Known { id, url } for pre-existing images (edit screens) so their ids survive. */
   initialRefs?: { id?: string; url: string }[];
+  /** Media spec to enforce (aspect, min dimensions, output quality). Defaults to 'design'. */
+  kind?: MediaKind;
 }
-const props = withDefaults(defineProps<Props>(), { max: 4 });
+const props = withDefaults(defineProps<Props>(), { max: 4, kind: 'design' });
 const emit = defineEmits<{
   'update:modelValue': [v: string[]];
   // Aligned media references for callers that submit ids (e.g. review photos).
@@ -29,8 +39,15 @@ const error = ref('');
 // Remembers the media id for each uploaded URL so we can emit {id,url} refs.
 const urlToId = new Map<string, string>();
 
-// Keep the id-bearing refs in step with the URL model (uploads, removals, and
-// pre-existing images seeded via `initialRefs`).
+// Cropper sheet state.
+const cropperOpen = ref(false);
+const cropperSource = ref<string | null>(null);
+const cropperFilename = ref<string | null>(null);
+
+const spec = computed(() => MEDIA_SPECS[props.kind]);
+const effectiveHint = computed(() => props.hint ?? spec.value.hint);
+
+// Keep the id-bearing refs in step with the URL model.
 watch(
   [() => props.modelValue, () => props.initialRefs],
   () => {
@@ -46,28 +63,43 @@ function defaultUploader(file: File): Promise<UploadedImage> {
 
 async function pick(event: Event) {
   const input = event.target as HTMLInputElement;
-  const files = Array.from(input.files ?? []);
+  const file = input.files?.[0];
   input.value = '';
-  if (!files.length) return;
+  if (!file) return;
 
-  const remaining = props.max - props.modelValue.length - uploading.value;
-  const allowed = files.slice(0, Math.max(0, remaining));
-  if (!allowed.length) return;
+  // No room? Just stop here.
+  if (props.modelValue.length + uploading.value >= props.max) return;
+
+  const err = validateFile(file, spec.value);
+  if (err) {
+    error.value = err;
+    return;
+  }
 
   error.value = '';
-  const upload = props.uploader ?? defaultUploader;
-  uploading.value += allowed.length;
+  try {
+    cropperSource.value = await readAsDataUrl(file);
+    cropperFilename.value = file.name;
+    cropperOpen.value = true;
+  } catch {
+    error.value = 'Could not read that file — please try again.';
+  }
+}
 
-  for (const file of allowed) {
-    try {
-      const media = await upload(file);
-      urlToId.set(media.url, media.id);
-      emit('update:modelValue', [...props.modelValue, media.url]);
-    } catch {
-      error.value = 'Could not upload that image — please try again.';
-    } finally {
-      uploading.value -= 1;
-    }
+async function onCropped(file: File) {
+  if (props.modelValue.length + uploading.value >= props.max) return;
+  const upload = props.uploader ?? defaultUploader;
+  uploading.value += 1;
+  try {
+    const media = await upload(file);
+    urlToId.set(media.url, media.id);
+    emit('update:modelValue', [...props.modelValue, media.url]);
+  } catch {
+    error.value = 'Could not upload that image — please try again.';
+  } finally {
+    uploading.value -= 1;
+    cropperSource.value = null;
+    cropperFilename.value = null;
   }
 }
 
@@ -81,6 +113,8 @@ function removeAt(i: number) {
 function openPicker() {
   fileInput.value?.click();
 }
+
+const tileAspect = computed(() => ({ aspectRatio: String(spec.value.aspect) }));
 </script>
 
 <template>
@@ -93,7 +127,8 @@ function openPicker() {
       <div
         v-for="(src, i) in modelValue"
         :key="i"
-        class="relative aspect-square rounded-[12px] overflow-hidden bg-warm"
+        class="relative rounded-[12px] overflow-hidden bg-warm"
+        :style="tileAspect"
       >
         <img :src="src" alt="" class="w-full h-full object-cover" />
         <button
@@ -109,14 +144,16 @@ function openPicker() {
       <div
         v-for="n in uploading"
         :key="`up-${n}`"
-        class="aspect-square rounded-[12px] bg-warm grid place-items-center"
+        class="rounded-[12px] bg-warm grid place-items-center"
+        :style="tileAspect"
       >
         <span class="w-5 h-5 rounded-full border-2 border-gold border-t-transparent animate-spin" />
       </div>
       <button
         v-if="modelValue.length + uploading < max"
         type="button"
-        class="aspect-square rounded-[12px] border-2 border-dashed border-line bg-white grid place-items-center hover:border-gold hover:bg-gold-light/30 transition-colors"
+        class="rounded-[12px] border-2 border-dashed border-line bg-white grid place-items-center hover:border-gold hover:bg-gold-light/30 transition-colors"
+        :style="tileAspect"
         @click="openPicker"
       >
         <div class="text-center">
@@ -129,14 +166,21 @@ function openPicker() {
       </button>
     </div>
     <p v-if="error" class="text-[10px] text-coral mt-1.5">{{ error }}</p>
-    <p v-else-if="hint" class="text-[10px] text-ink-3 mt-1.5">{{ hint }}</p>
+    <p v-else-if="effectiveHint" class="text-[10px] text-ink-3 mt-1.5">{{ effectiveHint }}</p>
     <input
       ref="fileInput"
       type="file"
       accept="image/jpeg,image/png,image/webp"
-      multiple
       class="hidden"
       @change="pick"
+    />
+
+    <ImageCropperSheet
+      v-model="cropperOpen"
+      :source="cropperSource"
+      :filename="cropperFilename"
+      :kind="kind"
+      @cropped="onCropped"
     />
   </div>
 </template>

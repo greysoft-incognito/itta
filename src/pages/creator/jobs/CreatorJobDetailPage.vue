@@ -285,6 +285,7 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
         <PhotoUploader
           v-model="photoInput"
           :max="4"
+          kind="milestone"
           label="Photos (optional)"
           hint="Snap progress photos so the customer can see the work as it happens."
           @update:refs="(refs) => (photoRefs = refs)"
