@@ -4,7 +4,7 @@ import { RouterLink, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import HomeGamificationCard from '@/components/gamification/HomeGamificationCard.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import { creatorInboxApi, type CreatorInboxItem } from '@/services/api/creator-inbox';
@@ -50,69 +50,65 @@ const completedThisMonth = computed(() => 12);
 </script>
 
 <template>
-  <!-- Hero -->
-  <section
-    class="relative px-5 pt-12 pb-6 overflow-hidden text-white"
-    style="background: linear-gradient(155deg, #0d1b2a, #1b2d45 55%, #2e4057)"
-  >
-    <HeroDecor tone="mixed" />
-    <div class="relative z-10 flex items-center justify-between mb-4">
-      <AppLogo tone="light" :height="32" />
-      <div class="flex gap-2">
-        <RouterLink
-          to="/search"
-          class="w-9 h-9 rounded-full bg-white/10 grid place-items-center"
-          aria-label="Search"
+  <!-- Hero (sticky scroll-fade header via HeroShell) -->
+  <HeroShell :show-back="false" decor-tone="mixed">
+    <template #leading="{ dark }">
+      <AppLogo :tone="dark ? 'dark' : 'light'" :height="32" />
+    </template>
+    <template #action="{ dark }">
+      <RouterLink
+        to="/search"
+        :class="['w-9 h-9 rounded-full grid place-items-center transition-colors', dark ? 'bg-navy-1/10' : 'bg-white/10']"
+        aria-label="Search"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          :class="['w-4 h-4 fill-none', dark ? 'stroke-navy-1' : 'stroke-white']"
+          stroke-width="2"
+          stroke-linecap="round"
         >
-          <svg
-            viewBox="0 0 24 24"
-            class="w-4 h-4 stroke-white fill-none"
-            stroke-width="2"
-            stroke-linecap="round"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-        </RouterLink>
-        <RouterLink
-          to="/creator/notifications"
-          class="relative w-9 h-9 rounded-full bg-white/10 grid place-items-center"
-          aria-label="Notifications"
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </RouterLink>
+      <RouterLink
+        to="/creator/notifications"
+        :class="['relative w-9 h-9 rounded-full grid place-items-center transition-colors', dark ? 'bg-navy-1/10' : 'bg-white/10']"
+        aria-label="Notifications"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          :class="['w-4 h-4 fill-none', dark ? 'stroke-navy-1' : 'stroke-white']"
+          stroke-width="2"
+          stroke-linecap="round"
         >
-          <svg
-            viewBox="0 0 24 24"
-            class="w-4 h-4 stroke-white fill-none"
-            stroke-width="2"
-            stroke-linecap="round"
-          >
-            <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
-            <path d="M13.73 21a2 2 0 01-3.46 0" />
-          </svg>
-          <span
-            v-if="unread > 0"
-            class="absolute top-1 right-1 w-2 h-2 rounded-full bg-coral border-2 border-navy-2"
-          />
-        </RouterLink>
-        <RouterLink
-          to="/creator/profile"
-          class="w-9 h-9 rounded-full bg-gold grid place-items-center"
-          aria-label="Profile"
-        >
-          <span class="text-[11px] font-extrabold text-navy-1 font-display">
-            {{
-              (auth.user?.name ?? 'F')
-                .split(' ')
-                .map((n) => n[0])
-                .slice(0, 2)
-                .join('')
-                .toUpperCase()
-            }}
-          </span>
-        </RouterLink>
-      </div>
-    </div>
+          <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 01-3.46 0" />
+        </svg>
+        <span
+          v-if="unread > 0"
+          class="absolute top-1 right-1 w-2 h-2 rounded-full bg-coral border-2 border-white"
+        />
+      </RouterLink>
+      <RouterLink
+        to="/creator/profile"
+        class="w-9 h-9 rounded-full bg-gold grid place-items-center"
+        aria-label="Profile"
+      >
+        <span class="text-[11px] font-extrabold text-navy-1 font-display">
+          {{
+            (auth.user?.name ?? 'F')
+              .split(' ')
+              .map((n) => n[0])
+              .slice(0, 2)
+              .join('')
+              .toUpperCase()
+          }}
+        </span>
+      </RouterLink>
+    </template>
 
-    <div class="relative z-10">
+    <div>
       <div class="text-xs text-white/60">Welcome back,</div>
       <div class="font-display text-2xl font-extrabold mt-0.5">
         {{ auth.user?.name?.split(' ')[0] ?? 'Creator' }}
@@ -120,12 +116,12 @@ const completedThisMonth = computed(() => 12);
     </div>
 
     <!-- Gamification moment (one tile, no carousel) -->
-    <div class="relative z-10 mt-4">
+    <div class="mt-4">
       <HomeGamificationCard tone="dark" />
     </div>
 
     <!-- Earnings strip -->
-    <div class="relative z-10 grid grid-cols-3 gap-2.5 mt-5">
+    <div class="grid grid-cols-3 gap-2.5 mt-5">
       <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
         <div class="text-base font-extrabold font-display">{{ jobs.length }}</div>
         <div class="text-[9px] text-white/40 font-semibold tracking-wider">ACTIVE</div>
@@ -144,7 +140,7 @@ const completedThisMonth = computed(() => 12);
         <div class="text-[9px] text-gold/70 font-semibold tracking-wider">PAYABLE</div>
       </RouterLink>
     </div>
-  </section>
+  </HeroShell>
 
   <!-- Quick actions, full-bleed 2-col grid with shared hairlines -->
   <div class="grid grid-cols-2 bg-white border-b border-line/50 divide-x divide-y divide-line/50">

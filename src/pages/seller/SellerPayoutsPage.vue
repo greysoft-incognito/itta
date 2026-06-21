@@ -3,8 +3,7 @@
 // address required for bank payouts). Pending / paid history.
 import { computed, ref } from 'vue';
 import { useRequest } from '@/services/alova';
-import BackButton from '@/components/layout/BackButton.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
@@ -82,18 +81,8 @@ function statusTone(s: SellerWithdrawal['status']): string {
 </script>
 
 <template>
-  <!-- Hero -->
-  <section
-    class="relative overflow-hidden text-white px-5 pt-12 pb-6"
-    style="background: linear-gradient(155deg, #0d1b2a, #1b2d45 55%, #2e4057)"
-  >
-    <HeroDecor tone="mixed" />
-    <div class="relative z-10 flex items-center justify-between mb-3.5">
-      <BackButton fallback="/seller" tone="dark" />
-      <h1 class="text-base font-bold">Payouts</h1>
-      <span class="w-9 h-9" />
-    </div>
-    <div class="relative z-10">
+  <HeroShell title="Payouts" back-fallback="/seller" decor-tone="mixed">
+    <div>
       <div class="text-[10px] font-bold text-white/40 tracking-wider">AVAILABLE</div>
       <div class="font-display text-4xl font-extrabold mt-1 text-gold tabular-nums">
         {{ formatNaira(balance?.available ?? 0) }}
@@ -103,7 +92,7 @@ function statusTone(s: SellerWithdrawal['status']): string {
         Lifetime: {{ formatNaira(balance?.lifetime ?? 0, { compact: true }) }}
       </div>
     </div>
-  </section>
+  </HeroShell>
 
   <section class="px-5 py-4">
     <AppButton

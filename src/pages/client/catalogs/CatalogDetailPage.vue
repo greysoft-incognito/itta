@@ -68,7 +68,10 @@ function viewCreator() {
 
   <template v-else-if="catalog">
     <!-- Hero header -->
-    <section class="relative px-5 pt-12 pb-5 overflow-hidden bg-warm">
+    <section
+      class="relative px-5 pb-5 overflow-hidden bg-warm"
+      style="padding-top: max(0.875rem, env(safe-area-inset-top))"
+    >
       <img
         :src="landscapeImage(`cover-${catalog.id}`)"
         :alt="catalog.name"

@@ -5,13 +5,14 @@ import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import AppLogo from '@/components/ui/AppLogo.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import IconBell from '@/components/icons/IconBell.vue';
 import { sellerProductsApi } from '@/services/api/sellers';
 import { sellerOrdersApi } from '@/services/api/seller-orders';
 import { sellerPayoutsApi } from '@/services/api/seller-payouts';
 import { useAuthStore } from '@/stores/auth';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
+import { marketImageFor } from '@/utils/images';
 import type { Seller } from '@/types/domain';
 
 const auth = useAuthStore();
@@ -46,33 +47,29 @@ const initials = computed(() =>
 </script>
 
 <template>
-  <!-- Hero -->
-  <section
-    class="relative px-5 pt-12 pb-6 overflow-hidden text-white"
-    style="background: linear-gradient(155deg, #0d1b2a, #1b2d45 55%, #2e4057)"
-  >
-    <HeroDecor tone="mixed" />
-    <div class="relative z-10 flex items-center justify-between mb-4">
-      <AppLogo tone="light" :height="32" />
-      <div class="flex gap-2">
-        <RouterLink
-          to="/seller/notifications"
-          class="relative w-9 h-9 rounded-full bg-white/10 grid place-items-center hover:bg-white/15 transition-colors"
-          aria-label="Notifications"
-        >
-          <IconBell :size="16" class="text-white" />
-        </RouterLink>
-        <RouterLink
-          to="/seller/profile"
-          class="w-9 h-9 rounded-full bg-gold grid place-items-center"
-          aria-label="Profile"
-        >
-          <span class="text-[11px] font-extrabold text-navy-1 font-display">{{ initials }}</span>
-        </RouterLink>
-      </div>
-    </div>
+  <!-- Hero (sticky scroll-fade header via HeroShell) -->
+  <HeroShell :show-back="false" decor-tone="mixed">
+    <template #leading="{ dark }">
+      <AppLogo :tone="dark ? 'dark' : 'light'" :height="32" />
+    </template>
+    <template #action="{ dark }">
+      <RouterLink
+        to="/seller/notifications"
+        :class="['relative w-9 h-9 rounded-full grid place-items-center transition-colors', dark ? 'bg-navy-1/10' : 'bg-white/10']"
+        aria-label="Notifications"
+      >
+        <IconBell :size="16" :class="dark ? 'text-navy-1' : 'text-white'" />
+      </RouterLink>
+      <RouterLink
+        to="/seller/profile"
+        class="w-9 h-9 rounded-full bg-gold grid place-items-center"
+        aria-label="Profile"
+      >
+        <span class="text-[11px] font-extrabold text-navy-1 font-display">{{ initials }}</span>
+      </RouterLink>
+    </template>
 
-    <div class="relative z-10">
+    <div>
       <div class="text-xs text-white/60">Welcome back,</div>
       <div class="font-display text-2xl font-extrabold mt-0.5">
         {{ me?.businessName ?? me?.name ?? 'Seller' }}
@@ -80,7 +77,7 @@ const initials = computed(() =>
     </div>
 
     <!-- Earnings strip -->
-    <div class="relative z-10 grid grid-cols-3 gap-2.5 mt-5">
+    <div class="grid grid-cols-3 gap-2.5 mt-5">
       <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
         <div class="text-base font-extrabold font-display">{{ liveCount }}</div>
         <div class="text-[9px] text-white/40 font-semibold tracking-wider">LIVE LISTINGS</div>
@@ -89,14 +86,17 @@ const initials = computed(() =>
         <div class="text-base font-extrabold font-display">{{ newOrders }}</div>
         <div class="text-[9px] text-white/40 font-semibold tracking-wider">NEW ORDERS</div>
       </div>
-      <div class="bg-gold/15 border border-gold/30 rounded-xl px-3 py-2.5 text-center">
+      <RouterLink
+        to="/seller/payouts"
+        class="bg-gold/15 border border-gold/30 rounded-xl px-3 py-2.5 text-center hover:bg-gold/20 transition-colors"
+      >
         <div class="text-base font-extrabold font-display text-gold">
           {{ formatNaira(payable, { compact: true }) }}
         </div>
         <div class="text-[9px] text-gold/70 font-semibold tracking-wider">PAYABLE</div>
-      </div>
+      </RouterLink>
     </div>
-  </section>
+  </HeroShell>
 
   <!-- Quick actions -->
   <div class="grid grid-cols-2 bg-white border-b border-line/50 divide-x divide-y divide-line/50">
@@ -239,8 +239,7 @@ const initials = computed(() =>
         class="rounded-card overflow-hidden bg-warm aspect-square relative group"
       >
         <img
-          v-if="p.imageUrl || p.images?.[0]"
-          :src="p.imageUrl ?? p.images?.[0]"
+          :src="marketImageFor(p)"
           :alt="p.name"
           loading="lazy"
           class="w-full h-full object-cover"

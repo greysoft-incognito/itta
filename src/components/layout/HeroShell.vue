@@ -56,10 +56,14 @@ const headerStyle = computed(() => ({
     ]"
     :style="headerStyle"
   >
-    <BackButton v-if="showBack" :fallback="backFallback" :tone="dark ? 'light' : 'dark'" />
-    <span v-else class="w-9 h-9" />
+    <div class="flex items-center min-w-0">
+      <slot name="leading" :dark="dark">
+        <BackButton v-if="showBack" :fallback="backFallback" :tone="dark ? 'light' : 'dark'" />
+        <span v-else class="w-9 h-9" />
+      </slot>
+    </div>
     <h1 v-if="title" class="text-base font-bold truncate max-w-[55%]">{{ title }}</h1>
-    <span v-else class="w-9 h-9" />
+    <span v-else-if="!$slots.leading" class="w-9 h-9" />
     <div class="flex items-center gap-2">
       <slot name="action" :dark="dark" />
       <span v-if="!$slots.action" class="w-9 h-9" />

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import BackButton from '@/components/layout/BackButton.vue';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import OrderCard from '@/components/domain/OrderCard.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -39,29 +38,22 @@ function goToOrder(id: string) {
 </script>
 
 <template>
-  <!-- Hero -->
-  <section
-    class="relative overflow-hidden text-white px-5 pt-12 pb-5"
-    style="background: linear-gradient(155deg, #0d1b2a 0%, #1b2d45 55%, #2e4057 130%)"
-  >
-    <HeroDecor />
-    <div class="relative z-10 flex items-center justify-between mb-3.5">
-      <BackButton fallback="/client" tone="dark" />
-      <h1 class="text-base font-bold">My orders</h1>
+  <HeroShell title="My orders" back-fallback="/client">
+    <template #action="{ dark }">
       <RouterLink
         to="/purchases"
-        class="w-9 h-9 grid place-items-center rounded-lg bg-white/[0.07] border border-white/10"
+        :class="['w-9 h-9 grid place-items-center rounded-lg border transition-colors', dark ? 'bg-navy-1/5 border-line' : 'bg-white/[0.07] border-white/10']"
         aria-label="Marketplace purchases"
         title="Marketplace purchases"
       >
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-white fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" :class="['w-4 h-4 fill-none', dark ? 'stroke-navy-1' : 'stroke-white']" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
           <line x1="3" y1="6" x2="21" y2="6" />
           <path d="M16 10a4 4 0 01-8 0" />
         </svg>
       </RouterLink>
-    </div>
-    <div class="relative z-10 grid grid-cols-3 gap-2.5">
+    </template>
+    <div class="grid grid-cols-3 gap-2.5">
       <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
         <div class="text-lg font-extrabold font-display">{{ stats.active }}</div>
         <div class="text-[9px] text-white/40 font-semibold tracking-wider">ACTIVE</div>
@@ -77,7 +69,7 @@ function goToOrder(id: string) {
         <div class="text-[9px] text-white/40 font-semibold tracking-wider">SPENT</div>
       </div>
     </div>
-  </section>
+  </HeroShell>
 
   <!-- Tabs -->
   <AppTabs
