@@ -1,15 +1,22 @@
 <script setup lang="ts">
-import { onBeforeMount, watch } from 'vue';
+import { onBeforeMount, ref, watch } from 'vue';
 import { RouterView, useRouter } from 'vue-router';
 import AppToastHost from '@/components/ui/AppToastHost.vue';
 import CoinBurstHost from '@/components/gamification/CoinBurstHost.vue';
 import GamificationHost from '@/components/gamification/GamificationHost.vue';
+import SplashScreen from '@/components/layout/SplashScreen.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useGamificationStore } from '@/stores/gamification';
 import { initImages } from './utils/images';
 import { setUnauthorizedHandler } from './services/alova';
 import { setUnauthorizedHandler as setAxiosUnauthorizedHandler } from './services/axios';
 import { clearToken } from './services/token';
+
+// Show the splash once per browser session. Returning to the tab mid-session
+// (e.g., after navigation in the SPA) does not replay it.
+const SPLASH_KEY = 'itta.splashShown';
+const showSplash = ref(typeof sessionStorage !== 'undefined' && !sessionStorage.getItem(SPLASH_KEY));
+if (showSplash.value) sessionStorage.setItem(SPLASH_KEY, '1');
 
 const auth = useAuthStore();
 const game = useGamificationStore();
@@ -67,4 +74,5 @@ setAxiosUnauthorizedHandler(() => {
   <AppToastHost />
   <CoinBurstHost />
   <GamificationHost />
+  <SplashScreen v-if="showSplash" />
 </template>

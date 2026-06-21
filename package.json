@@ -17,6 +17,7 @@
     "@paystack/inline-js": "^2.23.1",
     "@toneflix/money": "^0.1.10",
     "alova": "^3.5.1",
+    "axios": "^1.18.0",
     "pinia": "^3.0.4",
     "pinia-plugin-persistedstate": "^4.7.1",
     "remixicon": "^4.9.1",

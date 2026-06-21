@@ -307,9 +307,9 @@ const topCreators = computed(() => creators.value);
       v-for="d in designsWithBookmark"
       :key="d.id"
       :design="d"
+      :show-heart="false"
       class="cursor-pointer"
       @click="goToDesign(d.id)"
-      @toggle-bookmark="toggleBookmark"
     />
   </div>
 
