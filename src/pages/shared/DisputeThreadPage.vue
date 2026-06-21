@@ -213,6 +213,25 @@ function partyMeta(m: DisputeMessage) {
 
 watch(dispute, () => void nextTick(scrollToBottom));
 
+// Dev affordance: lets the user act as the moderator and close the dispute
+// from inside the thread. Real product flow is admin-side only; this is here
+// so the demo can drive a resolution end-to-end.
+async function devResolve(outcome: 'refund' | 'no-action') {
+  if (!dispute.value) return;
+  const notes =
+    outcome === 'refund'
+      ? 'Reviewed the evidence. Refunding the Client in full. Funds will return to the original payment method.'
+      : 'Reviewed the evidence. No platform action required. Both parties to follow up offline if needed.';
+  const refundAmount = outcome === 'refund' && order.value ? order.value.price : undefined;
+  try {
+    await disputesApi.resolve(dispute.value.id, outcome, notes, refundAmount);
+    ui.toast('Dispute resolved', 'success');
+    await refresh();
+  } catch (err) {
+    ui.toast(err instanceof Error ? err.message : 'Could not resolve dispute', 'error');
+  }
+}
+
 function goBack() {
   void router.push(backFallback.value);
 }
@@ -483,6 +502,29 @@ function goBack() {
     </section>
     <section v-else class="px-5 py-4 text-center text-[12px] text-ink-3">
       This dispute is closed. Open a new one if a different issue arises.
+    </section>
+
+    <!-- Dev-only resolver row: surfaces while the dispute is still open so the
+         demo can drive open → resolved without a real admin surface. Production
+         flow is moderator-side; remove this when /admin/disputes lands. -->
+    <section
+      v-if="!isClosed && dispute"
+      class="px-5 pb-6 pt-2 flex gap-2 justify-end"
+    >
+      <button
+        type="button"
+        class="text-[11px] font-bold text-ink-3 underline-offset-2 hover:underline"
+        @click="devResolve('no-action')"
+      >
+        Demo: resolve no-action
+      </button>
+      <button
+        type="button"
+        class="text-[11px] font-bold text-coral underline-offset-2 hover:underline"
+        @click="devResolve('refund')"
+      >
+        Demo: resolve refund
+      </button>
     </section>
   </template>
 </template>
