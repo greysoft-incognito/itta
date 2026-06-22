@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useWatcher } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
+import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import ProductCarousel from '@/components/product/ProductCarousel.vue';
@@ -289,5 +290,36 @@ function viewCreator() {
     <BottomActionBar v-else label="Unlock with Itta Plus" variant="gold" />
   </template>
 
-  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Design not found.</main>
+  <!-- 404 fallback. The most common reason a design id 404s is that it's an
+       Itta Plus premium design the viewer doesn't have access to (the
+       backend gates /designs/:id by subscription rather than returning a
+       locked-but-visible record). Surface a friendly upsell instead of a
+       dead-end "Design not found", and keep an escape hatch back to the
+       home feed. -->
+  <template v-else>
+    <TopBar title="Design" back-fallback="/client" />
+    <section class="min-h-[55vh] flex flex-col items-center justify-center text-center px-8 py-10">
+      <span class="w-16 h-16 rounded-full bg-gold-light grid place-items-center mb-5">
+        <svg viewBox="0 0 24 24" class="w-8 h-8 fill-gold-dark" aria-hidden="true">
+          <polygon points="12 2 15 9 22 10 17 15 18 22 12 19 6 22 7 15 2 10 9 9 12 2" />
+        </svg>
+      </span>
+      <h1 class="font-display text-xl font-bold text-ink-1">Premium design</h1>
+      <p class="text-sm text-ink-3 mt-2 max-w-xs leading-relaxed">
+        This design lives behind Itta Plus. Subscribe to unlock the gallery
+        and place a sew request with the creator.
+      </p>
+      <div class="mt-6 grid gap-2 w-full max-w-xs">
+        <RouterLink
+          to="/settings/subscription"
+          class="bg-gold text-navy-1 text-sm font-extrabold py-2.5 rounded-btn hover:bg-gold/90 transition-colors"
+        >
+          Try Itta Plus
+        </RouterLink>
+        <RouterLink to="/client" class="text-[11px] text-ink-3 font-bold py-2 hover:text-navy-1">
+          Back to home
+        </RouterLink>
+      </div>
+    </section>
+  </template>
 </template>
