@@ -21,8 +21,10 @@ const ui = useUiStore();
 
 // Social login is frontend-only for now; the buttons fire a toast until the
 // backend OAuth handshake lands. See BACKEND_TODO for the provider endpoints.
-function socialLogin(provider: 'google' | 'facebook') {
-  const label = provider === 'google' ? 'Google' : 'Facebook';
+// Apple ships alongside Google + Facebook because App Store policy requires
+// it the moment any other social option is on iOS.
+function socialLogin(provider: 'google' | 'facebook' | 'apple') {
+  const label = provider === 'apple' ? 'Apple' : provider === 'google' ? 'Google' : 'Facebook';
   ui.toast(`${label} sign-in is coming soon`, 'info');
 }
 
@@ -164,7 +166,7 @@ async function loginAsDemo(account: {
         <span class="text-[10px] text-ink-3 font-bold tracking-[0.2em]">OR CONTINUE WITH</span>
         <div class="flex-1 h-px bg-line" />
       </div>
-      <div class="grid grid-cols-2 gap-2.5">
+      <div class="grid grid-cols-3 gap-2">
         <button
           type="button"
           class="flex items-center justify-center gap-2 py-2.5 rounded-btn border border-line bg-white text-sm font-semibold text-ink-1 hover:bg-warm/40 transition-colors"
@@ -203,6 +205,19 @@ async function loginAsDemo(account: {
             />
           </svg>
           Facebook
+        </button>
+        <button
+          type="button"
+          class="flex items-center justify-center gap-2 py-2.5 rounded-btn bg-black text-sm font-semibold text-white hover:bg-ink-1 transition-colors"
+          @click="socialLogin('apple')"
+        >
+          <!-- Apple mark, white on black per Sign in with Apple guidelines. -->
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-white" aria-hidden="true">
+            <path
+              d="M17.05 12.04c-.03-2.59 2.11-3.83 2.21-3.89-1.21-1.77-3.08-2.01-3.74-2.04-1.59-.16-3.11.94-3.92.94-.82 0-2.06-.92-3.4-.9-1.74.03-3.36 1.02-4.26 2.57-1.82 3.16-.47 7.83 1.31 10.39.87 1.25 1.9 2.65 3.24 2.6 1.31-.05 1.81-.84 3.39-.84s2.03.84 3.41.81c1.41-.02 2.31-1.27 3.18-2.52 1-1.44 1.41-2.84 1.43-2.92-.03-.01-2.75-1.05-2.78-4.2zM14.49 4.55c.72-.87 1.21-2.08 1.08-3.29-1.04.04-2.31.7-3.06 1.57-.67.77-1.26 2-1.1 3.18 1.16.09 2.36-.59 3.08-1.46z"
+            />
+          </svg>
+          Apple
         </button>
       </div>
     </div>
