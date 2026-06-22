@@ -137,12 +137,15 @@ const kindLabel = computed(() => {
       {{ title }}
     </h2>
 
-    <!-- Product grid -->
-    <div class="px-5 pt-1 pb-5 grid grid-cols-2 gap-x-3 gap-y-5">
+    <!-- Product grid — CSS columns instead of grid, so each card sizes to
+         its own content (image + name lines + optional urgency cue) and the
+         shorter card next to a taller one isn't padded out to match its
+         height. break-inside-avoid keeps every card whole in one column. -->
+    <div class="px-5 pt-1 pb-5 columns-2 gap-x-3">
       <article
         v-for="p in items"
         :key="p.id"
-        class="cursor-pointer"
+        class="cursor-pointer break-inside-avoid mb-4"
         @click="open(p)"
       >
         <div class="aspect-square rounded-[10px] bg-warm overflow-hidden relative">
@@ -187,10 +190,10 @@ const kindLabel = computed(() => {
         </div>
       </article>
 
-      <!-- Loading skeleton tiles. Same shape as the real ones so the grid
-           doesn't shift when content lands. -->
+      <!-- Loading skeleton tiles. Same masonry-friendly wrapper as real
+           cards so the column flow doesn't jump when content lands. -->
       <template v-if="loadingMore">
-        <article v-for="i in 4" :key="`exs-${i}`">
+        <article v-for="i in 4" :key="`exs-${i}`" class="break-inside-avoid mb-4">
           <AppSkeleton w="w-full" h="aspect-square" rounded="md" />
           <div class="px-0.5 pt-2">
             <AppSkeleton w="w-full" h="h-3" />
