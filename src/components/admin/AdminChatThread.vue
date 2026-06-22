@@ -14,7 +14,7 @@ export interface ChatMessage {
 
 defineProps<{ messages: ChatMessage[]; emptyText?: string }>();
 
-function time (iso: string | null): string {
+function time(iso: string | null): string {
   if (!iso) return '';
   return new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 }
@@ -36,9 +36,11 @@ function time (iso: string | null): string {
         </div>
         <div
           class="inline-block rounded-2xl px-3.5 py-2.5 text-sm whitespace-pre-line break-words shadow-sm"
-          :class="m.mine
-            ? 'bg-navy-1 text-white rounded-br-md'
-            : 'bg-white border border-line text-ink-2 rounded-bl-md'"
+          :class="
+            m.mine
+              ? 'bg-navy-1 text-white rounded-br-md'
+              : 'bg-white border border-line text-ink-2 rounded-bl-md'
+          "
         >
           {{ m.body }}
         </div>

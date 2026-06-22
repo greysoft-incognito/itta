@@ -10,14 +10,26 @@ import AdminModal from '@/components/admin/AdminModal.vue';
 const status = ref('');
 
 const router = useRouter();
-function open (id: string) { void router.push('/admin/support/' + id); }
+function open(id: string) {
+  void router.push('/admin/support/' + id);
+}
 
-const { data: tickets, loading, page, pageCount, total, pageSize, fetching, reload } = usePagination(
-  (page, pageSize) => adminApi.tickets({
-    page,
-    perPage: pageSize,
-    status: status.value || undefined,
-  }),
+const {
+  data: tickets,
+  loading,
+  page,
+  pageCount,
+  total,
+  pageSize,
+  fetching,
+  reload,
+} = usePagination(
+  (page, pageSize) =>
+    adminApi.tickets({
+      page,
+      perPage: pageSize,
+      status: status.value || undefined,
+    }),
   {
     data: (res) => res.data,
     total: (res) => res.meta.total,
@@ -37,12 +49,12 @@ const { run: resolveTicket } = useAdminAction(
 const resolvingId = ref<string | null>(null);
 const reply = ref('');
 
-function openResolve (id: string): void {
+function openResolve(id: string): void {
   resolvingId.value = id;
   reply.value = '';
 }
 
-function confirmResolve (): void {
+function confirmResolve(): void {
   const id = resolvingId.value;
   if (!id) {
     return;
@@ -75,7 +87,12 @@ function confirmResolve (): void {
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
-          <tr v-for="t in tickets" :key="t.id" class="hover:bg-warm/40 align-top cursor-pointer" @click="open(t.id)">
+          <tr
+            v-for="t in tickets"
+            :key="t.id"
+            class="hover:bg-warm/40 align-top cursor-pointer"
+            @click="open(t.id)"
+          >
             <td class="px-4 py-2.5 text-ink-3">{{ t.kind }}</td>
             <td class="px-4 py-2.5">
               <div class="font-semibold text-ink-1">{{ t.subject ?? '—' }}</div>
@@ -99,7 +116,13 @@ function confirmResolve (): void {
       </table>
     </div>
 
-    <AdminPagination v-model:page="page" :page-count="pageCount" :total="total" :page-size="pageSize" :disabled="fetching" />
+    <AdminPagination
+      v-model:page="page"
+      :page-count="pageCount"
+      :total="total"
+      :page-size="pageSize"
+      :disabled="fetching"
+    />
 
     <AdminModal
       :model-value="resolvingId !== null"
@@ -114,8 +137,13 @@ function confirmResolve (): void {
         class="w-full bg-white border border-line rounded-btn px-3 py-2 text-sm"
       />
       <div class="flex justify-end gap-2 mt-4">
-        <button class="text-sm font-bold text-ink-3 px-3 py-2" @click="resolvingId = null">Cancel</button>
-        <button class="bg-teal text-white text-sm font-bold px-4 py-2 rounded-btn" @click="confirmResolve">
+        <button class="text-sm font-bold text-ink-3 px-3 py-2" @click="resolvingId = null">
+          Cancel
+        </button>
+        <button
+          class="bg-teal text-white text-sm font-bold px-4 py-2 rounded-btn"
+          @click="confirmResolve"
+        >
           Mark resolved
         </button>
       </div>

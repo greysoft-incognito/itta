@@ -21,7 +21,7 @@ const game = useGamificationStore();
 const canAfford = computed(() => (props.item ? game.coins >= props.item.price : false));
 const balanceAfter = computed(() => (props.item ? game.coins - props.item.price : game.coins));
 const owned = computed(() =>
-  props.item ? game.profile?.inventory.ownedCosmetics.includes(props.item.id) ?? false : false,
+  props.item ? (game.profile?.inventory.ownedCosmetics.includes(props.item.id) ?? false) : false,
 );
 
 function close() {
@@ -59,23 +59,15 @@ function confirm() {
         </div>
         <div class="flex justify-between text-ink-2">
           <span>After purchase</span>
-          <span
-            :class="['font-bold tabular-nums', canAfford ? 'text-teal' : 'text-coral']"
-          >
+          <span :class="['font-bold tabular-nums', canAfford ? 'text-teal' : 'text-coral']">
             {{ canAfford ? balanceAfter : 'Not enough' }} {{ canAfford ? 'c' : '' }}
           </span>
         </div>
       </div>
 
-      <div v-if="owned" class="text-[12px] text-ink-3 text-center">
-        You already own this.
-      </div>
+      <div v-if="owned" class="text-[12px] text-ink-3 text-center">You already own this.</div>
 
-      <AppButton
-        variant="gold"
-        :disabled="!canAfford || owned"
-        @click="confirm"
-      >
+      <AppButton variant="gold" :disabled="!canAfford || owned" @click="confirm">
         {{ owned ? 'Owned' : canAfford ? `Spend ${item.price} coins` : 'Not enough coins' }}
       </AppButton>
       <button

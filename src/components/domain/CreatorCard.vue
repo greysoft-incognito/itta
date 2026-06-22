@@ -59,9 +59,7 @@ const oftenLate = computed(
       <div class="text-xs font-bold text-ink-1 truncate">{{ creator.name }}</div>
       <div class="text-[9.5px] text-ink-3 leading-tight truncate mt-0.5">{{ specStr }}</div>
       <div class="flex items-center gap-1.5 mt-1.5">
-        <span class="text-[10px] font-extrabold text-gold"
-          >★ {{ creator.rating.toFixed(1) }}</span
-        >
+        <span class="text-[10px] font-extrabold text-gold">★ {{ creator.rating.toFixed(1) }}</span>
         <span class="text-[9px] text-ink-3">({{ creator.reviewCount }})</span>
         <span class="ml-auto text-[9px] font-bold text-navy-1 bg-warm px-1.5 py-0.5 rounded-md">
           {{ formatNaira(creator.startingPrice, { compact: true }) }}+

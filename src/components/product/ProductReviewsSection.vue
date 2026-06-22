@@ -59,7 +59,9 @@ const maxBucket = computed(() => Math.max(1, ...buckets.value));
         <div v-for="(c, i) in buckets" :key="i" class="flex items-center gap-2">
           <span class="text-[10px] text-ink-3 w-3 text-right tabular-nums">{{ 5 - i }}</span>
           <svg viewBox="0 0 24 24" class="w-2.5 h-2.5 fill-gold shrink-0" aria-hidden="true">
-            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" />
+            <path
+              d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"
+            />
           </svg>
           <div class="flex-1 h-1.5 rounded-full bg-warm overflow-hidden">
             <div
@@ -74,11 +76,7 @@ const maxBucket = computed(() => Math.max(1, ...buckets.value));
 
     <!-- Reviews list -->
     <ul v-if="shown.length" class="grid gap-3">
-      <li
-        v-for="r in shown"
-        :key="r.id"
-        class="bg-white border border-line rounded-card p-3.5"
-      >
+      <li v-for="r in shown" :key="r.id" class="bg-white border border-line rounded-card p-3.5">
         <header class="flex items-center gap-2.5 mb-1.5">
           <div
             class="w-8 h-8 rounded-full bg-warm grid place-items-center text-[11px] font-extrabold text-navy-1"

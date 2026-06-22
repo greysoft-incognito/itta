@@ -42,11 +42,20 @@ function goToOrder(id: string) {
     <template #action="{ dark }">
       <RouterLink
         to="/purchases"
-        :class="['w-9 h-9 grid place-items-center rounded-lg border transition-colors', dark ? 'bg-navy-1/5 border-line' : 'bg-white/[0.07] border-white/10']"
+        :class="[
+          'w-9 h-9 grid place-items-center rounded-lg border transition-colors',
+          dark ? 'bg-navy-1/5 border-line' : 'bg-white/[0.07] border-white/10',
+        ]"
         aria-label="Marketplace purchases"
         title="Marketplace purchases"
       >
-        <svg viewBox="0 0 24 24" :class="['w-4 h-4 fill-none', dark ? 'stroke-navy-1' : 'stroke-white']" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          :class="['w-4 h-4 fill-none', dark ? 'stroke-navy-1' : 'stroke-white']"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
           <line x1="3" y1="6" x2="21" y2="6" />
           <path d="M16 10a4 4 0 01-8 0" />

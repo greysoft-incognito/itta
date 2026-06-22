@@ -14,11 +14,11 @@ interface StartResult {
  * payment succeeds (typically to hit the verify endpoint and refresh state).
  * `busy` stays true from start until success/cancel/error.
  */
-export function usePaystackCheckout () {
+export function usePaystackCheckout() {
   const ui = useUiStore();
   const busy = ref(false);
 
-  async function checkout (
+  async function checkout(
     start: () => Promise<StartResult>,
     confirm: (reference: string) => Promise<void>,
   ): Promise<void> {
@@ -45,7 +45,10 @@ export function usePaystackCheckout () {
     }
   }
 
-  async function finish (reference: string, confirm: (reference: string) => Promise<void>): Promise<void> {
+  async function finish(
+    reference: string,
+    confirm: (reference: string) => Promise<void>,
+  ): Promise<void> {
     try {
       await confirm(reference);
     } catch (error) {

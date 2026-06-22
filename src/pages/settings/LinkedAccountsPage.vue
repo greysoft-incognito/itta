@@ -48,8 +48,8 @@ async function pick(id: string) {
   <TopBar title="Linked accounts" back-fallback="/settings" />
 
   <p class="px-5 pt-4 pb-2 text-[12px] text-ink-2 leading-relaxed">
-    One Itta sign-in, multiple identities. Order custom outfits as a Client, sell your craft as
-    a Creator, stock the marketplace as a Seller. Switch any time.
+    One Itta sign-in, multiple identities. Order custom outfits as a Client, sell your craft as a
+    Creator, stock the marketplace as a Seller. Switch any time.
   </p>
 
   <section class="bg-white border-y border-line/50">
@@ -72,7 +72,8 @@ async function pick(id: string) {
           <span
             v-if="acc.id === auth.primaryAccountId"
             class="text-[8.5px] font-extrabold bg-warm text-ink-2 px-1.5 py-0.5 rounded-md tracking-wider"
-          >PRIMARY</span>
+            >PRIMARY</span
+          >
         </div>
         <div class="text-[11px] text-ink-3 mt-0.5">
           {{ roleLabel(acc.role) }} · {{ tierLabel(acc.kyc.tier) }}
@@ -119,7 +120,7 @@ async function pick(id: string) {
   </section>
 
   <p class="px-5 pt-6 pb-10 text-[11px] text-ink-3 leading-relaxed">
-    Identity data (legal name, NIN, phone) is shared across your accounts. Account-specific
-    profile fields (display name, specialisms, ratings) stay separate per role.
+    Identity data (legal name, NIN, phone) is shared across your accounts. Account-specific profile
+    fields (display name, specialisms, ratings) stay separate per role.
   </p>
 </template>

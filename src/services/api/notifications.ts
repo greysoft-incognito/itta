@@ -30,13 +30,16 @@ export const notificationsApi = {
 
   /** Mark all of the user's unread notifications read. `role` is ignored. */
   markAllRead: (_role?: UserRole) =>
-    alova.Post<{ updated: number }, ApiResponse<{ updated: number }>>('/notifications/read-all', undefined, {
-      transform: (res) => res.data,
-    }),
+    alova.Post<{ updated: number }, ApiResponse<{ updated: number }>>(
+      '/notifications/read-all',
+      undefined,
+      {
+        transform: (res) => res.data,
+      },
+    ),
 
   /** Dismiss (delete) one of the user's own notifications. */
-  dismiss: (id: string) =>
-    alova.Delete<void>(`/notifications/${id}`),
+  dismiss: (id: string) => alova.Delete<void>(`/notifications/${id}`),
 
   /**
    * Unread count for a nav badge. `role` is ignored (server-derived).
@@ -51,15 +54,22 @@ export const notificationsApi = {
 
   /** The user's notification preferences (defaults when unset). */
   preferences: () =>
-    alova.Get<NotificationPreferences, ApiResponse<NotificationPreferences>>('/notifications/preferences', {
-      transform: (res) => res.data,
-    }),
+    alova.Get<NotificationPreferences, ApiResponse<NotificationPreferences>>(
+      '/notifications/preferences',
+      {
+        transform: (res) => res.data,
+      },
+    ),
 
   /** Replace the user's notification preferences. */
   updatePreferences: (preferences: NotificationPreferences) =>
-    alova.Put<NotificationPreferences, ApiResponse<NotificationPreferences>>('/notifications/preferences', { preferences }, {
-      transform: (res) => res.data,
-    }),
+    alova.Put<NotificationPreferences, ApiResponse<NotificationPreferences>>(
+      '/notifications/preferences',
+      { preferences },
+      {
+        transform: (res) => res.data,
+      },
+    ),
 
   /**
    * Notifications are server-driven — there is no client route to create one.
@@ -68,6 +78,8 @@ export const notificationsApi = {
    * call sites at build time.
    */
   push(_input: Omit<Notification, 'id' | 'read' | 'createdAt'>): never {
-    throw new Error('notificationsApi.push is not supported: notifications are server-driven (no backend route).');
+    throw new Error(
+      'notificationsApi.push is not supported: notifications are server-driven (no backend route).',
+    );
   },
 };

@@ -7,7 +7,7 @@ import { useUiStore } from '@/stores/ui';
  * `await adminApi.x()` in a component). Toasts on success/failure and runs an
  * optional `onDone` (e.g. a list `reload`). Returns `run(...)` to trigger it.
  */
-export function useAdminAction<Args extends unknown[]> (
+export function useAdminAction<Args extends unknown[]>(
   factory: (...args: Args) => Method,
   successMessage: string,
   onDone?: () => void,

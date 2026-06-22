@@ -19,7 +19,9 @@ const coverImage = computed(() =>
   isImage(swatches.value[0]) ? swatches.value[0]! : designImage(`cover-${props.catalog.id}`),
 );
 function previewAt(i: number): string {
-  return isImage(swatches.value[i]) ? swatches.value[i]! : designImage(`cat-${props.catalog.id}-${i}`);
+  return isImage(swatches.value[i])
+    ? swatches.value[i]!
+    : designImage(`cat-${props.catalog.id}-${i}`);
 }
 </script>
 

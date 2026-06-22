@@ -73,7 +73,10 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
           loading="lazy"
           class="absolute inset-0 w-full h-full object-cover"
         />
-        <div class="absolute inset-0 mix-blend-multiply opacity-40" :style="{ background: v.swatch }" />
+        <div
+          class="absolute inset-0 mix-blend-multiply opacity-40"
+          :style="{ background: v.swatch }"
+        />
         <span
           v-if="i === visibleVisuals.length - 1 && extraCount > 0"
           class="absolute inset-0 bg-navy-1/55 text-white font-extrabold grid place-items-center text-sm"
@@ -139,7 +142,10 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
           loading="lazy"
           class="absolute inset-0 w-full h-full object-cover"
         />
-        <div class="absolute inset-0 mix-blend-multiply opacity-40" :style="{ background: v.swatch }" />
+        <div
+          class="absolute inset-0 mix-blend-multiply opacity-40"
+          :style="{ background: v.swatch }"
+        />
         <span
           v-if="v.kind !== 'upload'"
           class="absolute top-1 left-1 text-[8px] font-extrabold tracking-wider bg-navy-1/80 text-white px-1.5 py-0.5 rounded-md uppercase"

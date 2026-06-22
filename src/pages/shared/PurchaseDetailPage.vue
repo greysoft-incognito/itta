@@ -30,15 +30,23 @@ function openLine(l: MarketplaceOrderLine) {
   void router.push(`/marketplace/${l.marketListingId}`);
 }
 
-const { data: order, loading, error, send: reloadOrder } = useRequest(() => marketplaceOrdersApi.detail(id), {
+const {
+  data: order,
+  loading,
+  error,
+  send: reloadOrder,
+} = useRequest(() => marketplaceOrdersApi.detail(id), {
   immediate: true,
 });
 
 const { send: startPay } = useRequest(() => marketplaceOrdersApi.pay(id), { immediate: false });
-const { send: verifyPay } = useRequest((reference: string) => marketplaceOrdersApi.verifyPayment(reference), { immediate: false });
+const { send: verifyPay } = useRequest(
+  (reference: string) => marketplaceOrdersApi.verifyPayment(reference),
+  { immediate: false },
+);
 
 // Pay a pending-payment order via the shared Paystack Inline popup (no redirect).
-function payNow (): void {
+function payNow(): void {
   void checkout(
     async () => {
       const { accessCode, reference } = await startPay();
@@ -47,7 +55,10 @@ function payNow (): void {
     },
     async (reference) => {
       const result = await verifyPay(reference);
-      ui.toast(result.paid ? 'Payment confirmed 🎉' : 'Payment is processing…', result.paid ? 'success' : 'info');
+      ui.toast(
+        result.paid ? 'Payment confirmed 🎉' : 'Payment is processing…',
+        result.paid ? 'success' : 'info',
+      );
       await reloadOrder();
     },
   );
@@ -70,19 +81,25 @@ const steps = computed<Step[]>(() => {
   ];
 });
 
-function fmtDate (iso: string | null): string {
+function fmtDate(iso: string | null): string {
   return iso ? new Date(iso).toLocaleString() : '';
 }
 </script>
 
 <template>
-  <HeroShell title="Purchase" back-fallback="/purchases" gradient="linear-gradient(155deg, #2A1A08, #0D1B2A)">
+  <HeroShell
+    title="Purchase"
+    back-fallback="/purchases"
+    gradient="linear-gradient(155deg, #2A1A08, #0D1B2A)"
+  >
     <div class="font-display text-xl">Order details</div>
   </HeroShell>
 
   <main class="px-5 py-4">
     <div v-if="loading" class="text-ink-3 text-sm py-10 text-center">Loading…</div>
-    <div v-else-if="error || !order" class="text-coral text-sm py-10 text-center">Order not found.</div>
+    <div v-else-if="error || !order" class="text-coral text-sm py-10 text-center">
+      Order not found.
+    </div>
 
     <div v-else class="grid gap-4">
       <!-- Awaiting payment -->
@@ -92,7 +109,9 @@ function fmtDate (iso: string | null): string {
       >
         <div class="flex-1 min-w-0">
           <div class="font-semibold text-ink-1 text-sm">Awaiting payment</div>
-          <div class="text-xs text-ink-2 mt-0.5">Pay {{ formatNaira(order.total) }} to send this order to the seller.</div>
+          <div class="text-xs text-ink-2 mt-0.5">
+            Pay {{ formatNaira(order.total) }} to send this order to the seller.
+          </div>
         </div>
         <button
           class="bg-navy-1 text-white text-sm font-bold px-4 py-2 rounded-btn shrink-0 disabled:opacity-50"
@@ -121,11 +140,10 @@ function fmtDate (iso: string | null): string {
         <div class="text-[11px] font-bold text-ink-3 uppercase tracking-wider mb-3">Fulfilment</div>
         <ol class="grid gap-3">
           <li v-for="s in steps" :key="s.key" class="flex items-center gap-3">
-            <span
-              class="w-2.5 h-2.5 rounded-full shrink-0"
-              :class="s.at ? 'bg-teal' : 'bg-line'"
-            />
-            <span class="text-sm" :class="s.at ? 'text-ink-1 font-semibold' : 'text-ink-3'">{{ s.label }}</span>
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="s.at ? 'bg-teal' : 'bg-line'" />
+            <span class="text-sm" :class="s.at ? 'text-ink-1 font-semibold' : 'text-ink-3'">{{
+              s.label
+            }}</span>
             <span v-if="s.at" class="text-[11px] text-ink-3 ml-auto">{{ fmtDate(s.at) }}</span>
           </li>
         </ol>
@@ -142,15 +160,23 @@ function fmtDate (iso: string | null): string {
           @click="openLine(l)"
         >
           <div class="w-14 h-14 rounded-lg overflow-hidden bg-warm flex-shrink-0">
-            <img :src="lineImage(l)" :alt="l.name" loading="lazy" class="w-full h-full object-cover" />
+            <img
+              :src="lineImage(l)"
+              :alt="l.name"
+              loading="lazy"
+              class="w-full h-full object-cover"
+            />
           </div>
           <div class="min-w-0 flex-1">
             <div class="font-semibold text-ink-1 truncate text-sm">{{ l.name }}</div>
             <div class="text-[11px] text-ink-3 mt-0.5">
-              <span v-if="l.variant">{{ l.variant }} · </span>{{ l.quantity }} × {{ formatNaira(l.unitPrice) }}
+              <span v-if="l.variant">{{ l.variant }} · </span>{{ l.quantity }} ×
+              {{ formatNaira(l.unitPrice) }}
             </div>
           </div>
-          <span class="font-semibold text-ink-1 whitespace-nowrap tabular-nums">{{ formatNaira(l.lineTotal) }}</span>
+          <span class="font-semibold text-ink-1 whitespace-nowrap tabular-nums">{{
+            formatNaira(l.lineTotal)
+          }}</span>
         </button>
       </div>
 
@@ -160,9 +186,12 @@ function fmtDate (iso: string | null): string {
           <span>Subtotal</span><span>{{ formatNaira(order.subtotal) }}</span>
         </div>
         <div class="flex justify-between text-ink-2">
-          <span>Shipping</span><span>{{ order.shippingFee ? formatNaira(order.shippingFee) : 'Free' }}</span>
+          <span>Shipping</span
+          ><span>{{ order.shippingFee ? formatNaira(order.shippingFee) : 'Free' }}</span>
         </div>
-        <div class="flex justify-between font-display font-extrabold text-navy-1 text-base pt-1.5 border-t border-line mt-1">
+        <div
+          class="flex justify-between font-display font-extrabold text-navy-1 text-base pt-1.5 border-t border-line mt-1"
+        >
           <span>Total</span><span>{{ formatNaira(order.total) }}</span>
         </div>
       </div>

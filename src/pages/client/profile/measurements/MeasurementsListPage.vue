@@ -53,7 +53,12 @@ async function createProfile() {
         aria-label="New profile"
         @click="showCreate = true"
       >
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-white fill-none" stroke-width="2.5" stroke-linecap="round">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-white fill-none"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        >
           <line x1="12" y1="5" x2="12" y2="19" />
           <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
@@ -129,7 +134,9 @@ async function createProfile() {
           Inches (in)
         </button>
       </div>
-      <p class="text-[11px] text-ink-3 mt-1.5">You can switch units later, values convert automatically.</p>
+      <p class="text-[11px] text-ink-3 mt-1.5">
+        You can switch units later, values convert automatically.
+      </p>
     </div>
     <AppButton variant="primary" :loading="creating" class="mt-4" @click="createProfile">
       Create profile

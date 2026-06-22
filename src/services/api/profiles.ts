@@ -60,6 +60,5 @@ export const profilesApi = {
     alova.Post<{ data: { activeRole: UserRole } }>('/me/profiles/switch', { role }),
 
   /** Update the active role-profile (name/location + role-specific fields). */
-  update: (payload: UpdateProfilePayload) =>
-    alova.Put<unknown>('/me/profile', payload),
+  update: (payload: UpdateProfilePayload) => alova.Put<unknown>('/me/profile', payload),
 };

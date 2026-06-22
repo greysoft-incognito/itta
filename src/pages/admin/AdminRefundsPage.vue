@@ -11,16 +11,24 @@ import AdminModal from '@/components/admin/AdminModal.vue';
 const { data: recon } = useRequest(() => adminApi.reconciliation(), { immediate: true });
 
 const router = useRouter();
-function open (id: string) { void router.push('/admin/refunds/' + id); }
+function open(id: string) {
+  void router.push('/admin/refunds/' + id);
+}
 
-const { data: refunds, loading, page, pageCount, total, pageSize, fetching, reload } = usePagination(
-  (page, pageSize) => adminApi.refunds({ page, perPage: pageSize }),
-  {
-    data: (res) => res.data,
-    total: (res) => res.meta.total,
-    initialPageSize: 25,
-  },
-);
+const {
+  data: refunds,
+  loading,
+  page,
+  pageCount,
+  total,
+  pageSize,
+  fetching,
+  reload,
+} = usePagination((page, pageSize) => adminApi.refunds({ page, perPage: pageSize }), {
+  data: (res) => res.data,
+  total: (res) => res.meta.total,
+  initialPageSize: 25,
+});
 
 const { run: issueRefund } = useAdminAction(
   (payload: { orderId: string; amount?: number }) =>
@@ -34,13 +42,13 @@ const issuing = ref(false);
 const orderId = ref('');
 const amount = ref('');
 
-function openIssue (): void {
+function openIssue(): void {
   orderId.value = '';
   amount.value = '';
   issuing.value = true;
 }
 
-function confirmIssue (): void {
+function confirmIssue(): void {
   const order = orderId.value.trim();
   if (!order) {
     return;
@@ -55,7 +63,10 @@ function confirmIssue (): void {
   <section class="px-8 py-6">
     <div class="flex items-center justify-between mb-4">
       <h1 class="font-display text-2xl font-extrabold text-navy-1">Refunds</h1>
-      <button class="bg-gold text-navy-1 font-bold text-sm px-4 py-2 rounded-btn" @click="openIssue">
+      <button
+        class="bg-gold text-navy-1 font-bold text-sm px-4 py-2 rounded-btn"
+        @click="openIssue"
+      >
         Issue refund
       </button>
     </div>
@@ -63,17 +74,23 @@ function confirmIssue (): void {
     <div v-if="recon" class="grid grid-cols-4 gap-4 mb-6">
       <div class="bg-white border border-line rounded-card p-4">
         <div class="text-[11px] uppercase tracking-wider text-ink-3">Payments</div>
-        <div class="font-display text-xl font-extrabold text-navy-1">{{ formatNaira(recon.payments.total) }}</div>
+        <div class="font-display text-xl font-extrabold text-navy-1">
+          {{ formatNaira(recon.payments.total) }}
+        </div>
         <div class="text-xs text-ink-3">{{ recon.payments.count }} settled</div>
       </div>
       <div class="bg-white border border-line rounded-card p-4">
         <div class="text-[11px] uppercase tracking-wider text-ink-3">Refunded</div>
-        <div class="font-display text-xl font-extrabold text-navy-1">{{ formatNaira(recon.refunds.processedTotal) }}</div>
+        <div class="font-display text-xl font-extrabold text-navy-1">
+          {{ formatNaira(recon.refunds.processedTotal) }}
+        </div>
         <div class="text-xs text-ink-3">{{ recon.refunds.processed }} processed</div>
       </div>
       <div class="bg-white border border-line rounded-card p-4">
         <div class="text-[11px] uppercase tracking-wider text-ink-3">Net</div>
-        <div class="font-display text-xl font-extrabold text-navy-1">{{ formatNaira(recon.net) }}</div>
+        <div class="font-display text-xl font-extrabold text-navy-1">
+          {{ formatNaira(recon.net) }}
+        </div>
       </div>
       <div class="bg-white border border-line rounded-card p-4">
         <div class="text-[11px] uppercase tracking-wider text-ink-3">Unsettled</div>
@@ -83,7 +100,9 @@ function confirmIssue (): void {
         >
           {{ recon.discrepancies.length }}
         </div>
-        <div class="text-xs text-ink-3">{{ recon.refunds.pending }} pending · {{ recon.refunds.failed }} failed</div>
+        <div class="text-xs text-ink-3">
+          {{ recon.refunds.pending }} pending · {{ recon.refunds.failed }} failed
+        </div>
       </div>
     </div>
 
@@ -98,7 +117,12 @@ function confirmIssue (): void {
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
-          <tr v-for="r in refunds" :key="r.id" class="hover:bg-warm/40 cursor-pointer" @click="open(r.id)">
+          <tr
+            v-for="r in refunds"
+            :key="r.id"
+            class="hover:bg-warm/40 cursor-pointer"
+            @click="open(r.id)"
+          >
             <td class="px-4 py-2.5 font-mono text-[11px] text-ink-3">{{ r.orderId }}</td>
             <td class="px-4 py-2.5 text-ink-1">{{ formatNaira(r.amount) }}</td>
             <td class="px-4 py-2.5 text-ink-2">{{ r.status }}</td>
@@ -111,7 +135,13 @@ function confirmIssue (): void {
       </table>
     </div>
 
-    <AdminPagination v-model:page="page" :page-count="pageCount" :total="total" :page-size="pageSize" :disabled="fetching" />
+    <AdminPagination
+      v-model:page="page"
+      :page-count="pageCount"
+      :total="total"
+      :page-size="pageSize"
+      :disabled="fetching"
+    />
 
     <AdminModal
       v-model="issuing"
@@ -139,7 +169,9 @@ function confirmIssue (): void {
         </label>
       </div>
       <div class="flex justify-end gap-2 mt-4">
-        <button class="text-sm font-bold text-ink-3 px-3 py-2" @click="issuing = false">Cancel</button>
+        <button class="text-sm font-bold text-ink-3 px-3 py-2" @click="issuing = false">
+          Cancel
+        </button>
         <button
           :disabled="!orderId.trim()"
           class="bg-gold text-navy-1 text-sm font-bold px-4 py-2 rounded-btn disabled:opacity-50"

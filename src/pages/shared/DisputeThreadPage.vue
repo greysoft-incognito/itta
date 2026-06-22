@@ -519,10 +519,7 @@ function goBack() {
     <!-- Dev-only resolver row: surfaces while the dispute is still open so the
          demo can drive open → resolved without a real admin surface. Production
          flow is moderator-side; remove this when /admin/disputes lands. -->
-    <section
-      v-if="!isClosed && dispute"
-      class="px-5 pb-6 pt-2 flex gap-2 justify-end"
-    >
+    <section v-if="!isClosed && dispute" class="px-5 pb-6 pt-2 flex gap-2 justify-end">
       <button
         type="button"
         class="text-[11px] font-bold text-ink-3 underline-offset-2 hover:underline"

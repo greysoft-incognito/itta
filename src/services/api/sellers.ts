@@ -46,12 +46,9 @@ export const sellersApi = {
 
   // GET /sellers/:seller/reviews — aggregated across all their products.
   reviews: (id: string) =>
-    alova.Get<SellerReviewsSummary, ApiResponse<SellerReviewsSummary>>(
-      `/sellers/${id}/reviews`,
-      {
-        transform: (res) => res.data,
-      },
-    ),
+    alova.Get<SellerReviewsSummary, ApiResponse<SellerReviewsSummary>>(`/sellers/${id}/reviews`, {
+      transform: (res) => res.data,
+    }),
 };
 
 // ─── Seller's own products ──────────────────────────────────────────────────
@@ -85,12 +82,9 @@ export const sellerProductsApi = {
     }),
 
   update: (id: string, payload: Partial<CreateProductPayload>) =>
-    alova.Patch<MarketProduct, ApiResponse<MarketProduct>>(
-      `/me/seller/products/${id}`,
-      payload,
-      { transform: (res) => res.data },
-    ),
+    alova.Patch<MarketProduct, ApiResponse<MarketProduct>>(`/me/seller/products/${id}`, payload, {
+      transform: (res) => res.data,
+    }),
 
-  delist: (id: string) =>
-    alova.Delete<{ status: string }>(`/me/seller/products/${id}`),
+  delist: (id: string) => alova.Delete<{ status: string }>(`/me/seller/products/${id}`),
 };

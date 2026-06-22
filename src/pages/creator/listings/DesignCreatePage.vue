@@ -45,7 +45,12 @@ const isPremium = computed(() => selectedCatalog.value?.visibility === 'premium'
 
 // Publishing the design via the Alova form hook. Media are plain URL strings
 // from PhotoUploader (no file upload), so this rides the default fetch instance.
-const { send: save, loading: saving, onSuccess, onError } = useForm(
+const {
+  send: save,
+  loading: saving,
+  onSuccess,
+  onError,
+} = useForm(
   () =>
     designsApi.create({
       title: title.value.trim(),
@@ -105,7 +110,9 @@ onError(({ error }) => {
       <div class="text-xs font-bold text-ink-2 mb-2">Catalog</div>
       <div v-if="!catalogs.length" class="text-sm text-ink-3 bg-warm rounded-card p-4">
         You have no catalogs yet.
-        <RouterLink to="/creator/listings/catalogs/new" class="text-navy-1 font-bold">Create one first →</RouterLink>
+        <RouterLink to="/creator/listings/catalogs/new" class="text-navy-1 font-bold"
+          >Create one first →</RouterLink
+        >
       </div>
       <div v-else class="grid gap-2">
         <button
@@ -114,13 +121,17 @@ onError(({ error }) => {
           type="button"
           :class="[
             'flex items-center justify-between px-4 py-3 rounded-card border text-left transition-colors',
-            catalogId === c.id ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line/50 hover:bg-warm/40',
+            catalogId === c.id
+              ? 'border-navy-1 bg-navy-1/[0.03]'
+              : 'border-line/50 hover:bg-warm/40',
           ]"
           @click="catalogId = c.id"
         >
           <div>
             <div class="text-sm font-bold text-ink-1">{{ c.name }}</div>
-            <div class="text-[11px] text-ink-3">{{ c.designCount }} designs · {{ c.visibility }}</div>
+            <div class="text-[11px] text-ink-3">
+              {{ c.designCount }} designs · {{ c.visibility }}
+            </div>
           </div>
           <span v-if="catalogId === c.id" class="text-teal">✓</span>
         </button>

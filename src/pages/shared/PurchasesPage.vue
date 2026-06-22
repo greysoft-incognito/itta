@@ -10,15 +10,18 @@ import type { MarketplaceOrder } from '@/types/domain';
 
 const router = useRouter();
 
-const { data: orders, loading, page, isLastPage, fetching } = usePagination(
-  (page, pageSize) => marketplaceOrdersApi.mine({ page, perPage: pageSize }),
-  {
-    data: (res) => res.data,
-    total: (res) => res.meta.total,
-    append: true,
-    initialPageSize: 20,
-  },
-);
+const {
+  data: orders,
+  loading,
+  page,
+  isLastPage,
+  fetching,
+} = usePagination((page, pageSize) => marketplaceOrdersApi.mine({ page, perPage: pageSize }), {
+  data: (res) => res.data,
+  total: (res) => res.meta.total,
+  append: true,
+  initialPageSize: 20,
+});
 
 const STATUS_TONE: Record<string, string> = {
   pending_payment: 'bg-warm text-ink-3',
@@ -30,29 +33,35 @@ const STATUS_TONE: Record<string, string> = {
   refunded: 'bg-coral-light text-coral',
 };
 
-function statusLabel (order: MarketplaceOrder): string {
+function statusLabel(order: MarketplaceOrder): string {
   return order.status.replace('_', ' ');
 }
 
-function summary (order: MarketplaceOrder): string {
+function summary(order: MarketplaceOrder): string {
   const first = order.lines[0]?.name ?? 'Order';
   const extra = order.lines.length - 1;
   return extra > 0 ? `${first} +${extra} more` : first;
 }
 
-function open (id: string): void {
+function open(id: string): void {
   void router.push(`/purchases/${id}`);
 }
 </script>
 
 <template>
-  <HeroShell title="Purchases" back-fallback="/marketplace" gradient="linear-gradient(155deg, #2A1A08, #0D1B2A)">
+  <HeroShell
+    title="Purchases"
+    back-fallback="/marketplace"
+    gradient="linear-gradient(155deg, #2A1A08, #0D1B2A)"
+  >
     <div class="font-display text-2xl mb-1">Your purchases</div>
     <div class="text-xs text-gold/70">Ready-made, fabrics &amp; accessories you've bought</div>
   </HeroShell>
 
   <main class="px-5 py-4">
-    <div v-if="loading && !orders.length" class="text-ink-3 text-sm py-10 text-center">Loading…</div>
+    <div v-if="loading && !orders.length" class="text-ink-3 text-sm py-10 text-center">
+      Loading…
+    </div>
 
     <AppEmptyState
       v-else-if="!orders.length"
@@ -70,7 +79,9 @@ function open (id: string): void {
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <div class="font-semibold text-ink-1 truncate">{{ summary(o) }}</div>
-            <div class="text-[11px] text-ink-3 mt-0.5">{{ new Date(o.createdAt).toLocaleDateString() }}</div>
+            <div class="text-[11px] text-ink-3 mt-0.5">
+              {{ new Date(o.createdAt).toLocaleDateString() }}
+            </div>
           </div>
           <span
             class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-1 rounded-md whitespace-nowrap"
@@ -80,7 +91,9 @@ function open (id: string): void {
           </span>
         </div>
         <div class="mt-2 flex items-center justify-between text-sm">
-          <span class="text-ink-3">{{ o.lines.length }} item{{ o.lines.length === 1 ? '' : 's' }}</span>
+          <span class="text-ink-3"
+            >{{ o.lines.length }} item{{ o.lines.length === 1 ? '' : 's' }}</span
+          >
           <span class="font-display font-extrabold text-navy-1">{{ formatNaira(o.total) }}</span>
         </div>
       </li>

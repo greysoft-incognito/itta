@@ -12,13 +12,7 @@ import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
-import {
-  kycApi,
-  isValidNin,
-  isValidBvn,
-  isValidPhone,
-  tierLabel,
-} from '@/services/api/kyc';
+import { kycApi, isValidNin, isValidBvn, isValidPhone, tierLabel } from '@/services/api/kyc';
 import type { AccountKyc, KycTier } from '@/types/domain';
 
 interface Props {
@@ -162,11 +156,13 @@ const stepTitle = computed(() => {
   if (props.tier === 1) {
     return ['Your legal info', 'NIN & phone', 'Selfie check', 'Review & submit'][step.value] ?? '';
   }
-  return [
-    'Bank Verification (BVN)',
-    auth.role === 'creator' ? 'Business address' : 'Residential address',
-    'Review & submit',
-  ][step.value] ?? '';
+  return (
+    [
+      'Bank Verification (BVN)',
+      auth.role === 'creator' ? 'Business address' : 'Residential address',
+      'Review & submit',
+    ][step.value] ?? ''
+  );
 });
 </script>
 
@@ -178,7 +174,11 @@ const stepTitle = computed(() => {
   >
     <!-- Tier 1 · step 0: legal info -->
     <div v-if="props.tier === 1 && step === 0" class="grid gap-3">
-      <AppInput v-model="legalName" label="Legal full name" placeholder="As it appears on your ID" />
+      <AppInput
+        v-model="legalName"
+        label="Legal full name"
+        placeholder="As it appears on your ID"
+      />
       <AppInput v-model="dateOfBirth" label="Date of birth" placeholder="YYYY-MM-DD" />
     </div>
 
@@ -190,11 +190,7 @@ const stepTitle = computed(() => {
         placeholder="11 digits"
         hint="We never share your NIN. Used only for ID match."
       />
-      <AppInput
-        v-model="phone"
-        label="Phone"
-        placeholder="+234… or 080…"
-      />
+      <AppInput v-model="phone" label="Phone" placeholder="+234… or 080…" />
     </div>
 
     <!-- Tier 1 · step 2: selfie -->
@@ -243,24 +239,56 @@ const stepTitle = computed(() => {
         <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">REVIEW</div>
         <template v-if="props.tier === 1">
           <dl class="grid gap-1.5">
-            <div class="flex justify-between gap-3"><dt class="text-ink-3">Name</dt><dd class="font-bold text-ink-1 text-right truncate">{{ legalName }}</dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-ink-3">DOB</dt><dd class="font-bold text-ink-1">{{ dateOfBirth }}</dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-ink-3">NIN</dt><dd class="font-bold text-ink-1 tabular-nums">{{ nin.replace(/(\d{4})(\d{4})(\d{3})/, '$1 $2 $3') }}</dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-ink-3">Phone</dt><dd class="font-bold text-ink-1">{{ phone }}</dd></div>
-            <div class="flex justify-between gap-3"><dt class="text-ink-3">Selfie</dt><dd class="font-bold text-teal flex items-center gap-1 justify-end">Attached <IconCheck :size="12" /></dd></div>
+            <div class="flex justify-between gap-3">
+              <dt class="text-ink-3">Name</dt>
+              <dd class="font-bold text-ink-1 text-right truncate">{{ legalName }}</dd>
+            </div>
+            <div class="flex justify-between gap-3">
+              <dt class="text-ink-3">DOB</dt>
+              <dd class="font-bold text-ink-1">{{ dateOfBirth }}</dd>
+            </div>
+            <div class="flex justify-between gap-3">
+              <dt class="text-ink-3">NIN</dt>
+              <dd class="font-bold text-ink-1 tabular-nums">
+                {{ nin.replace(/(\d{4})(\d{4})(\d{3})/, '$1 $2 $3') }}
+              </dd>
+            </div>
+            <div class="flex justify-between gap-3">
+              <dt class="text-ink-3">Phone</dt>
+              <dd class="font-bold text-ink-1">{{ phone }}</dd>
+            </div>
+            <div class="flex justify-between gap-3">
+              <dt class="text-ink-3">Selfie</dt>
+              <dd class="font-bold text-teal flex items-center gap-1 justify-end">
+                Attached <IconCheck :size="12" />
+              </dd>
+            </div>
           </dl>
         </template>
         <template v-else>
           <dl class="grid gap-1.5">
-            <div class="flex justify-between gap-3"><dt class="text-ink-3">BVN</dt><dd class="font-bold text-ink-1 tabular-nums">{{ bvn.replace(/(\d{4})(\d{4})(\d{3})/, '$1 $2 $3') }}</dd></div>
-            <div v-if="auth.role === 'creator'" class="flex justify-between gap-3"><dt class="text-ink-3">Business</dt><dd class="font-bold text-ink-1 text-right truncate">{{ businessAddress }}</dd></div>
-            <div v-else class="flex justify-between gap-3"><dt class="text-ink-3">Address</dt><dd class="font-bold text-ink-1 text-right truncate">{{ addressLine1 }}, {{ city }}</dd></div>
+            <div class="flex justify-between gap-3">
+              <dt class="text-ink-3">BVN</dt>
+              <dd class="font-bold text-ink-1 tabular-nums">
+                {{ bvn.replace(/(\d{4})(\d{4})(\d{3})/, '$1 $2 $3') }}
+              </dd>
+            </div>
+            <div v-if="auth.role === 'creator'" class="flex justify-between gap-3">
+              <dt class="text-ink-3">Business</dt>
+              <dd class="font-bold text-ink-1 text-right truncate">{{ businessAddress }}</dd>
+            </div>
+            <div v-else class="flex justify-between gap-3">
+              <dt class="text-ink-3">Address</dt>
+              <dd class="font-bold text-ink-1 text-right truncate">
+                {{ addressLine1 }}, {{ city }}
+              </dd>
+            </div>
           </dl>
         </template>
       </div>
       <p class="text-[11px] text-ink-3 leading-relaxed">
-        By submitting you confirm the information matches your government records. False
-        information may lead to account suspension.
+        By submitting you confirm the information matches your government records. False information
+        may lead to account suspension.
       </p>
       <!-- 422 validation / submit errors surface here on the review step. -->
       <FormError :error="submitError" />

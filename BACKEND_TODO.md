@@ -341,17 +341,17 @@ The public Creator profile (`/creators/:id`) shows a "Verified" / "Pro Verified"
 
 Seller is a **third first-class role** (not a Creator sub-type). A single Person can hold any combination of Client / Creator / Seller `Account` rows. Frontend is wired against alova Methods at the URLs below — `src/services/api/sellers.ts` is the canonical shape. Server should publish a public `Seller` resource (the storefront identity) without leaking the underlying account / KYC structure.
 
-| Endpoint                                              | Purpose                                          | Notes                                                                                                  |
-| ----------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `GET /sellers?category=&location=&search=&sort=`      | Browse / search sellers                          | Paginated. Returns the `Seller` shape (see `src/types/domain.ts`)                                      |
-| `GET /sellers/:id`                                    | Public storefront                                | Include rating, reviewCount, fulfilledCount, avgFulfilmentDays, online, reliabilityScore, verifiedTier |
-| `GET /sellers/by-handle/:handle`                      | Storefront by handle                             | Same shape as `:id`; supports vanity URLs (e.g. `/sellers/by-handle/aisha-fabrics`)                    |
-| `GET /sellers/:id/reviews`                            | Reviews + histogram                              | Returns `{ items: Review[], summary: { avg, count, histogram: { 1..5 → n } } }`                        |
-| `GET /me/seller/products?kind=&status=`               | Own product list                                 | `kind: 'ready-made' \| 'fabric' \| 'accessory'`; status: `'live' \| 'draft' \| 'delisted'`             |
-| `GET /me/seller/products/:id`                         | Own product detail                               | Returns `MarketProduct` w/ `imageIds[]`, `targetGender`, audience tags                                 |
-| `POST /me/seller/products`                            | Create product (KYC Tier 1 gated)                | Body: `{ kind, title, price, imageIds[], targetGender, sizes?, description }`                          |
-| `PATCH /me/seller/products/:id`                       | Update product                                   |                                                                                                        |
-| `DELETE /me/seller/products/:id` _or_ `POST .../delist` | Take product off-store                         | Soft delete preferred — orders may still reference it                                                  |
+| Endpoint                                                | Purpose                           | Notes                                                                                                  |
+| ------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `GET /sellers?category=&location=&search=&sort=`        | Browse / search sellers           | Paginated. Returns the `Seller` shape (see `src/types/domain.ts`)                                      |
+| `GET /sellers/:id`                                      | Public storefront                 | Include rating, reviewCount, fulfilledCount, avgFulfilmentDays, online, reliabilityScore, verifiedTier |
+| `GET /sellers/by-handle/:handle`                        | Storefront by handle              | Same shape as `:id`; supports vanity URLs (e.g. `/sellers/by-handle/aisha-fabrics`)                    |
+| `GET /sellers/:id/reviews`                              | Reviews + histogram               | Returns `{ items: Review[], summary: { avg, count, histogram: { 1..5 → n } } }`                        |
+| `GET /me/seller/products?kind=&status=`                 | Own product list                  | `kind: 'ready-made' \| 'fabric' \| 'accessory'`; status: `'live' \| 'draft' \| 'delisted'`             |
+| `GET /me/seller/products/:id`                           | Own product detail                | Returns `MarketProduct` w/ `imageIds[]`, `targetGender`, audience tags                                 |
+| `POST /me/seller/products`                              | Create product (KYC Tier 1 gated) | Body: `{ kind, title, price, imageIds[], targetGender, sizes?, description }`                          |
+| `PATCH /me/seller/products/:id`                         | Update product                    |                                                                                                        |
+| `DELETE /me/seller/products/:id` _or_ `POST .../delist` | Take product off-store            | Soft delete preferred — orders may still reference it                                                  |
 
 **Server-side gates:**
 
@@ -364,11 +364,11 @@ Seller is a **third first-class role** (not a Creator sub-type). A single Person
 
 Reuses the existing `MarketplaceOrder` + `MarketplaceOrderLine` shape (no separate "SellerOrder" entity) — fulfilment is the seller-side view of the same orders the Client placed.
 
-| Endpoint                                          | Purpose                              | Notes                                                                                                                                  |
-| ------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /me/seller/orders?status=`                   | Seller's order queue                 | Filter by `'open' \| 'shipped' \| 'delivered' \| 'cancelled'`. Returns `MarketplaceOrder[]` scoped to lines fulfilled by this seller   |
-| `GET /me/seller/orders/:id`                       | Order detail (fulfilment view)       | Includes `lines[]`, shipping address, paid amount, current stage                                                                       |
-| `PATCH /me/seller/orders/:id/status`              | Advance stage                        | Body: `{ status: 'shipped' \| 'delivered', trackingNumber?: string }`. `shipped` requires `trackingNumber`                             |
+| Endpoint                             | Purpose                        | Notes                                                                                                                                |
+| ------------------------------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /me/seller/orders?status=`      | Seller's order queue           | Filter by `'open' \| 'shipped' \| 'delivered' \| 'cancelled'`. Returns `MarketplaceOrder[]` scoped to lines fulfilled by this seller |
+| `GET /me/seller/orders/:id`          | Order detail (fulfilment view) | Includes `lines[]`, shipping address, paid amount, current stage                                                                     |
+| `PATCH /me/seller/orders/:id/status` | Advance stage                  | Body: `{ status: 'shipped' \| 'delivered', trackingNumber?: string }`. `shipped` requires `trackingNumber`                           |
 
 **Notes:**
 
@@ -382,11 +382,11 @@ Reuses the existing `MarketplaceOrder` + `MarketplaceOrderLine` shape (no separa
 
 Mirrors the creator payout mechanic but earnings come from completed marketplace orders, not job milestones.
 
-| Endpoint                       | Purpose                | Notes                                                                                                                       |
-| ------------------------------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `GET /me/seller/balance`       | Available + pending    | Returns `{ available: number, pending: number, currency: 'NGN', lastPayoutAt?: string }`                                    |
-| `GET /me/seller/payouts`       | Withdrawal history     | Paginated `SellerWithdrawal[]`: `{ id, amount, fee, status, requestedAt, settledAt?, reference? }`                          |
-| `POST /me/seller/payouts`      | Request withdrawal     | Body: `{ amount: number }`. Reject if `amount > available`, if KYC tier < T2, or if amount below floor (currently ₦5,000)   |
+| Endpoint                  | Purpose             | Notes                                                                                                                     |
+| ------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `GET /me/seller/balance`  | Available + pending | Returns `{ available: number, pending: number, currency: 'NGN', lastPayoutAt?: string }`                                  |
+| `GET /me/seller/payouts`  | Withdrawal history  | Paginated `SellerWithdrawal[]`: `{ id, amount, fee, status, requestedAt, settledAt?, reference? }`                        |
+| `POST /me/seller/payouts` | Request withdrawal  | Body: `{ amount: number }`. Reject if `amount > available`, if KYC tier < T2, or if amount below floor (currently ₦5,000) |
 
 **KYC gate:** Tier 2 required to request a payout (matches existing creator payout gate — see item #18).
 
@@ -406,11 +406,11 @@ Seller has its own gem ladder (stall / vendor / merchant / premier — see `Sell
 
 Mirrors the seller payout shape (see #23) so the `/creator/payouts` page, the Creator home "PAYABLE" tile and the profile earnings strip read the same numbers. Frontend is wired against alova Methods in `src/services/api/creator-payouts.ts`.
 
-| Endpoint                        | Purpose                | Notes                                                                                                                                                                                                          |
-| ------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /me/creator/balance`       | Available + clearing   | Returns `{ available: number, pendingClearance: number, lifetime: number, currency: 'NGN' }`. `available` = lifetime − paid withdrawals; `pendingClearance` = total of active orders still in flight           |
-| `GET /me/creator/payouts`       | Withdrawal history     | Paginated `CreatorWithdrawal[]`: `{ id, amount, bankSummary, status: 'pending'\|'paid'\|'failed', requestedAt, paidAt?, failureReason? }`                                                                       |
-| `POST /me/creator/payouts`      | Request withdrawal     | Body: `{ amount: number }`. Reject if `amount > available`, KYC tier < T2, or below floor (₦5,000)                                                                                                             |
+| Endpoint                   | Purpose              | Notes                                                                                                                                                                                                |
+| -------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /me/creator/balance`  | Available + clearing | Returns `{ available: number, pendingClearance: number, lifetime: number, currency: 'NGN' }`. `available` = lifetime − paid withdrawals; `pendingClearance` = total of active orders still in flight |
+| `GET /me/creator/payouts`  | Withdrawal history   | Paginated `CreatorWithdrawal[]`: `{ id, amount, bankSummary, status: 'pending'\|'paid'\|'failed', requestedAt, paidAt?, failureReason? }`                                                            |
+| `POST /me/creator/payouts` | Request withdrawal   | Body: `{ amount: number }`. Reject if `amount > available`, KYC tier < T2, or below floor (₦5,000)                                                                                                   |
 
 **KYC gate:** Tier 2 required to request a payout (same as seller — item #18).
 
@@ -442,14 +442,14 @@ The `Curator` shape (see `src/types/domain.ts`) is intentionally tiny: `submissi
 
 The submit form, library page, and submission detail bind against alova Methods in `src/services/api/curator.ts`.
 
-| Endpoint                                  | Purpose                                    | Notes                                                                                                                            |
-| ----------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /me/curator/stats`                   | Dashboard counters                         | Returns `{ pending, approved, rejected, totalSubmissions }`                                                                      |
-| `GET /me/curator/submissions?status=`     | Curator's own submission queue, paginated  | Filter: `pending` / `approved` / `rejected` / omitted                                                                            |
-| `GET /me/curator/submissions/:id`         | Single submission detail                   | Returns full `CuratorSubmission` shape incl. `rejectionReason` when applicable                                                   |
-| `POST /me/curator/submissions`            | Queue a new submission for moderation      | Body: `{ title, images[], category, subCategory?, designerId?, designerName, notes? }`. Images are already-uploaded URLs.        |
-| `PATCH /me/curator/submissions/:id`       | Edit a pending submission                  | Reject if status ≠ `pending`                                                                                                     |
-| `DELETE /me/curator/submissions/:id`      | Curator withdraws a pending submission     | Reject if status ≠ `pending`                                                                                                     |
+| Endpoint                              | Purpose                                   | Notes                                                                                                                     |
+| ------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `GET /me/curator/stats`               | Dashboard counters                        | Returns `{ pending, approved, rejected, totalSubmissions }`                                                               |
+| `GET /me/curator/submissions?status=` | Curator's own submission queue, paginated | Filter: `pending` / `approved` / `rejected` / omitted                                                                     |
+| `GET /me/curator/submissions/:id`     | Single submission detail                  | Returns full `CuratorSubmission` shape incl. `rejectionReason` when applicable                                            |
+| `POST /me/curator/submissions`        | Queue a new submission for moderation     | Body: `{ title, images[], category, subCategory?, designerId?, designerName, notes? }`. Images are already-uploaded URLs. |
+| `PATCH /me/curator/submissions/:id`   | Edit a pending submission                 | Reject if status ≠ `pending`                                                                                              |
+| `DELETE /me/curator/submissions/:id`  | Curator withdraws a pending submission    | Reject if status ≠ `pending`                                                                                              |
 
 **Moderation flow:** Submissions enter as `pending`. Admin reviews on `/admin/listings` (or a dedicated `/admin/curator-queue`). Approval projects the submission into the public `Design` library; rejection stamps `rejectionReason` so the curator sees moderator feedback.
 
@@ -461,11 +461,11 @@ The submit form, library page, and submission detail bind against alova Methods 
 
 Designers are attribution metadata for curator submissions — they are NOT Itta platform users. Distinct from `Creator` (tailors) and `Seller` (vendors).
 
-| Endpoint                              | Purpose                                | Notes                                                                                                          |
-| ------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `GET /curator/designers?search=`      | Autocomplete the submit form dropdown  | Paginated. Returns `FashionDesigner[]`: `{ id, name, origin?, bio? }`                                          |
-| `GET /curator/designers/:id`          | Designer profile                       | Public — design detail pages link here for attribution                                                         |
-| `POST /curator/designers`             | Curator adds a new designer            | Body: `{ name, origin?, bio? }`. Backend dedupes case-insensitively on `name`                                  |
+| Endpoint                         | Purpose                               | Notes                                                                         |
+| -------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------- |
+| `GET /curator/designers?search=` | Autocomplete the submit form dropdown | Paginated. Returns `FashionDesigner[]`: `{ id, name, origin?, bio? }`         |
+| `GET /curator/designers/:id`     | Designer profile                      | Public — design detail pages link here for attribution                        |
+| `POST /curator/designers`        | Curator adds a new designer           | Body: `{ name, origin?, bio? }`. Backend dedupes case-insensitively on `name` |
 
 On a submission with `designerId = null` and a free-text `designerName`, the backend should also create-or-find the designer entry so future submissions can pick it from the dropdown.
 
@@ -499,9 +499,9 @@ The frontend now writes a single `targetGender: 'female' | 'male' | 'unisex'` fi
 
 ### 29. Admin-side user provisioning
 
-| Endpoint              | Purpose                                          | Notes                                                                                                                                                |
-| --------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /admin/users`   | Provision a new account of any role              | Body: `{ name, email, role: 'client'\|'creator'\|'seller'\|'curator', location?, notes? }`. Returns `AdminUser`. Sends a temporary-password email.    |
+| Endpoint            | Purpose                             | Notes                                                                                                                                              |
+| ------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /admin/users` | Provision a new account of any role | Body: `{ name, email, role: 'client'\|'creator'\|'seller'\|'curator', location?, notes? }`. Returns `AdminUser`. Sends a temporary-password email. |
 
 This is the only way a `curator` row gets created. The admin UI is at `/admin/users/new`; the role picker exposes all four roles. Backend should:
 

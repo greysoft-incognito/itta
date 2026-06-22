@@ -43,10 +43,13 @@ export const catalogsApi = {
   // TODO(no-route): no creator embedded in GET /catalogs/:id; the caller must
   // resolve `creator` separately from `catalog.creatorId` (e.g. creatorsApi.detail).
   detail: (id: string) =>
-    alova.Get<{ catalog: Catalog; creator: Creator | null }, ApiResponse<Catalog>>(`/catalogs/${id}`, {
-      transform: (res) => ({
-        catalog: res.data,
-        creator: null,
-      }),
-    }),
+    alova.Get<{ catalog: Catalog; creator: Creator | null }, ApiResponse<Catalog>>(
+      `/catalogs/${id}`,
+      {
+        transform: (res) => ({
+          catalog: res.data,
+          creator: null,
+        }),
+      },
+    ),
 };

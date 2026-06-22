@@ -51,13 +51,20 @@ async function skipForNow() {
       </h1>
       <p class="text-sm text-ink-2 mt-3 leading-relaxed">
         Itta connects you with bespoke creators across Nigeria. To make every sew request feel
-        effortless, we'll save your measurements once, then attach them to every order automatically.
+        effortless, we'll save your measurements once, then attach them to every order
+        automatically.
       </p>
 
       <div class="grid gap-3 mt-8">
         <article class="itta-card p-4 flex items-start gap-3">
           <div class="w-10 h-10 rounded-[14px] bg-gold-light grid place-items-center flex-shrink-0">
-            <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-gold-dark fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              viewBox="0 0 24 24"
+              class="w-5 h-5 stroke-gold-dark fill-none"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <rect x="3" y="9" width="18" height="6" rx="1" />
               <line x1="7" y1="11" x2="7" y2="13" />
               <line x1="11" y1="11" x2="11" y2="13" />
@@ -67,13 +74,20 @@ async function skipForNow() {
           <div>
             <div class="text-sm font-bold text-ink-1">Measure once. Sew anywhere.</div>
             <p class="text-[12px] text-ink-3 mt-0.5 leading-relaxed">
-              Save your body, bust, waist, hip, sleeve, inseam, and it auto-attaches to every creator you book.
+              Save your body, bust, waist, hip, sleeve, inseam, and it auto-attaches to every
+              creator you book.
             </p>
           </div>
         </article>
         <article class="itta-card p-4 flex items-start gap-3">
           <div class="w-10 h-10 rounded-[14px] bg-teal-light grid place-items-center flex-shrink-0">
-            <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-teal fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg
+              viewBox="0 0 24 24"
+              class="w-5 h-5 stroke-teal fill-none"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <rect x="3" y="3" width="18" height="18" rx="2" />
               <path d="M3 9h18M9 21V9" />
             </svg>
@@ -91,9 +105,7 @@ async function skipForNow() {
     <!-- Step 2: explain measurement system -->
     <section v-else-if="step === 2" class="px-5 pt-10 pb-6 flex-1">
       <div class="text-[10px] font-bold text-gold tracking-wider mb-1.5">YOUR BODY, DIGITISED</div>
-      <h1 class="font-display text-3xl text-ink-1 leading-tight">
-        Tap to measure
-      </h1>
+      <h1 class="font-display text-3xl text-ink-1 leading-tight">Tap to measure</h1>
       <p class="text-sm text-ink-2 mt-3 leading-relaxed">
         On the next screen you'll see a mannequin. Tap any zone, shoulder, bust, waist, hip, sleeve,
         inseam, to enter the value. We accept either centimetres or inches.
@@ -103,8 +115,8 @@ async function skipForNow() {
         <div class="text-5xl mb-3">📐</div>
         <div class="text-sm font-bold text-ink-1">Don't have a tape measure handy?</div>
         <p class="text-[12px] text-ink-3 mt-1.5 leading-relaxed">
-          That's fine, save what you know, fill in the rest later. Creators can ask you for
-          missing pieces if needed.
+          That's fine, save what you know, fill in the rest later. Creators can ask you for missing
+          pieces if needed.
         </p>
       </div>
 
@@ -125,9 +137,7 @@ async function skipForNow() {
     <!-- Step 3: ready -->
     <section v-else class="px-5 pt-10 pb-6 flex-1">
       <div class="text-[10px] font-bold text-gold tracking-wider mb-1.5">YOU'RE READY</div>
-      <h1 class="font-display text-3xl text-ink-1 leading-tight">
-        Let's set your measurements
-      </h1>
+      <h1 class="font-display text-3xl text-ink-1 leading-tight">Let's set your measurements</h1>
       <p class="text-sm text-ink-2 mt-3 leading-relaxed">
         About to drop you into the mannequin. Tap any zone, fill in your number, save. The progress
         bar at the bottom shows how far you've got.

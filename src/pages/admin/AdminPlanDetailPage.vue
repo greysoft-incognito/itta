@@ -151,7 +151,11 @@ const { run: remove } = useAdminAction(
 
 function save(): void {
   saving.value = true;
-  isNew.value ? create(undefined) : update(undefined);
+  if (isNew.value) {
+    create(undefined);
+  } else {
+    update(undefined);
+  }
   saving.value = false;
 }
 

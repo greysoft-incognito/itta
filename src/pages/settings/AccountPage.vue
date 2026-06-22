@@ -31,7 +31,9 @@ const { send: sendChangeEmail } = useRequest(
   (next: string, current: string) => accountApi.changeEmail(next, current),
   { immediate: false },
 );
-const { send: sendDeletion } = useRequest((pwd: string) => accountApi.requestDeletion(pwd), { immediate: false });
+const { send: sendDeletion } = useRequest((pwd: string) => accountApi.requestDeletion(pwd), {
+  immediate: false,
+});
 
 function errorMessage(error: unknown): string {
   return (error as { message?: string })?.message ?? 'Something went wrong';
@@ -74,10 +76,16 @@ async function save() {
 }
 
 // ── Two-factor (TOTP) ──
-const { send: fetch2faStatus } = useRequest(() => accountApi.twoFactorStatus(), { immediate: false });
+const { send: fetch2faStatus } = useRequest(() => accountApi.twoFactorStatus(), {
+  immediate: false,
+});
 const { send: send2faSetup } = useRequest(() => accountApi.twoFactorSetup(), { immediate: false });
-const { send: send2faEnable } = useRequest((code: string) => accountApi.twoFactorEnable(code), { immediate: false });
-const { send: send2faDisable } = useRequest((pwd: string) => accountApi.twoFactorDisable(pwd), { immediate: false });
+const { send: send2faEnable } = useRequest((code: string) => accountApi.twoFactorEnable(code), {
+  immediate: false,
+});
+const { send: send2faDisable } = useRequest((pwd: string) => accountApi.twoFactorDisable(pwd), {
+  immediate: false,
+});
 
 const show2faSetup = ref(false);
 const show2faDisable = ref(false);
@@ -160,7 +168,9 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+  <section
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+  >
     <BackButton fallback="/settings" />
     <h1 class="text-base font-bold text-ink-1">Account &amp; security</h1>
     <span class="w-9 h-9" />
@@ -173,8 +183,18 @@ async function confirmDelete() {
   <section class="px-5 py-4 border-y border-line/50">
     <div class="text-xs font-bold text-ink-2 mb-3">Change password</div>
     <div class="grid gap-3">
-      <AppInput v-model="currentPassword" type="password" label="Current password" placeholder="••••••••" />
-      <AppInput v-model="newPassword" type="password" label="New password" placeholder="At least 8 characters" />
+      <AppInput
+        v-model="currentPassword"
+        type="password"
+        label="Current password"
+        placeholder="••••••••"
+      />
+      <AppInput
+        v-model="newPassword"
+        type="password"
+        label="New password"
+        placeholder="At least 8 characters"
+      />
     </div>
   </section>
 
@@ -200,22 +220,19 @@ async function confirmDelete() {
     </button>
   </section>
 
-  <AppBottomSheet
-    v-model="showDelete"
-    title="Delete your account?"
-    sub="This can't be undone"
-  >
+  <AppBottomSheet v-model="showDelete" title="Delete your account?" sub="This can't be undone">
     <p class="text-sm text-ink-2 leading-relaxed mb-4">
-      Your profile, measurements, orders and saved items will be permanently removed
-      after a 30-day grace period. Sign back in within 30 days to cancel.
+      Your profile, measurements, orders and saved items will be permanently removed after a 30-day
+      grace period. Sign back in within 30 days to cancel.
     </p>
     <div class="grid gap-3">
-      <AppInput v-model="deletePassword" type="password" label="Confirm your password" placeholder="••••••••" />
-      <button
-        type="button"
-        class="itta-btn bg-coral text-white"
-        @click="confirmDelete"
-      >
+      <AppInput
+        v-model="deletePassword"
+        type="password"
+        label="Confirm your password"
+        placeholder="••••••••"
+      />
+      <button type="button" class="itta-btn bg-coral text-white" @click="confirmDelete">
         Yes, delete my account
       </button>
       <button type="button" class="itta-btn itta-btn-ghost" @click="showDelete = false">
@@ -225,21 +242,25 @@ async function confirmDelete() {
   </AppBottomSheet>
 
   <!-- Two-factor enrollment: scan/enter the key, then confirm with a code. -->
-  <AppBottomSheet
-    v-model="show2faSetup"
-    title="Set up two-factor"
-    sub="Use an authenticator app"
-  >
+  <AppBottomSheet v-model="show2faSetup" title="Set up two-factor" sub="Use an authenticator app">
     <p class="text-sm text-ink-2 leading-relaxed mb-3">
-      Add this key to your authenticator app (Google Authenticator, Authy, 1Password), then
-      enter the 6-digit code it shows.
+      Add this key to your authenticator app (Google Authenticator, Authy, 1Password), then enter
+      the 6-digit code it shows.
     </p>
-    <div v-if="setup" class="bg-warm border border-line rounded-lg px-3 py-2.5 mb-4 break-all font-mono text-[13px] text-ink-1">
+    <div
+      v-if="setup"
+      class="bg-warm border border-line rounded-lg px-3 py-2.5 mb-4 break-all font-mono text-[13px] text-ink-1"
+    >
       {{ setup.secret }}
     </div>
     <div class="grid gap-3">
       <AppInput v-model="twofaCode" label="6-digit code" inputmode="numeric" placeholder="123456" />
-      <button type="button" class="itta-btn bg-navy-1 text-white" :disabled="twofaBusy" @click="confirmEnable2fa">
+      <button
+        type="button"
+        class="itta-btn bg-navy-1 text-white"
+        :disabled="twofaBusy"
+        @click="confirmEnable2fa"
+      >
         Enable two-factor
       </button>
       <button type="button" class="itta-btn itta-btn-ghost" @click="show2faSetup = false">
@@ -256,7 +277,12 @@ async function confirmDelete() {
   >
     <div class="grid gap-3">
       <AppInput v-model="disablePassword" type="password" label="Password" placeholder="••••••••" />
-      <button type="button" class="itta-btn bg-coral text-white" :disabled="twofaBusy" @click="confirmDisable2fa">
+      <button
+        type="button"
+        class="itta-btn bg-coral text-white"
+        :disabled="twofaBusy"
+        @click="confirmDisable2fa"
+      >
         Turn off two-factor
       </button>
       <button type="button" class="itta-btn itta-btn-ghost" @click="show2faDisable = false">

@@ -21,13 +21,14 @@ const ui = useUiStore();
 const { track } = useGamificationTracker();
 
 const route = useRoute();
-const { data: order, loading } = useRequest(
-  () => ordersApi.detail(route.params.id as string),
-  { immediate: true },
-);
+const { data: order, loading } = useRequest(() => ordersApi.detail(route.params.id as string), {
+  immediate: true,
+});
 
 const deadline = computed(() => (order.value ? orderDeadline(order.value) : null));
-const deadlineMeta = computed(() => (deadline.value ? deadlineStateLabel(deadline.value.state) : null));
+const deadlineMeta = computed(() =>
+  deadline.value ? deadlineStateLabel(deadline.value.state) : null,
+);
 
 const showUpdate = ref(false);
 const noteInput = ref('');
@@ -91,8 +92,8 @@ async function publishUpdate() {
 
 // ─── Extension request ─────────────────────────────────────────────────────
 const showExtension = ref(false);
-const pendingExtension = computed(() =>
-  order.value?.extensions?.find((e) => e.status === 'pending') ?? null,
+const pendingExtension = computed(
+  () => order.value?.extensions?.find((e) => e.status === 'pending') ?? null,
 );
 const canRequestExtension = computed(() => {
   if (!order.value || !deadline.value) return false;
@@ -138,7 +139,12 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
       gradient="linear-gradient(160deg, #0D1B2A, #1B2D45)"
     >
       <div class="flex items-center gap-3 mb-4">
-        <AppAvatar :name="order.creatorName" :initials="order.creatorAvatarInitials" size="lg" tone="gold" />
+        <AppAvatar
+          :name="order.creatorName"
+          :initials="order.creatorAvatarInitials"
+          size="lg"
+          tone="gold"
+        />
         <div class="min-w-0 flex-1">
           <div class="font-display text-lg">{{ order.title }}</div>
           <div class="text-xs text-white/60">started {{ formatTimeAgo(order.startedAt) }}</div>
@@ -147,7 +153,9 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
       <div class="flex items-end justify-between">
         <div>
           <div class="text-[10px] text-white/40 font-semibold tracking-wider">PAYOUT</div>
-          <div class="text-xl font-extrabold font-display text-gold mt-0.5">{{ formatNaira(order.price) }}</div>
+          <div class="text-xl font-extrabold font-display text-gold mt-0.5">
+            {{ formatNaira(order.price) }}
+          </div>
         </div>
         <div class="text-right">
           <div class="text-[10px] text-white/40 font-semibold tracking-wider">CURRENT</div>
@@ -159,9 +167,18 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
     </HeroShell>
 
     <!-- Update CTA, full-bleed gold strip -->
-    <section v-if="nextStage" class="px-5 py-3.5 bg-gold-light/70 border-y border-gold/25 flex items-center gap-3">
+    <section
+      v-if="nextStage"
+      class="px-5 py-3.5 bg-gold-light/70 border-y border-gold/25 flex items-center gap-3"
+    >
       <div class="w-10 h-10 rounded-[14px] bg-gold grid place-items-center flex-shrink-0">
-        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-navy-1 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-5 h-5 stroke-navy-1 fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <polyline points="20 6 9 17 4 12" />
         </svg>
       </div>
@@ -189,7 +206,12 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
         deadlineMeta.tone === 'navy' && 'bg-warm border-line/50',
       ]"
     >
-      <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-ink-2 fill-none flex-shrink-0" stroke-width="2" stroke-linecap="round">
+      <svg
+        viewBox="0 0 24 24"
+        class="w-5 h-5 stroke-ink-2 fill-none flex-shrink-0"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
         <circle cx="12" cy="12" r="10" />
         <polyline points="12 6 12 12 16 14" />
       </svg>
@@ -197,14 +219,23 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
         <div class="text-sm font-bold text-ink-1">{{ deadlineMeta.label }}</div>
         <div class="text-[12px] text-ink-2 mt-0.5">
           <template v-if="deadline.state === 'on-track' || deadline.state === 'due-soon'">
-            Deliver within {{ Math.max(0, deadline.daysLeft) }} day{{ deadline.daysLeft === 1 ? '' : 's' }}
+            Deliver within {{ Math.max(0, deadline.daysLeft) }} day{{
+              deadline.daysLeft === 1 ? '' : 's'
+            }}
             to protect your reliability
           </template>
           <template v-else-if="deadline.state === 'overdue'">
-            {{ Math.abs(deadline.daysLeft) }} day{{ deadline.daysLeft === -1 ? '' : 's' }} overdue, this is hurting your rating
+            {{ Math.abs(deadline.daysLeft) }} day{{ deadline.daysLeft === -1 ? '' : 's' }} overdue,
+            this is hurting your rating
           </template>
           <template v-else>
-            Final deadline {{ new Date(deadline.finalDeadline).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' }) }}
+            Final deadline
+            {{
+              new Date(deadline.finalDeadline).toLocaleDateString('en-NG', {
+                month: 'short',
+                day: 'numeric',
+              })
+            }}
           </template>
         </div>
       </div>
@@ -212,19 +243,21 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
 
     <!-- Extension status / CTA, full-bleed -->
     <section v-if="pendingExtension || canRequestExtension">
-      <div
-        v-if="pendingExtension"
-        class="px-5 py-3 bg-gold-light/60 border-b border-gold/25"
-      >
+      <div v-if="pendingExtension" class="px-5 py-3 bg-gold-light/60 border-b border-gold/25">
         <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-1">
           EXTENSION REQUESTED
         </div>
         <div class="text-sm font-bold text-ink-1">
-          Until {{ new Date(pendingExtension.toPromisedDate).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) }}
+          Until
+          {{
+            new Date(pendingExtension.toPromisedDate).toLocaleDateString(undefined, {
+              weekday: 'short',
+              month: 'short',
+              day: 'numeric',
+            })
+          }}
         </div>
-        <div class="text-[12px] text-ink-2 mt-0.5">
-          Awaiting the Client's response.
-        </div>
+        <div class="text-[12px] text-ink-2 mt-0.5">Awaiting the Client's response.</div>
       </div>
       <button
         v-else
@@ -233,7 +266,13 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
         @click="showExtension = true"
       >
         <div class="w-9 h-9 rounded-[10px] bg-gold-light grid place-items-center flex-shrink-0">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-gold-dark fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 stroke-gold-dark fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <circle cx="12" cy="12" r="10" />
             <polyline points="12 6 12 12 16 14" />
           </svg>
@@ -242,7 +281,12 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
           <div class="text-sm font-bold text-ink-1">Need more time?</div>
           <div class="text-[12px] text-ink-3">Request an extension before the hard-stop hits.</div>
         </div>
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-ink-3 fill-none" stroke-width="2.5" stroke-linecap="round">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-ink-3 fill-none"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        >
           <polyline points="9 18 15 12 9 6" />
         </svg>
       </button>
@@ -256,9 +300,20 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
 
     <!-- Open dispute (admin-mediated, replaces direct messaging) -->
     <section class="px-5 pb-8 grid gap-2.5">
-      <RouterLink :to="`/creator/jobs/${order.id}/dispute`" class="itta-btn itta-btn-ghost text-coral border-coral hover:bg-coral/5">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-coral fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+      <RouterLink
+        :to="`/creator/jobs/${order.id}/dispute`"
+        class="itta-btn itta-btn-ghost text-coral border-coral hover:bg-coral/5"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-coral fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+          />
           <line x1="12" y1="9" x2="12" y2="13" />
           <line x1="12" y1="17" x2="12.01" y2="17" />
         </svg>
@@ -273,7 +328,9 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
       sub="Customer will be notified"
     >
       <label class="block">
-        <span class="block text-xs font-bold text-ink-2 mb-1.5">Notes for the customer (optional)</span>
+        <span class="block text-xs font-bold text-ink-2 mb-1.5"
+          >Notes for the customer (optional)</span
+        >
         <textarea
           v-model="noteInput"
           rows="3"

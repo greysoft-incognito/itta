@@ -3,12 +3,7 @@
 
 import { alova } from '@/services/alova';
 import type { ApiResponse } from '@/services/alova';
-import type {
-  Dispute,
-  DisputeCategory,
-  DisputeMessage,
-  DisputeStatus,
-} from '@/types/domain';
+import type { Dispute, DisputeCategory, DisputeMessage, DisputeStatus } from '@/types/domain';
 
 interface OpenPayload {
   orderId: string;
@@ -73,7 +68,10 @@ export const DISPUTE_CATEGORY_LABELS: Record<DisputeCategory, string> = {
   other: 'Other',
 };
 
-export const DISPUTE_STATUS_LABELS: Record<DisputeStatus, { label: string; tone: 'gold' | 'coral' | 'teal' | 'navy' }> = {
+export const DISPUTE_STATUS_LABELS: Record<
+  DisputeStatus,
+  { label: string; tone: 'gold' | 'coral' | 'teal' | 'navy' }
+> = {
   open: { label: 'Open', tone: 'gold' },
   'under-review': { label: 'Under review', tone: 'gold' },
   'awaiting-info': { label: 'Awaiting your reply', tone: 'coral' },

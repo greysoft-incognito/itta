@@ -41,7 +41,7 @@ const range = computed(() => {
   return { from, to, total: props.total };
 });
 
-function go (p: number): void {
+function go(p: number): void {
   if (props.disabled) return;
   const clamped = Math.min(Math.max(1, p), count.value);
   if (clamped !== props.page) emit('update:page', clamped);

@@ -63,10 +63,9 @@ const taggedStyles = ref<ResolvedStyle[]>([]);
 // `ResolvedStyle | null` (null when the id isn't a design/fabric) and throws
 // RequestException(404) when the id is unknown — both surface the same
 // "couldn't find that style" message below.
-const { send: resolveStyleSend } = useRequest(
-  (fid: string) => fashionIdApi.resolveStyle(fid),
-  { immediate: false },
-);
+const { send: resolveStyleSend } = useRequest((fid: string) => fashionIdApi.resolveStyle(fid), {
+  immediate: false,
+});
 
 async function attachStyle() {
   const raw = styleIdInput.value.trim().toUpperCase();
@@ -182,8 +181,7 @@ const {
   // useForm's handler is `(form, ...sendArgs)`; this wizard keeps its answers
   // in per-step refs rather than `form`, so we ignore `form` and use the
   // payload assembled in `submit()` and handed to `send()`.
-  (_form: Record<string, never>, payload: CreateSewPostInput) =>
-    sewPostsApi.create(payload),
+  (_form: Record<string, never>, payload: CreateSewPostInput) => sewPostsApi.create(payload),
   { immediate: false },
 );
 
@@ -225,7 +223,9 @@ async function submit() {
 }
 
 const budgetLabel = computed(() =>
-  budgetKind.value === 'open' ? 'Open, creators propose' : formatNaira(Number(budgetAmount.value) || 0),
+  budgetKind.value === 'open'
+    ? 'Open, creators propose'
+    : formatNaira(Number(budgetAmount.value) || 0),
 );
 </script>
 
@@ -233,7 +233,12 @@ const budgetLabel = computed(() =>
   <TopBar title="New sew post" :show-back="false" back-fallback="/client/posts">
     <template #action>
       <button class="itta-top-bar-btn bg-warm" aria-label="Back" @click="back">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2.5" stroke-linecap="round">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-navy-1 fill-none"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        >
           <polyline points="15 18 9 12 15 6" />
         </svg>
       </button>
@@ -248,12 +253,8 @@ const budgetLabel = computed(() =>
       <h1 v-else-if="step === 2" class="font-display text-2xl text-ink-1 mb-3.5">
         Budget &amp; timeline
       </h1>
-      <h1 v-else-if="step === 3" class="font-display text-2xl text-ink-1 mb-3.5">
-        Add visuals
-      </h1>
-      <h1 v-else-if="step === 4" class="font-display text-2xl text-ink-1 mb-3.5">
-        Who can bid?
-      </h1>
+      <h1 v-else-if="step === 3" class="font-display text-2xl text-ink-1 mb-3.5">Add visuals</h1>
+      <h1 v-else-if="step === 4" class="font-display text-2xl text-ink-1 mb-3.5">Who can bid?</h1>
       <h1 v-else class="font-display text-2xl text-ink-1 mb-3.5">Review &amp; post</h1>
     </template>
 
@@ -273,14 +274,18 @@ const budgetLabel = computed(() =>
       </label>
       <div>
         <span class="block text-xs font-bold text-ink-2 mb-1.5">Tags ({{ tags.length }}/6)</span>
-        <div class="bg-white border-[1.5px] border-line rounded-btn px-3 py-2 flex flex-wrap gap-1.5 focus-within:border-gold transition-colors">
+        <div
+          class="bg-white border-[1.5px] border-line rounded-btn px-3 py-2 flex flex-wrap gap-1.5 focus-within:border-gold transition-colors"
+        >
           <span
             v-for="t in tags"
             :key="t"
             class="text-[11px] font-semibold bg-navy-1 text-white px-2.5 py-1 rounded-md flex items-center gap-1"
           >
             {{ t }}
-            <button type="button" class="opacity-70 hover:opacity-100" @click="removeTag(t)">×</button>
+            <button type="button" class="opacity-70 hover:opacity-100" @click="removeTag(t)">
+              ×
+            </button>
           </span>
           <input
             v-model="tagInput"
@@ -353,18 +358,14 @@ const budgetLabel = computed(() =>
         label="Delivery in (days)"
         placeholder="14"
       />
-      <AppInput
-        v-model="location"
-        label="Location (optional)"
-        placeholder="e.g. Lagos, Abuja"
-      />
+      <AppInput v-model="location" label="Location (optional)" placeholder="e.g. Lagos, Abuja" />
     </div>
 
     <!-- Step 3, visuals (uploads + tag-by-fashion-id) -->
     <div v-if="step === 3" class="grid gap-5">
       <p class="text-[12px] text-ink-3 leading-snug">
-        Visuals help creators understand the style faster, and your post will trend better.
-        Upload photos, or tag a public style by its <strong class="text-ink-1">Fashion ID</strong>.
+        Visuals help creators understand the style faster, and your post will trend better. Upload
+        photos, or tag a public style by its <strong class="text-ink-1">Fashion ID</strong>.
       </p>
 
       <!-- Photo uploader -->
@@ -448,7 +449,8 @@ const budgetLabel = computed(() =>
     <!-- Step 4, Who can bid? -->
     <div v-if="step === 4" class="grid gap-4">
       <p class="text-[12px] text-ink-3 leading-snug">
-        Set who can bid. Leave everything off and anyone can. Clients usually start loose and add a gate or two only if they keep getting bad bids.
+        Set who can bid. Leave everything off and anyone can. Clients usually start loose and add a
+        gate or two only if they keep getting bad bids.
       </p>
 
       <!-- Min rating -->
@@ -502,7 +504,9 @@ const budgetLabel = computed(() =>
       />
 
       <!-- Toggles -->
-      <label class="flex items-center gap-3 bg-white border-[1.5px] border-line rounded-card px-4 py-3 cursor-pointer">
+      <label
+        class="flex items-center gap-3 bg-white border-[1.5px] border-line rounded-card px-4 py-3 cursor-pointer"
+      >
         <input v-model="gateProOnly" type="checkbox" class="accent-gold w-4 h-4" />
         <div class="flex-1">
           <div class="text-sm font-bold text-ink-1">Itta Pro only</div>
@@ -510,12 +514,15 @@ const budgetLabel = computed(() =>
         </div>
       </label>
 
-      <label class="flex items-center gap-3 bg-white border-[1.5px] border-line rounded-card px-4 py-3 cursor-pointer">
+      <label
+        class="flex items-center gap-3 bg-white border-[1.5px] border-line rounded-card px-4 py-3 cursor-pointer"
+      >
         <input v-model="gateSpecialism" type="checkbox" class="accent-gold w-4 h-4" />
         <div class="flex-1">
           <div class="text-sm font-bold text-ink-1">Specialism match required</div>
           <div class="text-[11px] text-ink-3">
-            Creator must list at least one of your tags ({{ tags.join(', ') || 'none yet' }}) as a specialism.
+            Creator must list at least one of your tags ({{ tags.join(', ') || 'none yet' }}) as a
+            specialism.
           </div>
         </div>
       </label>
@@ -561,9 +568,19 @@ const budgetLabel = computed(() =>
             :key="`tag-${s.fashionId}`"
             class="relative aspect-square rounded-[10px] overflow-hidden bg-warm"
           >
-            <img v-if="s.imageUrl" :src="s.imageUrl" alt="" class="absolute inset-0 w-full h-full object-cover" />
-            <div class="absolute inset-0 mix-blend-multiply opacity-50" :style="{ background: s.swatch }" />
-            <span class="absolute top-1 left-1 text-[7px] font-extrabold tracking-wider bg-navy-1/80 text-white px-1 py-0.5 rounded uppercase">
+            <img
+              v-if="s.imageUrl"
+              :src="s.imageUrl"
+              alt=""
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+            <div
+              class="absolute inset-0 mix-blend-multiply opacity-50"
+              :style="{ background: s.swatch }"
+            />
+            <span
+              class="absolute top-1 left-1 text-[7px] font-extrabold tracking-wider bg-navy-1/80 text-white px-1 py-0.5 rounded uppercase"
+            >
               {{ s.kind }}
             </span>
           </div>

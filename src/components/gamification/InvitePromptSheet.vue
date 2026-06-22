@@ -40,7 +40,7 @@ function openInvite() {
             <div class="absolute inset-0 rounded-full bg-gold-light" />
             <div
               class="absolute inset-3 rounded-full"
-              style="background: radial-gradient(circle, rgba(201,168,76,0.35), transparent 65%)"
+              style="background: radial-gradient(circle, rgba(201, 168, 76, 0.35), transparent 65%)"
             />
             <div class="absolute inset-0 grid place-items-center text-[64px]">🎁</div>
             <span class="absolute top-1 right-3 text-2xl">✨</span>
@@ -51,7 +51,10 @@ function openInvite() {
             {{ prompt.title || 'Earn coins together' }}
           </h2>
           <p class="text-sm text-ink-2 mt-3 leading-relaxed">
-            {{ prompt.body || 'Share your Fashion ID. You both earn coins when they place their first order.' }}
+            {{
+              prompt.body ||
+              'Share your Fashion ID. You both earn coins when they place their first order.'
+            }}
           </p>
 
           <!-- Reward strip -->
@@ -93,11 +96,21 @@ function openInvite() {
   animation: card-pop 360ms cubic-bezier(0.18, 0.8, 0.2, 1.1);
 }
 @keyframes veil-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 @keyframes card-pop {
-  0% { opacity: 0; transform: scale(0.85) translateY(20px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 </style>

@@ -498,7 +498,6 @@
     @apply text-[10px] font-bold text-ink-2;
   }
 
-
   /* ---------- Hero (navy gradient) ---------- */
   /* Decorative motifs now come from the <HeroDecor /> component, not pseudo-elements. */
   .itta-hero {

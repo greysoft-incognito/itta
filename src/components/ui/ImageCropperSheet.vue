@@ -108,9 +108,7 @@ async function save() {
         :default-boundaries="'fill'"
         background-class="cropper-bg"
       />
-      <div v-else class="aspect-square grid place-items-center text-ink-3 text-sm">
-        No image
-      </div>
+      <div v-else class="aspect-square grid place-items-center text-ink-3 text-sm">No image</div>
     </div>
 
     <p v-if="error" class="mt-3 text-[12px] text-coral bg-coral-light/60 rounded-md px-3 py-2">
@@ -126,7 +124,13 @@ async function save() {
       >
         Cancel
       </button>
-      <AppButton variant="primary" class="flex-1" :loading="saving" :disabled="!source || saving" @click="save">
+      <AppButton
+        variant="primary"
+        class="flex-1"
+        :loading="saving"
+        :disabled="!source || saving"
+        @click="save"
+      >
         Use this crop
       </AppButton>
     </div>
@@ -135,6 +139,10 @@ async function save() {
 
 <style>
 /* Constrain the cropper to a reasonable height inside the sheet. */
-.cropper-frame { height: min(60vh, 480px); }
-.cropper-bg { background: #1b1f24; }
+.cropper-frame {
+  height: min(60vh, 480px);
+}
+.cropper-bg {
+  background: #1b1f24;
+}
 </style>

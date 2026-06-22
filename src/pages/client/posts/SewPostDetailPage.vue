@@ -31,10 +31,9 @@ const ui = useUiStore();
 const wishlist = useWishlistStore();
 const { track } = useGamificationTracker();
 
-const { data: post, loading } = useRequest(
-  () => sewPostsApi.detail(route.params.id as string),
-  { immediate: true },
-);
+const { data: post, loading } = useRequest(() => sewPostsApi.detail(route.params.id as string), {
+  immediate: true,
+});
 
 const { data: bids, send: reloadBids } = useRequest(
   () => bidsApi.listForPost(route.params.id as string),
@@ -60,9 +59,7 @@ const sortedBids = computed(() =>
   }),
 );
 
-const isFollowing = computed(() =>
-  post.value ? wishlist.hasClient(post.value.clientId) : false,
-);
+const isFollowing = computed(() => (post.value ? wishlist.hasClient(post.value.clientId) : false));
 
 function toggleFollow() {
   if (!post.value) return;
@@ -74,8 +71,11 @@ function toggleFollow() {
   );
 }
 
-const { send: sendShortlist, onSuccess: onShortlistSuccess, onError: onShortlistError } =
-  useRequest((id: string) => bidsApi.shortlist(id), { immediate: false });
+const {
+  send: sendShortlist,
+  onSuccess: onShortlistSuccess,
+  onError: onShortlistError,
+} = useRequest((id: string) => bidsApi.shortlist(id), { immediate: false });
 
 onShortlistSuccess(({ data: updated }) => {
   bids.value = bids.value.map((b) => (b.id === updated.id ? updated : b));
@@ -100,10 +100,13 @@ function startAccept(bid: Bid) {
   showHardStop.value = true;
 }
 
-const { send: sendAccept, onSuccess: onAcceptSuccess, onError: onAcceptError } = useRequest(
-  (bidId: string, hardStopDate: string) => bidsApi.accept(bidId, { hardStopDate }),
-  { immediate: false },
-);
+const {
+  send: sendAccept,
+  onSuccess: onAcceptSuccess,
+  onError: onAcceptError,
+} = useRequest((bidId: string, hardStopDate: string) => bidsApi.accept(bidId, { hardStopDate }), {
+  immediate: false,
+});
 
 onAcceptSuccess(({ data: result }) => {
   pendingBid.value = null;
@@ -172,11 +175,15 @@ function confirmAccept(hardStopDate: string) {
           v-else
           :class="[
             'text-[8.5px] font-extrabold px-2.5 py-1 rounded-lg tracking-wider',
-            post.budget.kind === 'open' ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
+            post.budget.kind === 'open'
+              ? 'bg-teal-light text-teal'
+              : 'bg-gold-light text-gold-dark',
           ]"
         >
           {{
-            post.budget.kind === 'open' ? 'OPEN BID' : formatNaira(post.budget.amount ?? 0, { compact: true })
+            post.budget.kind === 'open'
+              ? 'OPEN BID'
+              : formatNaira(post.budget.amount ?? 0, { compact: true })
           }}
         </span>
       </header>
@@ -217,7 +224,10 @@ function confirmAccept(hardStopDate: string) {
           v-for="(v, i) in visuals"
           :key="`${v.kind}-${i}`"
           :to="v.kind !== 'upload' && v.fashionId ? resolveDest(v) : '#'"
-          :class="['relative aspect-square rounded-[14px] overflow-hidden bg-warm block', v.kind === 'upload' && 'pointer-events-none']"
+          :class="[
+            'relative aspect-square rounded-[14px] overflow-hidden bg-warm block',
+            v.kind === 'upload' && 'pointer-events-none',
+          ]"
         >
           <img
             v-if="v.src"
@@ -233,13 +243,15 @@ function confirmAccept(hardStopDate: string) {
           <div
             v-if="v.kind !== 'upload'"
             class="absolute inset-x-0 bottom-0 px-2.5 py-1.5 text-white"
-            style="background: linear-gradient(transparent, rgba(13,27,42,0.85))"
+            style="background: linear-gradient(transparent, rgba(13, 27, 42, 0.85))"
           >
             <div class="text-[8.5px] font-extrabold tracking-wider uppercase text-gold">
               Tagged · {{ v.kind }}
             </div>
             <div class="text-[11px] font-bold truncate">{{ v.label }}</div>
-            <div v-if="v.fashionId" class="text-[9px] text-white/70 truncate">{{ v.fashionId }}</div>
+            <div v-if="v.fashionId" class="text-[9px] text-white/70 truncate">
+              {{ v.fashionId }}
+            </div>
           </div>
         </RouterLink>
       </div>
@@ -326,7 +338,13 @@ function confirmAccept(hardStopDate: string) {
               v-else
               class="flex-1 text-xs font-bold border border-gold bg-gold-light text-gold-dark rounded-lg py-2.5 inline-flex items-center justify-center gap-1.5"
             >
-              <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-gold-dark fill-none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <svg
+                viewBox="0 0 24 24"
+                class="w-3.5 h-3.5 stroke-gold-dark fill-none"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 <polyline points="20 6 9 17 4 12" />
               </svg>
               Shortlisted
@@ -353,7 +371,9 @@ function confirmAccept(hardStopDate: string) {
           stroke-linecap="round"
           stroke-linejoin="round"
         >
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" />
+          <path
+            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"
+          />
         </svg>
         <div class="text-sm font-bold text-ink-1">Trending style</div>
         <div class="text-[12px] text-ink-3 mt-1 leading-snug">

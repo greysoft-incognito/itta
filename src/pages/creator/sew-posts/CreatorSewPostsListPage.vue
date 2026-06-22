@@ -14,7 +14,13 @@ const router = useRouter();
 const tab = ref<NonNullable<SewPostFilters['budgetKind']>>('all');
 
 // Paginated feed (infinite scroll); re-paginates from page 1 when the tab changes.
-const { data: posts, loading, page, isLastPage, fetching } = usePagination(
+const {
+  data: posts,
+  loading,
+  page,
+  isLastPage,
+  fetching,
+} = usePagination(
   (page, pageSize) => sewPostsApi.list({ budgetKind: tab.value, page, perPage: pageSize }),
   {
     data: (r) => r.data,
@@ -26,7 +32,9 @@ const { data: posts, loading, page, isLastPage, fetching } = usePagination(
 );
 
 const canLoadMore = computed(() => !isLastPage.value && !fetching.value);
-const { sentinel } = useInfiniteScroll(() => { page.value += 1; }, canLoadMore);
+const { sentinel } = useInfiniteScroll(() => {
+  page.value += 1;
+}, canLoadMore);
 
 function open(id: string) {
   void router.push(`/creator/sew-posts/${id}`);
@@ -85,7 +93,9 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
       <header class="flex items-center justify-between mb-2">
         <div>
           <div class="text-sm font-bold text-ink-1">{{ p.clientName }}</div>
-          <div class="text-[11px] text-ink-3 mt-0.5">{{ formatTimeAgo(p.createdAt) }} · {{ p.fashionId }}</div>
+          <div class="text-[11px] text-ink-3 mt-0.5">
+            {{ formatTimeAgo(p.createdAt) }} · {{ p.fashionId }}
+          </div>
         </div>
         <span
           :class="[
@@ -93,7 +103,9 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
             p.budget.kind === 'open' ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
           ]"
         >
-          {{ p.budget.kind === 'open' ? 'OPEN' : formatNaira(p.budget.amount ?? 0, { compact: true }) }}
+          {{
+            p.budget.kind === 'open' ? 'OPEN' : formatNaira(p.budget.amount ?? 0, { compact: true })
+          }}
         </span>
       </header>
       <p class="text-[13px] text-ink-2 leading-relaxed line-clamp-2 mb-2.5">{{ p.body }}</p>
@@ -114,7 +126,9 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
         <span class="text-[11px] font-bold text-navy-1">Place bid ›</span>
       </div>
     </article>
-    <div v-if="fetching && posts.length" class="py-4 text-center text-xs text-ink-3">Loading more…</div>
+    <div v-if="fetching && posts.length" class="py-4 text-center text-xs text-ink-3">
+      Loading more…
+    </div>
     <div ref="sentinel" class="h-px" />
   </section>
 </template>

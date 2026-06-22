@@ -23,8 +23,8 @@ export const followsApi = {
 
   // GET /me/following — the creators/clients the signed-in user follows.
   following: () =>
-    alova.Get<{ creators: string[]; clients: string[] }, ApiResponse<{ creators: string[]; clients: string[] }>>(
-      '/me/following',
-      { hitSource: FOLLOW_MUTATION, transform: (res) => res.data },
-    ),
+    alova.Get<
+      { creators: string[]; clients: string[] },
+      ApiResponse<{ creators: string[]; clients: string[] }>
+    >('/me/following', { hitSource: FOLLOW_MUTATION, transform: (res) => res.data }),
 };

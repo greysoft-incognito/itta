@@ -10,7 +10,7 @@ import type { ApiResponse, Paginated } from '@/services/alova';
 
 import { alova } from '@/services/alova';
 
-function unwrap<T> (res: ApiResponse<T>): T {
+function unwrap<T>(res: ApiResponse<T>): T {
   return res.data;
 }
 
@@ -119,7 +119,14 @@ export interface AdminSubscription {
   cancelledAt: string | null;
   userId: string;
   user: AdminUserRef | null;
-  plan: { id: string; code: string; name: string; audience: string; amount: number; interval: string } | null;
+  plan: {
+    id: string;
+    code: string;
+    name: string;
+    audience: string;
+    amount: number;
+    interval: string;
+  } | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -200,8 +207,20 @@ export interface AdminUserDetail extends AdminUser {
     status: string;
     expiresAt: string | null;
   }>;
-  supportTickets: Array<{ id: string; kind: string; subject: string | null; status: string; createdAt: string }>;
-  disputes: Array<{ id: string; orderId: string; category: string; status: string; createdAt: string }>;
+  supportTickets: Array<{
+    id: string;
+    kind: string;
+    subject: string | null;
+    status: string;
+    createdAt: string;
+  }>;
+  disputes: Array<{
+    id: string;
+    orderId: string;
+    category: string;
+    status: string;
+    createdAt: string;
+  }>;
 }
 
 export interface AdminReport {
@@ -371,35 +390,35 @@ export interface AdminDispute {
 export const adminApi = {
   // The caller's own effective permissions — drives what the SPA renders. Off-host
   // (404) and non-admins (empty) are handled by the store, not the global 401 path.
-  me () {
+  me() {
     return alova.Get<AdminMe, ApiResponse<AdminMe>>('/admin/me', {
       transform: unwrap,
       meta: { handle401: 'local' },
     });
   },
 
-  metrics () {
+  metrics() {
     return alova.Get<AdminMetrics, ApiResponse<AdminMetrics>>('/admin/metrics', {
       transform: unwrap,
     });
   },
 
   // ── Users ──
-  users (params: Params) {
+  users(params: Params) {
     return alova.Get<Paginated<AdminUser>>('/admin/users', { params });
   },
 
-  user (id: string) {
+  user(id: string) {
     return alova.Get<AdminUserDetail, ApiResponse<AdminUserDetail>>(`/admin/users/${id}`, {
       transform: unwrap,
     });
   },
 
-  userListings (id: string, params: Params) {
+  userListings(id: string, params: Params) {
     return alova.Get<Paginated<AdminListing>>(`/admin/users/${id}/listings`, { params });
   },
 
-  suspendUser (id: string, reason?: string) {
+  suspendUser(id: string, reason?: string) {
     return alova.Post<AdminUser, ApiResponse<AdminUser>>(
       `/admin/users/${id}/suspend`,
       { reason },
@@ -407,7 +426,7 @@ export const adminApi = {
     );
   },
 
-  reactivateUser (id: string) {
+  reactivateUser(id: string) {
     return alova.Post<AdminUser, ApiResponse<AdminUser>>(
       `/admin/users/${id}/reactivate`,
       undefined,
@@ -415,49 +434,45 @@ export const adminApi = {
     );
   },
 
-  forceLogout (id: string) {
-    return alova.Post<unknown, ApiResponse<unknown>>(
-      `/admin/users/${id}/logout`,
-      undefined,
-      { transform: unwrap },
-    );
+  forceLogout(id: string) {
+    return alova.Post<unknown, ApiResponse<unknown>>(`/admin/users/${id}/logout`, undefined, {
+      transform: unwrap,
+    });
   },
 
   // Admin-side user creation. Used to provision internal roles (curator,
   // future moderator types) the public sign-up flow does not expose.
   // Backend should send a temporary-password email on success.
-  createUser (payload: {
+  createUser(payload: {
     name: string;
     email: string;
     role: import('@/types/domain').UserRole;
     location?: string;
     notes?: string;
   }) {
-    return alova.Post<AdminUser, ApiResponse<AdminUser>>(
-      '/admin/users',
-      payload,
-      { transform: unwrap },
-    );
+    return alova.Post<AdminUser, ApiResponse<AdminUser>>('/admin/users', payload, {
+      transform: unwrap,
+    });
   },
 
   // ── Reports + content takedown ──
-  reports (params: Params) {
+  reports(params: Params) {
     return alova.Get<Paginated<AdminReport>>('/admin/reports', { params });
   },
 
-  report (id: string) {
+  report(id: string) {
     return alova.Get<AdminReport, ApiResponse<AdminReport>>(`/admin/reports/${id}`, {
       transform: unwrap,
     });
   },
 
-  updateReport (id: string, body: { status?: string; resolution?: string }) {
+  updateReport(id: string, body: { status?: string; resolution?: string }) {
     return alova.Patch<AdminReport, ApiResponse<AdminReport>>(`/admin/reports/${id}`, body, {
       transform: unwrap,
     });
   },
 
-  takedown (type: string, id: string, reason?: string) {
+  takedown(type: string, id: string, reason?: string) {
     return alova.Post<unknown, ApiResponse<unknown>>(
       `/admin/content/${type}/${id}/takedown`,
       { reason },
@@ -465,7 +480,7 @@ export const adminApi = {
     );
   },
 
-  restore (type: string, id: string) {
+  restore(type: string, id: string) {
     return alova.Post<unknown, ApiResponse<unknown>>(
       `/admin/content/${type}/${id}/restore`,
       undefined,
@@ -474,17 +489,17 @@ export const adminApi = {
   },
 
   // ── Support ──
-  tickets (params: Params) {
+  tickets(params: Params) {
     return alova.Get<Paginated<AdminTicket>>('/admin/support', { params });
   },
 
-  ticket (id: string) {
+  ticket(id: string) {
     return alova.Get<AdminTicket, ApiResponse<AdminTicket>>(`/admin/support/${id}`, {
       transform: unwrap,
     });
   },
 
-  sendTicketMessage (id: string, body: string) {
+  sendTicketMessage(id: string, body: string) {
     return alova.Post<AdminTicket, ApiResponse<AdminTicket>>(
       `/admin/support/${id}/messages`,
       { body },
@@ -492,24 +507,24 @@ export const adminApi = {
     );
   },
 
-  updateTicket (id: string, body: { status?: string; response?: string }) {
+  updateTicket(id: string, body: { status?: string; response?: string }) {
     return alova.Patch<AdminTicket, ApiResponse<AdminTicket>>(`/admin/support/${id}`, body, {
       transform: unwrap,
     });
   },
 
   // ── KYC ──
-  kycList (params: Params) {
+  kycList(params: Params) {
     return alova.Get<Paginated<AdminKyc>>('/admin/kyc', { params });
   },
 
-  kyc (id: string) {
+  kyc(id: string) {
     return alova.Get<AdminKycDetail, ApiResponse<AdminKycDetail>>(`/admin/kyc/${id}`, {
       transform: unwrap,
     });
   },
 
-  approveKyc (id: string, tier?: number) {
+  approveKyc(id: string, tier?: number) {
     return alova.Post<AdminKycDetail, ApiResponse<AdminKycDetail>>(
       `/admin/kyc/${id}/approve`,
       { tier },
@@ -517,7 +532,7 @@ export const adminApi = {
     );
   },
 
-  rejectKyc (id: string, reason: string) {
+  rejectKyc(id: string, reason: string) {
     return alova.Post<AdminKycDetail, ApiResponse<AdminKycDetail>>(
       `/admin/kyc/${id}/reject`,
       { reason },
@@ -526,24 +541,24 @@ export const adminApi = {
   },
 
   // ── Refunds ──
-  refunds (params: Params) {
+  refunds(params: Params) {
     return alova.Get<Paginated<AdminRefund>>('/admin/refunds', { params });
   },
 
-  refund (id: string) {
+  refund(id: string) {
     return alova.Get<AdminRefund, ApiResponse<AdminRefund>>(`/admin/refunds/${id}`, {
       transform: unwrap,
     });
   },
 
-  reconciliation () {
+  reconciliation() {
     return alova.Get<Reconciliation, ApiResponse<Reconciliation>>(
       '/admin/payments/reconciliation',
       { transform: unwrap },
     );
   },
 
-  issueRefund (orderId: string, body: { amount?: number; reason?: string }) {
+  issueRefund(orderId: string, body: { amount?: number; reason?: string }) {
     return alova.Post<AdminRefund, ApiResponse<AdminRefund>>(
       `/admin/marketplace-orders/${orderId}/refund`,
       body,
@@ -552,70 +567,66 @@ export const adminApi = {
   },
 
   // ── Marketplace listings ──
-  listings (params: Params) {
+  listings(params: Params) {
     return alova.Get<Paginated<AdminListing>>('/admin/listings', { params });
   },
 
-  listing (id: string) {
+  listing(id: string) {
     return alova.Get<AdminListing, ApiResponse<AdminListing>>(`/admin/listings/${id}`, {
       transform: unwrap,
     });
   },
 
-  unpublishListing (id: string) {
-    return alova.Post<unknown, ApiResponse<unknown>>(
-      `/admin/listings/${id}/unpublish`,
-      undefined,
-      { transform: unwrap },
-    );
+  unpublishListing(id: string) {
+    return alova.Post<unknown, ApiResponse<unknown>>(`/admin/listings/${id}/unpublish`, undefined, {
+      transform: unwrap,
+    });
   },
 
-  publishListing (id: string) {
-    return alova.Post<unknown, ApiResponse<unknown>>(
-      `/admin/listings/${id}/publish`,
-      undefined,
-      { transform: unwrap },
-    );
+  publishListing(id: string) {
+    return alova.Post<unknown, ApiResponse<unknown>>(`/admin/listings/${id}/publish`, undefined, {
+      transform: unwrap,
+    });
   },
 
   // ── Access (RBAC) ──
-  permissions () {
+  permissions() {
     return alova.Get<AdminPermission[], ApiResponse<AdminPermission[]>>('/admin/permissions', {
       transform: unwrap,
     });
   },
 
-  roles () {
+  roles() {
     return alova.Get<AdminRole[], ApiResponse<AdminRole[]>>('/admin/roles', {
       transform: unwrap,
     });
   },
 
-  createRole (body: { key: string; description?: string; permissions?: string[] }) {
+  createRole(body: { key: string; description?: string; permissions?: string[] }) {
     return alova.Post<AdminRole, ApiResponse<AdminRole>>('/admin/roles', body, {
       transform: unwrap,
     });
   },
 
-  updateRole (key: string, body: { description?: string; permissions?: string[] }) {
+  updateRole(key: string, body: { description?: string; permissions?: string[] }) {
     return alova.Patch<AdminRole, ApiResponse<AdminRole>>(`/admin/roles/${key}`, body, {
       transform: unwrap,
     });
   },
 
-  deleteRole (key: string) {
+  deleteRole(key: string) {
     return alova.Delete<unknown, ApiResponse<unknown>>(`/admin/roles/${key}`, undefined, {
       transform: unwrap,
     });
   },
 
-  userAccess (userId: string) {
+  userAccess(userId: string) {
     return alova.Get<UserAccess, ApiResponse<UserAccess>>(`/admin/users/${userId}/access`, {
       transform: unwrap,
     });
   },
 
-  assignRole (userId: string, role: string) {
+  assignRole(userId: string, role: string) {
     return alova.Post<unknown, ApiResponse<unknown>>(
       `/admin/users/${userId}/roles`,
       { role },
@@ -623,7 +634,7 @@ export const adminApi = {
     );
   },
 
-  revokeRole (userId: string, role: string) {
+  revokeRole(userId: string, role: string) {
     return alova.Delete<unknown, ApiResponse<unknown>>(
       `/admin/users/${userId}/roles/${role}`,
       undefined,
@@ -631,7 +642,7 @@ export const adminApi = {
     );
   },
 
-  setUserPermission (userId: string, key: string, effect: 'grant' | 'deny') {
+  setUserPermission(userId: string, key: string, effect: 'grant' | 'deny') {
     return alova.Put<unknown, ApiResponse<unknown>>(
       `/admin/users/${userId}/permissions`,
       { key, effect },
@@ -639,7 +650,7 @@ export const adminApi = {
     );
   },
 
-  clearUserPermission (userId: string, key: string) {
+  clearUserPermission(userId: string, key: string) {
     return alova.Delete<unknown, ApiResponse<unknown>>(
       `/admin/users/${userId}/permissions/${key}`,
       undefined,
@@ -648,16 +659,16 @@ export const adminApi = {
   },
 
   // ── Audit ──
-  audit (params: Params) {
+  audit(params: Params) {
     return alova.Get<Paginated<AuditEntry>>('/admin/audit', { params });
   },
 
   // ── Coin ledger ──
-  coinAdjustments (params: Params) {
+  coinAdjustments(params: Params) {
     return alova.Get<Paginated<CoinAdjustment>>('/admin/gamification/adjustments', { params });
   },
 
-  adjustCoins (userId: string, body: { delta: number; reason: string }) {
+  adjustCoins(userId: string, body: { delta: number; reason: string }) {
     return alova.Post<CoinAdjustment, ApiResponse<CoinAdjustment>>(
       `/admin/gamification/${userId}/coins`,
       body,
@@ -666,7 +677,7 @@ export const adminApi = {
   },
 
   // ── Maintenance sweeps ── (gamification under /admin, the rest under /admin/<kind>/sweep)
-  runSweep (kind: SweepKind) {
+  runSweep(kind: SweepKind) {
     const path = kind === 'gamification' ? '/admin/gamification/sweep' : `/admin/${kind}/sweep`;
 
     return alova.Post<Record<string, number>, ApiResponse<Record<string, number>>>(
@@ -677,59 +688,73 @@ export const adminApi = {
   },
 
   // ── Disputes ──
-  disputes (params: Params) {
+  disputes(params: Params) {
     return alova.Get<Paginated<AdminDispute>>('/admin/disputes', { params });
   },
 
-  dispute (id: string) {
+  dispute(id: string) {
     return alova.Get<AdminDispute, ApiResponse<AdminDispute>>(`/admin/disputes/${id}`, {
       transform: unwrap,
     });
   },
 
-  resolveDispute (id: string, body: { outcome: 'refund' | 'no-action'; notes: string; refundAmount?: number }) {
+  resolveDispute(
+    id: string,
+    body: { outcome: 'refund' | 'no-action'; notes: string; refundAmount?: number },
+  ) {
     return alova.Post<unknown, ApiResponse<unknown>>(`/disputes/${id}/resolve`, body, {
       transform: unwrap,
     });
   },
 
   // ── Plans & subscriptions ──
-  plans () {
+  plans() {
     return alova.Get<AdminPlan[], ApiResponse<AdminPlan[]>>('/admin/plans', { transform: unwrap });
   },
 
-  featureCatalog () {
+  featureCatalog() {
     return alova.Get<AdminFeatureCatalogEntry[], ApiResponse<AdminFeatureCatalogEntry[]>>(
       '/admin/plans/feature-catalog',
       { transform: unwrap },
     );
   },
 
-  plan (id: string) {
-    return alova.Get<AdminPlan, ApiResponse<AdminPlan>>(`/admin/plans/${id}`, { transform: unwrap });
+  plan(id: string) {
+    return alova.Get<AdminPlan, ApiResponse<AdminPlan>>(`/admin/plans/${id}`, {
+      transform: unwrap,
+    });
   },
 
-  createPlan (body: AdminPlanInput) {
-    return alova.Post<AdminPlan, ApiResponse<AdminPlan>>('/admin/plans', body, { transform: unwrap });
+  createPlan(body: AdminPlanInput) {
+    return alova.Post<AdminPlan, ApiResponse<AdminPlan>>('/admin/plans', body, {
+      transform: unwrap,
+    });
   },
 
-  updatePlan (id: string, body: AdminPlanInput) {
-    return alova.Patch<AdminPlan, ApiResponse<AdminPlan>>(`/admin/plans/${id}`, body, { transform: unwrap });
+  updatePlan(id: string, body: AdminPlanInput) {
+    return alova.Patch<AdminPlan, ApiResponse<AdminPlan>>(`/admin/plans/${id}`, body, {
+      transform: unwrap,
+    });
   },
 
-  deletePlan (id: string) {
-    return alova.Delete<unknown, ApiResponse<unknown>>(`/admin/plans/${id}`, undefined, { transform: unwrap });
+  deletePlan(id: string) {
+    return alova.Delete<unknown, ApiResponse<unknown>>(`/admin/plans/${id}`, undefined, {
+      transform: unwrap,
+    });
   },
 
-  subscriptions (params: Params) {
+  subscriptions(params: Params) {
     return alova.Get<Paginated<AdminSubscription>>('/admin/subscriptions', { params });
   },
 
-  subscription (id: string) {
-    return alova.Get<AdminSubscription, ApiResponse<AdminSubscription>>(`/admin/subscriptions/${id}`, { transform: unwrap });
+  subscription(id: string) {
+    return alova.Get<AdminSubscription, ApiResponse<AdminSubscription>>(
+      `/admin/subscriptions/${id}`,
+      { transform: unwrap },
+    );
   },
 
-  cancelSubscription (id: string, immediate = false) {
+  cancelSubscription(id: string, immediate = false) {
     return alova.Post<AdminSubscription, ApiResponse<AdminSubscription>>(
       `/admin/subscriptions/${id}/cancel`,
       { immediate },

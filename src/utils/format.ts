@@ -4,22 +4,20 @@ import { Money } from '@toneflix/money';
 // no view constructs `₦…` by hand. Amounts are whole naira.
 Money.setDefaultCurrency('NGN');
 
-export function formatNaira (amount: number, opts: { compact?: boolean } = {}): string {
+export function formatNaira(amount: number, opts: { compact?: boolean } = {}): string {
   const value = Number(amount ?? 0);
 
-  return opts.compact
-    ? Money.compact(value)
-    : Money.whole(value);
+  return opts.compact ? Money.compact(value) : Money.whole(value);
 }
 
-export function formatBudgetRange (min?: number, max?: number): string {
+export function formatBudgetRange(min?: number, max?: number): string {
   if (min == null && max == null) return 'Open bid';
   if (min != null && max != null)
     return `${formatNaira(min, { compact: true })}–${formatNaira(max, { compact: true })}`;
   return formatNaira((min ?? max)!, { compact: true });
 }
 
-export function formatTimeAgo (iso: string): string {
+export function formatTimeAgo(iso: string): string {
   const then = new Date(iso).getTime();
   const now = Date.now();
   const diffSec = Math.max(0, (now - then) / 1000);
@@ -36,7 +34,7 @@ export function formatTimeAgo (iso: string): string {
   return new Date(iso).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' });
 }
 
-export function initialsOf (name: string): string {
+export function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return '?';
   const first = parts[0]!;

@@ -27,19 +27,97 @@ interface NavItem {
   permission: string;
 }
 const NAV: NavItem[] = [
-  { label: 'Dashboard', description: 'Overview metrics', icon: 'ri-dashboard-3-line', to: '/admin', permission: 'metrics.view' },
-  { label: 'Users', description: 'Accounts & access', icon: 'ri-group-line', to: '/admin/users', permission: 'users.manage' },
-  { label: 'Reports', description: 'Moderation queue', icon: 'ri-flag-2-line', to: '/admin/reports', permission: 'reports.moderate' },
-  { label: 'Support', description: 'Tickets & replies', icon: 'ri-customer-service-2-line', to: '/admin/support', permission: 'support.manage' },
-  { label: 'KYC', description: 'Identity review', icon: 'ri-shield-check-line', to: '/admin/kyc', permission: 'kyc.review' },
-  { label: 'Refunds', description: 'Payments & reconciliation', icon: 'ri-refund-2-line', to: '/admin/refunds', permission: 'refunds.manage' },
-  { label: 'Listings', description: 'Marketplace oversight', icon: 'ri-store-2-line', to: '/admin/listings', permission: 'marketplace.manage' },
-  { label: 'Disputes', description: 'Order disputes', icon: 'ri-scales-3-line', to: '/admin/disputes', permission: 'disputes.resolve' },
-  { label: 'Plans', description: 'Subscriptions & pricing', icon: 'ri-price-tag-3-line', to: '/admin/plans', permission: 'plans.manage' },
-  { label: 'Coin ledger', description: 'Manual adjustments', icon: 'ri-coin-line', to: '/admin/ledger', permission: 'gamification.adjust' },
-  { label: 'Maintenance', description: 'Scheduled sweeps', icon: 'ri-tools-line', to: '/admin/maintenance', permission: 'maintenance.run' },
-  { label: 'Access', description: 'Roles & permissions', icon: 'ri-key-2-line', to: '/admin/access', permission: 'admin.manage' },
-  { label: 'Audit', description: 'Action history', icon: 'ri-file-list-3-line', to: '/admin/audit', permission: 'audit.view' },
+  {
+    label: 'Dashboard',
+    description: 'Overview metrics',
+    icon: 'ri-dashboard-3-line',
+    to: '/admin',
+    permission: 'metrics.view',
+  },
+  {
+    label: 'Users',
+    description: 'Accounts & access',
+    icon: 'ri-group-line',
+    to: '/admin/users',
+    permission: 'users.manage',
+  },
+  {
+    label: 'Reports',
+    description: 'Moderation queue',
+    icon: 'ri-flag-2-line',
+    to: '/admin/reports',
+    permission: 'reports.moderate',
+  },
+  {
+    label: 'Support',
+    description: 'Tickets & replies',
+    icon: 'ri-customer-service-2-line',
+    to: '/admin/support',
+    permission: 'support.manage',
+  },
+  {
+    label: 'KYC',
+    description: 'Identity review',
+    icon: 'ri-shield-check-line',
+    to: '/admin/kyc',
+    permission: 'kyc.review',
+  },
+  {
+    label: 'Refunds',
+    description: 'Payments & reconciliation',
+    icon: 'ri-refund-2-line',
+    to: '/admin/refunds',
+    permission: 'refunds.manage',
+  },
+  {
+    label: 'Listings',
+    description: 'Marketplace oversight',
+    icon: 'ri-store-2-line',
+    to: '/admin/listings',
+    permission: 'marketplace.manage',
+  },
+  {
+    label: 'Disputes',
+    description: 'Order disputes',
+    icon: 'ri-scales-3-line',
+    to: '/admin/disputes',
+    permission: 'disputes.resolve',
+  },
+  {
+    label: 'Plans',
+    description: 'Subscriptions & pricing',
+    icon: 'ri-price-tag-3-line',
+    to: '/admin/plans',
+    permission: 'plans.manage',
+  },
+  {
+    label: 'Coin ledger',
+    description: 'Manual adjustments',
+    icon: 'ri-coin-line',
+    to: '/admin/ledger',
+    permission: 'gamification.adjust',
+  },
+  {
+    label: 'Maintenance',
+    description: 'Scheduled sweeps',
+    icon: 'ri-tools-line',
+    to: '/admin/maintenance',
+    permission: 'maintenance.run',
+  },
+  {
+    label: 'Access',
+    description: 'Roles & permissions',
+    icon: 'ri-key-2-line',
+    to: '/admin/access',
+    permission: 'admin.manage',
+  },
+  {
+    label: 'Audit',
+    description: 'Action history',
+    icon: 'ri-file-list-3-line',
+    to: '/admin/audit',
+    permission: 'audit.view',
+  },
 ];
 const nav = computed(() => NAV.filter((item) => admin.can(item.permission)));
 
@@ -78,7 +156,9 @@ async function signOut() {
           :to="item.to"
           :class="[
             'flex items-start gap-3 px-3 py-2.5 rounded-xl transition-colors',
-            isActive(item.to) ? 'bg-gold text-navy-1' : 'text-white/75 hover:bg-white/10 hover:text-white',
+            isActive(item.to)
+              ? 'bg-gold text-navy-1'
+              : 'text-white/75 hover:bg-white/10 hover:text-white',
           ]"
         >
           <i :class="[item.icon, 'text-lg leading-5 mt-0.5 shrink-0']" />
@@ -95,7 +175,10 @@ async function signOut() {
       </nav>
       <div class="px-5 py-4 border-t border-white/10 text-xs text-white/50 shrink-0">
         <div class="truncate">{{ auth.user?.name }}</div>
-        <button class="mt-2 text-gold hover:underline inline-flex items-center gap-1" @click="signOut">
+        <button
+          class="mt-2 text-gold hover:underline inline-flex items-center gap-1"
+          @click="signOut"
+        >
           <i class="ri-logout-box-r-line" /> Sign out
         </button>
       </div>

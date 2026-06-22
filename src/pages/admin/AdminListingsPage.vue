@@ -11,14 +11,26 @@ import AdminAvatar from '@/components/admin/AdminAvatar.vue';
 const status = ref('');
 
 const router = useRouter();
-function open (id: string) { void router.push('/admin/listings/' + id); }
+function open(id: string) {
+  void router.push('/admin/listings/' + id);
+}
 
-const { data: listings, loading, page, pageCount, total, pageSize, fetching, reload } = usePagination(
-  (page, pageSize) => adminApi.listings({
-    page,
-    perPage: pageSize,
-    status: status.value || undefined,
-  }),
+const {
+  data: listings,
+  loading,
+  page,
+  pageCount,
+  total,
+  pageSize,
+  fetching,
+  reload,
+} = usePagination(
+  (page, pageSize) =>
+    adminApi.listings({
+      page,
+      perPage: pageSize,
+      status: status.value || undefined,
+    }),
   {
     data: (res) => res.data,
     total: (res) => res.meta.total,
@@ -63,7 +75,12 @@ const { run: publish } = useAdminAction(
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
-          <tr v-for="l in listings" :key="l.id" class="hover:bg-warm/40 cursor-pointer" @click="open(l.id)">
+          <tr
+            v-for="l in listings"
+            :key="l.id"
+            class="hover:bg-warm/40 cursor-pointer"
+            @click="open(l.id)"
+          >
             <td class="px-4 py-2.5 font-semibold text-ink-1">{{ l.name }}</td>
             <td class="px-4 py-2.5">
               <div class="flex items-center gap-2">
@@ -98,6 +115,12 @@ const { run: publish } = useAdminAction(
       </table>
     </div>
 
-    <AdminPagination v-model:page="page" :page-count="pageCount" :total="total" :page-size="pageSize" :disabled="fetching" />
+    <AdminPagination
+      v-model:page="page"
+      :page-count="pageCount"
+      :total="total"
+      :page-size="pageSize"
+      :disabled="fetching"
+    />
   </section>
 </template>

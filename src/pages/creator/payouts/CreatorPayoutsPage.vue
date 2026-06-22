@@ -22,10 +22,9 @@ const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
 
-const { data: balance, send: refreshBalance } = useRequest(
-  () => creatorPayoutsApi.balance(),
-  { immediate: true },
-);
+const { data: balance, send: refreshBalance } = useRequest(() => creatorPayoutsApi.balance(), {
+  immediate: true,
+});
 const {
   data: withdrawalsRes,
   send: refreshWithdrawals,
@@ -102,13 +101,15 @@ function back() {
 
   <!-- Available balance hero -->
   <section class="px-5 pt-6 pb-5 bg-gradient-to-br from-navy-1 to-navy-2 text-white">
-    <div class="text-[10px] font-bold text-white/55 tracking-wider uppercase">Available to withdraw</div>
+    <div class="text-[10px] font-bold text-white/55 tracking-wider uppercase">
+      Available to withdraw
+    </div>
     <div class="font-display text-4xl font-extrabold mt-1 tabular-nums">
       {{ formatNaira(available) }}
     </div>
     <div class="text-[11px] text-white/55 mt-2 tabular-nums">
-      Lifetime earnings {{ formatNaira(lifetime, { compact: true }) }} ·
-      Clearing {{ formatNaira(pendingClearance, { compact: true }) }}
+      Lifetime earnings {{ formatNaira(lifetime, { compact: true }) }} · Clearing
+      {{ formatNaira(pendingClearance, { compact: true }) }}
     </div>
     <button
       type="button"
@@ -125,7 +126,13 @@ function back() {
     <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">PAYOUT METHOD</h2>
     <div class="bg-white border-y border-line/50 px-5 py-3.5 flex items-center gap-3">
       <span class="w-10 h-10 rounded-[14px] bg-teal-light grid place-items-center flex-shrink-0">
-        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-teal fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-5 h-5 stroke-teal fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <line x1="3" y1="21" x2="21" y2="21" />
           <line x1="5" y1="9" x2="5" y2="21" />
           <line x1="19" y1="9" x2="19" y2="21" />
@@ -158,7 +165,10 @@ function back() {
   <!-- Recent withdrawals -->
   <section class="mt-6 pb-10">
     <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">WITHDRAWALS</h2>
-    <div v-if="loadingWithdrawals && !withdrawals.length" class="px-5 py-6 text-center text-[12px] text-ink-3">
+    <div
+      v-if="loadingWithdrawals && !withdrawals.length"
+      class="px-5 py-6 text-center text-[12px] text-ink-3"
+    >
       Loading…
     </div>
     <div v-else-if="!withdrawals.length" class="px-5 py-6 text-center text-[12px] text-ink-3">
@@ -171,7 +181,12 @@ function back() {
         class="px-5 py-3.5 flex items-center gap-3 border-t border-line/50 first:border-t-0"
       >
         <span class="w-9 h-9 rounded-[12px] bg-teal-light grid place-items-center flex-shrink-0">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-teal fill-none" stroke-width="2.5" stroke-linecap="round">
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 stroke-teal fill-none"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          >
             <polyline points="20 6 9 17 4 12" />
           </svg>
         </span>
@@ -182,7 +197,10 @@ function back() {
           </div>
         </div>
         <span
-          :class="['text-[9px] font-extrabold px-2 py-0.5 rounded-md tracking-wider', statusTone(w.status)]"
+          :class="[
+            'text-[9px] font-extrabold px-2 py-0.5 rounded-md tracking-wider',
+            statusTone(w.status),
+          ]"
         >
           {{ w.status.toUpperCase() }}
         </span>
@@ -204,12 +222,15 @@ function back() {
         label="Amount (NGN)"
         :placeholder="`Up to ${formatNaira(available, { compact: true })}`"
       />
-      <div class="bg-warm/40 border border-line/50 rounded-card px-3 py-2.5 text-[12px] text-ink-2 leading-relaxed">
+      <div
+        class="bg-warm/40 border border-line/50 rounded-card px-3 py-2.5 text-[12px] text-ink-2 leading-relaxed"
+      >
         <div class="font-bold text-ink-1">{{ bankName }}</div>
         <div v-if="maskedBvn" class="tabular-nums">{{ maskedBvn }}</div>
       </div>
       <p class="text-[11px] text-ink-3 leading-relaxed">
-        Funds arrive in 1-2 business days. A 1.5% processing fee applies above {{ formatNaira(50_000) }}.
+        Funds arrive in 1-2 business days. A 1.5% processing fee applies above
+        {{ formatNaira(50_000) }}.
       </p>
     </div>
     <AppButton

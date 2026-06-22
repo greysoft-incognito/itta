@@ -26,9 +26,12 @@ function startTier2() {
 }
 
 const statusTone = computed(() => {
-  if (status.value === 'verified') return { bg: 'bg-teal-light', text: 'text-teal', label: 'Verified' };
-  if (status.value === 'pending') return { bg: 'bg-gold-light', text: 'text-gold-dark', label: 'Pending review' };
-  if (status.value === 'rejected') return { bg: 'bg-coral-light', text: 'text-coral', label: 'Rejected' };
+  if (status.value === 'verified')
+    return { bg: 'bg-teal-light', text: 'text-teal', label: 'Verified' };
+  if (status.value === 'pending')
+    return { bg: 'bg-gold-light', text: 'text-gold-dark', label: 'Pending review' };
+  if (status.value === 'rejected')
+    return { bg: 'bg-coral-light', text: 'text-coral', label: 'Rejected' };
   return { bg: 'bg-warm', text: 'text-ink-3', label: 'Not started' };
 });
 
@@ -62,7 +65,9 @@ const tier2Unlocks = [
           {{ currentTier }}
         </div>
         <div class="flex-1 min-w-0">
-          <div class="text-base font-bold text-ink-1 font-display">{{ tierLabel(currentTier) }}</div>
+          <div class="text-base font-bold text-ink-1 font-display">
+            {{ tierLabel(currentTier) }}
+          </div>
           <div class="text-[11px] text-ink-3 mt-0.5">
             {{ auth.role === 'creator' ? 'Creator account' : 'Client account' }}
           </div>
@@ -73,12 +78,23 @@ const tier2Unlocks = [
             statusTone.bg,
             statusTone.text,
           ]"
-        >{{ statusTone.label }}</span>
+          >{{ statusTone.label }}</span
+        >
       </div>
       <div v-if="verifiedAt" class="text-[11px] text-ink-3 mt-2">
-        Verified {{ new Date(verifiedAt).toLocaleDateString('en-NG', { month: 'short', day: 'numeric', year: 'numeric' }) }}
+        Verified
+        {{
+          new Date(verifiedAt).toLocaleDateString('en-NG', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+          })
+        }}
       </div>
-      <div v-if="auth.kyc?.rejectionReason" class="mt-2 text-[12px] text-coral bg-coral-light/50 px-3 py-2 rounded-md">
+      <div
+        v-if="auth.kyc?.rejectionReason"
+        class="mt-2 text-[12px] text-coral bg-coral-light/50 px-3 py-2 rounded-md"
+      >
         {{ auth.kyc.rejectionReason }}
       </div>
     </div>
@@ -96,7 +112,8 @@ const tier2Unlocks = [
         <span
           v-if="currentTier >= 1 && status === 'verified'"
           class="text-[9px] font-extrabold bg-teal-light text-teal px-2 py-1 rounded-md tracking-wider"
-        >DONE</span>
+          >DONE</span
+        >
         <button
           v-else
           type="button"
@@ -108,7 +125,11 @@ const tier2Unlocks = [
         </button>
       </div>
       <ul class="grid gap-1.5">
-        <li v-for="u in tier1Unlocks" :key="u" class="flex items-start gap-2 text-[12px] text-ink-2">
+        <li
+          v-for="u in tier1Unlocks"
+          :key="u"
+          class="flex items-start gap-2 text-[12px] text-ink-2"
+        >
           <span class="w-1 h-1 rounded-full bg-ink-3 mt-2 flex-shrink-0" />
           {{ u }}
         </li>
@@ -122,15 +143,23 @@ const tier2Unlocks = [
     <div class="bg-white border-y border-line/50 px-5 py-4">
       <div class="flex items-start gap-3 mb-3">
         <div class="flex-1">
-          <div class="text-sm font-bold text-ink-1">BVN + {{ auth.role === 'creator' ? 'business' : 'home' }} address</div>
+          <div class="text-sm font-bold text-ink-1">
+            BVN + {{ auth.role === 'creator' ? 'business' : 'home' }} address
+          </div>
           <div class="text-[11px] text-ink-3 mt-0.5">
-            Requires Tier 1. {{ auth.role === 'creator' ? 'Needed before payouts.' : 'Optional, unlocks higher limits.' }}
+            Requires Tier 1.
+            {{
+              auth.role === 'creator'
+                ? 'Needed before payouts.'
+                : 'Optional, unlocks higher limits.'
+            }}
           </div>
         </div>
         <span
           v-if="currentTier >= 2 && status === 'verified'"
           class="text-[9px] font-extrabold bg-gold-light text-gold-dark px-2 py-1 rounded-md tracking-wider"
-        >DONE</span>
+          >DONE</span
+        >
         <button
           v-else
           type="button"
@@ -138,11 +167,21 @@ const tier2Unlocks = [
           :disabled="currentTier < 1 || (status === 'pending' && currentTier === 2)"
           @click="startTier2"
         >
-          {{ currentTier < 1 ? 'Locked' : status === 'pending' && currentTier === 2 ? 'Submitted' : 'Upgrade' }}
+          {{
+            currentTier < 1
+              ? 'Locked'
+              : status === 'pending' && currentTier === 2
+                ? 'Submitted'
+                : 'Upgrade'
+          }}
         </button>
       </div>
       <ul class="grid gap-1.5">
-        <li v-for="u in tier2Unlocks" :key="u" class="flex items-start gap-2 text-[12px] text-ink-2">
+        <li
+          v-for="u in tier2Unlocks"
+          :key="u"
+          class="flex items-start gap-2 text-[12px] text-ink-2"
+        >
           <span class="w-1 h-1 rounded-full bg-ink-3 mt-2 flex-shrink-0" />
           {{ u }}
         </li>
@@ -151,8 +190,8 @@ const tier2Unlocks = [
   </section>
 
   <p class="px-5 pt-6 text-[11px] text-ink-3 leading-relaxed">
-    We use NIN and BVN only for identity / bank verification through licensed providers. Your
-    data is encrypted at rest and never sold.
+    We use NIN and BVN only for identity / bank verification through licensed providers. Your data
+    is encrypted at rest and never sold.
   </p>
   <p class="px-5 pt-2 pb-10 text-[10px] text-ink-3/80 leading-relaxed">
     <span class="font-bold">Demo only:</span>

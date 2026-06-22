@@ -14,7 +14,11 @@ const emit = defineEmits<{ 'update:modelValue': [v: boolean]; select: [addressId
 
 const ui = useUiStore();
 
-const { data: addresses, loading, send: loadAddresses } = useRequest(() => addressesApi.list(), {
+const {
+  data: addresses,
+  loading,
+  send: loadAddresses,
+} = useRequest(() => addressesApi.list(), {
   immediate: false,
   initialData: [],
 });
@@ -30,7 +34,14 @@ interface AddressForm {
   state: string;
   label: string;
 }
-const blank = (): AddressForm => ({ recipientName: '', phone: '', line1: '', city: '', state: '', label: 'Home' });
+const blank = (): AddressForm => ({
+  recipientName: '',
+  phone: '',
+  line1: '',
+  city: '',
+  state: '',
+  label: 'Home',
+});
 const form = ref<AddressForm>(blank());
 
 // Load addresses each time the sheet opens; preselect the default.
@@ -45,9 +56,12 @@ watch(
   },
 );
 
-const { send: createAddress, loading: creating } = useRequest((body: AddressInput) => addressesApi.create(body), {
-  immediate: false,
-});
+const { send: createAddress, loading: creating } = useRequest(
+  (body: AddressInput) => addressesApi.create(body),
+  {
+    immediate: false,
+  },
+);
 
 async function saveNewAddress(): Promise<void> {
   if (!form.value.line1 || !form.value.city || !form.value.state) {
@@ -93,7 +107,9 @@ function confirm(): void {
           type="button"
           :class="[
             'p-3 rounded-card border-[1.5px] text-left transition-colors',
-            selectedId === a.id ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line hover:border-gold',
+            selectedId === a.id
+              ? 'border-navy-1 bg-navy-1/[0.03]'
+              : 'border-line hover:border-gold',
           ]"
           @click="selectedId = a.id"
         >
@@ -101,10 +117,16 @@ function confirm(): void {
             {{ a.label || a.recipientName || 'Address' }}
             <span v-if="a.isDefault" class="text-[10px] font-bold text-teal ml-1">DEFAULT</span>
           </div>
-          <div class="text-[12px] text-ink-2 mt-0.5">{{ a.line1 }}, {{ a.city }}, {{ a.state }}</div>
+          <div class="text-[12px] text-ink-2 mt-0.5">
+            {{ a.line1 }}, {{ a.city }}, {{ a.state }}
+          </div>
         </button>
 
-        <button type="button" class="text-sm font-bold text-navy-1 py-2 text-left" @click="adding = true">
+        <button
+          type="button"
+          class="text-sm font-bold text-navy-1 py-2 text-left"
+          @click="adding = true"
+        >
           + Add a new address
         </button>
       </div>
@@ -122,13 +144,24 @@ function confirm(): void {
           <AppButton variant="primary" class="flex-1" :disabled="creating" @click="saveNewAddress">
             {{ creating ? 'Saving…' : 'Save address' }}
           </AppButton>
-          <button v-if="addresses.length" type="button" class="itta-btn itta-btn-ghost" @click="adding = false">
+          <button
+            v-if="addresses.length"
+            type="button"
+            class="itta-btn itta-btn-ghost"
+            @click="adding = false"
+          >
             Cancel
           </button>
         </div>
       </div>
 
-      <AppButton v-if="!adding" variant="primary" class="mt-4" :disabled="!selectedId" @click="confirm">
+      <AppButton
+        v-if="!adding"
+        variant="primary"
+        class="mt-4"
+        :disabled="!selectedId"
+        @click="confirm"
+      >
         Continue to payment
       </AppButton>
     </template>

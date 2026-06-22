@@ -13,7 +13,11 @@ import type { CuratorSubmission, CuratorSubmissionStatus } from '@/types/domain'
 
 const tab = ref<'all' | CuratorSubmissionStatus>('all');
 
-const { data: res, loading, send: refresh } = useRequest(
+const {
+  data: res,
+  loading,
+  send: refresh,
+} = useRequest(
   () =>
     curatorApi.listSubmissions({
       perPage: 50,
@@ -69,16 +73,28 @@ function statusTone(s: CuratorSubmission['status']): string {
       class="flex px-5 py-3 items-center gap-3 border-t border-line/50 first:border-t-0 hover:bg-warm/40 transition-colors"
     >
       <div class="w-14 h-14 rounded-lg bg-warm overflow-hidden flex-shrink-0">
-        <img v-if="s.images[0]" :src="s.images[0]" :alt="s.title" loading="lazy" class="w-full h-full object-cover" />
+        <img
+          v-if="s.images[0]"
+          :src="s.images[0]"
+          :alt="s.title"
+          loading="lazy"
+          class="w-full h-full object-cover"
+        />
       </div>
       <div class="flex-1 min-w-0">
         <div class="text-sm font-bold text-ink-1 truncate">{{ s.title }}</div>
         <div class="text-[11px] text-ink-3 mt-0.5 truncate">
-          {{ s.designerName }} · {{ s.category }}<span v-if="s.subCategory"> · {{ s.subCategory }}</span>
+          {{ s.designerName }} · {{ s.category
+          }}<span v-if="s.subCategory"> · {{ s.subCategory }}</span>
         </div>
         <div class="text-[10px] text-ink-3 mt-0.5">{{ formatTimeAgo(s.createdAt) }}</div>
       </div>
-      <span :class="['text-[9px] font-extrabold px-2 py-1 rounded-md tracking-wider', statusTone(s.status)]">
+      <span
+        :class="[
+          'text-[9px] font-extrabold px-2 py-1 rounded-md tracking-wider',
+          statusTone(s.status),
+        ]"
+      >
         {{ s.status.toUpperCase() }}
       </span>
     </RouterLink>

@@ -42,10 +42,7 @@ function pick(id: string) {
         ]"
         @click="pick(v.id)"
       >
-        <span
-          class="absolute inset-[3px] rounded-[7px]"
-          :style="{ background: v.swatch }"
-        />
+        <span class="absolute inset-[3px] rounded-[7px]" :style="{ background: v.swatch }" />
         <svg
           v-if="modelValue === v.id"
           viewBox="0 0 24 24"

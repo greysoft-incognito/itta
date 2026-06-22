@@ -118,7 +118,9 @@ void auth; // intentional, keeps store loaded for future user-context use
   <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
 
   <template v-else-if="post">
-    <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+    <section
+      class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+    >
       <BackButton fallback="/creator/sew-posts" />
       <h1 class="text-base font-bold text-ink-1">{{ post.fashionId }}</h1>
       <span class="w-9 h-9" />
@@ -135,10 +137,16 @@ void auth; // intentional, keeps store loaded for future user-context use
         <span
           :class="[
             'text-[8.5px] font-extrabold px-2.5 py-1 rounded-lg tracking-wider',
-            post.budget.kind === 'open' ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
+            post.budget.kind === 'open'
+              ? 'bg-teal-light text-teal'
+              : 'bg-gold-light text-gold-dark',
           ]"
         >
-          {{ post.budget.kind === 'open' ? 'OPEN BID' : formatNaira(post.budget.amount ?? 0, { compact: true }) }}
+          {{
+            post.budget.kind === 'open'
+              ? 'OPEN BID'
+              : formatNaira(post.budget.amount ?? 0, { compact: true })
+          }}
         </span>
       </header>
       <p class="text-[15px] text-ink-1 leading-relaxed mb-3">{{ post.body }}</p>
@@ -147,22 +155,38 @@ void auth; // intentional, keeps store loaded for future user-context use
           v-for="t in post.tags"
           :key="t"
           class="text-[10px] font-semibold bg-warm text-ink-2 px-2.5 py-1 rounded-md"
-        >{{ t }}</span>
+          >{{ t }}</span
+        >
       </div>
       <div v-if="post.bidGates" class="flex flex-wrap gap-1.5 mb-3">
-        <span v-if="post.bidGates.minRating != null" class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md">
+        <span
+          v-if="post.bidGates.minRating != null"
+          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md"
+        >
           {{ post.bidGates.minRating }}★+
         </span>
-        <span v-if="post.bidGates.minReliability != null" class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md">
+        <span
+          v-if="post.bidGates.minReliability != null"
+          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md"
+        >
           {{ post.bidGates.minReliability }}+ reliable
         </span>
-        <span v-if="post.bidGates.minCompletedJobs != null" class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md">
+        <span
+          v-if="post.bidGates.minCompletedJobs != null"
+          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md"
+        >
           {{ post.bidGates.minCompletedJobs }}+ jobs
         </span>
-        <span v-if="post.bidGates.proOnly" class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md">
+        <span
+          v-if="post.bidGates.proOnly"
+          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md"
+        >
           PRO only
         </span>
-        <span v-if="post.bidGates.specialismMatchRequired" class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md">
+        <span
+          v-if="post.bidGates.specialismMatchRequired"
+          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md"
+        >
           Specialism match
         </span>
       </div>
@@ -190,7 +214,9 @@ void auth; // intentional, keeps store loaded for future user-context use
     <section v-if="myBid" class="px-5 py-4 bg-gold-light/60 border-y border-gold/25">
       <h2 class="text-[10px] font-bold text-gold-dark tracking-wider mb-2">YOUR BID</h2>
       <div class="flex items-center justify-between mb-2">
-        <span class="text-2xl font-extrabold font-display text-navy-1">{{ formatNaira(myBid.amount) }}</span>
+        <span class="text-2xl font-extrabold font-display text-navy-1">{{
+          formatNaira(myBid.amount)
+        }}</span>
         <span class="text-[10px] text-gold-dark font-semibold uppercase">
           {{ myBid.status }}
         </span>
@@ -214,13 +240,23 @@ void auth; // intentional, keeps store loaded for future user-context use
             class="w-9 h-9 rounded-[12px] grid place-items-center font-extrabold text-xs text-navy-3"
             :style="{ background: b.creatorAvatarSwatch }"
           >
-            {{ b.creatorName.split(' ').map((s) => s[0]).slice(0, 2).join('') }}
+            {{
+              b.creatorName
+                .split(' ')
+                .map((s) => s[0])
+                .slice(0, 2)
+                .join('')
+            }}
           </div>
           <div class="flex-1 min-w-0">
             <div class="text-sm font-bold text-ink-1 truncate">{{ b.creatorName }}</div>
-            <div class="text-[10px] text-ink-3">★ {{ b.creatorRating.toFixed(1) }} · {{ b.estimatedDays }}d</div>
+            <div class="text-[10px] text-ink-3">
+              ★ {{ b.creatorRating.toFixed(1) }} · {{ b.estimatedDays }}d
+            </div>
           </div>
-          <span class="text-sm font-extrabold font-display text-navy-1">{{ formatNaira(b.amount, { compact: true }) }}</span>
+          <span class="text-sm font-extrabold font-display text-navy-1">{{
+            formatNaira(b.amount, { compact: true })
+          }}</span>
         </li>
       </ul>
     </section>

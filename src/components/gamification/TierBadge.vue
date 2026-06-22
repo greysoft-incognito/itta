@@ -79,7 +79,12 @@ const isClient = computed(() => props.tier?.role === 'client');
         />
         <polyline points="32,22 32,46" stroke="rgba(0,0,0,0.22)" stroke-width="0.5" />
         <polyline points="22,32 42,32" stroke="rgba(0,0,0,0.22)" stroke-width="0.5" />
-        <polyline points="32,22 22,32 32,46" stroke="rgba(255,255,255,0.7)" stroke-width="0.5" fill="none" />
+        <polyline
+          points="32,22 22,32 32,46"
+          stroke="rgba(255,255,255,0.7)"
+          stroke-width="0.5"
+          fill="none"
+        />
       </g>
 
       <!-- Creator emblem: needle + thread -->
@@ -103,10 +108,7 @@ const isClient = computed(() => props.tier?.role === 'client');
         />
       </g>
     </svg>
-    <span
-      v-if="showLabel"
-      class="text-[10px] font-extrabold text-ink-2 uppercase tracking-wider"
-    >
+    <span v-if="showLabel" class="text-[10px] font-extrabold text-ink-2 uppercase tracking-wider">
       {{ tier.label }}
     </span>
   </div>

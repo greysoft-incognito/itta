@@ -36,7 +36,7 @@ const body = computed(() => {
   if (props.required === 1) {
     return "We need to confirm it's really you before this can go live. NIN + selfie, takes about two minutes.";
   }
-  return "This step is reserved for Pro Verified accounts. Add your BVN to complete Pro verification.";
+  return 'This step is reserved for Pro Verified accounts. Add your BVN to complete Pro verification.';
 });
 </script>
 
@@ -55,10 +55,16 @@ const body = computed(() => {
             <div class="absolute inset-0 rounded-full bg-gold-light" />
             <div
               class="absolute inset-3 rounded-full"
-              style="background: radial-gradient(circle, rgba(201,168,76,0.35), transparent 65%)"
+              style="background: radial-gradient(circle, rgba(201, 168, 76, 0.35), transparent 65%)"
             />
             <div class="absolute inset-0 grid place-items-center">
-              <svg viewBox="0 0 24 24" class="w-12 h-12 stroke-gold-dark fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg
+                viewBox="0 0 24 24"
+                class="w-12 h-12 stroke-gold-dark fill-none"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
                 <path d="M9 12l2 2 4-4" />
                 <path d="M12 2L4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4z" />
               </svg>
@@ -101,11 +107,28 @@ const body = computed(() => {
 </template>
 
 <style scoped>
-.kyc-veil { animation: veil-fade 220ms ease-out; }
-.kyc-card { animation: card-pop 360ms cubic-bezier(0.18, 0.8, 0.2, 1.1); }
-@keyframes veil-fade { from { opacity: 0; } to { opacity: 1; } }
+.kyc-veil {
+  animation: veil-fade 220ms ease-out;
+}
+.kyc-card {
+  animation: card-pop 360ms cubic-bezier(0.18, 0.8, 0.2, 1.1);
+}
+@keyframes veil-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @keyframes card-pop {
-  0% { opacity: 0; transform: scale(0.85) translateY(20px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 </style>

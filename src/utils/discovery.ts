@@ -111,11 +111,7 @@ export interface EligibilityResult {
 export function creatorEligibility(creator: Creator, post: SewPost): EligibilityResult {
   // ─ System gates (always apply) ─
   const rel = creator.reliabilityScore ?? 70;
-  if (
-    rel < 50 &&
-    post.budget.kind === 'fixed' &&
-    (post.budget.amount ?? 0) >= 100_000
-  ) {
+  if (rel < 50 && post.budget.kind === 'fixed' && (post.budget.amount ?? 0) >= 100_000) {
     return {
       eligible: false,
       reason: `Reliability ${rel} is below 50, can't bid on posts ≥ ${formatNaira(100_000, { compact: true })}.`,

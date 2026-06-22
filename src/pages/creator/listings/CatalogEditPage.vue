@@ -31,7 +31,12 @@ watch(res, (r) => {
   cover.value = initialCover.value.map((m) => m.url);
 });
 
-const { send: save, loading: saving, onSuccess, onError } = useRequest(
+const {
+  send: save,
+  loading: saving,
+  onSuccess,
+  onError,
+} = useRequest(
   () =>
     catalogsApi.update(id, {
       name: name.value.trim(),
@@ -55,7 +60,9 @@ function submit() {
 <template>
   <TopBar title="Edit catalog" back-fallback="/creator/listings" />
 
-  <main v-if="loading" class="min-h-[40vh] grid place-items-center text-ink-3 text-sm">Loading…</main>
+  <main v-if="loading" class="min-h-[40vh] grid place-items-center text-ink-3 text-sm">
+    Loading…
+  </main>
 
   <template v-else-if="res?.catalog">
     <section class="px-5 py-5 grid gap-5">
@@ -78,7 +85,9 @@ function submit() {
             type="button"
             :class="[
               'flex items-center justify-between px-4 py-3 rounded-card border text-left transition-colors',
-              visibility === 'public' ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line/50 hover:bg-warm/40',
+              visibility === 'public'
+                ? 'border-navy-1 bg-navy-1/[0.03]'
+                : 'border-line/50 hover:bg-warm/40',
             ]"
             @click="visibility = 'public'"
           >
@@ -92,7 +101,9 @@ function submit() {
             type="button"
             :class="[
               'flex items-center justify-between px-4 py-3 rounded-card border text-left transition-colors',
-              visibility === 'premium' ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line/50 hover:bg-warm/40',
+              visibility === 'premium'
+                ? 'border-navy-1 bg-navy-1/[0.03]'
+                : 'border-line/50 hover:bg-warm/40',
             ]"
             @click="visibility = 'premium'"
           >
@@ -115,5 +126,7 @@ function submit() {
     />
   </template>
 
-  <main v-else class="min-h-[40vh] grid place-items-center text-ink-3 text-sm">Catalog not found.</main>
+  <main v-else class="min-h-[40vh] grid place-items-center text-ink-3 text-sm">
+    Catalog not found.
+  </main>
 </template>

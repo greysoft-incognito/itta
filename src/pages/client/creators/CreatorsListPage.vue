@@ -13,7 +13,13 @@ const router = useRouter();
 // The directory is ranked + filtered server-side (`filter: 'top'`) and paged, so
 // every creator is reachable via infinite scroll — no client-side re-ranking
 // (which only sees one page and would drop creators on later pages).
-const { data: creators, loading, page, isLastPage, fetching } = usePagination(
+const {
+  data: creators,
+  loading,
+  page,
+  isLastPage,
+  fetching,
+} = usePagination(
   (page, pageSize) => creatorsApi.list({ filter: 'top', page, perPage: pageSize }),
   {
     data: (r) => r.data,
@@ -24,7 +30,9 @@ const { data: creators, loading, page, isLastPage, fetching } = usePagination(
 );
 
 const canLoadMore = computed(() => !isLastPage.value && !fetching.value);
-const { sentinel } = useInfiniteScroll(() => { page.value += 1; }, canLoadMore);
+const { sentinel } = useInfiniteScroll(() => {
+  page.value += 1;
+}, canLoadMore);
 
 function open(id: string) {
   void router.push(`/creators/${id}`);
@@ -61,7 +69,9 @@ function open(id: string) {
       />
     </div>
 
-    <div v-if="fetching && creators.length" class="py-4 text-center text-xs text-ink-3">Loading more…</div>
+    <div v-if="fetching && creators.length" class="py-4 text-center text-xs text-ink-3">
+      Loading more…
+    </div>
     <div ref="sentinel" class="h-px" />
   </section>
 </template>

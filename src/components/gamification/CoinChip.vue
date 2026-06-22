@@ -53,8 +53,23 @@ watch(
           <stop offset="100%" stop-color="#8B6914" />
         </radialGradient>
       </defs>
-      <circle cx="12" cy="12" r="10" fill="url(#coinChipShine)" stroke="#5C4509" stroke-width="0.8" />
-      <circle cx="12" cy="12" r="6.5" fill="none" stroke="#5C4509" stroke-width="0.6" opacity="0.55" />
+      <circle
+        cx="12"
+        cy="12"
+        r="10"
+        fill="url(#coinChipShine)"
+        stroke="#5C4509"
+        stroke-width="0.8"
+      />
+      <circle
+        cx="12"
+        cy="12"
+        r="6.5"
+        fill="none"
+        stroke="#5C4509"
+        stroke-width="0.6"
+        opacity="0.55"
+      />
       <text
         x="12"
         y="15.6"

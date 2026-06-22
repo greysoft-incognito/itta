@@ -92,7 +92,7 @@ async function save() {
       <span class="block text-xs font-bold text-ink-2 mb-1.5">Listing type</span>
       <div class="grid grid-cols-2 gap-2">
         <button
-          v-for="opt in (['ready-made', 'accessory'] as MarketKind[])"
+          v-for="opt in ['ready-made', 'accessory'] as MarketKind[]"
           :key="opt"
           type="button"
           :class="[
@@ -119,11 +119,7 @@ async function save() {
 
     <AppInput v-model="name" label="Product name" placeholder="e.g. Royal embroidered agbada" />
 
-    <AppInput
-      v-model="category"
-      label="Category"
-      placeholder="Agbada · Kaftan · Senator · Cap…"
-    />
+    <AppInput v-model="category" label="Category" placeholder="Agbada · Kaftan · Senator · Cap…" />
 
     <div class="grid grid-cols-2 gap-3">
       <AppInput
@@ -150,7 +146,7 @@ async function save() {
     <TargetGenderPicker
       v-model="targetGender"
       label="Audience"
-      hint="Helps Clients see content that matches their preference. Pick &quot;unisex&quot; if your piece works for everyone."
+      hint='Helps Clients see content that matches their preference. Pick "unisex" if your piece works for everyone.'
     />
   </section>
 

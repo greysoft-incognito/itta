@@ -11,11 +11,11 @@ interface Props {
 const props = defineProps<Props>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
 
-function close (): void {
+function close(): void {
   emit('update:modelValue', false);
 }
 
-function onKeydown (event: KeyboardEvent): void {
+function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape' && props.modelValue) {
     close();
   }

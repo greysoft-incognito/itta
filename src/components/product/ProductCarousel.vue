@@ -53,7 +53,10 @@ watch(
 
 <template>
   <section
-    :class="['relative w-full bg-warm overflow-hidden', ratio === 'portrait' ? 'aspect-[3/4]' : 'aspect-square']"
+    :class="[
+      'relative w-full bg-warm overflow-hidden',
+      ratio === 'portrait' ? 'aspect-[3/4]' : 'aspect-square',
+    ]"
   >
     <div
       ref="scroller"

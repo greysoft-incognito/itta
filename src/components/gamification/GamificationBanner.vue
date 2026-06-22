@@ -9,14 +9,7 @@ import { useGamificationStore } from '@/stores/gamification';
 import { streakMultiplier } from '@/utils/gamification';
 import { useCountUp } from '@/composables/useCountUp';
 
-type SlideKind =
-  | 'claim'
-  | 'gate'
-  | 'streak'
-  | 'near-tier'
-  | 'near-quest'
-  | 'invite'
-  | 'welcome';
+type SlideKind = 'claim' | 'gate' | 'streak' | 'near-tier' | 'near-quest' | 'invite' | 'welcome';
 
 interface Slide {
   id: string;
@@ -226,17 +219,14 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
 
     <!-- Slide content (crossfades on rotation) -->
     <Transition name="banner-fade" mode="out-in">
-      <div
-        :key="current.id"
-        class="relative z-10 flex items-stretch gap-4 px-4 py-4 min-h-[132px]"
-      >
+      <div :key="current.id" class="relative z-10 flex items-stretch gap-4 px-4 py-4 min-h-[132px]">
         <!-- Left visual zone, kind-specific -->
         <div class="shrink-0 flex items-center justify-center w-[88px]">
           <!-- CLAIM: stack of coins, top spinning slowly + halo -->
           <div v-if="current.kind === 'claim'" class="relative w-16 h-16">
             <span
               class="absolute inset-0 rounded-full"
-              style="background: radial-gradient(circle, rgba(248,220,120,0.4), transparent 65%)"
+              style="background: radial-gradient(circle, rgba(248, 220, 120, 0.4), transparent 65%)"
             />
             <!-- Stack -->
             <svg viewBox="0 0 64 64" class="absolute inset-0">
@@ -249,13 +239,33 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
               </defs>
               <!-- bottom coin -->
               <ellipse cx="32" cy="46" rx="20" ry="6" fill="#7A5C18" />
-              <ellipse cx="32" cy="44" rx="20" ry="6" fill="url(#coinGradA)" stroke="#5C4509" stroke-width="0.6" />
+              <ellipse
+                cx="32"
+                cy="44"
+                rx="20"
+                ry="6"
+                fill="url(#coinGradA)"
+                stroke="#5C4509"
+                stroke-width="0.6"
+              />
               <!-- middle coin -->
               <ellipse cx="32" cy="38" rx="20" ry="6" fill="#7A5C18" />
-              <ellipse cx="32" cy="36" rx="20" ry="6" fill="url(#coinGradA)" stroke="#5C4509" stroke-width="0.6" />
+              <ellipse
+                cx="32"
+                cy="36"
+                rx="20"
+                ry="6"
+                fill="url(#coinGradA)"
+                stroke="#5C4509"
+                stroke-width="0.6"
+              />
             </svg>
             <!-- top coin (spinning slowly via Y-scale fake-3D) -->
-            <svg viewBox="0 0 64 64" class="absolute inset-0 spin-slow" style="transform-origin: 32px 28px;">
+            <svg
+              viewBox="0 0 64 64"
+              class="absolute inset-0 spin-slow"
+              style="transform-origin: 32px 28px"
+            >
               <defs>
                 <radialGradient id="coinGradB" cx="38%" cy="32%" r="60%">
                   <stop offset="0%" stop-color="#FCE9A8" />
@@ -263,8 +273,23 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
                   <stop offset="100%" stop-color="#8B6914" />
                 </radialGradient>
               </defs>
-              <circle cx="32" cy="28" r="20" fill="url(#coinGradB)" stroke="#5C4509" stroke-width="0.8" />
-              <circle cx="32" cy="28" r="14" fill="none" stroke="#5C4509" stroke-width="0.7" opacity="0.6" />
+              <circle
+                cx="32"
+                cy="28"
+                r="20"
+                fill="url(#coinGradB)"
+                stroke="#5C4509"
+                stroke-width="0.8"
+              />
+              <circle
+                cx="32"
+                cy="28"
+                r="14"
+                fill="none"
+                stroke="#5C4509"
+                stroke-width="0.7"
+                opacity="0.6"
+              />
               <text
                 x="32"
                 y="34"
@@ -303,7 +328,12 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
               />
               <!-- lock body -->
               <rect x="22" y="30" width="20" height="16" rx="2.5" fill="#1a0810" />
-              <path d="M26 30 V25 a6 6 0 0 1 12 0 V30" fill="none" stroke="#1a0810" stroke-width="2.5" />
+              <path
+                d="M26 30 V25 a6 6 0 0 1 12 0 V30"
+                fill="none"
+                stroke="#1a0810"
+                stroke-width="2.5"
+              />
               <circle cx="32" cy="38" r="1.8" fill="#FFB99E" />
             </svg>
           </div>
@@ -332,7 +362,7 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
             </svg>
             <span
               class="absolute inset-0 grid place-items-center text-white font-extrabold font-display text-lg drop-shadow"
-              style="text-shadow: 0 1px 3px rgba(0,0,0,0.55)"
+              style="text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55)"
             >
               {{ current.value }}
             </span>
@@ -347,7 +377,14 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
                   <stop offset="100%" stop-color="#C9A84C" />
                 </linearGradient>
               </defs>
-              <circle cx="36" cy="36" r="30" stroke="rgba(255,255,255,0.18)" stroke-width="3.5" fill="none" />
+              <circle
+                cx="36"
+                cy="36"
+                r="30"
+                stroke="rgba(255,255,255,0.18)"
+                stroke-width="3.5"
+                fill="none"
+              />
               <circle
                 cx="36"
                 cy="36"
@@ -358,7 +395,7 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
                 stroke-linecap="round"
                 :stroke-dasharray="188.5"
                 :stroke-dashoffset="188.5 - ((current.questPct ?? 0) / 100) * 188.5"
-                style="transition: stroke-dashoffset 800ms cubic-bezier(0.22,1,0.36,1)"
+                style="transition: stroke-dashoffset 800ms cubic-bezier(0.22, 1, 0.36, 1)"
               />
             </svg>
             <svg viewBox="0 0 64 64" class="absolute inset-0 m-2 tier-glow">
@@ -387,7 +424,14 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
           <!-- NEAR-QUEST: progress ring with checkmark slot -->
           <div v-else-if="current.kind === 'near-quest'" class="relative w-16 h-16">
             <svg viewBox="0 0 64 64" class="absolute inset-0 -rotate-90">
-              <circle cx="32" cy="32" r="26" stroke="rgba(255,255,255,0.16)" stroke-width="4" fill="none" />
+              <circle
+                cx="32"
+                cy="32"
+                r="26"
+                stroke="rgba(255,255,255,0.16)"
+                stroke-width="4"
+                fill="none"
+              />
               <circle
                 cx="32"
                 cy="32"
@@ -398,7 +442,7 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
                 stroke-linecap="round"
                 :stroke-dasharray="163.36"
                 :stroke-dashoffset="163.36 - ((current.questPct ?? 0) / 100) * 163.36"
-                style="transition: stroke-dashoffset 800ms cubic-bezier(0.22,1,0.36,1)"
+                style="transition: stroke-dashoffset 800ms cubic-bezier(0.22, 1, 0.36, 1)"
               />
             </svg>
             <span
@@ -412,7 +456,7 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
           <div v-else-if="current.kind === 'invite'" class="relative w-16 h-16">
             <span
               class="absolute inset-0 rounded-full"
-              style="background: radial-gradient(circle, rgba(143,79,184,0.4), transparent 65%)"
+              style="background: radial-gradient(circle, rgba(143, 79, 184, 0.4), transparent 65%)"
             />
             <svg viewBox="0 0 64 64" class="absolute inset-0">
               <!-- left figure -->

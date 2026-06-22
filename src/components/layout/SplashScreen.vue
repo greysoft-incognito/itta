@@ -56,8 +56,14 @@ onMounted(() => {
   animation: pop 480ms cubic-bezier(0.18, 0.8, 0.2, 1.1) both;
 }
 @keyframes pop {
-  0% { opacity: 0; transform: scale(0.92); }
-  100% { opacity: 1; transform: scale(1); }
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 .splash-dot {
   width: 6px;
@@ -67,7 +73,15 @@ onMounted(() => {
   animation: pulse 1100ms ease-in-out infinite;
 }
 @keyframes pulse {
-  0%, 100% { opacity: 0.25; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.1); background: #c9a84c; }
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+    background: #c9a84c;
+  }
 }
 </style>

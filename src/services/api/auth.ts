@@ -45,20 +45,24 @@ export const authApi = {
   login: (payload: LoginPayload) => {
     return alova.Post<AuthEnvelope>('/auth/login', payload, {
       meta: { handle401: 'local', authRole: 'login' },
-    })
+    });
   },
 
   register: (payload: RegisterPayload) => {
-    return alova.Post<AuthEnvelope>('/auth/register', {
-      email: payload.email,
-      name: payload.name,
-      role: payload.role,
-      password: payload.password,
-      // The backend requires a confirmation; the form already matched them.
-      password_confirmation: payload.password,
-      // `authRole: 'login'` so the token-auth login handler persists the token
-      // (register establishes a session too).
-    }, { meta: { handle401: 'local', authRole: 'login' } })
+    return alova.Post<AuthEnvelope>(
+      '/auth/register',
+      {
+        email: payload.email,
+        name: payload.name,
+        role: payload.role,
+        password: payload.password,
+        // The backend requires a confirmation; the form already matched them.
+        password_confirmation: payload.password,
+        // `authRole: 'login'` so the token-auth login handler persists the token
+        // (register establishes a session too).
+      },
+      { meta: { handle401: 'local', authRole: 'login' } },
+    );
   },
 
   me: () => alova.Get<AuthEnvelope>('/auth/me'),

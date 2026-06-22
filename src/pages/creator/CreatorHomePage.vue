@@ -60,7 +60,10 @@ const completedThisMonth = computed(() => 12);
     <template #action="{ dark }">
       <RouterLink
         to="/search"
-        :class="['w-9 h-9 rounded-full grid place-items-center transition-colors', dark ? 'bg-navy-1/10' : 'bg-white/10']"
+        :class="[
+          'w-9 h-9 rounded-full grid place-items-center transition-colors',
+          dark ? 'bg-navy-1/10' : 'bg-white/10',
+        ]"
         aria-label="Search"
       >
         <svg
@@ -75,7 +78,10 @@ const completedThisMonth = computed(() => 12);
       </RouterLink>
       <RouterLink
         to="/creator/notifications"
-        :class="['relative w-9 h-9 rounded-full grid place-items-center transition-colors', dark ? 'bg-navy-1/10' : 'bg-white/10']"
+        :class="[
+          'relative w-9 h-9 rounded-full grid place-items-center transition-colors',
+          dark ? 'bg-navy-1/10' : 'bg-white/10',
+        ]"
         aria-label="Notifications"
       >
         <svg
@@ -318,11 +324,7 @@ const completedThisMonth = computed(() => 12);
       <RouterLink to="/creator/jobs" class="itta-section-link">View all ›</RouterLink>
     </div>
     <div v-if="loadingJobs && !jobs.length">
-      <article
-        v-for="i in 3"
-        :key="`js-${i}`"
-        class="bg-white border-b border-line/50 px-5 py-3.5"
-      >
+      <article v-for="i in 3" :key="`js-${i}`" class="bg-white border-b border-line/50 px-5 py-3.5">
         <header class="flex items-center gap-3 mb-3">
           <AppSkeleton w="w-10" h="h-10" rounded="md" />
           <div class="flex-1">

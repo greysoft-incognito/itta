@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Loss-aversion modal. Fires when the user is about to lose their streak , 
+// Loss-aversion modal. Fires when the user is about to lose their streak ,
 // last open was yesterday, streak >= 3. Offers a freeze if any in inventory.
 // Centred decorative card matching the InvitePromptSheet pattern: white
 // card on dimmed backdrop, hero illustration / headline / body / single
@@ -17,7 +17,9 @@ const props = defineProps<Props>();
 const emit = defineEmits<{ dismiss: [id: string] }>();
 
 const game = useGamificationStore();
-const currentStreak = computed(() => Number(props.prompt.meta?.streak ?? game.streak?.current ?? 0));
+const currentStreak = computed(() =>
+  Number(props.prompt.meta?.streak ?? game.streak?.current ?? 0),
+);
 const freezes = computed(() => game.streak?.freezes ?? 0);
 
 function close() {
@@ -47,7 +49,7 @@ function useFreeze() {
             <div class="absolute inset-0 rounded-full bg-coral-light" />
             <div
               class="absolute inset-3 rounded-full"
-              style="background: radial-gradient(circle, rgba(232,93,74,0.35), transparent 65%)"
+              style="background: radial-gradient(circle, rgba(232, 93, 74, 0.35), transparent 65%)"
             />
             <div class="absolute inset-0 grid place-items-center streak-flame">
               <StreakFlame :days="currentStreak" :freezes="freezes" tone="light" />
@@ -67,7 +69,9 @@ function useFreeze() {
             class="mt-5 inline-flex items-center gap-2 bg-gradient-to-r from-coral to-coral/80 rounded-full px-4 py-2 shadow-card"
           >
             <span class="text-lg">🔥</span>
-            <span class="text-sm font-extrabold text-white tabular-nums">{{ currentStreak }}-day streak</span>
+            <span class="text-sm font-extrabold text-white tabular-nums"
+              >{{ currentStreak }}-day streak</span
+            >
           </div>
 
           <button
@@ -95,22 +99,49 @@ function useFreeze() {
 </template>
 
 <style scoped>
-.streak-veil { animation: veil-fade 220ms ease-out; }
-.streak-card { animation: card-pop 360ms cubic-bezier(0.18, 0.8, 0.2, 1.1); }
-.streak-flame { animation: flame-shake 600ms ease-in-out 240ms; }
+.streak-veil {
+  animation: veil-fade 220ms ease-out;
+}
+.streak-card {
+  animation: card-pop 360ms cubic-bezier(0.18, 0.8, 0.2, 1.1);
+}
+.streak-flame {
+  animation: flame-shake 600ms ease-in-out 240ms;
+}
 @keyframes veil-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 @keyframes card-pop {
-  0% { opacity: 0; transform: scale(0.85) translateY(20px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 @keyframes flame-shake {
-  0%, 100% { transform: rotate(0); }
-  20%      { transform: rotate(-7deg); }
-  40%      { transform: rotate(6deg); }
-  60%      { transform: rotate(-4deg); }
-  80%      { transform: rotate(3deg); }
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-7deg);
+  }
+  40% {
+    transform: rotate(6deg);
+  }
+  60% {
+    transform: rotate(-4deg);
+  }
+  80% {
+    transform: rotate(3deg);
+  }
 }
 </style>

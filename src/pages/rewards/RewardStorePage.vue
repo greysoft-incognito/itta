@@ -8,7 +8,12 @@ import SpendModal from '@/components/gamification/SpendModal.vue';
 import { useGamificationStore } from '@/stores/gamification';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
-import { STORE_CATALOG, CATEGORY_LABELS, type StoreItem, type StoreCategory } from '@/data/store-catalog';
+import {
+  STORE_CATALOG,
+  CATEGORY_LABELS,
+  type StoreItem,
+  type StoreCategory,
+} from '@/data/store-catalog';
 
 const game = useGamificationStore();
 const auth = useAuthStore();
@@ -69,8 +74,8 @@ function isOwned(item: StoreItem): boolean {
 
   <section class="px-5 pt-2 pb-8">
     <p class="text-[12px] text-ink-3 leading-snug mb-4">
-      Spend coins on boosts, cosmetics, and utility unlocks. Earnings stay non-refundable , 
-      no real-money equivalents until subscriptions land.
+      Spend coins on boosts, cosmetics, and utility unlocks. Earnings stay non-refundable , no
+      real-money equivalents until subscriptions land.
     </p>
 
     <template v-for="[cat, items] in grouped" :key="cat">
@@ -91,7 +96,9 @@ function isOwned(item: StoreItem): boolean {
           ]"
           @click="pick(item)"
         >
-          <span class="w-10 h-10 rounded-[14px] bg-warm grid place-items-center flex-shrink-0 text-xl">
+          <span
+            class="w-10 h-10 rounded-[14px] bg-warm grid place-items-center flex-shrink-0 text-xl"
+          >
             {{ item.emoji }}
           </span>
           <div class="flex-1 min-w-0">
@@ -100,11 +107,13 @@ function isOwned(item: StoreItem): boolean {
               <span
                 v-if="item.available === false"
                 class="text-[8.5px] font-extrabold bg-warm text-ink-3 px-1.5 py-0.5 rounded-md tracking-wider"
-              >COMING SOON</span>
+                >COMING SOON</span
+              >
               <span
                 v-else-if="isOwned(item)"
                 class="text-[8.5px] font-extrabold bg-teal-light text-teal px-1.5 py-0.5 rounded-md tracking-wider"
-              >OWNED</span>
+                >OWNED</span
+              >
             </div>
             <div class="text-[11px] text-ink-3 mt-0.5 leading-snug">{{ item.description }}</div>
           </div>
@@ -119,9 +128,5 @@ function isOwned(item: StoreItem): boolean {
     </template>
   </section>
 
-  <SpendModal
-    v-model="showSpend"
-    :item="selected"
-    @confirm="onConfirm"
-  />
+  <SpendModal v-model="showSpend" :item="selected" @confirm="onConfirm" />
 </template>

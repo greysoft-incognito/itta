@@ -870,11 +870,7 @@ export interface GamificationProfile {
 
 // ─── Moments engine (Phase 3, Track B) ───────────────────────────────────────
 
-export type MomentKind =
-  | 'tier-up'
-  | 'streak-save'
-  | 'reward-ready'
-  | 'invite-prompt';
+export type MomentKind = 'tier-up' | 'streak-save' | 'reward-ready' | 'invite-prompt';
 
 export interface MomentPrompt {
   id: string;
@@ -954,7 +950,12 @@ export interface SupportTicket {
 
 export type ReportTargetType = 'creator' | 'client' | 'sew-post' | 'review';
 export type ReportReason =
-  | 'spam' | 'inappropriate' | 'scam' | 'harassment' | 'counterfeit' | 'other';
+  | 'spam'
+  | 'inappropriate'
+  | 'scam'
+  | 'harassment'
+  | 'counterfeit'
+  | 'other';
 export type ReportStatus = 'pending' | 'reviewing' | 'actioned' | 'dismissed';
 
 export interface Report {

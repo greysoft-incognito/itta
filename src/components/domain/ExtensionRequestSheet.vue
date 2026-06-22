@@ -90,10 +90,21 @@ function submit() {
           v-if="pushesPastHardStop"
           class="text-[11px] text-coral mt-2 leading-snug flex gap-1.5 items-start"
         >
-          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-coral fill-none flex-shrink-0 mt-0.5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01" />
+          <svg
+            viewBox="0 0 24 24"
+            class="w-3.5 h-3.5 stroke-coral fill-none flex-shrink-0 mt-0.5"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"
+            />
           </svg>
-          <span>Pushes past the hard-stop ({{ hardStopFmt }}). The Client can approve and push it back, or deny.</span>
+          <span
+            >Pushes past the hard-stop ({{ hardStopFmt }}). The Client can approve and push it back,
+            or deny.</span
+          >
         </div>
       </div>
 

@@ -62,7 +62,9 @@ function save() {
           type="button"
           :class="[
             'text-left bg-white border rounded-card p-4 transition-colors',
-            visibility === 'public' ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line/50 hover:bg-warm/40',
+            visibility === 'public'
+              ? 'border-navy-1 bg-navy-1/[0.03]'
+              : 'border-line/50 hover:bg-warm/40',
           ]"
           @click="visibility = 'public'"
         >
@@ -76,18 +78,25 @@ function save() {
           type="button"
           :class="[
             'text-left bg-white border rounded-card p-4 transition-colors',
-            visibility === 'premium' ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line/50 hover:bg-warm/40',
+            visibility === 'premium'
+              ? 'border-navy-1 bg-navy-1/[0.03]'
+              : 'border-line/50 hover:bg-warm/40',
           ]"
           @click="visibility = 'premium'"
         >
           <div class="flex items-center justify-between">
             <div class="text-sm font-bold text-ink-1 flex items-center gap-1.5">
               Premium
-              <span class="text-[8px] font-extrabold bg-gold text-navy-1 px-1.5 py-0.5 rounded tracking-wider">ITTA PLUS</span>
+              <span
+                class="text-[8px] font-extrabold bg-gold text-navy-1 px-1.5 py-0.5 rounded tracking-wider"
+                >ITTA PLUS</span
+              >
             </div>
             <span v-if="visibility === 'premium'" class="text-teal">✓</span>
           </div>
-          <p class="text-[12px] text-ink-3 mt-0.5">Only Itta Plus subscribers see full designs. Non-subscribers see blurred previews.</p>
+          <p class="text-[12px] text-ink-3 mt-0.5">
+            Only Itta Plus subscribers see full designs. Non-subscribers see blurred previews.
+          </p>
         </button>
       </div>
     </div>

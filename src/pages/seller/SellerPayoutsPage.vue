@@ -21,10 +21,11 @@ const ui = useUiStore();
 const { data: balance, send: refreshBalance } = useRequest(() => sellerPayoutsApi.balance(), {
   immediate: true,
 });
-const { data: withdrawalsRes, send: refreshWithdrawals, loading } = useRequest(
-  () => sellerPayoutsApi.listWithdrawals({ perPage: 20 }),
-  { immediate: true },
-);
+const {
+  data: withdrawalsRes,
+  send: refreshWithdrawals,
+  loading,
+} = useRequest(() => sellerPayoutsApi.listWithdrawals({ perPage: 20 }), { immediate: true });
 const withdrawals = computed<SellerWithdrawal[]>(() => withdrawalsRes.value?.data ?? []);
 
 async function refresh() {
@@ -88,24 +89,19 @@ function statusTone(s: SellerWithdrawal['status']): string {
         {{ formatNaira(balance?.available ?? 0) }}
       </div>
       <div class="mt-2 text-[11px] text-white/60 tabular-nums">
-        Clearing: {{ formatNaira(balance?.pendingClearance ?? 0, { compact: true }) }} ·
-        Lifetime: {{ formatNaira(balance?.lifetime ?? 0, { compact: true }) }}
+        Clearing: {{ formatNaira(balance?.pendingClearance ?? 0, { compact: true }) }} · Lifetime:
+        {{ formatNaira(balance?.lifetime ?? 0, { compact: true }) }}
       </div>
     </div>
   </HeroShell>
 
   <section class="px-5 py-4">
-    <AppButton
-      variant="gold"
-      class="w-full"
-      :disabled="!balance?.available"
-      @click="openWithdraw"
-    >
+    <AppButton variant="gold" class="w-full" :disabled="!balance?.available" @click="openWithdraw">
       Withdraw to bank
     </AppButton>
     <p class="text-[11px] text-ink-3 mt-2 leading-relaxed">
-      Delivered-order totals clear to your available balance. Real disbursement runs through
-      your verified bank account; payouts require KYC Tier 2.
+      Delivered-order totals clear to your available balance. Real disbursement runs through your
+      verified bank account; payouts require KYC Tier 2.
     </p>
   </section>
 

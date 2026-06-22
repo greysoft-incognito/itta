@@ -25,9 +25,7 @@ const DAY = 86_400_000;
 const minBuffer = 1; // days past promised
 const maxBuffer = 30;
 
-const initialDefault = computed(() =>
-  defaultHardStopDate(props.startedAt, props.promisedDate),
-);
+const initialDefault = computed(() => defaultHardStopDate(props.startedAt, props.promisedDate));
 const initialBuffer = computed(() =>
   Math.max(
     minBuffer,
@@ -45,9 +43,7 @@ watch(
   },
 );
 
-const hardStopDate = computed(() =>
-  addDays(props.promisedDate, buffer.value),
-);
+const hardStopDate = computed(() => addDays(props.promisedDate, buffer.value));
 
 const promisedFmt = computed(() => fmt(props.promisedDate));
 const hardStopFmt = computed(() => fmt(hardStopDate.value));
@@ -84,7 +80,9 @@ function confirm() {
       <div>
         <div class="flex items-baseline justify-between mb-2">
           <span class="text-xs font-bold text-ink-2">Hard-stop</span>
-          <span class="text-[10px] text-ink-3">{{ buffer }} day{{ buffer === 1 ? '' : 's' }} buffer</span>
+          <span class="text-[10px] text-ink-3"
+            >{{ buffer }} day{{ buffer === 1 ? '' : 's' }} buffer</span
+          >
         </div>
         <input
           v-model.number="buffer"
@@ -106,8 +104,8 @@ function confirm() {
         <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-1">YOUR HARD-STOP</div>
         <div class="font-display text-xl font-extrabold text-navy-1">{{ hardStopFmt }}</div>
         <p class="text-[11px] text-ink-2 mt-1.5 leading-snug">
-          Delivery after this counts as breach, it hurts {{ creatorName }}'s reliability
-          score and you can dispute. They can ask to extend before then.
+          Delivery after this counts as breach, it hurts {{ creatorName }}'s reliability score and
+          you can dispute. They can ask to extend before then.
         </p>
       </div>
 

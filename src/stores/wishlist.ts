@@ -11,7 +11,7 @@ import { followsApi } from '@/services/api/follows';
 // arrays are an optimistic mirror for instant heart/follow state.
 
 /** Fire an Alova method imperatively (fire-and-forget), swallowing errors. */
-function fire (method: PromiseLike<unknown>): void {
+function fire(method: PromiseLike<unknown>): void {
   void Promise.resolve(method).catch(() => undefined);
 }
 
@@ -48,7 +48,7 @@ export const useWishlistStore = defineStore(
       return designs.value.length + fabrics.value.length + creators.value.length;
     });
 
-    function toggleDesign (id: string) {
+    function toggleDesign(id: string) {
       const i = designs.value.indexOf(id);
 
       if (i >= 0) {
@@ -61,7 +61,7 @@ export const useWishlistStore = defineStore(
       fire(designsApi.like(id));
     }
 
-    function toggleFabric (id: string) {
+    function toggleFabric(id: string) {
       const i = fabrics.value.indexOf(id);
 
       if (i >= 0) {
@@ -74,7 +74,7 @@ export const useWishlistStore = defineStore(
       fire(fabricsApi.like(id));
     }
 
-    function toggleCreator (id: string) {
+    function toggleCreator(id: string) {
       const i = creators.value.indexOf(id);
 
       if (i >= 0) {
@@ -87,7 +87,7 @@ export const useWishlistStore = defineStore(
       fire(followsApi.followCreator(id));
     }
 
-    function toggleClient (id: string) {
+    function toggleClient(id: string) {
       const i = clients.value.indexOf(id);
 
       if (i >= 0) {
@@ -100,7 +100,7 @@ export const useWishlistStore = defineStore(
       fire(followsApi.followClient(id));
     }
 
-    function clear () {
+    function clear() {
       designs.value = [];
       fabrics.value = [];
       creators.value = [];
@@ -110,7 +110,7 @@ export const useWishlistStore = defineStore(
     /**
      * One-time demo seed so the Demo Client account feels lived-in.
      */
-    function seedDemo () {
+    function seedDemo() {
       if (seeded.value || totalCount.value > 0) {
         seeded.value = true;
         return;

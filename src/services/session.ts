@@ -5,7 +5,16 @@
 import { invalidateCache } from 'alova';
 import { authApi, type AuthEnvelope, type BackendAuthUser } from '@/services/api/auth';
 import { profilesApi, type ProfileSummary, type ProfilesEnvelope } from '@/services/api/profiles';
-import type { Account, AccountKyc, Client, Creator, Curator, FashionId, User, UserRole } from '@/types/domain';
+import type {
+  Account,
+  AccountKyc,
+  Client,
+  Creator,
+  Curator,
+  FashionId,
+  User,
+  UserRole,
+} from '@/types/domain';
 
 export interface Session {
   user: User;

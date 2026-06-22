@@ -38,16 +38,15 @@ const tabs = [
 </script>
 
 <template>
-  <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+  <section
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+  >
     <BackButton fallback="/creator" />
     <h1 class="text-base font-bold text-ink-1">Jobs</h1>
     <span class="w-9 h-9" />
   </section>
 
-  <AppTabs
-    v-model="tab"
-    :tabs="tabs.map((t) => ({ ...t, badge: counts[t.key] }))"
-  />
+  <AppTabs v-model="tab" :tabs="tabs.map((t) => ({ ...t, badge: counts[t.key] }))" />
 
   <section class="pt-2 pb-8">
     <div v-if="loading">
@@ -56,8 +55,18 @@ const tabs = [
     <AppEmptyState
       v-else-if="!filtered.length"
       icon="orders"
-      :title="tab === 'active' ? 'No active jobs' : tab === 'completed' ? 'Nothing completed yet' : 'No disputes'"
-      :body="tab === 'active' ? 'Accept a request from your inbox or bid on a public post to land your next job.' : 'Finished jobs will appear here once delivered.'"
+      :title="
+        tab === 'active'
+          ? 'No active jobs'
+          : tab === 'completed'
+            ? 'Nothing completed yet'
+            : 'No disputes'
+      "
+      :body="
+        tab === 'active'
+          ? 'Accept a request from your inbox or bid on a public post to land your next job.'
+          : 'Finished jobs will appear here once delivered.'
+      "
     />
     <div v-else class="stagger">
       <OrderCard v-for="o in filtered" :key="o.id" :order="o" @click="open(o.id)" />

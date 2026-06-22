@@ -111,33 +111,33 @@ export const useAuthStore = defineStore(
       return authUser.value?.profiles[0]?.id ?? null;
     });
 
-    function setToken (value: string | null) {
+    function setToken(value: string | null) {
       token.value = value;
     }
 
-    function setSession (session: Session) {
+    function setSession(session: Session) {
       authUser.value = session.user;
       activeRole.value = session.activeRole;
     }
 
-    function setDemoSession (session: Session) {
+    function setDemoSession(session: Session) {
       authUser.value = session.user;
       activeRole.value = session.activeRole;
       isDemoSession.value = true;
     }
 
-    function clear () {
+    function clear() {
       token.value = null;
       authUser.value = null;
       activeRole.value = null;
       isDemoSession.value = false;
     }
 
-    function initialise () {
+    function initialise() {
       initialised.value = true;
     }
 
-    function dashboardPath (): string {
+    function dashboardPath(): string {
       if (role.value === 'client') return '/client';
       if (role.value === 'creator') return '/creator';
       if (role.value === 'seller') return '/seller';
@@ -146,41 +146,41 @@ export const useAuthStore = defineStore(
       return '/';
     }
 
-    function canAccess (requiredRole?: UserRole): boolean {
+    function canAccess(requiredRole?: UserRole): boolean {
       if (!isAuthenticated.value) return false;
       if (!requiredRole) return true;
 
       return role.value === requiredRole;
     }
 
-    function setActiveKyc (patch: Partial<AccountKyc>) {
+    function setActiveKyc(patch: Partial<AccountKyc>) {
       if (!authUser.value) return;
 
       authUser.value.profiles = authUser.value.profiles.map((a) =>
         a.role === activeRole.value
           ? {
-            ...a,
-            kyc: {
-              ...a.kyc,
-              ...patch,
-            },
-          }
+              ...a,
+              kyc: {
+                ...a.kyc,
+                ...patch,
+              },
+            }
           : a,
       );
     }
 
-    function updateIdentity (patch: Partial<PersonIdentity>) {
+    function updateIdentity(patch: Partial<PersonIdentity>) {
       if (!authUser.value) return;
 
       authUser.value.profiles = authUser.value.profiles.map((a) =>
         a.role === activeRole.value
           ? {
-            ...a,
-            identity: {
-              ...a.identity,
-              ...patch,
-            },
-          }
+              ...a,
+              identity: {
+                ...a.identity,
+                ...patch,
+              },
+            }
           : a,
       );
     }
@@ -190,7 +190,7 @@ export const useAuthStore = defineStore(
      * (shared across role profiles), so update the identity and every profile's
      * user so the UI doesn't need a reload.
      */
-    function updateEmail (email: string) {
+    function updateEmail(email: string) {
       if (!authUser.value) return;
 
       authUser.value.email = email;
@@ -205,7 +205,7 @@ export const useAuthStore = defineStore(
      * `proSubscriber` for creators) so subscription-gated UI updates immediately
      * after a successful subscribe/cancel.
      */
-    function setSubscriber (value: boolean) {
+    function setSubscriber(value: boolean) {
       if (!authUser.value) return;
 
       authUser.value.profiles = authUser.value.profiles.map((a) => {
@@ -221,7 +221,7 @@ export const useAuthStore = defineStore(
       });
     }
 
-    async function switchAccount (accountId: string) {
+    async function switchAccount(accountId: string) {
       const target = authUser.value?.profiles.find((p) => p.id === accountId);
 
       if (!target || !token.value) return;
@@ -231,7 +231,7 @@ export const useAuthStore = defineStore(
       setSession(await currentSession());
     }
 
-    async function linkAccount (
+    async function linkAccount(
       role: UserRole,
       draft: { name?: string; specialisms?: string[]; location?: string } = {},
     ) {

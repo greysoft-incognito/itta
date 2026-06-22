@@ -23,8 +23,7 @@ export const supportApi = {
     }),
 
   // GET /me/support — the user's own tickets, newest first. Paginated.
-  list: (page?: PageParams) =>
-    alova.Get<Paginated<SupportTicket>>('/me/support', { params: page }),
+  list: (page?: PageParams) => alova.Get<Paginated<SupportTicket>>('/me/support', { params: page }),
 
   // GET /me/support/:id — one of the user's tickets.
   detail: (id: string) =>

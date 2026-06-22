@@ -4,6 +4,5 @@ import type { ActivityEvent } from '@/types/domain';
 
 export const activityApi = {
   // Paginated — drive with `usePagination`.
-  list: (params: PageParams = {}) =>
-    alova.Get<Paginated<ActivityEvent>>('/activities', { params }),
+  list: (params: PageParams = {}) => alova.Get<Paginated<ActivityEvent>>('/activities', { params }),
 };

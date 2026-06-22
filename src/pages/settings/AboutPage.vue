@@ -18,7 +18,9 @@ function open(link: { to?: string }) {
 </script>
 
 <template>
-  <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+  <section
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+  >
     <BackButton fallback="/settings" />
     <h1 class="text-base font-bold text-ink-1">About Itta</h1>
     <span class="w-9 h-9" />
@@ -28,7 +30,9 @@ function open(link: { to?: string }) {
     <div class="font-display text-4xl font-extrabold text-navy-1">
       I<span class="text-gold">TT</span>A
     </div>
-    <p class="text-[11px] tracking-[2px] font-bold text-gold-dark mt-1">FASHION. MEASURED. CONNECTED.</p>
+    <p class="text-[11px] tracking-[2px] font-bold text-gold-dark mt-1">
+      FASHION. MEASURED. CONNECTED.
+    </p>
     <p class="text-sm text-ink-3 mt-3">Version 0.1.0 · Prototype build</p>
   </section>
 
@@ -37,7 +41,10 @@ function open(link: { to?: string }) {
       v-for="(l, i) in links"
       :key="l.label"
       type="button"
-      :class="['w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-warm/40 transition-colors', i > 0 && 'border-t border-line/50']"
+      :class="[
+        'w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-warm/40 transition-colors',
+        i > 0 && 'border-t border-line/50',
+      ]"
       @click="open(l)"
     >
       <div>

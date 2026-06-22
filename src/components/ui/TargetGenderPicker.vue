@@ -13,7 +13,7 @@ interface Props {
 }
 withDefaults(defineProps<Props>(), {
   label: 'Who is this for?',
-  hint: "Pick \"unisex\" if it works for everyone.",
+  hint: 'Pick "unisex" if it works for everyone.',
 });
 defineEmits<{ 'update:modelValue': [v: TargetGender] }>();
 

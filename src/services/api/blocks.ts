@@ -12,8 +12,7 @@ interface BlockState {
 
 export const blocksApi = {
   // GET /me/blocks — the accounts the viewer has blocked (for management).
-  list: (page?: PageParams) =>
-    alova.Get<Paginated<BlockedAccount>>('/me/blocks', { params: page }),
+  list: (page?: PageParams) => alova.Get<Paginated<BlockedAccount>>('/me/blocks', { params: page }),
 
   // POST/DELETE /creators/:creatorId/block — block/unblock a creator.
   blockCreator: (creatorId: string) =>

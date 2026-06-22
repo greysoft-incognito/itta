@@ -1,7 +1,16 @@
 <script setup lang="ts">
 interface Props {
   /** Built-in illustration to render */
-  icon?: 'wishlist' | 'orders' | 'posts' | 'search' | 'notifications' | 'inbox' | 'fabric' | 'measure' | 'generic';
+  icon?:
+    | 'wishlist'
+    | 'orders'
+    | 'posts'
+    | 'search'
+    | 'notifications'
+    | 'inbox'
+    | 'fabric'
+    | 'measure'
+    | 'generic';
   title: string;
   body?: string;
   /** Vertical padding amount */
@@ -18,9 +27,17 @@ const padClass: Record<NonNullable<Props['pad']>, string> = {
 <template>
   <div :class="['flex flex-col items-center text-center px-6', padClass[props.pad]]">
     <div class="w-24 h-24 rounded-full bg-warm grid place-items-center mb-4">
-      <svg viewBox="0 0 48 48" class="w-12 h-12 fill-none stroke-navy-3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        viewBox="0 0 48 48"
+        class="w-12 h-12 fill-none stroke-navy-3"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <template v-if="icon === 'wishlist'">
-          <path d="M24 41 L 8 25 a 8 8 0 0 1 11.3 -11.3 L 24 18.5 l 4.7 -4.7 a 8 8 0 0 1 11.3 11.3 L 24 41 z" />
+          <path
+            d="M24 41 L 8 25 a 8 8 0 0 1 11.3 -11.3 L 24 18.5 l 4.7 -4.7 a 8 8 0 0 1 11.3 11.3 L 24 41 z"
+          />
         </template>
         <template v-else-if="icon === 'orders'">
           <rect x="6" y="6" width="36" height="36" rx="3" />
@@ -28,7 +45,9 @@ const padClass: Record<NonNullable<Props['pad']>, string> = {
           <circle cx="34" cy="30" r="3" />
         </template>
         <template v-else-if="icon === 'posts'">
-          <path d="M 42 30 a 4 4 0 0 1 -4 4 H 14 l -8 8 V 10 a 4 4 0 0 1 4 -4 h 28 a 4 4 0 0 1 4 4 z" />
+          <path
+            d="M 42 30 a 4 4 0 0 1 -4 4 H 14 l -8 8 V 10 a 4 4 0 0 1 4 -4 h 28 a 4 4 0 0 1 4 4 z"
+          />
           <path d="M 14 18 L 34 18 M 14 26 L 28 26" />
         </template>
         <template v-else-if="icon === 'search'">
@@ -42,7 +61,9 @@ const padClass: Record<NonNullable<Props['pad']>, string> = {
         </template>
         <template v-else-if="icon === 'inbox'">
           <path d="M 44 24 L 32 24 L 28 30 L 20 30 L 16 24 L 4 24" />
-          <path d="M 10.9 10.2 L 4 24 v 12 a 4 4 0 0 0 4 4 h 32 a 4 4 0 0 0 4 -4 V 24 L 37.1 10.2 A 4 4 0 0 0 33.5 8 H 14.5 a 4 4 0 0 0 -3.6 2.2 z" />
+          <path
+            d="M 10.9 10.2 L 4 24 v 12 a 4 4 0 0 0 4 4 h 32 a 4 4 0 0 0 4 -4 V 24 L 37.1 10.2 A 4 4 0 0 0 33.5 8 H 14.5 a 4 4 0 0 0 -3.6 2.2 z"
+          />
         </template>
         <template v-else-if="icon === 'fabric'">
           <path d="M 6 12 Q 12 6 24 12 T 42 12 V 36 Q 36 42 24 36 T 6 36 z" />

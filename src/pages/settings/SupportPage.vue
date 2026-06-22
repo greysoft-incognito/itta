@@ -22,17 +22,27 @@ const STATUS_TONE: Record<SupportTicketStatus, string> = {
 };
 
 // The user's past tickets, newest first.
-const { data: tickets, loading, page, isLastPage, fetching, reload } = usePagination(
-  (page, pageSize) => supportApi.list({ page, perPage: pageSize }),
-  {
-    data: (r) => r.data,
-    total: (r) => r.meta.total,
-    append: true,
-    initialPageSize: 15,
-  },
-);
+const {
+  data: tickets,
+  loading,
+  page,
+  isLastPage,
+  fetching,
+  reload,
+} = usePagination((page, pageSize) => supportApi.list({ page, perPage: pageSize }), {
+  data: (r) => r.data,
+  total: (r) => r.meta.total,
+  append: true,
+  initialPageSize: 15,
+});
 
-const { form, send, loading: submitting, error, onSuccess } = useForm(
+const {
+  form,
+  send,
+  loading: submitting,
+  error,
+  onSuccess,
+} = useForm(
   (data: { kind: Exclude<SupportTicketKind, 'rating'>; subject: string; message: string }) =>
     supportApi.create({
       kind: data.kind,
@@ -69,7 +79,9 @@ function summary(t: SupportTicket): string {
 </script>
 
 <template>
-  <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+  <section
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+  >
     <BackButton fallback="/settings/about" />
     <h1 class="text-base font-bold text-ink-1">Contact support</h1>
     <span class="w-9 h-9" />
@@ -77,7 +89,9 @@ function summary(t: SupportTicket): string {
 
   <!-- New message form -->
   <section class="px-5 py-4">
-    <p class="text-[13px] text-ink-3 mb-3">Tell us what's going on — we usually reply within a day.</p>
+    <p class="text-[13px] text-ink-3 mb-3">
+      Tell us what's going on — we usually reply within a day.
+    </p>
 
     <div class="flex gap-2 mb-3">
       <button
@@ -86,7 +100,9 @@ function summary(t: SupportTicket): string {
         type="button"
         :class="[
           'flex-1 py-2 rounded-card text-xs font-bold transition-colors border',
-          form.kind === k.value ? 'bg-navy-1 text-white border-navy-1' : 'bg-white text-ink-2 border-line',
+          form.kind === k.value
+            ? 'bg-navy-1 text-white border-navy-1'
+            : 'bg-white text-ink-2 border-line',
         ]"
         @click="form.kind = k.value"
       >
@@ -124,22 +140,38 @@ function summary(t: SupportTicket): string {
   <!-- Past tickets -->
   <div class="px-5 pt-2 pb-2 text-[10px] font-bold text-ink-3 tracking-wider">YOUR MESSAGES</div>
   <section class="px-5 pb-10">
-    <div v-if="loading && !tickets.length" class="text-center text-ink-3 text-sm py-8">Loading…</div>
+    <div v-if="loading && !tickets.length" class="text-center text-ink-3 text-sm py-8">
+      Loading…
+    </div>
     <div v-else-if="!tickets.length" class="text-center text-ink-3 text-sm py-8">
       No messages yet.
     </div>
     <ul v-else class="grid gap-2.5">
       <li v-for="t in tickets" :key="t.id" class="bg-white border border-line rounded-card p-3.5">
         <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-ink-3">{{ t.kind }}</span>
-          <span :class="['text-[10px] font-bold px-2 py-0.5 rounded-md capitalize', STATUS_TONE[t.status]]">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-ink-3">{{
+            t.kind
+          }}</span>
+          <span
+            :class="[
+              'text-[10px] font-bold px-2 py-0.5 rounded-md capitalize',
+              STATUS_TONE[t.status],
+            ]"
+          >
             {{ t.status.replace('-', ' ') }}
           </span>
         </div>
         <p class="text-sm font-semibold text-ink-1">{{ summary(t) }}</p>
-        <p v-if="t.subject && t.kind !== 'rating'" class="text-[13px] text-ink-2 mt-0.5 line-clamp-2">{{ t.message }}</p>
+        <p
+          v-if="t.subject && t.kind !== 'rating'"
+          class="text-[13px] text-ink-2 mt-0.5 line-clamp-2"
+        >
+          {{ t.message }}
+        </p>
         <div v-if="t.response" class="mt-2.5 pl-3 border-l-2 border-gold">
-          <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-0.5">SUPPORT REPLIED</div>
+          <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-0.5">
+            SUPPORT REPLIED
+          </div>
           <p class="text-[12px] text-ink-2 leading-relaxed">{{ t.response }}</p>
         </div>
       </li>

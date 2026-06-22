@@ -11,13 +11,23 @@ const router = useRouter();
 const q = ref('');
 const status = ref('');
 
-const { data: users, loading, page, pageCount, total, pageSize, fetching, reload } = usePagination(
-  (page, pageSize) => adminApi.users({
-    page,
-    perPage: pageSize,
-    q: q.value || undefined,
-    status: status.value || undefined,
-  }),
+const {
+  data: users,
+  loading,
+  page,
+  pageCount,
+  total,
+  pageSize,
+  fetching,
+  reload,
+} = usePagination(
+  (page, pageSize) =>
+    adminApi.users({
+      page,
+      perPage: pageSize,
+      q: q.value || undefined,
+      status: status.value || undefined,
+    }),
   {
     data: (res) => res.data,
     total: (res) => res.meta.total,
@@ -44,7 +54,7 @@ const { run: logout } = useAdminAction(
   reload,
 );
 
-function open (id: string): void {
+function open(id: string): void {
   void router.push(`/admin/users/${id}`);
 }
 </script>
@@ -86,7 +96,12 @@ function open (id: string): void {
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
-          <tr v-for="u in users" :key="u.id" class="hover:bg-warm/40 cursor-pointer" @click="open(u.id)">
+          <tr
+            v-for="u in users"
+            :key="u.id"
+            class="hover:bg-warm/40 cursor-pointer"
+            @click="open(u.id)"
+          >
             <td class="px-4 py-2.5">
               <div class="flex items-center gap-2.5">
                 <AdminAvatar :name="u.name" :src="u.avatarUrl" :size="32" />
@@ -115,7 +130,10 @@ function open (id: string): void {
               >
                 <i class="ri-check-line" /> Reactivate
               </button>
-              <button class="inline-flex items-center gap-1 text-xs font-bold text-ink-3 ml-3" @click="logout(u.id)">
+              <button
+                class="inline-flex items-center gap-1 text-xs font-bold text-ink-3 ml-3"
+                @click="logout(u.id)"
+              >
                 <i class="ri-logout-circle-line" /> Log out
               </button>
             </td>
@@ -127,6 +145,12 @@ function open (id: string): void {
       </table>
     </div>
 
-    <AdminPagination v-model:page="page" :page-count="pageCount" :total="total" :page-size="pageSize" :disabled="fetching" />
+    <AdminPagination
+      v-model:page="page"
+      :page-count="pageCount"
+      :total="total"
+      :page-size="pageSize"
+      :disabled="fetching"
+    />
   </section>
 </template>

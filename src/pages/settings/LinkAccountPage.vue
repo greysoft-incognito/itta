@@ -29,7 +29,9 @@ const otherRoleLabel = computed(() => {
 });
 
 const name = ref(auth.identity?.legalName ?? auth.user?.name ?? '');
-const location = ref(auth.identity?.city ? `${auth.identity.city}, Nigeria` : auth.user?.location ?? '');
+const location = ref(
+  auth.identity?.city ? `${auth.identity.city}, Nigeria` : (auth.user?.location ?? ''),
+);
 const specialismsRaw = ref(role.value === 'seller' ? 'Agbada, Kaftan, Fabrics' : 'Agbada, Kaftan');
 
 const saving = ref(false);
@@ -50,7 +52,10 @@ async function save() {
       location: location.value.trim(),
       specialisms:
         role.value === 'creator' || role.value === 'seller'
-          ? specialismsRaw.value.split(',').map((s) => s.trim()).filter(Boolean)
+          ? specialismsRaw.value
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)
           : undefined,
     });
     ui.toast(`${otherRoleLabel.value} account created`, 'success');
@@ -67,17 +72,15 @@ async function save() {
   <TopBar :title="`Become a ${otherRoleLabel}`" back-fallback="/settings/accounts" />
 
   <section class="px-5 pt-4 pb-2">
-    <h2 class="font-display text-xl text-ink-1">
-      Set up your {{ otherRoleLabel }} identity
-    </h2>
+    <h2 class="font-display text-xl text-ink-1">Set up your {{ otherRoleLabel }} identity</h2>
     <p class="text-[12px] text-ink-2 mt-1 leading-relaxed">
       <template v-if="role === 'creator'">
-        Your Creator profile sits next to your other accounts. Clients see this name when they
-        find your work, not the display name on your other accounts.
+        Your Creator profile sits next to your other accounts. Clients see this name when they find
+        your work, not the display name on your other accounts.
       </template>
       <template v-else-if="role === 'seller'">
-        Your Seller profile is the storefront identity Clients see when they browse the
-        marketplace. It can be a business name.
+        Your Seller profile is the storefront identity Clients see when they browse the marketplace.
+        It can be a business name.
       </template>
       <template v-else>
         Your Client profile is what Creators and Sellers see when you order. Change it any time.
@@ -104,9 +107,11 @@ async function save() {
     />
   </section>
 
-  <section class="px-5 mt-2 py-3 bg-warm/40 border-y border-line/50 text-[11px] text-ink-2 leading-relaxed">
-    Identity data (legal name, NIN, phone, KYC tier) is shared from your existing account.
-    You'll be prompted to verify if a feature needs it.
+  <section
+    class="px-5 mt-2 py-3 bg-warm/40 border-y border-line/50 text-[11px] text-ink-2 leading-relaxed"
+  >
+    Identity data (legal name, NIN, phone, KYC tier) is shared from your existing account. You'll be
+    prompted to verify if a feature needs it.
   </section>
 
   <BottomActionBar

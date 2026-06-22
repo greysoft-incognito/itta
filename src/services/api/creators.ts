@@ -48,7 +48,11 @@ export const creatorsApi = {
   // `Review | null`; now throws RequestException on a missing/unauthorised
   // review instead of returning null.
   replyToReview: (reviewId: string, reply: string) =>
-    alova.Patch<Review, ApiResponse<Review>>(`/reviews/${reviewId}/reply`, { reply }, {
-      transform: (res) => res.data,
-    }),
+    alova.Patch<Review, ApiResponse<Review>>(
+      `/reviews/${reviewId}/reply`,
+      { reply },
+      {
+        transform: (res) => res.data,
+      },
+    ),
 };

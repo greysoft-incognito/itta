@@ -17,9 +17,21 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/pages/auth/AuthLayout.vue'),
         children: [
           { path: '', redirect: '/auth/login' },
-          { path: 'login', name: 'auth.login', component: () => import('@/pages/auth/LoginPage.vue') },
-          { path: 'register', name: 'auth.register', component: () => import('@/pages/auth/RegisterPage.vue') },
-          { path: 'role', name: 'auth.role', component: () => import('@/pages/auth/RoleSelectPage.vue') },
+          {
+            path: 'login',
+            name: 'auth.login',
+            component: () => import('@/pages/auth/LoginPage.vue'),
+          },
+          {
+            path: 'register',
+            name: 'auth.register',
+            component: () => import('@/pages/auth/RegisterPage.vue'),
+          },
+          {
+            path: 'role',
+            name: 'auth.role',
+            component: () => import('@/pages/auth/RoleSelectPage.vue'),
+          },
         ],
       },
       {
@@ -27,8 +39,8 @@ const routes: RouteRecordRaw[] = [
         name: 'logout',
         meta: { public: true, requiresAuth: false },
         beforeEnter: async () => {
-          await authApi.logout()
-          return '/auth/login'
+          await authApi.logout();
+          return '/auth/login';
         },
         component: () => import('@/pages/auth/LogoutPage.vue'),
       },
@@ -41,8 +53,16 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/SharedLayout.vue'),
     meta: { requiresAuth: true },
     children: [
-      { path: '', name: 'marketplace', component: () => import('@/pages/client/market/FabricMarketplacePage.vue') },
-      { path: ':id', name: 'market-product', component: () => import('@/pages/client/market/MarketProductDetailPage.vue') },
+      {
+        path: '',
+        name: 'marketplace',
+        component: () => import('@/pages/client/market/FabricMarketplacePage.vue'),
+      },
+      {
+        path: ':id',
+        name: 'market-product',
+        component: () => import('@/pages/client/market/MarketProductDetailPage.vue'),
+      },
     ],
   },
   {
@@ -107,7 +127,11 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
     children: [
       { path: '', name: 'purchases', component: () => import('@/pages/shared/PurchasesPage.vue') },
-      { path: ':id', name: 'purchase', component: () => import('@/pages/shared/PurchaseDetailPage.vue') },
+      {
+        path: ':id',
+        name: 'purchase',
+        component: () => import('@/pages/shared/PurchaseDetailPage.vue'),
+      },
     ],
   },
 
@@ -303,7 +327,11 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/SellerLayout.vue'),
     meta: { requiresAuth: true, role: 'seller' },
     children: [
-      { path: '', name: 'seller.home', component: () => import('@/pages/seller/SellerHomePage.vue') },
+      {
+        path: '',
+        name: 'seller.home',
+        component: () => import('@/pages/seller/SellerHomePage.vue'),
+      },
       {
         path: 'products',
         name: 'seller.products',
@@ -348,7 +376,11 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/CuratorLayout.vue'),
     meta: { requiresAuth: true, role: 'curator' },
     children: [
-      { path: '', name: 'curator.home', component: () => import('@/pages/curator/CuratorHomePage.vue') },
+      {
+        path: '',
+        name: 'curator.home',
+        component: () => import('@/pages/curator/CuratorHomePage.vue'),
+      },
       {
         path: 'submit',
         name: 'curator.submit',
@@ -521,13 +553,13 @@ const routes: RouteRecordRaw[] = [
 const router: Router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior (_to, _from, saved) {
+  scrollBehavior(_to, _from, saved) {
     if (saved) return saved;
     return { top: 0 };
   },
 });
 
-export function installAuthGuard (r: Router) {
+export function installAuthGuard(r: Router) {
   r.beforeEach((to) => {
     const auth = useAuthStore();
     if (!auth.initialised) auth.initialise();

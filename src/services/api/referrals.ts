@@ -27,10 +27,7 @@ export const referralsApi = {
   // TODO(no-route): no backend route for creating/generating a referral record;
   // attribution + code issuance are server-owned (signup/first-paid-order). The
   // shareable code is available via GET /me/referrals/code, not a create call.
-  create: (
-    referrerId: string,
-    code: string,
-  ): Promise<ReferralRecord> => {
+  create: (referrerId: string, code: string): Promise<ReferralRecord> => {
     void referrerId;
     void code;
     return Promise.reject(

@@ -56,9 +56,7 @@ const showAllGenders = computed({
     markDirty();
   },
 });
-const showAllToggleDisabled = computed(
-  () => !gender.value || gender.value === 'other',
-);
+const showAllToggleDisabled = computed(() => !gender.value || gender.value === 'other');
 
 // Creator-only
 const bio = ref('');
@@ -180,7 +178,12 @@ const startingPriceHint = computed(() => {
     </div>
 
     <!-- Name -->
-    <AppInput v-model="name" label="Display name" placeholder="Your name" @update:model-value="markDirty" />
+    <AppInput
+      v-model="name"
+      label="Display name"
+      placeholder="Your name"
+      @update:model-value="markDirty"
+    />
 
     <!-- Location -->
     <AppInput
@@ -196,7 +199,7 @@ const startingPriceHint = computed(() => {
         <span class="block text-xs font-bold text-ink-2 mb-1.5">Gender</span>
         <div class="grid grid-cols-3 gap-2">
           <button
-            v-for="opt in (['female', 'male', 'other'] as Gender[])"
+            v-for="opt in ['female', 'male', 'other'] as Gender[]"
             :key="opt"
             type="button"
             :class="[
@@ -205,7 +208,10 @@ const startingPriceHint = computed(() => {
                 ? 'border-navy-1 bg-navy-1/[0.04] text-navy-1'
                 : 'border-line/50 text-ink-2 hover:bg-warm/40',
             ]"
-            @click="gender = opt; markDirty()"
+            @click="
+              gender = opt;
+              markDirty();
+            "
           >
             {{ opt }}
           </button>
@@ -226,10 +232,12 @@ const startingPriceHint = computed(() => {
                 Set your gender above to filter discovery to it. Unisex content always shows.
               </template>
               <template v-else-if="showAllGenders">
-                Showing every audience. Toggle off to see {{ gender === 'female' ? "women's" : "men's" }} items only — unisex still shows.
+                Showing every audience. Toggle off to see
+                {{ gender === 'female' ? "women's" : "men's" }} items only — unisex still shows.
               </template>
               <template v-else>
-                Biased to {{ gender === 'female' ? "women's" : "men's" }} items. Unisex items always show.
+                Biased to {{ gender === 'female' ? "women's" : "men's" }} items. Unisex items always
+                show.
               </template>
             </span>
           </div>
@@ -267,7 +275,10 @@ const startingPriceHint = computed(() => {
                 ? 'border-navy-1 bg-navy-1 text-white'
                 : 'border-line/60 text-ink-2 hover:bg-warm/40',
             ]"
-            @click="creatorType = t.key; markDirty()"
+            @click="
+              creatorType = t.key;
+              markDirty();
+            "
           >
             {{ t.label }}
           </button>

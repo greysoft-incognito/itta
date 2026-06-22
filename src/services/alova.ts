@@ -43,21 +43,21 @@ export interface PageParams {
   perPage?: number;
 }
 
-const baseURL = getApiUrl()
+const baseURL = getApiUrl();
 
 let unauthorizedHandler: (() => void) | null = () => {
-  clearToken()
+  clearToken();
 };
 
-export function setUnauthorizedHandler (handler: () => void) {
+export function setUnauthorizedHandler(handler: () => void) {
   unauthorizedHandler = handler;
 }
 
-export function getAuthToken (): string | null {
+export function getAuthToken(): string | null {
   return getToken();
 }
 
-function normaliseErrorPayload (
+function normaliseErrorPayload(
   response: Response,
   payload?: Partial<ApiErrorPayload>,
 ): ApiErrorPayload {
@@ -72,16 +72,30 @@ function normaliseErrorPayload (
   };
 }
 
-async function ResponseHandler<T> (response: Response, method: Method<AlovaGenerics<any, any, FetchRequestInit, Response, Headers, AlovaDefaultCacheAdapter, AlovaDefaultCacheAdapter, {
-  name: "Vue";
-  State: Ref<unknown, unknown>;
-  Computed: ComputedRef<unknown>;
-  Watched: object | WatchSource<unknown>;
-  StateExport: Ref<unknown, unknown>;
-  ComputedExport: ComputedRef<unknown>;
-}>>): Promise<any> {
-  const payload = await response.json()
-  const data = normaliseErrorPayload(response, payload)
+async function ResponseHandler<T>(
+  response: Response,
+  method: Method<
+    AlovaGenerics<
+      any,
+      any,
+      FetchRequestInit,
+      Response,
+      Headers,
+      AlovaDefaultCacheAdapter,
+      AlovaDefaultCacheAdapter,
+      {
+        name: 'Vue';
+        State: Ref<unknown, unknown>;
+        Computed: ComputedRef<unknown>;
+        Watched: object | WatchSource<unknown>;
+        StateExport: Ref<unknown, unknown>;
+        ComputedExport: ComputedRef<unknown>;
+      }
+    >
+  >,
+): Promise<any> {
+  const payload = await response.json();
+  const data = normaliseErrorPayload(response, payload);
 
   if (response.status === 422) {
     const { message = '', errors = {} } = data || {};
@@ -91,7 +105,11 @@ async function ResponseHandler<T> (response: Response, method: Method<AlovaGener
       unauthorizedHandler?.();
     }
 
-    throw new RequestException(data.message || 'Session expired', response.status, response.headers);
+    throw new RequestException(
+      data.message || 'Session expired',
+      response.status,
+      response.headers,
+    );
   } else if (response.status >= 400) {
     if (response.status === 429) {
       // await persistRateLimitFromResponse(method, headers);
@@ -102,14 +120,14 @@ async function ResponseHandler<T> (response: Response, method: Method<AlovaGener
 
   if (response.status === 204) return { data: undefined as T };
 
-  return payload
+  return payload;
 }
 
 const { onAuthRequired, onResponseRefreshToken } = createClientTokenAuthentication({
   // Persist the token from a login/register response (matched by method meta
   // `authRole: 'login'`). Read a clone so `ResponseHandler` can still read the body.
   login: {
-    async handler (response) {
+    async handler(response) {
       try {
         const payload = await response.clone().json();
         if (payload?.token) setToken(payload.token);
@@ -120,17 +138,17 @@ const { onAuthRequired, onResponseRefreshToken } = createClientTokenAuthenticati
   },
   // Drop the token on a logout request (matched by `authRole: 'logout'`).
   logout: {
-    handler () {
+    handler() {
       clearToken();
     },
   },
   // Attach the bearer to every authenticated request; login/logout requests skip it.
-  assignToken (method) {
+  assignToken(method) {
     const token = getToken();
     if (token) method.config.headers.Authorization = `Bearer ${token}`;
   },
   visitorMeta: {
-    isVisitor: true
+    isVisitor: true,
   },
 });
 
@@ -153,7 +171,7 @@ export const alova = createAlova<
   }),
   responded: onResponseRefreshToken({
     onSuccess: ResponseHandler,
-    onError: ResponseHandler
+    onError: ResponseHandler,
   }),
 });
 

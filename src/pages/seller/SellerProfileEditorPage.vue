@@ -29,9 +29,8 @@ const { data: ordersRes } = useRequest(() => sellerOrdersApi.list({ perPage: 50 
 });
 const openCount = computed(
   () =>
-    (ordersRes.value?.data ?? []).filter(
-      (o) => o.status === 'paid' || o.status === 'fulfilling',
-    ).length,
+    (ordersRes.value?.data ?? []).filter((o) => o.status === 'paid' || o.status === 'fulfilling')
+      .length,
 );
 
 const { data: balance } = useRequest(() => sellerPayoutsApi.balance(), { immediate: true });

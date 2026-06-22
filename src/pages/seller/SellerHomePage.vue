@@ -58,7 +58,10 @@ const initials = computed(() =>
     <template #action="{ dark }">
       <RouterLink
         to="/seller/notifications"
-        :class="['relative w-9 h-9 rounded-full grid place-items-center transition-colors', dark ? 'bg-navy-1/10' : 'bg-white/10']"
+        :class="[
+          'relative w-9 h-9 rounded-full grid place-items-center transition-colors',
+          dark ? 'bg-navy-1/10' : 'bg-white/10',
+        ]"
         aria-label="Notifications"
       >
         <IconBell :size="16" :class="dark ? 'text-navy-1' : 'text-white'" />
@@ -195,11 +198,7 @@ const initials = computed(() =>
       <RouterLink to="/seller/orders" class="itta-section-link">View all ›</RouterLink>
     </div>
     <div v-if="loadingOrders && !orders.length">
-      <article
-        v-for="i in 3"
-        :key="`os-${i}`"
-        class="bg-white border-b border-line/50 px-5 py-3.5"
-      >
+      <article v-for="i in 3" :key="`os-${i}`" class="bg-white border-b border-line/50 px-5 py-3.5">
         <header class="flex items-center justify-between mb-1.5">
           <AppSkeleton w="w-24" h="h-3" />
           <AppSkeleton w="w-12" h="h-4" />
@@ -223,9 +222,8 @@ const initials = computed(() =>
           </span>
         </header>
         <p class="text-[12px] text-ink-2 leading-relaxed truncate">
-          {{ o.lines[0]?.name ?? 'Marketplace item' }}<span v-if="o.lines.length > 1">
-            + {{ o.lines.length - 1 }} more</span
-          >
+          {{ o.lines[0]?.name ?? 'Marketplace item'
+          }}<span v-if="o.lines.length > 1"> + {{ o.lines.length - 1 }} more</span>
         </p>
         <div class="text-[10px] text-ink-3 mt-1.5 flex items-center gap-2">
           <span class="uppercase font-bold tracking-wider">{{ o.status.replace(/_/g, ' ') }}</span>
@@ -243,7 +241,14 @@ const initials = computed(() =>
       <RouterLink to="/seller/products" class="itta-section-link">View all ›</RouterLink>
     </div>
     <div v-if="loadingProducts && !products.length" class="px-5 grid grid-cols-3 gap-2">
-      <AppSkeleton v-for="i in 6" :key="`ls-${i}`" w="w-full" h="h-auto" rounded="md" class="aspect-square" />
+      <AppSkeleton
+        v-for="i in 6"
+        :key="`ls-${i}`"
+        w="w-full"
+        h="h-auto"
+        rounded="md"
+        class="aspect-square"
+      />
     </div>
     <div v-else-if="!products.length" class="text-center text-ink-3 text-sm py-6 px-5">
       No products yet.
@@ -264,7 +269,9 @@ const initials = computed(() =>
           loading="lazy"
           class="w-full h-full object-cover"
         />
-        <div class="absolute inset-x-0 bottom-0 px-1.5 py-1.5 bg-gradient-to-t from-navy-1/85 to-transparent">
+        <div
+          class="absolute inset-x-0 bottom-0 px-1.5 py-1.5 bg-gradient-to-t from-navy-1/85 to-transparent"
+        >
           <div class="text-[10px] font-bold text-white truncate">{{ p.name }}</div>
           <div class="text-[9px] text-white/80 tabular-nums">
             {{ formatNaira(p.price, { compact: true }) }}

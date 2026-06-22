@@ -69,7 +69,10 @@ const trackStroke = computed(() =>
         TIER
       </div>
       <div
-        :class="['text-base font-extrabold leading-tight', tone === 'dark' ? 'text-white' : 'text-navy-1']"
+        :class="[
+          'text-base font-extrabold leading-tight',
+          tone === 'dark' ? 'text-white' : 'text-navy-1',
+        ]"
       >
         {{ tier.label }}
       </div>
@@ -81,7 +84,10 @@ const trackStroke = computed(() =>
       </div>
       <div
         v-else
-        :class="['text-[10.5px] font-bold mt-0.5', tone === 'dark' ? 'text-teal-light' : 'text-teal']"
+        :class="[
+          'text-[10.5px] font-bold mt-0.5',
+          tone === 'dark' ? 'text-teal-light' : 'text-teal',
+        ]"
       >
         Max tier
       </div>

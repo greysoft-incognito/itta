@@ -86,7 +86,10 @@ const etaText = computed(() => {
       </div>
       <div class="flex flex-col items-end gap-1 flex-shrink-0">
         <span
-          :class="['text-[9px] font-extrabold px-2.5 py-0.5 rounded-2xl tracking-wider', statusTone]"
+          :class="[
+            'text-[9px] font-extrabold px-2.5 py-0.5 rounded-2xl tracking-wider',
+            statusTone,
+          ]"
         >
           {{ statusLabel }}
         </span>
@@ -102,10 +105,6 @@ const etaText = computed(() => {
         </span>
       </div>
     </header>
-    <MilestoneTracker
-      :milestones="order.milestones"
-      :current-stage="order.currentStage"
-      compact
-    />
+    <MilestoneTracker :milestones="order.milestones" :current-stage="order.currentStage" compact />
   </article>
 </template>

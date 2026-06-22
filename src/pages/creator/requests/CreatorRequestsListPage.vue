@@ -44,16 +44,15 @@ const tabs = [
 </script>
 
 <template>
-  <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+  <section
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+  >
     <BackButton fallback="/creator" />
     <h1 class="text-base font-bold text-ink-1">Requests inbox</h1>
     <span class="w-9 h-9" />
   </section>
 
-  <AppTabs
-    v-model="tab"
-    :tabs="tabs.map((t) => ({ ...t, badge: counts[t.key] }))"
-  />
+  <AppTabs v-model="tab" :tabs="tabs.map((t) => ({ ...t, badge: counts[t.key] }))" />
 
   <section>
     <template v-if="loading">
@@ -87,9 +86,13 @@ const tabs = [
               >ACCEPTED</span
             >
           </div>
-          <div class="text-[11px] text-ink-3 mt-0.5">{{ formatTimeAgo(r.createdAt) }} · {{ r.fashionId }}</div>
+          <div class="text-[11px] text-ink-3 mt-0.5">
+            {{ formatTimeAgo(r.createdAt) }} · {{ r.fashionId }}
+          </div>
         </div>
-        <span class="text-base font-extrabold font-display text-navy-1">{{ formatNaira(r.budget, { compact: true }) }}</span>
+        <span class="text-base font-extrabold font-display text-navy-1">{{
+          formatNaira(r.budget, { compact: true })
+        }}</span>
       </header>
       <p class="text-[13px] text-ink-2 leading-relaxed line-clamp-2 mb-2">{{ r.designSummary }}</p>
       <div class="flex items-center gap-3 text-[11px] text-ink-3">

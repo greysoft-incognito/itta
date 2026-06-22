@@ -109,10 +109,7 @@ const tagToneClass: Record<HeroSlide['tagTone'], string> = {
     </div>
 
     <!-- Indicator dots -->
-    <div
-      v-if="slides.length > 1"
-      class="absolute bottom-2.5 right-4 flex gap-1.5 z-10"
-    >
+    <div v-if="slides.length > 1" class="absolute bottom-2.5 right-4 flex gap-1.5 z-10">
       <button
         v-for="(_, i) in slides"
         :key="i"

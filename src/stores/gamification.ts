@@ -69,7 +69,12 @@ export const useGamificationStore = defineStore(
     const tierProgressInfo = computed<TierProgress | null>(() => {
       if (!profile.value || !config.value) return null;
 
-      return tierProgress(config.value.tiers, profile.value.role, profile.value.tierKey, profile.value);
+      return tierProgress(
+        config.value.tiers,
+        profile.value.role,
+        profile.value.tierKey,
+        profile.value,
+      );
     });
 
     const allQuests = computed<QuestView[]>(() => {
@@ -113,7 +118,7 @@ export const useGamificationStore = defineStore(
      * (or their role) changed. Fired without await by callers, so failures are
      * swallowed — the view shows its loading state until a profile lands.
      */
-    function ensure (userId: string, role: UserRole) {
+    function ensure(userId: string, role: UserRole) {
       loadConfig();
 
       if (profile.value && profile.value.userId === userId && profile.value.role === role) {
@@ -135,7 +140,7 @@ export const useGamificationStore = defineStore(
      * every `ensure`. Fire-and-forget; failures leave config null and the
      * tier/quest views render empty until it lands.
      */
-    function loadConfig () {
+    function loadConfig() {
       if (config.value) return;
 
       void (async () => {
@@ -152,7 +157,7 @@ export const useGamificationStore = defineStore(
      * (authoritative event rejected) or any other failure is swallowed so it
      * never surfaces as an unhandled rejection.
      */
-    function track (type: GamificationEventType, opts: TrackOptions = {}) {
+    function track(type: GamificationEventType, opts: TrackOptions = {}) {
       void (async () => {
         try {
           profile.value = await gamificationApi.track({
@@ -169,7 +174,7 @@ export const useGamificationStore = defineStore(
     /**
      * Claim a completed quest's reward. Resolves to whether coins+xp moved.
      */
-    async function claim (questId: string): Promise<boolean> {
+    async function claim(questId: string): Promise<boolean> {
       const before = (profile.value?.coins ?? 0) + (profile.value?.xp ?? 0);
 
       try {
@@ -188,7 +193,7 @@ export const useGamificationStore = defineStore(
      * updated profile/inventory. Resolves false on failure (e.g. insufficient
      * coins → 422 RequestException).
      */
-    async function spend (itemId: string, targetId?: string): Promise<boolean> {
+    async function spend(itemId: string, targetId?: string): Promise<boolean> {
       try {
         profile.value = await gamificationApi.spend({ itemId, targetId });
 
@@ -201,7 +206,7 @@ export const useGamificationStore = defineStore(
     /**
      * Push a prompt into the queue.
      */
-    function enqueueMoment (input: Omit<MomentPrompt, 'id' | 'createdAt'> & { id?: string }) {
+    function enqueueMoment(input: Omit<MomentPrompt, 'id' | 'createdAt'> & { id?: string }) {
       if (!profile.value) return;
 
       const id = input.id ?? `mp-${uid()}`;
@@ -221,7 +226,7 @@ export const useGamificationStore = defineStore(
      * surface closes immediately), then persists the dismissal server-side and
      * adopts the returned profile.
      */
-    async function dismissMoment (id: string) {
+    async function dismissMoment(id: string) {
       if (profile.value) {
         profile.value.prompts = profile.value.prompts.filter((m) => m.id !== id);
 
@@ -241,7 +246,7 @@ export const useGamificationStore = defineStore(
       }
     }
 
-    function reset () {
+    function reset() {
       profile.value = null;
     }
 

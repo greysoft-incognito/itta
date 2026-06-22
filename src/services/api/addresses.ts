@@ -37,10 +37,14 @@ export const addressesApi = {
 
   // PATCH /me/addresses/:id/default — make an address the default.
   setDefault: (id: string) =>
-    alova.Patch<Address, ApiResponse<Address>>(`/me/addresses/${id}/default`, {}, {
-      transform: (res) => res.data,
-      name: ADDRESS_MUTATION,
-    }),
+    alova.Patch<Address, ApiResponse<Address>>(
+      `/me/addresses/${id}/default`,
+      {},
+      {
+        transform: (res) => res.data,
+        name: ADDRESS_MUTATION,
+      },
+    ),
 
   // PATCH /me/addresses/:id — edit an address.
   update: (id: string, body: AddressInput) =>

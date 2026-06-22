@@ -15,7 +15,14 @@ const auth = useAuthStore();
 const ui = useUiStore();
 
 // Primary feed (infinite scroll). `grouped` partitions the accumulated `items`.
-const { data: items, loading, page, isLastPage, fetching, reload } = usePagination(
+const {
+  data: items,
+  loading,
+  page,
+  isLastPage,
+  fetching,
+  reload,
+} = usePagination(
   (page, pageSize) => notificationsApi.list(undefined, { page, perPage: pageSize }),
   {
     data: (r) => r.data,
@@ -26,12 +33,20 @@ const { data: items, loading, page, isLastPage, fetching, reload } = usePaginati
 );
 
 const canLoadMore = computed(() => !isLastPage.value && !fetching.value);
-const { sentinel } = useInfiniteScroll(() => { page.value += 1; }, canLoadMore);
+const { sentinel } = useInfiniteScroll(() => {
+  page.value += 1;
+}, canLoadMore);
 
-const { send: doMarkRead, onSuccess: onMarkReadSuccess, onError: onMarkReadError } =
-  useRequest((id: string) => notificationsApi.markRead(id), { immediate: false });
-const { send: doMarkAll, onSuccess: onMarkAllSuccess, onError: onMarkAllError } =
-  useRequest(() => notificationsApi.markAllRead(), { immediate: false });
+const {
+  send: doMarkRead,
+  onSuccess: onMarkReadSuccess,
+  onError: onMarkReadError,
+} = useRequest((id: string) => notificationsApi.markRead(id), { immediate: false });
+const {
+  send: doMarkAll,
+  onSuccess: onMarkAllSuccess,
+  onError: onMarkAllError,
+} = useRequest(() => notificationsApi.markAllRead(), { immediate: false });
 
 onMarkAllSuccess(() => reload());
 onMarkAllError(() => ui.toast('Could not mark all as read', 'error'));
@@ -91,7 +106,9 @@ const iconFor = (kind: Notification['kind']): string => {
 
 <template>
   <!-- Header -->
-  <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+  <section
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+  >
     <BackButton :fallback="auth.dashboardPath()" />
     <h1 class="text-base font-bold text-ink-1">Notifications</h1>
     <button
@@ -122,7 +139,12 @@ const iconFor = (kind: Notification['kind']): string => {
           @click="open(n)"
         >
           <article class="flex gap-3">
-            <span :class="['w-10 h-10 rounded-[14px] grid place-items-center flex-shrink-0', toneClass[n.iconTone ?? 'navy']]">
+            <span
+              :class="[
+                'w-10 h-10 rounded-[14px] grid place-items-center flex-shrink-0',
+                toneClass[n.iconTone ?? 'navy'],
+              ]"
+            >
               <NotifIcon :kind="iconFor(n.kind)" />
             </span>
             <div class="flex-1 min-w-0">
@@ -146,7 +168,12 @@ const iconFor = (kind: Notification['kind']): string => {
           @click="open(n)"
         >
           <article class="flex gap-3">
-            <span :class="['w-10 h-10 rounded-[14px] grid place-items-center flex-shrink-0', toneClass[n.iconTone ?? 'navy']]">
+            <span
+              :class="[
+                'w-10 h-10 rounded-[14px] grid place-items-center flex-shrink-0',
+                toneClass[n.iconTone ?? 'navy'],
+              ]"
+            >
               <NotifIcon :kind="iconFor(n.kind)" />
             </span>
             <div class="flex-1 min-w-0">
@@ -159,7 +186,9 @@ const iconFor = (kind: Notification['kind']): string => {
       </ul>
     </div>
 
-    <div v-if="fetching && items.length" class="py-4 text-center text-xs text-ink-3">Loading more…</div>
+    <div v-if="fetching && items.length" class="py-4 text-center text-xs text-ink-3">
+      Loading more…
+    </div>
     <div ref="sentinel" class="h-px" />
   </template>
 </template>
@@ -189,10 +218,14 @@ export const NotifIcon = defineComponent({
         case 'inbox':
           return h('svg', common, [
             h('polyline', { points: '22 12 16 12 14 15 10 15 8 12 2 12' }),
-            h('path', { d: 'M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z' }),
+            h('path', {
+              d: 'M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z',
+            }),
           ]);
         case 'msg':
-          return h('svg', common, [h('path', { d: 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z' })]);
+          return h('svg', common, [
+            h('path', { d: 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z' }),
+          ]);
         case 'box':
           return h('svg', common, [
             h('rect', { x: '3', y: '3', width: '18', height: '18', rx: '2' }),

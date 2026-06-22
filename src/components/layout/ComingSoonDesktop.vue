@@ -22,7 +22,7 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
 <template>
   <main
     class="fixed inset-0 z-[150] overflow-hidden text-white"
-    style="background: radial-gradient(circle at 20% 20%, #1b2d45 0%, #0d1b2a 60%, #07111d 100%);"
+    style="background: radial-gradient(circle at 20% 20%, #1b2d45 0%, #0d1b2a 60%, #07111d 100%)"
   >
     <!-- Soft floating bokeh, pure CSS so we don't ship illustrations. -->
     <div class="bokeh bokeh-1" />
@@ -112,14 +112,18 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
       </svg>
 
       <!-- Coming soon pill, pulses to mirror the splash dots -->
-      <span class="mt-9 inline-flex items-center gap-2 bg-gold/15 border border-gold/30 px-3.5 py-1.5 rounded-full">
+      <span
+        class="mt-9 inline-flex items-center gap-2 bg-gold/15 border border-gold/30 px-3.5 py-1.5 rounded-full"
+      >
         <span class="pulse-dot" />
         <span class="text-[10px] font-extrabold tracking-[0.24em] text-gold uppercase">
           Coming soon
         </span>
       </span>
 
-      <h1 class="mt-5 text-center font-display text-3xl md:text-4xl font-extrabold leading-[1.1] max-w-md">
+      <h1
+        class="mt-5 text-center font-display text-3xl md:text-4xl font-extrabold leading-[1.1] max-w-md"
+      >
         Crafted for mobile first.
       </h1>
       <p class="mt-3 text-center text-sm md:text-base text-white/70 leading-relaxed max-w-sm">
@@ -129,7 +133,9 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
       </p>
 
       <!-- Live width indicator gives instant feedback while the user resizes -->
-      <div class="mt-7 inline-flex items-center gap-3 text-[11px] text-white/55 font-bold tracking-wider">
+      <div
+        class="mt-7 inline-flex items-center gap-3 text-[11px] text-white/55 font-bold tracking-wider"
+      >
         <span>VIEWPORT</span>
         <span class="font-display text-base text-white tabular-nums">{{ width }}px</span>
         <span v-if="distanceToMobile > 0" class="text-gold">
@@ -152,8 +158,13 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
   animation: float 4.8s ease-in-out infinite;
 }
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-8px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 
 .shimmer-sweep {
@@ -161,9 +172,17 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
   transform-origin: center;
 }
 @keyframes shimmerSweep {
-  0%   { opacity: 0;   transform: translateX(-140px) skewX(-12deg); }
-  40%  { opacity: 1; }
-  100% { opacity: 0;   transform: translateX(140px) skewX(-12deg); }
+  0% {
+    opacity: 0;
+    transform: translateX(-140px) skewX(-12deg);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(140px) skewX(-12deg);
+  }
 }
 
 .spin-slow {
@@ -171,7 +190,9 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
   animation: spinSlow 26s linear infinite;
 }
 @keyframes spinSlow {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .pulse-dot {
@@ -183,9 +204,15 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
   animation: pulseDot 1.4s ease-out infinite;
 }
 @keyframes pulseDot {
-  0%   { box-shadow: 0 0 0 0 rgba(201, 168, 76, 0.55); }
-  70%  { box-shadow: 0 0 0 10px rgba(201, 168, 76, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(201, 168, 76, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(201, 168, 76, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(201, 168, 76, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 168, 76, 0);
+  }
 }
 
 .bokeh {
@@ -195,11 +222,37 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
   opacity: 0.4;
   animation: bokehDrift 18s ease-in-out infinite;
 }
-.bokeh-1 { width: 360px; height: 360px; top: -120px; left: -120px; background: #c9a84c; }
-.bokeh-2 { width: 420px; height: 420px; bottom: -160px; right: -140px; background: #1b6e6e; animation-delay: -6s; }
-.bokeh-3 { width: 280px; height: 280px; top: 40%; left: 70%; background: #e85d4a; opacity: 0.18; animation-delay: -12s; }
+.bokeh-1 {
+  width: 360px;
+  height: 360px;
+  top: -120px;
+  left: -120px;
+  background: #c9a84c;
+}
+.bokeh-2 {
+  width: 420px;
+  height: 420px;
+  bottom: -160px;
+  right: -140px;
+  background: #1b6e6e;
+  animation-delay: -6s;
+}
+.bokeh-3 {
+  width: 280px;
+  height: 280px;
+  top: 40%;
+  left: 70%;
+  background: #e85d4a;
+  opacity: 0.18;
+  animation-delay: -12s;
+}
 @keyframes bokehDrift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50%      { transform: translate(40px, -30px) scale(1.08); }
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(40px, -30px) scale(1.08);
+  }
 }
 </style>

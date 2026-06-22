@@ -75,10 +75,9 @@ const { data: creatorsRes, loading: loadingCreators } = useRequest(
 );
 const creators = computed(() => creatorsRes.value?.data ?? []);
 
-const { data: trendingRes, loading: loadingTrending } = useRequest(
-  () => designsApi.trending(),
-  { immediate: true },
-);
+const { data: trendingRes, loading: loadingTrending } = useRequest(() => designsApi.trending(), {
+  immediate: true,
+});
 const trendingDesigns = computed(() => trendingRes.value ?? []);
 
 const { data: fabricsRes, loading: loadingFabrics } = useRequest(
@@ -87,10 +86,9 @@ const { data: fabricsRes, loading: loadingFabrics } = useRequest(
 );
 const fabrics = computed(() => fabricsRes.value?.data ?? []);
 
-const { data: sewPostsRes, loading: loadingSewPosts } = useRequest(
-  () => sewPostsApi.preview(3),
-  { immediate: true },
-);
+const { data: sewPostsRes, loading: loadingSewPosts } = useRequest(() => sewPostsApi.preview(3), {
+  immediate: true,
+});
 const sewPosts = computed(() => sewPostsRes.value ?? []);
 
 onMounted(() => {
@@ -363,11 +361,7 @@ const topCreators = computed(() => creators.value);
   </div>
   <div class="flex gap-2.5 px-5 pb-1 overflow-x-auto no-scrollbar stagger">
     <template v-if="loadingFabrics && !fabrics.length">
-      <article
-        v-for="i in 5"
-        :key="`fs-${i}`"
-        class="w-[110px] flex-shrink-0"
-      >
+      <article v-for="i in 5" :key="`fs-${i}`" class="w-[110px] flex-shrink-0">
         <AppSkeleton w="w-[110px]" h="h-[110px]" rounded="lg" />
         <AppSkeleton w="w-3/4" h="h-3" class="mt-2" />
         <AppSkeleton w="w-1/2" h="h-2.5" class="mt-1" />

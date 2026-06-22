@@ -9,18 +9,23 @@ import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import { activityApi } from '@/services/api/activity';
 
 // Paginated activity feed (infinite scroll); no filters, so no watchingStates.
-const { data: events, loading, page, isLastPage, fetching } = usePagination(
-  (page, pageSize) => activityApi.list({ page, perPage: pageSize }),
-  {
-    data: (r) => r.data,
-    total: (r) => r.meta.total,
-    append: true,
-    initialPageSize: 15,
-  },
-);
+const {
+  data: events,
+  loading,
+  page,
+  isLastPage,
+  fetching,
+} = usePagination((page, pageSize) => activityApi.list({ page, perPage: pageSize }), {
+  data: (r) => r.data,
+  total: (r) => r.meta.total,
+  append: true,
+  initialPageSize: 15,
+});
 
 const canLoadMore = computed(() => !isLastPage.value && !fetching.value);
-const { sentinel } = useInfiniteScroll(() => { page.value += 1; }, canLoadMore);
+const { sentinel } = useInfiniteScroll(() => {
+  page.value += 1;
+}, canLoadMore);
 </script>
 
 <template>
@@ -53,7 +58,9 @@ const { sentinel } = useInfiniteScroll(() => { page.value += 1; }, canLoadMore);
       body="As your orders progress and bids come in, you'll see a running timeline here."
     />
     <ActivityRow v-for="e in events" v-else :key="e.id" :event="e" />
-    <div v-if="fetching && events.length" class="py-4 text-center text-xs text-ink-3">Loading more…</div>
+    <div v-if="fetching && events.length" class="py-4 text-center text-xs text-ink-3">
+      Loading more…
+    </div>
     <div ref="sentinel" class="h-px" />
   </section>
 </template>

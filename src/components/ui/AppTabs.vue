@@ -33,7 +33,9 @@ const navBg = props.variant === 'transparent' ? 'bg-transparent' : 'bg-warm';
       @click="$emit('update:modelValue', t.key)"
     >
       <span>{{ t.label }}</span>
-      <span v-if="t.badge != null" class="text-[10px] font-semibold text-ink-3">({{ t.badge }})</span>
+      <span v-if="t.badge != null" class="text-[10px] font-semibold text-ink-3"
+        >({{ t.badge }})</span
+      >
       <span v-if="t.dot" class="w-1.5 h-1.5 rounded-full bg-coral ml-0.5" />
       <!-- Active indicator: 2px gold bar that covers the nav's bottom border -->
       <span

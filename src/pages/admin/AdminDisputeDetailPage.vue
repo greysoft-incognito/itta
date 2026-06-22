@@ -28,14 +28,16 @@ const resolvable = computed(() => dispute.value && OPEN_STATUSES.has(dispute.val
 
 // The dispute thread as chat bubbles (admin = outgoing; status changes shown as notes).
 const thread = computed<ChatMessage[]>(() =>
-  (dispute.value?.messages ?? []).map((m): ChatMessage => ({
-    id: m.id,
-    name: `${m.authorName} · ${m.party}`,
-    body: m.body,
-    at: m.at,
-    mine: m.party === 'admin',
-    note: m.statusChange,
-  })),
+  (dispute.value?.messages ?? []).map(
+    (m): ChatMessage => ({
+      id: m.id,
+      name: `${m.authorName} · ${m.party}`,
+      body: m.body,
+      at: m.at,
+      mine: m.party === 'admin',
+      note: m.statusChange,
+    }),
+  ),
 );
 
 const form = ref({ outcome: 'no-action' as 'refund' | 'no-action', notes: '', refundAmount: '' });

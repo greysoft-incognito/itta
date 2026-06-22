@@ -83,7 +83,9 @@ async function save() {
     <AppInput v-model="search" label="" placeholder="Search designers…" />
   </section>
 
-  <div v-if="loading && !designers.length" class="text-center text-ink-3 text-sm py-8">Loading…</div>
+  <div v-if="loading && !designers.length" class="text-center text-ink-3 text-sm py-8">
+    Loading…
+  </div>
 
   <div v-else-if="!designers.length" class="text-center py-10 px-5">
     <p class="text-sm text-ink-3">No designers yet.</p>
@@ -105,7 +107,11 @@ async function save() {
   </div>
 
   <!-- Add designer sheet -->
-  <AppBottomSheet v-model="showSheet" title="Add designer" sub="Attribution only — not an Itta user.">
+  <AppBottomSheet
+    v-model="showSheet"
+    title="Add designer"
+    sub="Attribution only — not an Itta user."
+  >
     <div class="grid gap-3">
       <AppInput v-model="draftName" label="Name" placeholder="e.g. Aso-Oke Atelier" />
       <AppInput v-model="draftOrigin" label="Origin (optional)" placeholder="Lagos, Nigeria" />

@@ -52,14 +52,23 @@ const imageSrc = computed(() => designImageFor(props.design));
         :class="design.bookmarked && 'fill-coral stroke-coral'"
         stroke-width="2"
       >
-        <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+        <path
+          d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
+        />
       </svg>
     </button>
     <!-- Text overlay: gradient confined to the bottom third so the photo
          dominates the rest of the card. -->
     <div
       class="absolute inset-x-0 bottom-0 pt-12 px-3.5 pb-3.5 z-10"
-      style="background: linear-gradient(to bottom, rgba(10,15,26,0) 0%, rgba(10,15,26,0.55) 35%, rgba(10,15,26,0.92) 100%)"
+      style="
+        background: linear-gradient(
+          to bottom,
+          rgba(10, 15, 26, 0) 0%,
+          rgba(10, 15, 26, 0.55) 35%,
+          rgba(10, 15, 26, 0.92) 100%
+        );
+      "
     >
       <h3
         class="font-display text-[15px] font-bold text-white leading-tight"
@@ -68,7 +77,8 @@ const imageSrc = computed(() => designImageFor(props.design));
         {{ design.title }}
       </h3>
       <div class="text-[10px] text-white/80 mt-0.5">
-        by {{ design.creatorName }}<span v-if="design.rating"> · ★ {{ design.rating.toFixed(1) }}</span>
+        by {{ design.creatorName
+        }}<span v-if="design.rating"> · ★ {{ design.rating.toFixed(1) }}</span>
       </div>
       <div class="flex items-center justify-between mt-1.5">
         <span class="text-[13px] font-extrabold font-display text-white">
@@ -77,7 +87,9 @@ const imageSrc = computed(() => designImageFor(props.design));
           </template>
           <template v-else>{{ formatNaira(design.price) }}</template>
         </span>
-        <span class="text-[8px] font-bold text-white/70 bg-black/30 px-2 py-0.5 rounded-md tracking-wider">
+        <span
+          class="text-[8px] font-bold text-white/70 bg-black/30 px-2 py-0.5 rounded-md tracking-wider"
+        >
           {{ design.fashionId }}
         </span>
       </div>

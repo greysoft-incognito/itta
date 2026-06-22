@@ -48,9 +48,7 @@ const filled = computed(() => Object.values(props.profile.values).filter((v) => 
       />
     </div>
     <div class="flex items-center justify-between text-[11px]">
-      <span class="text-ink-3">
-        {{ filled }} of 6 measured · {{ profile.unitPreference }}
-      </span>
+      <span class="text-ink-3"> {{ filled }} of 6 measured · {{ profile.unitPreference }} </span>
       <span class="text-ink-3">Updated {{ formatTimeAgo(profile.updatedAt) }}</span>
     </div>
   </article>

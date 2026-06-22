@@ -32,7 +32,8 @@ export const measurementsApi = {
       { name: 'measurements:mutate', transform: (res) => res.data },
     ),
 
-  remove: (id: string) => alova.Delete<void>(`/measurements/${id}`, undefined, { name: 'measurements:mutate' }),
+  remove: (id: string) =>
+    alova.Delete<void>(`/measurements/${id}`, undefined, { name: 'measurements:mutate' }),
 
   setZone: (id: string, zone: MeasurementZone, cm: number) =>
     alova.Patch<MeasurementProfile, ApiResponse<MeasurementProfile>>(

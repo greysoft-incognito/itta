@@ -192,7 +192,10 @@ export function orderDeadline(o: DeadlineLike, now: number = Date.now()): OrderD
   };
 }
 
-export function deadlineStateLabel(state: DeadlineState): { label: string; tone: 'teal' | 'gold' | 'coral' | 'navy' } {
+export function deadlineStateLabel(state: DeadlineState): {
+  label: string;
+  tone: 'teal' | 'gold' | 'coral' | 'navy';
+} {
   switch (state) {
     case 'met':
       return { label: 'Delivered on time', tone: 'teal' };

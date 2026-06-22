@@ -49,7 +49,11 @@ export function getDefaultProfile(): MeasurementProfile | undefined {
   return mockMeasurementProfiles.find((p) => p.isDefault) ?? mockMeasurementProfiles[0];
 }
 
-export function setZoneValue(profileId: string, zone: MeasurementZone, cm: number): MeasurementProfile | undefined {
+export function setZoneValue(
+  profileId: string,
+  zone: MeasurementZone,
+  cm: number,
+): MeasurementProfile | undefined {
   const p = getProfile(profileId);
   if (!p) return undefined;
   p.values = { ...p.values, [zone]: Number(cm.toFixed(1)) };

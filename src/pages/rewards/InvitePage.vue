@@ -34,13 +34,10 @@ const { data: listRes } = useRequest(
 const records = computed<ReferralRecord[]>(() => listRes.value?.data ?? []);
 
 // Stats are a separate, non-paginated endpoint.
-const { data: stats } = useRequest(
-  () => referralsApi.stats(auth.user?.id ?? ''),
-  {
-    immediate: !!auth.user,
-    initialData: { pending: 0, converted: 0, coinsEarned: 0 } as ReferralStats,
-  },
-);
+const { data: stats } = useRequest(() => referralsApi.stats(auth.user?.id ?? ''), {
+  immediate: !!auth.user,
+  initialData: { pending: 0, converted: 0, coinsEarned: 0 } as ReferralStats,
+});
 
 async function copyCode() {
   try {
@@ -72,15 +69,15 @@ async function shareNative() {
 
   <!-- Pitch + ID share -->
   <section class="px-5 pt-3 pb-2">
-    <div class="bg-gradient-to-br from-gold/15 to-coral-light border border-gold/30 rounded-card p-5 text-center">
+    <div
+      class="bg-gradient-to-br from-gold/15 to-coral-light border border-gold/30 rounded-card p-5 text-center"
+    >
       <div class="text-3xl mb-2">🎉</div>
-      <h2 class="font-display text-lg font-extrabold text-ink-1">
-        Earn coins together
-      </h2>
+      <h2 class="font-display text-lg font-extrabold text-ink-1">Earn coins together</h2>
       <p class="text-[12px] text-ink-2 mt-1.5 leading-relaxed">
         Share your Fashion ID. When they sign up you get
-        <b class="text-gold-dark">+50 coins</b>; when they place their first paid
-        order you both earn <b class="text-gold-dark">+200 coins</b>.
+        <b class="text-gold-dark">+50 coins</b>; when they place their first paid order you both
+        earn <b class="text-gold-dark">+200 coins</b>.
       </p>
       <button
         type="button"
@@ -90,29 +87,39 @@ async function shareNative() {
         <span class="font-display text-lg font-extrabold text-navy-1 tabular-nums">
           {{ myFashionId }}
         </span>
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-ink-3 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-ink-3 fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
           <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
         </svg>
       </button>
     </div>
-    <AppButton variant="gold" class="mt-3" @click="shareNative">
-      Share invite
-    </AppButton>
+    <AppButton variant="gold" class="mt-3" @click="shareNative"> Share invite </AppButton>
   </section>
 
   <!-- Stats strip -->
   <section class="px-5 mt-2 grid grid-cols-3 gap-2">
     <div class="bg-white border border-line rounded-card p-3 text-center">
-      <div class="text-lg font-extrabold text-navy-1 font-display tabular-nums">{{ stats.pending }}</div>
+      <div class="text-lg font-extrabold text-navy-1 font-display tabular-nums">
+        {{ stats.pending }}
+      </div>
       <div class="text-[9px] font-bold text-ink-3 tracking-wider">PENDING</div>
     </div>
     <div class="bg-white border border-line rounded-card p-3 text-center">
-      <div class="text-lg font-extrabold text-teal font-display tabular-nums">{{ stats.converted }}</div>
+      <div class="text-lg font-extrabold text-teal font-display tabular-nums">
+        {{ stats.converted }}
+      </div>
       <div class="text-[9px] font-bold text-ink-3 tracking-wider">CONVERTED</div>
     </div>
     <div class="bg-gold-light border border-gold/40 rounded-card p-3 text-center">
-      <div class="text-lg font-extrabold text-gold-dark font-display tabular-nums">{{ stats.coinsEarned }}</div>
+      <div class="text-lg font-extrabold text-gold-dark font-display tabular-nums">
+        {{ stats.coinsEarned }}
+      </div>
       <div class="text-[9px] font-bold text-gold-dark tracking-wider">COINS EARNED</div>
     </div>
   </section>
@@ -151,12 +158,8 @@ async function shareNative() {
             <template v-if="r.status === 'converted'">
               Converted {{ formatTimeAgo(r.convertedAt ?? r.createdAt) }}
             </template>
-            <template v-else-if="r.signupAt">
-              Signed up {{ formatTimeAgo(r.signupAt) }}
-            </template>
-            <template v-else>
-              Sent {{ formatTimeAgo(r.createdAt) }}
-            </template>
+            <template v-else-if="r.signupAt"> Signed up {{ formatTimeAgo(r.signupAt) }} </template>
+            <template v-else> Sent {{ formatTimeAgo(r.createdAt) }} </template>
           </div>
         </div>
         <div class="text-right flex-shrink-0">
@@ -169,9 +172,8 @@ async function shareNative() {
     </div>
 
     <p class="text-[11px] text-ink-3 leading-relaxed mt-6">
-      Anti-fraud is enforced by the server, self-referral, duplicate device, and
-      weekly invite caps don't count. Coins arrive in your balance after your
-      friend's first paid order ships.
+      Anti-fraud is enforced by the server, self-referral, duplicate device, and weekly invite caps
+      don't count. Coins arrive in your balance after your friend's first paid order ships.
     </p>
   </section>
 </template>

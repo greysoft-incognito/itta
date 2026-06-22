@@ -7,11 +7,7 @@
 
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import type {
-  CuratorSubmission,
-  CuratorSubmissionStatus,
-  FashionDesigner,
-} from '@/types/domain';
+import type { CuratorSubmission, CuratorSubmissionStatus, FashionDesigner } from '@/types/domain';
 
 export interface CuratorSubmissionPayload {
   title: string;
@@ -55,10 +51,10 @@ export const curatorApi = {
 
   // GET /me/curator/submissions/:id — single submission.
   submissionDetail: (id: string) =>
-    alova.Get<CuratorSubmission, ApiResponse<CuratorSubmission>>(
-      `/me/curator/submissions/${id}`,
-      { transform: (res) => res.data, meta: LOCAL_401 },
-    ),
+    alova.Get<CuratorSubmission, ApiResponse<CuratorSubmission>>(`/me/curator/submissions/${id}`, {
+      transform: (res) => res.data,
+      meta: LOCAL_401,
+    }),
 
   // POST /me/curator/submissions — queue a new design for moderation.
   submit: (payload: CuratorSubmissionPayload) =>

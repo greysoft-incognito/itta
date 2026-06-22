@@ -41,9 +41,7 @@ export const creatorPayoutsApi = {
   // POST /me/creator/payouts — request a withdrawal. Bank account is read
   // from the BVN linkage server-side; client supplies amount only.
   request: (payload: { amount: number }) =>
-    alova.Post<CreatorWithdrawal, ApiResponse<CreatorWithdrawal>>(
-      '/me/creator/payouts',
-      payload,
-      { transform: (res) => res.data },
-    ),
+    alova.Post<CreatorWithdrawal, ApiResponse<CreatorWithdrawal>>('/me/creator/payouts', payload, {
+      transform: (res) => res.data,
+    }),
 };

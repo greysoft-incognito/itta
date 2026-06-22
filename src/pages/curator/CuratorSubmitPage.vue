@@ -225,7 +225,12 @@ async function submit() {
         <span :class="designerName ? 'text-sm text-ink-1 font-bold' : 'text-sm text-ink-3'">
           {{ designerName || 'Pick or add a designer' }}
         </span>
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-ink-3 fill-none" stroke-width="2" stroke-linecap="round">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-ink-3 fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
           <polyline points="6 9 12 15 18 9" />
         </svg>
       </button>
@@ -238,7 +243,9 @@ async function submit() {
 
     <!-- Notes -->
     <div>
-      <label class="block text-[12px] font-bold text-ink-2 mb-1.5">Notes for the moderator (optional)</label>
+      <label class="block text-[12px] font-bold text-ink-2 mb-1.5"
+        >Notes for the moderator (optional)</label
+      >
       <textarea
         v-model="notes"
         rows="3"
@@ -257,14 +264,17 @@ async function submit() {
   />
 
   <!-- Designer picker sheet -->
-  <AppBottomSheet v-model="showDesignerSheet" title="Pick designer" sub="Search the registry or add a new one.">
-    <AppInput
-      v-model="designerSearch"
-      label=""
-      placeholder="Search designers…"
-    />
+  <AppBottomSheet
+    v-model="showDesignerSheet"
+    title="Pick designer"
+    sub="Search the registry or add a new one."
+  >
+    <AppInput v-model="designerSearch" label="" placeholder="Search designers…" />
     <div class="mt-3 max-h-[40vh] overflow-y-auto -mx-2 px-2">
-      <div v-if="searchingDesigners && !designerHits.length" class="text-center text-ink-3 text-sm py-4">
+      <div
+        v-if="searchingDesigners && !designerHits.length"
+        class="text-center text-ink-3 text-sm py-4"
+      >
         Searching…
       </div>
       <button
@@ -278,12 +288,20 @@ async function submit() {
           <span class="block text-sm font-bold text-ink-1">{{ d.name }}</span>
           <span v-if="d.origin" class="block text-[11px] text-ink-3">{{ d.origin }}</span>
         </span>
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-ink-3 fill-none" stroke-width="2" stroke-linecap="round">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-ink-3 fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
           <polyline points="9 18 15 12 9 6" />
         </svg>
       </button>
       <div
-        v-if="designerSearch.trim() && !designerHits.some((d) => d.name.toLowerCase() === designerSearch.trim().toLowerCase())"
+        v-if="
+          designerSearch.trim() &&
+          !designerHits.some((d) => d.name.toLowerCase() === designerSearch.trim().toLowerCase())
+        "
         class="border-t border-line/60 mt-2 pt-2"
       >
         <AppButton variant="ghost" class="w-full" @click="useNewDesigner">

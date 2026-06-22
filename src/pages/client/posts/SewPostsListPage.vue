@@ -20,7 +20,13 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
 ];
 
 // Paginated feed (infinite scroll); re-paginates from page 1 when the tab changes.
-const { data: posts, loading, page, isLastPage, fetching } = usePagination(
+const {
+  data: posts,
+  loading,
+  page,
+  isLastPage,
+  fetching,
+} = usePagination(
   (page, pageSize) => sewPostsApi.list({ budgetKind: tab.value, page, perPage: pageSize }),
   {
     data: (r) => r.data,
@@ -32,7 +38,9 @@ const { data: posts, loading, page, isLastPage, fetching } = usePagination(
 );
 
 const canLoadMore = computed(() => !isLastPage.value && !fetching.value);
-const { sentinel } = useInfiniteScroll(() => { page.value += 1; }, canLoadMore);
+const { sentinel } = useInfiniteScroll(() => {
+  page.value += 1;
+}, canLoadMore);
 
 function open(id: string) {
   void router.push(`/client/posts/${id}`);
@@ -54,7 +62,12 @@ function createNew() {
         aria-label="New post"
         @click="createNew"
       >
-        <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2.5" stroke-linecap="round">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-navy-1 fill-none"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        >
           <line x1="12" y1="5" x2="12" y2="19" />
           <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
@@ -98,15 +111,11 @@ function createNew() {
       <button class="text-sm font-bold text-navy-1" @click="createNew">Create a post →</button>
     </AppEmptyState>
     <div v-else class="stagger">
-      <SewPostCard
-        v-for="p in posts"
-        :key="p.id"
-        :post="p"
-        variant="flat"
-        @click="open(p.id)"
-      />
+      <SewPostCard v-for="p in posts" :key="p.id" :post="p" variant="flat" @click="open(p.id)" />
     </div>
-    <div v-if="fetching && posts.length" class="py-4 text-center text-xs text-ink-3">Loading more…</div>
+    <div v-if="fetching && posts.length" class="py-4 text-center text-xs text-ink-3">
+      Loading more…
+    </div>
     <div ref="sentinel" class="h-px" />
   </section>
 </template>

@@ -46,7 +46,12 @@ const { data: catalogsRes } = useRequest(
 );
 const catalogs = computed(() => catalogsRes.value?.data ?? []);
 
-const { send: save, loading: saving, onSuccess, onError } = useRequest(
+const {
+  send: save,
+  loading: saving,
+  onSuccess,
+  onError,
+} = useRequest(
   () =>
     designsApi.update(id, {
       title: title.value.trim(),
@@ -72,7 +77,9 @@ function submit() {
 <template>
   <TopBar title="Edit design" back-fallback="/creator/listings" />
 
-  <main v-if="loading" class="min-h-[40vh] grid place-items-center text-ink-3 text-sm">Loading…</main>
+  <main v-if="loading" class="min-h-[40vh] grid place-items-center text-ink-3 text-sm">
+    Loading…
+  </main>
 
   <template v-else-if="design">
     <section class="px-5 py-5 grid gap-5">
@@ -87,7 +94,13 @@ function submit() {
       />
 
       <AppInput v-model="title" label="Design name" placeholder="e.g. Embroidered agbada in navy" />
-      <AppInput v-model="price" type="text" inputmode="numeric" label="Price (NGN)" placeholder="45000" />
+      <AppInput
+        v-model="price"
+        type="text"
+        inputmode="numeric"
+        label="Price (NGN)"
+        placeholder="45000"
+      />
 
       <div>
         <div class="text-xs font-bold text-ink-2 mb-2">Catalog</div>
@@ -98,13 +111,17 @@ function submit() {
             type="button"
             :class="[
               'flex items-center justify-between px-4 py-3 rounded-card border text-left transition-colors',
-              catalogId === c.id ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line/50 hover:bg-warm/40',
+              catalogId === c.id
+                ? 'border-navy-1 bg-navy-1/[0.03]'
+                : 'border-line/50 hover:bg-warm/40',
             ]"
             @click="catalogId = c.id"
           >
             <div>
               <div class="text-sm font-bold text-ink-1">{{ c.name }}</div>
-              <div class="text-[11px] text-ink-3">{{ c.designCount }} designs · {{ c.visibility }}</div>
+              <div class="text-[11px] text-ink-3">
+                {{ c.designCount }} designs · {{ c.visibility }}
+              </div>
             </div>
             <span v-if="catalogId === c.id" class="text-teal">✓</span>
           </button>
@@ -123,5 +140,7 @@ function submit() {
     />
   </template>
 
-  <main v-else class="min-h-[40vh] grid place-items-center text-ink-3 text-sm">Design not found.</main>
+  <main v-else class="min-h-[40vh] grid place-items-center text-ink-3 text-sm">
+    Design not found.
+  </main>
 </template>

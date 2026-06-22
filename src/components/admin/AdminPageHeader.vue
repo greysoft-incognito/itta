@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router';
 const props = defineProps<{ title: string; sub?: string; back?: string }>();
 const router = useRouter();
 
-function goBack (): void {
+function goBack(): void {
   if (props.back) {
     void router.push(props.back);
   } else {

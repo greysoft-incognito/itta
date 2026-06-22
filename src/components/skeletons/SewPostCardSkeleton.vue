@@ -11,10 +11,7 @@ withDefaults(defineProps<Props>(), { variant: 'boxed' });
 </script>
 
 <template>
-  <article
-    v-if="variant === 'flat'"
-    class="bg-white px-5 py-3.5 border-b border-line/50"
-  >
+  <article v-if="variant === 'flat'" class="bg-white px-5 py-3.5 border-b border-line/50">
     <header class="flex items-center gap-2.5 mb-2.5">
       <AppSkeleton w="w-8" h="h-8" rounded="full" />
       <div class="flex-1">

@@ -72,11 +72,15 @@ withDefaults(defineProps<Props>(), { tone: 'gold' });
       style="opacity: 0.12"
     >
       <circle cx="22" cy="24" r="9" />
-      <circle cx="19" cy="21" r="1.5" /><circle cx="25" cy="21" r="1.5" />
-      <circle cx="19" cy="27" r="1.5" /><circle cx="25" cy="27" r="1.5" />
+      <circle cx="19" cy="21" r="1.5" />
+      <circle cx="25" cy="21" r="1.5" />
+      <circle cx="19" cy="27" r="1.5" />
+      <circle cx="25" cy="27" r="1.5" />
       <circle cx="42" cy="42" r="9" />
-      <circle cx="39" cy="39" r="1.5" /><circle cx="45" cy="39" r="1.5" />
-      <circle cx="39" cy="45" r="1.5" /><circle cx="45" cy="45" r="1.5" />
+      <circle cx="39" cy="39" r="1.5" />
+      <circle cx="45" cy="39" r="1.5" />
+      <circle cx="39" cy="45" r="1.5" />
+      <circle cx="45" cy="45" r="1.5" />
     </svg>
   </div>
 </template>

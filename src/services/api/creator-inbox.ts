@@ -32,7 +32,10 @@ export const creatorInboxApi = {
   // GET /creator/inbox — incoming direct sew requests for the creator.
   // Paginated — drive with `usePagination`. Auto-invalidated on inbox mutations.
   list: (page?: PageParams) =>
-    alova.Get<Paginated<CreatorInboxItem>>('/creator/inbox', { params: page, hitSource: INBOX_MUTATION }),
+    alova.Get<Paginated<CreatorInboxItem>>('/creator/inbox', {
+      params: page,
+      hitSource: INBOX_MUTATION,
+    }),
 
   // GET /creator/inbox/:directSewRequest
   detail: (id: string) =>
@@ -43,22 +46,34 @@ export const creatorInboxApi = {
 
   // PATCH /creator/inbox/:directSewRequest/accept
   accept: (id: string) =>
-    alova.Patch<CreatorInboxItem, ApiResponse<CreatorInboxItem>>(`/creator/inbox/${id}/accept`, undefined, {
-      name: INBOX_MUTATION,
-      transform: (res) => res.data,
-    }),
+    alova.Patch<CreatorInboxItem, ApiResponse<CreatorInboxItem>>(
+      `/creator/inbox/${id}/accept`,
+      undefined,
+      {
+        name: INBOX_MUTATION,
+        transform: (res) => res.data,
+      },
+    ),
 
   // PATCH /creator/inbox/:directSewRequest/decline
   decline: (id: string) =>
-    alova.Patch<CreatorInboxItem, ApiResponse<CreatorInboxItem>>(`/creator/inbox/${id}/decline`, undefined, {
-      name: INBOX_MUTATION,
-      transform: (res) => res.data,
-    }),
+    alova.Patch<CreatorInboxItem, ApiResponse<CreatorInboxItem>>(
+      `/creator/inbox/${id}/decline`,
+      undefined,
+      {
+        name: INBOX_MUTATION,
+        transform: (res) => res.data,
+      },
+    ),
 
   // PATCH /creator/inbox/:directSewRequest/reply — sends the creator's questions.
   reply: (id: string, message: string) =>
-    alova.Patch<CreatorInboxItem, ApiResponse<CreatorInboxItem>>(`/creator/inbox/${id}/reply`, { message }, {
-      name: INBOX_MUTATION,
-      transform: (res) => res.data,
-    }),
+    alova.Patch<CreatorInboxItem, ApiResponse<CreatorInboxItem>>(
+      `/creator/inbox/${id}/reply`,
+      { message },
+      {
+        name: INBOX_MUTATION,
+        transform: (res) => res.data,
+      },
+    ),
 };

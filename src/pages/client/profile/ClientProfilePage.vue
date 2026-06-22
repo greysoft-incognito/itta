@@ -59,7 +59,9 @@ const { data: shortlistedBids } = useRequest(() => bidsApi.shortlistedForClient(
 const activeOrders = computed(() => myOrders.value.filter((o) => o.status === 'active').length);
 const shortlistedCount = computed(() => shortlistedBids.value.length);
 const defaultProfile = computed(() => measurements.defaultProfile);
-const measurementPct = computed(() => (defaultProfile.value ? completionPercent(defaultProfile.value) : 0));
+const measurementPct = computed(() =>
+  defaultProfile.value ? completionPercent(defaultProfile.value) : 0,
+);
 const followerCount = computed(() => auth.user?.followerCount ?? 0);
 const followingCount = computed(() => wishlist.followingCount);
 </script>
@@ -81,7 +83,9 @@ const followingCount = computed(() => wishlist.followingCount);
           stroke-linejoin="round"
         >
           <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
+          <path
+            d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"
+          />
         </svg>
       </RouterLink>
     </template>
@@ -101,7 +105,10 @@ const followingCount = computed(() => wishlist.followingCount);
           </svg>
           {{ auth.user.location ?? 'Nigeria' }}
         </div>
-        <div v-if="auth.user.fashionId" class="text-[10px] text-gold/80 font-bold tracking-wider mt-1">
+        <div
+          v-if="auth.user.fashionId"
+          class="text-[10px] text-gold/80 font-bold tracking-wider mt-1"
+        >
           {{ auth.user.fashionId }}
         </div>
       </div>
@@ -148,11 +155,7 @@ const followingCount = computed(() => wishlist.followingCount);
       </span>
       <span class="home-nav-label">Posts</span>
     </RouterLink>
-    <RouterLink
-      to="/client/profile/measurements"
-      class="home-nav-tile"
-      aria-label="Measurements"
-    >
+    <RouterLink to="/client/profile/measurements" class="home-nav-tile" aria-label="Measurements">
       <span class="home-nav-icon bg-warm text-navy-1 relative">
         <IconRuler :size="20" />
         <NavCountBadge :count="6 - Math.round((measurementPct / 100) * 6)" tone="gold" />
@@ -169,7 +172,9 @@ const followingCount = computed(() => wishlist.followingCount);
   >
     <span class="w-9 h-9 rounded-[12px] bg-gold-light grid place-items-center flex-shrink-0">
       <svg viewBox="0 0 24 24" class="w-4 h-4 fill-gold-dark" aria-hidden="true">
-        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" />
+        <path
+          d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"
+        />
       </svg>
     </span>
     <div class="flex-1 min-w-0">
@@ -178,7 +183,9 @@ const followingCount = computed(() => wishlist.followingCount);
         {{ shortlistedCount }} creator{{ shortlistedCount === 1 ? '' : 's' }} you're chatting with
       </div>
     </div>
-    <span class="text-[10px] font-extrabold bg-gold text-navy-1 px-2 py-0.5 rounded-md tabular-nums">
+    <span
+      class="text-[10px] font-extrabold bg-gold text-navy-1 px-2 py-0.5 rounded-md tabular-nums"
+    >
       {{ shortlistedCount }}
     </span>
   </RouterLink>
@@ -222,5 +229,4 @@ const followingCount = computed(() => wishlist.followingCount);
   <div class="h-4" />
 </template>
 
-<style scoped>
-</style>
+<style scoped></style>

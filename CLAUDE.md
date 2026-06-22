@@ -10,9 +10,9 @@ All HTTP access goes through **Alova** — never call `fetch`/`axios` directly i
 component, store, or service, and never reintroduce mock data or `setTimeout`
 delays. Two Alova instances live in `src/services`:
 
-| Instance        | Import             | Adapter                | Use for                                                                                                                                                                              |
-| --------------- | ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Fetch (default) | `@/services/alova` | `alova/fetch`          | Every normal JSON request (GET/POST/PUT/PATCH/DELETE with JSON bodies).                                                                                                              |
+| Instance        | Import             | Adapter                | Use for                                                                                                                                                                                                                                           |
+| --------------- | ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fetch (default) | `@/services/alova` | `alova/fetch`          | Every normal JSON request (GET/POST/PUT/PATCH/DELETE with JSON bodies).                                                                                                                                                                           |
 | Axios           | `@/services/axios` | `@alova/adapter-axios` | **Only** requests that submit `FormData` containing files (avatars, KYC selfies, portfolio media, **order/garment review photos**, and any other image upload). The axios adapter serializes multipart uploads correctly; the fetch one does not. |
 
 Both files re-export the client hooks (`useRequest`, `useWatcher`, `usePagination`,

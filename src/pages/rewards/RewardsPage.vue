@@ -118,7 +118,9 @@ function homePath(): string {
         to="/rewards/store"
         class="bg-white border border-line rounded-card p-3.5 flex items-center gap-3 hover:border-gold transition-colors"
       >
-        <span class="w-10 h-10 rounded-[14px] bg-gold-light grid place-items-center flex-shrink-0">🛍️</span>
+        <span class="w-10 h-10 rounded-[14px] bg-gold-light grid place-items-center flex-shrink-0"
+          >🛍️</span
+        >
         <div class="min-w-0">
           <div class="text-sm font-bold text-ink-1">Coin store</div>
           <div class="text-[11px] text-ink-3">Boosts · cosmetics · perks</div>
@@ -128,7 +130,9 @@ function homePath(): string {
         to="/rewards/invite"
         class="bg-white border border-line rounded-card p-3.5 flex items-center gap-3 hover:border-gold transition-colors"
       >
-        <span class="w-10 h-10 rounded-[14px] bg-coral-light grid place-items-center flex-shrink-0">🎉</span>
+        <span class="w-10 h-10 rounded-[14px] bg-coral-light grid place-items-center flex-shrink-0"
+          >🎉</span
+        >
         <div class="min-w-0">
           <div class="text-sm font-bold text-ink-1">Invite a friend</div>
           <div class="text-[11px] text-ink-3">Both of you earn coins</div>

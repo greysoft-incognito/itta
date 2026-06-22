@@ -25,10 +25,13 @@ const { data: reviews, loading } = useRequest(() => creatorsApi.reviews(myCreato
   initialData: [] as Review[],
 });
 
-const { send: sendReply, onSuccess: onReplySuccess, onError: onReplyError } = useRequest(
-  (reviewId: string, reply: string) => creatorsApi.replyToReview(reviewId, reply),
-  { immediate: false },
-);
+const {
+  send: sendReply,
+  onSuccess: onReplySuccess,
+  onError: onReplyError,
+} = useRequest((reviewId: string, reply: string) => creatorsApi.replyToReview(reviewId, reply), {
+  immediate: false,
+});
 
 onReplySuccess(({ data: updated }) => {
   reviews.value = reviews.value.map((r) => (r.id === updated.id ? updated : r));
@@ -61,14 +64,19 @@ function submitReply(review: Review) {
 </script>
 
 <template>
-  <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+  <section
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+  >
     <BackButton fallback="/creator" />
     <h1 class="text-base font-bold text-ink-1">Reviews</h1>
     <span class="w-9 h-9" />
   </section>
 
   <!-- Summary -->
-  <section v-if="!loading && reviews.length" class="px-5 py-4 flex items-center gap-4 border-b border-line">
+  <section
+    v-if="!loading && reviews.length"
+    class="px-5 py-4 flex items-center gap-4 border-b border-line"
+  >
     <div class="font-display text-4xl font-extrabold text-navy-1">{{ avgRating.toFixed(1) }}</div>
     <div>
       <div class="flex gap-0.5 text-gold mb-1">
@@ -80,11 +88,15 @@ function submitReply(review: Review) {
           :class="filled ? 'fill-gold' : 'fill-none'"
           stroke-width="2"
         >
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          <polygon
+            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+          />
         </svg>
       </div>
       <div class="text-xs text-ink-3 font-semibold">
-        {{ reviews.length }} reviews<span v-if="pendingCount"> · {{ pendingCount }} awaiting reply</span>
+        {{ reviews.length }} reviews<span v-if="pendingCount">
+          · {{ pendingCount }} awaiting reply</span
+        >
       </div>
     </div>
   </section>
@@ -105,9 +117,16 @@ function submitReply(review: Review) {
       body="Once you complete orders, customers can leave reviews here. Replies build trust with future Clients."
     />
 
-    <article v-for="r in reviews" v-else :key="r.id" class="bg-white border-b border-line/50 px-5 py-3.5">
+    <article
+      v-for="r in reviews"
+      v-else
+      :key="r.id"
+      class="bg-white border-b border-line/50 px-5 py-3.5"
+    >
       <header class="flex items-center gap-2.5 mb-2">
-        <div class="w-9 h-9 rounded-full bg-warm grid place-items-center text-xs font-extrabold text-navy-3">
+        <div
+          class="w-9 h-9 rounded-full bg-warm grid place-items-center text-xs font-extrabold text-navy-3"
+        >
           {{ r.clientInitials }}
         </div>
         <div class="min-w-0 flex-1">
@@ -121,12 +140,17 @@ function submitReply(review: Review) {
               :class="filled ? 'fill-gold' : 'fill-none'"
               stroke-width="2"
             >
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+              />
             </svg>
             <span class="text-[10px] text-ink-3 ml-1">{{ formatTimeAgo(r.createdAt) }}</span>
           </div>
         </div>
-        <span v-if="r.garmentTag" class="text-[10px] font-semibold bg-warm text-ink-2 px-2 py-0.5 rounded-md">
+        <span
+          v-if="r.garmentTag"
+          class="text-[10px] font-semibold bg-warm text-ink-2 px-2 py-0.5 rounded-md"
+        >
           {{ r.garmentTag }}
         </span>
       </header>
@@ -164,7 +188,11 @@ function submitReply(review: Review) {
             >
               Post reply
             </button>
-            <button type="button" class="px-4 text-xs font-bold text-ink-3" @click="replyingId = null">
+            <button
+              type="button"
+              class="px-4 text-xs font-bold text-ink-3"
+              @click="replyingId = null"
+            >
               Cancel
             </button>
           </div>

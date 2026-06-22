@@ -18,8 +18,7 @@ export interface CreateDirectSewRequestInput {
 
 export const directSewRequestsApi = {
   // The signed-in client's outgoing direct requests (paginated).
-  list: (page?: PageParams) =>
-    alova.Get<Paginated<SewRequest>>('/sew-requests', { params: page }),
+  list: (page?: PageParams) => alova.Get<Paginated<SewRequest>>('/sew-requests', { params: page }),
 
   detail: (id: string) =>
     alova.Get<SewRequest, ApiResponse<SewRequest>>(`/sew-requests/${id}`, {

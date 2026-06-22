@@ -18,10 +18,11 @@ const ui = useUiStore();
 
 const tab = ref<'all' | 'ready-made' | 'accessory'>('all');
 
-const { data: productsRes, send: refresh, loading } = useRequest(
-  () => sellerProductsApi.list({ perPage: 50 }),
-  { immediate: true },
-);
+const {
+  data: productsRes,
+  send: refresh,
+  loading,
+} = useRequest(() => sellerProductsApi.list({ perPage: 50 }), { immediate: true });
 const products = computed<MarketProduct[]>(() => productsRes.value?.data ?? []);
 
 const filtered = computed(() =>

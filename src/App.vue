@@ -16,7 +16,9 @@ import { clearToken } from './services/token';
 // Show the splash once per browser session. Returning to the tab mid-session
 // (e.g., after navigation in the SPA) does not replay it.
 const SPLASH_KEY = 'itta.splashShown';
-const showSplash = ref(typeof sessionStorage !== 'undefined' && !sessionStorage.getItem(SPLASH_KEY));
+const showSplash = ref(
+  typeof sessionStorage !== 'undefined' && !sessionStorage.getItem(SPLASH_KEY),
+);
 if (showSplash.value) sessionStorage.setItem(SPLASH_KEY, '1');
 
 const auth = useAuthStore();

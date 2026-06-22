@@ -55,13 +55,15 @@ const thread = computed<ChatMessage[]>(() => {
     at: t.createdAt,
     mine: false,
   };
-  const rest = (t.messages ?? []).map((m): ChatMessage => ({
-    id: m.id,
-    name: m.authorName || (m.authorType === 'admin' ? 'Support' : requesterName()),
-    body: m.body,
-    at: m.at,
-    mine: m.authorType === 'admin',
-  }));
+  const rest = (t.messages ?? []).map(
+    (m): ChatMessage => ({
+      id: m.id,
+      name: m.authorName || (m.authorType === 'admin' ? 'Support' : requesterName()),
+      body: m.body,
+      at: m.at,
+      mine: m.authorType === 'admin',
+    }),
+  );
   return [opening, ...rest];
 });
 </script>
@@ -93,7 +95,9 @@ const thread = computed<ChatMessage[]>(() => {
         </template>
       </AdminPageHeader>
 
-      <div v-if="ticket.rating" class="text-xs text-gold-dark mb-3">Rating: {{ ticket.rating }}/5</div>
+      <div v-if="ticket.rating" class="text-xs text-gold-dark mb-3">
+        Rating: {{ ticket.rating }}/5
+      </div>
 
       <!-- Conversation -->
       <div class="bg-warm/40 border border-line rounded-card p-4 mb-4">
@@ -101,7 +105,9 @@ const thread = computed<ChatMessage[]>(() => {
       </div>
 
       <!-- Reply composer -->
-      <div class="bg-white border border-line rounded-card p-2 flex items-end gap-2 sticky bottom-4 shadow-sm">
+      <div
+        class="bg-white border border-line rounded-card p-2 flex items-end gap-2 sticky bottom-4 shadow-sm"
+      >
         <textarea
           v-model="draft"
           rows="2"

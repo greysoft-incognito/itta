@@ -71,14 +71,27 @@ function iconPath(kind: ActivityEvent['kind']): string {
     ]"
     @click="href && open()"
   >
-    <span :class="['w-9 h-9 rounded-[12px] grid place-items-center flex-shrink-0', toneClass[event.iconTone ?? 'navy']]">
-      <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <span
+      :class="[
+        'w-9 h-9 rounded-[12px] grid place-items-center flex-shrink-0',
+        toneClass[event.iconTone ?? 'navy'],
+      ]"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        class="w-4 h-4 fill-none stroke-current"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <path :d="iconPath(event.kind)" />
       </svg>
     </span>
     <div class="flex-1 min-w-0">
       <div class="text-sm font-bold text-ink-1 leading-snug">{{ event.title }}</div>
-      <p v-if="event.body" class="text-[12px] text-ink-3 mt-0.5 leading-relaxed">{{ event.body }}</p>
+      <p v-if="event.body" class="text-[12px] text-ink-3 mt-0.5 leading-relaxed">
+        {{ event.body }}
+      </p>
       <div class="text-[10px] text-ink-3 mt-1">{{ formatTimeAgo(event.createdAt) }}</div>
     </div>
   </component>

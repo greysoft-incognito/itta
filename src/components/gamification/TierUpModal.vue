@@ -45,7 +45,7 @@ function keepGoing() {
             <div class="absolute inset-0 rounded-full bg-gold-light" />
             <div
               class="absolute inset-3 rounded-full"
-              style="background: radial-gradient(circle, rgba(201,168,76,0.45), transparent 65%)"
+              style="background: radial-gradient(circle, rgba(201, 168, 76, 0.45), transparent 65%)"
             />
             <div class="absolute inset-0 grid place-items-center tier-badge-pop">
               <TierBadge :tier="tier" size="lg" glow />
@@ -54,9 +54,7 @@ function keepGoing() {
             <span class="absolute bottom-3 left-3 text-lg">✨</span>
           </div>
 
-          <div class="text-[10px] font-extrabold text-gold-dark tracking-[0.2em]">
-            TIER REACHED
-          </div>
+          <div class="text-[10px] font-extrabold text-gold-dark tracking-[0.2em]">TIER REACHED</div>
           <h2 class="font-display text-2xl font-extrabold text-ink-1 mt-1 leading-tight">
             You're {{ tier?.label ?? 'levelled up' }}
           </h2>
@@ -97,20 +95,44 @@ function keepGoing() {
 </template>
 
 <style scoped>
-.tier-veil { animation: veil-fade 220ms ease-out; }
-.tier-card { animation: card-pop 360ms cubic-bezier(0.18, 0.8, 0.2, 1.1); }
-.tier-badge-pop { animation: badge-pop 600ms cubic-bezier(0.18, 0.8, 0.2, 1.2); }
+.tier-veil {
+  animation: veil-fade 220ms ease-out;
+}
+.tier-card {
+  animation: card-pop 360ms cubic-bezier(0.18, 0.8, 0.2, 1.1);
+}
+.tier-badge-pop {
+  animation: badge-pop 600ms cubic-bezier(0.18, 0.8, 0.2, 1.2);
+}
 @keyframes veil-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 @keyframes card-pop {
-  0% { opacity: 0; transform: scale(0.85) translateY(20px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 @keyframes badge-pop {
-  0%   { transform: scale(0.4); opacity: 0; }
-  60%  { transform: scale(1.1); opacity: 1; }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 </style>

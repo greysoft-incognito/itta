@@ -239,7 +239,7 @@ let initialised = false;
  * import { initImages } from './images'
  * await initImages()
  */
-export async function initImages (): Promise<void> {
+export async function initImages(): Promise<void> {
   if (initialised) return;
 
   const allFiles = { ...portraitFiles, ...designFiles, ...fabricFiles };
@@ -257,7 +257,7 @@ export async function initImages (): Promise<void> {
 }
 
 // FNV-1a, stable and fast for short ASCII seeds.
-function hash (seed: string): number {
+function hash(seed: string): number {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) {
     h ^= seed.charCodeAt(i);
@@ -266,11 +266,11 @@ function hash (seed: string): number {
   return h >>> 0;
 }
 
-function pick (pool: readonly string[], seed: string): string {
+function pick(pool: readonly string[], seed: string): string {
   return pool[hash(seed) % pool.length]!;
 }
 
-function resolve (id: string, w: number, h: number): string {
+function resolve(id: string, w: number, h: number): string {
   if (!initialised) throw new Error('Call initImages() before using image helpers.');
 
   // Numeric Pexels IDs → remote CDN URL
@@ -285,12 +285,12 @@ function resolve (id: string, w: number, h: number): string {
 }
 
 /** 400×400 portrait, used by AppAvatar */
-export function avatarImage (seed: string): string {
+export function avatarImage(seed: string): string {
   return resolve(pick(PORTRAITS, seed), 400, 400);
 }
 
 /** 600×800 portrait, designs + catalog preview tiles */
-export function designImage (seed: string): string {
+export function designImage(seed: string): string {
   return resolve(pick(FASHION_DESIGNS, seed), 600, 800);
 }
 
@@ -303,11 +303,7 @@ export function designImage (seed: string): string {
  * detail-page carousel shows first (the carousel iterates `images`, falling
  * back to the helper only when the array is empty).
  */
-export function designImageFor (d: {
-  id: string;
-  imageUrl?: string;
-  images?: string[];
-}): string {
+export function designImageFor(d: { id: string; imageUrl?: string; images?: string[] }): string {
   if (d.images?.length) return d.images[0]!;
   if (d.imageUrl) return d.imageUrl;
   return designImage(d.id);
@@ -317,7 +313,7 @@ export function designImageFor (d: {
  * Resolve the display image for a Market product, same contract as
  * designImageFor. Square 1:1 for fabrics + ready-mades.
  */
-export function marketImageFor (p: {
+export function marketImageFor(p: {
   id: string;
   imageUrl?: string;
   images?: string[];
@@ -325,17 +321,15 @@ export function marketImageFor (p: {
 }): string {
   if (p.images?.length) return p.images[0]!;
   if (p.imageUrl) return p.imageUrl;
-  return p.kind === 'fabric'
-    ? squareImage(`market-${p.id}`)
-    : designImage(`market-${p.id}`);
+  return p.kind === 'fabric' ? squareImage(`market-${p.id}`) : designImage(`market-${p.id}`);
 }
 
 /** 600×600 square, fabrics + catalog covers */
-export function squareImage (seed: string): string {
+export function squareImage(seed: string): string {
   return resolve(pick(FABRICS, seed), 600, 600);
 }
 
 /** 900×450 landscape, hero slides */
-export function landscapeImage (seed: string): string {
+export function landscapeImage(seed: string): string {
   return resolve(pick(HERO_SHOTS, seed), 900, 450);
 }

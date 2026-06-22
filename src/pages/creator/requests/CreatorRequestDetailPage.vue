@@ -228,7 +228,9 @@ function sendReply() {
     <!-- Questions you've sent (when replied) -->
     <section v-if="item.replyMessage" class="px-5 pb-4">
       <h2 class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">YOUR QUESTIONS</h2>
-      <p class="text-[13px] text-ink-2 leading-relaxed bg-warm rounded-card p-3">{{ item.replyMessage }}</p>
+      <p class="text-[13px] text-ink-2 leading-relaxed bg-warm rounded-card p-3">
+        {{ item.replyMessage }}
+      </p>
     </section>
 
     <!-- Reply-with-questions sheet -->

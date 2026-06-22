@@ -44,5 +44,8 @@ export const fabricsApi = {
   // GET /me/saved/fabrics — SavedItemController.fabrics (the auth user's saved
   // fabrics). Paginated.
   saved: (page?: PageParams) =>
-    alova.Get<Paginated<Fabric>>('/me/saved/fabrics', { params: page, hitSource: 'fabrics:mutate' }),
+    alova.Get<Paginated<Fabric>>('/me/saved/fabrics', {
+      params: page,
+      hitSource: 'fabrics:mutate',
+    }),
 };

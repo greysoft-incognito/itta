@@ -112,7 +112,7 @@ export function tierDefsFor(role: UserRole): TierDef[] {
 
 // ─── Quest catalog ───────────────────────────────────────────────────────────
 // xpReward is set ONLY for activation milestones that aren't already XP-bearing value
-// events (XP_RULES below grants XP for order-completed / reviews / referrals directly , 
+// events (XP_RULES below grants XP for order-completed / reviews / referrals directly ,
 // quests on those events carry xpReward 0 to avoid double-counting).
 
 export const QUEST_DEFS: QuestDef[] = [

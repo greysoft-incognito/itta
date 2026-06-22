@@ -83,8 +83,7 @@ export const ZONES: ZoneMeta[] = [
     label: 'Inseam',
     short: 'Inseam',
     sub: 'Crotch to ankle',
-    guide:
-      'Stand straight. Measure from the inner crotch straight down to your ankle bone.',
+    guide: 'Stand straight. Measure from the inner crotch straight down to your ankle bone.',
     x: 80,
     y: 295,
     minCm: 50,

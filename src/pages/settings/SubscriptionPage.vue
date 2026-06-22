@@ -17,7 +17,10 @@ const isCreator = computed(() => auth.role === 'creator');
 const audience = computed(() => (isCreator.value ? 'Creators' : 'Clients'));
 
 // Live plans + the caller's subscriptions.
-const { data: plans, loading } = useRequest(() => subscriptionsApi.plans(), { immediate: true, initialData: [] as Plan[] });
+const { data: plans, loading } = useRequest(() => subscriptionsApi.plans(), {
+  immediate: true,
+  initialData: [] as Plan[],
+});
 const { data: subscriptions, send: reloadSubs } = useRequest(() => subscriptionsApi.mine(), {
   immediate: true,
   initialData: [] as Subscription[],
@@ -29,7 +32,9 @@ const plan = computed<Plan | null>(
 );
 
 const activeSub = computed<Subscription | null>(
-  () => subscriptions.value.find((s) => s.status === 'active' && s.plan?.audience === auth.role) ?? null,
+  () =>
+    subscriptions.value.find((s) => s.status === 'active' && s.plan?.audience === auth.role) ??
+    null,
 );
 
 const planName = computed(() => plan.value?.name ?? (isCreator.value ? 'Itta Pro' : 'Itta Plus'));
@@ -38,10 +43,15 @@ const features = computed(() => (plan.value?.features ?? []).filter((f) => f.inc
 
 // Subscribe via the shared Paystack Inline checkout (popup, no redirect). The
 // transaction is initialised server-side; the popup just renders it.
-const { send: startSubscribe } = useRequest((planId: string) => subscriptionsApi.subscribe(planId), { immediate: false });
-const { send: verify } = useRequest((reference: string) => subscriptionsApi.verify(reference), { immediate: false });
+const { send: startSubscribe } = useRequest(
+  (planId: string) => subscriptionsApi.subscribe(planId),
+  { immediate: false },
+);
+const { send: verify } = useRequest((reference: string) => subscriptionsApi.verify(reference), {
+  immediate: false,
+});
 
-function subscribe (): void {
+function subscribe(): void {
   if (!plan.value) {
     return;
   }
@@ -72,22 +82,35 @@ function subscribe (): void {
     back-fallback="/settings"
     gradient="linear-gradient(160deg, #0D1B2A, #1B2D45)"
   >
-    <div class="inline-flex items-center gap-1.5 bg-gold/15 border border-gold/30 px-2.5 py-1 rounded-md text-[10px] font-extrabold tracking-wider text-gold mb-3">
+    <div
+      class="inline-flex items-center gap-1.5 bg-gold/15 border border-gold/30 px-2.5 py-1 rounded-md text-[10px] font-extrabold tracking-wider text-gold mb-3"
+    >
       ⚡ FOR {{ audience.toUpperCase() }}
     </div>
     <h1 class="font-display text-4xl font-extrabold leading-tight">{{ planName }}</h1>
     <p class="text-sm text-white/70 mt-2 leading-relaxed">
-      Unlock {{ isCreator ? 'more visibility and the tools to manage scale' : 'premium designs and a smoother experience' }}.
+      Unlock
+      {{
+        isCreator
+          ? 'more visibility and the tools to manage scale'
+          : 'premium designs and a smoother experience'
+      }}.
     </p>
     <div class="mt-5 flex items-baseline gap-1.5">
-      <span class="font-display text-4xl font-extrabold text-gold">{{ formatNaira(monthlyPrice) }}</span>
+      <span class="font-display text-4xl font-extrabold text-gold">{{
+        formatNaira(monthlyPrice)
+      }}</span>
       <span class="text-sm text-white/60">/{{ plan?.interval ?? 'month' }}</span>
     </div>
     <div
       v-if="activeSub"
       class="mt-3 inline-flex items-center gap-1.5 bg-green-500/15 border border-green-400/30 px-2.5 py-1 rounded-md text-[11px] font-bold text-green-300"
     >
-      ✓ Active{{ activeSub.currentPeriodEnd ? ` · renews ${new Date(activeSub.currentPeriodEnd).toLocaleDateString()}` : '' }}
+      ✓ Active{{
+        activeSub.currentPeriodEnd
+          ? ` · renews ${new Date(activeSub.currentPeriodEnd).toLocaleDateString()}`
+          : ''
+      }}
     </div>
   </HeroShell>
 
@@ -102,24 +125,34 @@ function subscribe (): void {
       <span class="text-xl flex-shrink-0 text-gold">✦</span>
       <div class="flex-1 min-w-0">
         <div class="text-sm font-bold text-ink-1">{{ f.label }}</div>
-        <p v-if="f.description" class="text-[12px] text-ink-2 leading-relaxed mt-0.5">{{ f.description }}</p>
+        <p v-if="f.description" class="text-[12px] text-ink-2 leading-relaxed mt-0.5">
+          {{ f.description }}
+        </p>
       </div>
     </article>
   </section>
 
   <!-- CTA -->
   <section class="px-5 pb-8 grid gap-2.5">
-    <AppButton v-if="activeSub" variant="gold" disabled>
-      You're subscribed
-    </AppButton>
+    <AppButton v-if="activeSub" variant="gold" disabled> You're subscribed </AppButton>
     <AppButton v-else variant="gold" :disabled="starting || !plan" @click="subscribe">
-      <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-navy-1 fill-none" stroke-width="2.5" stroke-linecap="round">
+      <svg
+        viewBox="0 0 24 24"
+        class="w-4 h-4 stroke-navy-1 fill-none"
+        stroke-width="2.5"
+        stroke-linecap="round"
+      >
         <polygon points="12 2 15 9 22 10 17 15 18 22 12 19 6 22 7 15 2 10 9 9 12 2" />
       </svg>
-      {{ starting ? 'Redirecting…' : `Subscribe · ${formatNaira(monthlyPrice)}/${plan?.interval ?? 'month'}` }}
+      {{
+        starting
+          ? 'Redirecting…'
+          : `Subscribe · ${formatNaira(monthlyPrice)}/${plan?.interval ?? 'month'}`
+      }}
     </AppButton>
     <p class="text-[11px] text-ink-3 text-center leading-relaxed">
-      Secure payment via Paystack. {{ formatNaira(monthlyPrice) }} billed each {{ plan?.interval ?? 'month' }}; cancel anytime.
+      Secure payment via Paystack. {{ formatNaira(monthlyPrice) }} billed each
+      {{ plan?.interval ?? 'month' }}; cancel anytime.
     </p>
   </section>
 </template>

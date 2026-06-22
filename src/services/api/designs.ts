@@ -99,6 +99,5 @@ export const designsApi = {
 
   // GET /me/saved/designs — SavedItemController.designs (the auth user's saved
   // designs). Paginated.
-  saved: (page?: PageParams) =>
-    alova.Get<Paginated<Design>>('/me/saved/designs', { params: page }),
+  saved: (page?: PageParams) => alova.Get<Paginated<Design>>('/me/saved/designs', { params: page }),
 };

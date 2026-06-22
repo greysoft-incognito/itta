@@ -22,7 +22,9 @@ const activeZone = ref<MeasurementZone | null>(null);
 
 const measured = computed(() => profile.value?.values ?? {});
 const unit = computed(() => profile.value?.unitPreference ?? 'cm');
-const completedCount = computed(() => Object.values(measured.value).filter((v) => v != null).length);
+const completedCount = computed(
+  () => Object.values(measured.value).filter((v) => v != null).length,
+);
 const totalZones = ZONES.length;
 const progressPct = computed(() => Math.round((completedCount.value / totalZones) * 100));
 const allDone = computed(() => completedCount.value >= totalZones);
@@ -72,7 +74,11 @@ function done() {
 </script>
 
 <template>
-  <TopBar :title="profile?.label ?? 'Measurements'" back-fallback="/client/profile/measurements" tone="dark">
+  <TopBar
+    :title="profile?.label ?? 'Measurements'"
+    back-fallback="/client/profile/measurements"
+    tone="dark"
+  >
     <template v-if="profile" #action>
       <button
         type="button"
@@ -87,7 +93,7 @@ function done() {
   <!-- Hero header (overrides TopBar to dark) -->
   <section
     class="relative overflow-hidden px-5 pt-3 pb-4 text-white -mt-[1px]"
-    style="background: linear-gradient(160deg,#1A2A3E,#0D1B2A)"
+    style="background: linear-gradient(160deg, #1a2a3e, #0d1b2a)"
   >
     <div class="font-display text-xl">Your body. Digitised.</div>
     <div class="text-xs text-white/50 mt-1">Tap a zone on the mannequin to measure</div>
@@ -96,7 +102,7 @@ function done() {
   <!-- Mannequin stage -->
   <section
     class="min-h-[340px] grid place-items-center relative"
-    style="background: linear-gradient(180deg, #F4F1EA 0%, #EBE6DA 100%)"
+    style="background: linear-gradient(180deg, #f4f1ea 0%, #ebe6da 100%)"
   >
     <div
       class="absolute top-3 right-3.5 bg-navy-1/90 text-white px-3 py-1.5 rounded-full text-[10px] font-semibold flex items-center gap-1.5"
@@ -151,7 +157,13 @@ function done() {
   <BottomActionBar
     :variant="allDone ? 'gold' : 'primary'"
     :disabled="!allDone && completedCount === 0"
-    :label="allDone ? 'All set, save profile' : completedCount === 0 ? 'Tap a zone to start' : `Continue (${completedCount}/${totalZones})`"
+    :label="
+      allDone
+        ? 'All set, save profile'
+        : completedCount === 0
+          ? 'Tap a zone to start'
+          : `Continue (${completedCount}/${totalZones})`
+    "
     @click="done"
   />
 

@@ -2,9 +2,12 @@
 // Avatar with an image when available, falling back to colourful initials.
 import { computed } from 'vue';
 
-const props = withDefaults(defineProps<{ name?: string | null; src?: string | null; size?: number }>(), {
-  size: 36,
-});
+const props = withDefaults(
+  defineProps<{ name?: string | null; src?: string | null; size?: number }>(),
+  {
+    size: 36,
+  },
+);
 
 const initials = computed(() => {
   const parts = (props.name || '').trim().split(/\s+/).filter(Boolean);
@@ -24,7 +27,12 @@ const bg = computed(() => {
 <template>
   <span
     class="inline-grid place-items-center rounded-full overflow-hidden shrink-0 text-white font-bold"
-    :style="{ width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.4}px`, background: src ? '#eee' : bg }"
+    :style="{
+      width: `${size}px`,
+      height: `${size}px`,
+      fontSize: `${size * 0.4}px`,
+      background: src ? '#eee' : bg,
+    }"
   >
     <img v-if="src" :src="src" :alt="name || 'avatar'" class="w-full h-full object-cover" />
     <span v-else>{{ initials }}</span>

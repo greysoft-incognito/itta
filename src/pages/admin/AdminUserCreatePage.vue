@@ -20,9 +20,21 @@ interface RoleOption {
 
 const ROLE_OPTIONS: RoleOption[] = [
   { value: 'client', label: 'Client', hint: 'Buyer. Places sew requests + marketplace orders.' },
-  { value: 'creator', label: 'Creator', hint: 'Tailor / designer. Takes commissions, runs a portfolio.' },
-  { value: 'seller', label: 'Seller', hint: 'Storefront vendor for fabric, ready-mades, accessories.' },
-  { value: 'curator', label: 'Curator', hint: 'Internal team. Ingests designs into the public library.' },
+  {
+    value: 'creator',
+    label: 'Creator',
+    hint: 'Tailor / designer. Takes commissions, runs a portfolio.',
+  },
+  {
+    value: 'seller',
+    label: 'Seller',
+    hint: 'Storefront vendor for fabric, ready-mades, accessories.',
+  },
+  {
+    value: 'curator',
+    label: 'Curator',
+    hint: 'Internal team. Ingests designs into the public library.',
+  },
 ];
 
 const name = ref('');
@@ -73,7 +85,9 @@ async function submit() {
     <form class="bg-white border border-line rounded-card p-6 grid gap-5" @submit.prevent="submit">
       <!-- Role picker -->
       <div>
-        <label class="block text-[11px] font-bold text-ink-3 tracking-wider uppercase mb-2">Role</label>
+        <label class="block text-[11px] font-bold text-ink-3 tracking-wider uppercase mb-2"
+          >Role</label
+        >
         <div class="grid grid-cols-2 gap-2">
           <button
             v-for="opt in ROLE_OPTIONS"
@@ -96,7 +110,9 @@ async function submit() {
       <!-- Identity -->
       <div class="grid grid-cols-2 gap-4">
         <div>
-          <label class="block text-[11px] font-bold text-ink-3 tracking-wider uppercase mb-1.5">Full name</label>
+          <label class="block text-[11px] font-bold text-ink-3 tracking-wider uppercase mb-1.5"
+            >Full name</label
+          >
           <input
             v-model="name"
             type="text"
@@ -105,7 +121,9 @@ async function submit() {
           />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-ink-3 tracking-wider uppercase mb-1.5">Email</label>
+          <label class="block text-[11px] font-bold text-ink-3 tracking-wider uppercase mb-1.5"
+            >Email</label
+          >
           <input
             v-model="email"
             type="email"
@@ -116,7 +134,9 @@ async function submit() {
       </div>
 
       <div>
-        <label class="block text-[11px] font-bold text-ink-3 tracking-wider uppercase mb-1.5">Location (optional)</label>
+        <label class="block text-[11px] font-bold text-ink-3 tracking-wider uppercase mb-1.5"
+          >Location (optional)</label
+        >
         <input
           v-model="location"
           type="text"
@@ -126,7 +146,9 @@ async function submit() {
       </div>
 
       <div>
-        <label class="block text-[11px] font-bold text-ink-3 tracking-wider uppercase mb-1.5">Notes (internal)</label>
+        <label class="block text-[11px] font-bold text-ink-3 tracking-wider uppercase mb-1.5"
+          >Notes (internal)</label
+        >
         <textarea
           v-model="notes"
           rows="3"
@@ -147,7 +169,11 @@ async function submit() {
           :disabled="!canSubmit"
           class="bg-gold text-navy-1 font-extrabold text-sm px-5 py-2 rounded-btn hover:bg-gold/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {{ submitting ? 'Creating…' : `Create ${ROLE_OPTIONS.find((r) => r.value === role)?.label.toLowerCase()}` }}
+          {{
+            submitting
+              ? 'Creating…'
+              : `Create ${ROLE_OPTIONS.find((r) => r.value === role)?.label.toLowerCase()}`
+          }}
         </button>
       </div>
     </form>

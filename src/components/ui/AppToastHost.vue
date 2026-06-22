@@ -17,7 +17,8 @@ const toneClass: Record<string, string> = {
 const iconFor: Record<string, string> = {
   info: 'M12 16v-4M12 8h.01',
   success: 'M20 6L9 17l-5-5',
-  warning: 'M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01',
+  warning:
+    'M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01',
   error: 'M18 6L6 18M6 6l12 12',
   coin: 'M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6',
 };
@@ -25,7 +26,9 @@ const iconFor: Record<string, string> = {
 
 <template>
   <Teleport to="body">
-    <div class="fixed left-0 right-0 bottom-[100px] z-[80] flex flex-col items-center gap-2 px-5 pointer-events-none">
+    <div
+      class="fixed left-0 right-0 bottom-[100px] z-[80] flex flex-col items-center gap-2 px-5 pointer-events-none"
+    >
       <TransitionGroup name="toast">
         <div
           v-for="t in toasts"

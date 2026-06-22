@@ -24,10 +24,7 @@ const id = computed(() => route.params.id as string);
 // Detail by route param — re-request when the id changes (param-to-param nav).
 // `detail()` throws RequestException(404) on a miss; the template's v-else
 // branch surfaces "not found" once loading settles and `fabric` is still null.
-const {
-  data: fabric,
-  loading,
-} = useWatcher(() => fabricsApi.detail(id.value), [id], {
+const { data: fabric, loading } = useWatcher(() => fabricsApi.detail(id.value), [id], {
   immediate: true,
 });
 
@@ -131,16 +128,23 @@ function confirmShip() {
         :alt="fabric.name"
         class="absolute inset-0 w-full h-full object-cover"
       />
-      <div class="absolute inset-0 mix-blend-multiply opacity-55" :style="{ background: fabric.swatch }" />
+      <div
+        class="absolute inset-0 mix-blend-multiply opacity-55"
+        :style="{ background: fabric.swatch }"
+      />
       <div
         class="absolute inset-x-0 bottom-0 px-5 pb-5 text-white z-10"
-        style="background: linear-gradient(transparent, rgba(13,27,42,0.8))"
+        style="background: linear-gradient(transparent, rgba(13, 27, 42, 0.8))"
       >
-        <div class="inline-block text-[9px] font-extrabold tracking-wider bg-white/20 backdrop-blur px-2 py-0.5 rounded-md uppercase">
+        <div
+          class="inline-block text-[9px] font-extrabold tracking-wider bg-white/20 backdrop-blur px-2 py-0.5 rounded-md uppercase"
+        >
           {{ fabric.category }}
         </div>
         <h1 class="text-[15px] font-medium leading-snug mt-2">{{ fabric.name }}</h1>
-        <div class="text-xs text-white/70 mt-1">by {{ fabric.sellerName }} · {{ fabric.sellerLocation }}</div>
+        <div class="text-xs text-white/70 mt-1">
+          by {{ fabric.sellerName }} · {{ fabric.sellerLocation }}
+        </div>
       </div>
     </section>
 
@@ -155,7 +159,13 @@ function confirmShip() {
         class="text-xs font-bold text-navy-4 hover:text-navy-1 flex items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-warm transition-colors"
         @click="copyId"
       >
-        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-navy-4 fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-3.5 h-3.5 stroke-navy-4 fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <rect x="9" y="9" width="13" height="13" rx="2" />
           <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
         </svg>
@@ -168,13 +178,21 @@ function confirmShip() {
       <div class="flex items-center justify-between mb-3">
         <div class="text-xs font-bold text-ink-2">Quantity ({{ fabric.unit }})</div>
         <div class="flex items-center gap-3">
-          <button type="button" class="w-8 h-8 rounded-full bg-warm grid place-items-center" @click="dec">
+          <button
+            type="button"
+            class="w-8 h-8 rounded-full bg-warm grid place-items-center"
+            @click="dec"
+          >
             <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-navy-1 fill-none" stroke-width="2.5">
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
           </button>
           <span class="font-extrabold text-lg w-6 text-center">{{ quantity }}</span>
-          <button type="button" class="w-8 h-8 rounded-full bg-navy-1 grid place-items-center" @click="inc">
+          <button
+            type="button"
+            class="w-8 h-8 rounded-full bg-navy-1 grid place-items-center"
+            @click="inc"
+          >
             <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-white fill-none" stroke-width="2.5">
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
@@ -192,8 +210,8 @@ function confirmShip() {
     <section class="px-5 pb-4">
       <h2 class="text-xs font-bold text-ink-3 tracking-wider mb-2">ABOUT THIS FABRIC</h2>
       <p class="text-sm text-ink-2 leading-relaxed">
-        Sourced from <strong class="text-ink-1">{{ fabric.sellerName }}</strong>
-        in {{ fabric.sellerLocation }}. Ships within 2–3 days to your creator or your address.
+        Sourced from <strong class="text-ink-1">{{ fabric.sellerName }}</strong> in
+        {{ fabric.sellerLocation }}. Ships within 2–3 days to your creator or your address.
       </p>
     </section>
 
@@ -225,7 +243,12 @@ function confirmShip() {
           </div>
         </button>
       </div>
-      <AppButton variant="primary" class="mt-4" :disabled="!chosenCreatorId || buying" @click="confirmShip">
+      <AppButton
+        variant="primary"
+        class="mt-4"
+        :disabled="!chosenCreatorId || buying"
+        @click="confirmShip"
+      >
         {{ buying ? 'Processing…' : `Pay & ship (${formatNaira(total)})` }}
       </AppButton>
     </AppBottomSheet>

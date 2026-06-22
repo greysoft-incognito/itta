@@ -126,7 +126,11 @@ function openRow(r: Row) {
         class="mt-3 pt-2.5 border-t border-line/50 w-full text-left text-[11px] text-ink-3 flex items-center gap-1.5 min-w-0 hover:text-navy-1 transition-colors"
         @click.stop="openPost(r.post.id)"
       >
-        <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-current fill-none flex-shrink-0" stroke-width="2">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-3 h-3 stroke-current fill-none flex-shrink-0"
+          stroke-width="2"
+        >
           <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
         </svg>
         <span class="truncate min-w-0">{{ r.post.body }}</span>

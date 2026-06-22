@@ -58,7 +58,10 @@ function open(item: RelatedItem) {
             loading="lazy"
             class="absolute inset-0 w-full h-full object-cover"
           />
-          <div class="absolute inset-0 mix-blend-multiply opacity-30" :style="{ background: item.swatch }" />
+          <div
+            class="absolute inset-0 mix-blend-multiply opacity-30"
+            :style="{ background: item.swatch }"
+          />
         </div>
         <div class="px-3 py-2.5">
           <div class="text-xs font-bold text-ink-1 truncate">{{ item.title }}</div>

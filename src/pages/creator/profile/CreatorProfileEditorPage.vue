@@ -118,7 +118,9 @@ const visibilityAdvice = computed(() => {
             stroke-linejoin="round"
           >
             <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
+            <path
+              d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"
+            />
           </svg>
         </RouterLink>
       </template>
@@ -143,7 +145,9 @@ const visibilityAdvice = computed(() => {
             </svg>
             {{ me.location ?? 'Nigeria' }}
           </div>
-          <div class="text-[10px] text-gold/80 font-bold tracking-wider mt-1">{{ me.fashionId }}</div>
+          <div class="text-[10px] text-gold/80 font-bold tracking-wider mt-1">
+            {{ me.fashionId }}
+          </div>
         </div>
         <TierBadge v-if="game.tierDef" :tier="game.tierDef" size="md" />
       </div>
@@ -200,7 +204,13 @@ const visibilityAdvice = computed(() => {
       class="bg-white border-b border-line/50 px-5 py-3.5 flex items-center gap-3 hover:bg-warm/40 transition-colors"
     >
       <span class="w-10 h-10 rounded-[14px] bg-teal-light grid place-items-center flex-shrink-0">
-        <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-teal fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          class="w-5 h-5 stroke-teal fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
           <rect x="2" y="6" width="20" height="12" rx="2" />
           <line x1="2" y1="10" x2="22" y2="10" />
           <line x1="6" y1="14" x2="10" y2="14" />
@@ -210,17 +220,26 @@ const visibilityAdvice = computed(() => {
         <div class="text-sm font-bold text-ink-1">Payouts</div>
         <div class="text-[11px] text-ink-3 mt-0.5">Withdraw earnings to your bank</div>
       </div>
-      <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-ink-3 fill-none" stroke-width="2.5" stroke-linecap="round">
+      <svg
+        viewBox="0 0 24 24"
+        class="w-4 h-4 stroke-ink-3 fill-none"
+        stroke-width="2.5"
+        stroke-linecap="round"
+      >
         <polyline points="9 18 15 12 9 6" />
       </svg>
     </RouterLink>
 
     <!-- Performance grid, full-bleed 2x2 quadrant. -->
-    <section class="grid grid-cols-2 bg-white border-b border-line/50 divide-x divide-y divide-line/50">
+    <section
+      class="grid grid-cols-2 bg-white border-b border-line/50 divide-x divide-y divide-line/50"
+    >
       <RouterLink to="/creator/reviews" class="dash-cell">
         <span class="dash-icon bg-gold-light text-gold-dark">
           <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true">
-            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" />
+            <path
+              d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"
+            />
           </svg>
         </span>
         <div class="dash-text">
@@ -232,8 +251,16 @@ const visibilityAdvice = computed(() => {
 
       <RouterLink to="/creator/jobs" class="dash-cell">
         <span class="dash-icon bg-teal-light text-teal">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 stroke-current fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"
+            />
           </svg>
         </span>
         <div class="dash-text">
@@ -244,9 +271,17 @@ const visibilityAdvice = computed(() => {
 
       <RouterLink to="/creator/requests" class="dash-cell">
         <span class="dash-icon bg-coral-light text-coral">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-current fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 stroke-current fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
             <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
-            <path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z" />
+            <path
+              d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"
+            />
           </svg>
         </span>
         <div class="dash-text">
@@ -257,7 +292,12 @@ const visibilityAdvice = computed(() => {
 
       <RouterLink to="/creator/listings" class="dash-cell">
         <span class="dash-icon bg-warm text-navy-1">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-current fill-none" stroke-width="2" stroke-linecap="round">
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 stroke-current fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
             <path d="M3 3h7v7H3z" />
             <path d="M14 3h7v7h-7z" />
             <path d="M14 14h7v7h-7z" />
@@ -267,7 +307,9 @@ const visibilityAdvice = computed(() => {
         <div class="dash-text">
           <span class="dash-label">Listings</span>
           <span class="dash-value">{{ designCount }}</span>
-          <span class="text-[10px] text-ink-3">{{ catalogCount }} catalog{{ catalogCount === 1 ? '' : 's' }}</span>
+          <span class="text-[10px] text-ink-3"
+            >{{ catalogCount }} catalog{{ catalogCount === 1 ? '' : 's' }}</span
+          >
         </div>
       </RouterLink>
     </section>

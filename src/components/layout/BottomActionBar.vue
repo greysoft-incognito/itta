@@ -65,7 +65,10 @@ const variantClass = computed(() => {
           ]"
           @click="$emit('click')"
         >
-          <span v-if="loading" class="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin" />
+          <span
+            v-if="loading"
+            class="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin"
+          />
           {{ label }}
         </button>
       </slot>

@@ -100,9 +100,7 @@ const roleLabel = computed(() => {
     <AppAvatar :name="auth.user.name" :src="auth.user.avatarUrl" size="md" tone="navy" />
     <div class="min-w-0 flex-1">
       <div class="text-sm font-bold text-ink-1 truncate">{{ auth.user.name }}</div>
-      <div class="text-[11px] text-ink-3 truncate">
-        {{ auth.user.email }} · {{ roleLabel }}
-      </div>
+      <div class="text-[11px] text-ink-3 truncate">{{ auth.user.email }} · {{ roleLabel }}</div>
     </div>
   </section>
 

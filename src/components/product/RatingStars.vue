@@ -52,10 +52,7 @@ const px = computed(() => (props.size === 'md' ? 16 : 12));
     >
       {{ value.toFixed(1) }}
     </span>
-    <span
-      v-if="count != null"
-      :class="['text-ink-3', size === 'md' ? 'text-xs' : 'text-[10.5px]']"
-    >
+    <span v-if="count != null" :class="['text-ink-3', size === 'md' ? 'text-xs' : 'text-[10.5px]']">
       ({{ count }})
     </span>
   </span>

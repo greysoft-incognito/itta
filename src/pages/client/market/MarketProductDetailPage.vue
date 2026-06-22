@@ -62,11 +62,9 @@ const related = computed<RelatedItem[]>(() =>
 // `'market'` is the right reviewable type for marketplace listings (fabric ones use
 // the same marketplace pipeline, so they're still reviewed as `'market'` here).
 // Returns `Paginated<Review>` — unwrap `.data` for the template's array prop.
-const { data: reviewsRes } = useWatcher(
-  () => productReviewsApi.list('market', id.value),
-  [id],
-  { immediate: true },
-);
+const { data: reviewsRes } = useWatcher(() => productReviewsApi.list('market', id.value), [id], {
+  immediate: true,
+});
 const reviews = computed(() => reviewsRes.value?.data ?? []);
 
 const quantity = ref(1);
@@ -108,7 +106,9 @@ const images = computed(() => {
 const quantityLabel = computed(() =>
   product.value?.kind === 'fabric' ? (product.value.unit ?? 'unit') : 'qty',
 );
-const needsSize = computed(() => product.value?.kind === 'ready-made' && !!product.value.sizes?.length);
+const needsSize = computed(
+  () => product.value?.kind === 'ready-made' && !!product.value.sizes?.length,
+);
 const total = computed(() => (product.value ? product.value.price * quantity.value : 0));
 const canBuy = computed(() => !needsSize.value || !!chosenSize.value);
 const ctaLabel = computed(() => {
@@ -144,7 +144,10 @@ const showAddressSheet = ref(false);
 
 function variantPayload(): Record<string, unknown> | null {
   return chosenVariant.value || chosenSize.value
-    ? { ...(chosenVariant.value ? { id: chosenVariant.value } : {}), ...(chosenSize.value ? { size: chosenSize.value } : {}) }
+    ? {
+        ...(chosenVariant.value ? { id: chosenVariant.value } : {}),
+        ...(chosenSize.value ? { size: chosenSize.value } : {}),
+      }
     : null;
 }
 
@@ -306,13 +309,21 @@ function confirmShip() {
       <div class="flex items-center justify-between mb-3">
         <div class="text-xs font-bold text-ink-2 capitalize">Quantity ({{ quantityLabel }})</div>
         <div class="flex items-center gap-3">
-          <button type="button" class="w-9 h-9 rounded-full bg-warm grid place-items-center" @click="dec">
+          <button
+            type="button"
+            class="w-9 h-9 rounded-full bg-warm grid place-items-center"
+            @click="dec"
+          >
             <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-navy-1 fill-none" stroke-width="2.5">
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
           </button>
           <span class="font-extrabold text-lg w-6 text-center tabular-nums">{{ quantity }}</span>
-          <button type="button" class="w-9 h-9 rounded-full bg-navy-1 grid place-items-center" @click="inc">
+          <button
+            type="button"
+            class="w-9 h-9 rounded-full bg-navy-1 grid place-items-center"
+            @click="inc"
+          >
             <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-white fill-none" stroke-width="2.5">
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
@@ -331,7 +342,8 @@ function confirmShip() {
       <h3 class="text-xs font-bold text-ink-3 tracking-wider mb-2">ABOUT</h3>
       <p class="text-sm text-ink-2 leading-relaxed">
         From <strong class="text-ink-1">{{ product.sellerName }}</strong
-        ><template v-if="product.sellerLocation"> in {{ product.sellerLocation }}</template>.
+        ><template v-if="product.sellerLocation"> in {{ product.sellerLocation }}</template
+        >.
         <template v-if="product.kind === 'fabric'"
           >Ships within 2–3 days to your creator or your address.</template
         >
@@ -352,12 +364,7 @@ function confirmShip() {
     <!-- Related -->
     <RelatedProductsRail :items="related" title="More like this" />
 
-    <BottomActionBar
-      :label="ctaLabel"
-      variant="primary"
-      :disabled="!canBuy"
-      @click="buy"
-    />
+    <BottomActionBar :label="ctaLabel" variant="primary" :disabled="!canBuy" @click="buy" />
 
     <!-- Ship-to sheet (fabric only) -->
     <AppBottomSheet
@@ -372,7 +379,9 @@ function confirmShip() {
           type="button"
           :class="[
             'flex items-center gap-3 p-3 rounded-card border-[1.5px] transition-colors text-left',
-            chosenCreatorId === f.id ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line hover:border-gold',
+            chosenCreatorId === f.id
+              ? 'border-navy-1 bg-navy-1/[0.03]'
+              : 'border-line hover:border-gold',
           ]"
           @click="chosenCreatorId = f.id"
         >
@@ -383,7 +392,12 @@ function confirmShip() {
           </div>
         </button>
       </div>
-      <AppButton variant="primary" class="mt-4" :disabled="!chosenCreatorId || buying" @click="confirmShip">
+      <AppButton
+        variant="primary"
+        class="mt-4"
+        :disabled="!chosenCreatorId || buying"
+        @click="confirmShip"
+      >
         {{ buying ? 'Processing…' : `Pay & ship (${formatNaira(total)})` }}
       </AppButton>
     </AppBottomSheet>

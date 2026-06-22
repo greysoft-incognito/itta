@@ -293,11 +293,7 @@ function stars(n: number) {
       </div>
     </HeroShell>
 
-    <ReportSheet
-      v-model="reportOpen"
-      :target-label="`${creator.name}`"
-      @submit="submitReport"
-    />
+    <ReportSheet v-model="reportOpen" :target-label="`${creator.name}`" @submit="submitReport" />
 
     <!-- Tabs -->
     <AppTabs

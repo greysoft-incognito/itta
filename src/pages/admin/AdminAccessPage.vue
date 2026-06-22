@@ -5,13 +5,18 @@ import { adminApi, type UserAccess } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
 
 const { data: roles } = useRequest(() => adminApi.roles(), { immediate: true, initialData: [] });
-const { data: permissions } = useRequest(() => adminApi.permissions(), { immediate: true, initialData: [] });
+const { data: permissions } = useRequest(() => adminApi.permissions(), {
+  immediate: true,
+  initialData: [],
+});
 
 // Per-user access lookup.
 const userId = ref('');
 const access = ref<UserAccess | null>(null);
 
-const { send: fetchAccess } = useRequest((id: string) => adminApi.userAccess(id), { immediate: false })
+const { send: fetchAccess } = useRequest((id: string) => adminApi.userAccess(id), {
+  immediate: false,
+})
   .onSuccess((event) => {
     access.value = event.data;
   })
@@ -19,14 +24,14 @@ const { send: fetchAccess } = useRequest((id: string) => adminApi.userAccess(id)
     access.value = null;
   });
 
-function lookup (): void {
+function lookup(): void {
   const id = userId.value.trim();
   if (id) {
     fetchAccess(id);
   }
 }
 
-function refreshAccess (): void {
+function refreshAccess(): void {
   if (access.value) {
     fetchAccess(access.value.userId);
   }
@@ -44,7 +49,7 @@ const { run: revokeRole } = useAdminAction(
   refreshAccess,
 );
 
-function toggleRole (roleKey: string): void {
+function toggleRole(roleKey: string): void {
   if (!access.value) {
     return;
   }
@@ -79,15 +84,22 @@ function toggleRole (roleKey: string): void {
           placeholder="User id…"
           class="flex-1 max-w-sm bg-white border border-line rounded-btn px-3 py-2 text-sm"
         />
-        <button class="bg-navy-1 text-white text-sm font-bold px-4 py-2 rounded-btn" @click="lookup">
+        <button
+          class="bg-navy-1 text-white text-sm font-bold px-4 py-2 rounded-btn"
+          @click="lookup"
+        >
           Look up
         </button>
       </div>
 
       <div v-if="access" class="bg-white border border-line rounded-card p-4 grid gap-3">
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-ink-3 mb-1">Effective permissions</div>
-          <div class="text-[12px] font-mono text-ink-2">{{ access.grants.join(', ') || 'none' }}</div>
+          <div class="text-[11px] uppercase tracking-wider text-ink-3 mb-1">
+            Effective permissions
+          </div>
+          <div class="text-[12px] font-mono text-ink-2">
+            {{ access.grants.join(', ') || 'none' }}
+          </div>
         </div>
         <div>
           <div class="text-[11px] uppercase tracking-wider text-ink-3 mb-1">Roles</div>

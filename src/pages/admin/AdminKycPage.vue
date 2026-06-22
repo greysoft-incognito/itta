@@ -10,14 +10,26 @@ import AdminModal from '@/components/admin/AdminModal.vue';
 const status = ref('pending');
 
 const router = useRouter();
-function open (id: string) { void router.push('/admin/kyc/' + id); }
+function open(id: string) {
+  void router.push('/admin/kyc/' + id);
+}
 
-const { data: rows, loading, page, pageCount, total, pageSize, fetching, reload } = usePagination(
-  (page, pageSize) => adminApi.kycList({
-    page,
-    perPage: pageSize,
-    status: status.value || undefined,
-  }),
+const {
+  data: rows,
+  loading,
+  page,
+  pageCount,
+  total,
+  pageSize,
+  fetching,
+  reload,
+} = usePagination(
+  (page, pageSize) =>
+    adminApi.kycList({
+      page,
+      perPage: pageSize,
+      status: status.value || undefined,
+    }),
   {
     data: (res) => res.data,
     total: (res) => res.meta.total,
@@ -42,12 +54,12 @@ const { run: reject } = useAdminAction(
 const rejectingId = ref<string | null>(null);
 const rejectReason = ref('');
 
-function openReject (id: string): void {
+function openReject(id: string): void {
   rejectingId.value = id;
   rejectReason.value = '';
 }
 
-function confirmReject (): void {
+function confirmReject(): void {
   const id = rejectingId.value;
   const reason = rejectReason.value.trim();
   if (!id || !reason) {
@@ -81,14 +93,21 @@ function confirmReject (): void {
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
-          <tr v-for="k in rows" :key="k.id" class="hover:bg-warm/40 cursor-pointer" @click="open(k.id)">
+          <tr
+            v-for="k in rows"
+            :key="k.id"
+            class="hover:bg-warm/40 cursor-pointer"
+            @click="open(k.id)"
+          >
             <td class="px-4 py-2.5 font-semibold text-ink-1">{{ k.legalName ?? '—' }}</td>
             <td class="px-4 py-2.5 text-[11px] text-ink-3">{{ k.ownerType }}</td>
             <td class="px-4 py-2.5 text-ink-2">{{ k.tier }}</td>
             <td class="px-4 py-2.5 text-ink-2">{{ k.status }}</td>
             <td class="px-4 py-2.5 text-right whitespace-nowrap" @click.stop>
               <button class="text-xs font-bold text-teal" @click="approve(k.id)">Approve</button>
-              <button class="text-xs font-bold text-coral ml-3" @click="openReject(k.id)">Reject</button>
+              <button class="text-xs font-bold text-coral ml-3" @click="openReject(k.id)">
+                Reject
+              </button>
             </td>
           </tr>
           <tr v-if="!rows.length && !loading">
@@ -98,7 +117,13 @@ function confirmReject (): void {
       </table>
     </div>
 
-    <AdminPagination v-model:page="page" :page-count="pageCount" :total="total" :page-size="pageSize" :disabled="fetching" />
+    <AdminPagination
+      v-model:page="page"
+      :page-count="pageCount"
+      :total="total"
+      :page-size="pageSize"
+      :disabled="fetching"
+    />
 
     <AdminModal
       :model-value="rejectingId !== null"
@@ -113,7 +138,9 @@ function confirmReject (): void {
         class="w-full bg-white border border-line rounded-btn px-3 py-2 text-sm"
       />
       <div class="flex justify-end gap-2 mt-4">
-        <button class="text-sm font-bold text-ink-3 px-3 py-2" @click="rejectingId = null">Cancel</button>
+        <button class="text-sm font-bold text-ink-3 px-3 py-2" @click="rejectingId = null">
+          Cancel
+        </button>
         <button
           :disabled="!rejectReason.trim()"
           class="bg-coral text-white text-sm font-bold px-4 py-2 rounded-btn disabled:opacity-50"

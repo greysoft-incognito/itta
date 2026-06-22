@@ -184,56 +184,139 @@ onMounted(() => {
             />
             <g>
               <circle cx="70" cy="220" r="14" fill="#1D9E75" />
-              <path d="M64 220 L68 224 L76 215" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path
+                d="M64 220 L68 224 L76 215"
+                stroke="white"
+                stroke-width="3"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </g>
             <g>
               <circle cx="120" cy="160" r="14" fill="#1D9E75" />
-              <path d="M114 160 L118 164 L126 155" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" />
+              <path
+                d="M114 160 L118 164 L126 155"
+                stroke="white"
+                stroke-width="3"
+                fill="none"
+                stroke-linecap="round"
+              />
             </g>
             <g>
               <circle cx="170" cy="200" r="14" fill="#1D9E75" />
-              <path d="M164 200 L168 204 L176 195" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" />
+              <path
+                d="M164 200 L168 204 L176 195"
+                stroke="white"
+                stroke-width="3"
+                fill="none"
+                stroke-linecap="round"
+              />
             </g>
             <circle cx="230" cy="100" r="18" fill="#C9A84C" />
-            <circle cx="230" cy="100" r="26" fill="none" stroke="#C9A84C" stroke-width="2" opacity="0.4" />
+            <circle
+              cx="230"
+              cy="100"
+              r="26"
+              fill="none"
+              stroke="#C9A84C"
+              stroke-width="2"
+              opacity="0.4"
+            />
             <circle cx="260" cy="60" r="10" fill="white" stroke="#E0DDD5" stroke-width="3" />
             <path d="M240 85 L270 50" stroke="#0D1B2A" stroke-width="3" stroke-linecap="round" />
             <circle cx="240" cy="85" r="3" fill="#0D1B2A" />
           </svg>
 
           <!-- Slide 3, bids -->
-          <svg
-            v-else
-            viewBox="0 0 320 320"
-            class="relative w-[88%] h-[88%]"
-            aria-hidden="true"
-          >
+          <svg v-else viewBox="0 0 320 320" class="relative w-[88%] h-[88%]" aria-hidden="true">
             <circle cx="160" cy="160" r="120" fill="#FFF0EE" opacity="0.6" />
             <g transform="rotate(-8 130 130)">
-              <rect x="60" y="80" width="160" height="80" rx="16" fill="white" stroke="#E0DDD5" stroke-width="2" />
+              <rect
+                x="60"
+                y="80"
+                width="160"
+                height="80"
+                rx="16"
+                fill="white"
+                stroke="#E0DDD5"
+                stroke-width="2"
+              />
               <circle cx="80" cy="105" r="11" fill="#F5EDD4" />
               <rect x="100" y="98" width="60" height="6" rx="3" fill="#3A4A5C" />
               <rect x="100" y="110" width="40" height="5" rx="2.5" fill="#7A8A9C" />
               <rect x="172" y="98" width="36" height="14" rx="4" fill="#F5EDD4" />
-              <text x="190" y="109" font-size="10" fill="#8A7233" font-weight="700" text-anchor="middle">12k</text>
+              <text
+                x="190"
+                y="109"
+                font-size="10"
+                fill="#8A7233"
+                font-weight="700"
+                text-anchor="middle"
+              >
+                12k
+              </text>
             </g>
             <g transform="rotate(6 160 170)">
-              <rect x="80" y="135" width="170" height="84" rx="16" fill="white" stroke="#E0DDD5" stroke-width="2" />
+              <rect
+                x="80"
+                y="135"
+                width="170"
+                height="84"
+                rx="16"
+                fill="white"
+                stroke="#E0DDD5"
+                stroke-width="2"
+              />
               <circle cx="100" cy="161" r="12" fill="#E1F5EE" />
               <rect x="122" y="153" width="68" height="6" rx="3" fill="#3A4A5C" />
               <rect x="122" y="165" width="46" height="5" rx="2.5" fill="#7A8A9C" />
               <rect x="200" y="153" width="38" height="14" rx="4" fill="#E1F5EE" />
-              <text x="219" y="164" font-size="10" fill="#1D9E75" font-weight="700" text-anchor="middle">15k</text>
+              <text
+                x="219"
+                y="164"
+                font-size="10"
+                fill="#1D9E75"
+                font-weight="700"
+                text-anchor="middle"
+              >
+                15k
+              </text>
             </g>
             <g>
-              <rect x="70" y="200" width="180" height="88" rx="18" fill="white" stroke="#E85D4A" stroke-width="3" />
+              <rect
+                x="70"
+                y="200"
+                width="180"
+                height="88"
+                rx="18"
+                fill="white"
+                stroke="#E85D4A"
+                stroke-width="3"
+              />
               <circle cx="92" cy="228" r="13" fill="#FFF0EE" />
               <rect x="114" y="220" width="74" height="7" rx="3.5" fill="#0A0F1A" />
               <rect x="114" y="234" width="52" height="6" rx="3" fill="#7A8A9C" />
               <rect x="198" y="219" width="42" height="16" rx="5" fill="#E85D4A" />
-              <text x="219" y="232" font-size="11" fill="white" font-weight="800" text-anchor="middle">10k</text>
+              <text
+                x="219"
+                y="232"
+                font-size="11"
+                fill="white"
+                font-weight="800"
+                text-anchor="middle"
+              >
+                10k
+              </text>
               <circle cx="232" cy="200" r="14" fill="#E85D4A" />
-              <path d="M226 200 L230 204 L238 195" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <path
+                d="M226 200 L230 204 L238 195"
+                stroke="white"
+                stroke-width="3"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </g>
           </svg>
         </div>
@@ -250,7 +333,9 @@ onMounted(() => {
           >
             {{ s.eyebrow }}
           </div>
-          <h1 class="font-display text-3xl font-extrabold text-ink-1 leading-[1.1] whitespace-pre-line">
+          <h1
+            class="font-display text-3xl font-extrabold text-ink-1 leading-[1.1] whitespace-pre-line"
+          >
             {{ s.title }}
           </h1>
           <p class="text-sm text-ink-2 mt-4 leading-relaxed">{{ s.body }}</p>

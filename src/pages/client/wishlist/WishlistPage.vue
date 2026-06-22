@@ -76,7 +76,9 @@ const tabs = [
 </script>
 
 <template>
-  <section class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between">
+  <section
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+  >
     <BackButton fallback="/client/profile" />
     <h1 class="text-base font-bold text-ink-1">Wishlist</h1>
     <span class="w-9 h-9" />
@@ -110,7 +112,11 @@ const tabs = [
     />
     <div v-else class="grid grid-cols-2 gap-3 stagger">
       <div v-for="d in savedDesigns" :key="d.id" class="cursor-pointer" @click="openDesign(d.id)">
-        <DesignCard :design="d" class="!w-full !h-[260px]" @toggle-bookmark="wishlist.toggleDesign" />
+        <DesignCard
+          :design="d"
+          class="!w-full !h-[260px]"
+          @toggle-bookmark="wishlist.toggleDesign"
+        />
       </div>
     </div>
   </section>
@@ -131,12 +137,22 @@ const tabs = [
         @click="openFabric(f.listingId)"
       >
         <div class="h-[110px] relative overflow-hidden bg-warm">
-          <img :src="squareImage(`fabric-${f.id}`)" :alt="f.name" loading="lazy" class="absolute inset-0 w-full h-full object-cover" />
-          <div class="absolute inset-0 mix-blend-multiply opacity-60" :style="{ background: f.swatch }" />
+          <img
+            :src="squareImage(`fabric-${f.id}`)"
+            :alt="f.name"
+            loading="lazy"
+            class="absolute inset-0 w-full h-full object-cover"
+          />
+          <div
+            class="absolute inset-0 mix-blend-multiply opacity-60"
+            :style="{ background: f.swatch }"
+          />
         </div>
         <div class="px-3 py-2.5">
           <div class="text-xs font-bold text-ink-1 truncate">{{ f.name }}</div>
-          <div class="text-[11px] font-extrabold text-navy-1 mt-0.5">{{ formatNaira(f.pricePerUnit) }}</div>
+          <div class="text-[11px] font-extrabold text-navy-1 mt-0.5">
+            {{ formatNaira(f.pricePerUnit) }}
+          </div>
         </div>
       </article>
     </div>

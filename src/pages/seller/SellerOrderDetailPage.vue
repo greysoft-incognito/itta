@@ -20,10 +20,11 @@ const ui = useUiStore();
 
 const orderId = computed(() => route.params.id as string);
 
-const { data: orderRes, loading, send: refresh } = useRequest(
-  () => sellerOrdersApi.detail(orderId.value),
-  { immediate: true },
-);
+const {
+  data: orderRes,
+  loading,
+  send: refresh,
+} = useRequest(() => sellerOrdersApi.detail(orderId.value), { immediate: true });
 const order = computed(() => orderRes.value ?? null);
 
 const showShipSheet = ref(false);
@@ -107,12 +108,8 @@ function goDispute() {
   <template v-else-if="order">
     <!-- Order meta -->
     <section class="bg-white border-b border-line/50 px-5 py-4">
-      <div class="font-display text-lg text-ink-1 truncate">
-        Order {{ order.id.slice(-8) }}
-      </div>
-      <div class="text-[11px] text-ink-3 mt-0.5">
-        Placed {{ formatTimeAgo(order.createdAt) }}
-      </div>
+      <div class="font-display text-lg text-ink-1 truncate">Order {{ order.id.slice(-8) }}</div>
+      <div class="text-[11px] text-ink-3 mt-0.5">Placed {{ formatTimeAgo(order.createdAt) }}</div>
     </section>
 
     <!-- Items -->
@@ -165,11 +162,7 @@ function goDispute() {
     <section class="px-5 py-5 mt-2">
       <h2 class="text-sm font-bold text-ink-1 mb-3">Fulfilment</h2>
       <ol class="relative">
-        <li
-          v-for="(s, i) in stageMap"
-          :key="s.stage"
-          class="relative pl-10 pb-5 last:pb-0"
-        >
+        <li v-for="(s, i) in stageMap" :key="s.stage" class="relative pl-10 pb-5 last:pb-0">
           <span
             v-if="i < stageMap.length - 1"
             :class="[
@@ -224,12 +217,7 @@ function goDispute() {
       class="sticky bottom-0 bg-white border-t border-line px-5 py-3"
       style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom))"
     >
-      <AppButton
-        variant="primary"
-        class="w-full"
-        :loading="acting"
-        @click="advance(nextStage)"
-      >
+      <AppButton variant="primary" class="w-full" :loading="acting" @click="advance(nextStage)">
         {{ ctaLabel }}
       </AppButton>
     </section>

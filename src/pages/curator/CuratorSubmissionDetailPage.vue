@@ -73,7 +73,12 @@ function statusTone(s: CuratorSubmission['status']): string {
           aria-label="Open photo"
           @click="openViewer(i)"
         >
-          <img :src="src" :alt="submission.title" loading="lazy" class="w-full h-full object-cover" />
+          <img
+            :src="src"
+            :alt="submission.title"
+            loading="lazy"
+            class="w-full h-full object-cover"
+          />
         </button>
       </div>
     </section>
@@ -89,9 +94,16 @@ function statusTone(s: CuratorSubmission['status']): string {
             {{ submission.designerName }} · {{ submission.category }}
             <span v-if="submission.subCategory"> · {{ submission.subCategory }}</span>
           </p>
-          <p class="text-[10px] text-ink-3 mt-1">Submitted {{ formatTimeAgo(submission.createdAt) }}</p>
+          <p class="text-[10px] text-ink-3 mt-1">
+            Submitted {{ formatTimeAgo(submission.createdAt) }}
+          </p>
         </div>
-        <span :class="['text-[9px] font-extrabold px-2 py-1 rounded-md tracking-wider', statusTone(submission.status)]">
+        <span
+          :class="[
+            'text-[9px] font-extrabold px-2 py-1 rounded-md tracking-wider',
+            statusTone(submission.status),
+          ]"
+        >
           {{ submission.status.toUpperCase() }}
         </span>
       </div>

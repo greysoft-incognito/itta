@@ -21,6 +21,5 @@ export const reportsApi = {
     }),
 
   // GET /me/reports — the user's own reports, newest first.
-  list: (page?: PageParams) =>
-    alova.Get<Paginated<Report>>('/me/reports', { params: page }),
+  list: (page?: PageParams) => alova.Get<Paginated<Report>>('/me/reports', { params: page }),
 };

@@ -61,7 +61,13 @@ function openPost(id: string) {
       gradient="linear-gradient(160deg, #0d1b2a, #1b2d45 55%, #2e4057)"
     >
       <div class="flex items-center gap-4">
-        <AppAvatar :src="client.avatarUrl" :name="client.name" size="xl" tone="gold" shape="square" />
+        <AppAvatar
+          :src="client.avatarUrl"
+          :name="client.name"
+          size="xl"
+          tone="gold"
+          shape="square"
+        />
         <div class="min-w-0 flex-1">
           <h1 class="font-display text-2xl font-extrabold truncate">{{ client.name }}</h1>
           <div class="text-[11px] text-white/55 mt-0.5 flex items-center gap-1.5">
@@ -88,7 +94,9 @@ function openPost(id: string) {
           <div class="text-[9px] text-white/50 font-semibold tracking-wider">POSTS</div>
         </div>
         <div class="text-center border-l border-white/10">
-          <div class="text-lg font-extrabold font-display">{{ isSelf ? wishlist.followingCount : ', ' }}</div>
+          <div class="text-lg font-extrabold font-display">
+            {{ isSelf ? wishlist.followingCount : ', ' }}
+          </div>
           <div class="text-[9px] text-white/50 font-semibold tracking-wider">FOLLOWING</div>
         </div>
       </div>
@@ -117,7 +125,13 @@ function openPost(id: string) {
     <section class="px-5 py-5">
       <h2 class="text-sm font-bold text-ink-1 mb-3">Public posts</h2>
       <div v-if="posts.length" class="grid gap-2.5">
-        <SewPostCard v-for="p in posts" :key="p.id" :post="p" variant="full" @click="openPost(p.id)" />
+        <SewPostCard
+          v-for="p in posts"
+          :key="p.id"
+          :post="p"
+          variant="full"
+          @click="openPost(p.id)"
+        />
       </div>
       <AppEmptyState
         v-else

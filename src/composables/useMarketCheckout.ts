@@ -12,18 +12,26 @@ import { useUiStore } from '@/stores/ui';
  * later from the purchase page ("Pay now"). `busy` covers both the create and pay
  * phases so a single buy button can disable cleanly.
  */
-export function useMarketCheckout () {
+export function useMarketCheckout() {
   const ui = useUiStore();
   const router = useRouter();
   const { busy: payBusy, checkout } = usePaystackCheckout();
   const placing = ref(false);
   const busy = computed(() => placing.value || payBusy.value);
 
-  const { send: createOrders } = useRequest((body: CheckoutBody) => marketplaceOrdersApi.checkout(body), { immediate: false });
-  const { send: startPay } = useRequest((orderId: string) => marketplaceOrdersApi.pay(orderId), { immediate: false });
-  const { send: verifyPay } = useRequest((reference: string) => marketplaceOrdersApi.verifyPayment(reference), { immediate: false });
+  const { send: createOrders } = useRequest(
+    (body: CheckoutBody) => marketplaceOrdersApi.checkout(body),
+    { immediate: false },
+  );
+  const { send: startPay } = useRequest((orderId: string) => marketplaceOrdersApi.pay(orderId), {
+    immediate: false,
+  });
+  const { send: verifyPay } = useRequest(
+    (reference: string) => marketplaceOrdersApi.verifyPayment(reference),
+    { immediate: false },
+  );
 
-  async function buy (body: CheckoutBody): Promise<void> {
+  async function buy(body: CheckoutBody): Promise<void> {
     placing.value = true;
     let orderId: string;
     try {
@@ -50,7 +58,10 @@ export function useMarketCheckout () {
       },
       async (reference) => {
         const result = await verifyPay(reference);
-        ui.toast(result.paid ? 'Payment confirmed 🎉' : 'Payment is processing…', result.paid ? 'success' : 'info');
+        ui.toast(
+          result.paid ? 'Payment confirmed 🎉' : 'Payment is processing…',
+          result.paid ? 'success' : 'info',
+        );
         await router.push(`/purchases/${orderId}`);
       },
     );
