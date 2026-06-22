@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// Explicit name so KeepAlive in ClientLayout can match this root tab and
+// preserve its state when switching to a sibling tab and back.
+defineOptions({ name: 'HomePage' });
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRequest } from '@/services/alova';
 import { RouterLink, useRouter } from 'vue-router';
@@ -37,9 +40,12 @@ import { useGamificationStore } from '@/stores/gamification';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { completionPercent } from '@/data/measurements-mock';
 import { formatTimeAgo } from '@/utils/format';
+import { squareImage } from '@/utils/images';
 import { resolveActivityHref } from '@/utils/activity-href';
 import { filterByContentPref } from '@/utils/content-pref';
-import type { ActivityEvent, Client } from '@/types/domain';
+import type { ActivityEvent, Client, MarketKind } from '@/types/domain';
+import CategoryHero from '@/components/domain/CategoryHero.vue';
+import { marketSubCategories } from '@/data/landing-content';
 import { commonMarketplaceCategories } from '@/data/classifications';
 
 const router = useRouter();
@@ -136,8 +142,18 @@ onBeforeUnmount(() => {
 function goToCreator(id: string) {
   void router.push(`/creators/${id}`);
 }
-function goToDesign(id: string) {
-  void router.push(`/designs/${id}`);
+function goToDesign(d: { id: string; isPremium?: boolean }) {
+  // Premium designs are access-gated server-side: the backend returns 404 on
+  // /designs/:id when the viewer isn't an Itta Plus subscriber, which would
+  // dump them on the page's "Design not found" fallback. Catch it here and
+  // route to the subscription upsell instead.
+  const client = auth.user as Client | null;
+  if (d.isPremium && !client?.plusSubscriber) {
+    ui.toast('This design is for Itta Plus members', 'info');
+    void router.push('/settings/subscription');
+    return;
+  }
+  void router.push(`/designs/${d.id}`);
 }
 function goToFabric(listingId?: string) {
   // Fabrics open via their marketplace listing, not their own (listable) id.
@@ -163,10 +179,99 @@ const designsWithBookmark = computed(() =>
 );
 
 const topCreators = computed(() => creators.value);
+
+// Top-level home tabs. The chip strip sits sticky under the search bar;
+// switching off "Explore" swaps the whole body to that filter's marketplace
+// feed. Three kinds + a curated mix of sub-categories for browsing depth.
+interface HomeTab {
+  key: string;
+  label: string;
+  kind?: MarketKind;
+  category?: string;
+}
+const HOME_TABS: HomeTab[] = [
+  { key: 'explore', label: 'Explore' },
+  { key: 'ready-made', label: 'Ready-made', kind: 'ready-made' },
+  { key: 'agbada', label: 'Agbada', category: 'Agbada' },
+  { key: 'senator', label: 'Senator', category: 'Senator' },
+  { key: 'kaftan', label: 'Kaftan', category: 'Kaftan' },
+  { key: 'gown', label: 'Gowns', category: 'Gown' },
+  { key: 'fabric', label: 'Fabrics', kind: 'fabric' },
+  { key: 'ankara', label: 'Ankara', category: 'ankara' },
+  { key: 'aso-oke', label: 'Aso-Oke', category: 'aso-oke' },
+  { key: 'lace', label: 'Lace', category: 'lace' },
+  { key: 'accessory', label: 'Accessories', kind: 'accessory' },
+  { key: 'gele', label: 'Gele', category: 'Gele' },
+  { key: 'bags', label: 'Bags', category: 'Bags' },
+  { key: 'shoes', label: 'Shoes', category: 'Shoes' },
+];
+const activeTab = ref<string>('explore');
+const activeTabDef = computed<HomeTab>(
+  () => HOME_TABS.find((t) => t.key === activeTab.value) ?? HOME_TABS[0]!,
+);
+const isExploreTab = computed(() => activeTab.value === 'explore');
+
+// Sub-category filter, scoped per-tab. Reset to "All" when the user
+// jumps to a different tab so the new section opens clean.
+const activeSub = ref<string>('');
+
+// Sub-pills shown below the hero. Kind-level tabs draw from the existing
+// SUB_CATEGORIES (Agbada, Senator, Ankara, etc.). Sub-category tabs already
+// carry their own filter so they get no further pills.
+const heroSubs = computed<string[]>(() => {
+  if (!activeTabDef.value.kind) return [];
+  return marketSubCategories(activeTabDef.value.kind);
+});
+
+// Tab-specific hero copy. Keeps the feed feeling editorial rather than
+// just "products in {category}". Fall through to a generic phrase if the
+// tab key isn't in the map.
+const HERO_COPY: Record<string, { caption: string; title: string }> = {
+  'ready-made': { caption: 'Daily deals', title: 'Ready to wear, ready to ship' },
+  'agbada': { caption: 'Signature', title: 'Agbada classics' },
+  'senator': { caption: 'Tailored', title: 'Senator suits, modern cut' },
+  'kaftan': { caption: 'Comfort', title: 'Kaftan, breathable luxury' },
+  'gown': { caption: 'Occasion', title: 'Statement gowns' },
+  'fabric': { caption: 'By the yard', title: 'Fabrics for your sew' },
+  'ankara': { caption: 'Bold prints', title: 'Ankara, every season' },
+  'aso-oke': { caption: 'Heritage', title: 'Aso-Oke, woven in Nigeria' },
+  'lace': { caption: 'Premium', title: 'Lace for the occasion' },
+  'accessory': { caption: 'Finish the look', title: 'Caps, beads, bags & more' },
+  'gele': { caption: 'Headwrap', title: 'Gele, statement crowns' },
+  'bags': { caption: 'Carry it well', title: 'Bags for every outfit' },
+  'shoes': { caption: 'Step out', title: 'Shoes that finish the fit' },
+};
+const heroForTab = computed(() => {
+  const c = HERO_COPY[activeTab.value];
+  return c ?? { caption: 'Shop', title: activeTabDef.value.label };
+});
+
+// The HomeExplore feed reads kind + category. The sub-pill, when set,
+// trumps a tab-level category (sub is the more specific filter).
+const effectiveCategory = computed(() => activeSub.value || activeTabDef.value.category);
+
+// Track the previous tab's index so the transition can pick a direction —
+// swiping to a right-side tab slides the new body in from the right; to a
+// left-side tab, from the left. Subtle, but matches the user mental model
+// of "moving along the tab row".
+const prevTabIndex = ref(0);
+const slideDirection = ref<'left' | 'right'>('right');
+function switchTab(key: string) {
+  const nextIndex = HOME_TABS.findIndex((t) => t.key === key);
+  if (nextIndex === -1 || key === activeTab.value) return;
+  slideDirection.value = nextIndex > prevTabIndex.value ? 'right' : 'left';
+  prevTabIndex.value = nextIndex;
+  activeTab.value = key;
+  // Reset the sub-pill so the new section opens to "All" rather than
+  // carrying over the previous tab's selection.
+  activeSub.value = '';
+}
 </script>
 
 <template>
-  <!-- Header (scrolls away) -->
+  <!-- Header (scrolls away). Naked white on white — no border, no shadow.
+       Bell sits without a chip background so it reads like an icon, not a
+       button, matching the rest of the home chrome. -->
   <header
     class="px-5 pb-2.5 flex items-center justify-between bg-white"
     style="padding-top: max(0.75rem, env(safe-area-inset-top))"
@@ -174,29 +279,88 @@ const topCreators = computed(() => creators.value);
     <AppLogo tone="dark" :height="32" />
     <RouterLink
       to="/client/notifications"
-      class="relative w-9 h-9 rounded-full bg-warm grid place-items-center hover:bg-gold-light text-navy-1"
+      class="relative w-9 h-9 grid place-items-center text-navy-1 hover:text-gold-dark transition-colors"
       aria-label="Notifications"
     >
-      <IconBell :size="16" />
+      <IconBell :size="18" />
       <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-coral border-2 border-white" />
     </RouterLink>
   </header>
 
-  <!-- Search bar, snaps at top once you scroll past the header -->
-  <div class="sticky top-0 z-40 bg-white pt-2 pb-3">
-    <div
-      class="mx-5 bg-warm border-[1.5px] border-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 cursor-pointer transition-colors hover:border-gold hover:bg-gold-light"
-      @click="goToSearch"
-    >
-      <IconSearch :size="16" class="text-ink-3" />
-      <span class="text-xs text-ink-3 flex-1">Search creators, designs, fabrics…</span>
-      <span
-        class="text-[9px] font-extrabold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
-        >FASHION ID</span
+  <!-- Sticky top stack: search bar + tab strip live in a SINGLE sticky
+       container so they share one continuous bg-white surface. Two stacked
+       sticky elements (top-0 + top-[60px]) hairline a faint seam where they
+       meet because the browser composites them on separate layers; one
+       container collapses that seam. Both pin together when scrolling — the
+       outer container is what's sticky, the inner children just stack. -->
+  <div class="sticky top-0 z-40 bg-white">
+    <div class="pt-2 pb-2">
+      <div
+        class="mx-5 bg-warm border-[1.5px] border-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 cursor-pointer transition-colors hover:border-gold hover:bg-gold-light"
+        @click="goToSearch"
       >
+        <IconSearch :size="16" class="text-ink-3" />
+        <span class="text-xs text-ink-3 flex-1">Search creators, designs, fabrics…</span>
+        <span
+          class="text-[9px] font-extrabold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
+          >FASHION ID</span
+        >
+      </div>
     </div>
+
+    <!-- Top-level tab strip: Explore (full home) / Ready-made / Fabrics /
+         Accessories. Switching off "Explore" replaces the body below with
+         that category's marketplace feed. -->
+    <nav aria-label="Home sections">
+      <div class="flex gap-5 px-5 pt-1 pb-1 overflow-x-auto no-scrollbar">
+        <button
+          v-for="t in HOME_TABS"
+          :key="t.key"
+          type="button"
+          :class="[
+            'shrink-0 whitespace-nowrap text-sm font-semibold transition-colors',
+            activeTab === t.key ? 'text-ink-1' : 'text-ink-3 hover:text-ink-2',
+          ]"
+          @click="switchTab(t.key)"
+        >
+          {{ t.label }}
+        </button>
+      </div>
+    </nav>
   </div>
 
+  <!-- Tab body with a slide transition on switch. The keyed wrapper makes
+       Vue treat each tab as a fresh mount, so the transition runs every
+       time activeTab changes. Direction picked from slideDirection so the
+       new body slides in from the side of the chip you tapped. -->
+  <Transition
+    :name="slideDirection === 'right' ? 'tab-slide-right' : 'tab-slide-left'"
+    mode="out-in"
+  >
+    <div :key="activeTab">
+      <!-- Category-tab body: hero + filled sub-pill row + product feed.
+           Sub-pills only render for kind-level tabs (they're the only
+           ones with a meaningful secondary axis). Sub-category tabs
+           (Agbada, Lace, etc.) already carry their own filter and skip
+           the pill row. -->
+      <template v-if="!isExploreTab">
+        <CategoryHero
+          v-model="activeSub"
+          :tab-key="activeTab"
+          :caption="heroForTab.caption"
+          :title="heroForTab.title"
+          :subs="heroSubs"
+          :kind="activeTabDef.kind"
+        />
+        <HomeExplore
+          :kind="activeTabDef.kind"
+          :category="effectiveCategory"
+        />
+      </template>
+
+      <!-- Explore tab: the full curated home with the marketplace mixed
+           feed at the tail as "More to love". -->
+      <template v-else>
   <!-- Hero carousel, swipeable, clickable, no arrows -->
   <HomeHeroCarousel :slides="heroSlides" class="mb-3" />
 
@@ -271,7 +435,7 @@ const topCreators = computed(() => creators.value);
        edges. Internal px-5 aligns content with the rest of the page. -->
   <RouterLink
     to="/marketplace"
-    class="block mb-4 px-5 py-4 relative overflow-hidden flex items-center gap-3.5 text-white transition-transform active:scale-[0.99]"
+    class="flex mb-4 px-5 py-4 relative overflow-hidden items-center gap-3.5 text-white transition-transform active:scale-[0.99]"
     style="background: linear-gradient(135deg, #0d1b2a 0%, #1a3050 50%, #1b2d45 100%)"
   >
     <span
@@ -350,7 +514,7 @@ const topCreators = computed(() => creators.value);
       :design="d"
       :show-heart="false"
       class="cursor-pointer"
-      @click="goToDesign(d.id)"
+      @click="goToDesign(d)"
     />
   </div>
 
@@ -407,14 +571,27 @@ const topCreators = computed(() => creators.value);
     </RouterLink>
     <div class="relative z-10 flex gap-1.5">
       <RouterLink
-        class="flex-1 h-[60px] rounded-xl relative overflow-hidden"
-        :style="{ background: cat.bg }"
-        :to="{ name: 'marketplace', query: { category: cat.value } }"
         v-for="cat in commonMarketplaceCategories"
+        :key="cat.value"
+        class="flex-1 h-[60px] rounded-xl relative overflow-hidden"
+        :to="{ name: 'marketplace', query: { category: cat.value } }"
       >
+        <!-- Deterministic fabric thumbnail keyed on the category value so
+             the same category always shows the same swatch. Branded swatch
+             gradient sits over it as a tint, not an opaque cover. -->
+        <img
+          :src="squareImage(`market-cat-${cat.value}`)"
+          :alt="cat.label"
+          loading="lazy"
+          class="absolute inset-0 w-full h-full object-cover"
+        />
+        <div
+          class="absolute inset-0 mix-blend-multiply opacity-60"
+          :style="{ background: cat.bg }"
+        />
         <span
-          class="absolute bottom-1 left-1.5 text-[8px] font-bold text-white"
-          style="text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4)"
+          class="absolute bottom-1 left-1.5 text-[8px] font-bold text-white z-10"
+          style="text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5)"
         >
           {{ cat.label }}
         </span>
@@ -422,14 +599,14 @@ const topCreators = computed(() => creators.value);
     </div>
   </div>
 
-  <!-- Open sew requests — Client posts other Clients have made, where
-       Creators are bidding. Twitter-style edge-to-edge feed; cards separated
-       by a hairline only, no top border under the heading.
+  <!-- See what people are asking for — Client posts other Clients have made,
+       where Creators are bidding. Twitter-style edge-to-edge feed; cards
+       separated by a hairline only, no top border under the heading.
        Distinct from "Trending designs" above (which is Creator-listed
        products you can order — these are Client requests other Creators
        are bidding to fulfil). -->
   <div class="itta-section">
-    <h2 class="itta-section-title">Open sew requests</h2>
+    <h2 class="itta-section-title">See what people are asking for</h2>
     <RouterLink to="/client/posts" class="itta-section-link">View all ›</RouterLink>
   </div>
   <div class="stagger">
@@ -446,7 +623,26 @@ const topCreators = computed(() => creators.value);
     />
   </div>
 
-  <!-- Explore: last section on the home page. Sticky category chips snap
-       under the search bar; per-category infinite scroll grid below. -->
-  <HomeExplore />
+  <!-- "More to love" — mixed marketplace feed at the tail of the Explore
+       tab. No `kind` prop so the grid pulls across every category. -->
+  <HomeExplore title="More to love" />
+      </template>
+    </div>
+  </Transition>
 </template>
+
+<style scoped>
+/* Pure linear slide for tab switches — no opacity fade, just translate.
+   Direction is set by slideDirection (tap a chip to the right → new body
+   slides in from the right; left chip → from the left). */
+.tab-slide-right-enter-active,
+.tab-slide-right-leave-active,
+.tab-slide-left-enter-active,
+.tab-slide-left-leave-active {
+  transition: transform 0.22s linear;
+}
+.tab-slide-right-enter-from { transform: translateX(100%); }
+.tab-slide-right-leave-to   { transform: translateX(-100%); }
+.tab-slide-left-enter-from  { transform: translateX(-100%); }
+.tab-slide-left-leave-to    { transform: translateX(100%); }
+</style>

@@ -1,13 +1,11 @@
 <script setup lang="ts">
-// Home "Explore" section — sticky horizontal category chips that snap
-// under the home search bar once they hit the top of the viewport, plus
-// an infinite-scroll 2-column product grid below. Each chip switches the
-// `kind` filter on marketApi.list and resets the paging cursor so the
-// grid swaps to that category's products.
-//
-// Sticky stack: search bar (z-40, top-0) + this chip bar (z-30, top-[60px]).
-// 60px is the rendered height of the search bar at the current mobile sizes;
-// if the search bar changes height, retune top here.
+// Marketplace feed used by the Client home page. Either as the "More to
+// love" tail under the Explore tab (no `kind` prop → mixed feed), or as
+// the entire body when one of the other top-level tabs is active (Ready-
+// made / Fabrics / Accessories) — the page passes `kind` and the feed
+// filters accordingly. Owns its own paging + infinite scroll; the tab
+// chips themselves live on the page so they can sit sticky under the
+// search bar.
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { marketApi } from '@/services/api/market';
@@ -16,22 +14,44 @@ import { formatNaira } from '@/utils/format';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import type { MarketKind, MarketProduct } from '@/types/domain';
 
-interface Chip {
-  key: string;
-  label: string;
-  kind?: MarketKind;
+// Deterministic FNV-1a hash on the product id. Used to scatter the
+// discount + urgency badges across the grid without the same product
+// flipping its label between visits.
+function hashId(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function discountFor(id: string): number | null {
+  const h = hashId(id);
+  // ~30% of products show a discount, banded at 10/15/20/25/30/40%.
+  if (h % 100 >= 30) return null;
+  const tiers = [10, 15, 20, 25, 30, 40];
+  return tiers[h % tiers.length]!;
+}
+function urgencyFor(id: string): string | null {
+  const h = hashId(id);
+  const bucket = (h >> 8) % 100;
+  if (bucket >= 95) return '🔥 Selling fast';
+  if (bucket >= 88) return 'Trending';
+  if (bucket >= 82) return 'Low stock';
+  return null;
 }
 
-const CHIPS: Chip[] = [
-  { key: 'all', label: 'For you' },
-  { key: 'ready-made', label: 'Ready-made', kind: 'ready-made' },
-  { key: 'fabric', label: 'Fabrics', kind: 'fabric' },
-  { key: 'accessory', label: 'Accessories', kind: 'accessory' },
-];
+interface Props {
+  /** Optional kind filter (ready-made / fabric / accessory). */
+  kind?: MarketKind;
+  /** Optional sub-category filter (free-text, e.g. "Agbada"). */
+  category?: string;
+  /** Optional heading shown above the grid (e.g. "More to love"). */
+  title?: string;
+}
+const props = defineProps<Props>();
 
 const router = useRouter();
-const activeKey = ref<string>('all');
-const activeChip = computed<Chip>(() => CHIPS.find((c) => c.key === activeKey.value) ?? CHIPS[0]!);
 
 const items = ref<MarketProduct[]>([]);
 const page = ref(1);
@@ -47,7 +67,8 @@ async function loadPage() {
     const result = await marketApi.list({
       page: page.value,
       perPage: 12,
-      kind: activeChip.value.kind,
+      kind: props.kind,
+      category: props.category,
     });
     items.value.push(...result.data);
     hasMore.value = page.value < result.meta.lastPage;
@@ -69,7 +90,8 @@ function resetAndLoad() {
   void loadPage();
 }
 
-watch(activeKey, () => resetAndLoad());
+// Reset paging when the parent flips either filter (tab change on the page).
+watch([() => props.kind, () => props.category], () => resetAndLoad());
 
 // Infinite scroll: a sentinel at the bottom of the grid triggers the next
 // page when it enters the viewport (or comes within 400px of it).
@@ -93,87 +115,84 @@ onUnmounted(() => observer?.disconnect());
 function open(p: MarketProduct) {
   void router.push(`/marketplace/${p.id}`);
 }
+
+const kindLabel = computed(() => {
+  if (!props.kind) return 'feed';
+  if (props.kind === 'ready-made') return "ready-mades";
+  if (props.kind === 'fabric') return 'fabrics';
+  if (props.kind === 'accessory') return 'accessories';
+  return 'feed';
+});
 </script>
 
 <template>
-  <section class="border-t border-line/60 mt-3">
-    <!-- Section heading: sets the rail name before the chips pin -->
-    <header class="px-5 pt-5 pb-2 flex items-center justify-between">
-      <div>
-        <h2 class="font-display text-lg font-extrabold text-ink-1">Explore</h2>
-        <p class="text-[11px] text-ink-3 mt-0.5">Hand-picked across the marketplace</p>
-      </div>
-      <RouterLink to="/marketplace" class="text-[11px] font-bold text-gold-dark">
-        All ›
-      </RouterLink>
-    </header>
-
-    <!-- Sticky category chip bar. Snaps under the search bar (top:0, z-40)
-         at top-[60px], z-30 so the search bar still sits above on top. -->
-    <nav
-      class="sticky top-[60px] z-30 bg-white border-y border-line/50"
-      aria-label="Explore categories"
+  <section>
+    <!-- Optional section heading. Used by the page when this feed serves as
+         "More to love" under the Explore tab. Centred, medium weight so it
+         reads as a soft divider, not another rail title. -->
+    <h2
+      v-if="title"
+      class="px-5 pt-3 pb-3 text-[13px] font-medium text-ink-3 text-center tracking-wide"
     >
-      <div class="flex gap-2 px-5 py-2.5 overflow-x-auto no-scrollbar">
-        <button
-          v-for="c in CHIPS"
-          :key="c.key"
-          type="button"
-          :class="[
-            'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors',
-            activeKey === c.key
-              ? 'bg-navy-1 border-navy-1 text-white'
-              : 'bg-white border-line text-ink-2 hover:border-gold hover:bg-gold-light/40',
-          ]"
-          @click="activeKey = c.key"
-        >
-          {{ c.label }}
-        </button>
-      </div>
-    </nav>
+      {{ title }}
+    </h2>
 
     <!-- Product grid -->
-    <div class="px-5 py-4 grid grid-cols-2 gap-3">
+    <div class="px-5 pt-1 pb-5 grid grid-cols-2 gap-x-3 gap-y-5">
       <article
         v-for="p in items"
         :key="p.id"
-        class="rounded-card overflow-hidden bg-white border border-line/50 cursor-pointer transition-all hover:border-gold hover:-translate-y-0.5"
+        class="cursor-pointer"
         @click="open(p)"
       >
-        <div class="aspect-square relative bg-warm overflow-hidden">
+        <div class="aspect-square rounded-[10px] bg-warm overflow-hidden relative">
           <img
             :src="marketImageFor(p)"
             :alt="p.name"
             loading="lazy"
-            class="absolute inset-0 w-full h-full object-cover"
+            class="w-full h-full object-cover"
           />
+          <!-- Discount badge — only on the ~30% of products with a tier. -->
           <span
-            v-if="p.kind === 'fabric'"
-            class="absolute top-2 left-2 text-[9px] font-extrabold tracking-wider uppercase bg-navy-1/80 backdrop-blur text-white px-2 py-0.5 rounded-md"
+            v-if="discountFor(p.id)"
+            class="absolute top-1.5 left-1.5 bg-coral text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-md tracking-tight"
           >
-            FABRIC
+            -{{ discountFor(p.id) }}%
           </span>
         </div>
-        <div class="px-2.5 py-2">
-          <div class="text-[12px] text-ink-1 leading-snug line-clamp-2 min-h-[2.4em]">
+        <div class="px-0.5 pt-2">
+          <div class="text-[13px] text-ink-1 leading-snug line-clamp-2">
             {{ p.name }}
           </div>
-          <div class="text-sm font-bold text-navy-1 mt-1 tabular-nums">
-            {{ formatNaira(p.price) }}
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span class="text-sm font-bold text-navy-1 tabular-nums">
+              {{ formatNaira(discountFor(p.id) ? p.price * (1 - discountFor(p.id)! / 100) : p.price) }}
+            </span>
+            <span
+              v-if="discountFor(p.id)"
+              class="text-[10px] text-ink-3 line-through tabular-nums"
+            >
+              {{ formatNaira(p.price) }}
+            </span>
+          </div>
+          <!-- Urgency cue. Rare (~18% of products) — picks one of three
+               messages from the deterministic hash so it doesn't flicker
+               on re-render. -->
+          <div
+            v-if="urgencyFor(p.id)"
+            class="mt-1 inline-flex items-center text-[10px] font-bold text-coral"
+          >
+            {{ urgencyFor(p.id) }}
           </div>
         </div>
       </article>
 
-      <!-- Loading skeleton tiles: shown on initial fetch and while the next
-           page is streaming in via the IntersectionObserver. -->
+      <!-- Loading skeleton tiles. Same shape as the real ones so the grid
+           doesn't shift when content lands. -->
       <template v-if="loadingMore">
-        <article
-          v-for="i in 4"
-          :key="`exs-${i}`"
-          class="rounded-card overflow-hidden bg-white border border-line/50"
-        >
-          <AppSkeleton w="w-full" h="aspect-square" rounded="sm" />
-          <div class="px-2.5 py-2">
+        <article v-for="i in 4" :key="`exs-${i}`">
+          <AppSkeleton w="w-full" h="aspect-square" rounded="md" />
+          <div class="px-0.5 pt-2">
             <AppSkeleton w="w-full" h="h-3" />
             <AppSkeleton w="w-1/3" h="h-3" class="mt-1.5" />
           </div>
@@ -181,22 +200,22 @@ function open(p: MarketProduct) {
       </template>
     </div>
 
-    <!-- Sentinel for IntersectionObserver. Sits below the grid; entering the
-         viewport (or within 400px) triggers the next page load. -->
+    <!-- Sentinel for IntersectionObserver — entering the viewport (or coming
+         within 400px) triggers the next page. -->
     <div ref="sentinel" class="h-1" aria-hidden="true" />
 
-    <!-- Terminal states -->
+    <!-- Terminal states. Light typography only, no boxes. -->
     <div
       v-if="!loadingInitial && !items.length"
       class="text-center text-[12px] text-ink-3 px-5 py-10"
     >
-      Nothing here yet in {{ activeChip.label.toLowerCase() }}.
+      Nothing here yet in {{ kindLabel }}.
     </div>
     <div
       v-else-if="!hasMore && items.length"
-      class="text-center text-[10px] text-ink-3 tracking-wider uppercase font-bold py-6"
+      class="text-center text-[11px] text-ink-3 py-6"
     >
-      End of {{ activeChip.label }}
+      You've reached the end
     </div>
   </section>
 </template>

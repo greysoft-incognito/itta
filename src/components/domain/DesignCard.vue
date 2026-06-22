@@ -58,38 +58,31 @@ const imageSrc = computed(() => designImageFor(props.design));
       </svg>
     </button>
     <!-- Text overlay: gradient confined to the bottom third so the photo
-         dominates the rest of the card. -->
+         dominates the rest of the card. Tightened so it doesn't creep up
+         the image; title truncates with ellipsis on a single line so a
+         long name doesn't force the overlay to grow. -->
     <div
-      class="absolute inset-x-0 bottom-0 pt-12 px-3.5 pb-3.5 z-10"
-      style="
-        background: linear-gradient(
-          to bottom,
-          rgba(10, 15, 26, 0) 0%,
-          rgba(10, 15, 26, 0.55) 35%,
-          rgba(10, 15, 26, 0.92) 100%
-        );
-      "
+      class="absolute inset-x-0 bottom-0 pt-6 px-3.5 pb-3 z-10"
+      style="background: linear-gradient(to bottom, rgba(10,15,26,0) 0%, rgba(10,15,26,0.4) 55%, rgba(10,15,26,0.88) 100%)"
     >
       <h3
-        class="font-display text-[15px] font-bold text-white leading-tight"
+        class="font-display text-[14px] font-bold text-white leading-tight truncate"
         style="text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5)"
+        :title="design.title"
       >
         {{ design.title }}
       </h3>
-      <div class="text-[10px] text-white/80 mt-0.5">
-        by {{ design.creatorName
-        }}<span v-if="design.rating"> · ★ {{ design.rating.toFixed(1) }}</span>
+      <div class="text-[10px] text-white/80 mt-0.5 truncate">
+        by {{ design.creatorName }}<span v-if="design.rating"> · ★ {{ design.rating.toFixed(1) }}</span>
       </div>
-      <div class="flex items-center justify-between mt-1.5">
-        <span class="text-[13px] font-extrabold font-display text-white">
+      <div class="flex items-center justify-between mt-1.5 gap-2">
+        <span class="text-[13px] font-extrabold font-display text-white truncate">
           <template v-if="design.isPremium">
             <span class="text-gold">Itta Plus</span>
           </template>
           <template v-else>{{ formatNaira(design.price) }}</template>
         </span>
-        <span
-          class="text-[8px] font-bold text-white/70 bg-black/30 px-2 py-0.5 rounded-md tracking-wider"
-        >
+        <span class="text-[8px] font-bold text-white/70 bg-black/30 px-2 py-0.5 rounded-md tracking-wider shrink-0">
           {{ design.fashionId }}
         </span>
       </div>
