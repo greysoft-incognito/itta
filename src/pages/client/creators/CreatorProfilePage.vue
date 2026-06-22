@@ -92,7 +92,16 @@ const effRating = computed(() => {
   return score == null ? creator.value.rating : effectiveRating(creator.value.rating, score);
 });
 
-const isSelf = computed(() => creator.value?.id === auth.user?.id);
+// True when this Creator profile is one of the signed-in person's own
+// profiles. Compares against every linked account's user id (not just the
+// active one) so a Client browsing their own Creator profile is also
+// recognised as self — the active-only check missed that case and showed
+// a Follow button on the user's own page.
+const isSelf = computed(() => {
+  const id = creator.value?.id;
+  if (!id) return false;
+  return auth.linkedAccounts.some((a) => a.user.id === id);
+});
 const isFollowing = computed(() => (creator.value ? wishlist.hasCreator(creator.value.id) : false));
 function toggleFollow() {
   if (!creator.value) return;
@@ -191,6 +200,7 @@ function stars(n: number) {
 
       <div class="mb-3">
         <AppAvatar
+          :id="creator.id"
           :name="creator.name"
           size="xl"
           tone="gold"
