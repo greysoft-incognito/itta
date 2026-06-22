@@ -17,6 +17,8 @@ import { formatTimeAgo } from '@/utils/format';
 import { squareImage } from '@/utils/images';
 import { reliabilityLabel, effectiveRating } from '@/utils/deadline';
 import { useAuthStore } from '@/stores/auth';
+import { filterByContentPref } from '@/utils/content-pref';
+import type { Client } from '@/types/domain';
 import { useUiStore } from '@/stores/ui';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
@@ -52,11 +54,16 @@ const { data: creator, loading } = useRequest(
 
 // Related lists need the resolved creator's id, so they fire once it loads.
 const creatorId = computed(() => creator.value?.id);
-const { data: portfolio } = useWatcher(
+const { data: portfolioRaw } = useWatcher(
   () => creatorsApi.portfolio(creatorId.value as string),
   [creatorId],
   { immediate: false, initialData: [] },
 );
+// Apply the signed-in Client's content-gender preference. Items tagged
+// 'unisex' (or untagged) always show; the filter is a no-op when pref='all'
+// or when the viewer isn't a Client (Creator/Seller browsing).
+const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
+const portfolio = computed(() => filterByContentPref(portfolioRaw.value, contentPref.value));
 const { data: reviews } = useWatcher(
   () => creatorsApi.reviews(creatorId.value as string),
   [creatorId],

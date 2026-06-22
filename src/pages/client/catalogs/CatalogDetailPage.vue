@@ -10,6 +10,9 @@ import { catalogsApi } from '@/services/api/catalogs';
 import { creatorsApi } from '@/services/api/creators';
 import { designsApi } from '@/services/api/designs';
 import { landscapeImage } from '@/utils/images';
+import { filterByContentPref } from '@/utils/content-pref';
+import { useAuthStore } from '@/stores/auth';
+import type { Client } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -30,7 +33,10 @@ const { data: designsRes, send: loadDesigns } = useRequest(
   (catalogId: string) => designsApi.inCatalog(catalogId, { perPage: 24 }),
   { immediate: false },
 );
-const designs = computed(() => designsRes.value?.data ?? []);
+const auth = useAuthStore();
+const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
+const rawDesigns = computed(() => designsRes.value?.data ?? []);
+const designs = computed(() => filterByContentPref(rawDesigns.value, contentPref.value));
 
 // Creator — the catalog route no longer embeds it, so resolve it by the owning
 // creator's handle once the catalog loads.
@@ -90,7 +96,7 @@ function viewCreator() {
           {{ catalog.visibility.toUpperCase() }}
         </AppBadge>
       </div>
-      <h1 class="relative z-10 font-display text-3xl text-white font-extrabold leading-tight">
+      <h1 class="relative z-10 font-display text-2xl text-white font-bold leading-tight">
         {{ catalog.name }}
       </h1>
       <p class="relative z-10 text-sm text-white/70 mt-1.5">

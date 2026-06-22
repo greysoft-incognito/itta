@@ -670,6 +670,8 @@ export interface PortfolioItem {
   caption?: string;
   garmentTag?: string;
   postedAt: string;
+  /** Audience tag, drives Client content-gender filtering. Unset = unisex. */
+  targetGender?: TargetGender;
 }
 
 // ─── Notification ────────────────────────────────────────────────────────────
