@@ -436,7 +436,7 @@
 
   /* ---------- Bottom nav ---------- */
   .itta-bottom-nav {
-    @apply fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-line pt-1.5 pb-[max(8px,env(safe-area-inset-bottom))] flex justify-around shadow-nav;
+    @apply fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-line/60 pt-1.5 pb-[max(8px,env(safe-area-inset-bottom))] flex justify-around;
   }
   .itta-bottom-tab {
     @apply flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl transition-colors text-ink-3;
