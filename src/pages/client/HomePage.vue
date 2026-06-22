@@ -13,6 +13,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import CreatorCardSkeleton from '@/components/skeletons/CreatorCardSkeleton.vue';
 import DesignCardSkeleton from '@/components/skeletons/DesignCardSkeleton.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
+import HomeExplore from '@/components/domain/HomeExplore.vue';
 import IconBell from '@/components/icons/IconBell.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconGift from '@/components/icons/IconGift.vue';
@@ -450,4 +451,8 @@ const topCreators = computed(() => creators.value);
       @click="goToPost(p.id)"
     />
   </div>
+
+  <!-- Explore: last section on the home page. Sticky category chips snap
+       under the search bar; per-category infinite scroll grid below. -->
+  <HomeExplore />
 </template>
