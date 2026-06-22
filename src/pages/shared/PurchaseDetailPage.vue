@@ -1,18 +1,34 @@
 <script setup lang="ts">
 // A single marketplace purchase: lines, totals, fulfilment timeline, refund state.
 import { computed } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import { marketplaceOrdersApi } from '@/services/api/marketplaceOrders';
 import { usePaystackCheckout } from '@/composables/usePaystackCheckout';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
+import { marketImageFor } from '@/utils/images';
 import HeroShell from '@/components/layout/HeroShell.vue';
+import type { MarketplaceOrderLine } from '@/types/domain';
 
 const route = useRoute();
+const router = useRouter();
 const id = route.params.id as string;
 const ui = useUiStore();
 const { busy: paying, checkout } = usePaystackCheckout();
+
+// Lines don't carry an image URL today (see BACKEND_TODO line-image entry);
+// fall back to the deterministic image pool keyed on the listing id so the
+// same product always shows the same thumbnail across visits. Tapping the
+// row navigates to the marketplace product page where the real gallery +
+// ImageViewer live.
+function lineImage(l: MarketplaceOrderLine): string {
+  return marketImageFor({ id: l.listableId, kind: 'ready-made' });
+}
+function openLine(l: MarketplaceOrderLine) {
+  if (!l.marketListingId) return;
+  void router.push(`/marketplace/${l.marketListingId}`);
+}
 
 const { data: order, loading, error, send: reloadOrder } = useRequest(() => marketplaceOrdersApi.detail(id), {
   immediate: true,
@@ -117,15 +133,25 @@ function fmtDate (iso: string | null): string {
 
       <!-- Items -->
       <div class="bg-white border border-line rounded-card divide-y divide-line">
-        <div v-for="l in order.lines" :key="l.id" class="px-4 py-3 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="font-semibold text-ink-1 truncate">{{ l.name }}</div>
-            <div class="text-[11px] text-ink-3">
+        <button
+          v-for="l in order.lines"
+          :key="l.id"
+          type="button"
+          :disabled="!l.marketListingId"
+          class="w-full px-4 py-3 flex items-center gap-3 text-left transition-colors hover:bg-warm/40 disabled:hover:bg-transparent disabled:cursor-default"
+          @click="openLine(l)"
+        >
+          <div class="w-14 h-14 rounded-lg overflow-hidden bg-warm flex-shrink-0">
+            <img :src="lineImage(l)" :alt="l.name" loading="lazy" class="w-full h-full object-cover" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="font-semibold text-ink-1 truncate text-sm">{{ l.name }}</div>
+            <div class="text-[11px] text-ink-3 mt-0.5">
               <span v-if="l.variant">{{ l.variant }} · </span>{{ l.quantity }} × {{ formatNaira(l.unitPrice) }}
             </div>
           </div>
-          <span class="font-semibold text-ink-1 whitespace-nowrap">{{ formatNaira(l.lineTotal) }}</span>
-        </div>
+          <span class="font-semibold text-ink-1 whitespace-nowrap tabular-nums">{{ formatNaira(l.lineTotal) }}</span>
+        </button>
       </div>
 
       <!-- Totals -->

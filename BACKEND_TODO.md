@@ -489,6 +489,14 @@ The frontend now writes a single `targetGender: 'female' | 'male' | 'unisex'` fi
 
 ---
 
+### 29.y MarketplaceOrderLine should carry an image URL
+
+`MarketplaceOrderLine` (returned on `GET /marketplace-orders/:id`) has `name`, `variant`, `unitPrice` etc. but no `imageUrl` field. The purchase detail page now renders a 56×56 thumbnail per line so buyers can visually confirm what they ordered — without a real URL, the frontend falls back to a deterministic placeholder image keyed on the listing id (see `lineImage()` in `src/pages/shared/PurchaseDetailPage.vue`).
+
+**Action:** Denormalise an `imageUrl` (or `images[]`) onto each line at the time the order is created — the source-of-truth listing image at purchase time, not the live one. Storing it on the line avoids N+1 lookups on order detail and survives if the listing is later delisted or has its image replaced.
+
+---
+
 ### 29. Admin-side user provisioning
 
 | Endpoint              | Purpose                                          | Notes                                                                                                                                                |

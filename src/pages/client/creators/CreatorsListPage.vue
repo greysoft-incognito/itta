@@ -5,6 +5,7 @@ import { usePagination } from '@/services/alova';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import BackButton from '@/components/layout/BackButton.vue';
 import CreatorCard from '@/components/domain/CreatorCard.vue';
+import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { creatorsApi } from '@/services/api/creators';
 
 const router = useRouter();
@@ -44,9 +45,12 @@ function open(id: string) {
   </main>
 
   <section v-else class="px-5 py-4">
-    <div v-if="!creators.length" class="text-center text-ink-3 text-sm py-12">
-      No creators to show yet.
-    </div>
+    <AppEmptyState
+      v-if="!creators.length"
+      icon="search"
+      title="No creators yet"
+      body="As tailors and designers join Itta, they'll show up here. Check back soon."
+    />
     <div v-else class="grid grid-cols-2 gap-3 stagger">
       <CreatorCard
         v-for="c in creators"
