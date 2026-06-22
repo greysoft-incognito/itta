@@ -3,7 +3,7 @@
 // curator see what they sent + the moderator's verdict; pending entries
 // can be withdrawn.
 import { computed, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -112,8 +112,15 @@ function statusTone(s: CuratorSubmission['status']): string {
       <p class="text-[12px] text-ink-2 leading-relaxed">{{ submission.rejectionReason }}</p>
     </section>
 
-    <!-- Actions -->
-    <section v-if="submission.status === 'pending'" class="px-5 py-4">
+    <!-- Actions: pending submissions can be edited or withdrawn until the
+         moderator picks them up. Both actions disabled mid-network. -->
+    <section v-if="submission.status === 'pending'" class="px-5 py-4 grid gap-2">
+      <RouterLink
+        :to="`/curator/library/${submission.id}/edit`"
+        class="w-full text-center py-2.5 rounded-btn bg-gold text-navy-1 font-extrabold text-sm hover:bg-gold/90 transition-colors"
+      >
+        Edit submission
+      </RouterLink>
       <AppButton variant="ghost" class="w-full text-coral" :loading="withdrawing" @click="withdraw">
         Withdraw submission
       </AppButton>

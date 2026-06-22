@@ -365,6 +365,13 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/pages/curator/CuratorSubmissionDetailPage.vue'),
       },
       {
+        // Edit a pending submission. Reuses CuratorSubmitPage; the page
+        // switches to update-mode when route.params.id is set.
+        path: 'library/:id/edit',
+        name: 'curator.submission.edit',
+        component: () => import('@/pages/curator/CuratorSubmitPage.vue'),
+      },
+      {
         path: 'designers',
         name: 'curator.designers',
         component: () => import('@/pages/curator/CuratorDesignersPage.vue'),

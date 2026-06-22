@@ -1,9 +1,11 @@
 <script setup lang="ts">
 // Curator design submission form. Photo set + title + category + sub-category
-// + designer (existing dropdown or new) + optional moderator notes. Submits
-// into the curator queue; backend then moderates before public publish.
+// + designer (existing dropdown or new) + optional moderator notes. Doubles
+// as the edit form for pending submissions when mounted at the edit route
+// (param :id present): pre-fills from curatorApi.submissionDetail and posts
+// the diff via updateSubmission instead of submit.
 import { computed, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
@@ -19,8 +21,17 @@ import { defaultTargetGender } from '@/utils/content-pref';
 import type { FashionDesigner, TargetGender } from '@/types/domain';
 
 const router = useRouter();
+const route = useRoute();
 const ui = useUiStore();
 const auth = useAuthStore();
+
+// Edit mode when the route carries an :id param. The detail page links here
+// for pending submissions via /curator/library/:id/edit.
+const editId = computed<string | undefined>(() => {
+  const id = route.params.id;
+  return typeof id === 'string' && id ? id : undefined;
+});
+const isEdit = computed(() => !!editId.value);
 
 const photos = ref<string[]>([]);
 const title = ref('');
@@ -32,6 +43,26 @@ const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
 const notes = ref('');
 
 const submitting = ref(false);
+
+// In edit mode, pull the existing submission and seed the form. Category
+// resolves via the label match (the API stores the label string, the form
+// drives the chip selection by key).
+const { data: existing, loading: loadingExisting } = useRequest(
+  () => curatorApi.submissionDetail(editId.value as string),
+  { immediate: isEdit.value },
+);
+watch(existing, (s) => {
+  if (!s) return;
+  photos.value = [...s.images];
+  title.value = s.title;
+  const matchedKey = CATEGORY_TREE.find((c) => c.label === s.category)?.key ?? '';
+  categoryKey.value = matchedKey;
+  subCategory.value = s.subCategory ?? '';
+  designerId.value = s.designerId ?? undefined;
+  designerName.value = s.designerName;
+  targetGender.value = s.targetGender ?? defaultTargetGender(auth.user?.gender);
+  notes.value = s.notes ?? '';
+});
 
 const selectedCategory = computed(() => CATEGORY_TREE.find((c) => c.key === categoryKey.value));
 const subOptions = computed(() => selectedCategory.value?.subs ?? []);
@@ -93,7 +124,7 @@ async function submit() {
   if (!canSubmit.value || submitting.value) return;
   submitting.value = true;
   try {
-    await curatorApi.submit({
+    const payload = {
       title: title.value.trim(),
       images: photos.value,
       category: selectedCategory.value?.label ?? categoryKey.value,
@@ -102,11 +133,18 @@ async function submit() {
       designerName: designerName.value.trim(),
       targetGender: targetGender.value,
       notes: notes.value.trim() || undefined,
-    });
-    ui.toast('Submission queued for review', 'success');
-    void router.replace('/curator/library');
+    };
+    if (isEdit.value && editId.value) {
+      await curatorApi.updateSubmission(editId.value, payload);
+      ui.toast('Submission updated', 'success');
+      void router.replace(`/curator/library/${editId.value}`);
+    } else {
+      await curatorApi.submit(payload);
+      ui.toast('Submission queued for review', 'success');
+      void router.replace('/curator/library');
+    }
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not submit', 'error');
+    ui.toast(err instanceof Error ? err.message : 'Could not save', 'error');
   } finally {
     submitting.value = false;
   }
@@ -114,7 +152,10 @@ async function submit() {
 </script>
 
 <template>
-  <TopBar title="Submit design" back-fallback="/curator" />
+  <TopBar
+    :title="isEdit ? 'Edit submission' : 'Submit design'"
+    :back-fallback="isEdit && editId ? `/curator/library/${editId}` : '/curator'"
+  />
 
   <section class="px-5 py-4 grid gap-5 pb-32">
     <PhotoUploader
@@ -208,7 +249,7 @@ async function submit() {
   </section>
 
   <BottomActionBar
-    label="Submit for review"
+    :label="isEdit ? 'Save changes' : 'Submit for review'"
     variant="primary"
     :disabled="!canSubmit"
     :loading="submitting"
