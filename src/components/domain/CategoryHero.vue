@@ -77,9 +77,12 @@ const labelFor = (s: string) => (s === '' ? 'All' : s.charAt(0).toUpperCase() + 
 
     <!-- Filled sub-category pills. Active is solid navy/black, inactive is
          solid warm-tinted. No borders anywhere; the tonal contrast is the
-         only thing differentiating selected from rest. -->
-    <nav v-if="subList.length > 1" class="mt-3" aria-label="Sub-categories">
-      <div class="flex gap-2 px-5 pb-1 overflow-x-auto no-scrollbar">
+         only thing differentiating selected from rest. When the tab has
+         no sub-pills, render an equivalent-height spacer instead so the
+         product grid always sits with the same breathing room under the
+         hero, regardless of which tab is active. -->
+    <nav v-if="subList.length > 1" class="mt-3 pb-1" aria-label="Sub-categories">
+      <div class="flex gap-2 px-5 overflow-x-auto no-scrollbar">
         <button
           v-for="s in subList"
           :key="s || 'all'"
@@ -96,5 +99,6 @@ const labelFor = (s: string) => (s === '' ? 'All' : s.charAt(0).toUpperCase() + 
         </button>
       </div>
     </nav>
+    <div v-else class="h-4" aria-hidden="true" />
   </section>
 </template>
