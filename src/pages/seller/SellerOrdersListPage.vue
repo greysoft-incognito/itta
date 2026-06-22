@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Seller fulfilment dashboard. Bucketed by status, tap-through to detail.
+defineOptions({ name: 'SellerOrdersListPage' });
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';

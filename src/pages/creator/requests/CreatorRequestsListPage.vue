@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'CreatorRequestsListPage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';

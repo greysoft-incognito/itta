@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Seller dashboard. Earnings strip (live listings / new orders / payable),
 // quick-action tiles, active-order peek, recently-listed grid.
+defineOptions({ name: 'SellerHomePage' });
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';

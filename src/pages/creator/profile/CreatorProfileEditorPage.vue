@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Creator profile as a stat-first dashboard. Surfaces earnings, performance, active work,
 // rewards. Editable profile fields + sign-out moved to /settings/profile and /settings.
+defineOptions({ name: 'CreatorProfileEditorPage' });
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';

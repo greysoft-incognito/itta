@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'SewPostsListPage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { usePagination } from '@/services/alova';

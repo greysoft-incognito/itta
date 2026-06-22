@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'CreatorHomePage' });
 import { computed } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';

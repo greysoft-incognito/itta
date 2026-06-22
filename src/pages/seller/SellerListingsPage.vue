@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Seller listings dashboard. Tab by category (All / Ready-made / Accessory).
 // "+ New listing" button in the header.
+defineOptions({ name: 'SellerListingsPage' });
 import { computed, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'OrdersPage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ name: 'CreatorListingsPage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
