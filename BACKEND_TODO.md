@@ -349,14 +349,21 @@ Seller is a **third first-class role** (not a Creator sub-type). A single Person
 | `GET /sellers/:id/reviews`                              | Reviews + histogram               | Returns `{ items: Review[], summary: { avg, count, histogram: { 1..5 → n } } }`                        |
 | `GET /me/seller/products?kind=&status=`                 | Own product list                  | `kind: 'ready-made' \| 'fabric' \| 'accessory'`; status: `'live' \| 'draft' \| 'delisted'`             |
 | `GET /me/seller/products/:id`                           | Own product detail                | Returns `MarketProduct` w/ `imageIds[]`, `targetGender`, audience tags                                 |
-| `POST /me/seller/products`                              | Create product (KYC Tier 1 gated) | Body: `{ kind, title, price, imageIds[], targetGender, sizes?, description }`                          |
-| `PATCH /me/seller/products/:id`                         | Update product                    |                                                                                                        |
+| `POST /me/seller/products`                              | Create product (KYC Tier 1 gated) | Body: `{ kind, title, price, imageIds[], targetGender, sizes?, description, showSocialProof? }`        |
+| `PATCH /me/seller/products/:id`                         | Update product                    | Same body fields, all optional. `showSocialProof` is a togglable boolean.                              |
 | `DELETE /me/seller/products/:id` _or_ `POST .../delist` | Take product off-store            | Soft delete preferred — orders may still reference it                                                  |
 
 **Server-side gates:**
 
 - `POST /me/seller/products` must reject if the seller's KYC tier < T1 (`tier 0` accounts cannot list).
 - Storefront listing requires `verifiedTier >= 1` to appear in public browse.
+
+**`showSocialProof` field (new — 2026-06-23):**
+
+- Boolean column on the product table, defaults to `true` server-side when omitted on create.
+- When `false`, the public product listing endpoints (`GET /products`, `GET /sellers/:id` storefront, `GET /products/:id`, search results) should **still** return `soldCount` and `rating` (the seller may flip it back on), but the frontend hides the row. The frontend treats `undefined` as visible — return the explicit boolean so the toggle round-trips on edit.
+- The toggle is one switch tied to **both** soldCount + rating display. There is no separate sold-only or rating-only flag — keep it as a single column.
+- **Display rule (frontend):** rating is the anchor — a product with `soldCount > 0` but no `rating` does **not** show the row. The row only renders when `rating` is present AND `showSocialProof !== false`. Sold count inside the row is still optional (hidden when zero/null).
 
 ---
 

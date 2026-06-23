@@ -322,6 +322,13 @@ export interface MarketProduct {
   rating?: number;
   reviewCount?: number;
   soldCount?: number;
+  /**
+   * Seller-controlled visibility flag for the public-facing social-proof
+   * row on the product card (sold count + rating displayed together).
+   * The two are tied — one switch, both follow. Defaults to `true` on the
+   * backend; an undefined value here is treated as visible.
+   */
+  showSocialProof?: boolean;
   /** Audience tag, drives Client content-gender filtering. Unset = unisex. */
   targetGender?: TargetGender;
 }

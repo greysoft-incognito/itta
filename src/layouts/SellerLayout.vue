@@ -18,7 +18,7 @@ const isRoot = computed(() => items.some((i) => i.to === route.path));
 </script>
 
 <template>
-  <div class="min-h-screen bg-white pb-[88px]">
+  <div class="min-h-screen pb-[88px]">
     <RouterView v-slot="{ Component, route }">
       <div :key="route.path" class="route-fade">
         <component :is="Component" />

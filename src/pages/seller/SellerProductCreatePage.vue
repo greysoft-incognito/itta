@@ -30,6 +30,9 @@ const sizesInput = ref('S, M, L, XL');
 const photos = ref<string[]>([]);
 const photoRefs = ref<{ id?: string; url: string }[]>([]);
 const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
+// Public visibility of the sold-count + rating row on the card. The two are
+// tied — one switch, both follow. Defaults on for new listings.
+const showSocialProof = ref(true);
 
 const kycGate = ref(false);
 
@@ -63,6 +66,7 @@ const { send: doCreate, loading: saving } = useRequest(
           : undefined,
       imageIds: photoIds.value,
       targetGender: targetGender.value,
+      showSocialProof: showSocialProof.value,
     }),
   { immediate: false },
 );
@@ -148,6 +152,26 @@ async function save() {
       label="Audience"
       hint='Helps Clients see content that matches their preference. Pick "unisex" if your piece works for everyone.'
     />
+
+    <!-- Social-proof visibility. Sold count and rating are bundled: one
+         switch hides or shows the row as a whole on every product card. -->
+    <label class="flex items-start justify-between gap-3 cursor-pointer select-none">
+      <span class="min-w-0">
+        <span class="block text-xs font-bold text-ink-2">Show sold count + rating</span>
+        <span class="block text-[11px] text-ink-3 mt-0.5 leading-snug">
+          Visible together on your product card. Turn off to hide both.
+        </span>
+      </span>
+      <span class="relative inline-flex h-6 w-10 shrink-0 mt-0.5">
+        <input v-model="showSocialProof" type="checkbox" class="peer sr-only" />
+        <span
+          class="absolute inset-0 rounded-full bg-line/60 transition-colors peer-checked:bg-navy-1"
+        />
+        <span
+          class="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"
+        />
+      </span>
+    </label>
   </section>
 
   <BottomActionBar

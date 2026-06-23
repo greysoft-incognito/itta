@@ -16,9 +16,45 @@ export interface HeroSlide {
   bg: string;
   /** Destination the whole slide links to. */
   href: string;
+  /**
+   * Pre-designed banner image. When set, the slide renders the image edge-to-edge
+   * with NO tag/title/sub/gradient overlay — `tag` / `title` / `sub` / `bg` are
+   * only used as fallback metadata (e.g. for `aria-label`).
+   */
+  imageUrl?: string;
 }
 
 export const heroSlides: HeroSlide[] = [
+  {
+    id: 'flash-banner',
+    tag: 'Flash sale',
+    tagTone: 'coral',
+    title: 'Flash sale · Up to 60% off',
+    sub: 'Exclusive fashion picks',
+    bg: swatch('#000000', '#1A1A1A', '#2A1A08'),
+    href: '/marketplace',
+    imageUrl: '/banners/test_banner.png',
+  },
+  {
+    id: 'flash-banner-2',
+    tag: 'Flash sale',
+    tagTone: 'gold',
+    title: 'Flash sale · Up to 60% off',
+    sub: 'Nigerian fashion · agbada · native wear',
+    bg: swatch('#000000', '#1A1208', '#2A1F0A'),
+    href: '/marketplace',
+    imageUrl: '/banners/test_2.png',
+  },
+  {
+    id: 'flash-banner-3',
+    tag: 'Flash sale',
+    tagTone: 'gold',
+    title: 'Flash sale · Up to 50% off',
+    sub: 'Threads of Heritage · statement jumpsuits · luxury native wear',
+    bg: swatch('#FAF5EE', '#E8DCC4', '#8B6F47'),
+    href: '/marketplace',
+    imageUrl: '/banners/test_3.png',
+  },
   {
     id: 'h1',
     tag: '⚡ FEATURED CREATOR',

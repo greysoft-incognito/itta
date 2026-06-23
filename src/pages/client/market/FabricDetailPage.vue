@@ -15,6 +15,7 @@ import { useMarketCheckout } from '@/composables/useMarketCheckout';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import { squareImage } from '@/utils/images';
+import { copyToClipboard } from '@/utils/clipboard';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 
 const route = useRoute();
@@ -53,9 +54,13 @@ const headerStyle = computed(() => ({
 
 const total = computed(() => (fabric.value ? fabric.value.pricePerUnit * quantity.value : 0));
 
-function copyId() {
+async function copyId() {
   if (!fabric.value) return;
-  void navigator.clipboard?.writeText(fabric.value.fashionId);
+  const ok = await copyToClipboard(fabric.value.fashionId);
+  ui.toast(
+    ok ? 'Fashion ID copied' : "Couldn't copy. Long-press the ID to copy manually.",
+    ok ? 'success' : 'info',
+  );
 }
 function inc() {
   quantity.value++;

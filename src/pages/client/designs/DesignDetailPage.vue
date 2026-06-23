@@ -25,6 +25,7 @@ import { productReviewsApi } from '@/services/api/product-reviews';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
+import { copyToClipboard } from '@/utils/clipboard';
 import { designImageFor } from '@/utils/images';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 import type { Design, Creator } from '@/types/domain';
@@ -127,10 +128,13 @@ function toggleBookmark() {
   wishlist.toggleDesign(design.value.id);
   ui.toast(wasSaved ? 'Removed from wishlist' : 'Saved to wishlist', 'success');
 }
-function copyId() {
+async function copyId() {
   if (!design.value) return;
-  void navigator.clipboard?.writeText(design.value.fashionId);
-  ui.toast('Fashion ID copied', 'success');
+  const ok = await copyToClipboard(design.value.fashionId);
+  ui.toast(
+    ok ? 'Fashion ID copied' : "Couldn't copy. Long-press the ID to copy manually.",
+    ok ? 'success' : 'info',
+  );
 }
 function requestThis() {
   if (!design.value) return;

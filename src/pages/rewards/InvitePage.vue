@@ -12,6 +12,7 @@ import { useUiStore } from '@/stores/ui';
 import { referralsApi, type ReferralStats } from '@/services/api/referrals';
 import { formatTimeAgo } from '@/utils/format';
 import { buildFashionId } from '@/utils/fashion-id';
+import { copyToClipboard } from '@/utils/clipboard';
 import type { ReferralRecord } from '@/types/domain';
 
 const auth = useAuthStore();
@@ -40,12 +41,8 @@ const { data: stats } = useRequest(() => referralsApi.stats(auth.user?.id ?? '')
 });
 
 async function copyCode() {
-  try {
-    await navigator.clipboard.writeText(myFashionId.value);
-    ui.toast('Fashion ID copied', 'success');
-  } catch {
-    ui.toast('Long-press the ID to copy', 'info');
-  }
+  const ok = await copyToClipboard(myFashionId.value);
+  ui.toast(ok ? 'Fashion ID copied' : 'Long-press the ID to copy', ok ? 'success' : 'info');
 }
 
 async function shareNative() {
@@ -58,8 +55,11 @@ async function shareNative() {
       // user cancelled, ignore
     }
   } else {
-    await navigator.clipboard.writeText(`${text}\n${url}`).catch(() => undefined);
-    ui.toast('Invite copied to clipboard', 'success');
+    const ok = await copyToClipboard(`${text}\n${url}`);
+    ui.toast(
+      ok ? 'Invite copied to clipboard' : 'Long-press to copy the invite manually',
+      ok ? 'success' : 'info',
+    );
   }
 }
 </script>

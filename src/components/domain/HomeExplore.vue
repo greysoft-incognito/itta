@@ -7,39 +7,10 @@
 // chips themselves live on the page so they can sit sticky under the
 // search bar.
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
 import { marketApi } from '@/services/api/market';
-import { marketImageFor } from '@/utils/images';
-import { formatNaira } from '@/utils/format';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
+import ProductCard from '@/components/domain/ProductCard.vue';
 import type { MarketKind, MarketProduct } from '@/types/domain';
-
-// Deterministic FNV-1a hash on the product id. Used to scatter the
-// discount + urgency badges across the grid without the same product
-// flipping its label between visits.
-function hashId(id: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < id.length; i++) {
-    h ^= id.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-function discountFor(id: string): number | null {
-  const h = hashId(id);
-  // ~30% of products show a discount, banded at 10/15/20/25/30/40%.
-  if (h % 100 >= 30) return null;
-  const tiers = [10, 15, 20, 25, 30, 40];
-  return tiers[h % tiers.length]!;
-}
-function urgencyFor(id: string): string | null {
-  const h = hashId(id);
-  const bucket = (h >> 8) % 100;
-  if (bucket >= 95) return '🔥 Selling fast';
-  if (bucket >= 88) return 'Trending';
-  if (bucket >= 82) return 'Low stock';
-  return null;
-}
 
 interface Props {
   /** Optional kind filter (ready-made / fabric / accessory). */
@@ -50,8 +21,6 @@ interface Props {
   title?: string;
 }
 const props = defineProps<Props>();
-
-const router = useRouter();
 
 const items = ref<MarketProduct[]>([]);
 const page = ref(1);
@@ -112,10 +81,6 @@ onMounted(() => {
 });
 onUnmounted(() => observer?.disconnect());
 
-function open(p: MarketProduct) {
-  void router.push(`/marketplace/${p.id}`);
-}
-
 const kindLabel = computed(() => {
   if (!props.kind) return 'feed';
   if (props.kind === 'ready-made') return "ready-mades";
@@ -126,78 +91,35 @@ const kindLabel = computed(() => {
 </script>
 
 <template>
-  <section>
-    <!-- Optional section heading. Used by the page when this feed serves as
-         "More to love" under the Explore tab. Centred, medium weight so it
-         reads as a soft divider, not another rail title. -->
+  <!-- The whole feed — optional heading + product grid + terminal states —
+       is ONE white section sitting on the grey body. Heading and cards
+       share the same white container so they read as a unit; grey only
+       shows in the gutter ABOVE/BELOW this section, never between the
+       heading and its cards or between two cards inside it. -->
+  <section class="page-section">
     <h2
       v-if="title"
-      class="px-5 pt-3 pb-3 text-[13px] font-medium text-ink-3 text-center tracking-wide"
+      class="px-5 py-3 text-[13px] font-medium text-ink-3 text-center tracking-wide"
     >
       {{ title }}
     </h2>
 
-    <!-- Product grid — CSS columns instead of grid, so each card sizes to
-         its own content (image + name lines + optional urgency cue) and the
-         shorter card next to a taller one isn't padded out to match its
-         height. break-inside-avoid keeps every card whole in one column. -->
-    <div class="px-5 pt-1 pb-5 columns-2 gap-x-3">
-      <article
-        v-for="p in items"
-        :key="p.id"
-        class="cursor-pointer break-inside-avoid mb-4"
-        @click="open(p)"
-      >
-        <div class="aspect-square rounded-[10px] bg-warm overflow-hidden relative">
-          <img
-            :src="marketImageFor(p)"
-            :alt="p.name"
-            loading="lazy"
-            class="w-full h-full object-cover"
-          />
-          <!-- Discount badge — only on the ~30% of products with a tier. -->
-          <span
-            v-if="discountFor(p.id)"
-            class="absolute top-1.5 left-1.5 bg-coral text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-md tracking-tight"
-          >
-            -{{ discountFor(p.id) }}%
-          </span>
-        </div>
-        <div class="px-0.5 pt-2">
-          <div class="text-[13px] text-ink-1 leading-snug line-clamp-2">
-            {{ p.name }}
-          </div>
-          <div class="flex items-baseline gap-1.5 mt-1">
-            <span class="text-sm font-bold text-navy-1 tabular-nums">
-              {{ formatNaira(discountFor(p.id) ? p.price * (1 - discountFor(p.id)! / 100) : p.price) }}
-            </span>
-            <span
-              v-if="discountFor(p.id)"
-              class="text-[10px] text-ink-3 line-through tabular-nums"
-            >
-              {{ formatNaira(p.price) }}
-            </span>
-          </div>
-          <!-- Urgency cue. Rare (~18% of products) — picks one of three
-               messages from the deterministic hash so it doesn't flicker
-               on re-render. -->
-          <div
-            v-if="urgencyFor(p.id)"
-            class="mt-1 inline-flex items-center text-[10px] font-bold text-coral"
-          >
-            {{ urgencyFor(p.id) }}
-          </div>
-        </div>
-      </article>
+    <!-- Product grid — CSS columns so each card sizes to its own content
+         (no row-aligned height padding). All spacing comes from the
+         .feed-surface + .feed-item helpers (see src/styles/index.css),
+         which read --itta-feed-gutter on :root. Tune density there. -->
+    <div class="columns-2 feed-surface pb-5">
+      <ProductCard v-for="p in items" :key="p.id" :product="p" />
 
-      <!-- Loading skeleton tiles. Same masonry-friendly wrapper as real
-           cards so the column flow doesn't jump when content lands. -->
+      <!-- Loading skeleton tiles. Same masonry wrapper + feed-item so
+           the column flow doesn't jump when content lands. -->
       <template v-if="loadingMore">
-        <article v-for="i in 4" :key="`exs-${i}`" class="break-inside-avoid mb-4">
+        <article v-for="i in 4" :key="`exs-${i}`" class="break-inside-avoid feed-item">
           <AppSkeleton w="w-full" h="aspect-square" rounded="md" />
-          <div class="px-0.5 pt-2">
-            <AppSkeleton w="w-full" h="h-3" />
-            <AppSkeleton w="w-1/3" h="h-3" class="mt-1.5" />
+          <div class="px-0.5 pt-1">
+            <AppSkeleton w="w-3/4" h="h-3" />
+            <AppSkeleton w="w-1/2" h="h-2.5" class="mt-0.5" />
+            <AppSkeleton w="w-1/3" h="h-4" class="mt-1" />
           </div>
         </article>
       </template>

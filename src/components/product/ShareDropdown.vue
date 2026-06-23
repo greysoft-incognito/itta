@@ -13,6 +13,7 @@ import IconShare from '@/components/icons/IconShare.vue';
 import IconCopy from '@/components/icons/IconCopy.vue';
 import IconLink from '@/components/icons/IconLink.vue';
 import { useUiStore } from '@/stores/ui';
+import { copyToClipboard } from '@/utils/clipboard';
 
 interface Props {
   fashionId: string;
@@ -55,12 +56,11 @@ onBeforeUnmount(() => {
 });
 
 async function copyText(text: string, label: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-    ui.toast(`${label} copied`, 'success');
-  } catch {
-    ui.toast('Copy failed, long-press to copy manually', 'info');
-  }
+  const ok = await copyToClipboard(text);
+  ui.toast(
+    ok ? `${label} copied` : 'Copy failed, long-press to copy manually',
+    ok ? 'success' : 'info',
+  );
   close();
 }
 function copyId() {

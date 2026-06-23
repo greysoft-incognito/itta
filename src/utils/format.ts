@@ -10,6 +10,25 @@ export function formatNaira(amount: number, opts: { compact?: boolean } = {}): s
   return opts.compact ? Money.compact(value) : Money.whole(value);
 }
 
+/**
+ * Split the formatted naira string into its currency prefix and numeric tail
+ * so the UI can render them at different sizes (e.g. small "NGN" + large
+ * "12,345" on a product card). The split is the first digit — works for both
+ * "NGN12,345" and "₦12,345" outputs from the money lib.
+ */
+export function formatNairaParts(
+  amount: number,
+  opts: { compact?: boolean } = {},
+): { symbol: string; amount: string } {
+  const formatted = formatNaira(amount, opts);
+  const firstDigit = formatted.search(/\d/);
+  if (firstDigit <= 0) return { symbol: '', amount: formatted };
+  return {
+    symbol: formatted.slice(0, firstDigit).trim(),
+    amount: formatted.slice(firstDigit),
+  };
+}
+
 export function formatBudgetRange(min?: number, max?: number): string {
   if (min == null && max == null) return 'Open bid';
   if (min != null && max != null)

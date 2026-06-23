@@ -25,6 +25,12 @@ export default {
           DEFAULT: '#E85D4A',
           light: '#FFF0EE',
         },
+        // Discount / sale price surface — used on the product-card discount
+        // pill and any other "money saved" cue.
+        sale: {
+          DEFAULT: '#EA0834',
+          light: '#FEEBEF',
+        },
         // Soft warm accent used by chips, search bar backdrop, tile bgs, etc.
         warm: '#F4F1EA',
         ink: {

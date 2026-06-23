@@ -2,7 +2,7 @@
 // Explicit name so KeepAlive in ClientLayout can match this root tab and
 // preserve its state when switching to a sibling tab and back.
 defineOptions({ name: 'HomePage' });
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRequest } from '@/services/alova';
 import { RouterLink, useRouter } from 'vue-router';
 import HomeHeroCarousel from '@/components/ui/HomeHeroCarousel.vue';
@@ -17,6 +17,9 @@ import CreatorCardSkeleton from '@/components/skeletons/CreatorCardSkeleton.vue'
 import DesignCardSkeleton from '@/components/skeletons/DesignCardSkeleton.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
 import HomeExplore from '@/components/domain/HomeExplore.vue';
+import HomeFlashSaleBanner, {
+  type FlashSaleProduct,
+} from '@/components/domain/HomeFlashSaleBanner.vue';
 import IconBell from '@/components/icons/IconBell.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconGift from '@/components/icons/IconGift.vue';
@@ -24,9 +27,7 @@ import IconBox from '@/components/icons/IconBox.vue';
 import IconStar from '@/components/icons/IconStar.vue';
 import IconHeart from '@/components/icons/IconHeart.vue';
 import IconRuler from '@/components/icons/IconRuler.vue';
-import IconClock from '@/components/icons/IconClock.vue';
-import { heroSlides, quickCategories } from '@/data/landing-content';
-import { activityApi } from '@/services/api/activity';
+import { heroSlides } from '@/data/landing-content';
 import { bidsApi } from '@/services/api/bids';
 import { ordersApi } from '@/services/api/orders';
 import { creatorsApi } from '@/services/api/creators';
@@ -39,11 +40,9 @@ import { useUiStore } from '@/stores/ui';
 import { useGamificationStore } from '@/stores/gamification';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { completionPercent } from '@/data/measurements-mock';
-import { formatTimeAgo } from '@/utils/format';
-import { squareImage } from '@/utils/images';
-import { resolveActivityHref } from '@/utils/activity-href';
+import { designImageFor, squareImage } from '@/utils/images';
 import { filterByContentPref } from '@/utils/content-pref';
-import type { ActivityEvent, Client, MarketKind } from '@/types/domain';
+import type { Client, MarketKind } from '@/types/domain';
 import CategoryHero from '@/components/domain/CategoryHero.vue';
 import { marketSubCategories } from '@/data/landing-content';
 import { commonMarketplaceCategories } from '@/data/classifications';
@@ -58,13 +57,6 @@ const measurements = useMeasurementsStore();
 // Client content preference — drives a soft feed bias toward female / male
 // / all. Items tagged unisex (or untagged) always show.
 const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
-
-// Small incidental previews — unwrap the paginated envelope's `.data`.
-const { data: activityRes, loading: loadingActivity } = useRequest(
-  () => activityApi.list({ perPage: 8 }),
-  { immediate: true },
-);
-const recentActivity = computed<ActivityEvent[]>(() => activityRes.value?.data ?? []);
 
 // Active-order count for the nav tile; scope server-side and read the meta total.
 const { data: ordersRes } = useRequest(() => ordersApi.list({ status: 'active', perPage: 1 }), {
@@ -101,11 +93,6 @@ onMounted(() => {
   void measurements.load();
 });
 
-const latestActivity = computed<ActivityEvent | null>(() => recentActivity.value[0] ?? null);
-const latestActivityHref = computed(
-  () => resolveActivityHref(latestActivity.value?.href, 'client') ?? '/client/activity',
-);
-
 // Counts that hang on the home nav tiles.
 const rewardsCount = computed(() => game.claimableCount);
 const wishlistCount = computed(() => wishlist.totalCount);
@@ -121,22 +108,6 @@ const measurementsMissing = computed(() => {
   if (pct >= 100) return 0;
   // 6 standard zones; show how many are still missing.
   return Math.max(0, 6 - Object.values(p.values).filter((v) => v != null).length);
-});
-
-// Flash sale countdown
-const flashLabel = ref('11:42');
-let timer: ReturnType<typeof setInterval> | null = null;
-let flashSec = 42_120;
-onMounted(() => {
-  timer = setInterval(() => {
-    flashSec = flashSec > 0 ? flashSec - 1 : 43_200;
-    const h = Math.floor(flashSec / 3600);
-    const m = Math.floor((flashSec % 3600) / 60);
-    flashLabel.value = `${h}:${String(m).padStart(2, '0')}`;
-  }, 1000);
-});
-onBeforeUnmount(() => {
-  if (timer) clearInterval(timer);
 });
 
 function goToCreator(id: string) {
@@ -175,6 +146,17 @@ const designsWithBookmark = computed(() =>
   filterByContentPref(trendingDesigns.value, contentPref.value).map((d) => ({
     ...d,
     bookmarked: wishlist.hasDesign(d.id),
+  })),
+);
+
+// Three products shown inside the flash-sale banner strip. Pulled from
+// trending designs and reshaped to the banner's flat product shape.
+const flashSaleProducts = computed<FlashSaleProduct[]>(() =>
+  designsWithBookmark.value.slice(0, 3).map((d) => ({
+    id: d.id,
+    name: d.title,
+    price: d.price,
+    imageUrl: designImageFor(d),
   })),
 );
 
@@ -299,12 +281,12 @@ function switchTab(key: string) {
         class="mx-5 bg-warm border-[1.5px] border-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 cursor-pointer transition-colors hover:border-gold hover:bg-gold-light"
         @click="goToSearch"
       >
-        <IconSearch :size="16" class="text-ink-3" />
         <span class="text-xs text-ink-3 flex-1">Search creators, designs, fabrics…</span>
         <span
           class="text-[9px] font-extrabold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
           >FASHION ID</span
         >
+        <IconSearch :size="16" class="text-ink-3" />
       </div>
     </div>
 
@@ -359,191 +341,154 @@ function switchTab(key: string) {
       </template>
 
       <!-- Explore tab: the full curated home with the marketplace mixed
-           feed at the tail as "More to love". -->
+           feed at the tail as "More to love". Every block here is wrapped
+           in .page-section so heading + content stay visually unified
+           inside one white container, with the grey body showing in the
+           gutters between sections. Banners with their own coloured
+           backgrounds use .section-gap (margin only). -->
       <template v-else>
-  <!-- Hero carousel, swipeable, clickable, no arrows -->
-  <HomeHeroCarousel :slides="heroSlides" class="mb-3" />
+  <!-- Hero → CTAs → Flash sale: these three stack with NO grey gutter
+       between them. The hero has no bottom margin, the CTA block sits
+       directly under it in bg-white (no .page-section, which would add a
+       gap), and the flash sale banner butts directly under the CTAs.
+       Only the flash banner contributes section-gap *below* itself to
+       separate this cluster from the rails that follow. -->
+  <HomeHeroCarousel :slides="heroSlides" />
 
-  <!-- Quick nav row, Rewards, Orders, Shortlist, Wishlist, Sizes. -->
-  <div class="px-5 pb-4 grid grid-cols-5 gap-2">
-    <RouterLink to="/rewards" class="home-nav-tile" aria-label="Rewards">
-      <span class="home-nav-icon bg-gold-light text-gold-dark relative">
-        <IconGift :size="20" />
-        <NavCountBadge :count="rewardsCount" tone="coral" />
-      </span>
-      <span class="home-nav-label">Rewards</span>
-    </RouterLink>
-    <RouterLink to="/client/orders" class="home-nav-tile" aria-label="Orders">
-      <span class="home-nav-icon bg-teal-light text-teal relative">
-        <IconBox :size="20" />
-        <NavCountBadge :count="activeOrders" tone="teal" />
-      </span>
-      <span class="home-nav-label">Orders</span>
-    </RouterLink>
-    <RouterLink to="/client/shortlist" class="home-nav-tile" aria-label="Shortlist">
-      <span class="home-nav-icon bg-gold-light text-gold-dark relative">
-        <IconStar :size="20" />
-        <NavCountBadge :count="shortlistCount" tone="coral" />
-      </span>
-      <span class="home-nav-label">Shortlist</span>
-    </RouterLink>
-    <RouterLink to="/client/wishlist" class="home-nav-tile" aria-label="Wishlist">
-      <span class="home-nav-icon bg-coral-light text-coral relative">
-        <IconHeart :size="20" />
-        <NavCountBadge :count="wishlistCount" tone="coral" />
-      </span>
-      <span class="home-nav-label">Wishlist</span>
-    </RouterLink>
-    <RouterLink to="/client/profile/measurements" class="home-nav-tile" aria-label="Measurements">
-      <span class="home-nav-icon bg-warm text-navy-1 relative">
-        <IconRuler :size="20" />
-        <NavCountBadge :count="measurementsMissing" tone="gold" />
-      </span>
-      <span class="home-nav-label">Sizes</span>
-    </RouterLink>
-  </div>
-
-  <!-- Recent activity, one compact line, view-all inline. Skeleton row holds
-       the slot until the activity feed resolves, so the page below doesn't
-       jump when content lands. -->
-  <div
-    v-if="loadingActivity && !latestActivity"
-    class="mx-5 mb-4 flex items-center gap-2.5 bg-white border border-line rounded-card px-3.5 py-2.5"
-  >
-    <AppSkeleton w="w-7" h="h-7" rounded="full" />
-    <AppSkeleton w="w-2/3" h="h-3" class="flex-1" />
-    <AppSkeleton w="w-10" h="h-2.5" />
-  </div>
-  <RouterLink
-    v-else-if="latestActivity"
-    :to="latestActivityHref"
-    class="mx-5 mb-4 flex items-center gap-2.5 bg-white border border-line rounded-card px-3.5 py-2.5 hover:border-gold transition-colors"
-  >
-    <span class="w-7 h-7 rounded-full bg-warm grid place-items-center flex-shrink-0 text-navy-1">
-      <IconClock :size="14" />
-    </span>
-    <div class="flex-1 min-w-0">
-      <div class="text-[12px] text-ink-1 font-bold truncate">{{ latestActivity.title }}</div>
+  <!-- Quick nav row, Rewards, Orders, Shortlist, Wishlist, Sizes. Flush
+       with hero above and flash sale below — bg-white only, no margin. -->
+  <section class="bg-white pt-3">
+    <div class="px-5 pb-3 grid grid-cols-5 gap-2">
+      <RouterLink to="/rewards" class="home-nav-tile" aria-label="Rewards">
+        <span class="relative w-14 h-14 grid place-items-center">
+          <img
+            src="/icons/reward_icon_transparent.png"
+            alt=""
+            class="w-14 h-14 object-contain"
+          />
+          <NavCountBadge :count="rewardsCount" tone="coral" />
+        </span>
+        <span class="home-nav-label">Rewards</span>
+      </RouterLink>
+      <RouterLink to="/client/orders" class="home-nav-tile" aria-label="Orders">
+        <span class="home-nav-icon bg-teal-light text-teal relative">
+          <IconBox :size="20" />
+          <NavCountBadge :count="activeOrders" tone="teal" />
+        </span>
+        <span class="home-nav-label">Orders</span>
+      </RouterLink>
+      <RouterLink to="/client/shortlist" class="home-nav-tile" aria-label="Shortlist">
+        <span class="relative w-14 h-14 grid place-items-center">
+          <img
+            src="/icons/shortlist_icon_transparent.png"
+            alt=""
+            class="w-14 h-14 object-contain"
+          />
+          <NavCountBadge :count="shortlistCount" tone="coral" />
+        </span>
+        <span class="home-nav-label">Shortlist</span>
+      </RouterLink>
+      <RouterLink to="/client/wishlist" class="home-nav-tile" aria-label="Wishlist">
+        <span class="home-nav-icon bg-coral-light text-coral relative">
+          <IconHeart :size="20" />
+          <NavCountBadge :count="wishlistCount" tone="coral" />
+        </span>
+        <span class="home-nav-label">Wishlist</span>
+      </RouterLink>
+      <RouterLink to="/client/profile/measurements" class="home-nav-tile" aria-label="Measurements">
+        <span class="relative w-14 h-14 grid place-items-center">
+          <img
+            src="/icons/sizes_icon_transparent_256.png"
+            alt=""
+            class="w-14 h-14 object-contain"
+          />
+          <NavCountBadge :count="measurementsMissing" tone="gold" />
+        </span>
+        <span class="home-nav-label">Sizes</span>
+      </RouterLink>
     </div>
-    <span class="text-[10px] text-ink-3 flex-shrink-0">{{
-      formatTimeAgo(latestActivity.createdAt)
-    }}</span>
-    <span class="text-[10px] font-bold text-gold flex-shrink-0">All ›</span>
-  </RouterLink>
+  </section>
 
-  <!-- Flash sale banner, full-bleed so the gradient runs to the viewport
-       edges. Internal px-5 aligns content with the rest of the page. -->
-  <RouterLink
+  <!-- Flash sale banner — blue card with rotating headline, sale-ends
+       caption, decorative graphic, and a strip of 3 sale products. Butts
+       directly under the CTA section above (no top margin). section-gap
+       below separates the hero/CTA/banner cluster from the rails. -->
+  <HomeFlashSaleBanner
     to="/marketplace"
-    class="flex mb-4 px-5 py-4 relative overflow-hidden items-center gap-3.5 text-white transition-transform active:scale-[0.99]"
-    style="background: linear-gradient(135deg, #0d1b2a 0%, #1a3050 50%, #1b2d45 100%)"
-  >
-    <span
-      class="relative z-10 w-11 h-11 rounded-[14px] grid place-items-center flex-shrink-0"
-      style="background: linear-gradient(135deg, #e85d4a, #ff7a5c)"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        class="w-5 h-5 stroke-white fill-none"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-      </svg>
-    </span>
-    <div class="relative z-10 flex-1 min-w-0">
-      <div class="text-[9px] font-extrabold text-coral tracking-wider">⚡ FLASH SALE LIVE</div>
-      <div class="text-sm font-bold mt-0.5">Premium lace, 30% off</div>
-      <div class="text-[10px] text-white/45 mt-0.5">Swiss voile · French lace · Limited stock</div>
-    </div>
-    <div
-      class="relative z-10 bg-coral/20 border border-coral/40 rounded-lg px-2.5 py-1.5 text-center flex-shrink-0"
-    >
-      <div class="text-sm font-extrabold text-coral font-display">{{ flashLabel }}</div>
-      <div class="text-[8px] text-coral/70 font-bold tracking-wider">HRS LEFT</div>
-    </div>
-  </RouterLink>
-
-  <!-- Quick categories -->
-  <div class="flex justify-around px-2 pb-4">
-    <RouterLink
-      v-for="cat in quickCategories"
-      :key="cat.key"
-      :to="{ path: '/search', query: { q: cat.label } }"
-      class="flex flex-col items-center gap-1.5 px-2 transition-transform hover:-translate-y-0.5"
-    >
-      <div :class="['w-[50px] h-[50px] rounded-2xl grid place-items-center text-2xl', cat.tone]">
-        {{ cat.emoji }}
-      </div>
-      <span class="text-[9.5px] font-bold text-ink-2">{{ cat.label }}</span>
-    </RouterLink>
-  </div>
+    :products="flashSaleProducts"
+    :loading="loadingTrending"
+  />
 
   <!-- Top creators -->
-  <div class="itta-section">
-    <h2 class="itta-section-title">Top creators near you</h2>
-    <RouterLink to="/creators" class="itta-section-link">See all ›</RouterLink>
-  </div>
-  <div class="flex gap-3 px-5 pb-1 overflow-x-auto no-scrollbar stagger">
-    <template v-if="loadingCreators && !topCreators.length">
-      <CreatorCardSkeleton v-for="i in 4" :key="`cs-${i}`" />
-    </template>
-    <CreatorCard
-      v-else
-      v-for="f in topCreators"
-      :key="f.id"
-      :creator="f"
-      @click="goToCreator(f.id)"
-    />
-  </div>
+  <section class="page-section pb-3">
+    <div class="itta-section">
+      <h2 class="itta-section-title">Top creators near you</h2>
+      <RouterLink to="/creators" class="itta-section-link">See all ›</RouterLink>
+    </div>
+    <div class="flex gap-3 px-5 overflow-x-auto no-scrollbar stagger">
+      <template v-if="loadingCreators && !topCreators.length">
+        <CreatorCardSkeleton v-for="i in 4" :key="`cs-${i}`" />
+      </template>
+      <CreatorCard
+        v-else
+        v-for="f in topCreators"
+        :key="f.id"
+        :creator="f"
+        @click="goToCreator(f.id)"
+      />
+    </div>
+  </section>
 
   <!-- Trending designs -->
-  <div class="itta-section">
-    <h2 class="itta-section-title">Trending designs</h2>
-    <span class="itta-section-link">Explore ›</span>
-  </div>
-  <div class="flex gap-3 px-5 pb-1 overflow-x-auto no-scrollbar stagger">
-    <template v-if="loadingTrending && !designsWithBookmark.length">
-      <DesignCardSkeleton v-for="i in 4" :key="`ds-${i}`" />
-    </template>
-    <DesignCard
-      v-else
-      v-for="d in designsWithBookmark"
-      :key="d.id"
-      :design="d"
-      :show-heart="false"
-      class="cursor-pointer"
-      @click="goToDesign(d)"
-    />
-  </div>
+  <section class="page-section pb-3">
+    <div class="itta-section">
+      <h2 class="itta-section-title">Trending designs</h2>
+      <span class="itta-section-link">Explore ›</span>
+    </div>
+    <div class="flex gap-3 px-5 overflow-x-auto no-scrollbar stagger">
+      <template v-if="loadingTrending && !designsWithBookmark.length">
+        <DesignCardSkeleton v-for="i in 4" :key="`ds-${i}`" />
+      </template>
+      <DesignCard
+        v-else
+        v-for="d in designsWithBookmark"
+        :key="d.id"
+        :design="d"
+        :show-heart="false"
+        class="cursor-pointer"
+        @click="goToDesign(d)"
+      />
+    </div>
+  </section>
 
   <!-- Fresh fabrics -->
-  <div class="itta-section">
-    <h2 class="itta-section-title">Fresh fabrics</h2>
-    <RouterLink to="/marketplace" class="itta-section-link">Shop all ›</RouterLink>
-  </div>
-  <div class="flex gap-2.5 px-5 pb-1 overflow-x-auto no-scrollbar stagger">
-    <template v-if="loadingFabrics && !fabrics.length">
-      <article v-for="i in 5" :key="`fs-${i}`" class="w-[110px] flex-shrink-0">
-        <AppSkeleton w="w-[110px]" h="h-[110px]" rounded="lg" />
-        <AppSkeleton w="w-3/4" h="h-3" class="mt-2" />
-        <AppSkeleton w="w-1/2" h="h-2.5" class="mt-1" />
-      </article>
-    </template>
-    <FabricMiniCard
-      v-else
-      v-for="f in fabrics"
-      :key="f.id"
-      :fabric="f"
-      @click="goToFabric(f.listingId)"
-    />
-  </div>
+  <section class="page-section pb-3">
+    <div class="itta-section">
+      <h2 class="itta-section-title">Fresh fabrics</h2>
+      <RouterLink to="/marketplace" class="itta-section-link">Shop all ›</RouterLink>
+    </div>
+    <div class="flex gap-2.5 px-5 overflow-x-auto no-scrollbar stagger">
+      <template v-if="loadingFabrics && !fabrics.length">
+        <article v-for="i in 5" :key="`fs-${i}`" class="w-[110px] flex-shrink-0">
+          <AppSkeleton w="w-[110px]" h="h-[110px]" rounded="lg" />
+          <AppSkeleton w="w-3/4" h="h-3" class="mt-2" />
+          <AppSkeleton w="w-1/2" h="h-2.5" class="mt-1" />
+        </article>
+      </template>
+      <FabricMiniCard
+        v-else
+        v-for="f in fabrics"
+        :key="f.id"
+        :fabric="f"
+        @click="goToFabric(f.listingId)"
+      />
+    </div>
+  </section>
 
-  <!-- Marketplace peek, full-bleed so the cream gradient runs edge to edge.
-       Internal px-5 keeps content alignment with neighbouring sections. -->
+  <!-- Marketplace peek, full-bleed coloured "special" block — keeps its
+       cream gradient bg, contributes the section-gap margin. -->
   <div
-    class="block my-4 px-5 py-4 relative overflow-hidden cursor-pointer transition-transform hover:translate-x-0.5"
+    class="block section-gap px-5 py-4 relative overflow-hidden cursor-pointer transition-transform hover:translate-x-0.5"
     style="
       background: linear-gradient(135deg, #f7f3ec, #ede7da);
       border-top: 1px solid #e0ddd5;
@@ -600,28 +545,27 @@ function switchTab(key: string) {
   </div>
 
   <!-- See what people are asking for — Client posts other Clients have made,
-       where Creators are bidding. Twitter-style edge-to-edge feed; cards
-       separated by a hairline only, no top border under the heading.
-       Distinct from "Trending designs" above (which is Creator-listed
-       products you can order — these are Client requests other Creators
-       are bidding to fulfil). -->
-  <div class="itta-section">
-    <h2 class="itta-section-title">See what people are asking for</h2>
-    <RouterLink to="/client/posts" class="itta-section-link">View all ›</RouterLink>
-  </div>
-  <div class="stagger">
-    <template v-if="loadingSewPosts && !sewPosts.length">
-      <SewPostCardSkeleton v-for="i in 3" :key="`ss-${i}`" variant="flat" />
-    </template>
-    <SewPostCard
-      v-else
-      v-for="p in sewPosts.slice(0, 3)"
-      :key="p.id"
-      :post="p"
-      variant="flat"
-      @click="goToPost(p.id)"
-    />
-  </div>
+       where Creators are bidding. Heading + feed live in the same white
+       section. -->
+  <section class="page-section">
+    <div class="itta-section">
+      <h2 class="itta-section-title">See what people are asking for</h2>
+      <RouterLink to="/client/posts" class="itta-section-link">View all ›</RouterLink>
+    </div>
+    <div class="stagger">
+      <template v-if="loadingSewPosts && !sewPosts.length">
+        <SewPostCardSkeleton v-for="i in 3" :key="`ss-${i}`" variant="flat" />
+      </template>
+      <SewPostCard
+        v-else
+        v-for="p in sewPosts.slice(0, 3)"
+        :key="p.id"
+        :post="p"
+        variant="flat"
+        @click="goToPost(p.id)"
+      />
+    </div>
+  </section>
 
   <!-- "More to love" — mixed marketplace feed at the tail of the Explore
        tab. No `kind` prop so the grid pulls across every category. -->

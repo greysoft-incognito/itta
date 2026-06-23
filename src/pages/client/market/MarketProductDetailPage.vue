@@ -26,6 +26,7 @@ import AddressSelectSheet from '@/components/commerce/AddressSelectSheet.vue';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import { marketImageFor } from '@/utils/images';
+import { copyToClipboard } from '@/utils/clipboard';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 import type { MarketProduct } from '@/types/domain';
 
@@ -128,10 +129,13 @@ const headerStyle = computed(() => ({
   boxShadow: progress.value > 0.9 ? '0 1px 0 rgba(13,27,42,0.06)' : 'none',
 }));
 
-function copyId() {
+async function copyId() {
   if (!product.value) return;
-  void navigator.clipboard?.writeText(product.value.fashionId);
-  ui.toast('Fashion ID copied', 'success');
+  const ok = await copyToClipboard(product.value.fashionId);
+  ui.toast(
+    ok ? 'Fashion ID copied' : "Couldn't copy. Long-press the ID to copy manually.",
+    ok ? 'success' : 'info',
+  );
 }
 function inc() {
   quantity.value++;

@@ -392,6 +392,18 @@
 }
 
 @layer base {
+  :root {
+    /* Single knob that controls every gap on a product-feed surface — the
+       space between the surface edges and the cards, the column gap
+       between cards, and the vertical gap between cards in a column.
+       Change this value to retune density across every feed in the app. */
+    --itta-feed-gutter: 4px;
+    /* Single knob for the vertical grey gutter between stacked white
+       content blocks (".page-section"). The body backdrop is grey so this
+       margin reveals it. Bump up for more breathing room between sections. */
+    --itta-section-gap: 8px;
+  }
+
   html,
   body {
     -webkit-font-smoothing: antialiased;
@@ -416,6 +428,34 @@
 }
 
 @layer components {
+  /* ---------- Page section (white-on-grey palette) ---------- */
+  /* A grouped content block on the page. Title + content sit inside one
+     white container so they read as a single unit; the bottom margin
+     reveals the grey body backdrop between adjacent sections. Banners
+     and other already-coloured blocks should use .section-gap instead
+     (margin only, no white background). */
+  .page-section {
+    background: #fff;
+    margin-bottom: var(--itta-section-gap);
+  }
+  .section-gap {
+    margin-bottom: var(--itta-section-gap);
+  }
+
+  /* ---------- Product feed surface ---------- */
+  /* Masonry-style product grid container. Every spacing in here is driven
+     by --itta-feed-gutter so density tunes from one place. Used by
+     HomeExplore and any other product-listing page that wants the same
+     density. */
+  .feed-surface {
+    column-gap: var(--itta-feed-gutter);
+    padding-inline: var(--itta-feed-gutter);
+    padding-top: var(--itta-feed-gutter);
+  }
+  .feed-item {
+    margin-bottom: var(--itta-feed-gutter);
+  }
+
   /* ---------- Card / surface ---------- */
   .itta-card {
     @apply bg-white border border-line rounded-card shadow-card;

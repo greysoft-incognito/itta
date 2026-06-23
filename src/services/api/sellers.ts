@@ -64,6 +64,12 @@ export interface CreateProductPayload {
   imageIds: string[];
   variants?: MarketProduct['variants'];
   targetGender?: 'female' | 'male' | 'unisex';
+  /**
+   * Toggle the public "X sold · ★ rating" row on the product card. Sold
+   * count and rating are tied — one switch, both follow. Defaults to true
+   * server-side when omitted.
+   */
+  showSocialProof?: boolean;
 }
 
 export const sellerProductsApi = {

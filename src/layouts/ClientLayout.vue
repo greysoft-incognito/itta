@@ -26,7 +26,7 @@ const KEEP_ALIVE_ROOTS = ['HomePage', 'SewPostsListPage', 'OrdersPage', 'ClientP
 </script>
 
 <template>
-  <div class="min-h-screen bg-white pb-[88px]">
+  <div class="min-h-screen pb-[88px]">
     <RouterView v-slot="{ Component }">
       <KeepAlive :include="KEEP_ALIVE_ROOTS">
         <component :is="Component" />
