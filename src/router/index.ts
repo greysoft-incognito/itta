@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory, type Router, type RouteRecordRaw } from 'vue-router';
 import type { UserRole } from '@/types/domain';
 import { useAuthStore } from '@/stores/auth';
-import { authApi } from '@/services/api/auth';
 import { adminRoutes } from './admin';
 
 const routes: RouteRecordRaw[] = [
@@ -35,13 +34,17 @@ const routes: RouteRecordRaw[] = [
         ],
       },
       {
+        // LogoutPage handles both the API call and the local clear on its
+        // own (it routes to /auth/login from onSuccess + onError so a
+        // 401 on the call still completes the sign-out). The previous
+        // beforeEnter was duplicating the API hit AND aborting the
+        // navigation entirely when the API threw, leaving the user with
+        // stale auth state and no redirect — that's why logging out and
+        // signing in as a different user sometimes landed in the old
+        // dashboard.
         path: 'logout',
         name: 'logout',
         meta: { public: true, requiresAuth: false },
-        beforeEnter: async () => {
-          await authApi.logout();
-          return '/auth/login';
-        },
         component: () => import('@/pages/auth/LogoutPage.vue'),
       },
     ],

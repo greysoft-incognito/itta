@@ -75,6 +75,12 @@ function buildUser(me: BackendAuthUser, list: ProfilesEnvelope): User {
 
 /** Build a session from a login/register envelope (active profile already in hand). */
 export async function sessionFromAuth(envelope: AuthEnvelope): Promise<Session> {
+  // Drop any /me/profiles cache from a previous session before fetching the
+  // list with the new token. Without this, signing in as User B within the
+  // GET-cache TTL after User A returns User A's profiles list (the URL is
+  // identical, the cache key doesn't include the bearer) and the new
+  // session ends up assembled with the wrong profiles + activeRole.
+  await invalidateCache([profilesApi.list()]);
   const list = await profilesApi.list();
   return { user: buildUser(envelope.data, list), activeRole: list.activeRole };
 }
