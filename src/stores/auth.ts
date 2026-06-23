@@ -118,6 +118,13 @@ export const useAuthStore = defineStore(
     function setSession(session: Session) {
       authUser.value = session.user;
       activeRole.value = session.activeRole;
+      // Real-login path always clears the demo flag. Without this, an
+      // earlier curator-demo session leaves isDemoSession=true persisted in
+      // localStorage; the global 401 handler then silently swallows
+      // expired-token responses for the new real user instead of bouncing
+      // them to /auth/login. Symptom: rails go blank after a tab suspend
+      // and a reload doesn't recover.
+      isDemoSession.value = false;
     }
 
     function setDemoSession(session: Session) {
