@@ -120,7 +120,7 @@ function goLink(role: UserRole) {
           </div>
           <span
             v-if="acc.kyc.status === 'verified'"
-            class="text-[9px] font-extrabold bg-teal-light text-teal px-2 py-0.5 rounded-md tracking-wider"
+            class="text-[9px] font-bold bg-teal-light text-teal px-2 py-0.5 rounded-md tracking-wider"
           >
             VERIFIED
           </span>

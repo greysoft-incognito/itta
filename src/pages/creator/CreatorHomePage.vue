@@ -104,7 +104,7 @@ const completedThisMonth = computed(() => 12);
         class="w-9 h-9 rounded-full bg-gold grid place-items-center"
         aria-label="Profile"
       >
-        <span class="text-[11px] font-extrabold text-navy-1 font-display">
+        <span class="text-[11px] font-bold text-navy-1 font-display">
           {{
             (auth.user?.name ?? 'F')
               .split(' ')
@@ -119,7 +119,7 @@ const completedThisMonth = computed(() => 12);
 
     <div>
       <div class="text-xs text-white/60">Welcome back,</div>
-      <div class="font-display text-2xl font-extrabold mt-0.5">
+      <div class="font-display text-2xl font-bold mt-0.5">
         {{ auth.user?.name?.split(' ')[0] ?? 'Creator' }}
       </div>
     </div>
@@ -132,18 +132,18 @@ const completedThisMonth = computed(() => 12);
     <!-- Earnings strip -->
     <div class="grid grid-cols-3 gap-2.5 mt-5">
       <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
-        <div class="text-base font-extrabold font-display">{{ jobs.length }}</div>
+        <div class="text-base font-bold font-display">{{ jobs.length }}</div>
         <div class="text-[9px] text-white/40 font-semibold tracking-wider">ACTIVE</div>
       </div>
       <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
-        <div class="text-base font-extrabold font-display">{{ completedThisMonth }}</div>
+        <div class="text-base font-bold font-display">{{ completedThisMonth }}</div>
         <div class="text-[9px] text-white/40 font-semibold tracking-wider">THIS MONTH</div>
       </div>
       <RouterLink
         to="/creator/payouts"
         class="bg-gold/15 border border-gold/30 rounded-xl px-3 py-2.5 text-center hover:bg-gold/20 transition-colors"
       >
-        <div class="text-base font-extrabold font-display text-gold">
+        <div class="text-base font-bold font-display text-gold">
           {{ formatNaira(earningsAvailable, { compact: true }) }}
         </div>
         <div class="text-[9px] text-gold/70 font-semibold tracking-wider">PAYABLE</div>
@@ -290,7 +290,7 @@ const completedThisMonth = computed(() => 12);
       <h2 class="itta-section-title">
         New requests
         <span
-          class="ml-1.5 text-[10px] font-extrabold bg-coral text-white px-1.5 py-0.5 rounded-md tracking-wider"
+          class="ml-1.5 text-[10px] font-bold bg-coral text-white px-1.5 py-0.5 rounded-md tracking-wider"
           >{{ newRequests.length }} NEW</span
         >
       </h2>
@@ -309,7 +309,7 @@ const completedThisMonth = computed(() => 12);
             <div class="text-sm font-bold text-ink-1 truncate">{{ r.clientName }}</div>
             <div class="text-[10px] text-ink-3">{{ formatTimeAgo(r.createdAt) }}</div>
           </div>
-          <span class="text-sm font-extrabold font-display text-navy-1">{{
+          <span class="text-sm font-bold font-display text-navy-1">{{
             formatNaira(r.budget, { compact: true })
           }}</span>
         </header>
@@ -358,7 +358,7 @@ const completedThisMonth = computed(() => 12);
             <div class="text-sm font-bold text-ink-1 truncate">{{ j.title }}</div>
             <div class="text-[11px] text-ink-3 mt-0.5">{{ j.fashionId }} · {{ j.creatorName }}</div>
           </div>
-          <span class="text-sm font-extrabold font-display text-navy-1">{{
+          <span class="text-sm font-bold font-display text-navy-1">{{
             formatNaira(j.price, { compact: true })
           }}</span>
         </header>
@@ -387,7 +387,7 @@ const completedThisMonth = computed(() => 12);
           <div class="text-sm font-bold text-ink-1 truncate">{{ p.clientName }}</div>
           <span
             :class="[
-              'text-[8.5px] font-extrabold px-2 py-0.5 rounded-md tracking-wider',
+              'text-[8.5px] font-bold px-2 py-0.5 rounded-md tracking-wider',
               p.budget.kind === 'open' ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
             ]"
           >

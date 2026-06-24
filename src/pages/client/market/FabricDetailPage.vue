@@ -142,7 +142,7 @@ function confirmShip() {
         style="background: linear-gradient(transparent, rgba(13, 27, 42, 0.8))"
       >
         <div
-          class="inline-block text-[9px] font-extrabold tracking-wider bg-white/20 backdrop-blur px-2 py-0.5 rounded-md uppercase"
+          class="inline-block text-[9px] font-bold tracking-wider bg-white/20 backdrop-blur px-2 py-0.5 rounded-md uppercase"
         >
           {{ fabric.category }}
         </div>
@@ -157,7 +157,7 @@ function confirmShip() {
     <section class="px-5 py-4 flex items-center justify-between border-b border-line bg-white">
       <div>
         <div class="text-[10px] font-bold text-ink-3 tracking-wider">FASHION ID</div>
-        <div class="text-sm font-extrabold text-navy-1 mt-0.5">{{ fabric.fashionId }}</div>
+        <div class="text-sm font-bold text-navy-1 mt-0.5">{{ fabric.fashionId }}</div>
       </div>
       <button
         type="button"
@@ -192,7 +192,7 @@ function confirmShip() {
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
           </button>
-          <span class="font-extrabold text-lg w-6 text-center">{{ quantity }}</span>
+          <span class="font-bold text-lg w-6 text-center">{{ quantity }}</span>
           <button
             type="button"
             class="w-8 h-8 rounded-full bg-navy-1 grid place-items-center"

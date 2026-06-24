@@ -136,7 +136,7 @@ void auth; // intentional, keeps store loaded for future user-context use
         </div>
         <span
           :class="[
-            'text-[8.5px] font-extrabold px-2.5 py-1 rounded-lg tracking-wider',
+            'text-[8.5px] font-bold px-2.5 py-1 rounded-lg tracking-wider',
             post.budget.kind === 'open'
               ? 'bg-teal-light text-teal'
               : 'bg-gold-light text-gold-dark',
@@ -214,7 +214,7 @@ void auth; // intentional, keeps store loaded for future user-context use
     <section v-if="myBid" class="px-5 py-4 bg-gold-light/60 border-y border-gold/25">
       <h2 class="text-[10px] font-bold text-gold-dark tracking-wider mb-2">YOUR BID</h2>
       <div class="flex items-center justify-between mb-2">
-        <span class="text-2xl font-extrabold font-display text-navy-1">{{
+        <span class="text-2xl font-bold font-display text-navy-1">{{
           formatNaira(myBid.amount)
         }}</span>
         <span class="text-[10px] text-gold-dark font-semibold uppercase">
@@ -237,7 +237,7 @@ void auth; // intentional, keeps store loaded for future user-context use
           class="bg-white border-b border-line/50 px-5 py-3 flex items-center gap-3"
         >
           <div
-            class="w-9 h-9 rounded-[12px] grid place-items-center font-extrabold text-xs text-navy-3"
+            class="w-9 h-9 rounded-[12px] grid place-items-center font-bold text-xs text-navy-3"
             :style="{ background: b.creatorAvatarSwatch }"
           >
             {{
@@ -254,7 +254,7 @@ void auth; // intentional, keeps store loaded for future user-context use
               ★ {{ b.creatorRating.toFixed(1) }} · {{ b.estimatedDays }}d
             </div>
           </div>
-          <span class="text-sm font-extrabold font-display text-navy-1">{{
+          <span class="text-sm font-bold font-display text-navy-1">{{
             formatNaira(b.amount, { compact: true })
           }}</span>
         </li>

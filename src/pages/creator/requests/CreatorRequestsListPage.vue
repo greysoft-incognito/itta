@@ -78,12 +78,12 @@ const tabs = [
             <span class="text-sm font-bold text-ink-1 truncate">{{ r.clientName }}</span>
             <span
               v-if="r.status === 'new'"
-              class="text-[8.5px] font-extrabold bg-coral text-white px-1.5 py-0.5 rounded-md tracking-wider"
+              class="text-[8.5px] font-bold bg-coral text-white px-1.5 py-0.5 rounded-md tracking-wider"
               >NEW</span
             >
             <span
               v-else-if="r.status === 'accepted'"
-              class="text-[8.5px] font-extrabold bg-teal text-white px-1.5 py-0.5 rounded-md tracking-wider"
+              class="text-[8.5px] font-bold bg-teal text-white px-1.5 py-0.5 rounded-md tracking-wider"
               >ACCEPTED</span
             >
           </div>
@@ -91,7 +91,7 @@ const tabs = [
             {{ formatTimeAgo(r.createdAt) }} · {{ r.fashionId }}
           </div>
         </div>
-        <span class="text-base font-extrabold font-display text-navy-1">{{
+        <span class="text-base font-bold font-display text-navy-1">{{
           formatNaira(r.budget, { compact: true })
         }}</span>
       </header>

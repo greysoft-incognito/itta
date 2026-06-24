@@ -40,7 +40,7 @@ const oftenLate = computed(
       />
       <span
         v-if="creator.proSubscriber"
-        class="absolute top-2 right-2 bg-gold text-navy-1 text-[8px] font-extrabold px-2 py-0.5 rounded-md tracking-wider z-10"
+        class="absolute top-2 right-2 bg-gold text-navy-1 text-[8px] font-bold px-2 py-0.5 rounded-md tracking-wider z-10"
       >
         PRO
       </span>
@@ -50,7 +50,7 @@ const oftenLate = computed(
       />
       <span
         v-if="oftenLate"
-        class="absolute bottom-2 right-2 bg-coral text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded-md tracking-wide z-10"
+        class="absolute bottom-2 right-2 bg-coral text-white text-[8px] font-bold px-1.5 py-0.5 rounded-md tracking-wide z-10"
       >
         ⚠ OFTEN LATE
       </span>
@@ -59,7 +59,7 @@ const oftenLate = computed(
       <div class="text-xs font-bold text-ink-1 truncate">{{ creator.name }}</div>
       <div class="text-[9.5px] text-ink-3 leading-tight truncate mt-0.5">{{ specStr }}</div>
       <div class="flex items-center gap-1.5 mt-1.5">
-        <span class="text-[10px] font-extrabold text-gold">★ {{ creator.rating.toFixed(1) }}</span>
+        <span class="text-[10px] font-bold text-gold">★ {{ creator.rating.toFixed(1) }}</span>
         <span class="text-[9px] text-ink-3">({{ creator.reviewCount }})</span>
         <span class="ml-auto text-[9px] font-bold text-navy-1 bg-warm px-1.5 py-0.5 rounded-md">
           {{ formatNaira(creator.startingPrice, { compact: true }) }}+

@@ -108,7 +108,7 @@ const isClient = computed(() => props.tier?.role === 'client');
         />
       </g>
     </svg>
-    <span v-if="showLabel" class="text-[10px] font-extrabold text-ink-2 uppercase tracking-wider">
+    <span v-if="showLabel" class="text-[10px] font-bold text-ink-2 uppercase tracking-wider">
       {{ tier.label }}
     </span>
   </div>

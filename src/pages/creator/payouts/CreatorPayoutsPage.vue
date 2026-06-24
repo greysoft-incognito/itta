@@ -104,7 +104,7 @@ function back() {
     <div class="text-[10px] font-bold text-white/55 tracking-wider uppercase">
       Available to withdraw
     </div>
-    <div class="font-display text-4xl font-extrabold mt-1 tabular-nums">
+    <div class="font-display text-4xl font-bold mt-1 tabular-nums">
       {{ formatNaira(available) }}
     </div>
     <div class="text-[11px] text-white/55 mt-2 tabular-nums">
@@ -113,7 +113,7 @@ function back() {
     </div>
     <button
       type="button"
-      class="mt-5 w-full bg-gold text-navy-1 rounded-full py-3 text-sm font-extrabold transition-transform active:scale-[0.99] disabled:opacity-60"
+      class="mt-5 w-full bg-gold text-navy-1 rounded-full py-3 text-sm font-bold transition-transform active:scale-[0.99] disabled:opacity-60"
       :disabled="available <= 0"
       @click="startWithdraw"
     >
@@ -198,7 +198,7 @@ function back() {
         </div>
         <span
           :class="[
-            'text-[9px] font-extrabold px-2 py-0.5 rounded-md tracking-wider',
+            'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider',
             statusTone(w.status),
           ]"
         >

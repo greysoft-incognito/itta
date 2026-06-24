@@ -68,7 +68,7 @@ function open(item: RelatedItem) {
           <div v-if="item.rating != null" class="mt-1">
             <RatingStars :value="item.rating" size="sm" :show-value="true" />
           </div>
-          <div class="text-xs font-extrabold text-navy-1 mt-1">
+          <div class="text-xs font-bold text-navy-1 mt-1">
             {{ formatNaira(item.price, { compact: true }) }}
           </div>
         </div>

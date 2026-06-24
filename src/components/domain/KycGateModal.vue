@@ -71,22 +71,22 @@ const body = computed(() => {
             </div>
           </div>
 
-          <div class="text-[10px] font-extrabold tracking-wider text-gold-dark mb-1">
+          <div class="text-[10px] font-bold tracking-wider text-gold-dark mb-1">
             {{ tierLabel(props.required as KycTier).toUpperCase() }} VERIFICATION
           </div>
-          <h2 class="font-display text-2xl font-extrabold text-ink-1 leading-tight">
+          <h2 class="font-display text-2xl font-bold text-ink-1 leading-tight">
             {{ headline }}
           </h2>
           <p class="text-sm text-ink-2 mt-3 leading-relaxed">{{ body }}</p>
 
           <div class="mt-4 inline-flex items-center gap-2 bg-warm rounded-full px-3 py-1.5">
             <span class="text-[10px] font-bold text-ink-3 tracking-wider">YOU'RE AT</span>
-            <span class="text-[11px] font-extrabold text-ink-1">{{ tierLabel(currentTier) }}</span>
+            <span class="text-[11px] font-bold text-ink-1">{{ tierLabel(currentTier) }}</span>
           </div>
 
           <button
             type="button"
-            class="mt-6 w-full bg-navy-1 text-white rounded-full py-3 text-sm font-extrabold transition-transform active:scale-[0.99]"
+            class="mt-6 w-full bg-navy-1 text-white rounded-full py-3 text-sm font-bold transition-transform active:scale-[0.99]"
             @click="goVerify"
           >
             Verify now

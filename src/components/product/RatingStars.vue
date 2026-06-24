@@ -48,7 +48,7 @@ const px = computed(() => (props.size === 'md' ? 16 : 12));
     </span>
     <span
       v-if="showValue"
-      :class="['font-extrabold text-ink-1 tabular-nums', size === 'md' ? 'text-sm' : 'text-[11px]']"
+      :class="['font-bold text-ink-1 tabular-nums', size === 'md' ? 'text-sm' : 'text-[11px]']"
     >
       {{ value.toFixed(1) }}
     </span>

@@ -147,7 +147,7 @@ const tabs = [
       />
       <span
         v-if="isFashionId(query)"
-        class="text-[9px] font-extrabold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
+        class="text-[9px] font-bold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
       >
         FASHION ID
       </span>
@@ -211,7 +211,7 @@ const tabs = [
           <div class="h-[100px]" :style="{ background: f.swatch }" />
           <div class="px-3 py-2">
             <div class="text-xs font-bold text-ink-1 truncate">{{ f.name }}</div>
-            <div class="text-[11px] font-extrabold text-navy-1 mt-0.5">
+            <div class="text-[11px] font-bold text-navy-1 mt-0.5">
               {{ formatNaira(f.pricePerUnit) }}
             </div>
           </div>

@@ -76,7 +76,7 @@ const imageSrc = computed(() => designImageFor(props.design));
         by {{ design.creatorName }}<span v-if="design.rating"> · ★ {{ design.rating.toFixed(1) }}</span>
       </div>
       <div class="flex items-center justify-between mt-1.5 gap-2">
-        <span class="text-[13px] font-extrabold font-display text-white truncate">
+        <span class="text-[13px] font-bold font-display text-white truncate">
           <template v-if="design.isPremium">
             <span class="text-gold">Itta Plus</span>
           </template>

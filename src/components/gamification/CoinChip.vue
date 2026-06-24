@@ -31,7 +31,7 @@ watch(
 <template>
   <div
     :class="[
-      'inline-flex items-center gap-1.5 rounded-full font-extrabold leading-none',
+      'inline-flex items-center gap-1.5 rounded-full font-bold leading-none',
       'border transition-colors will-change-transform',
       size === 'sm' ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1.5 text-sm',
       tone === 'dark'

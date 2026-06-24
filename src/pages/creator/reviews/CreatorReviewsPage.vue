@@ -77,7 +77,7 @@ function submitReply(review: Review) {
     v-if="!loading && reviews.length"
     class="px-5 py-4 flex items-center gap-4 border-b border-line"
   >
-    <div class="font-display text-4xl font-extrabold text-navy-1">{{ avgRating.toFixed(1) }}</div>
+    <div class="font-display text-4xl font-bold text-navy-1">{{ avgRating.toFixed(1) }}</div>
     <div>
       <div class="flex gap-0.5 text-gold mb-1">
         <svg
@@ -125,7 +125,7 @@ function submitReply(review: Review) {
     >
       <header class="flex items-center gap-2.5 mb-2">
         <div
-          class="w-9 h-9 rounded-full bg-warm grid place-items-center text-xs font-extrabold text-navy-3"
+          class="w-9 h-9 rounded-full bg-warm grid place-items-center text-xs font-bold text-navy-3"
         >
           {{ r.clientInitials }}
         </div>

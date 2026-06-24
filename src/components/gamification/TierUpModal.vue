@@ -54,8 +54,8 @@ function keepGoing() {
             <span class="absolute bottom-3 left-3 text-lg">✨</span>
           </div>
 
-          <div class="text-[10px] font-extrabold text-gold-dark tracking-[0.2em]">TIER REACHED</div>
-          <h2 class="font-display text-2xl font-extrabold text-ink-1 mt-1 leading-tight">
+          <div class="text-[10px] font-bold text-gold-dark tracking-[0.2em]">TIER REACHED</div>
+          <h2 class="font-display text-2xl font-bold text-ink-1 mt-1 leading-tight">
             You're {{ tier?.label ?? 'levelled up' }}
           </h2>
           <p v-if="prompt.body" class="text-sm text-ink-2 mt-3 leading-relaxed">
@@ -68,12 +68,12 @@ function keepGoing() {
             class="mt-5 inline-flex items-center gap-2 bg-gradient-to-r from-gold to-gold-dark rounded-full px-4 py-2 shadow-card"
           >
             <span class="text-lg">🪙</span>
-            <span class="text-sm font-extrabold text-navy-1">+{{ coinBonus }} coins</span>
+            <span class="text-sm font-bold text-navy-1">+{{ coinBonus }} coins</span>
           </div>
 
           <button
             type="button"
-            class="mt-6 w-full bg-navy-1 text-white rounded-full py-3 text-sm font-extrabold transition-transform active:scale-[0.99]"
+            class="mt-6 w-full bg-navy-1 text-white rounded-full py-3 text-sm font-bold transition-transform active:scale-[0.99]"
             @click="keepGoing"
           >
             {{ prompt.ctaLabel ?? 'Keep going' }}

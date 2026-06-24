@@ -224,7 +224,7 @@ function priceSuffix(p: MarketProduct): string {
         <div class="px-3 py-2.5">
           <div class="text-xs font-bold text-ink-1 truncate">{{ p.name }}</div>
           <div class="text-[10px] text-ink-3 truncate mt-0.5">by {{ p.sellerName }}</div>
-          <div class="text-xs font-extrabold text-navy-1 mt-1">
+          <div class="text-xs font-bold text-navy-1 mt-1">
             {{ formatNaira(p.price)
             }}<span class="text-[9px] text-ink-3 font-medium">{{ priceSuffix(p) }}</span>
           </div>

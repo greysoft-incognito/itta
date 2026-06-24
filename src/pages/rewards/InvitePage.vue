@@ -73,7 +73,7 @@ async function shareNative() {
       class="bg-gradient-to-br from-gold/15 to-coral-light border border-gold/30 rounded-card p-5 text-center"
     >
       <div class="text-3xl mb-2">🎉</div>
-      <h2 class="font-display text-lg font-extrabold text-ink-1">Earn coins together</h2>
+      <h2 class="font-display text-lg font-bold text-ink-1">Earn coins together</h2>
       <p class="text-[12px] text-ink-2 mt-1.5 leading-relaxed">
         Share your Fashion ID. When they sign up you get
         <b class="text-gold-dark">+50 coins</b>; when they place their first paid order you both
@@ -84,7 +84,7 @@ async function shareNative() {
         class="mt-4 inline-flex items-center gap-2 bg-white border-2 border-gold rounded-full px-4 py-2 hover:bg-gold-light transition-colors"
         @click="copyCode"
       >
-        <span class="font-display text-lg font-extrabold text-navy-1 tabular-nums">
+        <span class="font-display text-lg font-bold text-navy-1 tabular-nums">
           {{ myFashionId }}
         </span>
         <svg
@@ -105,19 +105,19 @@ async function shareNative() {
   <!-- Stats strip -->
   <section class="px-5 mt-2 grid grid-cols-3 gap-2 bg-white">
     <div class="bg-white border border-line rounded-card p-3 text-center">
-      <div class="text-lg font-extrabold text-navy-1 font-display tabular-nums">
+      <div class="text-lg font-bold text-navy-1 font-display tabular-nums">
         {{ stats.pending }}
       </div>
       <div class="text-[9px] font-bold text-ink-3 tracking-wider">PENDING</div>
     </div>
     <div class="bg-white border border-line rounded-card p-3 text-center">
-      <div class="text-lg font-extrabold text-teal font-display tabular-nums">
+      <div class="text-lg font-bold text-teal font-display tabular-nums">
         {{ stats.converted }}
       </div>
       <div class="text-[9px] font-bold text-ink-3 tracking-wider">CONVERTED</div>
     </div>
     <div class="bg-gold-light border border-gold/40 rounded-card p-3 text-center">
-      <div class="text-lg font-extrabold text-gold-dark font-display tabular-nums">
+      <div class="text-lg font-bold text-gold-dark font-display tabular-nums">
         {{ stats.coinsEarned }}
       </div>
       <div class="text-[9px] font-bold text-gold-dark tracking-wider">COINS EARNED</div>
@@ -163,7 +163,7 @@ async function shareNative() {
           </div>
         </div>
         <div class="text-right flex-shrink-0">
-          <div class="text-sm font-extrabold text-gold-dark font-display tabular-nums">
+          <div class="text-sm font-bold text-gold-dark font-display tabular-nums">
             +{{ r.coinsAwarded }}
           </div>
           <div class="text-[9px] font-bold text-ink-3">coins</div>

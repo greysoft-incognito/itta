@@ -62,7 +62,7 @@ function onError() {
 <template>
   <div
     :class="[
-      'relative inline-flex items-center justify-center font-extrabold font-display select-none flex-shrink-0 overflow-hidden',
+      'relative inline-flex items-center justify-center font-bold font-display select-none flex-shrink-0 overflow-hidden',
       sizeClass[props.size],
       toneClass[props.tone],
       shape === 'circle' ? 'rounded-full' : 'rounded-[14px]',

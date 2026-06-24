@@ -35,7 +35,7 @@ function statusTone(s: CuratorSubmission['status']): string {
     <div class="flex items-center gap-2">
       <AppLogo tone="dark" :height="28" />
       <span
-        class="text-[9px] font-extrabold tracking-[0.2em] text-ink-3 bg-warm px-1.5 py-0.5 rounded"
+        class="text-[9px] font-bold tracking-[0.2em] text-ink-3 bg-warm px-1.5 py-0.5 rounded"
         >CURATOR</span
       >
     </div>
@@ -62,7 +62,7 @@ function statusTone(s: CuratorSubmission['status']): string {
   <!-- Welcome -->
   <section class="px-5 py-4 bg-warm/40 border-b border-line/50">
     <div class="text-xs text-ink-3">Welcome back,</div>
-    <div class="font-display text-2xl font-extrabold text-navy-1 mt-0.5">
+    <div class="font-display text-2xl font-bold text-navy-1 mt-0.5">
       {{ me?.name ?? 'Curator' }}
     </div>
     <p class="text-[12px] text-ink-2 mt-1 leading-relaxed">
@@ -74,23 +74,23 @@ function statusTone(s: CuratorSubmission['status']): string {
   <!-- Stats strip, full-bleed 4-col -->
   <section class="grid grid-cols-4 bg-white border-b border-line/50 divide-x divide-line/50">
     <div class="px-3 py-4 text-center">
-      <div class="font-display text-xl font-extrabold text-navy-1">
+      <div class="font-display text-xl font-bold text-navy-1">
         {{ stats?.totalSubmissions ?? 0 }}
       </div>
       <div class="text-[9px] text-ink-3 font-bold tracking-wider uppercase mt-0.5">TOTAL</div>
     </div>
     <div class="px-3 py-4 text-center">
-      <div class="font-display text-xl font-extrabold text-gold-dark">
+      <div class="font-display text-xl font-bold text-gold-dark">
         {{ stats?.pending ?? 0 }}
       </div>
       <div class="text-[9px] text-ink-3 font-bold tracking-wider uppercase mt-0.5">PENDING</div>
     </div>
     <div class="px-3 py-4 text-center">
-      <div class="font-display text-xl font-extrabold text-teal">{{ stats?.approved ?? 0 }}</div>
+      <div class="font-display text-xl font-bold text-teal">{{ stats?.approved ?? 0 }}</div>
       <div class="text-[9px] text-ink-3 font-bold tracking-wider uppercase mt-0.5">APPROVED</div>
     </div>
     <div class="px-3 py-4 text-center">
-      <div class="font-display text-xl font-extrabold text-coral">{{ stats?.rejected ?? 0 }}</div>
+      <div class="font-display text-xl font-bold text-coral">{{ stats?.rejected ?? 0 }}</div>
       <div class="text-[9px] text-ink-3 font-bold tracking-wider uppercase mt-0.5">REJECTED</div>
     </div>
   </section>
@@ -178,7 +178,7 @@ function statusTone(s: CuratorSubmission['status']): string {
         </div>
         <span
           :class="[
-            'text-[9px] font-extrabold px-2 py-1 rounded-md tracking-wider',
+            'text-[9px] font-bold px-2 py-1 rounded-md tracking-wider',
             statusTone(s.status),
           ]"
         >

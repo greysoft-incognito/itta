@@ -65,7 +65,7 @@ function toggleRole(roleKey: string): void {
 <template>
   <section class="px-8 py-6 grid gap-8 max-w-4xl">
     <div>
-      <h1 class="font-display text-2xl font-extrabold text-navy-1 mb-4">Roles</h1>
+      <h1 class="font-display text-2xl font-bold text-navy-1 mb-4">Roles</h1>
       <div class="bg-white border border-line rounded-card divide-y divide-line">
         <div v-for="r in roles" :key="r.id" class="px-4 py-3">
           <div class="font-semibold text-ink-1">{{ r.key }}</div>
@@ -77,7 +77,7 @@ function toggleRole(roleKey: string): void {
     </div>
 
     <div>
-      <h2 class="font-display text-lg font-extrabold text-navy-1 mb-3">Manage a user's access</h2>
+      <h2 class="font-display text-lg font-bold text-navy-1 mb-3">Manage a user's access</h2>
       <div class="flex gap-2 mb-4">
         <input
           v-model="userId"
@@ -124,7 +124,7 @@ function toggleRole(roleKey: string): void {
     </div>
 
     <div>
-      <h2 class="font-display text-lg font-extrabold text-navy-1 mb-3">Permission catalog</h2>
+      <h2 class="font-display text-lg font-bold text-navy-1 mb-3">Permission catalog</h2>
       <div class="bg-white border border-line rounded-card divide-y divide-line">
         <div v-for="p in permissions" :key="p.key" class="px-4 py-2 flex justify-between text-sm">
           <span class="font-mono text-ink-2">{{ p.key }}</span>

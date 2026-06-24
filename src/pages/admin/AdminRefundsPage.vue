@@ -62,7 +62,7 @@ function confirmIssue(): void {
 <template>
   <section class="px-8 py-6">
     <div class="flex items-center justify-between mb-4">
-      <h1 class="font-display text-2xl font-extrabold text-navy-1">Refunds</h1>
+      <h1 class="font-display text-2xl font-bold text-navy-1">Refunds</h1>
       <button
         class="bg-gold text-navy-1 font-bold text-sm px-4 py-2 rounded-btn"
         @click="openIssue"
@@ -74,28 +74,28 @@ function confirmIssue(): void {
     <div v-if="recon" class="grid grid-cols-4 gap-4 mb-6">
       <div class="bg-white border border-line rounded-card p-4">
         <div class="text-[11px] uppercase tracking-wider text-ink-3">Payments</div>
-        <div class="font-display text-xl font-extrabold text-navy-1">
+        <div class="font-display text-xl font-bold text-navy-1">
           {{ formatNaira(recon.payments.total) }}
         </div>
         <div class="text-xs text-ink-3">{{ recon.payments.count }} settled</div>
       </div>
       <div class="bg-white border border-line rounded-card p-4">
         <div class="text-[11px] uppercase tracking-wider text-ink-3">Refunded</div>
-        <div class="font-display text-xl font-extrabold text-navy-1">
+        <div class="font-display text-xl font-bold text-navy-1">
           {{ formatNaira(recon.refunds.processedTotal) }}
         </div>
         <div class="text-xs text-ink-3">{{ recon.refunds.processed }} processed</div>
       </div>
       <div class="bg-white border border-line rounded-card p-4">
         <div class="text-[11px] uppercase tracking-wider text-ink-3">Net</div>
-        <div class="font-display text-xl font-extrabold text-navy-1">
+        <div class="font-display text-xl font-bold text-navy-1">
           {{ formatNaira(recon.net) }}
         </div>
       </div>
       <div class="bg-white border border-line rounded-card p-4">
         <div class="text-[11px] uppercase tracking-wider text-ink-3">Unsettled</div>
         <div
-          class="font-display text-xl font-extrabold"
+          class="font-display text-xl font-bold"
           :class="recon.discrepancies.length ? 'text-coral' : 'text-navy-1'"
         >
           {{ recon.discrepancies.length }}

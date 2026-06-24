@@ -76,7 +76,7 @@ function openRow(r: Row) {
     >
       <header class="flex items-start gap-2.5 mb-2.5">
         <div
-          class="w-10 h-10 rounded-[14px] grid place-items-center font-extrabold text-navy-3 font-display text-base flex-shrink-0"
+          class="w-10 h-10 rounded-[14px] grid place-items-center font-bold text-navy-3 font-display text-base flex-shrink-0"
           :style="{ background: r.bid.creatorAvatarSwatch }"
         >
           {{
@@ -92,7 +92,7 @@ function openRow(r: Row) {
             <span class="text-sm font-bold text-ink-1 truncate">{{ r.bid.creatorName }}</span>
             <span
               v-if="r.bid.creatorProSubscriber"
-              class="text-[8px] font-extrabold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider flex-shrink-0"
+              class="text-[8px] font-bold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider flex-shrink-0"
               >PRO</span
             >
           </div>
@@ -101,14 +101,14 @@ function openRow(r: Row) {
           </div>
         </div>
         <span
-          class="text-[9px] font-extrabold bg-gold-light text-gold-dark px-2 py-0.5 rounded-md tracking-wider flex-shrink-0"
+          class="text-[9px] font-bold bg-gold-light text-gold-dark px-2 py-0.5 rounded-md tracking-wider flex-shrink-0"
           >SHORTLISTED</span
         >
       </header>
 
       <div class="flex items-end justify-between gap-3 mb-2.5">
         <div class="min-w-0">
-          <div class="text-xl font-extrabold font-display text-navy-1 tabular-nums">
+          <div class="text-xl font-bold font-display text-navy-1 tabular-nums">
             {{ formatNaira(r.bid.amount) }}
           </div>
           <div class="text-[11px] text-ink-3 mt-0.5">in {{ r.bid.estimatedDays }} days</div>

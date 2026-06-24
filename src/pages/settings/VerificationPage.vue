@@ -58,7 +58,7 @@ const tier2Unlocks = [
       <div class="flex items-center gap-3 mb-2">
         <div
           :class="[
-            'w-12 h-12 rounded-full grid place-items-center text-white font-extrabold font-display',
+            'w-12 h-12 rounded-full grid place-items-center text-white font-bold font-display',
             currentTier === 0 ? 'bg-ink-3' : currentTier === 1 ? 'bg-navy-1' : 'bg-gold',
           ]"
         >
@@ -74,7 +74,7 @@ const tier2Unlocks = [
         </div>
         <span
           :class="[
-            'text-[9px] font-extrabold px-2 py-1 rounded-md tracking-wider',
+            'text-[9px] font-bold px-2 py-1 rounded-md tracking-wider',
             statusTone.bg,
             statusTone.text,
           ]"
@@ -111,7 +111,7 @@ const tier2Unlocks = [
         </div>
         <span
           v-if="currentTier >= 1 && status === 'verified'"
-          class="text-[9px] font-extrabold bg-teal-light text-teal px-2 py-1 rounded-md tracking-wider"
+          class="text-[9px] font-bold bg-teal-light text-teal px-2 py-1 rounded-md tracking-wider"
           >DONE</span
         >
         <button
@@ -157,7 +157,7 @@ const tier2Unlocks = [
         </div>
         <span
           v-if="currentTier >= 2 && status === 'verified'"
-          class="text-[9px] font-extrabold bg-gold-light text-gold-dark px-2 py-1 rounded-md tracking-wider"
+          class="text-[9px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md tracking-wider"
           >DONE</span
         >
         <button

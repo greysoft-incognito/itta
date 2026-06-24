@@ -87,13 +87,13 @@ const etaText = computed(() => {
       <div class="flex flex-col items-end gap-1 flex-shrink-0">
         <span
           :class="[
-            'text-[9px] font-extrabold px-2.5 py-0.5 rounded-2xl tracking-wider',
+            'text-[9px] font-bold px-2.5 py-0.5 rounded-2xl tracking-wider',
             statusTone,
           ]"
         >
           {{ statusLabel }}
         </span>
-        <span class="text-sm font-extrabold text-ink-1 font-display leading-none">{{
+        <span class="text-sm font-bold text-ink-1 font-display leading-none">{{
           formatNaira(order.price)
         }}</span>
         <span class="text-[10px] text-ink-3 flex items-center gap-1 leading-none">

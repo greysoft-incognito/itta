@@ -39,7 +39,7 @@ function close() {
           </div>
           <div class="text-[10px] text-white/60 mt-0.5">{{ prompt.body ?? 'Tap to claim' }}</div>
         </div>
-        <span class="text-[10px] font-extrabold text-gold tracking-wider">CLAIM ›</span>
+        <span class="text-[10px] font-bold text-gold tracking-wider">CLAIM ›</span>
         <button
           type="button"
           class="text-white/40 hover:text-white p-1"

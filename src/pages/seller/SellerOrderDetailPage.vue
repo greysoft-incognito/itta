@@ -151,7 +151,7 @@ function goDispute() {
         </div>
         <div class="flex justify-between border-t border-line/50 pt-1.5 mt-1">
           <dt class="text-ink-1 font-bold">Total</dt>
-          <dd class="font-extrabold font-display text-navy-1 tabular-nums">
+          <dd class="font-bold font-display text-navy-1 tabular-nums">
             {{ formatNaira(order.total) }}
           </dd>
         </div>

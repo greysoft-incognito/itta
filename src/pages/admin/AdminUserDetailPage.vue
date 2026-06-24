@@ -92,7 +92,7 @@ function date(iso: string): string {
       <div class="flex items-center gap-4 bg-white border border-line rounded-card p-4 mb-4">
         <AdminAvatar :name="user.name" :src="user.avatarUrl" :size="64" />
         <div class="min-w-0">
-          <div class="font-display text-xl font-extrabold text-navy-1">{{ user.name }}</div>
+          <div class="font-display text-xl font-bold text-navy-1">{{ user.name }}</div>
           <div class="text-sm text-ink-3">{{ user.email }}</div>
           <div class="text-[11px] text-ink-3 mt-1 capitalize">Primary role: {{ user.role }}</div>
         </div>

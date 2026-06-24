@@ -91,20 +91,20 @@ const reliability = computed(() => {
     <!-- Performance strip -->
     <section class="grid grid-cols-3 bg-white border-y border-line/50 divide-x divide-line/50">
       <div class="px-3 py-3 text-center">
-        <div class="text-base font-extrabold font-display text-ink-1">
+        <div class="text-base font-bold font-display text-ink-1">
           ★ {{ me.rating.toFixed(1) }}
         </div>
         <div class="text-[9px] text-ink-3 font-semibold tracking-wider">RATING</div>
       </div>
       <div class="px-3 py-3 text-center">
-        <div class="text-base font-extrabold font-display text-ink-1">{{ me.fulfilledCount }}</div>
+        <div class="text-base font-bold font-display text-ink-1">{{ me.fulfilledCount }}</div>
         <div class="text-[9px] text-ink-3 font-semibold tracking-wider">FULFILLED</div>
       </div>
       <div class="px-3 py-3 text-center">
         <div
           v-if="reliability"
           :class="[
-            'text-base font-extrabold font-display',
+            'text-base font-bold font-display',
             reliability.tone === 'teal' && 'text-teal',
             reliability.tone === 'gold' && 'text-gold-dark',
             reliability.tone === 'coral' && 'text-coral',
@@ -112,7 +112,7 @@ const reliability = computed(() => {
         >
           {{ reliability.score }}
         </div>
-        <div v-else class="text-base font-extrabold font-display text-ink-3">—</div>
+        <div v-else class="text-base font-bold font-display text-ink-3">—</div>
         <div class="text-[9px] text-ink-3 font-semibold tracking-wider">RELIABILITY</div>
       </div>
     </section>
@@ -123,21 +123,21 @@ const reliability = computed(() => {
         to="/seller/products"
         class="px-3 py-3 text-center hover:bg-warm/40 transition-colors"
       >
-        <div class="text-base font-extrabold font-display text-ink-1">{{ liveCount }}</div>
+        <div class="text-base font-bold font-display text-ink-1">{{ liveCount }}</div>
         <div class="text-[9px] text-ink-3 font-semibold tracking-wider">LIVE</div>
       </RouterLink>
       <RouterLink
         to="/seller/orders"
         class="px-3 py-3 text-center hover:bg-warm/40 transition-colors"
       >
-        <div class="text-base font-extrabold font-display text-ink-1">{{ openCount }}</div>
+        <div class="text-base font-bold font-display text-ink-1">{{ openCount }}</div>
         <div class="text-[9px] text-ink-3 font-semibold tracking-wider">OPEN ORDERS</div>
       </RouterLink>
       <RouterLink
         to="/seller/payouts"
         class="px-3 py-3 text-center hover:bg-warm/40 transition-colors"
       >
-        <div class="text-base font-extrabold font-display text-gold-dark tabular-nums">
+        <div class="text-base font-bold font-display text-gold-dark tabular-nums">
           {{ formatNaira(balance?.available ?? 0, { compact: true }) }}
         </div>
         <div class="text-[9px] text-ink-3 font-semibold tracking-wider">PAYABLE</div>

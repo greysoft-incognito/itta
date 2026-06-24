@@ -71,7 +71,7 @@ async function pick(id: string) {
           <span class="text-sm font-bold text-ink-1 truncate">{{ acc.user.name }}</span>
           <span
             v-if="acc.id === auth.primaryAccountId"
-            class="text-[8.5px] font-extrabold bg-warm text-ink-2 px-1.5 py-0.5 rounded-md tracking-wider"
+            class="text-[8.5px] font-bold bg-warm text-ink-2 px-1.5 py-0.5 rounded-md tracking-wider"
             >PRIMARY</span
           >
         </div>

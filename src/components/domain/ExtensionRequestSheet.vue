@@ -85,7 +85,7 @@ function submit() {
 
       <div class="bg-warm border border-line rounded-card p-3.5">
         <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-1">NEW PROMISE</div>
-        <div class="font-display text-lg font-extrabold text-navy-1">{{ proposedFmt }}</div>
+        <div class="font-display text-lg font-bold text-navy-1">{{ proposedFmt }}</div>
         <div
           v-if="pushesPastHardStop"
           class="text-[11px] text-coral mt-2 leading-snug flex gap-1.5 items-start"

@@ -95,8 +95,8 @@ const strengthLabel = computed(() => {
         </div>
 
         <div class="relative z-10 text-center">
-          <div class="text-[10px] font-extrabold tracking-[0.22em] text-gold">STEP 2 OF 2</div>
-          <h1 class="font-display text-4xl font-extrabold mt-2 leading-[1.05]">
+          <div class="text-[10px] font-bold tracking-[0.22em] text-gold">STEP 2 OF 2</div>
+          <h1 class="font-display text-4xl font-bold mt-2 leading-[1.05]">
             Create your account.
           </h1>
         </div>
@@ -137,11 +137,11 @@ const strengthLabel = computed(() => {
           </span>
           <div class="flex-1 min-w-0">
             <div class="text-[10px] font-bold text-white/50 tracking-wider">SIGNING UP AS</div>
-            <div class="text-sm font-extrabold mt-0.5">{{ roleLabel }}</div>
+            <div class="text-sm font-bold mt-0.5">{{ roleLabel }}</div>
           </div>
           <RouterLink
             :to="{ path: '/auth/role' }"
-            class="text-[11px] font-extrabold text-gold tracking-wider"
+            class="text-[11px] font-bold text-gold tracking-wider"
           >
             CHANGE
           </RouterLink>
@@ -235,7 +235,7 @@ const strengthLabel = computed(() => {
         style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom))"
       >
         <span class="text-xs text-ink-3">Already on Itta?</span>
-        <RouterLink to="/auth/login" class="text-xs text-navy-1 font-extrabold ml-1.5">
+        <RouterLink to="/auth/login" class="text-xs text-navy-1 font-bold ml-1.5">
           Log in →
         </RouterLink>
       </div>

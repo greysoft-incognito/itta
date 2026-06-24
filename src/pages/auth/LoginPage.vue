@@ -115,8 +115,8 @@ async function loginAsDemo(account: {
         </div>
 
         <div class="relative z-10 text-center">
-          <div class="text-[10px] font-extrabold tracking-[0.22em] text-gold">WELCOME BACK</div>
-          <h1 class="font-display text-4xl font-extrabold mt-2 leading-[1.05]">Log in to Itta.</h1>
+          <div class="text-[10px] font-bold tracking-[0.22em] text-gold">WELCOME BACK</div>
+          <h1 class="font-display text-4xl font-bold mt-2 leading-[1.05]">Log in to Itta.</h1>
           <p class="text-sm text-white/70 mt-3 max-w-xs mx-auto leading-relaxed">
             Pick up where you left off, your creators, orders, and measurements are waiting.
           </p>
@@ -226,7 +226,7 @@ async function loginAsDemo(account: {
         style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom))"
       >
         <span class="text-xs text-ink-3">No account yet?</span>
-        <RouterLink to="/auth/role" class="text-xs text-navy-1 font-extrabold ml-1.5">
+        <RouterLink to="/auth/role" class="text-xs text-navy-1 font-bold ml-1.5">
           Create one →
         </RouterLink>
       </div>

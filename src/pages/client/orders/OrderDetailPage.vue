@@ -173,7 +173,7 @@ const statusLabel = computed((): string => {
         </div>
         <div class="text-right">
           <div class="text-[10px] text-white/40 font-semibold tracking-wider">TOTAL</div>
-          <div class="text-xl font-extrabold font-display text-gold">
+          <div class="text-xl font-bold font-display text-gold">
             {{ formatNaira(order.price) }}
           </div>
         </div>
@@ -331,7 +331,7 @@ const statusLabel = computed((): string => {
         <button
           v-if="showReviewCta"
           type="button"
-          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-gold text-gold-dark text-[13px] font-extrabold hover:bg-gold hover:text-navy-1 transition-colors"
+          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-gold text-gold-dark text-[13px] font-bold hover:bg-gold hover:text-navy-1 transition-colors"
           @click="goReview"
         >
           <IconStar :size="14" />
@@ -340,7 +340,7 @@ const statusLabel = computed((): string => {
         <button
           v-else-if="order.status !== 'completed'"
           type="button"
-          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-navy-1 text-navy-1 text-[13px] font-extrabold hover:bg-navy-1 hover:text-white transition-colors"
+          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-navy-1 text-navy-1 text-[13px] font-bold hover:bg-navy-1 hover:text-white transition-colors"
           @click="confirmReceived"
         >
           <IconCheck :size="14" />

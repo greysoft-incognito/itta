@@ -126,17 +126,17 @@ function sendReply() {
         </div>
         <span
           v-if="item.status === 'new'"
-          class="text-[9px] font-extrabold bg-coral text-white px-2 py-1 rounded-md tracking-wider"
+          class="text-[9px] font-bold bg-coral text-white px-2 py-1 rounded-md tracking-wider"
           >NEW</span
         >
         <span
           v-else-if="item.status === 'accepted'"
-          class="text-[9px] font-extrabold bg-teal text-white px-2 py-1 rounded-md tracking-wider"
+          class="text-[9px] font-bold bg-teal text-white px-2 py-1 rounded-md tracking-wider"
           >ACCEPTED</span
         >
         <span
           v-else-if="item.status === 'replied'"
-          class="text-[9px] font-extrabold bg-gold-light text-gold-dark px-2 py-1 rounded-md tracking-wider"
+          class="text-[9px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md tracking-wider"
           >REPLIED</span
         >
       </header>

@@ -161,13 +161,13 @@ const tagToneClass: Record<HeroSlide['tagTone'], string> = {
             <span
               :class="[
                 tagToneClass[slide.tagTone],
-                'text-[9px] font-extrabold px-2.5 py-1 rounded-md tracking-wider w-fit mb-2',
+                'text-[9px] font-bold px-2.5 py-1 rounded-md tracking-wider w-fit mb-2',
               ]"
             >
               {{ slide.tag }}
             </span>
             <div
-              class="font-display text-xl font-extrabold leading-tight mb-1"
+              class="font-display text-xl font-bold leading-tight mb-1"
               style="text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3)"
               v-html="slide.title"
             />

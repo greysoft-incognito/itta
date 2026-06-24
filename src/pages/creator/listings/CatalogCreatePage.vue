@@ -88,7 +88,7 @@ function save() {
             <div class="text-sm font-bold text-ink-1 flex items-center gap-1.5">
               Premium
               <span
-                class="text-[8px] font-extrabold bg-gold text-navy-1 px-1.5 py-0.5 rounded tracking-wider"
+                class="text-[8px] font-bold bg-gold text-navy-1 px-1.5 py-0.5 rounded tracking-wider"
                 >ITTA PLUS</span
               >
             </div>

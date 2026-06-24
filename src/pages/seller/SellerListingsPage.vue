@@ -118,7 +118,7 @@ function openCreate() {
         <div class="flex items-center gap-1.5">
           <span class="text-sm font-bold text-ink-1 truncate">{{ p.name }}</span>
           <span
-            class="text-[8.5px] font-extrabold bg-warm text-ink-2 px-1.5 py-0.5 rounded-md tracking-wider uppercase"
+            class="text-[8.5px] font-bold bg-warm text-ink-2 px-1.5 py-0.5 rounded-md tracking-wider uppercase"
           >
             {{ p.kind === 'ready-made' ? 'Ready' : p.kind }}
           </span>
@@ -126,7 +126,7 @@ function openCreate() {
         <div class="text-[11px] text-ink-3 mt-0.5">
           {{ p.category }} · {{ p.fashionId }} · {{ p.soldCount ?? 0 }} sold
         </div>
-        <div class="text-sm font-extrabold text-navy-1 font-display mt-0.5 tabular-nums">
+        <div class="text-sm font-bold text-navy-1 font-display mt-0.5 tabular-nums">
           {{ formatNaira(p.price)
           }}<span v-if="p.unit" class="text-[10px] text-ink-3 font-normal">/{{ p.unit }}</span>
         </div>

@@ -27,7 +27,7 @@ const filled = computed(() => Object.values(props.profile.values).filter((v) => 
         <h3 class="font-display text-base font-bold text-ink-1">{{ profile.label }}</h3>
         <span
           v-if="profile.isDefault"
-          class="text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-md bg-gold-light text-gold-dark"
+          class="text-[9px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-gold-light text-gold-dark"
           >DEFAULT</span
         >
       </div>

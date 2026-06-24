@@ -153,7 +153,7 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
       <div class="flex items-end justify-between">
         <div>
           <div class="text-[10px] text-white/40 font-semibold tracking-wider">PAYOUT</div>
-          <div class="text-xl font-extrabold font-display text-gold mt-0.5">
+          <div class="text-xl font-bold font-display text-gold mt-0.5">
             {{ formatNaira(order.price) }}
           </div>
         </div>

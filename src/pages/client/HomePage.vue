@@ -311,7 +311,7 @@ function switchTab(key: string) {
           >Search creators, designs, fabrics…</span
         >
         <span
-          class="text-[9px] font-extrabold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
+          class="text-[9px] font-bold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
           >FASHION ID</span
         >
         <span

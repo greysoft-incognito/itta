@@ -41,7 +41,7 @@ const colors = computed(() => PALETTE[intensity.value]);
       />
     </svg>
     <div class="flex items-baseline gap-1 leading-none">
-      <span class="text-base font-extrabold tabular-nums">{{ days }}</span>
+      <span class="text-base font-bold tabular-nums">{{ days }}</span>
       <span :class="['text-[9.5px] font-bold', tone === 'dark' ? 'text-white/60' : 'text-ink-3']">
         ×{{ multiplier }}<span v-if="freezes > 0"> · {{ freezes }}❄</span>
       </span>

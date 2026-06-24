@@ -85,7 +85,7 @@ function statusTone(s: SellerWithdrawal['status']): string {
   <HeroShell title="Payouts" back-fallback="/seller" decor-tone="mixed">
     <div>
       <div class="text-[10px] font-bold text-white/40 tracking-wider">AVAILABLE</div>
-      <div class="font-display text-4xl font-extrabold mt-1 text-gold tabular-nums">
+      <div class="font-display text-4xl font-bold mt-1 text-gold tabular-nums">
         {{ formatNaira(balance?.available ?? 0) }}
       </div>
       <div class="mt-2 text-[11px] text-white/60 tabular-nums">
@@ -128,7 +128,7 @@ function statusTone(s: SellerWithdrawal['status']): string {
         </div>
         <span
           :class="[
-            'text-[9px] font-extrabold px-2 py-1 rounded-md tracking-wider',
+            'text-[9px] font-bold px-2 py-1 rounded-md tracking-wider',
             statusTone(w.status),
           ]"
         >

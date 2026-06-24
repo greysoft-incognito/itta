@@ -56,7 +56,7 @@ async function run(kind: SweepKind): Promise<void> {
 
 <template>
   <section class="px-8 py-6">
-    <h1 class="font-display text-2xl font-extrabold text-navy-1 mb-1">Maintenance</h1>
+    <h1 class="font-display text-2xl font-bold text-navy-1 mb-1">Maintenance</h1>
     <p class="text-sm text-ink-3 mb-5">Trigger scheduled jobs manually. Each is idempotent.</p>
 
     <div class="grid grid-cols-2 gap-4 max-w-3xl mx-auto">

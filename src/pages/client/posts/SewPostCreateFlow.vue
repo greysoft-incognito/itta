@@ -436,7 +436,7 @@ const budgetLabel = computed(() =>
               class="absolute inset-x-0 bottom-0 px-1.5 py-1 text-white"
               style="background: linear-gradient(transparent, rgba(13, 27, 42, 0.85))"
             >
-              <div class="text-[8px] font-extrabold uppercase tracking-wider text-gold">
+              <div class="text-[8px] font-bold uppercase tracking-wider text-gold">
                 {{ s.kind }}
               </div>
               <div class="text-[10px] font-bold truncate">{{ s.label }}</div>
@@ -579,7 +579,7 @@ const budgetLabel = computed(() =>
               :style="{ background: s.swatch }"
             />
             <span
-              class="absolute top-1 left-1 text-[7px] font-extrabold tracking-wider bg-navy-1/80 text-white px-1 py-0.5 rounded uppercase"
+              class="absolute top-1 left-1 text-[7px] font-bold tracking-wider bg-navy-1/80 text-white px-1 py-0.5 rounded uppercase"
             >
               {{ s.kind }}
             </span>

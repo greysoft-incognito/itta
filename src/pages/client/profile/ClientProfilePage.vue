@@ -173,15 +173,15 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
     <!-- Followers / Following / Posts strip -->
     <div class="mt-4 grid grid-cols-3 bg-white/[0.06] border border-white/10 rounded-xl p-3">
       <div class="text-center">
-        <div class="text-base font-extrabold font-display">{{ followerCount }}</div>
+        <div class="text-base font-bold font-display">{{ followerCount }}</div>
         <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWERS</div>
       </div>
       <div class="text-center border-l border-white/10">
-        <div class="text-base font-extrabold font-display">{{ followingCount }}</div>
+        <div class="text-base font-bold font-display">{{ followingCount }}</div>
         <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWING</div>
       </div>
       <div class="text-center border-l border-white/10">
-        <div class="text-base font-extrabold font-display">{{ myPosts.length }}</div>
+        <div class="text-base font-bold font-display">{{ myPosts.length }}</div>
         <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">POSTS</div>
       </div>
     </div>
@@ -192,7 +192,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
        the right bucket. Counts only show when there's a non-zero value. -->
   <section class="px-5 pt-5 pb-1 bg-white">
     <div class="flex items-center justify-between mb-2.5">
-      <h2 class="text-sm font-extrabold text-ink-1">My orders</h2>
+      <h2 class="text-sm font-bold text-ink-1">My orders</h2>
       <RouterLink to="/client/orders" class="text-[11px] font-bold text-ink-3 hover:text-gold-dark">
         View all ›
       </RouterLink>
@@ -314,7 +314,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
         Unlock payouts, premium designs, and Pro listings.
       </div>
     </div>
-    <span class="text-[10px] font-extrabold text-coral">›</span>
+    <span class="text-[10px] font-bold text-coral">›</span>
   </RouterLink>
 
   <!-- Itta Plus upsell. Gold so it reads as a perk, not a warning.
@@ -335,7 +335,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
         Premium designs, priority creators, lower fees.
       </div>
     </div>
-    <span class="text-[10px] font-extrabold text-gold-dark">›</span>
+    <span class="text-[10px] font-bold text-gold-dark">›</span>
   </RouterLink>
 
   <!-- Shortlisted bids, edge-to-edge strip with a subtle gold-tint left edge. -->
@@ -358,7 +358,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
       </div>
     </div>
     <span
-      class="text-[10px] font-extrabold bg-gold text-navy-1 px-2 py-0.5 rounded-md tabular-nums"
+      class="text-[10px] font-bold bg-gold text-navy-1 px-2 py-0.5 rounded-md tabular-nums"
     >
       {{ shortlistedCount }}
     </span>
@@ -375,10 +375,10 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
       <div class="flex items-center gap-2 mb-2">
         <TierBadge :tier="game.tierDef" size="sm" />
         <div class="min-w-0">
-          <div class="text-[10px] font-extrabold tracking-wider uppercase text-navy-1/60 leading-none">
+          <div class="text-[10px] font-bold tracking-wider uppercase text-navy-1/60 leading-none">
             Tier
           </div>
-          <div class="text-sm font-extrabold text-navy-1 leading-tight mt-0.5 truncate">
+          <div class="text-sm font-bold text-navy-1 leading-tight mt-0.5 truncate">
             {{ game.tierDef.label }}
           </div>
         </div>
@@ -394,7 +394,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
           {{ game.tierProgressInfo.xpPct }}% to {{ game.tierProgressInfo.next.label }}
         </div>
       </template>
-      <div v-else class="text-[10px] font-extrabold text-teal mt-2">✦ Max tier</div>
+      <div v-else class="text-[10px] font-bold text-teal mt-2">✦ Max tier</div>
     </RouterLink>
 
     <RouterLink
@@ -403,7 +403,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
     >
       <span
         v-if="game.claimableCount > 0"
-        class="absolute top-2 right-2 inline-flex items-center gap-1 bg-coral text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full tracking-wider"
+        class="absolute top-2 right-2 inline-flex items-center gap-1 bg-coral text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full tracking-wider"
       >
         <span class="w-1 h-1 rounded-full bg-white animate-pulse" />
         {{ claimableDisplay }}
@@ -416,10 +416,10 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
           </svg>
         </span>
         <div class="min-w-0">
-          <div class="text-[10px] font-extrabold tracking-wider uppercase text-navy-1/60 leading-none">
+          <div class="text-[10px] font-bold tracking-wider uppercase text-navy-1/60 leading-none">
             Coins
           </div>
-          <div class="font-display text-lg font-extrabold text-navy-1 tabular-nums leading-tight mt-0.5">
+          <div class="font-display text-lg font-bold text-navy-1 tabular-nums leading-tight mt-0.5">
             {{ coinsDisplay.toLocaleString() }}
           </div>
         </div>
@@ -492,7 +492,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
        general designs list when trending is empty). Skeletons hold the
        slot during the first fetch so the grid doesn't appear and vanish. -->
   <section class="px-5 pt-5 pb-6 bg-white mt-2">
-    <h2 class="text-sm font-extrabold text-ink-1 mb-3">Recommended for you</h2>
+    <h2 class="text-sm font-bold text-ink-1 mb-3">Recommended for you</h2>
     <div v-if="loadingRecommended" class="grid grid-cols-2 gap-3">
       <DesignCardSkeleton v-for="i in 4" :key="`rec-skel-${i}`" class="!w-full !h-auto aspect-[4/5]" />
     </div>
@@ -527,7 +527,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
   @apply text-[10.5px] font-semibold text-ink-2 leading-tight text-center;
 }
 .order-status-badge {
-  @apply absolute -top-0.5 -right-1 min-w-[16px] h-[16px] px-1 grid place-items-center text-[9px] font-extrabold text-white bg-coral rounded-full border-2 border-white tabular-nums;
+  @apply absolute -top-0.5 -right-1 min-w-[16px] h-[16px] px-1 grid place-items-center text-[9px] font-bold text-white bg-coral rounded-full border-2 border-white tabular-nums;
 }
 
 /* Compact rewards tile. Subtle warm fill, no shadow, no gradient blob —

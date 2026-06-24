@@ -83,11 +83,11 @@ function subscribe(): void {
     gradient="linear-gradient(160deg, #0D1B2A, #1B2D45)"
   >
     <div
-      class="inline-flex items-center gap-1.5 bg-gold/15 border border-gold/30 px-2.5 py-1 rounded-md text-[10px] font-extrabold tracking-wider text-gold mb-3"
+      class="inline-flex items-center gap-1.5 bg-gold/15 border border-gold/30 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider text-gold mb-3"
     >
       ⚡ FOR {{ audience.toUpperCase() }}
     </div>
-    <h1 class="font-display text-4xl font-extrabold leading-tight">{{ planName }}</h1>
+    <h1 class="font-display text-4xl font-bold leading-tight">{{ planName }}</h1>
     <p class="text-sm text-white/70 mt-2 leading-relaxed">
       Unlock
       {{
@@ -97,7 +97,7 @@ function subscribe(): void {
       }}.
     </p>
     <div class="mt-5 flex items-baseline gap-1.5">
-      <span class="font-display text-4xl font-extrabold text-gold">{{
+      <span class="font-display text-4xl font-bold text-gold">{{
         formatNaira(monthlyPrice)
       }}</span>
       <span class="text-sm text-white/60">/{{ plan?.interval ?? 'month' }}</span>

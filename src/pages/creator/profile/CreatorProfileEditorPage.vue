@@ -135,7 +135,7 @@ const visibilityAdvice = computed(() => {
             <AccountSwitcher tone="light" :size="14" />
             <span
               v-if="me.proSubscriber"
-              class="text-[8px] font-extrabold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider ml-1"
+              class="text-[8px] font-bold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider ml-1"
               >PRO</span
             >
           </div>
@@ -156,16 +156,16 @@ const visibilityAdvice = computed(() => {
       <!-- Followers / Following / Reliability strip -->
       <div class="mt-4 grid grid-cols-3 bg-white/[0.06] border border-white/10 rounded-xl p-3">
         <div class="text-center">
-          <div class="text-base font-extrabold font-display">{{ followerCount }}</div>
+          <div class="text-base font-bold font-display">{{ followerCount }}</div>
           <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWERS</div>
         </div>
         <div class="text-center border-l border-white/10">
-          <div class="text-base font-extrabold font-display">{{ followingCount }}</div>
+          <div class="text-base font-bold font-display">{{ followingCount }}</div>
           <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWING</div>
         </div>
         <div v-if="reliability" class="text-center border-l border-white/10">
           <div
-            class="text-base font-extrabold font-display"
+            class="text-base font-bold font-display"
             :class="{
               'text-teal-light': reliability.tone === 'teal',
               'text-gold': reliability.tone === 'gold',
@@ -183,19 +183,19 @@ const visibilityAdvice = computed(() => {
     <section class="grid grid-cols-3 bg-white border-y border-line/50 divide-x divide-line/50 mt-4">
       <div class="px-3 py-4">
         <div class="text-[10px] text-ink-3 font-bold tracking-wider uppercase">Payable</div>
-        <div class="font-display text-lg font-extrabold text-navy-1 mt-1 tabular-nums">
+        <div class="font-display text-lg font-bold text-navy-1 mt-1 tabular-nums">
           {{ formatNaira(earningsAvailable, { compact: true }) }}
         </div>
       </div>
       <div class="px-3 py-4">
         <div class="text-[10px] text-ink-3 font-bold tracking-wider uppercase">Clearing</div>
-        <div class="font-display text-lg font-extrabold text-teal mt-1 tabular-nums">
+        <div class="font-display text-lg font-bold text-teal mt-1 tabular-nums">
           {{ formatNaira(earningsClearing, { compact: true }) }}
         </div>
       </div>
       <div class="px-3 py-4 bg-gold-light/40">
         <div class="text-[10px] text-gold-dark font-bold tracking-wider uppercase">Lifetime</div>
-        <div class="font-display text-lg font-extrabold text-gold-dark mt-1 tabular-nums">
+        <div class="font-display text-lg font-bold text-gold-dark mt-1 tabular-nums">
           {{ formatNaira(earningsLifetime, { compact: true }) }}
         </div>
       </div>
@@ -321,7 +321,7 @@ const visibilityAdvice = computed(() => {
         <div class="text-[10px] font-bold text-ink-3 tracking-wider">VISIBILITY</div>
         <span
           :class="[
-            'text-[10px] font-extrabold px-2 py-1 rounded-md tracking-wider',
+            'text-[10px] font-bold px-2 py-1 rounded-md tracking-wider',
             visibility.tone === 'teal' && 'bg-teal-light text-teal',
             visibility.tone === 'gold' && 'bg-gold-light text-gold-dark',
             visibility.tone === 'coral' && 'bg-coral-light text-coral',
@@ -385,6 +385,6 @@ const visibilityAdvice = computed(() => {
   @apply text-[10px] text-ink-3 font-bold tracking-wider uppercase;
 }
 .dash-value {
-  @apply text-xl font-extrabold text-navy-1 font-display leading-none mt-1;
+  @apply text-xl font-bold text-navy-1 font-display leading-none mt-1;
 }
 </style>

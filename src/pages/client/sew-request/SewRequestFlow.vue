@@ -633,7 +633,7 @@ function submit() {
             {{ p.label }}
             <span
               v-if="p.isDefault"
-              class="text-[8.5px] font-extrabold tracking-wider px-1.5 py-0.5 rounded bg-gold-light text-gold-dark"
+              class="text-[8.5px] font-bold tracking-wider px-1.5 py-0.5 rounded bg-gold-light text-gold-dark"
               >DEFAULT</span
             >
           </div>

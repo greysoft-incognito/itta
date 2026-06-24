@@ -27,7 +27,7 @@ const {
 
 <template>
   <section class="px-8 py-6">
-    <h1 class="font-display text-2xl font-extrabold text-navy-1 mb-4">Audit log</h1>
+    <h1 class="font-display text-2xl font-bold text-navy-1 mb-4">Audit log</h1>
     <input
       v-model="action"
       placeholder="Filter by action (e.g. refund.issue)…"

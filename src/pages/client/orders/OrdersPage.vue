@@ -65,15 +65,15 @@ function goToOrder(id: string) {
     </template>
     <div class="grid grid-cols-3 gap-2.5">
       <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
-        <div class="text-lg font-extrabold font-display">{{ stats.active }}</div>
+        <div class="text-lg font-bold font-display">{{ stats.active }}</div>
         <div class="text-[9px] text-white/40 font-semibold tracking-wider">ACTIVE</div>
       </div>
       <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
-        <div class="text-lg font-extrabold font-display">{{ stats.completed }}</div>
+        <div class="text-lg font-bold font-display">{{ stats.completed }}</div>
         <div class="text-[9px] text-white/40 font-semibold tracking-wider">COMPLETED</div>
       </div>
       <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
-        <div class="text-lg font-extrabold font-display">
+        <div class="text-lg font-bold font-display">
           {{ formatNaira(stats.total, { compact: true }) }}
         </div>
         <div class="text-[9px] text-white/40 font-semibold tracking-wider">SPENT</div>

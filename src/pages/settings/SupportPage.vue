@@ -130,7 +130,7 @@ function summary(t: SupportTicket): string {
     <button
       type="button"
       :disabled="!canSubmit"
-      class="w-full mt-3 py-3 rounded-card bg-gold text-navy-1 text-sm font-extrabold disabled:opacity-50 transition-opacity"
+      class="w-full mt-3 py-3 rounded-card bg-gold text-navy-1 text-sm font-bold disabled:opacity-50 transition-opacity"
       @click="submit"
     >
       {{ submitting ? 'Sending…' : 'Send message' }}

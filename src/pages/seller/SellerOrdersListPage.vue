@@ -89,7 +89,7 @@ function buyerInitials(_o: MarketplaceOrder): string {
     >
       <header class="flex items-center gap-3 mb-2.5">
         <div
-          class="w-10 h-10 rounded-[14px] bg-warm grid place-items-center text-xs font-extrabold text-navy-3 flex-shrink-0"
+          class="w-10 h-10 rounded-[14px] bg-warm grid place-items-center text-xs font-bold text-navy-3 flex-shrink-0"
         >
           {{ buyerInitials(o) }}
         </div>
@@ -99,7 +99,7 @@ function buyerInitials(_o: MarketplaceOrder): string {
         </div>
         <span
           :class="[
-            'text-[9px] font-extrabold px-2 py-0.5 rounded-md tracking-wider uppercase',
+            'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider uppercase',
             statusTone(o.status),
           ]"
         >
@@ -117,7 +117,7 @@ function buyerInitials(_o: MarketplaceOrder): string {
             <span v-if="o.lines[0]?.variant"> · {{ o.lines[0].variant }}</span>
           </div>
         </div>
-        <span class="text-base font-extrabold font-display text-navy-1 tabular-nums">
+        <span class="text-base font-bold font-display text-navy-1 tabular-nums">
           {{ formatNaira(o.total) }}
         </span>
       </div>

@@ -304,7 +304,7 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
             </svg>
             <!-- Floating count badge -->
             <span
-              class="absolute -top-1 -right-1 min-w-[22px] h-[22px] grid place-items-center px-1.5 rounded-full bg-coral text-white text-[11px] font-extrabold border-2 border-navy-1 tabular-nums"
+              class="absolute -top-1 -right-1 min-w-[22px] h-[22px] grid place-items-center px-1.5 rounded-full bg-coral text-white text-[11px] font-bold border-2 border-navy-1 tabular-nums"
             >
               {{ displayedClaim }}
             </span>
@@ -361,7 +361,7 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
               />
             </svg>
             <span
-              class="absolute inset-0 grid place-items-center text-white font-extrabold font-display text-lg drop-shadow"
+              class="absolute inset-0 grid place-items-center text-white font-bold font-display text-lg drop-shadow"
               style="text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55)"
             >
               {{ current.value }}
@@ -446,7 +446,7 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
               />
             </svg>
             <span
-              class="absolute inset-0 grid place-items-center text-white font-extrabold tabular-nums"
+              class="absolute inset-0 grid place-items-center text-white font-bold tabular-nums"
             >
               {{ current.questPct }}%
             </span>
@@ -500,11 +500,11 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
 
         <!-- Right text + CTA -->
         <div class="flex-1 min-w-0 flex flex-col justify-center">
-          <div class="text-[10px] font-extrabold tracking-[0.18em] text-gold">
+          <div class="text-[10px] font-bold tracking-[0.18em] text-gold">
             {{ current.eyebrow }}
           </div>
           <div
-            class="font-display text-[18px] font-extrabold leading-tight text-white mt-0.5 line-clamp-2"
+            class="font-display text-[18px] font-bold leading-tight text-white mt-0.5 line-clamp-2"
           >
             {{ current.headline }}
           </div>
@@ -513,7 +513,7 @@ const displayedClaim = useCountUp(() => claimCount.value, 600);
           </div>
           <div class="mt-2.5 self-start">
             <span
-              class="cta-pulse inline-flex items-center gap-1.5 text-xs font-extrabold text-navy-1 bg-gold px-3 py-1.5 rounded-btn tap-press"
+              class="cta-pulse inline-flex items-center gap-1.5 text-xs font-bold text-navy-1 bg-gold px-3 py-1.5 rounded-btn tap-press"
             >
               {{ current.cta }}
               <svg

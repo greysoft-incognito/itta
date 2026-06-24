@@ -49,7 +49,7 @@ const maxBucket = computed(() => Math.max(1, ...buckets.value));
     <!-- Summary -->
     <div v-if="reviews.length" class="flex items-center gap-4 mb-4">
       <div class="text-center shrink-0">
-        <div class="font-display text-4xl font-extrabold text-navy-1 leading-none">
+        <div class="font-display text-4xl font-bold text-navy-1 leading-none">
           {{ avg.toFixed(1) }}
         </div>
         <RatingStars :value="avg" :show-value="false" size="md" class="justify-center mt-1" />
@@ -79,7 +79,7 @@ const maxBucket = computed(() => Math.max(1, ...buckets.value));
       <li v-for="r in shown" :key="r.id" class="bg-white border border-line rounded-card p-3.5">
         <header class="flex items-center gap-2.5 mb-1.5">
           <div
-            class="w-8 h-8 rounded-full bg-warm grid place-items-center text-[11px] font-extrabold text-navy-1"
+            class="w-8 h-8 rounded-full bg-warm grid place-items-center text-[11px] font-bold text-navy-1"
           >
             {{ r.userInitials }}
           </div>

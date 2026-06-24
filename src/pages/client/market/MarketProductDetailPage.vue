@@ -234,12 +234,12 @@ function confirmShip() {
     <section class="px-5 pt-5 pb-4 bg-white">
       <div class="flex flex-wrap items-center gap-1.5 mb-2">
         <span
-          class="text-[9px] font-extrabold tracking-wider uppercase bg-navy-1 text-white px-2 py-0.5 rounded-md"
+          class="text-[9px] font-bold tracking-wider uppercase bg-navy-1 text-white px-2 py-0.5 rounded-md"
         >
           {{ kindLabel }}
         </span>
         <span
-          class="text-[9px] font-extrabold tracking-wider uppercase bg-warm text-ink-2 px-2 py-0.5 rounded-md"
+          class="text-[9px] font-bold tracking-wider uppercase bg-warm text-ink-2 px-2 py-0.5 rounded-md"
         >
           {{ product.category }}
         </span>
@@ -322,7 +322,7 @@ function confirmShip() {
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
           </button>
-          <span class="font-extrabold text-lg w-6 text-center tabular-nums">{{ quantity }}</span>
+          <span class="font-bold text-lg w-6 text-center tabular-nums">{{ quantity }}</span>
           <button
             type="button"
             class="w-9 h-9 rounded-full bg-navy-1 grid place-items-center"

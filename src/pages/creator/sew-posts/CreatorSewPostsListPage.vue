@@ -99,7 +99,7 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
         </div>
         <span
           :class="[
-            'text-[8.5px] font-extrabold px-2.5 py-1 rounded-lg tracking-wider',
+            'text-[8.5px] font-bold px-2.5 py-1 rounded-lg tracking-wider',
             p.budget.kind === 'open' ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
           ]"
         >

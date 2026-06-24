@@ -76,7 +76,7 @@ async function submit() {
       <span>›</span>
       <span class="text-ink-2">Create</span>
     </div>
-    <h1 class="font-display text-2xl font-extrabold text-navy-1 mb-1">Create user</h1>
+    <h1 class="font-display text-2xl font-bold text-navy-1 mb-1">Create user</h1>
     <p class="text-sm text-ink-3 mb-6">
       Provision an account directly. Use this for internal roles (curator) and out-of-band
       onboarding. The system emails a temporary password to the supplied address.
@@ -167,7 +167,7 @@ async function submit() {
         <button
           type="submit"
           :disabled="!canSubmit"
-          class="bg-gold text-navy-1 font-extrabold text-sm px-5 py-2 rounded-btn hover:bg-gold/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          class="bg-gold text-navy-1 font-bold text-sm px-5 py-2 rounded-btn hover:bg-gold/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {{
             submitting

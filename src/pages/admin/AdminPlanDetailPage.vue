@@ -307,7 +307,7 @@ function confirmDelete(): void {
       <!-- Features -->
       <div class="mt-6">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="font-display text-lg font-extrabold text-navy-1">Features</h2>
+          <h2 class="font-display text-lg font-bold text-navy-1">Features</h2>
           <button class="text-sm font-bold text-navy-1" @click="addFeature">+ Add feature</button>
         </div>
 

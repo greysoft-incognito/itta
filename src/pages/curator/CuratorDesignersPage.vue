@@ -71,7 +71,7 @@ async function save() {
     <template #action>
       <button
         type="button"
-        class="text-xs font-extrabold bg-gold text-navy-1 px-3 py-1.5 rounded-lg hover:bg-gold/90 transition-colors"
+        class="text-xs font-bold bg-gold text-navy-1 px-3 py-1.5 rounded-lg hover:bg-gold/90 transition-colors"
         @click="openSheet"
       >
         + New

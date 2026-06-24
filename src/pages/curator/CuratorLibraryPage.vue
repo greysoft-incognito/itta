@@ -59,7 +59,7 @@ function statusTone(s: CuratorSubmission['status']): string {
     />
     <RouterLink
       to="/curator/submit"
-      class="inline-block mt-4 bg-gold text-navy-1 font-extrabold text-sm px-5 py-2.5 rounded-full"
+      class="inline-block mt-4 bg-gold text-navy-1 font-bold text-sm px-5 py-2.5 rounded-full"
     >
       Submit design
     </RouterLink>
@@ -91,7 +91,7 @@ function statusTone(s: CuratorSubmission['status']): string {
       </div>
       <span
         :class="[
-          'text-[9px] font-extrabold px-2 py-1 rounded-md tracking-wider',
+          'text-[9px] font-bold px-2 py-1 rounded-md tracking-wider',
           statusTone(s.status),
         ]"
       >

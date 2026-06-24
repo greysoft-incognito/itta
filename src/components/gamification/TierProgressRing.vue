@@ -70,7 +70,7 @@ const trackStroke = computed(() =>
       </div>
       <div
         :class="[
-          'text-base font-extrabold leading-tight',
+          'text-base font-bold leading-tight',
           tone === 'dark' ? 'text-white' : 'text-navy-1',
         ]"
       >

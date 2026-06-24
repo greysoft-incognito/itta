@@ -72,13 +72,13 @@ const initials = computed(() =>
         class="w-9 h-9 rounded-full bg-gold grid place-items-center"
         aria-label="Profile"
       >
-        <span class="text-[11px] font-extrabold text-navy-1 font-display">{{ initials }}</span>
+        <span class="text-[11px] font-bold text-navy-1 font-display">{{ initials }}</span>
       </RouterLink>
     </template>
 
     <div>
       <div class="text-xs text-white/60">Welcome back,</div>
-      <div class="font-display text-2xl font-extrabold mt-0.5">
+      <div class="font-display text-2xl font-bold mt-0.5">
         {{ me?.businessName ?? me?.name ?? 'Seller' }}
       </div>
     </div>
@@ -86,18 +86,18 @@ const initials = computed(() =>
     <!-- Earnings strip -->
     <div class="grid grid-cols-3 gap-2.5 mt-5">
       <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
-        <div class="text-base font-extrabold font-display">{{ liveCount }}</div>
+        <div class="text-base font-bold font-display">{{ liveCount }}</div>
         <div class="text-[9px] text-white/40 font-semibold tracking-wider">LIVE LISTINGS</div>
       </div>
       <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
-        <div class="text-base font-extrabold font-display">{{ newOrders }}</div>
+        <div class="text-base font-bold font-display">{{ newOrders }}</div>
         <div class="text-[9px] text-white/40 font-semibold tracking-wider">NEW ORDERS</div>
       </div>
       <RouterLink
         to="/seller/payouts"
         class="bg-gold/15 border border-gold/30 rounded-xl px-3 py-2.5 text-center hover:bg-gold/20 transition-colors"
       >
-        <div class="text-base font-extrabold font-display text-gold">
+        <div class="text-base font-bold font-display text-gold">
           {{ formatNaira(payable, { compact: true }) }}
         </div>
         <div class="text-[9px] text-gold/70 font-semibold tracking-wider">PAYABLE</div>
@@ -218,7 +218,7 @@ const initials = computed(() =>
       >
         <header class="flex items-center justify-between mb-1">
           <div class="text-sm font-bold text-ink-1 truncate">Order {{ o.id.slice(-6) }}</div>
-          <span class="text-sm font-extrabold font-display text-navy-1">
+          <span class="text-sm font-bold font-display text-navy-1">
             {{ formatNaira(o.total, { compact: true }) }}
           </span>
         </header>

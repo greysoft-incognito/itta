@@ -73,7 +73,7 @@ function fmt(iso: string | null): string {
           <dl class="grid gap-2 text-sm">
             <div class="flex justify-between gap-3">
               <dt class="text-ink-3">Price</dt>
-              <dd class="font-display font-extrabold text-navy-1">
+              <dd class="font-display font-bold text-navy-1">
                 {{ formatNaira(listing.price) }}
               </dd>
             </div>

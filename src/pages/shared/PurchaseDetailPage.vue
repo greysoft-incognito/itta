@@ -190,7 +190,7 @@ function fmtDate(iso: string | null): string {
           ><span>{{ order.shippingFee ? formatNaira(order.shippingFee) : 'Free' }}</span>
         </div>
         <div
-          class="flex justify-between font-display font-extrabold text-navy-1 text-base pt-1.5 border-t border-line mt-1"
+          class="flex justify-between font-display font-bold text-navy-1 text-base pt-1.5 border-t border-line mt-1"
         >
           <span>Total</span><span>{{ formatNaira(order.total) }}</span>
         </div>

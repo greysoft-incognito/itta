@@ -63,7 +63,7 @@ function confirmAdjust(): void {
 <template>
   <section class="px-8 py-6">
     <div class="flex items-center justify-between mb-4">
-      <h1 class="font-display text-2xl font-extrabold text-navy-1">Coin ledger</h1>
+      <h1 class="font-display text-2xl font-bold text-navy-1">Coin ledger</h1>
       <button
         class="bg-gold text-navy-1 font-bold text-sm px-4 py-2 rounded-btn"
         @click="openAdjust"

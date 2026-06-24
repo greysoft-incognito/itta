@@ -57,7 +57,7 @@ function memberName(sub: AdminSubscription): string {
     <!-- Plans -->
     <div>
       <div class="flex items-center justify-between mb-4">
-        <h1 class="font-display text-2xl font-extrabold text-navy-1">Plans</h1>
+        <h1 class="font-display text-2xl font-bold text-navy-1">Plans</h1>
         <button
           class="bg-navy-1 text-white text-sm font-bold px-4 py-2 rounded-btn"
           @click="router.push('/admin/plans/new')"
@@ -115,7 +115,7 @@ function memberName(sub: AdminSubscription): string {
     <!-- Subscriptions oversight -->
     <div>
       <div class="flex items-center justify-between mb-3">
-        <h2 class="font-display text-lg font-extrabold text-navy-1">Subscriptions</h2>
+        <h2 class="font-display text-lg font-bold text-navy-1">Subscriptions</h2>
         <select
           v-model="status"
           class="bg-white border border-line rounded-btn px-3 py-1.5 text-sm"

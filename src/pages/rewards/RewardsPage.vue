@@ -61,7 +61,7 @@ function homePath(): string {
       <!-- Big tier centerpiece -->
       <div class="flex flex-col items-center pb-1">
         <TierBadge :tier="game.tierDef" size="lg" glow />
-        <div class="font-display text-2xl font-extrabold mt-2">{{ game.tierDef.label }}</div>
+        <div class="font-display text-2xl font-bold mt-2">{{ game.tierDef.label }}</div>
         <div v-if="game.tierProgressInfo.next" class="text-xs text-white/60 mt-1">
           {{ game.tierProgressInfo.xpPct }}% to
           <span class="font-bold text-gold">{{ game.tierProgressInfo.next.label }}</span>
@@ -173,17 +173,17 @@ function homePath(): string {
                 <span class="text-[10px] text-ink-3 tabular-nums"
                   >{{ q.count }}/{{ q.def.target }}</span
                 >
-                <span class="text-[10px] font-extrabold text-gold-dark"
+                <span class="text-[10px] font-bold text-gold-dark"
                   >+{{ q.def.coinReward }}c</span
                 >
-                <span v-if="q.def.xpReward" class="text-[10px] font-extrabold text-navy-1"
+                <span v-if="q.def.xpReward" class="text-[10px] font-bold text-navy-1"
                   >+{{ q.def.xpReward }}xp</span
                 >
               </div>
             </div>
             <button
               v-if="q.claimable"
-              class="px-3 py-1.5 rounded-btn text-xs font-extrabold bg-gold text-navy-1 tap-press transition hover:brightness-105"
+              class="px-3 py-1.5 rounded-btn text-xs font-bold bg-gold text-navy-1 tap-press transition hover:brightness-105"
               @click="claim(q.def.id)"
             >
               Claim

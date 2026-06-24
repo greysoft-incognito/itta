@@ -181,7 +181,7 @@ function goCreate(kind: 'catalog' | 'design') {
         <div class="px-3 py-2.5">
           <div class="text-xs font-bold text-ink-1 truncate">{{ d.title }}</div>
           <div class="text-[10px] text-ink-3 mt-0.5">{{ d.fashionId }}</div>
-          <div class="text-sm font-extrabold text-navy-1 mt-1.5">
+          <div class="text-sm font-bold text-navy-1 mt-1.5">
             {{ d.isPremium ? 'Itta Plus' : formatNaira(d.price) }}
           </div>
         </div>

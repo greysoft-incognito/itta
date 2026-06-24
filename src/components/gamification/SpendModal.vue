@@ -45,7 +45,7 @@ function confirm() {
         <span class="text-3xl">{{ item.emoji }}</span>
         <div class="flex-1 min-w-0">
           <div class="text-[10px] font-bold text-ink-3 tracking-wider">COST</div>
-          <div class="text-2xl font-extrabold text-navy-1 font-display">
+          <div class="text-2xl font-bold text-navy-1 font-display">
             {{ item.price }}
             <span class="text-base text-gold-dark ml-0.5">coins</span>
           </div>

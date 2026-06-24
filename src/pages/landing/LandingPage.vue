@@ -325,7 +325,7 @@ onMounted(() => {
         <div class="text-center max-w-md">
           <div
             :class="[
-              'text-[10px] font-extrabold tracking-[0.2em] mb-2',
+              'text-[10px] font-bold tracking-[0.2em] mb-2',
               s.tone === 'gold' && 'text-gold-dark',
               s.tone === 'teal' && 'text-teal',
               s.tone === 'coral' && 'text-coral',
@@ -334,7 +334,7 @@ onMounted(() => {
             {{ s.eyebrow }}
           </div>
           <h1
-            class="font-display text-3xl font-extrabold text-ink-1 leading-[1.1] whitespace-pre-line"
+            class="font-display text-3xl font-bold text-ink-1 leading-[1.1] whitespace-pre-line"
           >
             {{ s.title }}
           </h1>

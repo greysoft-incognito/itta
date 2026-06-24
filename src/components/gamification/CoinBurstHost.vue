@@ -29,7 +29,7 @@ function particles(count: number) {
       >
         <!-- center number -->
         <div
-          class="relative font-display font-extrabold text-gold drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
+          class="relative font-display font-bold text-gold drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
           :class="b.kind === 'tier-up' ? 'text-5xl' : 'text-3xl'"
         >
           +{{ b.amount }}

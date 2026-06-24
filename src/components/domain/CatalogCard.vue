@@ -46,7 +46,7 @@ function previewAt(i: number): string {
         />
       </div>
       <div class="min-w-0 flex-1">
-        <div class="text-sm font-extrabold text-ink-1 truncate">{{ catalog.name }}</div>
+        <div class="text-sm font-bold text-ink-1 truncate">{{ catalog.name }}</div>
         <div class="text-[10px] text-ink-3 mt-0.5">
           {{ catalog.designCount }} design{{ catalog.designCount === 1 ? '' : 's' }} ·
           {{ catalog.visibility === 'public' ? 'Public' : 'Premium' }}

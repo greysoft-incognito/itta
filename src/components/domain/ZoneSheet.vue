@@ -98,7 +98,7 @@ function onKeydown(e: KeyboardEvent) {
             inputmode="decimal"
             step="0.1"
             placeholder="0.0"
-            class="w-full h-14 bg-white border-[1.5px] border-line rounded-[14px] pl-4 pr-14 text-2xl font-extrabold text-navy-1 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+            class="w-full h-14 bg-white border-[1.5px] border-line rounded-[14px] pl-4 pr-14 text-2xl font-bold text-navy-1 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
             @keydown="onKeydown"
           />
           <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-ink-3">

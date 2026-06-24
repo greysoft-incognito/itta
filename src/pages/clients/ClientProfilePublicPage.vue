@@ -69,7 +69,7 @@ function openPost(id: string) {
           shape="square"
         />
         <div class="min-w-0 flex-1">
-          <h1 class="font-display text-2xl font-extrabold truncate">{{ client.name }}</h1>
+          <h1 class="font-display text-2xl font-bold truncate">{{ client.name }}</h1>
           <div class="text-[11px] text-white/55 mt-0.5 flex items-center gap-1.5">
             <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-gold fill-none" stroke-width="2">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
@@ -86,15 +86,15 @@ function openPost(id: string) {
       <!-- Stats row -->
       <div class="mt-5 grid grid-cols-3 bg-white/[0.06] border border-white/10 rounded-xl p-3.5">
         <div class="text-center">
-          <div class="text-lg font-extrabold font-display">{{ followerCount }}</div>
+          <div class="text-lg font-bold font-display">{{ followerCount }}</div>
           <div class="text-[9px] text-white/50 font-semibold tracking-wider">FOLLOWERS</div>
         </div>
         <div class="text-center border-l border-white/10">
-          <div class="text-lg font-extrabold font-display">{{ posts.length }}</div>
+          <div class="text-lg font-bold font-display">{{ posts.length }}</div>
           <div class="text-[9px] text-white/50 font-semibold tracking-wider">POSTS</div>
         </div>
         <div class="text-center border-l border-white/10">
-          <div class="text-lg font-extrabold font-display">
+          <div class="text-lg font-bold font-display">
             {{ isSelf ? wishlist.followingCount : ', ' }}
           </div>
           <div class="text-[9px] text-white/50 font-semibold tracking-wider">FOLLOWING</div>
@@ -106,7 +106,7 @@ function openPost(id: string) {
         <button
           type="button"
           :class="[
-            'w-full py-3 rounded-btn text-sm font-extrabold transition-colors tap-press',
+            'w-full py-3 rounded-btn text-sm font-bold transition-colors tap-press',
             isFollowing
               ? 'bg-white text-navy-1 border-[1.5px] border-white'
               : 'bg-gold text-navy-1 hover:brightness-105',

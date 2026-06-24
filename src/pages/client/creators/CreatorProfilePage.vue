@@ -215,7 +215,7 @@ function stars(n: number) {
       </h1>
       <div
         v-if="typeLabel"
-        class="relative z-10 inline-block mt-1.5 text-[9px] font-extrabold tracking-wider uppercase bg-gold/20 text-gold px-2 py-0.5 rounded-md"
+        class="relative z-10 inline-block mt-1.5 text-[9px] font-bold tracking-wider uppercase bg-gold/20 text-gold px-2 py-0.5 rounded-md"
       >
         {{ typeLabel }}
       </div>
@@ -232,7 +232,7 @@ function stars(n: number) {
       <div v-if="reliability" class="relative z-10 mt-2">
         <span
           :class="[
-            'inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-1 rounded-md tracking-wide',
+            'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-md tracking-wide',
             reliability.tone === 'teal' && 'bg-teal text-white',
             reliability.tone === 'gold' && 'bg-gold text-navy-1',
             reliability.tone === 'coral' && 'bg-coral text-white',
@@ -248,23 +248,23 @@ function stars(n: number) {
 
       <div class="relative z-10 mt-4 grid grid-cols-5 bg-white/[0.06] rounded-t-2xl p-3">
         <div class="text-center">
-          <div class="text-base font-extrabold font-display">{{ creator.followerCount ?? 0 }}</div>
+          <div class="text-base font-bold font-display">{{ creator.followerCount ?? 0 }}</div>
           <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWERS</div>
         </div>
         <div class="text-center border-l border-white/10">
-          <div class="text-base font-extrabold font-display">{{ creator.reviewCount }}</div>
+          <div class="text-base font-bold font-display">{{ creator.reviewCount }}</div>
           <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">REVIEWS</div>
         </div>
         <div class="text-center border-l border-white/10">
-          <div class="text-base font-extrabold font-display">{{ effRating.toFixed(1) }}</div>
+          <div class="text-base font-bold font-display">{{ effRating.toFixed(1) }}</div>
           <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">RATING</div>
         </div>
         <div class="text-center border-l border-white/10">
-          <div class="text-base font-extrabold font-display">{{ creator.completedJobs }}</div>
+          <div class="text-base font-bold font-display">{{ creator.completedJobs }}</div>
           <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">COMPLETED</div>
         </div>
         <div class="text-center border-l border-white/10">
-          <div class="text-base font-extrabold font-display">{{ creator.avgTurnaroundDays }}d</div>
+          <div class="text-base font-bold font-display">{{ creator.avgTurnaroundDays }}d</div>
           <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">AVG TIME</div>
         </div>
       </div>
@@ -273,7 +273,7 @@ function stars(n: number) {
         <button
           type="button"
           :class="[
-            'w-full py-2.5 rounded-btn text-sm font-extrabold transition-colors tap-press',
+            'w-full py-2.5 rounded-btn text-sm font-bold transition-colors tap-press',
             isFollowing
               ? 'bg-white text-navy-1 border-[1.5px] border-white'
               : 'bg-gold text-navy-1 hover:brightness-105',
@@ -375,7 +375,7 @@ function stars(n: number) {
     <!-- Tab content: Reviews -->
     <section v-if="tab === 'reviews'" class="pb-32 px-5 bg-white">
       <div class="flex items-center gap-4 py-5 border-b border-line mb-3">
-        <div class="font-display text-5xl font-extrabold text-navy-1">
+        <div class="font-display text-5xl font-bold text-navy-1">
           {{ creator.rating.toFixed(1) }}
         </div>
         <div>
@@ -406,7 +406,7 @@ function stars(n: number) {
         <li v-for="r in reviews" :key="r.id" class="bg-white border border-line rounded-card p-4">
           <header class="flex items-center gap-2.5 mb-2">
             <div
-              class="w-9 h-9 rounded-full bg-warm grid place-items-center text-xs font-extrabold text-navy-3"
+              class="w-9 h-9 rounded-full bg-warm grid place-items-center text-xs font-bold text-navy-3"
             >
               {{ r.clientInitials }}
             </div>

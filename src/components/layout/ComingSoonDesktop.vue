@@ -116,13 +116,13 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
         class="mt-9 inline-flex items-center gap-2 bg-gold/15 border border-gold/30 px-3.5 py-1.5 rounded-full"
       >
         <span class="pulse-dot" />
-        <span class="text-[10px] font-extrabold tracking-[0.24em] text-gold uppercase">
+        <span class="text-[10px] font-bold tracking-[0.24em] text-gold uppercase">
           Coming soon
         </span>
       </span>
 
       <h1
-        class="mt-5 text-center font-display text-3xl md:text-4xl font-extrabold leading-[1.1] max-w-md"
+        class="mt-5 text-center font-display text-3xl md:text-4xl font-bold leading-[1.1] max-w-md"
       >
         Crafted for mobile first.
       </h1>

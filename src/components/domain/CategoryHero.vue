@@ -65,11 +65,11 @@ const labelFor = (s: string) => (s === '' ? 'All' : s.charAt(0).toUpperCase() + 
       <div class="absolute inset-0 p-4 flex flex-col justify-end text-white">
         <span
           v-if="caption"
-          class="text-[10px] font-extrabold tracking-[0.22em] uppercase text-gold mb-1"
+          class="text-[10px] font-bold tracking-[0.22em] uppercase text-gold mb-1"
         >
           {{ caption }}
         </span>
-        <h2 class="font-display text-2xl font-extrabold leading-[1.05] drop-shadow-sm">
+        <h2 class="font-display text-2xl font-bold leading-[1.05] drop-shadow-sm">
           {{ title }}
         </h2>
       </div>

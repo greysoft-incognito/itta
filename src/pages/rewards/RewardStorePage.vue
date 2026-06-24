@@ -106,19 +106,19 @@ function isOwned(item: StoreItem): boolean {
               <span class="text-sm font-bold text-ink-1 truncate">{{ item.name }}</span>
               <span
                 v-if="item.available === false"
-                class="text-[8.5px] font-extrabold bg-warm text-ink-3 px-1.5 py-0.5 rounded-md tracking-wider"
+                class="text-[8.5px] font-bold bg-warm text-ink-3 px-1.5 py-0.5 rounded-md tracking-wider"
                 >COMING SOON</span
               >
               <span
                 v-else-if="isOwned(item)"
-                class="text-[8.5px] font-extrabold bg-teal-light text-teal px-1.5 py-0.5 rounded-md tracking-wider"
+                class="text-[8.5px] font-bold bg-teal-light text-teal px-1.5 py-0.5 rounded-md tracking-wider"
                 >OWNED</span
               >
             </div>
             <div class="text-[11px] text-ink-3 mt-0.5 leading-snug">{{ item.description }}</div>
           </div>
           <div class="text-right flex-shrink-0">
-            <div class="text-sm font-extrabold text-gold-dark font-display tabular-nums">
+            <div class="text-sm font-bold text-gold-dark font-display tabular-nums">
               {{ item.price }}
             </div>
             <div class="text-[9px] font-bold text-ink-3">coins</div>

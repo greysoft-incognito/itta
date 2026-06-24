@@ -30,7 +30,7 @@ function fmt(iso: string): string {
         <dl class="grid gap-2 text-sm">
           <div class="flex justify-between gap-3">
             <dt class="text-ink-3">Amount</dt>
-            <dd class="font-display font-extrabold text-navy-1">
+            <dd class="font-display font-bold text-navy-1">
               {{ formatNaira(refund.amount) }}
             </dd>
           </div>
@@ -81,7 +81,7 @@ function fmt(iso: string): string {
             <dd>{{ refund.order.shippingFee ? formatNaira(refund.order.shippingFee) : 'Free' }}</dd>
           </div>
           <div
-            class="flex justify-between font-display font-extrabold text-navy-1 pt-1.5 border-t border-line"
+            class="flex justify-between font-display font-bold text-navy-1 pt-1.5 border-t border-line"
           >
             <dt>Order total</dt>
             <dd>{{ formatNaira(refund.order.total) }}</dd>

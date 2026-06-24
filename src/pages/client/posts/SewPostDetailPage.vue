@@ -162,7 +162,7 @@ function confirmAccept(hardStopDate: string) {
           v-if="!isOwner"
           type="button"
           :class="[
-            'text-xs font-extrabold px-3 py-1.5 rounded-btn border-[1.5px] transition-colors tap-press',
+            'text-xs font-bold px-3 py-1.5 rounded-btn border-[1.5px] transition-colors tap-press',
             isFollowing
               ? 'bg-white text-navy-1 border-navy-1'
               : 'bg-navy-1 text-white border-navy-1 hover:bg-navy-2',
@@ -174,7 +174,7 @@ function confirmAccept(hardStopDate: string) {
         <span
           v-else
           :class="[
-            'text-[8.5px] font-extrabold px-2.5 py-1 rounded-lg tracking-wider',
+            'text-[8.5px] font-bold px-2.5 py-1 rounded-lg tracking-wider',
             post.budget.kind === 'open'
               ? 'bg-teal-light text-teal'
               : 'bg-gold-light text-gold-dark',
@@ -245,7 +245,7 @@ function confirmAccept(hardStopDate: string) {
             class="absolute inset-x-0 bottom-0 px-2.5 py-1.5 text-white"
             style="background: linear-gradient(transparent, rgba(13, 27, 42, 0.85))"
           >
-            <div class="text-[8.5px] font-extrabold tracking-wider uppercase text-gold">
+            <div class="text-[8.5px] font-bold tracking-wider uppercase text-gold">
               Tagged · {{ v.kind }}
             </div>
             <div class="text-[11px] font-bold truncate">{{ v.label }}</div>
@@ -280,7 +280,7 @@ function confirmAccept(hardStopDate: string) {
         >
           <header class="flex items-center gap-2.5 mb-2">
             <div
-              class="w-10 h-10 rounded-[14px] grid place-items-center font-extrabold text-navy-3 font-display text-base"
+              class="w-10 h-10 rounded-[14px] grid place-items-center font-bold text-navy-3 font-display text-base"
               :style="{ background: b.creatorAvatarSwatch }"
             >
               {{
@@ -296,7 +296,7 @@ function confirmAccept(hardStopDate: string) {
                 <span class="truncate">{{ b.creatorName }}</span>
                 <span
                   v-if="b.creatorProSubscriber"
-                  class="text-[8px] font-extrabold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider flex-shrink-0"
+                  class="text-[8px] font-bold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider flex-shrink-0"
                 >
                   PRO
                 </span>
@@ -307,18 +307,18 @@ function confirmAccept(hardStopDate: string) {
             </div>
             <span
               v-if="b.status === 'shortlisted'"
-              class="text-[9px] font-extrabold bg-gold-light text-gold-dark px-2 py-0.5 rounded-md tracking-wider"
+              class="text-[9px] font-bold bg-gold-light text-gold-dark px-2 py-0.5 rounded-md tracking-wider"
               >SHORTLISTED</span
             >
             <span
               v-else-if="b.status === 'accepted'"
-              class="text-[9px] font-extrabold bg-teal text-white px-2 py-0.5 rounded-md tracking-wider"
+              class="text-[9px] font-bold bg-teal text-white px-2 py-0.5 rounded-md tracking-wider"
               >ACCEPTED</span
             >
           </header>
           <div class="flex items-end justify-between mb-2.5">
             <div>
-              <div class="text-2xl font-extrabold font-display text-navy-1">
+              <div class="text-2xl font-bold font-display text-navy-1">
                 {{ formatNaira(b.amount) }}
               </div>
               <div class="text-[11px] text-ink-3 mt-0.5">in {{ b.estimatedDays }} days</div>

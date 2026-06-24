@@ -52,7 +52,7 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
       </RouterLink>
       <span
         :class="[
-          'text-[8.5px] font-extrabold px-2.5 py-1 rounded-lg tracking-wider',
+          'text-[8.5px] font-bold px-2.5 py-1 rounded-lg tracking-wider',
           isOpen ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
         ]"
       >
@@ -79,7 +79,7 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
         />
         <span
           v-if="i === visibleVisuals.length - 1 && extraCount > 0"
-          class="absolute inset-0 bg-navy-1/55 text-white font-extrabold grid place-items-center text-sm"
+          class="absolute inset-0 bg-navy-1/55 text-white font-bold grid place-items-center text-sm"
         >
           +{{ extraCount }}
         </span>
@@ -152,7 +152,7 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
             />
             <span
               v-if="i === visibleVisuals.length - 1 && extraCount > 0"
-              class="absolute inset-0 bg-navy-1/55 text-white font-extrabold grid place-items-center text-sm"
+              class="absolute inset-0 bg-navy-1/55 text-white font-bold grid place-items-center text-sm"
             >
               +{{ extraCount }}
             </span>
@@ -185,7 +185,7 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
       </RouterLink>
       <span
         :class="[
-          'ml-auto text-[8.5px] font-extrabold px-2.5 py-1 rounded-lg tracking-wider',
+          'ml-auto text-[8.5px] font-bold px-2.5 py-1 rounded-lg tracking-wider',
           isOpen ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
         ]"
       >
@@ -223,13 +223,13 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
         />
         <span
           v-if="v.kind !== 'upload'"
-          class="absolute top-1 left-1 text-[8px] font-extrabold tracking-wider bg-navy-1/80 text-white px-1.5 py-0.5 rounded-md uppercase"
+          class="absolute top-1 left-1 text-[8px] font-bold tracking-wider bg-navy-1/80 text-white px-1.5 py-0.5 rounded-md uppercase"
         >
           {{ v.kind }}
         </span>
         <span
           v-if="i === visibleVisuals.length - 1 && extraCount > 0"
-          class="absolute inset-0 bg-navy-1/55 text-white font-extrabold grid place-items-center text-sm"
+          class="absolute inset-0 bg-navy-1/55 text-white font-bold grid place-items-center text-sm"
         >
           +{{ extraCount }}
         </span>

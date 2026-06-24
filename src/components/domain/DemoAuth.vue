@@ -3,7 +3,7 @@
   <section class="px-5 pt-5 pb-1">
     <div class="flex items-center gap-2 mb-2 px-1">
       <span
-        class="text-[9px] font-extrabold tracking-[0.2em] text-gold-dark bg-gold-light px-2 py-0.5 rounded-md"
+        class="text-[9px] font-bold tracking-[0.2em] text-gold-dark bg-gold-light px-2 py-0.5 rounded-md"
       >
         DEMO
       </span>

@@ -43,8 +43,8 @@ function next() {
         </div>
 
         <div class="relative z-10 text-center">
-          <div class="text-[10px] font-extrabold tracking-[0.22em] text-gold">STEP 1 OF 2</div>
-          <h1 class="font-display text-4xl font-extrabold mt-2 leading-[1.05]">
+          <div class="text-[10px] font-bold tracking-[0.22em] text-gold">STEP 1 OF 2</div>
+          <h1 class="font-display text-4xl font-bold mt-2 leading-[1.05]">
             Which side of Itta are you on?
           </h1>
           <p class="text-sm text-white/70 mt-3 max-w-xs mx-auto leading-relaxed">
@@ -81,7 +81,7 @@ function next() {
               </svg>
             </div>
             <div class="flex-1 min-w-0">
-              <div class="font-display text-xl font-extrabold text-ink-1">I'm a Client</div>
+              <div class="font-display text-xl font-bold text-ink-1">I'm a Client</div>
               <p class="text-[13px] text-ink-2 mt-1 leading-relaxed">
                 I want custom clothes made. I'll save my measurements and find creators.
               </p>
@@ -133,7 +133,7 @@ function next() {
               </svg>
             </div>
             <div class="flex-1 min-w-0">
-              <div class="font-display text-xl font-extrabold text-ink-1">I'm a Creator</div>
+              <div class="font-display text-xl font-bold text-ink-1">I'm a Creator</div>
               <p class="text-[13px] text-ink-2 mt-1 leading-relaxed">
                 I'm a tailor or designer. I want jobs, a portfolio, and a way to manage orders.
               </p>
@@ -185,7 +185,7 @@ function next() {
               </svg>
             </div>
             <div class="flex-1 min-w-0">
-              <div class="font-display text-xl font-extrabold text-ink-1">I'm a Seller</div>
+              <div class="font-display text-xl font-bold text-ink-1">I'm a Seller</div>
               <p class="text-[13px] text-ink-2 mt-1 leading-relaxed">
                 I stock fabrics, ready-mades, or accessories. I want a storefront and fulfilment.
               </p>
@@ -219,7 +219,7 @@ function next() {
         <AppButton variant="primary" :disabled="!selected" @click="next">Continue</AppButton>
         <div class="text-center text-xs text-ink-3 mt-3">
           Already have an account?
-          <RouterLink to="/auth/login" class="text-navy-1 font-extrabold ml-1">Log in</RouterLink>
+          <RouterLink to="/auth/login" class="text-navy-1 font-bold ml-1">Log in</RouterLink>
         </div>
       </div>
     </div>

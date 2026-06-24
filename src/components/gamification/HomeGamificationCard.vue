@@ -99,7 +99,7 @@ const xpPct = computed(() => game.tierProgressInfo?.xpPct ?? 100);
     </div>
     <div
       v-else-if="moment.kind === 'claim'"
-      class="px-4 pb-3 text-[10px] font-extrabold tracking-wider"
+      class="px-4 pb-3 text-[10px] font-bold tracking-wider"
       :class="tone === 'dark' ? 'text-gold' : 'text-gold-dark'"
     >
       CLAIM ›

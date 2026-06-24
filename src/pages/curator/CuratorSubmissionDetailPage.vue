@@ -87,7 +87,7 @@ function statusTone(s: CuratorSubmission['status']): string {
     <section class="px-5 py-4 border-b border-line/50 bg-white">
       <div class="flex items-start gap-3">
         <div class="flex-1 min-w-0">
-          <h1 class="font-display text-xl font-extrabold text-ink-1 leading-tight">
+          <h1 class="font-display text-xl font-bold text-ink-1 leading-tight">
             {{ submission.title }}
           </h1>
           <p class="text-[12px] text-ink-2 mt-1">
@@ -100,7 +100,7 @@ function statusTone(s: CuratorSubmission['status']): string {
         </div>
         <span
           :class="[
-            'text-[9px] font-extrabold px-2 py-1 rounded-md tracking-wider',
+            'text-[9px] font-bold px-2 py-1 rounded-md tracking-wider',
             statusTone(submission.status),
           ]"
         >
@@ -129,7 +129,7 @@ function statusTone(s: CuratorSubmission['status']): string {
     <section v-if="submission.status === 'pending'" class="px-5 py-4 grid gap-2 bg-white">
       <RouterLink
         :to="`/curator/library/${submission.id}/edit`"
-        class="w-full text-center py-2.5 rounded-btn bg-gold text-navy-1 font-extrabold text-sm hover:bg-gold/90 transition-colors"
+        class="w-full text-center py-2.5 rounded-btn bg-gold text-navy-1 font-bold text-sm hover:bg-gold/90 transition-colors"
       >
         Edit submission
       </RouterLink>

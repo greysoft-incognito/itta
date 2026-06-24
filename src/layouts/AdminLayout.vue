@@ -134,7 +134,7 @@ async function signOut() {
 <template>
   <div v-if="!isDesktop" class="min-h-screen grid place-items-center bg-warm px-8 text-center">
     <div>
-      <div class="font-display text-2xl font-extrabold text-navy-1">Admin is desktop-only</div>
+      <div class="font-display text-2xl font-bold text-navy-1">Admin is desktop-only</div>
       <p class="text-sm text-ink-3 mt-2">Open the admin dashboard on a larger screen.</p>
     </div>
   </div>
@@ -143,7 +143,7 @@ async function signOut() {
     <!-- Fixed sidebar (does not scroll with the page); content is offset by its width. -->
     <aside class="fixed inset-y-0 left-0 w-64 bg-navy-1 text-white flex flex-col z-20">
       <div class="px-5 py-5 border-b border-white/10 shrink-0">
-        <div class="font-display text-xl font-extrabold">
+        <div class="font-display text-xl font-bold">
           I<span class="text-gold">TT</span>A
           <span class="text-[10px] tracking-widest text-white/50 ml-1 align-middle">ADMIN</span>
         </div>

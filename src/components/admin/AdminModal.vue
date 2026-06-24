@@ -36,7 +36,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
         <div class="w-full max-w-md bg-white rounded-card shadow-xl border border-line">
           <div class="flex items-start justify-between px-5 pt-4 pb-3 border-b border-line">
             <div>
-              <h2 class="font-display text-lg font-extrabold text-navy-1">{{ title }}</h2>
+              <h2 class="font-display text-lg font-bold text-navy-1">{{ title }}</h2>
               <p v-if="sub" class="text-xs text-ink-3 mt-0.5">{{ sub }}</p>
             </div>
             <button

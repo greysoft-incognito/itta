@@ -102,7 +102,7 @@ function confirm() {
         class="bg-gradient-to-br from-gold/15 to-gold-light border border-gold/30 rounded-card p-3.5"
       >
         <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-1">YOUR HARD-STOP</div>
-        <div class="font-display text-xl font-extrabold text-navy-1">{{ hardStopFmt }}</div>
+        <div class="font-display text-xl font-bold text-navy-1">{{ hardStopFmt }}</div>
         <p class="text-[11px] text-ink-2 mt-1.5 leading-snug">
           Delivery after this counts as breach, it hurts {{ creatorName }}'s reliability score and
           you can dispute. They can ask to extend before then.

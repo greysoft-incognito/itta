@@ -37,7 +37,7 @@ const imageSrc = computed(
       </span>
     </div>
     <div class="text-[11px] font-bold text-ink-1 truncate">{{ fabric.name }}</div>
-    <div class="text-[10px] font-extrabold text-gold-dark">
+    <div class="text-[10px] font-bold text-gold-dark">
       {{ formatNaira(fabric.pricePerUnit, { compact: true }) }}/{{
         fabric.unit === '5 yards' ? '5 yd' : fabric.unit.slice(0, 2)
       }}

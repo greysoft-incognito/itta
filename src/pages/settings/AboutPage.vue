@@ -27,7 +27,7 @@ function open(link: { to?: string }) {
   </section>
 
   <section class="px-5 py-8 text-center bg-white">
-    <div class="font-display text-4xl font-extrabold text-navy-1">
+    <div class="font-display text-4xl font-bold text-navy-1">
       I<span class="text-gold">TT</span>A
     </div>
     <p class="text-[11px] tracking-[2px] font-bold text-gold-dark mt-1">

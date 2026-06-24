@@ -369,7 +369,7 @@ function goBack() {
       <span
         v-if="statusMeta"
         :class="[
-          'text-[9px] font-extrabold px-2 py-1 rounded-md tracking-wider',
+          'text-[9px] font-bold px-2 py-1 rounded-md tracking-wider',
           statusMeta.tone === 'gold' && 'bg-gold-light text-gold-dark',
           statusMeta.tone === 'teal' && 'bg-teal-light text-teal',
           statusMeta.tone === 'coral' && 'bg-coral-light text-coral',
@@ -420,7 +420,7 @@ function goBack() {
             >
               <div
                 v-if="m.statusChange"
-                class="text-[9px] font-extrabold tracking-wider mb-1 opacity-70"
+                class="text-[9px] font-bold tracking-wider mb-1 opacity-70"
               >
                 STATUS → {{ DISPUTE_STATUS_LABELS[m.statusChange].label.toUpperCase() }}
               </div>

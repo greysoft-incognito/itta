@@ -21,7 +21,7 @@ const outline: Record<NonNullable<Props['tone']>, string> = {
 <template>
   <span
     :class="[
-      'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-extrabold tracking-wider',
+      'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold tracking-wider',
       filled ? cls[props.tone] : `border ${outline[props.tone]}`,
     ]"
   >

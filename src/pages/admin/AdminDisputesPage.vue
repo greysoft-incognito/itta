@@ -86,7 +86,7 @@ const OPEN_STATUSES = new Set(['open', 'under-review', 'awaiting-info']);
 
 <template>
   <section class="px-8 py-6">
-    <h1 class="font-display text-2xl font-extrabold text-navy-1 mb-4">Disputes</h1>
+    <h1 class="font-display text-2xl font-bold text-navy-1 mb-4">Disputes</h1>
 
     <select v-model="status" class="bg-white border border-line rounded-btn px-3 py-2 text-sm mb-4">
       <option value="">All</option>

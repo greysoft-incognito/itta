@@ -86,15 +86,15 @@ function applyReliability() {
     <section v-if="game.profile" class="grid grid-cols-3 gap-2 mb-4">
       <div class="bg-white rounded-card p-3 border border-line">
         <div class="text-[10px] text-ink-3 font-bold">COINS</div>
-        <div class="text-xl font-extrabold text-navy-1">{{ game.coins }}</div>
+        <div class="text-xl font-bold text-navy-1">{{ game.coins }}</div>
       </div>
       <div class="bg-white rounded-card p-3 border border-line">
         <div class="text-[10px] text-ink-3 font-bold">XP</div>
-        <div class="text-xl font-extrabold text-navy-1">{{ game.xp }}</div>
+        <div class="text-xl font-bold text-navy-1">{{ game.xp }}</div>
       </div>
       <div class="bg-white rounded-card p-3 border border-line">
         <div class="text-[10px] text-ink-3 font-bold">STREAK</div>
-        <div class="text-xl font-extrabold text-navy-1">
+        <div class="text-xl font-bold text-navy-1">
           {{ game.streak?.current
           }}<span class="text-xs text-ink-3"> · {{ game.streak?.freezes }}❄</span>
         </div>
@@ -106,7 +106,7 @@ function applyReliability() {
       <div class="flex items-center justify-between">
         <div>
           <div class="text-[10px] text-ink-3 font-bold">TIER ({{ game.tierDef.tone }})</div>
-          <div class="text-lg font-extrabold text-navy-1">{{ game.tierDef.label }}</div>
+          <div class="text-lg font-bold text-navy-1">{{ game.tierDef.label }}</div>
         </div>
         <div v-if="game.tierProgressInfo?.next" class="text-right">
           <div class="text-[10px] text-ink-3">→ {{ game.tierProgressInfo.next.label }}</div>

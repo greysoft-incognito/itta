@@ -84,7 +84,7 @@ function open(id: string): void {
             </div>
           </div>
           <span
-            class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-1 rounded-md whitespace-nowrap"
+            class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md whitespace-nowrap"
             :class="STATUS_TONE[o.status] ?? 'bg-warm text-ink-3'"
           >
             {{ statusLabel(o) }}
@@ -94,7 +94,7 @@ function open(id: string): void {
           <span class="text-ink-3"
             >{{ o.lines.length }} item{{ o.lines.length === 1 ? '' : 's' }}</span
           >
-          <span class="font-display font-extrabold text-navy-1">{{ formatNaira(o.total) }}</span>
+          <span class="font-display font-bold text-navy-1">{{ formatNaira(o.total) }}</span>
         </div>
       </li>
     </ul>

@@ -24,7 +24,7 @@ function goBack(): void {
       <i class="ri-arrow-left-line text-lg" />
     </button>
     <div class="min-w-0 flex-1">
-      <h1 class="font-display text-2xl font-extrabold text-navy-1 leading-tight">{{ title }}</h1>
+      <h1 class="font-display text-2xl font-bold text-navy-1 leading-tight">{{ title }}</h1>
       <p v-if="sub" class="text-sm text-ink-3 mt-0.5">{{ sub }}</p>
     </div>
     <div class="flex items-center gap-2 shrink-0">

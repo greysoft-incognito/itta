@@ -219,7 +219,7 @@ function viewCreator() {
     <section class="px-5 pt-5 pb-4 bg-white">
       <span
         v-if="design.isPremium"
-        class="inline-flex items-center gap-1 text-[9px] font-extrabold tracking-wider bg-gold/15 text-gold-dark px-2 py-0.5 rounded-md mb-2"
+        class="inline-flex items-center gap-1 text-[9px] font-bold tracking-wider bg-gold/15 text-gold-dark px-2 py-0.5 rounded-md mb-2"
       >
         <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-gold-dark fill-none" stroke-width="2">
           <rect x="3" y="11" width="18" height="11" rx="2" />
@@ -265,7 +265,7 @@ function viewCreator() {
             <span class="text-sm font-bold text-ink-1 truncate">{{ creator.name }}</span>
             <span
               v-if="creator.proSubscriber"
-              class="text-[8px] font-extrabold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider"
+              class="text-[8px] font-bold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider"
               >PRO</span
             >
           </div>
@@ -329,7 +329,7 @@ function viewCreator() {
       <div class="mt-6 grid gap-2 w-full max-w-xs">
         <RouterLink
           to="/settings/subscription"
-          class="bg-gold text-navy-1 text-sm font-extrabold py-2.5 rounded-btn hover:bg-gold/90 transition-colors"
+          class="bg-gold text-navy-1 text-sm font-bold py-2.5 rounded-btn hover:bg-gold/90 transition-colors"
         >
           Try Itta Plus
         </RouterLink>
