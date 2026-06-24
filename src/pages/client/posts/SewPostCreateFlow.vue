@@ -14,6 +14,7 @@ import { fashionIdApi, type ResolvedStyle } from '@/services/api/fashion-id';
 import { isFashionId } from '@/utils/fashion-id';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { useDemoPostVisualsStore } from '@/stores/demo-post-visuals';
 import { formatNaira } from '@/utils/format';
 import { defaultTargetGender } from '@/utils/content-pref';
 import type { FashionId, TargetGender } from '@/types/domain';
@@ -21,6 +22,7 @@ import type { FashionId, TargetGender } from '@/types/domain';
 const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
+const demoVisuals = useDemoPostVisualsStore();
 
 const step = ref(1);
 const total = 5;
@@ -58,6 +60,21 @@ const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
 const styleIdInput = ref('');
 const styleIdError = ref<string | null>(null);
 const taggedStyles = ref<ResolvedStyle[]>([]);
+
+// Demo placeholder workaround — the backend upload pipeline is broken
+// right now, so the user can opt to attach N stub-SVG visuals so the
+// post has *something* visual. Either real uploads, tagged styles, or
+// this demo flag must be present before submit is enabled. Max 10
+// total visuals per post.
+const MAX_VISUALS = 10;
+const useDemoFallback = ref(false);
+const demoCount = ref(3);
+
+const totalVisuals = computed(
+  () => images.value.length + taggedStyles.value.length + (useDemoFallback.value ? demoCount.value : 0),
+);
+const hasVisuals = computed(() => totalVisuals.value > 0);
+const demoCountOptions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 // Resolve a pasted Fashion ID against the API on demand. `resolveStyle` returns
 // `ResolvedStyle | null` (null when the id isn't a design/fabric) and throws
@@ -149,7 +166,11 @@ function canAdvance(): boolean {
     if (!(Number(deliveryDays.value) > 0)) return false;
     return true;
   }
-  // Step 3 (visuals) is always advanceable, visuals are optional.
+  if (step.value === 3) {
+    // Every post must carry at least one visual: real uploads, tagged
+    // styles, or the demo-placeholder opt-in.
+    return hasVisuals.value;
+  }
   return true;
 }
 
@@ -186,6 +207,11 @@ const {
 );
 
 onSuccess(async ({ data: post }) => {
+  // Record demo placeholder count locally so the post displays N stub
+  // SVGs while the backend upload pipeline is still down.
+  if (useDemoFallback.value) {
+    demoVisuals.set(post.id, demoCount.value);
+  }
   ui.toast('Sew post is live, creators can now bid.', 'success');
   await router.replace(`/client/posts/${post.id}`);
 });
@@ -361,20 +387,21 @@ const budgetLabel = computed(() =>
       <AppInput v-model="location" label="Location (optional)" placeholder="e.g. Lagos, Abuja" />
     </div>
 
-    <!-- Step 3, visuals (uploads + tag-by-fashion-id) -->
+    <!-- Step 3, visuals (uploads + tag-by-fashion-id + demo fallback). -->
     <div v-if="step === 3" class="grid gap-5">
       <p class="text-[12px] text-ink-3 leading-snug">
-        Visuals help creators understand the style faster, and your post will trend better. Upload
-        photos, or tag a public style by its <strong class="text-ink-1">Fashion ID</strong>.
+        Every sew post needs at least one visual. Upload photos, tag a public style by
+        <strong class="text-ink-1">Fashion ID</strong>, or use demo placeholders while uploads are
+        being fixed. Max 10 visuals per post.
       </p>
 
       <!-- Photo uploader -->
       <PhotoUploader
         v-model="images"
-        :max="4"
+        :max="MAX_VISUALS"
         kind="sew-post"
         label="Upload photos"
-        hint="Up to 4 portrait photos. Tap an image to remove."
+        hint="Up to 10 portrait photos. Tap an image to remove."
         @update:refs="(refs) => (imageRefs = refs)"
       />
 
@@ -444,6 +471,56 @@ const budgetLabel = computed(() =>
           </div>
         </div>
       </div>
+
+      <!-- Demo placeholder opt-in. Local-only stub: the count selected
+           here is recorded against the new post id on success so the
+           post renders N SVG placeholders wherever it's surfaced. -->
+      <div class="bg-warm/40 border border-line rounded-card p-4">
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input
+            v-model="useDemoFallback"
+            type="checkbox"
+            class="accent-gold w-4 h-4 mt-0.5 shrink-0"
+          />
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold text-ink-1">Use demo visuals</div>
+            <p class="text-[11px] text-ink-3 mt-0.5 leading-snug">
+              Attach SVG placeholders to your post while real uploads are being fixed. Useful for
+              testing the flow when you don't have photos handy.
+            </p>
+          </div>
+        </label>
+
+        <div v-if="useDemoFallback" class="mt-3 pt-3 border-t border-line/60">
+          <div class="text-[11px] font-bold text-ink-2 mb-2">
+            How many placeholders? <span class="text-ink-3 font-medium">({{ demoCount }})</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button
+              v-for="n in demoCountOptions"
+              :key="`dc-${n}`"
+              type="button"
+              :class="[
+                'w-9 h-9 rounded-lg text-xs font-bold border transition-colors',
+                demoCount === n
+                  ? 'bg-navy-1 text-white border-navy-1'
+                  : 'bg-white text-ink-2 border-line hover:border-gold',
+              ]"
+              @click="demoCount = n"
+            >
+              {{ n }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline validation hint. -->
+      <p
+        v-if="!hasVisuals"
+        class="text-[12px] text-coral font-semibold leading-snug -mt-1"
+      >
+        Add at least one visual: upload, tag, or check the demo option above.
+      </p>
     </div>
 
     <!-- Step 4, Who can bid? -->

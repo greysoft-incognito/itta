@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import { formatBudgetRange, formatTimeAgo } from '@/utils/format';
+import { useDemoPostVisualsStore } from '@/stores/demo-post-visuals';
 import type { SewPost } from '@/types/domain';
 
 interface Props {
@@ -10,6 +11,8 @@ interface Props {
   variant?: 'full' | 'peek' | 'flat' | 'quote';
 }
 const props = withDefaults(defineProps<Props>(), { variant: 'full' });
+
+const demoVisuals = useDemoPostVisualsStore();
 
 const isOpen = computed(() => props.post.budget.kind === 'open');
 const budgetText = computed(() =>
@@ -20,7 +23,13 @@ const budgetText = computed(() =>
         props.post.budget.amount && props.post.budget.amount + 20000,
       ),
 );
-const visuals = computed(() => props.post.visuals ?? []);
+// Visuals = server-resolved tiles ∪ any locally-stubbed demo placeholders
+// for this post id. Demo entries are a backend-broken-uploads workaround;
+// drop the merge once real uploads are wired.
+const visuals = computed(() => [
+  ...(props.post.visuals ?? []),
+  ...demoVisuals.visualsFor(props.post.id),
+]);
 const visibleVisuals = computed(() => visuals.value.slice(0, 3));
 const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisuals.value.length));
 </script>
@@ -40,7 +49,7 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
         class="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90"
         @click.stop
       >
-        <AppAvatar :name="post.clientName" size="sm" tone="warm" />
+        <AppAvatar :src="post.clientAvatarUrl" :name="post.clientName" size="sm" tone="warm" />
         <div class="min-w-0">
           <div class="text-xs font-bold text-ink-1 truncate">{{ post.clientName }}</div>
           <div class="text-[10px] text-ink-3 flex items-center gap-1.5">
@@ -79,7 +88,7 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
         />
         <span
           v-if="i === visibleVisuals.length - 1 && extraCount > 0"
-          class="absolute inset-0 bg-navy-1/55 text-white font-bold grid place-items-center text-sm"
+          class="absolute inset-0 bg-navy-1/30 backdrop-blur-md text-white font-bold grid place-items-center text-sm"
         >
           +{{ extraCount }}
         </span>
@@ -101,6 +110,7 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
   >
     <div class="flex gap-3">
       <AppAvatar
+        :src="post.clientAvatarUrl"
         :name="post.clientName"
         size="md"
         tone="warm"
@@ -152,7 +162,7 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
             />
             <span
               v-if="i === visibleVisuals.length - 1 && extraCount > 0"
-              class="absolute inset-0 bg-navy-1/55 text-white font-bold grid place-items-center text-sm"
+              class="absolute inset-0 bg-navy-1/30 backdrop-blur-md text-white font-bold grid place-items-center text-sm"
             >
               +{{ extraCount }}
             </span>
@@ -177,7 +187,7 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
         class="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90"
         @click.stop
       >
-        <AppAvatar :name="post.clientName" size="sm" tone="warm" />
+        <AppAvatar :src="post.clientAvatarUrl" :name="post.clientName" size="sm" tone="warm" />
         <div class="min-w-0">
           <div class="text-xs font-bold text-ink-1 truncate">{{ post.clientName }}</div>
           <div class="text-[10px] text-ink-3">{{ formatTimeAgo(post.createdAt) }}</div>
@@ -229,7 +239,7 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
         </span>
         <span
           v-if="i === visibleVisuals.length - 1 && extraCount > 0"
-          class="absolute inset-0 bg-navy-1/55 text-white font-bold grid place-items-center text-sm"
+          class="absolute inset-0 bg-navy-1/30 backdrop-blur-md text-white font-bold grid place-items-center text-sm"
         >
           +{{ extraCount }}
         </span>

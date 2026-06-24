@@ -176,6 +176,20 @@ Per system prompt: measurements are versioned. If a Sewee edits their measuremen
 
 ---
 
+### 8.a SewPost.clientAvatarUrl (new — 2026-06-24)
+
+The frontend `SewPost` type now carries `clientAvatarUrl?: string` and the rendering surfaces (SewPostCard variants flat / quote / full, SewPostDetailPage, CreatorSewPostDetailPage) pass it to `AppAvatar` via `:src`. Without a value the avatar falls back to initials, which mismatches the user's actual profile picture once they upload one.
+
+**Server responsibility:** when serving any post payload, include the poster's current `avatarUrl` (the URL stored on their active profile) as `clientAvatarUrl`. This is denormalised at serve time, not stored on the post row — so if the user updates their avatar, future post fetches reflect the new one. Same shape needed in:
+- `GET /sew-posts` (list)
+- `GET /sew-posts/:id` (detail)
+- `GET /sew-posts/preview` (home rail)
+- `GET /me/sew-posts` and any other endpoint that returns `SewPost`.
+
+If the field is missing, the frontend gracefully degrades to the initials avatar.
+
+---
+
 ### 8.b "Picked for you" personalised rail (new — 2026-06-23)
 
 Homepage Explore tab carries a `Picked for you` rail (between the Flash sale banner cluster and the "See what people are asking for" section). It's currently stubbed on the frontend — it just reuses the trending designs list reversed + sliced. Need a proper endpoint.

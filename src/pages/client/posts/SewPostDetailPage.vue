@@ -12,6 +12,7 @@ import type { PostVisual } from '@/types/domain';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useWishlistStore } from '@/stores/wishlist';
+import { useDemoPostVisualsStore } from '@/stores/demo-post-visuals';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatBudgetRange, formatNaira, formatTimeAgo } from '@/utils/format';
 import type { SewPost, Bid } from '@/types/domain';
@@ -40,8 +41,15 @@ const { data: bids, send: reloadBids } = useRequest(
   { immediate: true, initialData: [] as Bid[] },
 );
 
+const demoVisualsStore = useDemoPostVisualsStore();
+
 const isOwner = computed(() => !!post.value && post.value.clientId === auth.user?.id);
-const visuals = computed(() => post.value?.visuals ?? []);
+// Server visuals ∪ locally-stubbed demo placeholders (backend uploads
+// are broken; demo entries are dropped once real uploads land).
+const visuals = computed(() => [
+  ...(post.value?.visuals ?? []),
+  ...(post.value ? demoVisualsStore.visualsFor(post.value.id) : []),
+]);
 
 const budgetLabel = computed(() => {
   if (!post.value) return '';
@@ -150,7 +158,7 @@ function confirmAccept(hardStopDate: string) {
           :to="`/clients/${post.clientId}`"
           class="flex items-center gap-3 min-w-0 flex-1 hover:opacity-90"
         >
-          <AppAvatar :name="post.clientName" size="md" tone="warm" />
+          <AppAvatar :src="post.clientAvatarUrl" :name="post.clientName" size="md" tone="warm" />
           <div class="min-w-0">
             <div class="text-sm font-bold text-ink-1 truncate">{{ post.clientName }}</div>
             <div class="text-[11px] text-ink-3">

@@ -459,6 +459,14 @@ export interface SewPost {
   fashionId: FashionId;
   clientId: string;
   clientName: string;
+  /**
+   * Poster's avatar URL at post-creation time (denormalized server-side).
+   * Without it the post would render with a generated initials avatar
+   * that mismatches the user's actual profile picture — the bug the
+   * 2026-06-24 fix corrected. Server is responsible for populating this
+   * when serving posts.
+   */
+  clientAvatarUrl?: string;
   body: string;
   tags: string[];
   budget: BudgetSpec;
