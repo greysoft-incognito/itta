@@ -94,7 +94,7 @@ void error;
     </section>
 
     <!-- Creator row -->
-    <section class="px-5 py-4 border-b border-line flex items-center gap-3">
+    <section class="px-5 py-4 border-b border-line flex items-center gap-3 bg-white">
       <AppAvatar :id="order.creatorId" :name="order.creatorName" size="md" tone="navy" />
       <div class="min-w-0 flex-1">
         <div class="text-sm font-bold text-ink-1 truncate">{{ order.creatorName }}</div>
@@ -103,7 +103,7 @@ void error;
     </section>
 
     <!-- Star picker -->
-    <section class="px-5 py-6 text-center">
+    <section class="px-5 py-6 text-center bg-white">
       <h2 class="text-sm font-bold text-ink-1 mb-3">How was it?</h2>
       <div class="inline-flex items-center gap-1.5" @mouseleave="hoverRating = 0">
         <button
@@ -139,7 +139,7 @@ void error;
     </section>
 
     <!-- Body -->
-    <section class="px-5 pb-4 grid gap-4">
+    <section class="px-5 pb-4 grid gap-4 bg-white">
       <label class="block">
         <span class="block text-xs font-bold text-ink-2 mb-1.5">Tell other Clients about it</span>
         <textarea

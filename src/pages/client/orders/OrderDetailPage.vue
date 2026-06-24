@@ -298,7 +298,7 @@ const statusLabel = computed((): string => {
     </section>
 
     <!-- Milestone timeline -->
-    <section class="px-5 py-6">
+    <section class="px-5 py-6 bg-white">
       <h2 class="text-sm font-bold text-ink-1 mb-4">Milestones</h2>
       <MilestoneTracker :milestones="order.milestones" :current-stage="order.currentStage" />
     </section>

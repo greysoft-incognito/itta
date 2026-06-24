@@ -190,7 +190,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
   <!-- My orders — AliExpress-style stage strip. Each tile routes to the
        orders page; users can scan workflow state at a glance and tap into
        the right bucket. Counts only show when there's a non-zero value. -->
-  <section class="px-5 pt-5 pb-1">
+  <section class="px-5 pt-5 pb-1 bg-white">
     <div class="flex items-center justify-between mb-2.5">
       <h2 class="text-sm font-extrabold text-ink-1">My orders</h2>
       <RouterLink to="/client/orders" class="text-[11px] font-bold text-ink-3 hover:text-gold-dark">
@@ -245,7 +245,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
 
   <!-- Quick nav, 4 tiles. Orders intentionally absent — the "My orders"
        stage strip above is the dedicated entry point for that surface. -->
-  <div class="px-5 pt-4 pb-5 grid grid-cols-4 gap-2">
+  <div class="px-5 pt-4 pb-5 grid grid-cols-4 gap-2 bg-white">
     <RouterLink to="/purchases" class="home-nav-tile" aria-label="Marketplace purchases">
       <span class="home-nav-icon bg-warm text-navy-1 relative">
         <svg
@@ -367,7 +367,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
   <!-- Rewards — split into two compact cards side by side. Left card is
        tier + progress, right is coins + claim. Subtle warm fills, no big
        gradients or glows; numbers tween smoothly via useCountUp. -->
-  <section v-if="game.tierDef" class="px-5 mt-4 grid grid-cols-2 gap-2.5">
+  <section v-if="game.tierDef" class="px-5 py-4 mt-2 grid grid-cols-2 gap-2.5 bg-white">
     <RouterLink
       to="/rewards"
       class="rewards-tile bg-gold-light/60 hover:bg-gold-light transition-colors"
@@ -433,7 +433,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
   <!-- Service shortcuts — spread evenly across the row. Easy to re-flow
        later if we add more items than fit (just swap to overflow-x-auto). -->
   <nav
-    class="px-5 mt-4 mb-2 flex justify-between"
+    class="px-5 py-4 mt-2 flex justify-between bg-white"
     aria-label="Account services"
   >
     <RouterLink to="/settings/account" class="service-link">
@@ -477,7 +477,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
   </nav>
 
   <!-- Activity peek, edge-to-edge rows (ActivityRow handles hairlines). -->
-  <template v-if="recentActivity.length">
+  <section v-if="recentActivity.length" class="bg-white mt-2">
     <div class="itta-section">
       <h2 class="itta-section-title">Recent activity</h2>
       <RouterLink to="/client/activity" class="itta-section-link">View all ›</RouterLink>
@@ -485,13 +485,13 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
     <div class="border-t border-line/50">
       <ActivityRow v-for="e in recentActivity" :key="e.id" :event="e" />
     </div>
-  </template>
+  </section>
 
   <!-- Recommended for you — AliExpress's "More to love" pattern as a feed
        tail. 2-col design grid, 8 picks from trending (falls back to the
        general designs list when trending is empty). Skeletons hold the
        slot during the first fetch so the grid doesn't appear and vanish. -->
-  <section class="px-5 pt-5 pb-6">
+  <section class="px-5 pt-5 pb-6 bg-white mt-2">
     <h2 class="text-sm font-extrabold text-ink-1 mb-3">Recommended for you</h2>
     <div v-if="loadingRecommended" class="grid grid-cols-2 gap-3">
       <DesignCardSkeleton v-for="i in 4" :key="`rec-skel-${i}`" class="!w-full !h-auto aspect-[4/5]" />

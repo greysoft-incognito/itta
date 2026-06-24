@@ -66,14 +66,14 @@ async function createProfile() {
     </template>
   </TopBar>
 
-  <section class="px-5 pt-3 pb-2">
+  <section class="px-5 pt-3 pb-2 bg-white">
     <p class="text-sm text-ink-2 leading-relaxed">
       Save more than one profile, for example one for everyday wear and another for formal /
       shapewear fittings. Your default profile is auto-attached to every sew request.
     </p>
   </section>
 
-  <section v-if="store.loading && !store.profiles.length" class="px-5 grid gap-2.5">
+  <section v-if="store.loading && !store.profiles.length" class="px-5 grid gap-2.5 bg-white">
     <AppSkeleton v-for="i in 2" :key="i" w="w-full" h="h-[88px]" rounded="lg" />
   </section>
 
@@ -88,7 +88,7 @@ async function createProfile() {
     </button>
   </AppEmptyState>
 
-  <section v-else class="px-5 grid gap-2.5 pb-8 stagger">
+  <section v-else class="px-5 grid gap-2.5 pb-8 stagger bg-white">
     <MeasurementProfileCard
       v-for="p in store.profiles"
       :key="p.id"

@@ -141,7 +141,7 @@ function statusTone(s: CuratorSubmission['status']): string {
   </div>
 
   <!-- Recent submissions -->
-  <section class="mt-5">
+  <section class="mt-5 bg-white">
     <div class="px-5 flex items-center justify-between mb-2">
       <h2 class="text-[10px] font-bold text-ink-3 tracking-wider">RECENT SUBMISSIONS</h2>
       <RouterLink to="/curator/library" class="text-[11px] font-bold text-gold-dark"

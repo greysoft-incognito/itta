@@ -258,7 +258,7 @@ function goBack() {
 
   <!-- Open-dispute form (no dispute yet) -->
   <template v-else-if="!dispute">
-    <section class="px-5 pt-5 pb-3">
+    <section class="px-5 pt-5 pb-3 bg-white">
       <h2 class="font-display text-2xl text-ink-1">Open a dispute</h2>
       <p class="text-[12px] text-ink-2 mt-1 leading-relaxed">
         Direct messages with {{ otherPartyName }} aren't available on Itta. A moderator will review
@@ -283,7 +283,7 @@ function goBack() {
     </section>
 
     <!-- Category select -->
-    <section class="mt-5">
+    <section class="mt-5 bg-white">
       <h3 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">CATEGORY</h3>
       <div class="bg-white border-y border-line/50">
         <button
@@ -307,7 +307,7 @@ function goBack() {
     </section>
 
     <!-- Description -->
-    <section class="mt-5 px-5">
+    <section class="mt-5 px-5 bg-white">
       <label class="block">
         <span class="block text-[10px] font-bold text-ink-3 tracking-wider mb-2"
           >WHAT HAPPENED</span
@@ -322,7 +322,7 @@ function goBack() {
     </section>
 
     <!-- Photos -->
-    <section class="mt-4 px-5">
+    <section class="mt-4 px-5 bg-white">
       <PhotoUploader
         v-model="openingPhotos"
         :max="4"
@@ -340,7 +340,7 @@ function goBack() {
       through the moderator. False or abusive disputes may lead to account action.
     </section>
 
-    <section class="px-5 py-5">
+    <section class="px-5 py-5 bg-white">
       <AppButton
         variant="primary"
         class="w-full"
@@ -390,7 +390,7 @@ function goBack() {
     </section>
 
     <!-- Timeline -->
-    <section ref="scrollEl" class="px-5 py-4 grid gap-3">
+    <section ref="scrollEl" class="px-5 py-4 grid gap-3 bg-white">
       <template v-for="(m, idx) in dispute.messages" :key="m.id">
         <div
           :class="[

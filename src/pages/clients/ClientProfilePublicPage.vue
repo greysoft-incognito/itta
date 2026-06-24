@@ -122,7 +122,7 @@ function openPost(id: string) {
     </HeroShell>
 
     <!-- Public posts -->
-    <section class="px-5 py-5">
+    <section class="px-5 py-5 bg-white">
       <h2 class="text-sm font-bold text-ink-1 mb-3">Public posts</h2>
       <div v-if="posts.length" class="grid gap-2.5">
         <SewPostCard

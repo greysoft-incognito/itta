@@ -58,7 +58,7 @@ function open(id: string): void {
     <div class="text-xs text-gold/70">Ready-made, fabrics &amp; accessories you've bought</div>
   </HeroShell>
 
-  <main class="px-5 py-4">
+  <main class="px-5 py-4 bg-white">
     <div v-if="loading && !orders.length" class="text-ink-3 text-sm py-10 text-center">
       Loading…
     </div>

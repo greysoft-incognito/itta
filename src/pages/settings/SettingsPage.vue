@@ -96,7 +96,7 @@ const roleLabel = computed(() => {
   <TopBar title="Settings" :back-fallback="auth.dashboardPath()" />
 
   <!-- User strip -->
-  <section v-if="auth.user" class="px-5 py-4 flex items-center gap-3 border-b border-line">
+  <section v-if="auth.user" class="px-5 py-4 flex items-center gap-3 border-b border-line bg-white">
     <AppAvatar :name="auth.user.name" :src="auth.user.avatarUrl" size="md" tone="navy" />
     <div class="min-w-0 flex-1">
       <div class="text-sm font-bold text-ink-1 truncate">{{ auth.user.name }}</div>
@@ -176,7 +176,7 @@ const roleLabel = computed(() => {
   </nav>
 
   <!-- Logout + footer -->
-  <section class="mt-6 pb-10 flex flex-col items-center gap-4">
+  <section class="mt-6 pb-10 flex flex-col items-center gap-4 bg-white">
     <RouterLink
       type="button"
       class="w-[80%] py-2.5 rounded-btn text-center text-white text-sm font-bold transition-opacity hover:opacity-90"

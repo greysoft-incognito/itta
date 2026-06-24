@@ -135,7 +135,7 @@ function goCreate(kind: 'catalog' | 'design') {
   <section v-if="loading" class="text-center text-ink-3 text-sm py-12">Loading…</section>
 
   <!-- Catalogs -->
-  <section v-else-if="tab === 'catalogs'" class="py-2">
+  <section v-else-if="tab === 'catalogs'" class="py-2 bg-white">
     <div v-if="!myCatalogs.length" class="text-center text-ink-3 text-sm py-8 px-5">
       No catalogs yet. Create one to bundle related designs.
     </div>
@@ -149,7 +149,7 @@ function goCreate(kind: 'catalog' | 'design') {
   </section>
 
   <!-- Designs -->
-  <section v-else class="px-5 py-4">
+  <section v-else class="px-5 py-4 bg-white">
     <div v-if="!myDesigns.length" class="text-center text-ink-3 text-sm py-8">No designs yet.</div>
     <div v-else class="grid grid-cols-2 gap-3 stagger">
       <article

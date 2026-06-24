@@ -90,7 +90,7 @@ const tabs = [
     @update:model-value="(v) => (tab = v)"
   />
 
-  <section v-if="loading" class="px-5 py-4">
+  <section v-if="loading" class="px-5 py-4 bg-white">
     <div v-if="tab === 'designs'" class="grid grid-cols-2 gap-3">
       <DesignCardSkeleton v-for="i in 4" :key="i" />
     </div>
@@ -103,7 +103,7 @@ const tabs = [
   </section>
 
   <!-- Designs -->
-  <section v-else-if="tab === 'designs'" class="px-5 py-4">
+  <section v-else-if="tab === 'designs'" class="px-5 py-4 bg-white">
     <AppEmptyState
       v-if="!savedDesigns.length"
       icon="wishlist"
@@ -122,7 +122,7 @@ const tabs = [
   </section>
 
   <!-- Fabrics -->
-  <section v-else-if="tab === 'fabrics'" class="px-5 py-4">
+  <section v-else-if="tab === 'fabrics'" class="px-5 py-4 bg-white">
     <AppEmptyState
       v-if="!savedFabrics.length"
       icon="fabric"
@@ -159,7 +159,7 @@ const tabs = [
   </section>
 
   <!-- Creators -->
-  <section v-else class="px-5 py-4">
+  <section v-else class="px-5 py-4 bg-white">
     <AppEmptyState
       v-if="!savedCreators.length"
       icon="wishlist"

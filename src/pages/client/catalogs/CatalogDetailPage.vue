@@ -147,7 +147,7 @@ function viewCreator() {
     </div>
 
     <!-- Designs grid -->
-    <section class="px-5 pt-3 pb-8">
+    <section class="px-5 pt-3 pb-8 bg-white">
       <div v-if="!designs.length" class="text-center text-ink-3 text-sm py-10">
         No designs in this catalog yet.
       </div>

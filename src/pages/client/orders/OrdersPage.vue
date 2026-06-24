@@ -92,7 +92,7 @@ function goToOrder(id: string) {
   />
 
   <!-- List -->
-  <section class="pt-2 pb-6">
+  <section class="pt-2 pb-6 bg-white">
     <div v-if="loading">
       <OrderCardSkeleton v-for="i in 3" :key="i" />
     </div>

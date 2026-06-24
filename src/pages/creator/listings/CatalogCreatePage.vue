@@ -52,7 +52,7 @@ function save() {
 <template>
   <TopBar title="New catalog" back-fallback="/creator/listings" />
 
-  <section class="px-5 py-5 grid gap-5">
+  <section class="px-5 py-5 grid gap-5 bg-white">
     <AppInput v-model="name" label="Catalog name" placeholder="e.g. Royal agbada collection" />
 
     <div>

@@ -133,7 +133,7 @@ function subscribe(): void {
   </section>
 
   <!-- CTA -->
-  <section class="px-5 pb-8 grid gap-2.5">
+  <section class="px-5 pb-8 grid gap-2.5 bg-white">
     <AppButton v-if="activeSub" variant="gold" disabled> You're subscribed </AppButton>
     <AppButton v-else variant="gold" :disabled="starting || !plan" @click="subscribe">
       <svg

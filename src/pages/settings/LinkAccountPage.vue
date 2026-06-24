@@ -71,7 +71,7 @@ async function save() {
 <template>
   <TopBar :title="`Become a ${otherRoleLabel}`" back-fallback="/settings/accounts" />
 
-  <section class="px-5 pt-4 pb-2">
+  <section class="px-5 pt-4 pb-2 bg-white">
     <h2 class="font-display text-xl text-ink-1">Set up your {{ otherRoleLabel }} identity</h2>
     <p class="text-[12px] text-ink-2 mt-1 leading-relaxed">
       <template v-if="role === 'creator'">
@@ -88,7 +88,7 @@ async function save() {
     </p>
   </section>
 
-  <section class="px-5 py-4 grid gap-4">
+  <section class="px-5 py-4 grid gap-4 bg-white">
     <AppInput v-model="name" label="Display name" placeholder="e.g. Aisha Atelier" />
     <AppInput v-model="location" label="Location" placeholder="Lagos, Nigeria" />
     <AppInput

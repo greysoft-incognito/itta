@@ -117,7 +117,7 @@ function sendReply() {
     </section>
 
     <!-- Client block -->
-    <section class="px-5 py-4 border-b border-line">
+    <section class="px-5 py-4 border-b border-line bg-white">
       <header class="flex items-center gap-3 mb-3">
         <AppAvatar :initials="item.clientInitials" size="lg" tone="warm" />
         <div class="min-w-0 flex-1">
@@ -143,14 +143,14 @@ function sendReply() {
     </section>
 
     <!-- Brief -->
-    <section class="px-5 py-4 border-b border-line">
+    <section class="px-5 py-4 border-b border-line bg-white">
       <h2 class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">BRIEF</h2>
       <p class="text-[15px] text-ink-1 leading-relaxed">{{ item.designSummary }}</p>
       <p v-if="item.notes" class="text-[13px] text-ink-2 leading-relaxed mt-2">{{ item.notes }}</p>
     </section>
 
     <!-- Specs -->
-    <section class="px-5 py-4 border-b border-line">
+    <section class="px-5 py-4 border-b border-line bg-white">
       <h2 class="text-[10px] font-bold text-ink-3 tracking-wider mb-3">SPECIFICATIONS</h2>
       <dl class="grid grid-cols-2 gap-4 text-[12px]">
         <div>
@@ -182,7 +182,7 @@ function sendReply() {
     <!-- Actions -->
     <section
       v-if="item.status !== 'accepted' && item.status !== 'declined'"
-      class="px-5 py-4 grid gap-2.5"
+      class="px-5 py-4 grid gap-2.5 bg-white"
     >
       <AppButton variant="primary" :loading="working" @click="accept">
         <svg
@@ -214,7 +214,7 @@ function sendReply() {
         </button>
       </div>
     </section>
-    <section v-else class="px-5 py-4 grid gap-3 text-center">
+    <section v-else class="px-5 py-4 grid gap-3 text-center bg-white">
       <p class="text-ink-3 text-sm">You {{ item.status }} this request.</p>
       <AppButton
         v-if="item.status === 'accepted' && item.orderId"
@@ -226,7 +226,7 @@ function sendReply() {
     </section>
 
     <!-- Questions you've sent (when replied) -->
-    <section v-if="item.replyMessage" class="px-5 pb-4">
+    <section v-if="item.replyMessage" class="px-5 pb-4 bg-white">
       <h2 class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">YOUR QUESTIONS</h2>
       <p class="text-[13px] text-ink-2 leading-relaxed bg-warm rounded-card p-3">
         {{ item.replyMessage }}

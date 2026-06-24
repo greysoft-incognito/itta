@@ -52,7 +52,7 @@ function open(id: string) {
     Loading…
   </main>
 
-  <section v-else class="px-5 py-4">
+  <section v-else class="px-5 py-4 bg-white">
     <AppEmptyState
       v-if="!creators.length"
       icon="search"

@@ -72,7 +72,7 @@ function isOwned(item: StoreItem): boolean {
     </template>
   </TopBar>
 
-  <section class="px-5 pt-2 pb-8">
+  <section class="px-5 pt-2 pb-8 bg-white">
     <p class="text-[12px] text-ink-3 leading-snug mb-4">
       Spend coins on boosts, cosmetics, and utility unlocks. Earnings stay non-refundable , no
       real-money equivalents until subscriptions land.

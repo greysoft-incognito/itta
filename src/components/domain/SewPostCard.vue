@@ -7,7 +7,7 @@ import type { SewPost } from '@/types/domain';
 
 interface Props {
   post: SewPost;
-  variant?: 'full' | 'peek' | 'flat';
+  variant?: 'full' | 'peek' | 'flat' | 'quote';
 }
 const props = withDefaults(defineProps<Props>(), { variant: 'full' });
 
@@ -83,6 +83,81 @@ const extraCount = computed(() => Math.max(0, visuals.value.length - visibleVisu
         >
           +{{ extraCount }}
         </span>
+      </div>
+    </div>
+  </article>
+
+  <!-- QUOTE variant. Two-column layout: avatar in a fixed left column,
+       everything else (name + meta header, body, visuals) flows in the
+       right column. The "void" beneath the avatar happens naturally —
+       the avatar doesn't grow to fill its column height, so the right
+       column's content sits indented past it.
+       Heights are kept consistent via line-clamp + min-h on the body.
+       When the post has uploaded visuals or tagged-style thumbnails,
+       they render as a 3-tile grid under the body in the same column. -->
+  <article
+    v-else-if="variant === 'quote'"
+    class="bg-white border border-line rounded-[20px] p-4 cursor-pointer transition-all hover:border-navy-4 hover:shadow-card"
+  >
+    <div class="flex gap-3">
+      <AppAvatar
+        :name="post.clientName"
+        size="md"
+        tone="warm"
+        class="shrink-0"
+      />
+
+      <div class="flex-1 min-w-0">
+        <!-- Header: name + meta. Anchored at the top of the right column,
+             beside the avatar. -->
+        <div class="text-[13px] font-bold text-ink-1 truncate">
+          {{ post.clientName }}
+        </div>
+        <div class="text-[10px] text-ink-3 flex items-center gap-1.5 mt-px">
+          <span>{{ formatTimeAgo(post.createdAt) }}</span>
+          <span class="text-ink-3/40">·</span>
+          <span>{{ post.bidCount }} bid{{ post.bidCount === 1 ? '' : 's' }}</span>
+        </div>
+
+        <!-- Body. line-clamp-3 + min-h pins to exactly 3 lines so cards
+             stay uniform regardless of body length. The min-h-[4.875em]
+             equals 3 × leading-relaxed (1.625) so short bodies hold the
+             same space as fully clamped ones. -->
+        <p
+          class="text-[14px] text-ink-1 leading-relaxed mt-2.5 line-clamp-3 min-h-[4.875em]"
+        >
+          {{ post.body }}
+        </p>
+
+        <!-- Visuals strip when present. Always 3 columns; if there are
+             more than 3 uploads/tagged styles, the last tile shows the
+             +N overflow badge. Square thumbs so they scale predictably
+             whatever the column width is. -->
+        <div v-if="visibleVisuals.length" class="grid grid-cols-3 gap-1.5 mt-3">
+          <div
+            v-for="(v, i) in visibleVisuals"
+            :key="`${v.kind}-${i}`"
+            class="relative aspect-square rounded-[10px] overflow-hidden bg-warm"
+          >
+            <img
+              v-if="v.src"
+              :src="v.src"
+              :alt="v.label ?? ''"
+              loading="lazy"
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+            <div
+              class="absolute inset-0 mix-blend-multiply opacity-40"
+              :style="{ background: v.swatch }"
+            />
+            <span
+              v-if="i === visibleVisuals.length - 1 && extraCount > 0"
+              class="absolute inset-0 bg-navy-1/55 text-white font-extrabold grid place-items-center text-sm"
+            >
+              +{{ extraCount }}
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   </article>

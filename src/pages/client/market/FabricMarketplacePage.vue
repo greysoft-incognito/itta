@@ -182,7 +182,7 @@ function priceSuffix(p: MarketProduct): string {
   </div>
 
   <!-- Grid -->
-  <section class="px-5 pb-8">
+  <section class="px-5 pb-8 bg-white">
     <div v-if="loading" class="grid grid-cols-2 gap-2.5">
       <FabricCardSkeleton v-for="i in 6" :key="i" />
     </div>

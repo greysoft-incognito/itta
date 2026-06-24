@@ -100,7 +100,7 @@ function openCreate() {
     body="Tap the + button up top to start listing your first item."
   />
 
-  <section v-else class="py-2">
+  <section v-else class="py-2 bg-white">
     <article
       v-for="p in filtered"
       :key="p.id"

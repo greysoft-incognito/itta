@@ -316,7 +316,7 @@ function stars(n: number) {
     />
 
     <!-- Tab content: Portfolio -->
-    <section v-if="tab === 'portfolio'" class="pb-32">
+    <section v-if="tab === 'portfolio'" class="pb-32 bg-white">
       <div class="itta-section">
         <h2 class="itta-section-title">Recent work</h2>
         <span class="itta-section-link">{{ portfolio.length }} pieces</span>
@@ -351,7 +351,7 @@ function stars(n: number) {
     </section>
 
     <!-- Tab content: Catalogs -->
-    <section v-if="tab === 'catalogs'" class="pb-32">
+    <section v-if="tab === 'catalogs'" class="pb-32 bg-white">
       <div class="itta-section">
         <h2 class="itta-section-title">Design catalogs</h2>
         <span class="itta-section-link">{{ (creator.catalogs ?? []).length }} collections</span>
@@ -373,7 +373,7 @@ function stars(n: number) {
     </section>
 
     <!-- Tab content: Reviews -->
-    <section v-if="tab === 'reviews'" class="pb-32 px-5">
+    <section v-if="tab === 'reviews'" class="pb-32 px-5 bg-white">
       <div class="flex items-center gap-4 py-5 border-b border-line mb-3">
         <div class="font-display text-5xl font-extrabold text-navy-1">
           {{ creator.rating.toFixed(1) }}

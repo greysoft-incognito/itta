@@ -85,7 +85,7 @@ onError(({ error }) => {
 <template>
   <TopBar title="New design" back-fallback="/creator/listings" />
 
-  <section class="px-5 py-5 grid gap-5">
+  <section class="px-5 py-5 grid gap-5 bg-white">
     <PhotoUploader
       v-model="photos"
       :max="6"

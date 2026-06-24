@@ -122,7 +122,7 @@ function back() {
   </section>
 
   <!-- Bank account -->
-  <section class="mt-4">
+  <section class="mt-4 bg-white">
     <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">PAYOUT METHOD</h2>
     <div class="bg-white border-y border-line/50 px-5 py-3.5 flex items-center gap-3">
       <span class="w-10 h-10 rounded-[14px] bg-teal-light grid place-items-center flex-shrink-0">
@@ -163,7 +163,7 @@ function back() {
   </section>
 
   <!-- Recent withdrawals -->
-  <section class="mt-6 pb-10">
+  <section class="mt-6 pb-10 bg-white">
     <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">WITHDRAWALS</h2>
     <div
       v-if="loadingWithdrawals && !withdrawals.length"

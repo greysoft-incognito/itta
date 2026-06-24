@@ -231,7 +231,7 @@ function confirmShip() {
     </div>
 
     <!-- Title first, then meta (Fashion ID + sold + kind chips), then price + seller. -->
-    <section class="px-5 pt-5 pb-4">
+    <section class="px-5 pt-5 pb-4 bg-white">
       <div class="flex flex-wrap items-center gap-1.5 mb-2">
         <span
           class="text-[9px] font-extrabold tracking-wider uppercase bg-navy-1 text-white px-2 py-0.5 rounded-md"
@@ -275,7 +275,7 @@ function confirmShip() {
     </section>
 
     <!-- Color / material variants -->
-    <section v-if="product.variants?.length" class="px-5 py-3 border-t border-line">
+    <section v-if="product.variants?.length" class="px-5 py-3 border-t border-line bg-white">
       <VariantPicker
         v-model="chosenVariant"
         :variants="product.variants"
@@ -284,7 +284,7 @@ function confirmShip() {
     </section>
 
     <!-- Size (ready-made) -->
-    <section v-if="needsSize" class="px-5 py-4 border-t border-line">
+    <section v-if="needsSize" class="px-5 py-4 border-t border-line bg-white">
       <div class="flex items-center justify-between mb-2.5">
         <span class="text-xs font-bold text-ink-2">
           Size <span class="text-ink-3 font-medium">· {{ chosenSize ?? 'Pick one' }}</span>
@@ -309,7 +309,7 @@ function confirmShip() {
     </section>
 
     <!-- Quantity + total -->
-    <section class="px-5 py-4 border-t border-line">
+    <section class="px-5 py-4 border-t border-line bg-white">
       <div class="flex items-center justify-between mb-3">
         <div class="text-xs font-bold text-ink-2 capitalize">Quantity ({{ quantityLabel }})</div>
         <div class="flex items-center gap-3">
@@ -342,7 +342,7 @@ function confirmShip() {
     </section>
 
     <!-- About -->
-    <section class="px-5 py-5 border-t border-line">
+    <section class="px-5 py-5 border-t border-line bg-white">
       <h3 class="text-xs font-bold text-ink-3 tracking-wider mb-2">ABOUT</h3>
       <p class="text-sm text-ink-2 leading-relaxed">
         From <strong class="text-ink-1">{{ product.sellerName }}</strong

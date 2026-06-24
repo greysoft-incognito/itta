@@ -53,7 +53,7 @@ const tier2Unlocks = [
   <TopBar title="Verification (KYC)" back-fallback="/settings" />
 
   <!-- Current status card -->
-  <section class="px-5 pt-4 pb-3">
+  <section class="px-5 pt-4 pb-3 bg-white">
     <div class="bg-white rounded-card border border-line/50 p-4">
       <div class="flex items-center gap-3 mb-2">
         <div
@@ -101,7 +101,7 @@ const tier2Unlocks = [
   </section>
 
   <!-- Tier 1 -->
-  <section class="mt-4">
+  <section class="mt-4 bg-white">
     <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">TIER 1 — BASIC</h2>
     <div class="bg-white border-y border-line/50 px-5 py-4">
       <div class="flex items-start gap-3 mb-3">
@@ -138,7 +138,7 @@ const tier2Unlocks = [
   </section>
 
   <!-- Tier 2 -->
-  <section class="mt-6">
+  <section class="mt-6 bg-white">
     <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">TIER 2 — PRO</h2>
     <div class="bg-white border-y border-line/50 px-5 py-4">
       <div class="flex items-start gap-3 mb-3">

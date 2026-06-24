@@ -90,7 +90,7 @@ async function pick(id: string) {
     </button>
   </section>
 
-  <section v-if="linkable.length" class="mt-6">
+  <section v-if="linkable.length" class="mt-6 bg-white">
     <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">ADD AN ACCOUNT</h2>
     <div class="bg-white border-y border-line/50">
       <RouterLink

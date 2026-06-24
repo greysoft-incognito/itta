@@ -113,7 +113,7 @@ function goDispute() {
     </section>
 
     <!-- Items -->
-    <section class="pt-4">
+    <section class="pt-4 bg-white">
       <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">ITEMS</h2>
       <div class="bg-white border-y border-line/50">
         <article
@@ -135,7 +135,7 @@ function goDispute() {
     </section>
 
     <!-- Totals -->
-    <section class="px-5 pt-4">
+    <section class="px-5 pt-4 bg-white">
       <dl class="grid gap-1.5 text-[13px]">
         <div class="flex justify-between">
           <dt class="text-ink-3">Subtotal</dt>
@@ -159,7 +159,7 @@ function goDispute() {
     </section>
 
     <!-- Stage timeline -->
-    <section class="px-5 py-5 mt-2">
+    <section class="px-5 py-5 mt-2 bg-white">
       <h2 class="text-sm font-bold text-ink-1 mb-3">Fulfilment</h2>
       <ol class="relative">
         <li v-for="(s, i) in stageMap" :key="s.stage" class="relative pl-10 pb-5 last:pb-0">
@@ -201,7 +201,7 @@ function goDispute() {
     </section>
 
     <!-- Open dispute (rare) -->
-    <section v-if="order.status !== 'delivered'" class="px-5 pb-6">
+    <section v-if="order.status !== 'delivered'" class="px-5 pb-6 bg-white">
       <button
         type="button"
         class="text-[12px] font-bold text-coral hover:underline"

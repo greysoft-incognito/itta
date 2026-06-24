@@ -157,7 +157,7 @@ async function submit() {
     :back-fallback="isEdit && editId ? `/curator/library/${editId}` : '/curator'"
   />
 
-  <section class="px-5 py-4 grid gap-5 pb-32">
+  <section class="px-5 py-4 grid gap-5 pb-32 bg-white">
     <PhotoUploader
       v-model="photos"
       :max="6"

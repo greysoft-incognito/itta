@@ -37,7 +37,7 @@ const { sentinel } = useInfiniteScroll(() => {
     <span class="w-9 h-9" />
   </section>
 
-  <section class="px-5 py-4 grid gap-2.5">
+  <section class="px-5 py-4 grid gap-2.5 bg-white">
     <template v-if="loading">
       <div
         v-for="i in 5"

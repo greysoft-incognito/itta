@@ -154,7 +154,7 @@ function confirmShip() {
     </section>
 
     <!-- Fashion ID -->
-    <section class="px-5 py-4 flex items-center justify-between border-b border-line">
+    <section class="px-5 py-4 flex items-center justify-between border-b border-line bg-white">
       <div>
         <div class="text-[10px] font-bold text-ink-3 tracking-wider">FASHION ID</div>
         <div class="text-sm font-extrabold text-navy-1 mt-0.5">{{ fabric.fashionId }}</div>
@@ -179,7 +179,7 @@ function confirmShip() {
     </section>
 
     <!-- Quantity + total -->
-    <section class="px-5 py-5">
+    <section class="px-5 py-5 bg-white">
       <div class="flex items-center justify-between mb-3">
         <div class="text-xs font-bold text-ink-2">Quantity ({{ fabric.unit }})</div>
         <div class="flex items-center gap-3">
@@ -212,7 +212,7 @@ function confirmShip() {
     </section>
 
     <!-- About -->
-    <section class="px-5 pb-4">
+    <section class="px-5 pb-4 bg-white">
       <h2 class="text-xs font-bold text-ink-3 tracking-wider mb-2">ABOUT THIS FABRIC</h2>
       <p class="text-sm text-ink-2 leading-relaxed">
         Sourced from <strong class="text-ink-1">{{ fabric.sellerName }}</strong> in

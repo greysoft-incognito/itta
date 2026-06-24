@@ -90,7 +90,7 @@ async function save() {
 <template>
   <TopBar title="New listing" back-fallback="/seller/products" />
 
-  <section class="px-5 py-5 grid gap-5">
+  <section class="px-5 py-5 grid gap-5 bg-white">
     <!-- Kind -->
     <div>
       <span class="block text-xs font-bold text-ink-2 mb-1.5">Listing type</span>

@@ -5,7 +5,7 @@
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 
 interface Props {
-  variant?: 'boxed' | 'flat';
+  variant?: 'boxed' | 'flat' | 'quote';
 }
 withDefaults(defineProps<Props>(), { variant: 'boxed' });
 </script>
@@ -26,6 +26,34 @@ withDefaults(defineProps<Props>(), { variant: 'boxed' });
       <AppSkeleton w="w-full" h="h-20" rounded="md" />
       <AppSkeleton w="w-full" h="h-20" rounded="md" />
       <AppSkeleton w="w-full" h="h-20" rounded="md" />
+    </div>
+  </article>
+
+  <article
+    v-else-if="variant === 'quote'"
+    class="bg-white border border-line rounded-[20px] p-4"
+  >
+    <div class="flex gap-3">
+      <AppSkeleton w="w-11" h="h-11" rounded="full" />
+      <div class="flex-1 min-w-0">
+        <!-- Name + meta -->
+        <AppSkeleton w="w-2/5" h="h-3" />
+        <AppSkeleton w="w-1/3" h="h-2.5" class="mt-1" />
+        <!-- Body block held to the same min-h as the real card so the
+             loader occupies exactly 3 lines of space — no layout shift on
+             swap. -->
+        <div class="mt-2.5 min-h-[4.875em]">
+          <AppSkeleton w="w-full" h="h-3" />
+          <AppSkeleton w="w-11/12" h="h-3" class="mt-1.5" />
+          <AppSkeleton w="w-2/3" h="h-3" class="mt-1.5" />
+        </div>
+        <!-- Visuals row -->
+        <div class="grid grid-cols-3 gap-1.5 mt-3">
+          <AppSkeleton w="w-full" h="aspect-square" rounded="md" />
+          <AppSkeleton w="w-full" h="aspect-square" rounded="md" />
+          <AppSkeleton w="w-full" h="aspect-square" rounded="md" />
+        </div>
+      </div>
     </div>
   </article>
 

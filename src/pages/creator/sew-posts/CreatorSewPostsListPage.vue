@@ -74,7 +74,7 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
     </button>
   </div>
 
-  <section class="pb-8 stagger">
+  <section class="pb-8 stagger bg-white">
     <template v-if="loading">
       <SewPostCardSkeleton v-for="i in 3" :key="i" />
     </template>

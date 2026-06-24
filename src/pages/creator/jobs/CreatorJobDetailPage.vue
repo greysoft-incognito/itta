@@ -293,13 +293,13 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
     </section>
 
     <!-- Timeline -->
-    <section class="px-5 py-4">
+    <section class="px-5 py-4 bg-white">
       <h2 class="text-sm font-bold text-ink-1 mb-4">Timeline</h2>
       <MilestoneTracker :milestones="order.milestones" :current-stage="order.currentStage" />
     </section>
 
     <!-- Open dispute (admin-mediated, replaces direct messaging) -->
-    <section class="px-5 pb-8 grid gap-2.5">
+    <section class="px-5 pb-8 grid gap-2.5 bg-white">
       <RouterLink
         :to="`/creator/jobs/${order.id}/dispute`"
         class="itta-btn itta-btn-ghost text-coral border-coral hover:bg-coral/5"

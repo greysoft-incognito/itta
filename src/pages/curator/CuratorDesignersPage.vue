@@ -79,7 +79,7 @@ async function save() {
     </template>
   </TopBar>
 
-  <section class="px-5 py-4">
+  <section class="px-5 py-4 bg-white">
     <AppInput v-model="search" label="" placeholder="Search designers…" />
   </section>
 

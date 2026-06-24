@@ -26,6 +26,7 @@ import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import { copyToClipboard } from '@/utils/clipboard';
+import { enkayCreator, findEnkayDesign } from '@/data/enkay-stub';
 import { designImageFor } from '@/utils/images';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 import type { Design, Creator } from '@/types/domain';
@@ -47,7 +48,14 @@ const {
   onError,
   update,
 } = useWatcher(() => designsApi.detail(id.value), [id], { immediate: true });
-onError(() => update({ data: undefined }));
+// Local-stub fallback for EnKay's demo catalog — the backend doesn't know
+// about him, so a real `designsApi.detail()` call 404s for these ids. When
+// that happens, swap in the local stub instead of dumping the user on the
+// "not found" page. Drop once EnKay is seeded server-side.
+onError(() => {
+  const local = findEnkayDesign(id.value);
+  update({ data: local ?? undefined });
+});
 
 const creator = ref<Creator | null>(null);
 const selectedVariant = ref<string | null>(null);
@@ -88,14 +96,19 @@ watch(
       return;
     }
     selectedVariant.value = d.variants?.length ? d.variants[0].id : null;
-    // Resolve the creator by the design's owner handle. Best-effort: the chip is
-    // `v-if`-gated, so the page renders fine if it's missing.
-    try {
-      creator.value = d.creatorUsername
-        ? await creatorsApi.detailByHandle(d.creatorUsername)
-        : null;
-    } catch {
-      creator.value = null;
+    // Resolve the creator by the design's owner handle. EnKay is a local
+    // stub so the API can't resolve him — substitute the local Creator
+    // record. Otherwise best-effort: chip is v-if-gated.
+    if (d.creatorId === enkayCreator.id) {
+      creator.value = enkayCreator;
+    } else {
+      try {
+        creator.value = d.creatorUsername
+          ? await creatorsApi.detailByHandle(d.creatorUsername)
+          : null;
+      } catch {
+        creator.value = null;
+      }
     }
   },
   { immediate: true },
@@ -203,7 +216,7 @@ function viewCreator() {
     </div>
 
     <!-- Title first, then quiet meta (Fashion ID + sold), then price. -->
-    <section class="px-5 pt-5 pb-4">
+    <section class="px-5 pt-5 pb-4 bg-white">
       <span
         v-if="design.isPremium"
         class="inline-flex items-center gap-1 text-[9px] font-extrabold tracking-wider bg-gold/15 text-gold-dark px-2 py-0.5 rounded-md mb-2"
@@ -239,12 +252,12 @@ function viewCreator() {
     </section>
 
     <!-- Variants -->
-    <section v-if="design.variants?.length" class="px-5 py-3 border-t border-line">
+    <section v-if="design.variants?.length" class="px-5 py-3 border-t border-line bg-white">
       <VariantPicker v-model="selectedVariant" :variants="design.variants" label="Color" />
     </section>
 
     <!-- Creator card -->
-    <section v-if="creator" class="px-5 py-4 border-t border-line">
+    <section v-if="creator" class="px-5 py-4 border-t border-line bg-white">
       <button type="button" class="flex items-center gap-3 w-full text-left" @click="viewCreator">
         <AppAvatar :src="creator.avatarUrl" :name="creator.name" size="md" tone="navy" />
         <div class="flex-1 min-w-0">
@@ -266,7 +279,7 @@ function viewCreator() {
     </section>
 
     <!-- About -->
-    <section class="px-5 py-5 border-t border-line">
+    <section class="px-5 py-5 border-t border-line bg-white">
       <h3 class="text-xs font-bold text-ink-3 tracking-wider mb-2">ABOUT THIS DESIGN</h3>
       <p class="text-sm text-ink-2 leading-relaxed">
         Curated piece from <strong class="text-ink-1">{{ creator?.name }}</strong

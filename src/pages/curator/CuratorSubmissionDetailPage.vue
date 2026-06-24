@@ -84,7 +84,7 @@ function statusTone(s: CuratorSubmission['status']): string {
     </section>
 
     <!-- Header strip -->
-    <section class="px-5 py-4 border-b border-line/50">
+    <section class="px-5 py-4 border-b border-line/50 bg-white">
       <div class="flex items-start gap-3">
         <div class="flex-1 min-w-0">
           <h1 class="font-display text-xl font-extrabold text-ink-1 leading-tight">
@@ -126,7 +126,7 @@ function statusTone(s: CuratorSubmission['status']): string {
 
     <!-- Actions: pending submissions can be edited or withdrawn until the
          moderator picks them up. Both actions disabled mid-network. -->
-    <section v-if="submission.status === 'pending'" class="px-5 py-4 grid gap-2">
+    <section v-if="submission.status === 'pending'" class="px-5 py-4 grid gap-2 bg-white">
       <RouterLink
         :to="`/curator/library/${submission.id}/edit`"
         class="w-full text-center py-2.5 rounded-btn bg-gold text-navy-1 font-extrabold text-sm hover:bg-gold/90 transition-colors"

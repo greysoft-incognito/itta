@@ -176,6 +176,30 @@ Per system prompt: measurements are versioned. If a Sewee edits their measuremen
 
 ---
 
+### 8.b "Picked for you" personalised rail (new — 2026-06-23)
+
+Homepage Explore tab carries a `Picked for you` rail (between the Flash sale banner cluster and the "See what people are asking for" section). It's currently stubbed on the frontend — it just reuses the trending designs list reversed + sliced. Need a proper endpoint.
+
+| Endpoint              | Purpose                          | Notes                                                                                                                                          |
+| --------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /me/picks`       | Personalised marketplace rail    | Returns up to ~12 items mixing `Design[]` and/or `MarketProduct[]`. Same envelope `{ data: T[] }`. Server picks the mix per signals below.    |
+
+**Signals the server should weight (rough priority order):**
+
+1. Items in the same category as recent wishlist adds.
+2. Items from creators the user follows or has hearted previously.
+3. Items matching the user's `contentGender` preference.
+4. Items recently viewed (so the rail surfaces "almost bought" items).
+5. Cold-start fallback: top-rated unseen items in the user's region.
+
+**Notes:**
+
+- Cache key includes the viewer's userId; don't share responses across users.
+- If signals are sparse (new user), fall back to trending + content-gender filter; the rail must always return at least 6 items so the home doesn't render an empty section.
+- Items here should NOT overlap with the items the page also shows in the Trending rail above — the server should dedupe against a small list passed in `?exclude=id1,id2,...` (the frontend will pass the trending ids).
+
+---
+
 ## 🟡 Round 2 additions (measurement profile system)
 
 ### 9. Measurement profile data model

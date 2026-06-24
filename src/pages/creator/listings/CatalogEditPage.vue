@@ -65,7 +65,7 @@ function submit() {
   </main>
 
   <template v-else-if="res?.catalog">
-    <section class="px-5 py-5 grid gap-5">
+    <section class="px-5 py-5 grid gap-5 bg-white">
       <PhotoUploader
         v-model="cover"
         :initial-refs="initialCover"

@@ -176,11 +176,11 @@ async function confirmDelete() {
     <span class="w-9 h-9" />
   </section>
 
-  <section class="px-5 py-5">
+  <section class="px-5 py-5 bg-white">
     <AppInput v-model="email" type="email" label="Email" autocomplete="email" />
   </section>
 
-  <section class="px-5 py-4 border-y border-line/50">
+  <section class="px-5 py-4 border-y border-line/50 bg-white">
     <div class="text-xs font-bold text-ink-2 mb-3">Change password</div>
     <div class="grid gap-3">
       <AppInput
@@ -198,7 +198,7 @@ async function confirmDelete() {
     </div>
   </section>
 
-  <section class="px-5 py-4 border-b border-line/50 flex items-center justify-between">
+  <section class="px-5 py-4 border-b border-line/50 flex items-center justify-between bg-white">
     <div class="pr-4">
       <div class="text-sm font-bold text-ink-1">Two-factor authentication</div>
       <div class="text-[12px] text-ink-3 mt-0.5 leading-relaxed">
@@ -208,7 +208,7 @@ async function confirmDelete() {
     <AppToggle :model-value="twoFactor" :disabled="twofaBusy" @update:model-value="onToggle2fa" />
   </section>
 
-  <section class="px-5 py-5 grid gap-4">
+  <section class="px-5 py-5 grid gap-4 bg-white">
     <AppButton variant="primary" :loading="saving" @click="save">Save changes</AppButton>
 
     <button

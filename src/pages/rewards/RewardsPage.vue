@@ -113,7 +113,7 @@ function homePath(): string {
     </HeroShell>
 
     <!-- Spend + Invite shortcuts -->
-    <section class="px-5 pt-4 grid grid-cols-2 gap-2">
+    <section class="px-5 pt-4 grid grid-cols-2 gap-2 bg-white">
       <RouterLink
         to="/rewards/store"
         class="bg-white border border-line rounded-card p-3.5 flex items-center gap-3 hover:border-gold transition-colors"
@@ -141,7 +141,7 @@ function homePath(): string {
     </section>
 
     <!-- Quests -->
-    <section class="px-5 pt-5 pb-10">
+    <section class="px-5 pt-5 pb-10 bg-white">
       <template v-for="(group, idx) in groups" :key="group.title">
         <div :class="['flex items-baseline justify-between mb-2.5', idx > 0 ? 'mt-6' : '']">
           <h2 class="text-sm font-bold text-ink-1">{{ group.title }}</h2>

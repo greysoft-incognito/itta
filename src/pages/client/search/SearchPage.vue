@@ -169,7 +169,7 @@ const tabs = [
 
   <template v-else>
     <!-- Creators -->
-    <section v-if="tab === 'creators'" class="px-5 py-4">
+    <section v-if="tab === 'creators'" class="px-5 py-4 bg-white">
       <div v-if="!creators.length" class="text-center text-ink-3 text-sm py-8">
         No creators match.
       </div>
@@ -185,7 +185,7 @@ const tabs = [
     </section>
 
     <!-- Designs -->
-    <section v-if="tab === 'designs'" class="px-5 py-4">
+    <section v-if="tab === 'designs'" class="px-5 py-4 bg-white">
       <div v-if="!designs.length" class="text-center text-ink-3 text-sm py-8">
         No designs match.
       </div>
@@ -197,7 +197,7 @@ const tabs = [
     </section>
 
     <!-- Fabrics -->
-    <section v-if="tab === 'fabrics'" class="px-5 py-4">
+    <section v-if="tab === 'fabrics'" class="px-5 py-4 bg-white">
       <div v-if="!fabrics.length" class="text-center text-ink-3 text-sm py-8">
         No fabrics match.
       </div>
@@ -220,7 +220,7 @@ const tabs = [
     </section>
 
     <!-- Posts -->
-    <section v-if="tab === 'posts'" class="px-5 py-4 grid gap-2.5">
+    <section v-if="tab === 'posts'" class="px-5 py-4 grid gap-2.5 bg-white">
       <div v-if="!posts.length" class="text-center text-ink-3 text-sm py-8">No posts match.</div>
       <article
         v-for="p in posts"

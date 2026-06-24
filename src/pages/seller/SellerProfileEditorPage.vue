@@ -145,13 +145,13 @@ const reliability = computed(() => {
     </section>
 
     <!-- Bio -->
-    <section v-if="me.bio" class="px-5 py-4">
+    <section v-if="me.bio" class="px-5 py-4 bg-white">
       <h2 class="text-[10px] font-bold text-ink-3 tracking-wider mb-1.5">ABOUT</h2>
       <p class="text-[13px] text-ink-2 leading-relaxed">{{ me.bio }}</p>
     </section>
 
     <!-- Categories -->
-    <section v-if="me.categories?.length" class="px-5 pt-2 pb-6">
+    <section v-if="me.categories?.length" class="px-5 pt-2 pb-6 bg-white">
       <h2 class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">CATEGORIES</h2>
       <div class="flex flex-wrap gap-1.5">
         <span

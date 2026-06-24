@@ -68,7 +68,7 @@ async function shareNative() {
   <TopBar title="Invite a friend" back-fallback="/rewards" />
 
   <!-- Pitch + ID share -->
-  <section class="px-5 pt-3 pb-2">
+  <section class="px-5 pt-3 pb-2 bg-white">
     <div
       class="bg-gradient-to-br from-gold/15 to-coral-light border border-gold/30 rounded-card p-5 text-center"
     >
@@ -103,7 +103,7 @@ async function shareNative() {
   </section>
 
   <!-- Stats strip -->
-  <section class="px-5 mt-2 grid grid-cols-3 gap-2">
+  <section class="px-5 mt-2 grid grid-cols-3 gap-2 bg-white">
     <div class="bg-white border border-line rounded-card p-3 text-center">
       <div class="text-lg font-extrabold text-navy-1 font-display tabular-nums">
         {{ stats.pending }}
@@ -125,7 +125,7 @@ async function shareNative() {
   </section>
 
   <!-- List -->
-  <section class="px-5 pt-5 pb-10">
+  <section class="px-5 pt-5 pb-10 bg-white">
     <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">YOUR INVITES</div>
     <AppEmptyState
       v-if="!records.length"

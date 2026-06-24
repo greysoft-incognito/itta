@@ -88,7 +88,7 @@ function summary(t: SupportTicket): string {
   </section>
 
   <!-- New message form -->
-  <section class="px-5 py-4">
+  <section class="px-5 py-4 bg-white">
     <p class="text-[13px] text-ink-3 mb-3">
       Tell us what's going on — we usually reply within a day.
     </p>
@@ -139,7 +139,7 @@ function summary(t: SupportTicket): string {
 
   <!-- Past tickets -->
   <div class="px-5 pt-2 pb-2 text-[10px] font-bold text-ink-3 tracking-wider">YOUR MESSAGES</div>
-  <section class="px-5 pb-10">
+  <section class="px-5 pb-10 bg-white">
     <div v-if="loading && !tickets.length" class="text-center text-ink-3 text-sm py-8">
       Loading…
     </div>

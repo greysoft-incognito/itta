@@ -442,6 +442,31 @@
     margin-bottom: var(--itta-section-gap);
   }
 
+  /* ---------- Soft fading divider list ---------- */
+  /* Applied to a parent <ul>/<div>; every direct child EXCEPT the first
+     gets a hairline divider at its top edge that fades to transparent at
+     both left and right ends. Replaces `divide-y` for cases where the
+     hard edge-to-edge rule reads as too heavy. */
+  .fade-divide-y > * {
+    position: relative;
+  }
+  .fade-divide-y > * + *::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(224, 221, 213, 0.5) 18%,
+      rgba(224, 221, 213, 0.5) 82%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
   /* ---------- Product feed surface ---------- */
   /* Masonry-style product grid container. Every spacing in here is driven
      by --itta-feed-gutter so density tunes from one place. Used by

@@ -95,7 +95,7 @@ function statusTone(s: SellerWithdrawal['status']): string {
     </div>
   </HeroShell>
 
-  <section class="px-5 py-4">
+  <section class="px-5 py-4 bg-white">
     <AppButton variant="gold" class="w-full" :disabled="!balance?.available" @click="openWithdraw">
       Withdraw to bank
     </AppButton>
@@ -106,7 +106,7 @@ function statusTone(s: SellerWithdrawal['status']): string {
   </section>
 
   <!-- Withdrawals -->
-  <section class="mt-4">
+  <section class="mt-4 bg-white">
     <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">WITHDRAWALS</h2>
     <div v-if="loading && !withdrawals.length" class="text-center text-ink-3 text-sm py-6">
       Loading…

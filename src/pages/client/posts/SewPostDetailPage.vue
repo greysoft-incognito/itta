@@ -144,7 +144,7 @@ function confirmAccept(hardStopDate: string) {
     </section>
 
     <!-- Caption (poster · body · tags · budget) -->
-    <section class="px-5 py-4 border-b border-line">
+    <section class="px-5 py-4 border-b border-line bg-white">
       <header class="flex items-center gap-3 mb-3">
         <RouterLink
           :to="`/clients/${post.clientId}`"

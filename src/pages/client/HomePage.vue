@@ -20,6 +20,7 @@ import HomeExplore from '@/components/domain/HomeExplore.vue';
 import HomeFlashSaleBanner, {
   type FlashSaleProduct,
 } from '@/components/domain/HomeFlashSaleBanner.vue';
+import { enkayDesigns } from '@/data/enkay-stub';
 import IconBell from '@/components/icons/IconBell.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconGift from '@/components/icons/IconGift.vue';
@@ -40,12 +41,11 @@ import { useUiStore } from '@/stores/ui';
 import { useGamificationStore } from '@/stores/gamification';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { completionPercent } from '@/data/measurements-mock';
-import { designImageFor, squareImage } from '@/utils/images';
+import { designImageFor } from '@/utils/images';
 import { filterByContentPref } from '@/utils/content-pref';
 import type { Client, MarketKind } from '@/types/domain';
 import CategoryHero from '@/components/domain/CategoryHero.vue';
 import { marketSubCategories } from '@/data/landing-content';
-import { commonMarketplaceCategories } from '@/data/classifications';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -76,7 +76,21 @@ const creators = computed(() => creatorsRes.value?.data ?? []);
 const { data: trendingRes, loading: loadingTrending } = useRequest(() => designsApi.trending(), {
   immediate: true,
 });
-const trendingDesigns = computed(() => trendingRes.value ?? []);
+// Trending designs feed = the API response plus EnKay's demo catalog
+// sprinkled in at random positions. Pure stub-data injection for the
+// demo; remove once a real backend creator entry exists for EnKay.
+const trendingDesigns = computed(() => {
+  const api = trendingRes.value ?? [];
+  if (!enkayDesigns.length) return api;
+  // Deterministic interleave: insert each EnKay design every ~3 slots so
+  // they read as "mixed in" rather than clumped at one end.
+  const merged = [...api];
+  enkayDesigns.forEach((d, i) => {
+    const pos = Math.min(merged.length, i * 3 + 1);
+    merged.splice(pos, 0, d);
+  });
+  return merged;
+});
 
 const { data: fabricsRes, loading: loadingFabrics } = useRequest(
   () => fabricsApi.list({ perPage: 12 }),
@@ -147,6 +161,15 @@ const designsWithBookmark = computed(() =>
     ...d,
     bookmarked: wishlist.hasDesign(d.id),
   })),
+);
+
+// Picked-for-you rail. Stub today — pulls from the same trending pool in
+// reverse + skips the first 3 items so it doesn't duplicate the Trending
+// rail above. The bookmark flag is layered on per-item like Trending.
+// BACKEND_TODO: replace with a real /me/picks endpoint that personalises
+// off wishlist, recent views, contentGender, and order history.
+const pickedForYou = computed(() =>
+  [...designsWithBookmark.value].reverse().slice(0, 8),
 );
 
 // Three products shown inside the flash-sale banner strip. Pulled from
@@ -277,16 +300,25 @@ function switchTab(key: string) {
        outer container is what's sticky, the inner children just stack. -->
   <div class="sticky top-0 z-40 bg-white">
     <div class="pt-2 pb-2">
+      <!-- Search composer. The magnifier sits in a self-contained
+           rounded button on the right, with breathing room on all sides
+           (pl-3.5 pr-1.5 py-1) — not glued to the composer's edges. -->
       <div
-        class="mx-5 bg-warm border-[1.5px] border-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 cursor-pointer transition-colors hover:border-gold hover:bg-gold-light"
+        class="mx-5 bg-warm border-[1.5px] border-line rounded-[14px] pl-3.5 pr-1.5 py-1 flex items-center gap-1.5 cursor-pointer transition-colors hover:border-gold hover:bg-gold-light"
         @click="goToSearch"
       >
-        <span class="text-xs text-ink-3 flex-1">Search creators, designs, fabrics…</span>
+        <span class="text-xs text-ink-3 flex-1 truncate"
+          >Search creators, designs, fabrics…</span
+        >
         <span
           class="text-[9px] font-extrabold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
           >FASHION ID</span
         >
-        <IconSearch :size="16" class="text-ink-3" />
+        <span
+          class="w-9 h-9 rounded-[10px] bg-navy-1 text-white grid place-items-center shrink-0"
+        >
+          <IconSearch :size="16" />
+        </span>
       </div>
     </div>
 
@@ -485,85 +517,54 @@ function switchTab(key: string) {
     </div>
   </section>
 
-  <!-- Marketplace peek, full-bleed coloured "special" block — keeps its
-       cream gradient bg, contributes the section-gap margin. -->
-  <div
-    class="block section-gap px-5 py-4 relative overflow-hidden cursor-pointer transition-transform hover:translate-x-0.5"
-    style="
-      background: linear-gradient(135deg, #f7f3ec, #ede7da);
-      border-top: 1px solid #e0ddd5;
-      border-bottom: 1px solid #e0ddd5;
-    "
-  >
-    <RouterLink :to="{ name: 'marketplace' }" class="relative z-10 flex items-center gap-2.5 mb-3">
-      <div class="w-10 h-10 rounded-xl bg-gold grid place-items-center flex-shrink-0">
-        <svg
-          viewBox="0 0 24 24"
-          class="w-5 h-5 stroke-navy-1 fill-none"
-          stroke-width="2"
-          stroke-linecap="round"
-        >
-          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
-          <line x1="3" y1="6" x2="21" y2="6" />
-          <path d="M16 10a4 4 0 01-8 0" />
-        </svg>
-      </div>
-      <div class="min-w-0">
-        <div class="text-sm font-extrabold text-ink-1">Fabric marketplace</div>
-        <div class="text-[10px] text-ink-3 mt-0.5">420+ fabrics · Buy & ship to your creator</div>
-      </div>
-      <div class="ml-auto text-lg text-gold">›</div>
-    </RouterLink>
-    <div class="relative z-10 flex gap-1.5">
-      <RouterLink
-        v-for="cat in commonMarketplaceCategories"
-        :key="cat.value"
-        class="flex-1 h-[60px] rounded-xl relative overflow-hidden"
-        :to="{ name: 'marketplace', query: { category: cat.value } }"
-      >
-        <!-- Deterministic fabric thumbnail keyed on the category value so
-             the same category always shows the same swatch. Branded swatch
-             gradient sits over it as a tint, not an opaque cover. -->
-        <img
-          :src="squareImage(`market-cat-${cat.value}`)"
-          :alt="cat.label"
-          loading="lazy"
-          class="absolute inset-0 w-full h-full object-cover"
-        />
-        <div
-          class="absolute inset-0 mix-blend-multiply opacity-60"
-          :style="{ background: cat.bg }"
-        />
-        <span
-          class="absolute bottom-1 left-1.5 text-[8px] font-bold text-white z-10"
-          style="text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5)"
-        >
-          {{ cat.label }}
-        </span>
-      </RouterLink>
+  <!-- Picked for you — placeholder personalised rail. Sits where the
+       redundant marketplace banner used to live. -->
+  <section class="page-section pb-3">
+    <div class="itta-section">
+      <h2 class="itta-section-title">Picked for you</h2>
+      <RouterLink to="/marketplace" class="itta-section-link">More ›</RouterLink>
     </div>
-  </div>
+    <div class="flex gap-3 px-5 overflow-x-auto no-scrollbar stagger">
+      <template v-if="loadingTrending && !pickedForYou.length">
+        <DesignCardSkeleton v-for="i in 4" :key="`pf-${i}`" />
+      </template>
+      <DesignCard
+        v-else
+        v-for="d in pickedForYou"
+        :key="`pf-${d.id}`"
+        :design="d"
+        :show-heart="false"
+        class="cursor-pointer"
+        @click="goToDesign(d)"
+      />
+    </div>
+  </section>
 
   <!-- See what people are asking for — Client posts other Clients have made,
-       where Creators are bidding. Heading + feed live in the same white
-       section. -->
-  <section class="page-section">
+       where Creators are bidding. Rendered as a horizontal scroll of
+       quote-style cards so the section reads as overheard requests, not
+       another product rail. Each card is 85% of viewport so one fits with
+       a peek of the next, signalling more on swipe. -->
+  <section class="page-section pb-4">
     <div class="itta-section">
       <h2 class="itta-section-title">See what people are asking for</h2>
       <RouterLink to="/client/posts" class="itta-section-link">View all ›</RouterLink>
     </div>
-    <div class="stagger">
+    <div class="flex gap-3 px-5 overflow-x-auto no-scrollbar stagger">
       <template v-if="loadingSewPosts && !sewPosts.length">
-        <SewPostCardSkeleton v-for="i in 3" :key="`ss-${i}`" variant="flat" />
+        <div v-for="i in 3" :key="`ss-${i}`" class="w-[85%] shrink-0">
+          <SewPostCardSkeleton variant="quote" />
+        </div>
       </template>
-      <SewPostCard
+      <div
         v-else
         v-for="p in sewPosts.slice(0, 3)"
         :key="p.id"
-        :post="p"
-        variant="flat"
+        class="w-[85%] shrink-0"
         @click="goToPost(p.id)"
-      />
+      >
+        <SewPostCard :post="p" variant="quote" />
+      </div>
     </div>
   </section>
 

@@ -164,7 +164,7 @@ const startingPriceHint = computed(() => {
     </template>
   </TopBar>
 
-  <section v-if="auth.user" class="px-5 py-5 grid gap-4">
+  <section v-if="auth.user" class="px-5 py-5 grid gap-4 bg-white">
     <!-- Avatar -->
     <div>
       <span class="block text-xs font-bold text-ink-2 mb-1.5">Avatar</span>

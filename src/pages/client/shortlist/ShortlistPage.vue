@@ -61,13 +61,13 @@ function openRow(r: Row) {
 <template>
   <TopBar title="Shortlisted" back-fallback="/client/profile" />
 
-  <section class="px-5 pt-3 pb-2">
+  <section class="px-5 pt-3 pb-2 bg-white">
     <p class="text-sm text-ink-2 leading-relaxed">
       Creators you're considering. Tap any to review the bid in context and decide.
     </p>
   </section>
 
-  <section v-if="rows.length" class="pb-10">
+  <section v-if="rows.length" class="pb-10 bg-white">
     <article
       v-for="r in rows"
       :key="r.bid.id"

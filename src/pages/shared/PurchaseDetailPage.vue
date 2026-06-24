@@ -95,7 +95,7 @@ function fmtDate(iso: string | null): string {
     <div class="font-display text-xl">Order details</div>
   </HeroShell>
 
-  <main class="px-5 py-4">
+  <main class="px-5 py-4 bg-white">
     <div v-if="loading" class="text-ink-3 text-sm py-10 text-center">Loading…</div>
     <div v-else-if="error || !order" class="text-coral text-sm py-10 text-center">
       Order not found.

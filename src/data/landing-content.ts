@@ -24,65 +24,23 @@ export interface HeroSlide {
   imageUrl?: string;
 }
 
-export const heroSlides: HeroSlide[] = [
-  {
-    id: 'flash-banner',
-    tag: 'Flash sale',
-    tagTone: 'coral',
-    title: 'Flash sale · Up to 60% off',
-    sub: 'Exclusive fashion picks',
-    bg: swatch('#000000', '#1A1A1A', '#2A1A08'),
-    href: '/marketplace',
-    imageUrl: '/banners/test_banner.png',
-  },
-  {
-    id: 'flash-banner-2',
-    tag: 'Flash sale',
+// Hero carousel slides — currently the 6 designed spotlight banners
+// dropped into public/banners. Each slide carries its own imageUrl so the
+// carousel renders the banner edge-to-edge with no text overlay. Spaces
+// in the filename ("spotlight (1).png") are URL-encoded.
+export const heroSlides: HeroSlide[] = Array.from({ length: 6 }, (_, i) => {
+  const n = i + 1;
+  return {
+    id: `spotlight-${n}`,
+    tag: 'Spotlight',
     tagTone: 'gold',
-    title: 'Flash sale · Up to 60% off',
-    sub: 'Nigerian fashion · agbada · native wear',
-    bg: swatch('#000000', '#1A1208', '#2A1F0A'),
+    title: `Spotlight ${n}`,
+    sub: 'Featured on Itta',
+    bg: swatch('#000000', '#1A1A1A', '#2A2A2A'),
     href: '/marketplace',
-    imageUrl: '/banners/test_2.png',
-  },
-  {
-    id: 'flash-banner-3',
-    tag: 'Flash sale',
-    tagTone: 'gold',
-    title: 'Flash sale · Up to 50% off',
-    sub: 'Threads of Heritage · statement jumpsuits · luxury native wear',
-    bg: swatch('#FAF5EE', '#E8DCC4', '#8B6F47'),
-    href: '/marketplace',
-    imageUrl: '/banners/test_3.png',
-  },
-  {
-    id: 'h1',
-    tag: '⚡ FEATURED CREATOR',
-    tagTone: 'gold',
-    title: "Aisha Kalu's<br>Royal Collection",
-    sub: '12 new designs · Agbada · Kaftan specialist',
-    bg: swatch('#2A1A08', '#4A3018', '#8A6030'),
-    href: '/creators',
-  },
-  {
-    id: 'h2',
-    tag: '🔥 FLASH SALE',
-    tagTone: 'coral',
-    title: 'Aso-Oke Week<br>Up to 40% Off',
-    sub: 'Premium handwoven fabrics · Ends in 2 days',
-    bg: swatch('#D4AF37', '#B8860B', '#8B6914'),
-    href: '/marketplace',
-  },
-  {
-    id: 'h3',
-    tag: '✨ NEW ON ITTA',
-    tagTone: 'teal',
-    title: 'Bridal Season<br>Top 10 Designers',
-    sub: 'Curated picks for your big day',
-    bg: swatch('#1A0A2A', '#3A1A5A', '#5A2A8A'),
-    href: '/client/posts',
-  },
-];
+    imageUrl: `/banners/spotlight%20(${n}).png`,
+  };
+});
 
 export const quickCategories = [
   { key: 'agbada', label: 'Agbada', emoji: '👘', tone: 'bg-gold-light' },
