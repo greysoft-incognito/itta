@@ -190,6 +190,48 @@ If the field is missing, the frontend gracefully degrades to the initials avatar
 
 ---
 
+### 8.c Marketplace cart (new — 2026-06-24)
+
+The frontend ships a local-only cart at `src/stores/cart.ts` (localStorage-persisted) backing `/cart` (review page) and the cart icon in the marketplace header. Every line carries `{ productId, variantId?, qty, snapshot }`. Checkout reuses `POST /checkout` with the full line list — the existing endpoint already supports multi-line bodies and creates one order per seller, so no new endpoint is strictly required for the demo.
+
+That said, a real server-backed cart is the right model long term:
+
+| Endpoint                                | Purpose                                    | Notes                                                                                                                                                |
+| --------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /me/cart`                          | Read the user's current cart               | Returns `{ lines: [{ productId, variantId?, qty, addedAt }] }`. Server hydrates snapshots from the live product on read so the cart stays accurate. |
+| `POST /me/cart/items`                   | Add (or increment) a line                  | Body: `{ productId, variantId?, qty }`. Increments if `productId+variantId` already present.                                                         |
+| `PATCH /me/cart/items/:lineKey`         | Update line qty                            | Body: `{ qty }`. Qty `0` deletes.                                                                                                                    |
+| `DELETE /me/cart/items/:lineKey`        | Remove a line                              |                                                                                                                                                      |
+| `DELETE /me/cart`                       | Clear the cart                             | Used after successful checkout.                                                                                                                      |
+
+**Notes:**
+- Fabric lines (`kind === 'fabric'`) can stay in the cart visibly, but the existing `POST /checkout` rejects them without a `shipToCreatorId`. The frontend currently bulk-checks-out only the non-fabric lines and hints the user to open the fabric product page; if the server-side cart endpoint lands, that hint can become "Set ship-to creator" inline.
+- The cart must merge across devices when both have items (server source of truth wins on conflict, oldest line wins on identical lines).
+- Persist the cart for 30 days minimum; clear server-side on order placement.
+
+---
+
+### 8.d Bridal rentals (new — 2026-06-24)
+
+Frontend ships a full client-side flow against a fixture in `src/data/rentals-mock.ts` + a Pinia store at `src/stores/rentals.ts`. Pages live at `/rentals`, `/rentals/:id`, `/client/rentals`, `/client/rentals/:id`. Need real endpoints before this leaves demo.
+
+| Endpoint                                   | Purpose                                  | Notes                                                                                                                                                            |
+| ------------------------------------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /rentals?category=&search=&page=`     | Browse catalog                           | Paginated. Returns `RentalItem[]` with `bookedWindows` so the client-side date picker can reject overlapping picks.                                              |
+| `GET /rentals/:id`                         | Item detail                              | Same shape as list with full description, seller info, all current `bookedWindows`.                                                                              |
+| `POST /me/rentals`                         | Book a window                            | Body: `{ itemId, startDate, endDate }`. Server validates min/max days + window overlap. Returns a `Rental` in `pending_payment` status with `total` to charge.   |
+| `GET /me/rentals?status=`                  | User's bookings                          | Paginated. Filter by status (`active`/`history`).                                                                                                                |
+| `GET /me/rentals/:id`                      | Booking detail                           | Includes `itemSnapshot` so the page renders even if the source item is delisted.                                                                                 |
+| `POST /me/rentals/:id/pay`                 | Initialise Paystack charge for deposit + rental fee | Mirror of marketplace `pay`/`verify` flow.                                                                                                                       |
+| `PATCH /me/rentals/:id/status`             | Lifecycle transition                     | Body: `{ status: 'collected' \| 'returned' \| 'cancelled' }`. Server-side validation (can only collect after `confirmed`, can only return after `collected`, etc.). |
+
+**Notes:**
+- Status transitions are linear: `pending_payment → confirmed → collected → returned`. `cancelled` is reachable only from `pending_payment` or `confirmed`. `overdue` is a server-computed projection (now > endDate AND status === 'collected'), not a state the user sets.
+- On `returned`, server-side scheduled job refunds the deposit via Paystack and emits a notification.
+- Seller side (list rentals, see active rentals out, claim deposit on damage) is the next phase — endpoints not specified here yet.
+
+---
+
 ### 8.b "Picked for you" personalised rail (new — 2026-06-23)
 
 Homepage Explore tab carries a `Picked for you` rail (between the Flash sale banner cluster and the "See what people are asking for" section). It's currently stubbed on the frontend — it just reuses the trending designs list reversed + sliced. Need a proper endpoint.

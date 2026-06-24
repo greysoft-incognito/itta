@@ -159,6 +159,17 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
+  // Marketplace cart — review + bulk checkout. Wired to the cart store
+  // (localStorage today; backend cart endpoints land later).
+  {
+    path: '/cart',
+    component: () => import('@/layouts/SharedLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      { path: '', name: 'cart', component: () => import('@/pages/client/cart/CartPage.vue') },
+    ],
+  },
+
   // ─── Client (role-scoped) ────────────────────────────────────────────────────
   {
     path: '/client',
