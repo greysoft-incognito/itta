@@ -5,6 +5,7 @@
 // card. (Was a bottom sheet; rebuilt per design feedback.)
 import { useRouter } from 'vue-router';
 import IconX from '@/components/icons/IconX.vue';
+import Icon from '@/components/icons/Icon.vue';
 import type { MomentPrompt } from '@/types/domain';
 
 interface Props {
@@ -42,9 +43,11 @@ function openInvite() {
               class="absolute inset-3 rounded-full"
               style="background: radial-gradient(circle, rgba(201, 168, 76, 0.35), transparent 65%)"
             />
-            <div class="absolute inset-0 grid place-items-center text-[64px]">🎁</div>
-            <span class="absolute top-1 right-3 text-2xl">✨</span>
-            <span class="absolute bottom-2 left-2 text-xl">✨</span>
+            <div class="absolute inset-0 grid place-items-center text-gold-dark">
+              <Icon name="bow" :size="64" />
+            </div>
+            <Icon name="sparkle" :size="24" class="absolute top-1 right-3 text-gold" />
+            <Icon name="sparkle" :size="20" class="absolute bottom-2 left-2 text-gold" />
           </div>
 
           <h2 class="font-display text-2xl font-bold text-ink-1 leading-tight">
@@ -61,7 +64,7 @@ function openInvite() {
           <div
             class="mt-5 inline-flex items-center gap-2 bg-gradient-to-r from-gold to-gold-dark rounded-full px-4 py-2 shadow-card"
           >
-            <span class="text-lg">🪙</span>
+            <Icon name="coin" :size="18" class="text-navy-1" />
             <span class="text-sm font-bold text-navy-1">+250 coins each</span>
           </div>
 

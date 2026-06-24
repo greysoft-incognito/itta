@@ -7,6 +7,7 @@ import HeroShell from '@/components/layout/HeroShell.vue';
 import CoinChip from '@/components/gamification/CoinChip.vue';
 import StreakFlame from '@/components/gamification/StreakFlame.vue';
 import TierBadge from '@/components/gamification/TierBadge.vue';
+import Icon from '@/components/icons/Icon.vue';
 import { useGamificationStore } from '@/stores/gamification';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
@@ -118,9 +119,11 @@ function homePath(): string {
         to="/rewards/store"
         class="bg-white border border-line rounded-card p-3.5 flex items-center gap-3 hover:border-gold transition-colors"
       >
-        <span class="w-10 h-10 rounded-[14px] bg-gold-light grid place-items-center flex-shrink-0"
-          >🛍️</span
+        <span
+          class="w-10 h-10 rounded-[14px] bg-gold-light grid place-items-center flex-shrink-0 text-gold-dark"
         >
+          <Icon name="shopping-bag" :size="20" />
+        </span>
         <div class="min-w-0">
           <div class="text-sm font-bold text-ink-1">Coin store</div>
           <div class="text-[11px] text-ink-3">Boosts · cosmetics · perks</div>
@@ -130,9 +133,11 @@ function homePath(): string {
         to="/rewards/invite"
         class="bg-white border border-line rounded-card p-3.5 flex items-center gap-3 hover:border-gold transition-colors"
       >
-        <span class="w-10 h-10 rounded-[14px] bg-coral-light grid place-items-center flex-shrink-0"
-          >🎉</span
+        <span
+          class="w-10 h-10 rounded-[14px] bg-coral-light grid place-items-center flex-shrink-0 text-coral"
         >
+          <Icon name="party" :size="20" />
+        </span>
         <div class="min-w-0">
           <div class="text-sm font-bold text-ink-1">Invite a friend</div>
           <div class="text-[11px] text-ink-3">Both of you earn coins</div>

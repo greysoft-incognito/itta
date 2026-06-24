@@ -59,7 +59,7 @@ export function useMarketCheckout() {
       async (reference) => {
         const result = await verifyPay(reference);
         ui.toast(
-          result.paid ? 'Payment confirmed 🎉' : 'Payment is processing…',
+          result.paid ? 'Payment confirmed' : 'Payment is processing…',
           result.paid ? 'success' : 'info',
         );
         await router.push(`/purchases/${orderId}`);

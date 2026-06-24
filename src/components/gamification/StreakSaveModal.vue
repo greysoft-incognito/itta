@@ -7,6 +7,7 @@
 import { computed } from 'vue';
 import StreakFlame from '@/components/gamification/StreakFlame.vue';
 import IconX from '@/components/icons/IconX.vue';
+import Icon from '@/components/icons/Icon.vue';
 import type { MomentPrompt } from '@/types/domain';
 import { useGamificationStore } from '@/stores/gamification';
 
@@ -68,7 +69,7 @@ function useFreeze() {
           <div
             class="mt-5 inline-flex items-center gap-2 bg-gradient-to-r from-coral to-coral/80 rounded-full px-4 py-2 shadow-card"
           >
-            <span class="text-lg">🔥</span>
+            <Icon name="fire" :size="18" class="text-white" />
             <span class="text-sm font-bold text-white tabular-nums"
               >{{ currentStreak }}-day streak</span
             >

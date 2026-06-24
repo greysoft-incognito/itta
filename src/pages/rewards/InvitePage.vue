@@ -7,6 +7,7 @@ import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import Icon from '@/components/icons/Icon.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { referralsApi, type ReferralStats } from '@/services/api/referrals';
@@ -72,7 +73,9 @@ async function shareNative() {
     <div
       class="bg-gradient-to-br from-gold/15 to-coral-light border border-gold/30 rounded-card p-5 text-center"
     >
-      <div class="text-3xl mb-2">🎉</div>
+      <div class="grid place-items-center mb-2 text-gold-dark">
+        <Icon name="party" :size="36" />
+      </div>
       <h2 class="font-display text-lg font-bold text-ink-1">Earn coins together</h2>
       <p class="text-[12px] text-ink-2 mt-1.5 leading-relaxed">
         Share your Fashion ID. When they sign up you get

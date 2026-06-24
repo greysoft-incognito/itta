@@ -24,6 +24,7 @@ import { productReviewsApi } from '@/services/api/product-reviews';
 import { useMarketCheckout } from '@/composables/useMarketCheckout';
 import AddressSelectSheet from '@/components/commerce/AddressSelectSheet.vue';
 import { useUiStore } from '@/stores/ui';
+import { useCartStore } from '@/stores/cart';
 import { formatNaira } from '@/utils/format';
 import { marketImageFor } from '@/utils/images';
 import { copyToClipboard } from '@/utils/clipboard';
@@ -32,6 +33,7 @@ import type { MarketProduct } from '@/types/domain';
 
 const route = useRoute();
 const ui = useUiStore();
+const cart = useCartStore();
 
 const id = computed(() => route.params.id as string);
 
@@ -173,6 +175,21 @@ function buyToAddress(addressId: string) {
     items: [{ listingId, quantity: quantity.value, variant: variantPayload() }],
     addressId,
   });
+}
+
+function addToCart() {
+  if (!product.value) return;
+  // Cart line variant key is the chosen variant id (when present) — size is
+  // a separate dimension but for cart deduping we fold size into variantId
+  // via a stable composite so "same product, different size" reads as two
+  // lines. Empty string if no variant/size at all.
+  const variantKey =
+    [chosenVariant.value, chosenSize.value].filter(Boolean).join('::') || undefined;
+  cart.add(product.value, quantity.value, variantKey);
+  ui.toast(
+    `Added ${quantity.value > 1 ? `${quantity.value} × ` : ''}${product.value.name} to cart`,
+    'success',
+  );
 }
 
 // Create the order (fabric shipped to the chosen creator) and pay inline.
@@ -368,7 +385,38 @@ function confirmShip() {
     <!-- Related -->
     <RelatedProductsRail :items="related" title="More like this" />
 
-    <BottomActionBar :label="ctaLabel" variant="primary" :disabled="!canBuy" @click="buy" />
+    <BottomActionBar>
+      <div class="flex items-center gap-2.5 justify-center w-full">
+        <button
+          type="button"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border-[1.5px] border-line text-sm font-bold text-ink-1 transition-colors hover:border-navy-1 disabled:opacity-50 disabled:cursor-not-allowed"
+          :disabled="!canBuy"
+          @click="addToCart"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 stroke-current fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="9" cy="21" r="1" />
+            <circle cx="20" cy="21" r="1" />
+            <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
+          </svg>
+          Add to cart
+        </button>
+        <button
+          type="button"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border-[1.5px] border-navy-1 bg-navy-1 text-white text-sm font-bold transition-colors hover:bg-navy-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          :disabled="!canBuy"
+          @click="buy"
+        >
+          {{ ctaLabel }}
+        </button>
+      </div>
+    </BottomActionBar>
 
     <!-- Ship-to sheet (fabric only) -->
     <AppBottomSheet

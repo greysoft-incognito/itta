@@ -3,6 +3,7 @@
 // Fires when claimable quest count crosses 0 → 1+, suppressed once dismissed.
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import Icon from '@/components/icons/Icon.vue';
 import type { MomentPrompt } from '@/types/domain';
 
 interface Props {
@@ -30,8 +31,8 @@ function close() {
         class="max-w-[420px] mx-auto bg-navy-1 text-white rounded-card px-3.5 py-2.5 flex items-center gap-2.5 shadow-lift pointer-events-auto cursor-pointer hover:bg-navy-2 transition-colors"
         @click="open"
       >
-        <span class="w-8 h-8 rounded-full bg-gold grid place-items-center flex-shrink-0">
-          <span class="text-base">🪙</span>
+        <span class="w-8 h-8 rounded-full bg-gold grid place-items-center flex-shrink-0 text-navy-1">
+          <Icon name="coin" :size="16" />
         </span>
         <div class="flex-1 min-w-0">
           <div class="text-[13px] font-bold leading-tight">

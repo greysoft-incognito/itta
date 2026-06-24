@@ -143,7 +143,7 @@ export function useGamificationTracker() {
         id: `invite-${peakSlot}-${day}`,
         kind: 'invite-prompt',
         priority: 50,
-        title: type === 'five-star-received' ? 'Riding the high?' : 'Order delivered ✨',
+        title: type === 'five-star-received' ? 'Riding the high?' : 'Order delivered',
         body: 'Invite a friend with your Fashion ID, you both earn coins on their first order.',
         ctaLabel: 'Invite via Fashion ID',
         ctaHref: '/rewards/invite',

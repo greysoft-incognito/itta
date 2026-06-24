@@ -41,7 +41,7 @@ function open() {
 <template>
   <article class="cursor-pointer break-inside-avoid feed-item" @click="open">
     <!-- Clean image, no overlays. Discount lives on the price row only. -->
-    <div class="aspect-square rounded-[10px] bg-warm overflow-hidden">
+    <div class="aspect-square rounded-[6px] bg-warm overflow-hidden">
       <img
         :src="marketImageFor(product)"
         :alt="product.name"

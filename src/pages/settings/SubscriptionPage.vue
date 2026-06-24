@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppButton from '@/components/ui/AppButton.vue';
+import Icon from '@/components/icons/Icon.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useRequest } from '@/services/alova';
@@ -66,7 +67,7 @@ function subscribe(): void {
       const result = await verify(reference);
       if (result.active) {
         auth.setSubscriber(true);
-        ui.toast('Subscription active 🎉', 'success');
+        ui.toast('Subscription active', 'success');
       } else {
         ui.toast('Payment is processing — your subscription will activate shortly', 'info');
       }
@@ -85,7 +86,8 @@ function subscribe(): void {
     <div
       class="inline-flex items-center gap-1.5 bg-gold/15 border border-gold/30 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider text-gold mb-3"
     >
-      ⚡ FOR {{ audience.toUpperCase() }}
+      <Icon name="bolt" :size="11" class="inline-block align-text-bottom" />
+      FOR {{ audience.toUpperCase() }}
     </div>
     <h1 class="font-display text-4xl font-bold leading-tight">{{ planName }}</h1>
     <p class="text-sm text-white/70 mt-2 leading-relaxed">

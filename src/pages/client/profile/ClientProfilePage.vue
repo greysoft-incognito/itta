@@ -16,6 +16,7 @@ import CoinChip from '@/components/gamification/CoinChip.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import DesignCardSkeleton from '@/components/skeletons/DesignCardSkeleton.vue';
 import IconHeart from '@/components/icons/IconHeart.vue';
+import Icon from '@/components/icons/Icon.vue';
 import IconMessage from '@/components/icons/IconMessage.vue';
 import IconRuler from '@/components/icons/IconRuler.vue';
 import { ordersApi } from '@/services/api/orders';
@@ -425,7 +426,11 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
         </div>
       </div>
       <div class="text-[10px] font-bold text-navy-1/65 truncate">
-        {{ game.claimableCount > 0 ? 'Claim now →' : `Streak ${streakDisplay} day${streakDisplay === 1 ? '' : 's'} 🔥` }}
+        <template v-if="game.claimableCount > 0">Claim now ›</template>
+        <span v-else class="inline-flex items-center gap-1">
+          Streak {{ streakDisplay }} day{{ streakDisplay === 1 ? '' : 's' }}
+          <Icon name="fire" :size="12" class="text-coral" />
+        </span>
       </div>
     </RouterLink>
   </section>

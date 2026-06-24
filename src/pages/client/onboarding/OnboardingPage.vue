@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AppButton from '@/components/ui/AppButton.vue';
+import Icon from '@/components/icons/Icon.vue';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { useAuthStore } from '@/stores/auth';
 
@@ -46,8 +47,9 @@ async function skipForNow() {
     <!-- Step 1: welcome -->
     <section v-if="step === 1" class="px-5 pt-10 pb-6 flex-1">
       <div class="text-[10px] font-bold text-gold tracking-wider mb-1.5">WELCOME TO ITTA</div>
-      <h1 class="font-display text-3xl text-ink-1 leading-tight">
-        Hi {{ (auth.user?.name ?? 'there').split(' ')[0] }} 👋
+      <h1 class="font-display text-3xl text-ink-1 leading-tight flex items-center gap-2">
+        <span>Hi {{ (auth.user?.name ?? 'there').split(' ')[0] }}</span>
+        <Icon name="wave" :size="28" class="text-gold" />
       </h1>
       <p class="text-sm text-ink-2 mt-3 leading-relaxed">
         Itta connects you with bespoke creators across Nigeria. To make every sew request feel
@@ -112,7 +114,9 @@ async function skipForNow() {
       </p>
 
       <div class="mt-8 bg-warm rounded-card p-5 text-center">
-        <div class="text-5xl mb-3">📐</div>
+        <div class="grid place-items-center mb-3 text-gold-dark">
+          <Icon name="ruler-corner" :size="56" />
+        </div>
         <div class="text-sm font-bold text-ink-1">Don't have a tape measure handy?</div>
         <p class="text-[12px] text-ink-3 mt-1.5 leading-relaxed">
           That's fine, save what you know, fill in the rest later. Creators can ask you for missing
@@ -145,19 +149,19 @@ async function skipForNow() {
 
       <div class="mt-8 grid gap-2.5">
         <div class="flex items-center gap-3 bg-gold-light rounded-card px-4 py-3">
-          <span class="text-2xl">⏱</span>
+          <Icon name="bolt" :size="24" class="text-gold-dark" />
           <div class="flex-1 text-[12px] text-gold-dark">
-            <strong class="text-navy-1">2–3 minutes</strong> for all six zones.
+            <strong class="text-navy-1">2 to 3 minutes</strong> for all six zones.
           </div>
         </div>
         <div class="flex items-center gap-3 bg-teal-light rounded-card px-4 py-3">
-          <span class="text-2xl">🔁</span>
+          <Icon name="refresh" :size="24" class="text-teal" />
           <div class="flex-1 text-[12px] text-teal">
             You can <strong class="text-navy-1">edit anytime</strong> from your profile.
           </div>
         </div>
         <div class="flex items-center gap-3 bg-coral-light rounded-card px-4 py-3">
-          <span class="text-2xl">🔒</span>
+          <Icon name="lock" :size="24" class="text-coral" />
           <div class="flex-1 text-[12px] text-coral">
             Only <strong class="text-navy-1">your booked creator</strong> sees your measurements.
           </div>

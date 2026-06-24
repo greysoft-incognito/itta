@@ -7,6 +7,7 @@ import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
+import Icon from '@/components/icons/Icon.vue';
 import { creatorInboxApi } from '@/services/api/creator-inbox';
 import { useRequest } from '@/services/alova';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
@@ -97,9 +98,18 @@ const tabs = [
       </header>
       <p class="text-[13px] text-ink-2 leading-relaxed line-clamp-2 mb-2">{{ r.designSummary }}</p>
       <div class="flex items-center gap-3 text-[11px] text-ink-3">
-        <span>📦 {{ r.fabricHandling.replace(/-/g, ' ') }}</span>
-        <span>⏱ {{ r.desiredDeliveryDays }} days</span>
-        <span>📏 {{ r.measurementCompletion }}%</span>
+        <span class="inline-flex items-center gap-1.5">
+          <Icon name="shopping-bag" :size="12" />
+          {{ r.fabricHandling.replace(/-/g, ' ') }}
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <Icon name="bolt" :size="12" />
+          {{ r.desiredDeliveryDays }} days
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <Icon name="tape" :size="12" />
+          {{ r.measurementCompletion }}%
+        </span>
       </div>
     </article>
   </section>

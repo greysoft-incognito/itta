@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import TierBadge from '@/components/gamification/TierBadge.vue';
 import IconX from '@/components/icons/IconX.vue';
+import Icon from '@/components/icons/Icon.vue';
 import type { MomentPrompt, TierDef } from '@/types/domain';
 
 interface Props {
@@ -50,8 +51,8 @@ function keepGoing() {
             <div class="absolute inset-0 grid place-items-center tier-badge-pop">
               <TierBadge :tier="tier" size="lg" glow />
             </div>
-            <span class="absolute top-2 right-4 text-xl">✨</span>
-            <span class="absolute bottom-3 left-3 text-lg">✨</span>
+            <Icon name="sparkle" :size="22" class="absolute top-2 right-4 text-gold" />
+            <Icon name="sparkle" :size="18" class="absolute bottom-3 left-3 text-gold" />
           </div>
 
           <div class="text-[10px] font-bold text-gold-dark tracking-[0.2em]">TIER REACHED</div>
@@ -67,7 +68,7 @@ function keepGoing() {
             v-if="coinBonus > 0"
             class="mt-5 inline-flex items-center gap-2 bg-gradient-to-r from-gold to-gold-dark rounded-full px-4 py-2 shadow-card"
           >
-            <span class="text-lg">🪙</span>
+            <Icon name="coin" :size="18" class="text-navy-1" />
             <span class="text-sm font-bold text-navy-1">+{{ coinBonus }} coins</span>
           </div>
 

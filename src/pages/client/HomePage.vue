@@ -304,7 +304,7 @@ function switchTab(key: string) {
            rounded button on the right, with breathing room on all sides
            (pl-3.5 pr-1.5 py-1) — not glued to the composer's edges. -->
       <div
-        class="mx-5 bg-warm border-[1.5px] border-line rounded-[14px] pl-3.5 pr-1.5 py-1 flex items-center gap-1.5 cursor-pointer transition-colors hover:border-gold hover:bg-gold-light"
+        class="mx-5 border border-line rounded-[14px] pl-3.5 pr-0.5 py-0.5 flex items-center gap-1.5 cursor-pointer transition-colors hover:border-gold"
         @click="goToSearch"
       >
         <span class="text-xs text-ink-3 flex-1 truncate"
@@ -315,9 +315,9 @@ function switchTab(key: string) {
           >FASHION ID</span
         >
         <span
-          class="w-9 h-9 rounded-[10px] bg-navy-1 text-white grid place-items-center shrink-0"
+          class="w-8 h-8 rounded-[10px] bg-navy-1 text-white grid place-items-center shrink-0"
         >
-          <IconSearch :size="16" />
+          <IconSearch :size="14" />
         </span>
       </div>
     </div>

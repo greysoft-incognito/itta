@@ -10,6 +10,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { marketApi } from '@/services/api/market';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import ProductCard from '@/components/domain/ProductCard.vue';
+import { splitByParity } from '@/utils/feed-layout';
 import type { MarketKind, MarketProduct } from '@/types/domain';
 
 interface Props {
@@ -81,6 +82,8 @@ onMounted(() => {
 });
 onUnmounted(() => observer?.disconnect());
 
+const columns = computed(() => splitByParity(items.value));
+
 const kindLabel = computed(() => {
   if (!props.kind) return 'feed';
   if (props.kind === 'ready-made') return "ready-mades";
@@ -104,25 +107,38 @@ const kindLabel = computed(() => {
       {{ title }}
     </h2>
 
-    <!-- Product grid — CSS columns so each card sizes to its own content
-         (no row-aligned height padding). All spacing comes from the
-         .feed-surface + .feed-item helpers (see src/styles/index.css),
-         which read --itta-feed-gutter on :root. Tune density there. -->
-    <div class="columns-2 feed-surface pb-5">
-      <ProductCard v-for="p in items" :key="p.id" :product="p" />
-
-      <!-- Loading skeleton tiles. Same masonry wrapper + feed-item so
-           the column flow doesn't jump when content lands. -->
-      <template v-if="loadingMore">
-        <article v-for="i in 4" :key="`exs-${i}`" class="break-inside-avoid feed-item">
-          <AppSkeleton w="w-full" h="aspect-square" rounded="md" />
-          <div class="px-0.5 pt-1">
-            <AppSkeleton w="w-3/4" h="h-3" />
-            <AppSkeleton w="w-1/2" h="h-2.5" class="mt-0.5" />
-            <AppSkeleton w="w-1/3" h="h-4" class="mt-1" />
-          </div>
-        </article>
-      </template>
+    <!-- Product grid — two flex columns with parity-based distribution.
+         Even-indexed items render in the left column, odd in the right.
+         This is the masonry-without-reflow trick: paginated appends only
+         add to the tail of one column, so existing cards never shift.
+         Spacing helpers (.feed-surface + .feed-item) still apply. -->
+    <div class="feed-surface pb-5 flex items-start">
+      <div class="flex-1 min-w-0">
+        <ProductCard v-for="p in columns.left" :key="p.id" :product="p" />
+        <template v-if="loadingMore">
+          <article v-for="i in 2" :key="`lsk-${i}`" class="feed-item">
+            <AppSkeleton w="w-full" h="aspect-square" rounded="md" />
+            <div class="px-0.5 pt-1">
+              <AppSkeleton w="w-3/4" h="h-3" />
+              <AppSkeleton w="w-1/2" h="h-2.5" class="mt-0.5" />
+              <AppSkeleton w="w-1/3" h="h-4" class="mt-1" />
+            </div>
+          </article>
+        </template>
+      </div>
+      <div class="flex-1 min-w-0">
+        <ProductCard v-for="p in columns.right" :key="p.id" :product="p" />
+        <template v-if="loadingMore">
+          <article v-for="i in 2" :key="`rsk-${i}`" class="feed-item">
+            <AppSkeleton w="w-full" h="aspect-square" rounded="md" />
+            <div class="px-0.5 pt-1">
+              <AppSkeleton w="w-3/4" h="h-3" />
+              <AppSkeleton w="w-1/2" h="h-2.5" class="mt-0.5" />
+              <AppSkeleton w="w-1/3" h="h-4" class="mt-1" />
+            </div>
+          </article>
+        </template>
+      </div>
     </div>
 
     <!-- Sentinel for IntersectionObserver — entering the viewport (or coming
