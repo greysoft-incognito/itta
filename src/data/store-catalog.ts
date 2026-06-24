@@ -3,6 +3,7 @@
 // this seeds the UI + economy until that lands.
 
 import type { UserRole } from '@/types/domain';
+import type { IconName } from '@/components/icons/Icon.vue';
 import { formatNaira } from '@/utils/format';
 
 export type StoreCategory = 'boost' | 'cosmetic' | 'utility' | 'subscription';
@@ -13,7 +14,9 @@ export interface StoreItem {
   name: string;
   description: string;
   price: number;
-  emoji: string;
+  /** Icon name from the central Icon dispatcher (replaces the old emoji
+   *  field). RewardStorePage / SpendModal render `<Icon :name="..." />`. */
+  icon: IconName;
   /** When set, item only shows for that role. */
   role?: UserRole;
   /** false → render disabled with "Coming soon" badge. */
@@ -30,7 +33,7 @@ export const STORE_CATALOG: StoreItem[] = [
     name: 'Boost a sew post',
     description: '24h higher placement in the trending styles feed.',
     price: 100,
-    emoji: '🚀',
+    icon: 'rocket',
     role: 'client',
     available: true,
   },
@@ -40,7 +43,7 @@ export const STORE_CATALOG: StoreItem[] = [
     name: 'Boost a listing',
     description: '24h higher placement in marketplace + discover rails.',
     price: 150,
-    emoji: '✨',
+    icon: 'sparkle',
     role: 'creator',
     available: true,
   },
@@ -52,7 +55,7 @@ export const STORE_CATALOG: StoreItem[] = [
     name: 'Gold profile frame',
     description: 'Subtle gold ring around your avatar everywhere.',
     price: 150,
-    emoji: '🥇',
+    icon: 'medal',
     available: true,
     cosmeticSlot: 'frame',
   },
@@ -62,7 +65,7 @@ export const STORE_CATALOG: StoreItem[] = [
     name: 'Coral profile frame',
     description: 'Warm coral ring with a soft inner glow.',
     price: 150,
-    emoji: '🎀',
+    icon: 'bow',
     available: true,
     cosmeticSlot: 'frame',
   },
@@ -72,7 +75,7 @@ export const STORE_CATALOG: StoreItem[] = [
     name: 'Plum profile frame',
     description: 'Rich plum ring, premium feel.',
     price: 200,
-    emoji: '💜',
+    icon: 'gem',
     available: true,
     cosmeticSlot: 'frame',
   },
@@ -82,7 +85,7 @@ export const STORE_CATALOG: StoreItem[] = [
     name: 'Tier sparkle',
     description: 'Animated sparkles on your tier badge.',
     price: 80,
-    emoji: '✨',
+    icon: 'sparkle',
     available: true,
     cosmeticSlot: 'flair',
   },
@@ -94,7 +97,7 @@ export const STORE_CATALOG: StoreItem[] = [
     name: 'Streak freeze',
     description: 'Save your streak for one missed day. Stacks.',
     price: 60,
-    emoji: '🧊',
+    icon: 'lock',
     available: true,
   },
   {
@@ -103,7 +106,7 @@ export const STORE_CATALOG: StoreItem[] = [
     name: 'Premium catalog peek',
     description: '1 hour unlock on a Pro catalog of your choice.',
     price: 80,
-    emoji: '👁️',
+    icon: 'eye',
     available: true,
   },
   {
@@ -112,7 +115,7 @@ export const STORE_CATALOG: StoreItem[] = [
     name: 'Extra measurement slot',
     description: 'Add a second profile (e.g. spouse, kids).',
     price: 100,
-    emoji: '📐',
+    icon: 'ruler-corner',
     role: 'client',
     available: true,
   },
@@ -124,7 +127,7 @@ export const STORE_CATALOG: StoreItem[] = [
     name: `${formatNaira(500)} off Itta Pro`,
     description: 'Applied to your next monthly bill.',
     price: 1000,
-    emoji: '💎',
+    icon: 'gem',
     available: false, // disabled until Stripe / Paystack integration
   },
 ];

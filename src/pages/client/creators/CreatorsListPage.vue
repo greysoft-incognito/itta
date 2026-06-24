@@ -6,6 +6,7 @@ import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import BackButton from '@/components/layout/BackButton.vue';
 import CreatorCard from '@/components/domain/CreatorCard.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import { creatorsApi } from '@/services/api/creators';
 
 const router = useRouter();
@@ -48,9 +49,13 @@ function open(id: string) {
     <span class="w-9 h-9" />
   </section>
 
-  <main v-if="loading" class="min-h-[40vh] grid place-items-center text-ink-3 text-sm">
-    Loading…
-  </main>
+  <section v-if="loading" class="px-5 py-4 bg-white grid grid-cols-2 gap-3">
+    <article v-for="i in 6" :key="`sk-${i}`">
+      <AppSkeleton w="w-full" h="aspect-[3/4]" rounded="md" />
+      <AppSkeleton w="w-3/4" h="h-3" class="mt-2" />
+      <AppSkeleton w="w-1/2" h="h-2.5" class="mt-1" />
+    </article>
+  </section>
 
   <section v-else class="px-5 py-4 bg-white">
     <AppEmptyState

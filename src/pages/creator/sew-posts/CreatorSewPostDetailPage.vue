@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
+import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
@@ -115,7 +116,7 @@ void auth; // intentional, keeps store loaded for future user-context use
 </script>
 
 <template>
-  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+  <DetailPageSkeleton v-if="loading" />
 
   <template v-else-if="post">
     <section

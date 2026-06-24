@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { useWatcher, useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
+import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
@@ -93,7 +94,7 @@ function confirmShip() {
 </script>
 
 <template>
-  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+  <DetailPageSkeleton v-if="loading" />
 
   <template v-else-if="fabric">
     <!-- Sticky header, back left, search + share right. Fades to solid white. -->

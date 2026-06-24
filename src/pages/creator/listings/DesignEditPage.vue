@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
+import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import TargetGenderPicker from '@/components/ui/TargetGenderPicker.vue';
@@ -77,9 +78,7 @@ function submit() {
 <template>
   <TopBar title="Edit design" back-fallback="/creator/listings" />
 
-  <main v-if="loading" class="min-h-[40vh] grid place-items-center text-ink-3 text-sm">
-    Loading…
-  </main>
+  <DetailPageSkeleton v-if="loading" />
 
   <template v-else-if="design">
     <section class="px-5 py-5 grid gap-5 bg-white">

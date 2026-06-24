@@ -42,14 +42,6 @@ export const heroSlides: HeroSlide[] = Array.from({ length: 6 }, (_, i) => {
   };
 });
 
-export const quickCategories = [
-  { key: 'agbada', label: 'Agbada', emoji: '👘', tone: 'bg-gold-light' },
-  { key: 'senator', label: 'Senator', emoji: '👔', tone: 'bg-teal-light' },
-  { key: 'gown', label: 'Gown', emoji: '👗', tone: 'bg-coral-light' },
-  { key: 'kaftan', label: 'Kaftan', emoji: '🧵', tone: 'bg-navy-5/15' },
-  { key: 'bridal', label: 'Bridal', emoji: '💍', tone: 'bg-warm' },
-];
-
 const SUB_CATEGORIES: Record<MarketKind, string[]> = {
   'ready-made': ['Agbada', 'Senator', 'Gown', 'Kaftan', 'Kids'],
   fabric: ['ankara', 'aso-oke', 'lace', 'guinea', 'silk', 'chiffon', 'denim'],

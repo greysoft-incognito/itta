@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 import TopBar from '@/components/layout/TopBar.vue';
 import CoinChip from '@/components/gamification/CoinChip.vue';
 import SpendModal from '@/components/gamification/SpendModal.vue';
+import Icon from '@/components/icons/Icon.vue';
 import { useGamificationStore } from '@/stores/gamification';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
@@ -97,9 +98,9 @@ function isOwned(item: StoreItem): boolean {
           @click="pick(item)"
         >
           <span
-            class="w-10 h-10 rounded-[14px] bg-warm grid place-items-center flex-shrink-0 text-xl"
+            class="w-10 h-10 rounded-[14px] bg-warm grid place-items-center flex-shrink-0 text-gold-dark"
           >
-            {{ item.emoji }}
+            <Icon :name="item.icon" :size="20" />
           </span>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2">

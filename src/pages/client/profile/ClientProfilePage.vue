@@ -119,7 +119,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
 </script>
 
 <template>
-  <HeroShell :back-fallback="auth.dashboardPath()">
+  <HeroShell :show-back="false">
     <template #action="{ dark }">
       <RouterLink
         to="/settings"

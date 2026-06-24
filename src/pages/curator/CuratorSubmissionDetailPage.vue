@@ -7,6 +7,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
+import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import ImageViewer from '@/components/ui/ImageViewer.vue';
 import { curatorApi } from '@/services/api/curator';
 import { useUiStore } from '@/stores/ui';
@@ -57,9 +58,7 @@ function statusTone(s: CuratorSubmission['status']): string {
 <template>
   <TopBar title="Submission" back-fallback="/curator/library" />
 
-  <main v-if="loading && !submission" class="min-h-[60vh] grid place-items-center text-ink-3">
-    Loading…
-  </main>
+  <DetailPageSkeleton v-if="loading && !submission" />
 
   <template v-else-if="submission">
     <!-- Image strip -->

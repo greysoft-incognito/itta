@@ -152,8 +152,12 @@ async function submit() {
 </script>
 
 <template>
+  <!-- /curator/submit is reachable two ways: as a top-level bottom-nav
+       tab (new submission, no back button per the no-back-on-top-level
+       rule), or as ?edit=:id from a library row (nested, needs back). -->
   <TopBar
     :title="isEdit ? 'Edit submission' : 'Submit design'"
+    :show-back="isEdit"
     :back-fallback="isEdit && editId ? `/curator/library/${editId}` : '/curator'"
   />
 

@@ -6,6 +6,7 @@ import { marketplaceOrdersApi } from '@/services/api/marketplaceOrders';
 import { formatNaira } from '@/utils/format';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import type { MarketplaceOrder } from '@/types/domain';
 
 const router = useRouter();
@@ -59,9 +60,25 @@ function open(id: string): void {
   </HeroShell>
 
   <main class="px-5 py-4 bg-white">
-    <div v-if="loading && !orders.length" class="text-ink-3 text-sm py-10 text-center">
-      Loading…
-    </div>
+    <ul v-if="loading && !orders.length" class="grid gap-3">
+      <li
+        v-for="i in 4"
+        :key="`sk-${i}`"
+        class="bg-white border border-line rounded-card p-4"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <AppSkeleton w="w-3/4" h="h-4" />
+            <AppSkeleton w="w-1/3" h="h-3" class="mt-1.5" />
+          </div>
+          <AppSkeleton w="w-16" h="h-5" rounded="md" />
+        </div>
+        <div class="mt-2 flex items-center justify-between">
+          <AppSkeleton w="w-16" h="h-3" />
+          <AppSkeleton w="w-20" h="h-4" />
+        </div>
+      </li>
+    </ul>
 
     <AppEmptyState
       v-else-if="!orders.length"

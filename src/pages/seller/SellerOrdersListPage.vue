@@ -4,9 +4,9 @@ defineOptions({ name: 'SellerOrdersListPage' });
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
-import BackButton from '@/components/layout/BackButton.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import { sellerOrdersApi } from '@/services/api/seller-orders';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import type { MarketplaceOrder, MarketplaceOrderStatus } from '@/types/domain';
@@ -49,7 +49,7 @@ function buyerInitials(_o: MarketplaceOrder): string {
   <section
     class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
   >
-    <BackButton fallback="/seller" />
+    <span class="w-9 h-9" />
     <h1 class="text-base font-bold text-ink-1">Orders to fulfil</h1>
     <span class="w-9 h-9" />
   </section>
@@ -63,8 +63,19 @@ function buyerInitials(_o: MarketplaceOrder): string {
     ]"
   />
 
-  <section v-if="loading && !orders.length" class="text-center text-ink-3 text-sm py-12">
-    Loading…
+  <section v-if="loading && !orders.length" class="py-2 bg-white">
+    <div
+      v-for="i in 3"
+      :key="`sk-${i}`"
+      class="px-5 py-3.5 flex items-start gap-3 border-b border-line/50"
+    >
+      <AppSkeleton w="w-12" h="h-12" rounded="md" />
+      <div class="flex-1">
+        <AppSkeleton w="w-2/3" h="h-3.5" />
+        <AppSkeleton w="w-1/3" h="h-3" class="mt-1.5" />
+        <AppSkeleton w="w-1/4" h="h-3" class="mt-1" />
+      </div>
+    </div>
   </section>
 
   <AppEmptyState

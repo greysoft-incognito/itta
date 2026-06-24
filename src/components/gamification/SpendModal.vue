@@ -4,6 +4,7 @@
 import { computed } from 'vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppButton from '@/components/ui/AppButton.vue';
+import Icon from '@/components/icons/Icon.vue';
 import { useGamificationStore } from '@/stores/gamification';
 import type { StoreItem } from '@/data/store-catalog';
 
@@ -42,7 +43,9 @@ function confirm() {
   >
     <div v-if="item" class="grid gap-3 pb-2">
       <div class="flex items-center gap-4 bg-warm border border-line rounded-card p-4">
-        <span class="text-3xl">{{ item.emoji }}</span>
+        <span class="w-10 h-10 grid place-items-center text-gold-dark shrink-0">
+          <Icon :name="item.icon" :size="28" />
+        </span>
         <div class="flex-1 min-w-0">
           <div class="text-[10px] font-bold text-ink-3 tracking-wider">COST</div>
           <div class="text-2xl font-bold text-navy-1 font-display">

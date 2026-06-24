@@ -43,7 +43,7 @@ const reliability = computed(() => {
 
 <template>
   <template v-if="me">
-    <HeroShell back-fallback="/seller">
+    <HeroShell :show-back="false">
       <template #action="{ dark }">
         <RouterLink
           to="/settings"

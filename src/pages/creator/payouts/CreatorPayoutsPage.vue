@@ -10,6 +10,7 @@ import TopBar from '@/components/layout/TopBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppInput from '@/components/ui/AppInput.vue';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { creatorPayoutsApi } from '@/services/api/creator-payouts';
 import type { CreatorWithdrawal } from '@/services/api/creator-payouts';
@@ -167,9 +168,20 @@ function back() {
     <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">WITHDRAWALS</h2>
     <div
       v-if="loadingWithdrawals && !withdrawals.length"
-      class="px-5 py-6 text-center text-[12px] text-ink-3"
+      class="bg-white border-y border-line/50"
     >
-      Loading…
+      <div
+        v-for="i in 3"
+        :key="`sk-${i}`"
+        class="px-5 py-3.5 flex items-center gap-3 border-t border-line/50 first:border-t-0"
+      >
+        <AppSkeleton w="w-9" h="h-9" rounded="full" />
+        <div class="flex-1">
+          <AppSkeleton w="w-1/2" h="h-3.5" />
+          <AppSkeleton w="w-1/3" h="h-2.5" class="mt-1.5" />
+        </div>
+        <AppSkeleton w="w-16" h="h-4" />
+      </div>
     </div>
     <div v-else-if="!withdrawals.length" class="px-5 py-6 text-center text-[12px] text-ink-3">
       No withdrawals yet. Your first request will appear here.

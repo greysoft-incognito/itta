@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
+import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import HardStopPickerSheet from '@/components/domain/HardStopPickerSheet.vue';
 import { useRequest } from '@/services/alova';
@@ -136,7 +137,7 @@ function confirmAccept(hardStopDate: string) {
 </script>
 
 <template>
-  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+  <DetailPageSkeleton v-if="loading" />
 
   <template v-else-if="post">
     <!-- Header, flows into post body (no frosted edge, no border) -->

@@ -9,6 +9,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
+import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import ImageViewer from '@/components/ui/ImageViewer.vue';
@@ -250,7 +251,7 @@ function goBack() {
 <template>
   <TopBar :title="dispute ? 'Dispute' : 'Open dispute'" :back-fallback="backFallback" />
 
-  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+  <DetailPageSkeleton v-if="loading" />
 
   <template v-else-if="!order">
     <AppEmptyState icon="orders" title="Order not found" body="This order may have been removed." />

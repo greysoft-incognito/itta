@@ -3,10 +3,10 @@ defineOptions({ name: 'CreatorListingsPage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
-import BackButton from '@/components/layout/BackButton.vue';
 import AppBadge from '@/components/ui/AppBadge.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import CatalogCard from '@/components/domain/CatalogCard.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
@@ -49,7 +49,7 @@ function goCreate(kind: 'catalog' | 'design') {
   <section
     class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
   >
-    <BackButton fallback="/creator" />
+    <span class="w-9 h-9" />
     <h1 class="text-base font-bold text-ink-1">My listings</h1>
     <button
       type="button"
@@ -132,7 +132,13 @@ function goCreate(kind: 'catalog' | 'design') {
     ]"
   />
 
-  <section v-if="loading" class="text-center text-ink-3 text-sm py-12">Loading…</section>
+  <section v-if="loading" class="px-5 py-4 bg-white grid grid-cols-2 gap-3">
+    <article v-for="i in 4" :key="`sk-${i}`">
+      <AppSkeleton w="w-full" h="aspect-[3/4]" rounded="md" />
+      <AppSkeleton w="w-3/4" h="h-3" class="mt-2" />
+      <AppSkeleton w="w-1/2" h="h-2.5" class="mt-1" />
+    </article>
+  </section>
 
   <!-- Catalogs -->
   <section v-else-if="tab === 'catalogs'" class="py-2 bg-white">

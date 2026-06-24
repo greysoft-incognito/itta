@@ -27,7 +27,7 @@ export function discountFor(id: string): number | null {
 export function urgencyFor(id: string): string | null {
   const h = hashId(id);
   const bucket = (h >> 8) % 100;
-  if (bucket >= 95) return '🔥 Selling fast';
+  if (bucket >= 95) return 'Selling fast';
   if (bucket >= 88) return 'Trending';
   if (bucket >= 82) return 'Low stock';
   return null;
