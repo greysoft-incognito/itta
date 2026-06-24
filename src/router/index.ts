@@ -123,6 +123,27 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
+  // Bridal rentals — public browse + per-item detail/booking. Sits
+  // alongside marketplace; the user's own rentals live under
+  // /client/rentals (below).
+  {
+    path: '/rentals',
+    component: () => import('@/layouts/SharedLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: 'rentals',
+        component: () => import('@/pages/client/rentals/RentalsBrowsePage.vue'),
+      },
+      {
+        path: ':id',
+        name: 'rental',
+        component: () => import('@/pages/client/rentals/RentalDetailPage.vue'),
+      },
+    ],
+  },
+
   // Marketplace purchases (buyer order tracking — both roles can buy).
   {
     path: '/purchases',
@@ -185,6 +206,17 @@ const routes: RouteRecordRaw[] = [
         path: 'shortlist',
         name: 'client.shortlist',
         component: () => import('@/pages/client/shortlist/ShortlistPage.vue'),
+      },
+      // My rentals — the Client's own bookings (browse is /rentals).
+      {
+        path: 'rentals',
+        name: 'client.rentals',
+        component: () => import('@/pages/client/rentals/MyRentalsPage.vue'),
+      },
+      {
+        path: 'rentals/:id',
+        name: 'client.rental',
+        component: () => import('@/pages/client/rentals/RentalDetailMinePage.vue'),
       },
       // Orders
       {

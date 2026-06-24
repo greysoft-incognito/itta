@@ -27,6 +27,7 @@ import { designsApi } from '@/services/api/designs';
 import { useRequest } from '@/services/alova';
 import { useAuthStore } from '@/stores/auth';
 import { useWishlistStore } from '@/stores/wishlist';
+import { useRentalsStore } from '@/stores/rentals';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { useGamificationStore } from '@/stores/gamification';
 import { useCountUp } from '@/composables/useCountUp';
@@ -37,6 +38,7 @@ const auth = useAuthStore();
 const wishlist = useWishlistStore();
 const measurements = useMeasurementsStore();
 const game = useGamificationStore();
+const rentalsStore = useRentalsStore();
 
 const myOrders = ref<Order[]>([]);
 const myPosts = ref<SewPost[]>([]);
@@ -337,6 +339,40 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
       </div>
     </div>
     <span class="text-[10px] font-bold text-gold-dark">›</span>
+  </RouterLink>
+
+  <!-- My rentals quick-link. Only shows when the user has at least one
+       booking — otherwise the entry point is the Bridal rentals card
+       on the home page. -->
+  <RouterLink
+    v-if="rentalsStore.totalActive > 0"
+    to="/client/rentals"
+    class="px-5 py-3.5 bg-warm/40 border-b border-line/50 hover:bg-warm transition-colors flex items-center gap-3"
+  >
+    <span class="w-9 h-9 rounded-[12px] bg-gold-light grid place-items-center flex-shrink-0 text-gold-dark">
+      <svg
+        viewBox="0 0 24 24"
+        class="w-4 h-4 stroke-current fill-none"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <line x1="16" y1="2" x2="16" y2="6" />
+        <line x1="8" y1="2" x2="8" y2="6" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+      </svg>
+    </span>
+    <div class="flex-1 min-w-0">
+      <div class="text-sm font-bold text-ink-1">My rentals</div>
+      <div class="text-[11px] text-ink-3 mt-0.5">
+        {{ rentalsStore.totalActive }} active booking{{ rentalsStore.totalActive === 1 ? '' : 's' }}
+      </div>
+    </div>
+    <span class="text-[10px] font-bold bg-gold text-navy-1 px-2 py-0.5 rounded-md tabular-nums">
+      {{ rentalsStore.totalActive }}
+    </span>
   </RouterLink>
 
   <!-- Shortlisted bids, edge-to-edge strip with a subtle gold-tint left edge. -->

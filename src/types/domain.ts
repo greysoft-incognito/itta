@@ -344,6 +344,84 @@ export type MarketplaceOrderStatus =
   | 'cancelled'
   | 'refunded';
 
+// ─── Bridal rentals ──────────────────────────────────────────────────────────
+//
+// Itta supports renting bridal accessories + bridal wear (tiaras, veils,
+// jewellery sets, shoes, gowns, accessories). A rental is a fixed window
+// (start / end date) with a per-day fee + refundable deposit. Items live
+// on their owner (a seller/creator), checkout reserves the window, then
+// the renter collects/returns. Deposit clears back after a clean return.
+
+export type RentalCategory =
+  | 'tiara'
+  | 'veil'
+  | 'jewelry'
+  | 'shoes'
+  | 'gown'
+  | 'accessory';
+
+export interface RentalItem {
+  id: string;
+  fashionId: FashionId;
+  name: string;
+  description: string;
+  category: RentalCategory;
+  swatch: string;
+  imageUrl?: string;
+  images?: string[];
+  /** NGN per day. Fee = pricePerDay × days in the window. */
+  pricePerDay: number;
+  /** Refundable, charged with the rental fee and held until clean return. */
+  deposit: number;
+  minDays: number;
+  maxDays: number;
+  sellerId: string;
+  sellerName: string;
+  sellerLocation?: string;
+  rating?: number;
+  reviewCount?: number;
+  /** Already-booked windows (renter can't pick dates that overlap). */
+  bookedWindows?: { startDate: string; endDate: string }[];
+}
+
+export type RentalStatus =
+  | 'pending_payment'
+  | 'confirmed'
+  | 'collected'
+  | 'returned'
+  | 'overdue'
+  | 'cancelled';
+
+export interface Rental {
+  id: string;
+  fashionId: FashionId;
+  itemId: string;
+  /** Snapshot of the item at booking time so the rental page renders
+   *  even if the source item is delisted or repriced. */
+  itemSnapshot: {
+    name: string;
+    swatch: string;
+    imageUrl?: string;
+    pricePerDay: number;
+    deposit: number;
+    category: RentalCategory;
+  };
+  clientId: string;
+  startDate: string;
+  endDate: string;
+  /** pricePerDay × days. */
+  rentalFee: number;
+  deposit: number;
+  total: number;
+  status: RentalStatus;
+  paymentReference?: string;
+  collectedAt?: string;
+  returnedAt?: string;
+  createdAt: string;
+}
+
+// ─── Addresses ───────────────────────────────────────────────────────────────
+
 export interface Address {
   id: string;
   label: string | null;
