@@ -9,7 +9,7 @@
 
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
-import { mockRentalItems } from '@/data/rentals-mock';
+import { DEMO_SELLER_ID, mockIncomingRentals, mockRentalItems } from '@/data/rentals-mock';
 import type { FashionId, Rental, RentalCategory, RentalItem, RentalStatus } from '@/types/domain';
 
 export interface RentalFilters {
@@ -23,6 +23,23 @@ export interface BookRentalPayload {
   startDate: string;
   endDate: string;
 }
+
+export interface CreateRentalItemPayload {
+  name: string;
+  description: string;
+  category: RentalCategory;
+  pricePerDay: number;
+  deposit: number;
+  minDays: number;
+  maxDays: number;
+  imageUrl?: string;
+  swatch?: string;
+  sellerId: string;
+  sellerName: string;
+  sellerLocation?: string;
+}
+
+export type UpdateRentalItemPayload = Partial<Omit<CreateRentalItemPayload, 'sellerId' | 'sellerName'>>;
 
 /** Inclusive day count between two ISO YYYY-MM-DD dates. */
 export function daysBetween(start: string, end: string): number {
@@ -45,6 +62,10 @@ export const useRentalsStore = defineStore(
     // User's bookings — persisted so the My Rentals page can render
     // across refreshes without a backend round-trip.
     const myRentals = ref<Rental[]>([]);
+    // Bookings *against* the seller's items. Seeded from the mock so the
+    // seller dashboard renders with data; persisted so seller actions
+    // (mark collected / returned / claim deposit) survive a refresh.
+    const incomingRentals = ref<Rental[]>([...mockIncomingRentals]);
 
     function list(filters: RentalFilters = {}): RentalItem[] {
       let items = catalog.value;
@@ -153,9 +174,100 @@ export const useRentalsStore = defineStore(
       () => myRentals.value.filter((r) => r.status !== 'returned' && r.status !== 'cancelled').length,
     );
 
+    // ─── Seller-side ─────────────────────────────────────────────────────
+    // BACKEND_TODO §8.d (seller endpoints): replace these in-memory mutations
+    // with real HTTP once `/me/rental-items` + `/me/rental-bookings` land.
+
+    /**
+     * Items owned by a seller. Demo fallback: if the seller id doesn't
+     * match any seeded item (typical for a fresh demo seller account),
+     * return items belonging to `DEMO_SELLER_ID` instead so the dashboard
+     * isn't empty. Strict in production once the backend filter is real.
+     */
+    function listForSeller(sellerId: string): RentalItem[] {
+      const owned = catalog.value.filter((i) => i.sellerId === sellerId);
+      if (owned.length) return owned;
+      return catalog.value.filter((i) => i.sellerId === DEMO_SELLER_ID);
+    }
+
+    /**
+     * Bookings against items owned by a seller. Cross-references the
+     * booking's `itemId` to the seller's catalog. Demo fallback (when
+     * the seller has no matching items via the strict filter) defers to
+     * `DEMO_SELLER_ID`'s items, mirroring `listForSeller`.
+     */
+    function bookingsForSeller(sellerId: string): Rental[] {
+      const myItemIds = new Set(listForSeller(sellerId).map((i) => i.id));
+      return incomingRentals.value.filter((r) => myItemIds.has(r.itemId));
+    }
+
+    function bookingsForItem(itemId: string): Rental[] {
+      return incomingRentals.value.filter((r) => r.itemId === itemId);
+    }
+
+    /** Mutate the status of one of the seller's incoming bookings. */
+    function setIncomingStatus(rentalId: string, status: RentalStatus) {
+      const r = incomingRentals.value.find((x) => x.id === rentalId);
+      if (!r) return;
+      r.status = status;
+      if (status === 'collected') r.collectedAt = new Date().toISOString();
+      if (status === 'returned') r.returnedAt = new Date().toISOString();
+    }
+
+    /**
+     * Mark a returned booking's deposit as claimed (damage / no-return).
+     * Status transitions to `cancelled` so the rental drops out of active.
+     * The frontend tracks claim by setting `paymentReference` to a marker
+     * string — the real backend would record a `depositClaim` ledger entry.
+     */
+    function claimDeposit(rentalId: string) {
+      const r = incomingRentals.value.find((x) => x.id === rentalId);
+      if (!r) return;
+      r.paymentReference = `deposit-claimed-${Date.now().toString(36)}`;
+      r.status = 'cancelled';
+    }
+
+    function createItem(payload: CreateRentalItemPayload): RentalItem {
+      const id = `rnt-${Date.now().toString(36)}`;
+      const item: RentalItem = {
+        id,
+        fashionId: `ITT-R-${id.slice(-6).toUpperCase()}` as FashionId,
+        name: payload.name,
+        description: payload.description,
+        category: payload.category,
+        swatch: payload.swatch ?? 'linear-gradient(135deg, #f4f1ea, #ebe6da)',
+        imageUrl: payload.imageUrl,
+        pricePerDay: payload.pricePerDay,
+        deposit: payload.deposit,
+        minDays: payload.minDays,
+        maxDays: payload.maxDays,
+        sellerId: payload.sellerId,
+        sellerName: payload.sellerName,
+        sellerLocation: payload.sellerLocation,
+      };
+      catalog.value = [item, ...catalog.value];
+      return item;
+    }
+
+    function updateItem(itemId: string, patch: UpdateRentalItemPayload): RentalItem | null {
+      const idx = catalog.value.findIndex((i) => i.id === itemId);
+      if (idx < 0) return null;
+      const current = catalog.value[idx]!;
+      const next: RentalItem = { ...current, ...patch };
+      catalog.value.splice(idx, 1, next);
+      return next;
+    }
+
+    function deleteItem(itemId: string): boolean {
+      const before = catalog.value.length;
+      catalog.value = catalog.value.filter((i) => i.id !== itemId);
+      return catalog.value.length < before;
+    }
+
     return {
       catalog,
       myRentals,
+      incomingRentals,
       list,
       detail,
       book,
@@ -164,14 +276,24 @@ export const useRentalsStore = defineStore(
       detailRental,
       overlapsBooked,
       totalActive,
+      // Seller-side
+      listForSeller,
+      bookingsForSeller,
+      bookingsForItem,
+      setIncomingStatus,
+      claimDeposit,
+      createItem,
+      updateItem,
+      deleteItem,
     };
   },
   {
     persist: {
       key: 'itta.rentals.v1',
       // Catalog is fixture data, no point persisting it; only the user's
-      // bookings need to survive a refresh.
-      pick: ['myRentals'],
+      // bookings + incoming bookings (seller actions on them) need to
+      // survive a refresh.
+      pick: ['myRentals', 'incomingRentals'],
     },
   },
 );

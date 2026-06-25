@@ -4,7 +4,7 @@
 // naira whole units; bookedWindows give the date picker something to
 // reject.
 
-import type { FashionId, RentalItem } from '@/types/domain';
+import type { FashionId, Rental, RentalItem } from '@/types/domain';
 
 const today = new Date();
 function isoIn(days: number): string {
@@ -12,6 +12,12 @@ function isoIn(days: number): string {
   d.setDate(d.getDate() + days);
   return d.toISOString().slice(0, 10);
 }
+
+// Seed sellerId used by the demo-seller fallback. The store's `listForSeller`
+// hands back items whose sellerId matches the calling user; if no match
+// (typical for a fresh demo seller account), it falls back to items owned by
+// this id so the seller dashboard always has something to render.
+export const DEMO_SELLER_ID = 'rnt-seller-001';
 
 export const mockRentalItems: RentalItem[] = [
   {
@@ -167,6 +173,80 @@ export const mockRentalItems: RentalItem[] = [
     sellerLocation: 'Ikoyi, Lagos',
     rating: 4.7,
     reviewCount: 14,
+  },
+];
+
+// Bookings against the demo seller's items. Used by the seller dashboard so
+// "Active rentals out" has data without needing a real client to have booked
+// something. Each rental references an item by id (the store cross-references
+// to confirm seller ownership). Persisted alongside `myRentals` so seller
+// actions (mark collected, mark returned, claim deposit) survive a refresh.
+export const mockIncomingRentals: Rental[] = [
+  {
+    id: 'rnt-in-001',
+    fashionId: 'ITT-R-IN001' as FashionId,
+    itemId: 'rnt-001',
+    itemSnapshot: {
+      name: 'Pearl Royal Tiara',
+      swatch: 'linear-gradient(135deg, #f8f0e3, #d9c08e)',
+      imageUrl: 'https://images.unsplash.com/photo-1530653333484-4ff77f30f55e?w=600',
+      pricePerDay: 8_500,
+      deposit: 45_000,
+      category: 'tiara',
+    },
+    clientId: 'demo-client-1',
+    startDate: isoIn(-2),
+    endDate: isoIn(2),
+    rentalFee: 8_500 * 5,
+    deposit: 45_000,
+    total: 8_500 * 5 + 45_000,
+    status: 'collected',
+    collectedAt: new Date(today.getTime() - 2 * 86_400_000).toISOString(),
+    createdAt: new Date(today.getTime() - 4 * 86_400_000).toISOString(),
+  },
+  {
+    id: 'rnt-in-002',
+    fashionId: 'ITT-R-IN002' as FashionId,
+    itemId: 'rnt-001',
+    itemSnapshot: {
+      name: 'Pearl Royal Tiara',
+      swatch: 'linear-gradient(135deg, #f8f0e3, #d9c08e)',
+      imageUrl: 'https://images.unsplash.com/photo-1530653333484-4ff77f30f55e?w=600',
+      pricePerDay: 8_500,
+      deposit: 45_000,
+      category: 'tiara',
+    },
+    clientId: 'demo-client-2',
+    startDate: isoIn(6),
+    endDate: isoIn(8),
+    rentalFee: 8_500 * 3,
+    deposit: 45_000,
+    total: 8_500 * 3 + 45_000,
+    status: 'confirmed',
+    createdAt: new Date(today.getTime() - 1 * 86_400_000).toISOString(),
+  },
+  {
+    id: 'rnt-in-003',
+    fashionId: 'ITT-R-IN003' as FashionId,
+    itemId: 'rnt-003',
+    itemSnapshot: {
+      name: 'Lace Cathedral Veil',
+      swatch: 'linear-gradient(135deg, #ffffff, #f5f5f5)',
+      imageUrl: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=600',
+      pricePerDay: 6_000,
+      deposit: 30_000,
+      category: 'veil',
+    },
+    clientId: 'demo-client-3',
+    startDate: isoIn(-12),
+    endDate: isoIn(-10),
+    rentalFee: 6_000 * 3,
+    deposit: 30_000,
+    total: 6_000 * 3 + 30_000,
+    status: 'returned',
+    collectedAt: new Date(today.getTime() - 12 * 86_400_000).toISOString(),
+    returnedAt: new Date(today.getTime() - 10 * 86_400_000).toISOString(),
+    createdAt: new Date(today.getTime() - 14 * 86_400_000).toISOString(),
   },
 ];
 

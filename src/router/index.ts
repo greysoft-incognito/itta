@@ -413,6 +413,26 @@ const routes: RouteRecordRaw[] = [
         name: 'seller.notifications',
         component: () => import('@/pages/seller/SellerNotificationsPage.vue'),
       },
+      {
+        path: 'rentals',
+        name: 'seller.rentals',
+        component: () => import('@/pages/seller/rentals/SellerRentalsListPage.vue'),
+      },
+      {
+        path: 'rentals/new',
+        name: 'seller.rentals.new',
+        component: () => import('@/pages/seller/rentals/SellerRentalEditorPage.vue'),
+      },
+      {
+        path: 'rentals/:id',
+        name: 'seller.rentals.detail',
+        component: () => import('@/pages/seller/rentals/SellerRentalDetailPage.vue'),
+      },
+      {
+        path: 'rentals/:id/edit',
+        name: 'seller.rentals.edit',
+        component: () => import('@/pages/seller/rentals/SellerRentalEditorPage.vue'),
+      },
     ],
   },
 

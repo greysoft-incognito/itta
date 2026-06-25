@@ -34,6 +34,23 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const cart = useCartStore();
+
+// Coral pulse on the cart badge whenever the line count ticks up — gives
+// the "added to cart" action a quick visual ack from the header.
+const cartPulse = ref(false);
+let pulseTimer: ReturnType<typeof setTimeout> | null = null;
+watch(
+  () => cart.count,
+  (next, prev) => {
+    if (next > (prev ?? 0)) {
+      cartPulse.value = true;
+      if (pulseTimer) clearTimeout(pulseTimer);
+      pulseTimer = setTimeout(() => {
+        cartPulse.value = false;
+      }, 600);
+    }
+  },
+);
 const { track } = useGamificationTracker();
 
 // Client content preference biases the grid toward female / male / all.
@@ -187,7 +204,10 @@ function openProduct(id: string) {
       </svg>
       <span
         v-if="cart.count > 0"
-        class="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-coral text-white text-[9px] font-bold grid place-items-center tabular-nums leading-none"
+        :class="[
+          'absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-coral text-white text-[9px] font-bold grid place-items-center tabular-nums leading-none',
+          cartPulse && 'cart-badge-pulse',
+        ]"
       >
         {{ cart.count > 99 ? '99+' : cart.count }}
       </span>
@@ -424,5 +444,16 @@ function openProduct(id: string) {
 .marquee-rise-leave-to {
   opacity: 0;
   transform: translateY(-100%);
+}
+
+/* Coral pulse on cart badge when a line is added. ~600ms total — long
+   enough to register, short enough not to feel like a glitch. */
+.cart-badge-pulse {
+  animation: cart-badge-pulse 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes cart-badge-pulse {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.35); box-shadow: 0 0 0 4px rgba(255, 79, 79, 0.25); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 79, 79, 0); }
 }
 </style>

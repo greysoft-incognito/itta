@@ -164,9 +164,17 @@ Per system prompt: "Premium content gating is enforced server-side. The client n
 
 ---
 
-### 7. Order timeline real-time updates
+### 7. Real-time push (order timeline + notifications) — updated 2026-06-25
 
-**Need:** WebSocket channel or polling endpoint so the Sewee's order detail screen reflects new milestones/photos without a manual refresh. Laravel Echo + Pusher/Reverb is fine.
+**Need:** a push transport (WebSocket / Server-Sent Events) so two surfaces stop relying on manual refresh:
+- **Order detail** — new milestones / photos / status flips should propagate to whichever client is viewing the order without a refresh.
+- **Notifications surface** — `/client/notifications` + the header bell badge should tick in as events land server-side (new bid on my post, dispute reply, payout settled, rental status change, etc.).
+
+Laravel Echo + Pusher / Reverb is the team's stated direction. Channel layout suggestion:
+- `private-order.{orderId}` — milestone + photo events, scoped to the order's participants.
+- `private-user.{userId}` — notification stream for everything else (folds in marketplace, rentals, gamification claimable, dispute updates).
+
+Frontend wiring (not yet started): an Alova-level adapter that hydrates `useRequest` caches on a matching channel event, plus a thin `useRealtime(channel, handler)` composable. Alova's `useAutoRequest` can carry the polling fallback if a push transport is unavailable on a given network. No frontend work until the channel + event-shape contract lands; flagging here so the frontend team can wire as soon as it does.
 
 ---
 
@@ -228,7 +236,22 @@ Frontend ships a full client-side flow against a fixture in `src/data/rentals-mo
 **Notes:**
 - Status transitions are linear: `pending_payment → confirmed → collected → returned`. `cancelled` is reachable only from `pending_payment` or `confirmed`. `overdue` is a server-computed projection (now > endDate AND status === 'collected'), not a state the user sets.
 - On `returned`, server-side scheduled job refunds the deposit via Paystack and emits a notification.
-- Seller side (list rentals, see active rentals out, claim deposit on damage) is the next phase — endpoints not specified here yet.
+
+**Seller side (new — 2026-06-25):** the seller-rentals dashboard now lives at `/seller/rentals` (list + detail + create/edit form, see `src/pages/seller/rentals/*`). Mock-backed via `useRentalsStore`'s `listForSeller` / `bookingsForSeller` / `bookingsForItem` / `setIncomingStatus` / `claimDeposit` / `createItem` / `updateItem` / `deleteItem` methods. Endpoints needed:
+
+| Endpoint                                       | Purpose                                  | Notes                                                                                                                                                              |
+| ---------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /me/rental-items`                         | Items the authenticated seller owns      | Paginated. Returns `RentalItem[]`. Frontend currently uses a demo fallback to seed-seller-id-001 when the auth user has no matches — strict filter once real.        |
+| `POST /me/rental-items`                        | List a new rental item                   | Body: `CreateRentalItemPayload` (name, description, category, pricePerDay, deposit, minDays, maxDays, imageUrl?). Server stamps `sellerId` from the token.         |
+| `PATCH /me/rental-items/:id`                   | Edit an existing item                    | Body: partial of the create payload. 404 if not owned by the auth seller.                                                                                          |
+| `DELETE /me/rental-items/:id`                  | Delist an item                           | Reject with 409 if there's any `confirmed` / `collected` booking against it; otherwise soft-delete.                                                                |
+| `GET /me/rental-bookings?status=&itemId=`      | Bookings against my items                | Paginated. Filter by status (`active`/`history`) and optionally narrow to a single item. Returns `Rental[]` with `itemSnapshot` for orphan-safe rendering.         |
+| `PATCH /me/rental-bookings/:id/status`         | Seller-side lifecycle transition         | Body: `{ status: 'collected' \| 'returned' }`. Server validates transition (collect → only from confirmed, return → only from collected/overdue).                  |
+| `POST /me/rental-bookings/:id/claim-deposit`   | Claim deposit on damage / no-return      | Closes the booking (`status: cancelled`), records a `depositClaim` ledger entry, refunds nothing to the client. Optional body: `{ reason?: string, photos?: [] }`. |
+
+**Notes (seller side):**
+- `POST /me/rental-bookings/:id/claim-deposit` should emit a notification to the client and surface in their /client/rentals detail so they can dispute via the existing dispute flow.
+- A `GET /me/rental-revenue` aggregate (item-by-item) is nice-to-have for the dashboard's stats strip but not strictly required — the frontend can compute it from the bookings list.
 
 ---
 
