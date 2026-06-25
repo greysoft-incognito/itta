@@ -21,15 +21,21 @@ export default {
           DEFAULT: '#1D9E75',
           light: '#E1F5EE',
         },
+        // Three red-family tokens, semantically distinct — keep them apart,
+        // don't reach for one when you mean another:
+        //   coral  → destructive / error / dispute / warning banners
+        //   sale   → price-down chips on small product cards
+        //   sale-hot → flash-sale banners only; vivid pink-leaning red,
+        //              brighter than `sale` so the hero strap pops above
+        //              the smaller `sale` pills on the same surface.
         coral: {
           DEFAULT: '#E85D4A',
           light: '#FFF0EE',
         },
-        // Discount / sale price surface — used on the product-card discount
-        // pill and any other "money saved" cue.
         sale: {
           DEFAULT: '#EA0834',
           light: '#FEEBEF',
+          hot: '#FF2D55',
         },
         // Soft warm accent used by chips, search bar backdrop, tile bgs, etc.
         warm: '#F4F1EA',

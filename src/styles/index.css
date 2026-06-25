@@ -407,6 +407,18 @@
     --itta-section-gap: 8px;
   }
 
+  /* Floor every form control at 16px on touch devices so iOS Safari
+     doesn't trigger its zoom-in-on-focus behaviour. Decoupled from
+     desktop sizing via the (hover: none) + (pointer: coarse) guard —
+     mouse-only devices keep the original compact text-sm sheets. */
+  @media (hover: none) and (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+
   html,
   body {
     -webkit-font-smoothing: antialiased;

@@ -232,12 +232,10 @@ const saleEndsLabel = computed(() => {
             >
               {{ p.name }}
             </div>
-            <!-- Price in a vivid pink-leaning red — catchier than the standard
-                 sale token used on smaller cards, fits the banner's energy. -->
-            <div
-              class="text-[13px] font-bold mt-0.5 tabular-nums truncate"
-              style="color: #ff2d55"
-            >
+            <!-- `sale-hot` (vivid pink-leaning red) reserved for flash-sale
+                 banners — catchier than the standard `sale` token used on
+                 small product-card pills, fits the banner's energy. -->
+            <div class="text-[13px] font-bold mt-0.5 tabular-nums truncate text-sale-hot">
               <span class="text-[10px] font-bold">{{ formatNairaParts(p.price).symbol }}</span>
               {{ formatNairaParts(p.price).amount }}
             </div>

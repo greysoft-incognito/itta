@@ -241,8 +241,13 @@ function openProduct(id: string) {
          the surface palette rule). Active item's bg-white visually
          bleeds into the right panel since both surfaces are pure
          white sitting flush. -->
+    <!-- iOS Safari has known sticky-jitter on first scroll when the
+         sticky element is also a scroll container. The marketplace-sidebar
+         class (defined in <style scoped>) forces GPU compositing via
+         `transform: translateZ(0)` + `will-change: transform` and enables
+         smooth-scroll on the inner overflow. -->
     <aside
-      class="w-[88px] shrink-0 sticky top-[60px] self-start max-h-[calc(100vh-60px)] overflow-y-auto bg-warm/40"
+      class="marketplace-sidebar w-[88px] shrink-0 sticky top-[60px] self-start max-h-[calc(100vh-60px)] overflow-y-auto bg-warm/40"
     >
       <button
         v-for="c in mainCats"
@@ -444,6 +449,17 @@ function openProduct(id: string) {
 .marquee-rise-leave-to {
   opacity: 0;
   transform: translateY(-100%);
+}
+
+/* iOS Safari sticky workaround. Promoting the sidebar to its own GPU
+   layer (translateZ + will-change) prevents the first-scroll jitter
+   that ships when a `position: sticky` element is also a scroll
+   container. `-webkit-overflow-scrolling: touch` gives the inner
+   overflow native inertia on older iOS builds. */
+.marketplace-sidebar {
+  transform: translateZ(0);
+  will-change: transform;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Coral pulse on cart badge when a line is added. ~600ms total — long
