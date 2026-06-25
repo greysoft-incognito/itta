@@ -49,19 +49,22 @@ const {
   error: submitError,
   onSuccess: onReviewSuccess,
 } = useForm(
-  () =>
-    ordersApi.review(order.value!.id, {
+  () => {
+    const o = order.value;
+    if (!o) throw new Error('Order not loaded');
+    return ordersApi.review(o.id, {
       rating: rating.value,
       body: body.value.trim(),
-      garmentTag: order.value?.title,
+      garmentTag: o.title,
       photos: photoRefs.value.map((ref) => ref.id).filter((id): id is string => Boolean(id)),
-    }),
+    });
+  },
   { immediate: false },
 );
 
 onReviewSuccess(() => {
-  // `order` is guaranteed loaded here (submit is guarded on it).
-  const orderId = order.value!.id;
+  const orderId = order.value?.id;
+  if (!orderId) return;
   // `review-left` (and `order-completed`) are server-awarded authoritative events
   // — the backend grants them on review creation; the client must not POST them.
   // Drop the order-detail cache so it re-fetches with `reviewed: true`.

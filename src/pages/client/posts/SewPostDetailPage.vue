@@ -253,8 +253,7 @@ function confirmAccept(hardStopDate: string) {
           />
           <div
             v-if="v.kind !== 'upload'"
-            class="absolute inset-x-0 bottom-0 px-2.5 py-1.5 text-white"
-            style="background: linear-gradient(transparent, rgba(13, 27, 42, 0.85))"
+            class="absolute inset-x-0 bottom-0 px-2.5 py-1.5 text-white bg-gradient-to-b from-transparent to-navy-1/85"
           >
             <div class="text-[8.5px] font-bold tracking-wider uppercase text-gold">
               Tagged · {{ v.kind }}

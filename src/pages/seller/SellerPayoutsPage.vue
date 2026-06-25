@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Seller payouts. Balance hero + withdraw CTA gated by KYC Tier 2 (BVN +
 // address required for bank payouts). Pending / paid history.
+defineOptions({ name: 'SellerPayoutsPage' });
 import { computed, ref } from 'vue';
 import { useRequest } from '@/services/alova';
 import HeroShell from '@/components/layout/HeroShell.vue';

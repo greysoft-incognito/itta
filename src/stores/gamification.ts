@@ -57,13 +57,11 @@ export const useGamificationStore = defineStore(
     });
 
     const tierDef = computed<TierDef | null>(() => {
-      if (!profile.value || !config.value) return null;
+      const p = profile.value;
+      const c = config.value;
+      if (!p || !c) return null;
 
-      return (
-        tiersForRole(config.value.tiers, profile.value.role).find(
-          (d) => d.key === profile.value!.tierKey,
-        ) ?? null
-      );
+      return tiersForRole(c.tiers, p.role).find((d) => d.key === p.tierKey) ?? null;
     });
 
     const tierProgressInfo = computed<TierProgress | null>(() => {
@@ -78,17 +76,19 @@ export const useGamificationStore = defineStore(
     });
 
     const allQuests = computed<QuestView[]>(() => {
-      if (!profile.value || !config.value) return [];
+      const p = profile.value;
+      const c = config.value;
+      if (!p || !c) return [];
 
-      return questsForRole(config.value.quests, profile.value.role).map((def) => {
-        const pr = profile.value!.questProgress.find((x) => x.questId === def.id);
+      return questsForRole(c.quests, p.role).map((def) => {
+        const pr = p.questProgress.find((x) => x.questId === def.id);
 
         return {
           def,
           count: pr?.count ?? 0,
           completed: pr?.completed ?? false,
           claimed: pr?.claimed ?? false,
-          claimable: profile.value!.claimable.includes(def.id),
+          claimable: p.claimable.includes(def.id),
         };
       });
     });

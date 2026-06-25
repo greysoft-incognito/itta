@@ -4,6 +4,7 @@
 // as the edit form for pending submissions when mounted at the edit route
 // (param :id present): pre-fills from curatorApi.submissionDetail and posts
 // the diff via updateSubmission instead of submit.
+defineOptions({ name: 'CuratorSubmitPage' });
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';

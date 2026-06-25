@@ -464,8 +464,7 @@ function switchTab(key: string) {
        (rent instead of buy). Gold cream gradient to evoke bridal. -->
   <RouterLink
     to="/rentals"
-    class="block section-gap mx-5 rounded-card overflow-hidden relative"
-    style="background: linear-gradient(135deg, #faf3e6, #efd8b3, #c89a5d)"
+    class="block section-gap mx-5 rounded-card overflow-hidden relative bg-gradient-to-br from-[#faf3e6] via-[#efd8b3] to-[#c89a5d]"
   >
     <div class="relative z-10 flex items-center gap-3 px-4 py-4">
       <div

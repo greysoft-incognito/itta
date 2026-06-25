@@ -45,8 +45,9 @@ const stageMap: { stage: MarketplaceOrderStatus; label: string; sub: string }[] 
 ];
 
 function stageReached(s: MarketplaceOrderStatus): boolean {
-  if (!order.value) return false;
-  const idx = stageMap.findIndex((x) => x.stage === order.value!.status);
+  const o = order.value;
+  if (!o) return false;
+  const idx = stageMap.findIndex((x) => x.stage === o.status);
   const target = stageMap.findIndex((x) => x.stage === s);
   return target <= idx;
 }

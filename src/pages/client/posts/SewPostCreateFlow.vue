@@ -460,8 +460,7 @@ const budgetLabel = computed(() =>
               ×
             </button>
             <div
-              class="absolute inset-x-0 bottom-0 px-1.5 py-1 text-white"
-              style="background: linear-gradient(transparent, rgba(13, 27, 42, 0.85))"
+              class="absolute inset-x-0 bottom-0 px-1.5 py-1 text-white bg-gradient-to-b from-transparent to-navy-1/85"
             >
               <div class="text-[8px] font-bold uppercase tracking-wider text-gold">
                 {{ s.kind }}

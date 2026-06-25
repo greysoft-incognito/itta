@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // All submissions by this curator, tabbed by status. Tap any row to see
 // detail (read-only for now; edit lives behind a separate route).
+defineOptions({ name: 'CuratorLibraryPage' });
 import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';

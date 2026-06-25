@@ -40,7 +40,11 @@ const { run: save } = useAdminAction(
 // Takedown only applies to content-bearing targets.
 const CONTENT_TYPES = new Set(['sew-post', 'review']);
 const { run: takedown } = useAdminAction(
-  () => adminApi.takedown(report.value!.targetType, report.value!.targetId, 'Report actioned'),
+  () => {
+    const r = report.value;
+    if (!r) throw new Error('Report not loaded');
+    return adminApi.takedown(r.targetType, r.targetId, 'Report actioned');
+  },
   'Content taken down',
   reload,
 );

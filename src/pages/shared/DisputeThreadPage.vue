@@ -55,7 +55,11 @@ const {
   onSuccess: onPostReplySuccess,
   onError: onPostReplyError,
 } = useRequest(
-  (body: string, photos?: string[]) => disputesApi.post(dispute.value!.id, body, photos),
+  (body: string, photos?: string[]) => {
+    const id = dispute.value?.id;
+    if (!id) throw new Error('Dispute not loaded');
+    return disputesApi.post(id, body, photos);
+  },
   { immediate: false },
 );
 

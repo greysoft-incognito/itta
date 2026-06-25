@@ -2,6 +2,7 @@
 // Designer registry: search the dropdown the submit form draws from, add
 // new entries inline. Designers are attribution metadata only (not Itta
 // platform users) — see types/domain.ts FashionDesigner.
+defineOptions({ name: 'CuratorDesignersPage' });
 import { computed, ref, watch } from 'vue';
 import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';

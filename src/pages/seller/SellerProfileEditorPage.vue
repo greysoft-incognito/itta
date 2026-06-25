@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Seller profile dashboard. Performance + listings + payouts strips, inline
 // AccountSwitcher + VerifiedBadge next to the name.
+defineOptions({ name: 'SellerProfileEditorPage' });
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';

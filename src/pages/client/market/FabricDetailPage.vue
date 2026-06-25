@@ -139,8 +139,7 @@ function confirmShip() {
         :style="{ background: fabric.swatch }"
       />
       <div
-        class="absolute inset-x-0 bottom-0 px-5 pb-5 text-white z-10"
-        style="background: linear-gradient(transparent, rgba(13, 27, 42, 0.8))"
+        class="absolute inset-x-0 bottom-0 px-5 pb-5 text-white z-10 bg-gradient-to-b from-transparent to-navy-1/80"
       >
         <div
           class="inline-block text-[9px] font-bold tracking-wider bg-white/20 backdrop-blur px-2 py-0.5 rounded-md uppercase"
