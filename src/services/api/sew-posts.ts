@@ -80,4 +80,9 @@ export const sewPostsApi = {
     alova.Patch<SewPost, ApiResponse<SewPost>>(`/sew-posts/${id}/close`, undefined, {
       transform: (res) => res.data,
     }),
+
+  // Owner-only delete. Backend should 403 if the caller isn't the post's
+  // client, and 409 if there are accepted bids / an active order against
+  // the post (close it first). See BACKEND_TODO §8.i.
+  delete: (id: string) => alova.Delete<void>(`/sew-posts/${id}`),
 };

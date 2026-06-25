@@ -130,6 +130,37 @@ onAcceptSuccess(({ data: result }) => {
 });
 onAcceptError(() => ui.toast('Could not accept the bid', 'error'));
 
+// Owner-only delete. The endpoint 403s if the caller isn't the post's client
+// and 409 if there are accepted bids / active orders (BACKEND_TODO §8.i).
+// On success, route back to the My-requests list rather than leaving the user
+// on a 404 page.
+const {
+  loading: deleting,
+  send: sendDelete,
+  onSuccess: onDeleteSuccess,
+  onError: onDeleteError,
+} = useRequest((id: string) => sewPostsApi.delete(id), { immediate: false });
+
+onDeleteSuccess(() => {
+  ui.toast('Request deleted', 'info');
+  void router.replace('/client/my-requests');
+});
+onDeleteError(({ error }) => {
+  ui.toast(error?.message || 'Could not delete the request', 'error');
+});
+
+function deletePost() {
+  if (!post.value || deleting.value) return;
+  if (
+    !confirm(
+      `Delete this request? Tailors won't see it any more and bids will be withdrawn. This can't be undone.`,
+    )
+  ) {
+    return;
+  }
+  void sendDelete(post.value.id);
+}
+
 function confirmAccept(hardStopDate: string) {
   if (!pendingBid.value) return;
   void sendAccept(pendingBid.value.id, hardStopDate);
@@ -369,6 +400,20 @@ function confirmAccept(hardStopDate: string) {
           </div>
         </li>
       </ul>
+
+      <!-- Owner-only destructive action. Quiet footer placement so it doesn't
+           compete with the manage-bids workflow above. Confirmation prompt
+           lives in the handler. -->
+      <div class="mt-6 pt-4 border-t border-line/50 flex justify-center">
+        <button
+          type="button"
+          class="text-[12px] font-bold text-coral hover:underline disabled:opacity-50"
+          :disabled="deleting"
+          @click="deletePost"
+        >
+          {{ deleting ? 'Deleting…' : 'Delete this request' }}
+        </button>
+      </div>
     </section>
 
     <!-- ── Read-only inspiration view (non-owner) ── -->

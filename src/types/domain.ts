@@ -565,6 +565,11 @@ export interface SewPost {
   bidGates?: BidGateSpec;
   /** Audience tag, drives Client content-gender filtering. Unset = unisex. */
   targetGender?: TargetGender;
+  /** ISO timestamp set when the client closes the post (no longer accepting
+   *  bids). Absent = still active. Server populates via
+   *  `PATCH /sew-posts/:id/close`. Frontend uses presence/absence to drive
+   *  the Active vs Completed tabs on the user's "My requests" page. */
+  closedAt?: string;
 }
 
 /** Client-defined eligibility gates. All optional, unset = no restriction. */

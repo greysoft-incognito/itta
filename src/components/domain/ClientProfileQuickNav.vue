@@ -48,12 +48,12 @@ const measurementsMissing = () =>
       </span>
       <span class="home-nav-label">Wishlist</span>
     </RouterLink>
-    <RouterLink to="/client/posts" class="home-nav-tile" aria-label="Your sew posts">
+    <RouterLink to="/client/my-requests" class="home-nav-tile" aria-label="Your sew requests">
       <span class="home-nav-icon bg-teal-light text-teal relative">
         <IconMessage :size="20" />
         <NavCountBadge :count="postCount" tone="navy" />
       </span>
-      <span class="home-nav-label">Posts</span>
+      <span class="home-nav-label">My requests</span>
     </RouterLink>
     <RouterLink
       to="/client/profile/measurements"

@@ -206,7 +206,7 @@ const routes: RouteRecordRaw[] = [
         name: 'client.sew-request',
         component: () => import('@/pages/client/sew-request/SewRequestFlow.vue'),
       },
-      // Client's own sew posts (browse + create)
+      // The public sew-posts feed (browse all posts other clients have made).
       {
         path: 'posts',
         name: 'client.posts',
@@ -216,6 +216,13 @@ const routes: RouteRecordRaw[] = [
         path: 'posts/new',
         name: 'client.posts.new',
         component: () => import('@/pages/client/posts/SewPostCreateFlow.vue'),
+      },
+      // Client's own sew posts as "My requests" — active vs completed tabs.
+      // Linked from the profile quick-nav tile.
+      {
+        path: 'my-requests',
+        name: 'client.my-requests',
+        component: () => import('@/pages/client/posts/MyRequestsPage.vue'),
       },
       {
         path: 'posts/:id',

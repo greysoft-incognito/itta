@@ -306,6 +306,22 @@ Authoritative-event rule: events that confer XP/coins for irreversible actions (
 
 ---
 
+### 8.i Sew-post lifecycle: `closedAt` field + DELETE endpoint (new — 2026-06-25)
+
+The frontend ships the client's own "My requests" page at `/client/my-requests` with Active vs Completed tabs ([MyRequestsPage.vue](src/pages/client/posts/MyRequestsPage.vue)). The split is driven by `SewPost.closedAt: string | undefined` — present means closed (Completed tab), absent means open (Active tab). The type field is declared on the frontend now but the backend must populate it.
+
+| Endpoint                          | Purpose                                  | Notes                                                                                                                                                                                                                                            |
+| --------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PATCH /sew-posts/:id/close`      | Already exists — should set `closedAt`   | Return the post with `closedAt: <now ISO>` so the frontend's tab split flips immediately. Today the endpoint exists but the field isn't projected.                                                                                                |
+| `GET /sew-posts/:id` + index/mine | Include `closedAt` on all responses      | Optional. Absent = active. The frontend treats it as the single source of truth — no separate `status` enum needed.                                                                                                                              |
+| `DELETE /sew-posts/:id`           | Owner-only delete (new — wired today)    | Wired at `sewPostsApi.delete`. UI: owner-only "Delete this request" button at the bottom of [SewPostDetailPage.vue](src/pages/client/posts/SewPostDetailPage.vue). Server should 403 if caller isn't the post's client; 409 if any bid is `accepted` OR an order has been created from the post. |
+
+**Notes:**
+- A delete cascades: outstanding `pending`/`shortlisted` bids withdraw automatically; tailors who bid get a notification ("Request was deleted — bid withdrawn"). Accepted bids should block the delete (force the client to dispute or fulfil first).
+- Once `DELETE` ships, drop the BACKEND_TODO comment in `src/services/api/sew-posts.ts` (look for "§8.i").
+
+---
+
 ### 8.j Creator → Tailor rename — backend coordination (new — 2026-06-25)
 
 Frontend has rebranded "Creator" → "Tailor" across the visible surface (UI strings, route paths `/creator/*` → `/tailor/*` with backward-compat redirects, file names, TypeScript interface names: `Creator` → `Tailor`, `CreatorType` → `TailorType`, API client objects: `creatorsApi` → `tailorsApi`). What the backend still owns and needs to flip:
