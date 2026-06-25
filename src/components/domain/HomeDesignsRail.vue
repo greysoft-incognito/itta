@@ -30,7 +30,7 @@ defineEmits<{
       <h2 class="itta-section-title">{{ title }}</h2>
       <RouterLink :to="link" class="itta-section-link">{{ linkLabel }}</RouterLink>
     </div>
-    <div class="flex gap-3 px-5 overflow-x-auto no-scrollbar stagger">
+    <div class="flex gap-3 px-5 overflow-x-auto no-scrollbar">
       <template v-if="loading && !designs.length">
         <DesignCardSkeleton v-for="i in 4" :key="`${keyPrefix}-sk-${i}`" />
       </template>

@@ -243,17 +243,8 @@ const heroForTab = computed(() => {
 // trumps a tab-level category (sub is the more specific filter).
 const effectiveCategory = computed(() => activeSub.value || activeTabDef.value.category);
 
-// Track the previous tab's index so the transition can pick a direction —
-// swiping to a right-side tab slides the new body in from the right; to a
-// left-side tab, from the left. Subtle, but matches the user mental model
-// of "moving along the tab row".
-const prevTabIndex = ref(0);
-const slideDirection = ref<'left' | 'right'>('right');
 function switchTab(key: string) {
-  const nextIndex = HOME_TABS.findIndex((t) => t.key === key);
-  if (nextIndex === -1 || key === activeTab.value) return;
-  slideDirection.value = nextIndex > prevTabIndex.value ? 'right' : 'left';
-  prevTabIndex.value = nextIndex;
+  if (key === activeTab.value) return;
   activeTab.value = key;
   // Reset the sub-pill so the new section opens to "All" rather than
   // carrying over the previous tab's selection.
@@ -271,15 +262,9 @@ function switchTab(key: string) {
     @search="goToSearch"
   />
 
-  <!-- Tab body with a slide transition on switch. The keyed wrapper makes
-       Vue treat each tab as a fresh mount, so the transition runs every
-       time activeTab changes. Direction picked from slideDirection so the
-       new body slides in from the side of the chip you tapped. -->
-  <Transition
-    :name="slideDirection === 'right' ? 'tab-slide-right' : 'tab-slide-left'"
-    mode="out-in"
-  >
-    <div :key="activeTab">
+  <!-- Tab body. Keyed wrapper makes Vue mount the new tab fresh on switch;
+       no transition — instant swap. -->
+  <div :key="activeTab">
       <!-- Category-tab body: hero + filled sub-pill row + product feed.
            Sub-pills only render for kind-level tabs (they're the only
            ones with a meaningful secondary axis). Sub-category tabs
@@ -365,21 +350,5 @@ function switchTab(key: string) {
         <HomeExplore title="More to love" />
       </template>
     </div>
-  </Transition>
 </template>
 
-<style scoped>
-/* Pure linear slide for tab switches — no opacity fade, just translate.
-   Direction is set by slideDirection (tap a chip to the right → new body
-   slides in from the right; left chip → from the left). */
-.tab-slide-right-enter-active,
-.tab-slide-right-leave-active,
-.tab-slide-left-enter-active,
-.tab-slide-left-leave-active {
-  transition: transform 0.22s linear;
-}
-.tab-slide-right-enter-from { transform: translateX(100%); }
-.tab-slide-right-leave-to   { transform: translateX(-100%); }
-.tab-slide-left-enter-from  { transform: translateX(-100%); }
-.tab-slide-left-leave-to    { transform: translateX(100%); }
-</style>

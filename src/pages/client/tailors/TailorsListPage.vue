@@ -64,7 +64,7 @@ function open(id: string) {
       title="No tailors yet"
       body="As tailors and designers join Itta, they'll show up here. Check back soon."
     />
-    <div v-else class="grid grid-cols-2 gap-3 stagger">
+    <div v-else class="grid grid-cols-2 gap-3">
       <TailorCard
         v-for="c in tailors"
         :key="c.id"

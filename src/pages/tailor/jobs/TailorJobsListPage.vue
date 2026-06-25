@@ -68,7 +68,7 @@ const tabs = [
           : 'Finished jobs will appear here once delivered.'
       "
     />
-    <div v-else class="stagger">
+    <div v-else>
       <OrderCard v-for="o in filtered" :key="o.id" :order="o" @click="open(o.id)" />
     </div>
   </section>

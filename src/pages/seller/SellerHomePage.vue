@@ -73,7 +73,7 @@ const initials = computed(() =>
         ]"
         aria-label="Notifications"
       >
-        <IconBell :size="16" :class="dark ? 'text-navy-1' : 'text-white'" />
+        <IconBell :size="22" :class="dark ? 'text-navy-1' : 'text-white'" />
         <NavCountBadge :count="unread" tone="coral" />
       </RouterLink>
       <RouterLink

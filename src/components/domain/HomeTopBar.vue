@@ -25,7 +25,7 @@ const unread = computed(() => unreadRes.value?.unread ?? 0);
       class="relative w-9 h-9 grid place-items-center text-navy-1 hover:text-gold-dark transition-colors"
       aria-label="Notifications"
     >
-      <IconBell :size="18" />
+      <IconBell :size="24" />
       <NavCountBadge :count="unread" tone="coral" />
     </RouterLink>
   </header>

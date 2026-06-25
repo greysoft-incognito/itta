@@ -15,21 +15,20 @@ const items: NavItem[] = [
 // bottom for a contextual <BottomActionBar>. Path-equality match.
 const route = useRoute();
 const isRoot = computed(() => items.some((i) => i.to === route.path));
-
-// KeepAlive cache for the root tabs only — switching between Home / Posts /
-// Orders / Profile preserves scroll position, fetched lists, and form state
-// instead of re-mounting + re-fetching every time. Detail/sub-pages aren't
-// in the include list so they mount fresh on each visit (important because
-// /client/orders/:id with different ids would otherwise share a cached
-// instance with the wrong data).
-const KEEP_ALIVE_ROOTS = ['HomePage', 'SewPostsListPage', 'OrdersPage', 'ClientProfilePage'];
 </script>
 
 <template>
   <div class="min-h-screen pb-[88px]">
-    <RouterView v-slot="{ Component }">
-      <KeepAlive :include="KEEP_ALIVE_ROOTS">
-        <component :is="Component" />
+    <!-- Cache every visited URL so navigating away and back preserves scroll,
+         fetched lists, and form state. Keyed by `route.fullPath` so distinct
+         URLs (e.g. /client/orders/abc vs /client/orders/xyz) each get their
+         own cached instance. Max 20 bounds memory.
+         The fade transition only fires for root-tab navigation (Home / Posts
+         / Market / Orders / Profile) — sub-pages mount instantly with no
+         transition, matching native app feel. -->
+    <RouterView v-slot="{ Component, route }">
+      <KeepAlive :max="20">
+        <component :is="Component" :key="route.fullPath" />
       </KeepAlive>
     </RouterView>
     <BottomNav v-if="isRoot" :items="items" />

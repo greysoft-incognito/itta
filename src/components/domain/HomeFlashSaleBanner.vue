@@ -193,13 +193,13 @@ const saleEndsLabel = computed(() => {
          and image swap, no layout jump. -->
     <div
       v-if="loading || products.length"
-      class="relative z-10 pb-2.5 px-3 flex gap-2 overflow-x-auto no-scrollbar"
+      class="relative z-10 pb-2.5 px-3 flex gap-1 overflow-x-auto no-scrollbar"
     >
       <template v-if="loading && !products.length">
         <div
           v-for="i in 3"
           :key="`sk-${i}`"
-          class="shrink-0 w-[44%] bg-white rounded-2xl flex items-center gap-2 p-2 min-w-0"
+          class="shrink-0 w-[44%] bg-white rounded-lg flex items-center gap-1.5 p-1 min-w-0"
         >
           <AppSkeleton w="w-12" h="h-12" rounded="md" />
           <div class="flex-1 min-w-0">
@@ -212,7 +212,7 @@ const saleEndsLabel = computed(() => {
         <div
           v-for="p in products"
           :key="p.id"
-          class="shrink-0 w-[44%] bg-white rounded-2xl flex items-center gap-2 p-2 min-w-0"
+          class="shrink-0 w-[44%] bg-white rounded-lg flex items-center gap-1.5 p-1 min-w-0"
         >
           <div class="w-12 h-12 rounded-lg bg-warm overflow-hidden shrink-0">
             <img

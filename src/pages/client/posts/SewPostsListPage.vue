@@ -111,7 +111,7 @@ function createNew() {
     >
       <button class="text-sm font-bold text-navy-1" @click="createNew">Create a post →</button>
     </AppEmptyState>
-    <div v-else class="stagger">
+    <div v-else>
       <SewPostCard v-for="p in posts" :key="p.id" :post="p" variant="flat" @click="open(p.id)" />
     </div>
     <div v-if="fetching && posts.length" class="py-4 text-center text-xs text-ink-3">

@@ -152,7 +152,7 @@ function viewCreator() {
       <div v-if="!designs.length" class="text-center text-ink-3 text-sm py-10">
         No designs in this catalog yet.
       </div>
-      <div class="grid grid-cols-2 gap-3 stagger">
+      <div class="grid grid-cols-2 gap-3">
         <div v-for="d in designs" :key="d.id" class="design-cell" @click="openDesign(d.id)">
           <DesignCard :design="d" class="!w-full !h-[260px]" />
         </div>

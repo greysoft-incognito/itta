@@ -110,7 +110,7 @@ const tabs = [
       title="No designs saved yet"
       body="Tap the heart on any design to save it here for inspiration or to share with a tailor later."
     />
-    <div v-else class="grid grid-cols-2 gap-3 stagger">
+    <div v-else class="grid grid-cols-2 gap-3">
       <div v-for="d in savedDesigns" :key="d.id" class="cursor-pointer" @click="openDesign(d.id)">
         <DesignCard
           :design="d"
@@ -129,7 +129,7 @@ const tabs = [
       title="No fabrics saved yet"
       body="Browse the marketplace and bookmark fabrics you might want to send to your tailor."
     />
-    <div v-else class="grid grid-cols-2 gap-2.5 stagger">
+    <div v-else class="grid grid-cols-2 gap-2.5">
       <article
         v-for="f in savedFabrics"
         :key="f.id"
@@ -166,7 +166,7 @@ const tabs = [
       title="No tailors followed"
       body="Follow tailors whose work you love, you'll see updates from them and they'll surface first when you search."
     />
-    <div v-else class="grid grid-cols-2 gap-3 stagger">
+    <div v-else class="grid grid-cols-2 gap-3">
       <TailorCard
         v-for="f in savedCreators"
         :key="f.id"

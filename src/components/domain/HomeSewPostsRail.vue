@@ -23,7 +23,7 @@ defineEmits<{
       <h2 class="itta-section-title">See what people are asking for</h2>
       <RouterLink to="/client/posts" class="itta-section-link">View all ›</RouterLink>
     </div>
-    <div class="flex gap-3 px-5 overflow-x-auto no-scrollbar stagger">
+    <div class="flex gap-3 px-5 overflow-x-auto no-scrollbar">
       <template v-if="loading && !posts.length">
         <div v-for="i in 3" :key="`ss-${i}`" class="w-[85%] shrink-0">
           <SewPostCardSkeleton variant="quote" />

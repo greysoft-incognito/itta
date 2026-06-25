@@ -88,7 +88,7 @@ const completedThisMonth = computed(() => 12);
       >
         <svg
           viewBox="0 0 24 24"
-          :class="['w-4 h-4 fill-none', dark ? 'stroke-navy-1' : 'stroke-white']"
+          :class="['w-6 h-6 fill-none', dark ? 'stroke-navy-1' : 'stroke-white']"
           stroke-width="2"
           stroke-linecap="round"
         >

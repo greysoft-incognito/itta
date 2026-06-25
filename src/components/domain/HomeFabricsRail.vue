@@ -20,7 +20,7 @@ defineEmits<{
       <h2 class="itta-section-title">Fresh fabrics</h2>
       <RouterLink to="/marketplace" class="itta-section-link">Shop all ›</RouterLink>
     </div>
-    <div class="flex gap-2.5 px-5 overflow-x-auto no-scrollbar stagger">
+    <div class="flex gap-1.5 px-5 overflow-x-auto no-scrollbar">
       <template v-if="loading && !fabrics.length">
         <article v-for="i in 5" :key="`fs-${i}`" class="w-[110px] flex-shrink-0">
           <AppSkeleton w="w-[110px]" h="h-[110px]" rounded="lg" />

@@ -114,7 +114,7 @@ function goToOrder(id: string) {
             : 'Disputes only show up if something goes wrong with an active order.'
       "
     />
-    <div v-else class="stagger">
+    <div v-else>
       <OrderCard v-for="o in filtered" :key="o.id" :order="o" @click="goToOrder(o.id)" />
     </div>
   </section>

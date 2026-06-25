@@ -157,7 +157,7 @@ function goCreate(kind: 'catalog' | 'design') {
   <!-- Designs -->
   <section v-else class="px-5 py-4 bg-white">
     <div v-if="!myDesigns.length" class="text-center text-ink-3 text-sm py-8">No designs yet.</div>
-    <div v-else class="grid grid-cols-2 gap-3 stagger">
+    <div v-else class="grid grid-cols-2 gap-3">
       <article
         v-for="d in myDesigns"
         :key="d.id"

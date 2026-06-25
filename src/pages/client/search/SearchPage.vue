@@ -173,7 +173,7 @@ const tabs = [
       <div v-if="!tailors.length" class="text-center text-ink-3 text-sm py-8">
         No tailors match.
       </div>
-      <div v-else class="grid grid-cols-2 gap-3 stagger">
+      <div v-else class="grid grid-cols-2 gap-3">
         <TailorCard
           v-for="f in tailors"
           :key="f.id"
@@ -189,7 +189,7 @@ const tabs = [
       <div v-if="!designs.length" class="text-center text-ink-3 text-sm py-8">
         No designs match.
       </div>
-      <div v-else class="grid grid-cols-2 gap-3 stagger">
+      <div v-else class="grid grid-cols-2 gap-3">
         <div v-for="d in designs" :key="d.id" class="cursor-pointer" @click="goToDesign(d.id)">
           <DesignCard :design="d" class="!w-full !h-[260px]" />
         </div>
@@ -201,7 +201,7 @@ const tabs = [
       <div v-if="!fabrics.length" class="text-center text-ink-3 text-sm py-8">
         No fabrics match.
       </div>
-      <div v-else class="grid grid-cols-2 gap-2.5 stagger">
+      <div v-else class="grid grid-cols-2 gap-2.5">
         <article
           v-for="f in fabrics"
           :key="f.id"

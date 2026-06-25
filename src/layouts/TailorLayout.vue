@@ -18,25 +18,15 @@ const items: NavItem[] = [
 // under whichever one is rendered.
 const route = useRoute();
 const isRoot = computed(() => items.some((i) => i.to === route.path));
-
-// KeepAlive cache for the root tabs only — switching between Home / Requests
-// / Jobs / Listings / Profile preserves scroll position, fetched lists, and
-// form state instead of re-mounting + re-fetching every time. Detail/sub-
-// pages aren't in the include list so they mount fresh on each visit.
-const KEEP_ALIVE_ROOTS = [
-  'TailorHomePage',
-  'TailorRequestsListPage',
-  'TailorJobsListPage',
-  'TailorListingsPage',
-  'TailorProfileEditorPage',
-];
 </script>
 
 <template>
   <div class="min-h-screen pb-[88px]">
-    <RouterView v-slot="{ Component }">
-      <KeepAlive :include="KEEP_ALIVE_ROOTS">
-        <component :is="Component" />
+    <!-- Cache every visited URL — see ClientLayout for rationale. Fade
+         transition only for root-tab navigation. -->
+    <RouterView v-slot="{ Component, route }">
+      <KeepAlive :max="20">
+        <component :is="Component" :key="route.fullPath" />
       </KeepAlive>
     </RouterView>
     <BottomNav v-if="isRoot" :items="items" />

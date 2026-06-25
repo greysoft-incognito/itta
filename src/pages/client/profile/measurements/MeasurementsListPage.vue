@@ -88,7 +88,7 @@ async function createProfile() {
     </button>
   </AppEmptyState>
 
-  <section v-else class="px-5 grid gap-2.5 pb-8 stagger bg-white">
+  <section v-else class="px-5 grid gap-2.5 pb-8>bg-white">
     <MeasurementProfileCard
       v-for="p in store.profiles"
       :key="p.id"

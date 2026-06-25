@@ -325,7 +325,7 @@ function stars(n: number) {
       <div v-if="!portfolio.length" class="text-center text-ink-3 text-sm py-10">
         No portfolio yet.
       </div>
-      <div v-else class="grid grid-cols-2 gap-2.5 px-5 stagger">
+      <div v-else class="grid grid-cols-2 gap-2.5 px-5">
         <article
           v-for="p in portfolio"
           :key="p.id"
@@ -363,7 +363,7 @@ function stars(n: number) {
       >
         No catalogs yet.
       </div>
-      <div class="grid gap-2.5 px-5 stagger">
+      <div class="grid gap-2.5 px-5">
         <CatalogCard
           v-for="c in tailor.catalogs ?? []"
           :key="c.id"

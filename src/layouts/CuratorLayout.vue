@@ -12,23 +12,15 @@ const items: NavItem[] = [
 
 const route = useRoute();
 const isRoot = computed(() => items.some((i) => i.to === route.path));
-
-// KeepAlive cache for the root tabs only — switching between tabs preserves
-// scroll, fetched lists, and form state. Detail/sub-pages aren't included so
-// they mount fresh on each visit.
-const KEEP_ALIVE_ROOTS = [
-  'CuratorHomePage',
-  'CuratorSubmitPage',
-  'CuratorLibraryPage',
-  'CuratorDesignersPage',
-];
 </script>
 
 <template>
   <div class="min-h-screen pb-[88px]">
-    <RouterView v-slot="{ Component }">
-      <KeepAlive :include="KEEP_ALIVE_ROOTS">
-        <component :is="Component" />
+    <!-- Cache every visited URL — see ClientLayout for rationale. Fade
+         transition only for root-tab navigation. -->
+    <RouterView v-slot="{ Component, route }">
+      <KeepAlive :max="20">
+        <component :is="Component" :key="route.fullPath" />
       </KeepAlive>
     </RouterView>
     <BottomNav v-if="isRoot" :items="items" />
