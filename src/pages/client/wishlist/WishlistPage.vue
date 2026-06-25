@@ -4,30 +4,30 @@ import { useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
-import CreatorCard from '@/components/domain/CreatorCard.vue';
+import TailorCard from '@/components/domain/TailorCard.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import DesignCardSkeleton from '@/components/skeletons/DesignCardSkeleton.vue';
-import CreatorCardSkeleton from '@/components/skeletons/CreatorCardSkeleton.vue';
+import TailorCardSkeleton from '@/components/skeletons/TailorCardSkeleton.vue';
 import FabricCardSkeleton from '@/components/skeletons/FabricCardSkeleton.vue';
 import { useWishlistStore } from '@/stores/wishlist';
 import { designsApi } from '@/services/api/designs';
 import { fabricsApi } from '@/services/api/fabrics';
-import { creatorsApi } from '@/services/api/creators';
+import { tailorsApi } from '@/services/api/tailors';
 import { formatNaira } from '@/utils/format';
 import { squareImage } from '@/utils/images';
-import type { Design, Fabric, Creator } from '@/types/domain';
+import type { Design, Fabric, Tailor } from '@/types/domain';
 
 const router = useRouter();
 const wishlist = useWishlistStore();
 
-const tab = ref<'designs' | 'fabrics' | 'creators'>('designs');
+const tab = ref<'designs' | 'fabrics' | 'tailors'>('designs');
 
 // Saved designs/fabrics come from the auth user's server-side saved lists. These
 // are bounded views (a wishlist isn't an infinite feed), so Pattern S: a bounded
 // `useRequest` with a generous `perPage`, then unwrap the paginated envelope via a
-// computed. Creators have no `/me/saved` endpoint, so they stay client-filtered
-// against the local wishlist store off `creatorsApi.list()`.
+// computed. Tailors have no `/me/saved` endpoint, so they stay client-filtered
+// against the local wishlist store off `tailorsApi.list()`.
 const { data: savedDesignsRes, loading: loadingDesigns } = useRequest(
   () => designsApi.saved({ perPage: 50 }),
   { immediate: true },
@@ -37,7 +37,7 @@ const { data: savedFabricsRes, loading: loadingFabrics } = useRequest(
   { immediate: true },
 );
 const { data: allCreatorsRes, loading: loadingCreators } = useRequest(
-  () => creatorsApi.list({ perPage: 50 }),
+  () => tailorsApi.list({ perPage: 50 }),
   { immediate: true },
 );
 
@@ -47,14 +47,14 @@ const loading = computed(
 
 const savedDesigns = computed<Design[]>(() => savedDesignsRes.value?.data ?? []);
 const savedFabrics = computed<Fabric[]>(() => savedFabricsRes.value?.data ?? []);
-const savedCreators = computed<Creator[]>(() =>
-  (allCreatorsRes.value?.data ?? []).filter((f) => wishlist.creators.includes(f.id)),
+const savedCreators = computed<Tailor[]>(() =>
+  (allCreatorsRes.value?.data ?? []).filter((f) => wishlist.tailors.includes(f.id)),
 );
 
 const counts = computed(() => ({
   designs: savedDesigns.value.length,
   fabrics: savedFabrics.value.length,
-  creators: savedCreators.value.length,
+  tailors: savedCreators.value.length,
 }));
 
 function openDesign(id: string) {
@@ -65,13 +65,13 @@ function openFabric(listingId?: string) {
   if (listingId) void router.push(`/marketplace/${listingId}`);
 }
 function openCreator(id: string) {
-  void router.push(`/creators/${id}`);
+  void router.push(`/tailors/${id}`);
 }
 
 const tabs = [
   { key: 'designs' as const, label: 'Designs' },
   { key: 'fabrics' as const, label: 'Fabrics' },
-  { key: 'creators' as const, label: 'Creators' },
+  { key: 'tailors' as const, label: 'Tailors' },
 ];
 </script>
 
@@ -98,7 +98,7 @@ const tabs = [
       <FabricCardSkeleton v-for="i in 4" :key="i" />
     </div>
     <div v-else class="grid grid-cols-2 gap-3">
-      <CreatorCardSkeleton v-for="i in 4" :key="i" />
+      <TailorCardSkeleton v-for="i in 4" :key="i" />
     </div>
   </section>
 
@@ -108,7 +108,7 @@ const tabs = [
       v-if="!savedDesigns.length"
       icon="wishlist"
       title="No designs saved yet"
-      body="Tap the heart on any design to save it here for inspiration or to share with a creator later."
+      body="Tap the heart on any design to save it here for inspiration or to share with a tailor later."
     />
     <div v-else class="grid grid-cols-2 gap-3 stagger">
       <div v-for="d in savedDesigns" :key="d.id" class="cursor-pointer" @click="openDesign(d.id)">
@@ -127,7 +127,7 @@ const tabs = [
       v-if="!savedFabrics.length"
       icon="fabric"
       title="No fabrics saved yet"
-      body="Browse the marketplace and bookmark fabrics you might want to send to your creator."
+      body="Browse the marketplace and bookmark fabrics you might want to send to your tailor."
     />
     <div v-else class="grid grid-cols-2 gap-2.5 stagger">
       <article
@@ -158,19 +158,19 @@ const tabs = [
     </div>
   </section>
 
-  <!-- Creators -->
+  <!-- Tailors -->
   <section v-else class="px-5 py-4 bg-white">
     <AppEmptyState
       v-if="!savedCreators.length"
       icon="wishlist"
-      title="No creators followed"
-      body="Follow creators whose work you love, you'll see updates from them and they'll surface first when you search."
+      title="No tailors followed"
+      body="Follow tailors whose work you love, you'll see updates from them and they'll surface first when you search."
     />
     <div v-else class="grid grid-cols-2 gap-3 stagger">
-      <CreatorCard
+      <TailorCard
         v-for="f in savedCreators"
         :key="f.id"
-        :creator="f"
+        :tailor="f"
         class="!w-full"
         @click="openCreator(f.id)"
       />

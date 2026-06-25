@@ -108,7 +108,7 @@ function date(iso: string): string {
         </div>
       </div>
 
-      <!-- Accounts (multi-account: client + creator) -->
+      <!-- Accounts (multi-account: client + tailor) -->
       <div class="bg-white border border-line rounded-card p-4 mb-4">
         <div class="text-[11px] font-bold text-ink-3 uppercase tracking-wider mb-3">
           Accounts <span class="text-ink-3/60">({{ user.accounts.length }})</span>

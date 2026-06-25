@@ -15,7 +15,7 @@ const ui = useUiStore();
 const { busy: starting, checkout } = usePaystackCheckout();
 
 const isCreator = computed(() => auth.role === 'creator');
-const audience = computed(() => (isCreator.value ? 'Creators' : 'Clients'));
+const audience = computed(() => (isCreator.value ? 'Tailors' : 'Clients'));
 
 // Live plans + the caller's subscriptions.
 const { data: plans, loading } = useRequest(() => subscriptionsApi.plans(), {

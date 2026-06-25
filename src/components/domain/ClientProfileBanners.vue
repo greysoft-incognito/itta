@@ -60,7 +60,7 @@ withDefaults(defineProps<Props>(), {
     <div class="flex-1 min-w-0">
       <div class="text-sm font-bold text-ink-1">Try Itta Plus</div>
       <div class="text-[11px] text-ink-3 mt-0.5">
-        Premium designs, priority creators, lower fees.
+        Premium designs, priority tailors, lower fees.
       </div>
     </div>
     <span class="text-[10px] font-bold text-gold-dark">›</span>
@@ -118,7 +118,7 @@ withDefaults(defineProps<Props>(), {
     <div class="flex-1 min-w-0">
       <div class="text-sm font-bold text-ink-1">Shortlisted bids</div>
       <div class="text-[11px] text-ink-3 mt-0.5">
-        {{ shortlistedCount }} creator{{ shortlistedCount === 1 ? '' : 's' }} you're chatting with
+        {{ shortlistedCount }} tailor{{ shortlistedCount === 1 ? '' : 's' }} you're chatting with
       </div>
     </div>
     <span class="text-[10px] font-bold bg-gold text-navy-1 px-2 py-0.5 rounded-md tabular-nums">

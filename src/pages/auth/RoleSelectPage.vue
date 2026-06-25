@@ -83,7 +83,7 @@ function next() {
             <div class="flex-1 min-w-0">
               <div class="font-display text-xl font-bold text-ink-1">I'm a Client</div>
               <p class="text-[13px] text-ink-2 mt-1 leading-relaxed">
-                I want custom clothes made. I'll save my measurements and find creators.
+                I want custom clothes made. I'll save my measurements and find tailors.
               </p>
             </div>
             <span
@@ -133,7 +133,7 @@ function next() {
               </svg>
             </div>
             <div class="flex-1 min-w-0">
-              <div class="font-display text-xl font-bold text-ink-1">I'm a Creator</div>
+              <div class="font-display text-xl font-bold text-ink-1">I'm a Tailor</div>
               <p class="text-[13px] text-ink-2 mt-1 leading-relaxed">
                 I'm a tailor or designer. I want jobs, a portfolio, and a way to manage orders.
               </p>

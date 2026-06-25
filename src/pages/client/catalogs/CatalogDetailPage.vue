@@ -8,7 +8,7 @@ import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppBadge from '@/components/ui/AppBadge.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import { catalogsApi } from '@/services/api/catalogs';
-import { creatorsApi } from '@/services/api/creators';
+import { tailorsApi } from '@/services/api/tailors';
 import { designsApi } from '@/services/api/designs';
 import { landscapeImage } from '@/utils/images';
 import { filterByContentPref } from '@/utils/content-pref';
@@ -19,7 +19,7 @@ const route = useRoute();
 const router = useRouter();
 
 // Catalog: load on mount by route param. `detail()` now returns
-// `{ catalog, creator: null }` and THROWS on 404 (surfaced via `error`).
+// `{ catalog, tailor: null }` and THROWS on 404 (surfaced via `error`).
 const {
   data: catalogResult,
   loading: catalogLoading,
@@ -39,15 +39,15 @@ const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?
 const rawDesigns = computed(() => designsRes.value?.data ?? []);
 const designs = computed(() => filterByContentPref(rawDesigns.value, contentPref.value));
 
-// Creator — the catalog route no longer embeds it, so resolve it by the owning
-// creator's handle once the catalog loads.
-const { data: creator, send: loadCreator } = useRequest(
-  (handle: string) => creatorsApi.detailByHandle(handle),
+// Tailor — the catalog route no longer embeds it, so resolve it by the owning
+// tailor's handle once the catalog loads.
+const { data: tailor, send: loadCreator } = useRequest(
+  (handle: string) => tailorsApi.detailByHandle(handle),
   { immediate: false },
 );
 
-// Only the catalog gates the page; the creator chip + its designs load
-// independently and render when they arrive (a failed creator lookup must NOT
+// Only the catalog gates the page; the tailor chip + its designs load
+// independently and render when they arrive (a failed tailor lookup must NOT
 // blank the catalog and its designs).
 const loading = computed(() => catalogLoading.value);
 
@@ -64,9 +64,9 @@ function openDesign(id: string) {
   void router.push(`/designs/${id}`);
 }
 function viewCreator() {
-  const c = creator.value;
+  const c = tailor.value;
   if (!c) return;
-  void router.push(c.username ? `/creators/@${c.username}` : `/creators/${c.id}`);
+  void router.push(c.username ? `/tailors/@${c.username}` : `/tailors/${c.id}`);
 }
 </script>
 
@@ -92,7 +92,7 @@ function viewCreator() {
       />
       <div class="absolute inset-0 bg-navy-1/40" />
       <div class="relative z-10 flex items-center justify-between mb-5">
-        <BackButton :fallback="creator ? `/creators/${creator.id}` : '/client'" tone="dark" />
+        <BackButton :fallback="tailor ? `/tailors/${tailor.id}` : '/client'" tone="dark" />
         <AppBadge :tone="isPremium ? 'gold' : 'teal'" filled>
           {{ catalog.visibility.toUpperCase() }}
         </AppBadge>
@@ -105,18 +105,18 @@ function viewCreator() {
       </p>
     </section>
 
-    <!-- Creator row -->
+    <!-- Tailor row -->
     <button
-      v-if="creator"
+      v-if="tailor"
       type="button"
       class="w-full px-5 py-3.5 flex items-center gap-3 border-b border-line hover:bg-warm transition-colors"
       @click="viewCreator"
     >
-      <AppAvatar :src="creator.avatarUrl" :name="creator.name" size="sm" tone="navy" />
+      <AppAvatar :src="tailor.avatarUrl" :name="tailor.name" size="sm" tone="navy" />
       <div class="flex-1 text-left min-w-0">
-        <div class="text-sm font-bold text-ink-1 truncate">{{ creator.name }}</div>
+        <div class="text-sm font-bold text-ink-1 truncate">{{ tailor.name }}</div>
         <div class="text-[11px] text-ink-3">
-          ★ {{ creator.rating.toFixed(1) }} ({{ creator.reviewCount }})
+          ★ {{ tailor.rating.toFixed(1) }} ({{ tailor.reviewCount }})
         </div>
       </div>
       <span class="text-lg text-ink-3">›</span>

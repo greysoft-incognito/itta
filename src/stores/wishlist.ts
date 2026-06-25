@@ -5,9 +5,9 @@ import { designsApi } from '@/services/api/designs';
 import { fabricsApi } from '@/services/api/fabrics';
 import { followsApi } from '@/services/api/follows';
 
-// Saving a design / fabric and following a creator/client persist server-side
+// Saving a design / fabric and following a tailor/client persist server-side
 // (which also awards the related gamification event — `design-saved`,
-// `creator-followed` — so the client must NOT track those itself). The local
+// `tailor-followed` — so the client must NOT track those itself). The local
 // arrays are an optimistic mirror for instant heart/follow state.
 
 /** Fire an Alova method imperatively (fire-and-forget), swallowing errors. */
@@ -20,7 +20,7 @@ export const useWishlistStore = defineStore(
   () => {
     const designs = ref<string[]>([]);
     const fabrics = ref<string[]>([]);
-    const creators = ref<string[]>([]);
+    const tailors = ref<string[]>([]);
     const clients = ref<string[]>([]);
     const seeded = ref(false);
 
@@ -33,7 +33,7 @@ export const useWishlistStore = defineStore(
     });
 
     const hasCreator = computed(() => {
-      return (id: string): boolean => creators.value.includes(id);
+      return (id: string): boolean => tailors.value.includes(id);
     });
 
     const hasClient = computed(() => {
@@ -41,11 +41,11 @@ export const useWishlistStore = defineStore(
     });
 
     const followingCount = computed<number>(() => {
-      return creators.value.length + clients.value.length;
+      return tailors.value.length + clients.value.length;
     });
 
     const totalCount = computed<number>(() => {
-      return designs.value.length + fabrics.value.length + creators.value.length;
+      return designs.value.length + fabrics.value.length + tailors.value.length;
     });
 
     function toggleDesign(id: string) {
@@ -75,15 +75,15 @@ export const useWishlistStore = defineStore(
     }
 
     function toggleCreator(id: string) {
-      const i = creators.value.indexOf(id);
+      const i = tailors.value.indexOf(id);
 
       if (i >= 0) {
-        creators.value.splice(i, 1);
+        tailors.value.splice(i, 1);
         fire(followsApi.unfollowCreator(id));
         return;
       }
 
-      creators.value.push(id);
+      tailors.value.push(id);
       fire(followsApi.followCreator(id));
     }
 
@@ -103,7 +103,7 @@ export const useWishlistStore = defineStore(
     function clear() {
       designs.value = [];
       fabrics.value = [];
-      creators.value = [];
+      tailors.value = [];
       clients.value = [];
     }
 
@@ -118,14 +118,14 @@ export const useWishlistStore = defineStore(
 
       designs.value = ['des-001', 'des-003', 'des-005'];
       fabrics.value = ['fab-002', 'fab-007'];
-      creators.value = ['creator-001', 'creator-007'];
+      tailors.value = ['tailor-001', 'tailor-007'];
       seeded.value = true;
     }
 
     return {
       designs,
       fabrics,
-      creators,
+      tailors,
       clients,
       seeded,
 

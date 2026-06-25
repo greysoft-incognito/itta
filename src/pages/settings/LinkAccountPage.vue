@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Mini onboarding for linking an additional account (the role the user
-// doesn't already hold). Two fields for Client, three for Creator (+
+// doesn't already hold). Two fields for Client, three for Tailor (+
 // specialisms), three for Seller (+ business categories).
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -23,7 +23,7 @@ const role = computed<UserRole>(() => {
   return 'client';
 });
 const otherRoleLabel = computed(() => {
-  if (role.value === 'creator') return 'Creator';
+  if (role.value === 'creator') return 'Tailor';
   if (role.value === 'seller') return 'Seller';
   return 'Client';
 });
@@ -75,7 +75,7 @@ async function save() {
     <h2 class="font-display text-xl text-ink-1">Set up your {{ otherRoleLabel }} identity</h2>
     <p class="text-[12px] text-ink-2 mt-1 leading-relaxed">
       <template v-if="role === 'creator'">
-        Your Creator profile sits next to your other accounts. Clients see this name when they find
+        Your Tailor profile sits next to your other accounts. Clients see this name when they find
         your work, not the display name on your other accounts.
       </template>
       <template v-else-if="role === 'seller'">
@@ -83,7 +83,7 @@ async function save() {
         It can be a business name.
       </template>
       <template v-else>
-        Your Client profile is what Creators and Sellers see when you order. Change it any time.
+        Your Client profile is what Tailors and Sellers see when you order. Change it any time.
       </template>
     </p>
   </section>

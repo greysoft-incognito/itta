@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Skeleton for SewPostCard. Pass variant="flat" to match the edge-to-edge
 // twitter-style row (Client home + Client posts list); default "boxed" matches
-// the original card-with-shadow look still used by Creator-side lists.
+// the original card-with-shadow look still used by Tailor-side lists.
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 
 interface Props {

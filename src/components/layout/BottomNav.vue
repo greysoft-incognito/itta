@@ -64,7 +64,7 @@ function showDot(item: NavItem): boolean {
 }
 
 // Role roots only match exactly (otherwise "/client" prefixes every route).
-const ROLE_ROOTS = new Set(['/client', '/creator', '/seller', '/curator', '/']);
+const ROLE_ROOTS = new Set(['/client', '/tailor', '/seller', '/curator', '/']);
 
 function matchLen(item: NavItem): number {
   if (route.path === item.to) return item.to.length;

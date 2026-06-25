@@ -41,7 +41,7 @@ export interface UpdateProfilePayload {
   location?: string;
   // creator-only
   specialisms?: string[];
-  creatorType?: 'tailor' | 'designer' | 'seller' | 'stylist' | 'fabric-vendor';
+  creatorType?: 'creator' | 'designer' | 'seller' | 'stylist' | 'fabric-vendor';
   bio?: string;
   startingPrice?: number;
   // client-only

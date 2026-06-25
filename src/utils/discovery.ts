@@ -1,12 +1,12 @@
 // Discoverability ranking + bid-eligibility resolver (Round 9, Track H).
 //
-// The composite `discoveryScore` ranks creators across home rails, the
+// The composite `discoveryScore` ranks tailors across home rails, the
 // marketplace, and search. Low scores slip toward the bottom; below a floor,
-// the creator is hidden from default rails (still reachable via direct
+// the tailor is hidden from default rails (still reachable via direct
 // link or name search). Server will own the canonical version, this is the
 // client mirror for the mock.
 
-import type { BidGateSpec, Creator, SewPost } from '@/types/domain';
+import type { BidGateSpec, Tailor, SewPost } from '@/types/domain';
 import { reliabilityLabel } from '@/utils/deadline';
 import { formatNaira } from '@/utils/format';
 import { stripDemoTags } from '@/utils/demo-visuals';
@@ -69,7 +69,7 @@ export function discoveryScore(
   return Math.max(0, Math.min(1, score));
 }
 
-/** Below this floor a creator is hidden from default rails. */
+/** Below this floor a tailor is hidden from default rails. */
 export const DISCOVERY_HIDE_FLOOR = 0.35;
 
 export interface VisibilityTier {
@@ -85,8 +85,8 @@ export function visibilityTier(score: number): VisibilityTier {
   return { key: 'hidden', label: 'Hidden by default', tone: 'coral' };
 }
 
-/** Extract a DiscoveryInput from a Creator record. */
-export function discoveryInputFor(f: Creator): DiscoveryInput {
+/** Extract a DiscoveryInput from a Tailor record. */
+export function discoveryInputFor(f: Tailor): DiscoveryInput {
   return {
     rating: f.rating,
     reliabilityScore: f.reliabilityScore,
@@ -96,22 +96,22 @@ export function discoveryInputFor(f: Creator): DiscoveryInput {
   };
 }
 
-// Creator ranking/filtering for discovery now happens server-side
-// (`GET /creators?filter=top`), so the former `rankCreators`/`filterDiscoverable`
+// Tailor ranking/filtering for discovery now happens server-side
+// (`GET /tailors?filter=top`), so the former `rankCreators`/`filterDiscoverable`
 // client helpers were removed — paginated clients can't re-rank a single page.
 
 // ─── Bid eligibility ─────────────────────────────────────────────────────────
 
 export interface EligibilityResult {
   eligible: boolean;
-  /** First failing gate; surface this to the creator verbatim. */
+  /** First failing gate; surface this to the tailor verbatim. */
   reason?: string;
 }
 
-/** Resolve whether `creator` may place a bid on `post`. */
-export function creatorEligibility(creator: Creator, post: SewPost): EligibilityResult {
+/** Resolve whether `tailor` may place a bid on `post`. */
+export function creatorEligibility(tailor: Tailor, post: SewPost): EligibilityResult {
   // ─ System gates (always apply) ─
-  const rel = creator.reliabilityScore ?? 70;
+  const rel = tailor.reliabilityScore ?? 70;
   if (rel < 50 && post.budget.kind === 'fixed' && (post.budget.amount ?? 0) >= 100_000) {
     return {
       eligible: false,
@@ -129,10 +129,10 @@ export function creatorEligibility(creator: Creator, post: SewPost): Eligibility
   // ─ Client-preference gates ─
   const gates: BidGateSpec | undefined = post.bidGates;
   if (gates) {
-    if (gates.minRating != null && creator.rating < gates.minRating) {
+    if (gates.minRating != null && tailor.rating < gates.minRating) {
       return {
         eligible: false,
-        reason: `Needs ${gates.minRating}★+ rating, you're ${creator.rating.toFixed(1)}.`,
+        reason: `Needs ${gates.minRating}★+ rating, you're ${tailor.rating.toFixed(1)}.`,
       };
     }
     if (gates.minReliability != null && rel < gates.minReliability) {
@@ -142,7 +142,7 @@ export function creatorEligibility(creator: Creator, post: SewPost): Eligibility
       };
     }
     if (gates.minCompletedJobs != null) {
-      const done = creator.completedJobs ?? 0;
+      const done = tailor.completedJobs ?? 0;
       if (done < gates.minCompletedJobs) {
         return {
           eligible: false,
@@ -150,13 +150,13 @@ export function creatorEligibility(creator: Creator, post: SewPost): Eligibility
         };
       }
     }
-    if (gates.proOnly && !creator.proSubscriber) {
+    if (gates.proOnly && !tailor.proSubscriber) {
       return { eligible: false, reason: 'PRO-only post. Upgrade to Itta Pro to bid.' };
     }
     if (gates.specialismMatchRequired) {
       const realTags = stripDemoTags(post.tags);
       const tagsLc = realTags.map((t) => t.toLowerCase());
-      const specs = (creator.specialisms ?? []).map((s) => s.toLowerCase());
+      const specs = (tailor.specialisms ?? []).map((s) => s.toLowerCase());
       const overlap = specs.some((s) => tagsLc.some((t) => t.includes(s) || s.includes(t)));
       if (!overlap) {
         return {

@@ -39,7 +39,7 @@ const ROWS: SettingsRow[] = [
   {
     icon: 'switch',
     label: 'Linked accounts',
-    sub: 'Switch between Client, Creator, Seller',
+    sub: 'Switch between Client, Tailor, Seller',
     to: '/settings/accounts',
     roles: ['client', 'creator', 'seller'],
   },
@@ -85,7 +85,7 @@ const rows = computed(() =>
 
 const roleLabel = computed(() => {
   if (auth.role === 'client') return 'Client';
-  if (auth.role === 'creator') return 'Creator';
+  if (auth.role === 'creator') return 'Tailor';
   if (auth.role === 'seller') return 'Seller';
   if (auth.role === 'curator') return 'Curator';
   return '';

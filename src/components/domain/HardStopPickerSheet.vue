@@ -10,7 +10,7 @@ import { addDays, defaultHardStopDate } from '@/utils/deadline';
 interface Props {
   modelValue: boolean;
   creatorName: string;
-  /** ISO date the creator promised in the bid. */
+  /** ISO date the tailor promised in the bid. */
   promisedDate: string;
   /** Started-at, usually "now" when the bid is being accepted. */
   startedAt: string;

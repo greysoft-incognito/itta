@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Role-aware editable profile fields. Lives under /settings/profile.
-// Previously embedded inside the Creator Profile page; moved here as part of
+// Previously embedded inside the Tailor Profile page; moved here as part of
 // the Profile-as-dashboard refactor.
 import { computed, onMounted, ref } from 'vue';
 import TopBar from '@/components/layout/TopBar.vue';
@@ -16,7 +16,7 @@ import { avatarApi } from '@/services/api/avatar';
 import { currentSession } from '@/services/session';
 import { formatNaira } from '@/utils/format';
 import { contentPrefFromToggle } from '@/utils/content-pref';
-import type { Creator, Client, Gender, ContentGenderPref } from '@/types/domain';
+import type { Tailor, Client, Gender, ContentGenderPref } from '@/types/domain';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -58,14 +58,14 @@ const showAllGenders = computed({
 });
 const showAllToggleDisabled = computed(() => !gender.value || gender.value === 'other');
 
-// Creator-only
+// Tailor-only
 const bio = ref('');
 const startingPrice = ref('');
 const specialismsInput = ref('');
-const creatorType = ref<NonNullable<Creator['creatorType']> | ''>('');
+const creatorType = ref<NonNullable<Tailor['creatorType']> | ''>('');
 
-const creatorTypes: { key: NonNullable<Creator['creatorType']>; label: string }[] = [
-  { key: 'tailor', label: 'Tailor' },
+const creatorTypes: { key: NonNullable<Tailor['creatorType']>; label: string }[] = [
+  { key: 'creator', label: 'Tailor' },
   { key: 'designer', label: 'Designer' },
   { key: 'seller', label: 'Seller' },
   { key: 'stylist', label: 'Stylist' },
@@ -83,7 +83,7 @@ onMounted(() => {
     contentGender.value = c.contentGender ?? 'all';
   }
   if (isCreator.value) {
-    const f = auth.user as Creator;
+    const f = auth.user as Tailor;
     bio.value = f.bio ?? '';
     startingPrice.value = String(f.startingPrice ?? '');
     specialismsInput.value = f.specialisms.join(', ');
@@ -144,9 +144,9 @@ async function save() {
 const startingPriceHint = computed(() => {
   const n = Number(startingPrice.value);
   if (!n || !isCreator.value) return '';
-  const f = auth.user as Client | Creator;
-  const creator = f as Creator;
-  return `Clients see "${formatNaira(n || creator.startingPrice, { compact: true })}+" on your cards`;
+  const f = auth.user as Client | Tailor;
+  const tailor = f as Tailor;
+  return `Clients see "${formatNaira(n || tailor.startingPrice, { compact: true })}+" on your cards`;
 });
 </script>
 
@@ -260,7 +260,7 @@ const startingPriceHint = computed(() => {
       </div>
     </template>
 
-    <!-- Creator-only fields -->
+    <!-- Tailor-only fields -->
     <template v-if="isCreator">
       <div>
         <span class="block text-xs font-bold text-ink-2 mb-1.5">I am a…</span>

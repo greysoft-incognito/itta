@@ -9,7 +9,7 @@ interface Props {
 }
 const props = defineProps<Props>();
 
-// previewSwatches may be uploaded image URLs (the cover + previews the creator set)
+// previewSwatches may be uploaded image URLs (the cover + previews the tailor set)
 // or legacy gradient CSS strings; only the former are real images.
 function isImage(value: string | undefined): boolean {
   return !!value && /^https?:|^\/|^data:/.test(value);

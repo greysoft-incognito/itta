@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Report a target (creator/client/sew-post/review) for moderation. Emits the
+// Report a target (tailor/client/sew-post/review) for moderation. Emits the
 // chosen reason + details; the parent owns the API call.
 
 import { ref, watch } from 'vue';
@@ -9,7 +9,7 @@ import type { ReportReason } from '@/types/domain';
 
 interface Props {
   modelValue: boolean;
-  /** What's being reported, for the sheet copy (e.g. "this creator"). */
+  /** What's being reported, for the sheet copy (e.g. "this tailor"). */
   targetLabel?: string;
 }
 const props = withDefaults(defineProps<Props>(), { targetLabel: 'this content' });

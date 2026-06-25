@@ -30,7 +30,7 @@ const emit = defineEmits<{
         @click="emit('search')"
       >
         <span class="text-xs text-ink-3 flex-1 truncate"
-          >Search creators, designs, fabrics…</span
+          >Search tailors, designs, fabrics…</span
         >
         <span
           class="text-[9px] font-bold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"

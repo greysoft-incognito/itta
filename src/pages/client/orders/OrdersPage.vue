@@ -108,7 +108,7 @@ function goToOrder(id: string) {
       "
       :body="
         tab === 'active'
-          ? 'When you send a sew request, it shows up here once the creator accepts.'
+          ? 'When you send a sew request, it shows up here once the tailor accepts.'
           : tab === 'completed'
             ? 'Your finished orders will appear here.'
             : 'Disputes only show up if something goes wrong with an active order.'

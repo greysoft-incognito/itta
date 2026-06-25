@@ -17,7 +17,7 @@ export interface Tier1Payload {
 
 export interface Tier2Payload {
   bvn: string;
-  /** Creator only — business address. Falls back to identity.addressLine1 for Clients. */
+  /** Tailor only — business address. Falls back to identity.addressLine1 for Clients. */
   businessAddress?: string;
   /** Optional, populates identity if not already set. */
   addressLine1?: string;

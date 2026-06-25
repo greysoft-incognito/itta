@@ -118,7 +118,7 @@ async function loginAsDemo(account: {
           <div class="text-[10px] font-bold tracking-[0.22em] text-gold">WELCOME BACK</div>
           <h1 class="font-display text-4xl font-bold mt-2 leading-[1.05]">Log in to Itta.</h1>
           <p class="text-sm text-white/70 mt-3 max-w-xs mx-auto leading-relaxed">
-            Pick up where you left off, your creators, orders, and measurements are waiting.
+            Pick up where you left off, your tailors, orders, and measurements are waiting.
           </p>
         </div>
       </section>

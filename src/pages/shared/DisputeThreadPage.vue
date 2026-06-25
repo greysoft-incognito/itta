@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// Admin-mediated dispute thread shared by Client and Creator. If no dispute
+// Admin-mediated dispute thread shared by Client and Tailor. If no dispute
 // exists for this order, shows the open-dispute form. Otherwise shows a chat-
 // like timeline with party-coloured bubbles and a moderator-led status bar.
-// Direct messaging between Client and Creator does not exist on Itta, this is
+// Direct messaging between Client and Tailor does not exist on Itta, this is
 // the only structured contact channel for in-flight issues.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -163,7 +163,7 @@ const otherPartyName = computed(() => {
 });
 
 const backFallback = computed(() =>
-  role.value === 'creator' ? `/creator/jobs/${orderId.value}` : `/client/orders/${orderId.value}`,
+  role.value === 'creator' ? `/tailor/jobs/${orderId.value}` : `/client/orders/${orderId.value}`,
 );
 
 const categoryOptions: DisputeCategory[] = [

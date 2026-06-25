@@ -4,7 +4,7 @@ import { RouterView, useRoute } from 'vue-router';
 import BottomNav, { type NavItem } from '@/components/layout/BottomNav.vue';
 import { useAuthStore } from '@/stores/auth';
 
-// Layout for surfaces that BOTH roles can access (marketplace, creator profiles,
+// Layout for surfaces that BOTH roles can access (marketplace, tailor profiles,
 // designs, catalogs, search). The bottom nav adapts to whoever is signed in.
 
 const auth = useAuthStore();
@@ -18,11 +18,11 @@ const clientItems: NavItem[] = [
 ];
 
 const creatorItems: NavItem[] = [
-  { label: 'Home', to: '/creator', icon: 'home' },
-  { label: 'Requests', to: '/creator/requests', icon: 'inbox' },
+  { label: 'Home', to: '/tailor', icon: 'home' },
+  { label: 'Requests', to: '/tailor/requests', icon: 'inbox' },
   { label: 'Market', to: '/marketplace', icon: 'market' },
-  { label: 'Jobs', to: '/creator/jobs', icon: 'jobs' },
-  { label: 'Profile', to: '/creator/profile', icon: 'profile' },
+  { label: 'Jobs', to: '/tailor/jobs', icon: 'jobs' },
+  { label: 'Profile', to: '/tailor/profile', icon: 'profile' },
 ];
 
 const items = computed(() => (auth.role === 'creator' ? creatorItems : clientItems));

@@ -17,11 +17,11 @@ const router = useRouter();
 const href = computed(() => resolveActivityHref(props.event.href, auth.role));
 
 // An activity can belong to the user's other role (e.g. a client review while
-// you're in creator context). Open it by switching to that account first.
+// you're in tailor context). Open it by switching to that account first.
 async function open() {
   const target = href.value;
   if (!target) return;
-  const targetRole: UserRole | null = target.startsWith('/creator')
+  const targetRole: UserRole | null = target.startsWith('/tailor')
     ? 'creator'
     : target.startsWith('/client')
       ? 'client'

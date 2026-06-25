@@ -241,7 +241,7 @@ function confirmDelete(): void {
               class="bg-white border border-line rounded-btn px-3 py-2 text-sm"
             >
               <option value="client">Client</option>
-              <option value="creator">Creator</option>
+              <option value="tailor">Tailor</option>
             </select>
           </label>
           <label class="grid gap-1 text-sm">

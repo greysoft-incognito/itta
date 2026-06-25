@@ -32,13 +32,13 @@ const slides: Slide[] = [
     tone: 'teal',
     eyebrow: 'FROM CUT TO DELIVERY',
     title: 'See every stitch.',
-    body: 'Six milestones, photo updates from your creator at each one. You know exactly where your outfit is.',
+    body: 'Six milestones, photo updates from your tailor at each one. You know exactly where your outfit is.',
   },
   {
     tone: 'coral',
     eyebrow: 'PICK YOUR MAKER',
     title: 'Post.\nReceive bids.\nChoose.',
-    body: 'Describe what you want sewn. Real creators with verified ratings bid, you pick the one that fits.',
+    body: 'Describe what you want sewn. Real tailors with verified ratings bid, you pick the one that fits.',
   },
 ];
 

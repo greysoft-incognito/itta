@@ -11,7 +11,7 @@ import AppAvatar from '@/components/ui/AppAvatar.vue';
 import ShareDropdown from '@/components/product/ShareDropdown.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import { fabricsApi } from '@/services/api/fabrics';
-import { creatorsApi } from '@/services/api/creators';
+import { tailorsApi } from '@/services/api/tailors';
 import { useMarketCheckout } from '@/composables/useMarketCheckout';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
@@ -30,16 +30,16 @@ const { data: fabric, loading } = useWatcher(() => fabricsApi.detail(id.value), 
   immediate: true,
 });
 
-// Creator list for the ship-to sheet — independent of the route id.
-// Now returns Paginated<Creator>; bounded, so Pattern S (perPage + unwrap).
-const { data: res } = useRequest(() => creatorsApi.list({ perPage: 50 }), {
+// Tailor list for the ship-to sheet — independent of the route id.
+// Now returns Paginated<Tailor>; bounded, so Pattern S (perPage + unwrap).
+const { data: res } = useRequest(() => tailorsApi.list({ perPage: 50 }), {
   immediate: true,
 });
-const creators = computed(() => res.value?.data ?? []);
+const tailors = computed(() => res.value?.data ?? []);
 
 const quantity = ref(1);
 const showShipSheet = ref(false);
-const chosenCreatorId = ref<string | null>(null);
+const chosenTailorId = ref<string | null>(null);
 
 // Sticky header fades transparent → solid white as the user scrolls past
 // the image hero. Mirrors HeroShell's behaviour for navy-gradient pages.
@@ -75,20 +75,20 @@ const { busy: buying, buy } = useMarketCheckout();
 function openShipSheet() {
   showShipSheet.value = true;
 }
-// Create the order (fabric shipped to the chosen creator) and pay inline.
+// Create the order (fabric shipped to the chosen tailor) and pay inline.
 function confirmShip() {
   const listingId = fabric.value?.listingId;
   if (!listingId) {
     ui.toast('This fabric is not available for purchase', 'error');
     return;
   }
-  if (!chosenCreatorId.value) {
+  if (!chosenTailorId.value) {
     return;
   }
   showShipSheet.value = false;
   void buy({
     items: [{ listingId, quantity: quantity.value }],
-    shipToCreatorId: chosenCreatorId.value,
+    shipToCreatorId: chosenTailorId.value,
   });
 }
 </script>
@@ -216,30 +216,30 @@ function confirmShip() {
       <h2 class="text-xs font-bold text-ink-3 tracking-wider mb-2">ABOUT THIS FABRIC</h2>
       <p class="text-sm text-ink-2 leading-relaxed">
         Sourced from <strong class="text-ink-1">{{ fabric.sellerName }}</strong> in
-        {{ fabric.sellerLocation }}. Ships within 2–3 days to your creator or your address.
+        {{ fabric.sellerLocation }}. Ships within 2–3 days to your tailor or your address.
       </p>
     </section>
 
-    <BottomActionBar label="Buy & ship to creator" variant="primary" @click="openShipSheet" />
+    <BottomActionBar label="Buy & ship to tailor" variant="primary" @click="openShipSheet" />
 
     <!-- Ship-to sheet -->
     <AppBottomSheet
       v-model="showShipSheet"
-      title="Ship to creator"
-      sub="Pick which creator should receive this fabric"
+      title="Ship to tailor"
+      sub="Pick which tailor should receive this fabric"
     >
       <div class="grid gap-2 max-h-[300px] overflow-y-auto pr-1">
         <button
-          v-for="f in creators.slice(0, 5)"
+          v-for="f in tailors.slice(0, 5)"
           :key="f.id"
           type="button"
           :class="[
             'flex items-center gap-3 p-3 rounded-card border-[1.5px] transition-colors text-left',
-            chosenCreatorId === f.id
+            chosenTailorId === f.id
               ? 'border-navy-1 bg-navy-1/[0.03]'
               : 'border-line hover:border-gold',
           ]"
-          @click="chosenCreatorId = f.id"
+          @click="chosenTailorId = f.id"
         >
           <AppAvatar :src="f.avatarUrl" :name="f.name" size="sm" tone="warm" />
           <div class="flex-1 min-w-0">
@@ -251,7 +251,7 @@ function confirmShip() {
       <AppButton
         variant="primary"
         class="mt-4"
-        :disabled="!chosenCreatorId || buying"
+        :disabled="!chosenTailorId || buying"
         @click="confirmShip"
       >
         {{ buying ? 'Processing…' : `Pay & ship (${formatNaira(total)})` }}

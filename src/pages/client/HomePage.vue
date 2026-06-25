@@ -14,7 +14,7 @@ import HomeTopBar from '@/components/domain/HomeTopBar.vue';
 import HomeSearchTabs from '@/components/domain/HomeSearchTabs.vue';
 import HomeQuickNav from '@/components/domain/HomeQuickNav.vue';
 import HomeRentalsPromo from '@/components/domain/HomeRentalsPromo.vue';
-import HomeCreatorsRail from '@/components/domain/HomeCreatorsRail.vue';
+import HomeTailorsRail from '@/components/domain/HomeTailorsRail.vue';
 import HomeDesignsRail from '@/components/domain/HomeDesignsRail.vue';
 import HomeFabricsRail from '@/components/domain/HomeFabricsRail.vue';
 import HomeSewPostsRail from '@/components/domain/HomeSewPostsRail.vue';
@@ -23,7 +23,7 @@ import { enkayDesigns } from '@/data/enkay-stub';
 import { heroSlides, marketSubCategories } from '@/data/landing-content';
 import { bidsApi } from '@/services/api/bids';
 import { ordersApi } from '@/services/api/orders';
-import { creatorsApi } from '@/services/api/creators';
+import { tailorsApi } from '@/services/api/tailors';
 import { designsApi } from '@/services/api/designs';
 import { fabricsApi } from '@/services/api/fabrics';
 import { sewPostsApi } from '@/services/api/sew-posts';
@@ -58,17 +58,17 @@ const activeOrders = computed(() => ordersRes.value?.meta.total ?? 0);
 // Discovery rails — fire in parallel on mount. Paginated lists unwrap `.data`;
 // trending designs and the sew-post preview return bare arrays.
 const { data: creatorsRes, loading: loadingCreators } = useRequest(
-  () => creatorsApi.list({ filter: 'top', perPage: 12 }),
+  () => tailorsApi.list({ filter: 'top', perPage: 12 }),
   { immediate: true },
 );
-const creators = computed(() => creatorsRes.value?.data ?? []);
+const tailors = computed(() => creatorsRes.value?.data ?? []);
 
 const { data: trendingRes, loading: loadingTrending } = useRequest(() => designsApi.trending(), {
   immediate: true,
 });
 // Trending designs feed = the API response plus EnKay's demo catalog
 // sprinkled in at random positions. Pure stub-data injection for the
-// demo; remove once a real backend creator entry exists for EnKay.
+// demo; remove once a real backend tailor entry exists for EnKay.
 const trendingDesigns = computed(() => {
   const api = trendingRes.value ?? [];
   if (!enkayDesigns.length) return api;
@@ -122,7 +122,7 @@ const measurementsMissing = computed(() => {
 });
 
 function goToCreator(id: string) {
-  void router.push(`/creators/${id}`);
+  void router.push(`/tailors/${id}`);
 }
 function goToDesign(d: Design) {
   // Premium designs are access-gated server-side: the backend returns 404 on
@@ -321,8 +321,8 @@ function switchTab(key: string) {
 
         <HomeRentalsPromo />
 
-        <HomeCreatorsRail
-          :creators="creators"
+        <HomeTailorsRail
+          :tailors="tailors"
           :loading="loadingCreators"
           @select="goToCreator"
         />

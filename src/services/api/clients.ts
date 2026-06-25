@@ -1,4 +1,4 @@
-// Public client profiles — the client-side counterpart to creatorsApi for
+// Public client profiles — the client-side counterpart to tailorsApi for
 // public profile pages. Wired to itta-api (ClientProfileController) via Alova.
 
 import { alova } from '@/services/alova';

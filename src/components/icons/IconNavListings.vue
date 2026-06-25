@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Bottom-nav: Listings (Creator catalogs + designs). Four rounded tiles in
+// Bottom-nav: Listings (Tailor catalogs + designs). Four rounded tiles in
 // a 2×2 grid.
 withDefaults(defineProps<{ size?: number | string }>(), { size: 22 });
 </script>

@@ -20,7 +20,7 @@ const accounts = computed(() => auth.linkedAccounts);
 const linkable = computed(() => auth.linkableRoles);
 
 function roleLabel(role: UserRole) {
-  if (role === 'creator') return 'Creator';
+  if (role === 'creator') return 'Tailor';
   if (role === 'seller') return 'Seller';
   return 'Client';
 }
@@ -49,7 +49,7 @@ async function pick(id: string) {
 
   <p class="px-5 pt-4 pb-2 text-[12px] text-ink-2 leading-relaxed">
     One Itta sign-in, multiple identities. Order custom outfits as a Client, sell your craft as a
-    Creator, stock the marketplace as a Seller. Switch any time.
+    Tailor, stock the marketplace as a Seller. Switch any time.
   </p>
 
   <section class="bg-white border-y border-line/50">

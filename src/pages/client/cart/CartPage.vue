@@ -6,7 +6,7 @@
 // uses, just with N items instead of 1.
 //
 // Fabric kind: the per-product flow ships the fabric to a chosen
-// creator. The cart can't sensibly ask "ship to which creator?" per
+// tailor. The cart can't sensibly ask "ship to which tailor?" per
 // fabric without becoming a wizard, so the cart only supports
 // ready-made + accessory checkouts. Fabrics in the cart render with a
 // hint pointing the user to the product detail page.
@@ -29,7 +29,7 @@ const { busy, buy } = useMarketCheckout();
 
 const showAddressSheet = ref(false);
 
-// Fabrics need a per-line "ship to creator" choice the cart can't
+// Fabrics need a per-line "ship to tailor" choice the cart can't
 // reasonably collect inline. Surface a hint, and exclude them from
 // the bulk-checkout payload so the user gets routed to the product
 // page for those.
@@ -58,7 +58,7 @@ function remove(line: CartLine) {
 
 function openCheckout() {
   if (!checkoutable.value.length) {
-    ui.toast('Open a fabric from its product page to ship it to a creator.', 'info');
+    ui.toast('Open a fabric from its product page to ship it to a tailor.', 'info');
     return;
   }
   showAddressSheet.value = true;
@@ -194,7 +194,7 @@ async function startCheckout(addressId: string) {
     </section>
 
     <!-- Fabric hint. The cart can't bulk-checkout fabrics because the
-         per-line "ship to creator" choice isn't sensible inline. -->
+         per-line "ship to tailor" choice isn't sensible inline. -->
     <section
       v-if="fabricLines.length"
       class="bg-coral-light/40 px-5 py-3 mt-2 flex items-start gap-3"
@@ -213,7 +213,7 @@ async function startCheckout(addressId: string) {
       </svg>
       <div class="text-[12px] text-ink-2 leading-snug">
         {{ fabricLines.length }} fabric item{{ fabricLines.length === 1 ? '' : 's' }} need to
-        ship to a creator. Open the product page to choose your creator and pay separately —
+        ship to a tailor. Open the product page to choose your tailor and pay separately —
         these won't be included in the bulk checkout below.
       </div>
     </section>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Creator-side: request a deadline extension when delivery slips.
+// Tailor-side: request a deadline extension when delivery slips.
 // The Client approves/denies on their OrderDetail page.
 
 import { computed, ref, watch } from 'vue';

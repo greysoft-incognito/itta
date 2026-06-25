@@ -47,7 +47,7 @@ function pct(count: number, target: number) {
 }
 
 function homePath(): string {
-  return auth.role === 'creator' ? '/creator' : '/client';
+  return auth.role === 'creator' ? '/tailor' : '/client';
 }
 </script>
 

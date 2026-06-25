@@ -52,7 +52,7 @@ async function skipForNow() {
         <Icon name="wave" :size="28" class="text-gold" />
       </h1>
       <p class="text-sm text-ink-2 mt-3 leading-relaxed">
-        Itta connects you with bespoke creators across Nigeria. To make every sew request feel
+        Itta connects you with bespoke tailors across Nigeria. To make every sew request feel
         effortless, we'll save your measurements once, then attach them to every order
         automatically.
       </p>
@@ -77,7 +77,7 @@ async function skipForNow() {
             <div class="text-sm font-bold text-ink-1">Measure once. Sew anywhere.</div>
             <p class="text-[12px] text-ink-3 mt-0.5 leading-relaxed">
               Save your body, bust, waist, hip, sleeve, inseam, and it auto-attaches to every
-              creator you book.
+              tailor you book.
             </p>
           </div>
         </article>
@@ -97,7 +97,7 @@ async function skipForNow() {
           <div>
             <div class="text-sm font-bold text-ink-1">Track every stitch.</div>
             <p class="text-[12px] text-ink-3 mt-0.5 leading-relaxed">
-              7 milestones from accepted to delivered. Photos from the creator at each stage.
+              7 milestones from accepted to delivered. Photos from the tailor at each stage.
             </p>
           </div>
         </article>
@@ -119,7 +119,7 @@ async function skipForNow() {
         </div>
         <div class="text-sm font-bold text-ink-1">Don't have a tape measure handy?</div>
         <p class="text-[12px] text-ink-3 mt-1.5 leading-relaxed">
-          That's fine, save what you know, fill in the rest later. Creators can ask you for missing
+          That's fine, save what you know, fill in the rest later. Tailors can ask you for missing
           pieces if needed.
         </p>
       </div>
@@ -163,7 +163,7 @@ async function skipForNow() {
         <div class="flex items-center gap-3 bg-coral-light rounded-card px-4 py-3">
           <Icon name="lock" :size="24" class="text-coral" />
           <div class="flex-1 text-[12px] text-coral">
-            Only <strong class="text-navy-1">your booked creator</strong> sees your measurements.
+            Only <strong class="text-navy-1">your booked tailor</strong> sees your measurements.
           </div>
         </div>
       </div>

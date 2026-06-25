@@ -14,7 +14,7 @@ const categories = [
   { key: 'milestone', label: 'Order milestones', sub: 'Fittings, progress, delivery' },
   { key: 'bid', label: 'Bids', sub: 'New bids on your posts' },
   { key: 'request', label: 'Sew requests', sub: 'Direct requests sent to you' },
-  { key: 'message', label: 'Messages', sub: 'Chat from creators & clients' },
+  { key: 'message', label: 'Messages', sub: 'Chat from tailors & clients' },
   { key: 'order', label: 'Orders', sub: 'Order status changes' },
   { key: 'system', label: 'System & offers', sub: 'Announcements and tips' },
 ];

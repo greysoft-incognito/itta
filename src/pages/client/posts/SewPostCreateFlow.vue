@@ -206,7 +206,7 @@ const {
 );
 
 onSuccess(async ({ data: post }) => {
-  ui.toast('Sew post is live, creators can now bid.', 'success');
+  ui.toast('Sew post is live, tailors can now bid.', 'success');
   await router.replace(`/client/posts/${post.id}`);
 });
 
@@ -250,7 +250,7 @@ async function submit() {
 
 const budgetLabel = computed(() =>
   budgetKind.value === 'open'
-    ? 'Open, creators propose'
+    ? 'Open, tailors propose'
     : formatNaira(Number(budgetAmount.value) || 0),
 );
 </script>
@@ -597,7 +597,7 @@ const budgetLabel = computed(() =>
         <div class="flex-1">
           <div class="text-sm font-bold text-ink-1">Specialism match required</div>
           <div class="text-[11px] text-ink-3">
-            Creator must list at least one of your tags ({{ tags.join(', ') || 'none yet' }}) as a
+            Tailor must list at least one of your tags ({{ tags.join(', ') || 'none yet' }}) as a
             specialism.
           </div>
         </div>
@@ -663,7 +663,7 @@ const budgetLabel = computed(() =>
         </div>
       </div>
       <div class="text-[11px] text-ink-3 px-1">
-        Anyone on Itta will see this. Creators will bid and you'll pick.
+        Anyone on Itta will see this. Tailors will bid and you'll pick.
       </div>
     </div>
   </FullScreenStep>

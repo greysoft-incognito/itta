@@ -1,6 +1,6 @@
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import type { Catalog, Creator } from '@/types/domain';
+import type { Catalog, Tailor } from '@/types/domain';
 
 export interface CreateCatalogInput {
   name: string;
@@ -41,9 +41,9 @@ export const catalogsApi = {
   // reshape the unwrapped Catalog into the existing `{ catalog, creator }`
   // contract. `creator` cannot be supplied from this route.
   // TODO(no-route): no creator embedded in GET /catalogs/:id; the caller must
-  // resolve `creator` separately from `catalog.creatorId` (e.g. creatorsApi.detail).
+  // resolve `creator` separately from `catalog.creatorId` (e.g. tailorsApi.detail).
   detail: (id: string) =>
-    alova.Get<{ catalog: Catalog; creator: Creator | null }, ApiResponse<Catalog>>(
+    alova.Get<{ catalog: Catalog; creator: Tailor | null }, ApiResponse<Catalog>>(
       `/catalogs/${id}`,
       {
         transform: (res) => ({

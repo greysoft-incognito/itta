@@ -97,7 +97,7 @@ void error;
       <span class="w-9 h-9" />
     </section>
 
-    <!-- Creator row -->
+    <!-- Tailor row -->
     <section class="px-5 py-4 border-b border-line flex items-center gap-3 bg-white">
       <AppAvatar :id="order.creatorId" :name="order.creatorName" size="md" tone="navy" />
       <div class="min-w-0 flex-1">

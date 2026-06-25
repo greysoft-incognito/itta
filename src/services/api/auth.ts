@@ -3,7 +3,7 @@
 // bearer token and normalizes errors; login flags `handle401: 'local'` so a bad
 // credential surfaces in-form instead of triggering the global session handler.
 
-import type { Client, Creator, UserRole } from '@/types/domain';
+import type { Client, Tailor, UserRole } from '@/types/domain';
 
 import { alova } from '@/services/alova';
 
@@ -25,7 +25,7 @@ export interface BackendAuthUser {
   role: UserRole;
   emailVerifiedAt: string | null;
   phoneVerifiedAt: string | null;
-  profile: Client | Creator | null;
+  profile: Client | Tailor | null;
   createdAt: string;
 }
 

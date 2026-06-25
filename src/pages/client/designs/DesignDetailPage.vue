@@ -21,7 +21,7 @@ import RelatedProductsRail, {
   type RelatedItem,
 } from '@/components/product/RelatedProductsRail.vue';
 import { designsApi } from '@/services/api/designs';
-import { creatorsApi } from '@/services/api/creators';
+import { tailorsApi } from '@/services/api/tailors';
 import { productReviewsApi } from '@/services/api/product-reviews';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
@@ -30,7 +30,7 @@ import { copyToClipboard } from '@/utils/clipboard';
 import { enkayCreator, findEnkayDesign } from '@/data/enkay-stub';
 import { designImageFor } from '@/utils/images';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
-import type { Design, Creator } from '@/types/domain';
+import type { Design, Tailor } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -58,7 +58,7 @@ onError(() => {
   update({ data: local ?? undefined });
 });
 
-const creator = ref<Creator | null>(null);
+const tailor = ref<Tailor | null>(null);
 const selectedVariant = ref<string | null>(null);
 
 // Reviews + related now come from the API, keyed off the route id so they
@@ -86,29 +86,29 @@ const related = computed<RelatedItem[]>(() =>
   })),
 );
 
-// Dependent data derived from the loaded design: variant default + creator
+// Dependent data derived from the loaded design: variant default + tailor
 // fetch. Re-runs each time a new design resolves.
 watch(
   design,
   async (d) => {
     if (!d) {
-      creator.value = null;
+      tailor.value = null;
       selectedVariant.value = null;
       return;
     }
     selectedVariant.value = d.variants?.length ? d.variants[0].id : null;
-    // Resolve the creator by the design's owner handle. EnKay is a local
-    // stub so the API can't resolve him — substitute the local Creator
+    // Resolve the tailor by the design's owner handle. EnKay is a local
+    // stub so the API can't resolve him — substitute the local Tailor
     // record. Otherwise best-effort: chip is v-if-gated.
     if (d.creatorId === enkayCreator.id) {
-      creator.value = enkayCreator;
+      tailor.value = enkayCreator;
     } else {
       try {
-        creator.value = d.creatorUsername
-          ? await creatorsApi.detailByHandle(d.creatorUsername)
+        tailor.value = d.creatorUsername
+          ? await tailorsApi.detailByHandle(d.creatorUsername)
           : null;
       } catch {
-        creator.value = null;
+        tailor.value = null;
       }
     }
   },
@@ -154,14 +154,14 @@ function requestThis() {
   if (!design.value) return;
   void router.push({
     path: '/client/sew-request',
-    // `creator` is the creator's handle (the flow resolves it); pre-select this design.
-    query: { creator: design.value.creatorUsername, design: design.value.id },
+    // `tailor` is the tailor's handle (the flow resolves it); pre-select this design.
+    query: { tailor: design.value.creatorUsername, design: design.value.id },
   });
 }
 function viewCreator() {
-  const c = creator.value;
+  const c = tailor.value;
   if (!c) return;
-  void router.push(c.username ? `/creators/@${c.username}` : `/creators/${c.id}`);
+  void router.push(c.username ? `/tailors/@${c.username}` : `/tailors/${c.id}`);
 }
 </script>
 
@@ -257,22 +257,22 @@ function viewCreator() {
       <VariantPicker v-model="selectedVariant" :variants="design.variants" label="Color" />
     </section>
 
-    <!-- Creator card -->
-    <section v-if="creator" class="px-5 py-4 border-t border-line bg-white">
+    <!-- Tailor card -->
+    <section v-if="tailor" class="px-5 py-4 border-t border-line bg-white">
       <button type="button" class="flex items-center gap-3 w-full text-left" @click="viewCreator">
-        <AppAvatar :src="creator.avatarUrl" :name="creator.name" size="md" tone="navy" />
+        <AppAvatar :src="tailor.avatarUrl" :name="tailor.name" size="md" tone="navy" />
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-1.5">
-            <span class="text-sm font-bold text-ink-1 truncate">{{ creator.name }}</span>
+            <span class="text-sm font-bold text-ink-1 truncate">{{ tailor.name }}</span>
             <span
-              v-if="creator.proSubscriber"
+              v-if="tailor.proSubscriber"
               class="text-[8px] font-bold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider"
               >PRO</span
             >
           </div>
           <div class="text-[11px] text-ink-3 mt-0.5">
-            ★ {{ creator.rating.toFixed(1) }} ({{ creator.reviewCount }}) ·
-            {{ creator.location }}
+            ★ {{ tailor.rating.toFixed(1) }} ({{ tailor.reviewCount }}) ·
+            {{ tailor.location }}
           </div>
         </div>
         <span class="text-lg text-ink-3">›</span>
@@ -283,9 +283,9 @@ function viewCreator() {
     <section class="px-5 py-5 border-t border-line bg-white">
       <h3 class="text-xs font-bold text-ink-3 tracking-wider mb-2">ABOUT THIS DESIGN</h3>
       <p class="text-sm text-ink-2 leading-relaxed">
-        Curated piece from <strong class="text-ink-1">{{ creator?.name }}</strong
+        Curated piece from <strong class="text-ink-1">{{ tailor?.name }}</strong
         >. The design is fully bespoke, you'll be measured, fabric selected, and the cut adjusted to
-        your body. Use this as a starting point or send the Fashion ID directly to any creator.
+        your body. Use this as a starting point or send the Fashion ID directly to any tailor.
       </p>
     </section>
 
@@ -297,7 +297,7 @@ function viewCreator() {
     />
 
     <!-- Related designs -->
-    <RelatedProductsRail :items="related" title="More from this creator" />
+    <RelatedProductsRail :items="related" title="More from this tailor" />
 
     <BottomActionBar
       v-if="!isPremium"
@@ -325,7 +325,7 @@ function viewCreator() {
       <h1 class="font-display text-xl font-bold text-ink-1">Premium design</h1>
       <p class="text-sm text-ink-3 mt-2 max-w-xs leading-relaxed">
         This design lives behind Itta Plus. Subscribe to unlock the gallery
-        and place a sew request with the creator.
+        and place a sew request with the tailor.
       </p>
       <div class="mt-6 grid gap-2 w-full max-w-xs">
         <RouterLink

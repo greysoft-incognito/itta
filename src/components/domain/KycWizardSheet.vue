@@ -211,7 +211,7 @@ const stepTitle = computed(() => {
         v-model="bvn"
         label="BVN (Bank Verification Number)"
         placeholder="11 digits, starts with 2"
-        hint="Required for Creator payouts. Used only for bank verification."
+        hint="Required for Tailor payouts. Used only for bank verification."
       />
     </div>
 

@@ -2,10 +2,10 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
-import CreatorCard from '@/components/domain/CreatorCard.vue';
+import TailorCard from '@/components/domain/TailorCard.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
-import { creatorsApi } from '@/services/api/creators';
+import { tailorsApi } from '@/services/api/tailors';
 import { designsApi } from '@/services/api/designs';
 import { fabricsApi } from '@/services/api/fabrics';
 import { sewPostsApi } from '@/services/api/sew-posts';
@@ -13,7 +13,7 @@ import { isFashionId, parseFashionId } from '@/utils/fashion-id';
 import { formatNaira } from '@/utils/format';
 import { filterByContentPref } from '@/utils/content-pref';
 import { useAuthStore } from '@/stores/auth';
-import type { Client, Creator, Design, Fabric, SewPost } from '@/types/domain';
+import type { Client, Tailor, Design, Fabric, SewPost } from '@/types/domain';
 
 const router = useRouter();
 const route = useRoute();
@@ -22,17 +22,17 @@ const auth = useAuthStore();
 const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
 
 const query = ref((route.query.q as string) || '');
-const tab = ref<'creators' | 'designs' | 'fabrics' | 'posts'>('creators');
+const tab = ref<'tailors' | 'designs' | 'fabrics' | 'posts'>('tailors');
 const loading = ref(false);
 
-const creators = ref<Creator[]>([]);
+const tailors = ref<Tailor[]>([]);
 const designs = ref<Design[]>([]);
 const fabrics = ref<Fabric[]>([]);
 const posts = ref<SewPost[]>([]);
 
 async function reload() {
   if (!query.value.trim()) {
-    creators.value = [];
+    tailors.value = [];
     designs.value = [];
     fabrics.value = [];
     posts.value = [];
@@ -75,12 +75,12 @@ async function reload() {
   }
 
   const [fa, de, fb, po] = await Promise.all([
-    creatorsApi.list({ search: query.value, perPage: 20 }),
+    tailorsApi.list({ search: query.value, perPage: 20 }),
     designsApi.list({ search: query.value, perPage: 20 }),
     fabricsApi.list({ search: query.value, perPage: 20 }),
     sewPostsApi.list({ search: query.value, perPage: 20 }),
   ]);
-  creators.value = fa.data;
+  tailors.value = fa.data;
   // Bias designs to the Client's content preference; unisex always shows.
   designs.value = filterByContentPref(de.data, contentPref.value);
   fabrics.value = fb.data;
@@ -94,14 +94,14 @@ watch([query, contentPref], () => {
 });
 
 const counts = computed(() => ({
-  creators: creators.value.length,
+  tailors: tailors.value.length,
   designs: designs.value.length,
   fabrics: fabrics.value.length,
   posts: posts.value.length,
 }));
 
 function goToCreator(id: string) {
-  void router.push(`/creators/${id}`);
+  void router.push(`/tailors/${id}`);
 }
 function goToDesign(id: string) {
   void router.push(`/designs/${id}`);
@@ -115,7 +115,7 @@ function goToPost(id: string) {
 }
 
 const tabs = [
-  { key: 'creators' as const, label: 'Creators' },
+  { key: 'tailors' as const, label: 'Tailors' },
   { key: 'designs' as const, label: 'Designs' },
   { key: 'fabrics' as const, label: 'Fabrics' },
   { key: 'posts' as const, label: 'Posts' },
@@ -162,22 +162,22 @@ const tabs = [
   />
 
   <div v-if="!query.trim()" class="text-center text-ink-3 text-sm py-16 px-6">
-    Start typing to search across creators, designs, fabrics, and sew posts.
+    Start typing to search across tailors, designs, fabrics, and sew posts.
   </div>
 
   <div v-else-if="loading" class="text-center text-ink-3 text-sm py-12">Searching…</div>
 
   <template v-else>
-    <!-- Creators -->
-    <section v-if="tab === 'creators'" class="px-5 py-4 bg-white">
-      <div v-if="!creators.length" class="text-center text-ink-3 text-sm py-8">
-        No creators match.
+    <!-- Tailors -->
+    <section v-if="tab === 'tailors'" class="px-5 py-4 bg-white">
+      <div v-if="!tailors.length" class="text-center text-ink-3 text-sm py-8">
+        No tailors match.
       </div>
       <div v-else class="grid grid-cols-2 gap-3 stagger">
-        <CreatorCard
-          v-for="f in creators"
+        <TailorCard
+          v-for="f in tailors"
           :key="f.id"
-          :creator="f"
+          :tailor="f"
           class="!w-full"
           @click="goToCreator(f.id)"
         />

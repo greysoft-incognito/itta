@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Browse all bids the current Client has shortlisted across their own posts.
 // Tapping a row jumps into the underlying sew post so the Client can review
-// it in context and accept. Pre-acceptance chat between Client and Creator
+// it in context and accept. Pre-acceptance chat between Client and Tailor
 // is intentionally not supported, see DisputeThreadPage for post-acceptance
 // admin-mediated contact.
 import { computed } from 'vue';
@@ -63,7 +63,7 @@ function openRow(r: Row) {
 
   <section class="px-5 pt-3 pb-2 bg-white">
     <p class="text-sm text-ink-2 leading-relaxed">
-      Creators you're considering. Tap any to review the bid in context and decide.
+      Tailors you're considering. Tap any to review the bid in context and decide.
     </p>
   </section>
 

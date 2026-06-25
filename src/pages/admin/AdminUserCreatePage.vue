@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Admin-side user provisioning. Used to create internal roles (curator) +
-// occasionally to onboard external users out-of-band (e.g. a Creator we
+// occasionally to onboard external users out-of-band (e.g. a Tailor we
 // pre-seeded for a launch partner). Public signup never reaches this — it
 // flows through /auth/register and is capped at the consumer roles.
 import { computed, ref } from 'vue';
@@ -22,7 +22,7 @@ const ROLE_OPTIONS: RoleOption[] = [
   { value: 'client', label: 'Client', hint: 'Buyer. Places sew requests + marketplace orders.' },
   {
     value: 'creator',
-    label: 'Creator',
+    label: 'Tailor',
     hint: 'Tailor / designer. Takes commissions, runs a portfolio.',
   },
   {

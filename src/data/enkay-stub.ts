@@ -1,12 +1,12 @@
-// Local demo stub: a fictional creator "EnKay" with a 10-piece catalog,
-// seeded entirely on the frontend. Used to mix into trending/creator
+// Local demo stub: a fictional tailor "EnKay" with a 10-piece catalog,
+// seeded entirely on the frontend. Used to mix into trending/tailor
 // rails for demo purposes while the backend has no entry for them.
 //
 // Images live under `src/assets/fashion/enkay_catalog_stub_data/` and
 // are resolved as static URLs by Vite at build time via the eager glob
 // import below.
 
-import type { Catalog, Creator, Design, FashionId } from '@/types/domain';
+import type { Catalog, Tailor, Design, FashionId } from '@/types/domain';
 
 // Eager glob: every PNG in the catalog folder turns into a final asset URL.
 // The keys come back sorted so the order is deterministic (which matters
@@ -24,7 +24,7 @@ const orderedImages: string[] = Object.keys(moduleMap)
 const ENKAY_ID = 'demo-enkay-1';
 const ENKAY_CATALOG_ID = 'demo-enkay-catalog-1';
 
-export const enkayCreator: Creator = {
+export const enkayCreator: Tailor = {
   id: ENKAY_ID,
   fashionId: 'ITT-U-ENKAY' as FashionId,
   username: 'enkay',

@@ -55,7 +55,7 @@ const displayTags = computed(() => stripDemoTags(post.value?.tags));
 const budgetLabel = computed(() => {
   if (!post.value) return '';
   return post.value.budget.kind === 'open'
-    ? 'Open bid, creators propose price'
+    ? 'Open bid, tailors propose price'
     : formatBudgetRange(post.value.budget.amount, undefined);
 });
 
@@ -388,7 +388,7 @@ function confirmAccept(hardStopDate: string) {
         <div class="text-sm font-bold text-ink-1">Trending style</div>
         <div class="text-[12px] text-ink-3 mt-1 leading-snug">
           You're viewing {{ post.clientName.split(' ')[0] }}'s public post for inspiration.
-          {{ post.bidCount }} creator{{ post.bidCount === 1 ? ' is' : 's are' }} already bidding.
+          {{ post.bidCount }} tailor{{ post.bidCount === 1 ? ' is' : 's are' }} already bidding.
         </div>
         <div class="mt-3 flex gap-2 justify-center">
           <RouterLink

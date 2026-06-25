@@ -1,5 +1,5 @@
 // Blocks API (Phase 7). Blocking stops direct sew requests in either direction.
-// Creator targets are addressed by creator-profile id (resolved to a user
+// Tailor targets are addressed by creator-profile id (resolved to a user
 // server-side), mirroring the follow routes; clients by user id.
 
 import { alova } from '@/services/alova';

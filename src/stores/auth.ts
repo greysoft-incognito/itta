@@ -2,7 +2,7 @@ import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import type {
   Client,
-  Creator,
+  Tailor,
   Curator,
   Seller,
   UserRole,
@@ -44,7 +44,7 @@ export const useAuthStore = defineStore(
       );
     });
 
-    const user = computed<Client | Creator | Seller | Curator | null>(() => {
+    const user = computed<Client | Tailor | Seller | Curator | null>(() => {
       return currentAccount.value?.user ?? null;
     });
 
@@ -146,7 +146,7 @@ export const useAuthStore = defineStore(
 
     function dashboardPath(): string {
       if (role.value === 'client') return '/client';
-      if (role.value === 'creator') return '/creator';
+      if (role.value === 'creator') return '/tailor';
       if (role.value === 'seller') return '/seller';
       if (role.value === 'curator') return '/curator';
 
@@ -209,7 +209,7 @@ export const useAuthStore = defineStore(
 
     /**
      * Flip the active profile's premium flag (`plusSubscriber` for clients,
-     * `proSubscriber` for creators) so subscription-gated UI updates immediately
+     * `proSubscriber` for tailors) so subscription-gated UI updates immediately
      * after a successful subscribe/cancel.
      */
     function setSubscriber(value: boolean) {

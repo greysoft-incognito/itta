@@ -9,7 +9,7 @@ import type {
   Account,
   AccountKyc,
   Client,
-  Creator,
+  Tailor,
   Curator,
   FashionId,
   User,
@@ -24,7 +24,7 @@ export interface Session {
 const DEFAULT_KYC: AccountKyc = { tier: 0, status: 'unverified' };
 
 /** Build a full-ish profile from a lightweight `/me/profiles` summary (inactive profiles). */
-function lightProfile(p: ProfileSummary, email: string): Client | Creator {
+function lightProfile(p: ProfileSummary, email: string): Client | Tailor {
   const base = {
     id: p.id,
     fashionId: '' as FashionId,

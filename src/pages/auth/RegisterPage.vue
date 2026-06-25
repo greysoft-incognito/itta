@@ -18,11 +18,11 @@ const route = useRoute();
 const auth = useAuthStore();
 
 const role = computed<UserRole>(() => (route.query.role === 'creator' ? 'creator' : 'client'));
-const roleLabel = computed(() => (role.value === 'creator' ? 'Creator' : 'Client'));
+const roleLabel = computed(() => (role.value === 'creator' ? 'Tailor' : 'Client'));
 const roleBlurb = computed(() =>
   role.value === 'creator'
     ? 'You make beautiful clothes. We give you jobs, a portfolio, and a way to manage orders.'
-    : 'You wear beautiful clothes. We save your measurements and connect you with the right creators.',
+    : 'You wear beautiful clothes. We save your measurements and connect you with the right tailors.',
 );
 
 const localError = ref<unknown>(null);
@@ -50,7 +50,7 @@ onSuccess(async ({ data }) => {
     return;
   }
   auth.setSession(await sessionFromAuth(envelope));
-  // New Clients go through onboarding (measurement setup). Creators → dashboard.
+  // New Clients go through onboarding (measurement setup). Tailors → dashboard.
   const dest = role.value === 'client' ? '/client/onboarding' : auth.dashboardPath();
   await router.replace(dest);
 });

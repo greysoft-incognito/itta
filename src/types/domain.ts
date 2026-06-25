@@ -38,26 +38,26 @@ export interface AccountKyc {
   verifiedAt?: string;
   rejectionReason?: string;
   /** Tier 2 fields, populated when upgrading past Basic. */
-  bvn?: string; // Creator payout requirement
-  businessAddress?: string; // Creator-only
+  bvn?: string; // Tailor payout requirement
+  businessAddress?: string; // Tailor-only
 }
 
 /**
  * A role profile owned by a User — the runtime owner when it is the active role.
- * A User holds at most one Client and one Creator profile. KYC and identity are
+ * A User holds at most one Client and one Tailor profile. KYC and identity are
  * per-profile (the backend owns KYC on the profile, not the auth user).
  */
 export interface Account {
   id: string;
   role: UserRole;
-  user: Client | Creator | Seller | Curator;
+  user: Client | Tailor | Seller | Curator;
   kyc: AccountKyc;
   identity: PersonIdentity;
   createdAt: string;
 }
 
 /**
- * The auth identity. Owns a Client and/or Creator profile; the `activeRole`
+ * The auth identity. Owns a Client and/or Tailor profile; the `activeRole`
  * selects which profile is the runtime owner (the account switcher flips it).
  */
 export interface User {
@@ -99,15 +99,15 @@ export interface Client extends UserProfile {
   plusSubscriber?: boolean;
 }
 
-/** What a creator is, distinct from their `specialisms` (what they make). */
-export type CreatorType = 'tailor' | 'designer' | 'seller' | 'stylist' | 'fabric-vendor';
+/** What a tailor is, distinct from their `specialisms` (what they make). */
+export type CreatorType = 'creator' | 'designer' | 'seller' | 'stylist' | 'fabric-vendor';
 
-export interface Creator extends UserProfile {
+export interface Tailor extends UserProfile {
   role: 'creator';
-  /** Public handle for pretty profile URLs (/creators/@:username). */
+  /** Public handle for pretty profile URLs (/tailors/@:username). */
   username?: string;
   specialisms: string[];
-  /** Predefined creator type (tailor/designer/seller/…), set at signup/profile. */
+  /** Predefined tailor type (tailor/designer/seller/…), set at signup/profile. */
   creatorType?: CreatorType | null;
   bio?: string;
   rating: number;
@@ -129,7 +129,7 @@ export interface Creator extends UserProfile {
 
 /**
  * Seller: stocks the marketplace with ready-mades, fabrics, accessories.
- * First-class role alongside Client and Creator. A Seller does not bid on
+ * First-class role alongside Client and Tailor. A Seller does not bid on
  * sew posts or take custom commissions; sales are direct buy + ship.
  */
 export interface Seller extends UserProfile {
@@ -160,7 +160,7 @@ export interface Seller extends UserProfile {
  * uploads photos, names them, tags category + sub-category, attributes to a
  * fashion designer (existing or new). Curators don't transact; their work
  * shows up on the public design feed once approved. First-class role so a
- * single Person can hold it alongside Client / Creator / Seller.
+ * single Person can hold it alongside Client / Tailor / Seller.
  */
 export interface Curator extends UserProfile {
   role: 'curator';
@@ -202,7 +202,7 @@ export interface CuratorSubmission {
 
 /**
  * A fashion designer / brand the curator can attribute submissions to. This
- * is intentionally distinct from `Creator` (Itta tailors) — designers here
+ * is intentionally distinct from `Tailor` (Itta tailors) — designers here
  * are external attribution metadata, not platform users.
  */
 export interface FashionDesigner {
@@ -226,7 +226,7 @@ export interface Catalog {
   id: string;
   fashionId: FashionId;
   creatorId: string;
-  /** Owning creator's handle (detail endpoints) — links to /creators/@:username. */
+  /** Owning tailor's handle (detail endpoints) — links to /tailors/@:username. */
   creatorUsername?: string;
   name: string;
   visibility: CatalogVisibility;
@@ -252,7 +252,7 @@ export interface Design {
   fashionId: FashionId;
   catalogId: string;
   creatorId: string;
-  /** Owning creator's handle (detail endpoints) — links to /creators/@:username. */
+  /** Owning tailor's handle (detail endpoints) — links to /tailors/@:username. */
   creatorUsername?: string;
   creatorName: string;
   title: string;
@@ -349,7 +349,7 @@ export type MarketplaceOrderStatus =
 // Itta supports renting bridal accessories + bridal wear (tiaras, veils,
 // jewellery sets, shoes, gowns, accessories). A rental is a fixed window
 // (start / end date) with a per-day fee + refundable deposit. Items live
-// on their owner (a seller/creator), checkout reserves the window, then
+// on their owner (a seller/tailor), checkout reserves the window, then
 // the renter collects/returns. Deposit clears back after a clean return.
 
 export type RentalCategory =
@@ -597,7 +597,7 @@ export interface Milestone {
 export type OrderStatus = 'active' | 'completed' | 'disputed' | 'cancelled';
 
 // ─── Disputes ────────────────────────────────────────────────────────────────
-// Direct messaging between Client and Creator is intentionally not supported.
+// Direct messaging between Client and Tailor is intentionally not supported.
 // All structured contact about an order goes through a dispute thread, which
 // is admin-mediated (the "Itta moderation" party). Both sides can post but
 // the channel is framed as a formal grievance, not a chat.
@@ -656,7 +656,7 @@ export interface Order {
   creatorId: string;
   creatorName: string;
   creatorAvatarInitials: string;
-  /** Creator's avatar URL (server-hydrated); null when unset — fall back to initials. */
+  /** Tailor's avatar URL (server-hydrated); null when unset — fall back to initials. */
   creatorAvatar?: string | null;
   title: string;
   price: number;
@@ -691,9 +691,9 @@ export interface ExtensionRequest {
   orderId: string;
   /** Snapshot of the promised date at the moment of request. */
   fromPromisedDate: string;
-  /** Creator's proposed new promised date. */
+  /** Tailor's proposed new promised date. */
   toPromisedDate: string;
-  /** Optional Creator-provided reason. */
+  /** Optional Tailor-provided reason. */
   reason?: string;
   requestedAt: string;
   status: ExtensionStatus;
@@ -721,7 +721,7 @@ export interface MeasurementProfile {
   updatedAt: string;
 }
 
-// ─── Bid (Creator offer on a Sew Post) ─────────────────────────────────────
+// ─── Bid (Tailor offer on a Sew Post) ─────────────────────────────────────
 
 export interface Bid {
   id: string;
@@ -740,7 +740,7 @@ export interface Bid {
   status: 'pending' | 'shortlisted' | 'accepted' | 'declined';
 }
 
-// ─── Review (Client → Creator after completed order) ────────────────────────
+// ─── Review (Client → Tailor after completed order) ────────────────────────
 
 export interface Review {
   id: string;
@@ -757,7 +757,7 @@ export interface Review {
   creatorReply?: string;
 }
 
-// ─── Portfolio item (image card in a Creator's portfolio) ──────────────────
+// ─── Portfolio item (image card in a Tailor's portfolio) ──────────────────
 
 export interface PortfolioItem {
   id: string;
@@ -821,19 +821,19 @@ export interface ActivityEvent {
 }
 
 // ─── Gamification ────────────────────────────────────────────────────────────
-// Three orthogonal scores: XP/tier (reputation, value-only, losable for creators),
+// Three orthogonal scores: XP/tier (reputation, value-only, losable for tailors),
 // coins (spendable engagement currency), streak (daily habit). Server-authoritative;
 // the client displays + celebrates only. See GAMIFICATION_PLAN.md.
 
 /** Client gem ladder (loyalty / buyer-trust). */
 export type ClientTierKey = 'silver' | 'gold' | 'diamond';
-/** Creator craft ladder (maker reputation). */
-export type CreatorTierKey = 'apprentice' | 'tailor' | 'master' | 'couturier' | 'atelier';
+/** Tailor craft ladder (maker reputation). */
+export type CreatorTierKey = 'apprentice' | 'creator' | 'master' | 'couturier' | 'atelier';
 /** Seller retail ladder (storefront reputation). */
 export type SellerTierKey = 'stall' | 'vendor' | 'merchant' | 'premier';
 export type TierKey = ClientTierKey | CreatorTierKey | SellerTierKey;
 
-/** Maintenance gates a creator must *currently* meet to hold a tier (losable). */
+/** Maintenance gates a tailor must *currently* meet to hold a tier (losable). */
 export interface TierGates {
   reliability?: number;
   rating?: number;
@@ -938,8 +938,8 @@ export interface GamificationStats {
   reviewsLeft: number;
   fiveStarReviews: number;
   referralsConverted: number;
-  reliability: number; // mirrors Creator.reliabilityScore
-  rating: number; // mirrors Creator.rating
+  reliability: number; // mirrors Tailor.reliabilityScore
+  rating: number; // mirrors Tailor.rating
 }
 
 export interface GamificationProfile {
@@ -996,7 +996,7 @@ export interface GamificationInventory {
 
 export interface ActiveBoost {
   id: string;
-  kind: 'sew-post' | 'creator-listing';
+  kind: 'sew-post' | 'tailor-listing';
   targetId: string;
   startedAt: string;
   expiresAt: string;
@@ -1074,7 +1074,7 @@ export interface BlockedAccount {
   /** Blocked user's id. */
   userId: string;
   name: string;
-  /** The blocked account's creator-profile id, if any. */
+  /** The blocked account's tailor-profile id, if any. */
   creatorId: string | null;
   /** The blocked account's client-profile id, if any. */
   clientId: string | null;

@@ -1,7 +1,7 @@
-// Sellers — first-class role alongside Client + Creator. Sellers stock the
+// Sellers — first-class role alongside Client + Tailor. Sellers stock the
 // marketplace with ready-mades, fabrics, and accessories; they do not bid on
 // sew posts or take custom commissions. The endpoints below mirror the
-// shapes used by creatorsApi so the backend can land each in one piece.
+// shapes used by tailorsApi so the backend can land each in one piece.
 //
 // Backend status: none of these endpoints exist yet. See BACKEND_TODO items
 // for sellers. The frontend wires them via alova as if they were live, so the

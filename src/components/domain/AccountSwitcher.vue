@@ -29,7 +29,7 @@ const accounts = computed(() => auth.linkedAccounts);
 const linkable = computed(() => auth.linkableRoles);
 
 function roleLabel(role: UserRole) {
-  if (role === 'creator') return 'Creator';
+  if (role === 'creator') return 'Tailor';
   if (role === 'seller') return 'Seller';
   return 'Client';
 }

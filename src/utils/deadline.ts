@@ -5,7 +5,7 @@
 // stop is now Client-defined (Round 9, Track G); when it's missing on a
 // legacy order we fall back to the auto-grace formula so old data still works.
 //
-// Missing the hard-stop hurts the creator's *Reliability score* (0–100),
+// Missing the hard-stop hurts the tailor's *Reliability score* (0–100),
 // which in turn docks their effective rating and can earn an "Often late"
 // label. Granted extensions reset the late-day counter for that order; serial
 // extensions (3+ on a single order) still incur a small reliability nudge.

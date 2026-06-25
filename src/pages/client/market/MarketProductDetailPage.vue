@@ -20,7 +20,7 @@ import RelatedProductsRail, {
   type RelatedItem,
 } from '@/components/product/RelatedProductsRail.vue';
 import { marketApi } from '@/services/api/market';
-import { creatorsApi } from '@/services/api/creators';
+import { tailorsApi } from '@/services/api/tailors';
 import { productReviewsApi } from '@/services/api/product-reviews';
 import { useMarketCheckout } from '@/composables/useMarketCheckout';
 import AddressSelectSheet from '@/components/commerce/AddressSelectSheet.vue';
@@ -76,15 +76,15 @@ const chosenSize = ref<string | null>(null);
 const chosenVariant = ref<string | null>(null);
 
 const showShipSheet = ref(false);
-const chosenCreatorId = ref<string | null>(null);
+const chosenTailorId = ref<string | null>(null);
 
-// Creators list for the fabric ship-to sheet; only sent on demand.
-// `creatorsApi.list()` returns `Paginated<Creator>` — unwrap `.data` for the template.
+// Tailors list for the fabric ship-to sheet; only sent on demand.
+// `tailorsApi.list()` returns `Paginated<Tailor>` — unwrap `.data` for the template.
 const { data: creatorsRes, send: loadCreators } = useRequest(
-  () => creatorsApi.list({ perPage: 50 }),
+  () => tailorsApi.list({ perPage: 50 }),
   { immediate: false },
 );
-const creators = computed(() => creatorsRes.value?.data ?? []);
+const tailors = computed(() => creatorsRes.value?.data ?? []);
 
 // Derive view state once the product resolves.
 watch(
@@ -116,7 +116,7 @@ const needsSize = computed(
 const total = computed(() => (product.value ? product.value.price * quantity.value : 0));
 const canBuy = computed(() => !needsSize.value || !!chosenSize.value);
 const ctaLabel = computed(() => {
-  if (product.value?.kind === 'fabric') return 'Buy & ship to creator';
+  if (product.value?.kind === 'fabric') return 'Buy & ship to tailor';
   if (needsSize.value && !chosenSize.value) return 'Select a size';
   return `Buy now · ${formatNaira(total.value)}`;
 });
@@ -193,14 +193,14 @@ function addToCart() {
   );
 }
 
-// Create the order (fabric shipped to the chosen creator) and pay inline.
+// Create the order (fabric shipped to the chosen tailor) and pay inline.
 function confirmShip() {
   const listingId = product.value?.id;
-  if (!listingId || !chosenCreatorId.value) return;
+  if (!listingId || !chosenTailorId.value) return;
   showShipSheet.value = false;
   void runCheckout({
     items: [{ listingId, quantity: quantity.value, variant: variantPayload() }],
-    shipToCreatorId: chosenCreatorId.value,
+    shipToCreatorId: chosenTailorId.value,
   });
 }
 </script>
@@ -367,7 +367,7 @@ function confirmShip() {
         ><template v-if="product.sellerLocation"> in {{ product.sellerLocation }}</template
         >.
         <template v-if="product.kind === 'fabric'"
-          >Ships within 2–3 days to your creator or your address.</template
+          >Ships within 2–3 days to your tailor or your address.</template
         >
         <template v-else-if="product.kind === 'ready-made'"
           >Finished garment, ready to wear. Ships within 2–4 days.</template
@@ -422,21 +422,21 @@ function confirmShip() {
     <!-- Ship-to sheet (fabric only) -->
     <AppBottomSheet
       v-model="showShipSheet"
-      title="Ship to creator"
-      sub="Pick which creator should receive this fabric"
+      title="Ship to tailor"
+      sub="Pick which tailor should receive this fabric"
     >
       <div class="grid gap-2 max-h-[300px] overflow-y-auto pr-1">
         <button
-          v-for="f in creators.slice(0, 5)"
+          v-for="f in tailors.slice(0, 5)"
           :key="f.id"
           type="button"
           :class="[
             'flex items-center gap-3 p-3 rounded-card border-[1.5px] transition-colors text-left',
-            chosenCreatorId === f.id
+            chosenTailorId === f.id
               ? 'border-navy-1 bg-navy-1/[0.03]'
               : 'border-line hover:border-gold',
           ]"
-          @click="chosenCreatorId = f.id"
+          @click="chosenTailorId = f.id"
         >
           <AppAvatar :src="f.avatarUrl" :name="f.name" size="sm" tone="warm" />
           <div class="flex-1 min-w-0">
@@ -448,7 +448,7 @@ function confirmShip() {
       <AppButton
         variant="primary"
         class="mt-4"
-        :disabled="!chosenCreatorId || buying"
+        :disabled="!chosenTailorId || buying"
         @click="confirmShip"
       >
         {{ buying ? 'Processing…' : `Pay & ship (${formatNaira(total)})` }}

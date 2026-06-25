@@ -8,7 +8,7 @@ import FullScreenStep from '@/components/layout/FullScreenStep.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
-import { creatorsApi } from '@/services/api/creators';
+import { tailorsApi } from '@/services/api/tailors';
 import {
   directSewRequestsApi,
   type CreateDirectSewRequestInput,
@@ -21,7 +21,7 @@ import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { completionPercent } from '@/data/measurements-mock';
 import { formatNaira } from '@/utils/format';
 import type {
-  Creator,
+  Tailor,
   DesignReferenceKind,
   DesignReference,
   FabricHandling,
@@ -41,8 +41,8 @@ const showKycGate = ref(false);
 const step = ref(1);
 const total = 4;
 
-// Loaded creator context
-const creator = ref<Creator | null>(null);
+// Loaded tailor context
+const tailor = ref<Tailor | null>(null);
 
 // A design can be pre-selected (from a design page's "Request this design"); the
 // flow then skips the "what should we sew" step.
@@ -69,13 +69,13 @@ const attachedComplete = computed(() =>
 );
 
 onMounted(async () => {
-  // `?creator=` is the creator's handle.
-  const handle = route.query.creator as string | undefined;
+  // `?tailor=` is the tailor's handle.
+  const handle = route.query.tailor as string | undefined;
   if (handle) {
     try {
-      creator.value = await creatorsApi.detailByHandle(handle);
+      tailor.value = await tailorsApi.detailByHandle(handle);
     } catch {
-      creator.value = null;
+      tailor.value = null;
     }
   }
   // A pre-selected design means step 1 (what to sew) is already answered.
@@ -100,7 +100,7 @@ function pickProfile(id: string) {
   showProfileSwitcher.value = false;
 }
 
-const creatorName = computed(() => creator.value?.name ?? 'this creator');
+const creatorName = computed(() => tailor.value?.name ?? 'this tailor');
 
 const designOptions: Array<{
   kind: DesignReferenceKind;
@@ -112,7 +112,7 @@ const designOptions: Array<{
   {
     kind: 'catalog',
     title: 'Pick from a catalog',
-    sub: "Choose from this creator's designs",
+    sub: "Choose from this tailor's designs",
     tone: 'bg-gold-light',
     icon: 'grid',
   },
@@ -133,7 +133,7 @@ const designOptions: Array<{
   {
     kind: 'description',
     title: 'Describe in words',
-    sub: "Tell the creator what you're imagining",
+    sub: "Tell the tailor what you're imagining",
     tone: 'bg-warm',
     icon: 'edit',
   },
@@ -149,21 +149,21 @@ const fabricOptions: Array<{
   {
     kind: 'market-purchase',
     title: 'Buy from marketplace',
-    sub: 'Browse fabrics and ship directly to creator',
+    sub: 'Browse fabrics and ship directly to tailor',
     tone: 'bg-teal-light',
     icon: 'cart',
   },
   {
     kind: 'own-fabric',
     title: 'I have my own fabric',
-    sub: 'Ship your fabric to the creator yourself',
+    sub: 'Ship your fabric to the tailor yourself',
     tone: 'bg-gold-light',
     icon: 'gift',
   },
   {
     kind: 'creator-sources',
-    title: 'Creator sources fabric',
-    sub: 'Let the creator select and buy',
+    title: 'Tailor sources fabric',
+    sub: 'Let the tailor select and buy',
     tone: 'bg-coral-light',
     icon: 'tape',
   },
@@ -244,14 +244,14 @@ onCreateSuccess(() => {
 onCreateError(({ error }) => ui.toast(error.message || 'Could not send your sew request', 'error'));
 
 function submit() {
-  if (!creator.value || submitting.value) return;
-  const price = budgetSpec.value.amount ?? creator.value.startingPrice;
+  if (!tailor.value || submitting.value) return;
+  const price = budgetSpec.value.amount ?? tailor.value.startingPrice;
   if (price > HIGH_VALUE_THRESHOLD && !isTierMet(auth.kyc, 1)) {
     showKycGate.value = true;
     return;
   }
   const payload: CreateDirectSewRequestInput = {
-    creatorId: creator.value.id,
+    creatorId: tailor.value.id,
     designReference: buildDesignReference(),
     measurementProfileId: measurementProfileId.value ?? undefined,
     fabricHandling: fabricHandling.value as FabricHandling,
@@ -405,7 +405,7 @@ function submit() {
           v-if="attachedComplete < 100"
           class="text-[10px] text-gold-dark/80 mt-1.5 leading-relaxed"
         >
-          This profile is partial, the creator will see the missing fields.
+          This profile is partial, the tailor will see the missing fields.
           <RouterLink
             :to="`/client/profile/measurements/${attachedProfile.id}`"
             class="underline font-bold"
@@ -476,7 +476,7 @@ function submit() {
         <div class="flex-1 min-w-0">
           <div class="text-sm font-bold text-ink-1">{{ opt.title }}</div>
           <div class="text-[11px] text-ink-3 mt-0.5">
-            {{ opt.sub.replace('the creator', creatorName) }}
+            {{ opt.sub.replace('the tailor', creatorName) }}
           </div>
         </div>
         <span
@@ -544,7 +544,7 @@ function submit() {
         <textarea
           v-model="notes"
           rows="4"
-          placeholder="Any details the creator should know, fit preferences, fabric weight, deadlines…"
+          placeholder="Any details the tailor should know, fit preferences, fabric weight, deadlines…"
           class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
         />
       </label>
@@ -555,8 +555,8 @@ function submit() {
       <div class="itta-card p-4">
         <div class="text-[10px] font-bold text-gold tracking-wider mb-2">TO</div>
         <div class="text-sm font-bold text-ink-1">{{ creatorName }}</div>
-        <div v-if="creator" class="text-[11px] text-ink-3">
-          {{ creator.location }} · {{ creator.specialisms.join(' · ') }}
+        <div v-if="tailor" class="text-[11px] text-ink-3">
+          {{ tailor.location }} · {{ tailor.specialisms.join(' · ') }}
         </div>
       </div>
       <div class="itta-card p-4">
@@ -601,7 +601,7 @@ function submit() {
         <div v-if="notes" class="text-xs text-ink-2 mt-2 leading-relaxed">{{ notes }}</div>
       </div>
       <div class="text-[11px] text-ink-3 px-1">
-        Your measurement profile is sent automatically. The creator sees this exactly as shown.
+        Your measurement profile is sent automatically. The tailor sees this exactly as shown.
       </div>
     </div>
   </FullScreenStep>
@@ -610,7 +610,7 @@ function submit() {
   <AppBottomSheet
     v-model="showProfileSwitcher"
     title="Attach a measurement profile"
-    sub="Pick which profile the creator should sew to"
+    sub="Pick which profile the tailor should sew to"
   >
     <div v-if="measurements.profiles.length === 0" class="text-center text-ink-3 text-sm py-4">
       No profiles saved yet.

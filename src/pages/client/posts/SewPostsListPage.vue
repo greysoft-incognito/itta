@@ -107,7 +107,7 @@ function createNew() {
       v-else-if="!posts.length"
       icon="posts"
       title="No posts match"
-      body="Try a different filter, or be the first to post, creators are watching this feed."
+      body="Try a different filter, or be the first to post, tailors are watching this feed."
     >
       <button class="text-sm font-bold text-navy-1" @click="createNew">Create a post →</button>
     </AppEmptyState>

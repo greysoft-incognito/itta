@@ -36,13 +36,13 @@ const statusTone = computed(() => {
 });
 
 const tier1Unlocks = [
-  'Place bids on public sew posts (Creators)',
+  'Place bids on public sew posts (Tailors)',
   `Place orders above ${formatNaira(50_000)} (Clients)`,
   '"Verified" badge on your profile',
   'Higher trust score in search rankings',
 ];
 const tier2Unlocks = [
-  'Receive payouts to your bank (Creators)',
+  'Receive payouts to your bank (Tailors)',
   '"Pro Verified" gold badge on your profile',
   'Top-of-rail discovery boost',
   'Higher transaction limits',
@@ -69,7 +69,7 @@ const tier2Unlocks = [
             {{ tierLabel(currentTier) }}
           </div>
           <div class="text-[11px] text-ink-3 mt-0.5">
-            {{ auth.role === 'creator' ? 'Creator account' : 'Client account' }}
+            {{ auth.role === 'creator' ? 'Tailor account' : 'Client account' }}
           </div>
         </div>
         <span

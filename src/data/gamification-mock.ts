@@ -36,10 +36,10 @@ export const TIER_DEFS: TierDef[] = [
     tone: 'teal',
   },
 
-  // Creator craft ladder (maker reputation), composite-gated, losable.
+  // Tailor craft ladder (maker reputation), composite-gated, losable.
   { key: 'apprentice', role: 'creator', order: 0, label: 'Apprentice', xpFloor: 0, tone: 'navy' },
   {
-    key: 'tailor',
+    key: 'creator',
     role: 'creator',
     order: 1,
     label: 'Tailor',
@@ -212,7 +212,7 @@ export const QUEST_DEFS: QuestDef[] = [
     coinReward: 40,
   },
 
-  // Creator, daily
+  // Tailor, daily
   {
     id: 'fx-d-respond',
     role: 'creator',
@@ -240,7 +240,7 @@ export const QUEST_DEFS: QuestDef[] = [
     target: 1,
     coinReward: 10,
   },
-  // Creator, weekly
+  // Tailor, weekly
   {
     id: 'fx-w-complete',
     role: 'creator',
@@ -277,7 +277,7 @@ export const QUEST_DEFS: QuestDef[] = [
     target: 1,
     coinReward: 80,
   },
-  // Creator, milestones
+  // Tailor, milestones
   {
     id: 'fx-m-portfolio',
     role: 'creator',
