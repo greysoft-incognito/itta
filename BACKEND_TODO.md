@@ -242,6 +242,49 @@ Once shipped, the frontend collapses back to `sewPostsApi.preview(3, { hasVisual
 
 ---
 
+### 8.f Coin-store catalog server-managed (new — 2026-06-25)
+
+The reward-store catalog (`/rewards/store`) is a hard-coded frontend fixture at [src/data/store-catalog.ts](src/data/store-catalog.ts). Consumed by `RewardStorePage.vue` and `SpendModal.vue`. The shape is `StoreItem { id, category: 'boost' | 'cosmetic' | 'utility' | 'subscription', name, description, price (coins), icon: IconName, role?, available?, cosmeticSlot? }`.
+
+Request: stand up `GET /rewards/store` returning `StoreItem[]`. Authoritative data lives server-side so the team can:
+- price-tune without a frontend deploy,
+- soft-launch items via `available: false` ("Coming soon" UI is already wired),
+- gate items by role (`role: 'client' | 'creator' | 'seller'`) without leaking the catalog to the wrong audience,
+- track redemptions and remove items when stock runs out.
+
+The `icon` field must remain a `IconName` enum the frontend renders via the central Icon dispatcher — server returns the name, frontend draws the SVG. No image URLs needed.
+
+Once the endpoint lands, drop the fixture file and have `rewardsApi.storeCatalog()` hit the real route.
+
+---
+
+### 8.g EnKay demo creator stub (new — 2026-06-25)
+
+[src/data/enkay-stub.ts](src/data/enkay-stub.ts) seeds a fictional creator "EnKay" (id `demo-enkay-1`, fashion id `ITT-U-ENKAY`) with a 10-piece catalog. The frontend interleaves these designs into the homepage Trending rail and exposes a stub creator profile so the demo tells a complete story. Pure presentation; no real backend record.
+
+Cleanup: create a real Creator + Catalog + Designs record server-side (or remove the seed entirely if EnKay won't survive the demo). Once that exists, drop the import sites — search for `enkayDesigns` / `enkayCreator` / `findEnkayDesign` (currently used by `HomePage.vue` and `DesignDetailPage.vue`) and delete the stub file.
+
+---
+
+### 8.h Gamification system server-managed (new — 2026-06-25)
+
+The full gamification engine (coins, tiers, quests, streaks, prompts, store) is mock-backed. Frontend reads tunable config (`TIER_DEFS`, `QUEST_DEFS`, role-scoped variants) from [src/data/gamification-mock.ts](src/data/gamification-mock.ts) and routes every event through [src/services/api/gamification.ts](src/services/api/gamification.ts). The shape, lifecycle, server vs client authority, and economy assumptions are spec'd in [GAMIFICATION_PLAN.md](GAMIFICATION_PLAN.md).
+
+What the backend needs to own:
+- `GET /me/gamification/config` returning `{ tiers, quests, economy }` keyed by `UserRole`. Today the frontend reads it from the mock fixture; the API contract is set.
+- `GET /me/gamification/profile` returning the user's `{ coins, tierKey, streak, questProgress, claimable, prompts }`.
+- `POST /me/gamification/events` — frontend POSTs `{ type, meta }`; server applies the deltas (coins, quest counter ticks, streak bookkeeping) and returns the updated profile.
+- `POST /me/gamification/claim` — claim a quest reward (idempotent on `questId`).
+- `POST /me/gamification/spend` — spend coins on a store item (`{ itemId }`); server validates affordability, decrements coins, mutates inventory if cosmetic.
+
+Authoritative-event rule: events that confer XP/coins for irreversible actions (`order-completed`, `review-left`, `kyc-verified`) must be server-awarded — the frontend MUST NOT post these. The mock service already enforces this; carry it into the real backend.
+
+§24 (Seller tier projection) is a sub-case of this entry — confirms the seller ladder needs the same config endpoint with the seller role.
+
+---
+
+---
+
 ### 8.b "Picked for you" personalised rail (new — 2026-06-23)
 
 Homepage Explore tab carries a `Picked for you` rail (between the Flash sale banner cluster and the "See what people are asking for" section). It's currently stubbed on the frontend — it just reuses the trending designs list reversed + sliced. Need a proper endpoint.
