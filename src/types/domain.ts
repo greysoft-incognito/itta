@@ -530,6 +530,9 @@ export interface PostVisual {
   swatch: string;
   label?: string;
   fashionId?: FashionId;
+  /** Locally-stubbed demo placeholder — renders via DemoVisualPlaceholder
+   *  instead of an <img>. Dropped once real uploads land. */
+  isDemo?: boolean;
 }
 
 export interface SewPost {

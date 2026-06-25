@@ -5,6 +5,7 @@ import BackButton from '@/components/layout/BackButton.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import HardStopPickerSheet from '@/components/domain/HardStopPickerSheet.vue';
+import DemoVisualPlaceholder from '@/components/domain/DemoVisualPlaceholder.vue';
 import { useRequest } from '@/services/alova';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { bidsApi } from '@/services/api/bids';
@@ -13,7 +14,7 @@ import type { PostVisual } from '@/types/domain';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useWishlistStore } from '@/stores/wishlist';
-import { useDemoPostVisualsStore } from '@/stores/demo-post-visuals';
+import { buildDemoVisuals, parseDemoCount, stripDemoTags } from '@/utils/demo-visuals';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatBudgetRange, formatNaira, formatTimeAgo } from '@/utils/format';
 import type { SewPost, Bid } from '@/types/domain';
@@ -42,15 +43,14 @@ const { data: bids, send: reloadBids } = useRequest(
   { immediate: true, initialData: [] as Bid[] },
 );
 
-const demoVisualsStore = useDemoPostVisualsStore();
-
 const isOwner = computed(() => !!post.value && post.value.clientId === auth.user?.id);
-// Server visuals ∪ locally-stubbed demo placeholders (backend uploads
-// are broken; demo entries are dropped once real uploads land).
+// Server visuals ∪ demo placeholders derived from the post's `__demo:N` tag
+// (backend uploads are broken; demo entries are dropped once real uploads land).
 const visuals = computed(() => [
   ...(post.value?.visuals ?? []),
-  ...(post.value ? demoVisualsStore.visualsFor(post.value.id) : []),
+  ...buildDemoVisuals(parseDemoCount(post.value?.tags)),
 ]);
+const displayTags = computed(() => stripDemoTags(post.value?.tags));
 
 const budgetLabel = computed(() => {
   if (!post.value) return '';
@@ -199,7 +199,7 @@ function confirmAccept(hardStopDate: string) {
       <p class="text-[15px] text-ink-1 leading-relaxed mb-3">{{ post.body }}</p>
       <div class="flex flex-wrap gap-1.5 mb-3">
         <span
-          v-for="t in post.tags"
+          v-for="t in displayTags"
           :key="t"
           class="text-[10px] font-semibold bg-warm text-ink-2 px-2.5 py-1 rounded-md"
         >
@@ -238,14 +238,16 @@ function confirmAccept(hardStopDate: string) {
             v.kind === 'upload' && 'pointer-events-none',
           ]"
         >
+          <DemoVisualPlaceholder v-if="v.isDemo" />
           <img
-            v-if="v.src"
+            v-else-if="v.src"
             :src="v.src"
             :alt="v.label ?? 'Post visual'"
             loading="lazy"
             class="absolute inset-0 w-full h-full object-cover"
           />
           <div
+            v-if="!v.isDemo"
             class="absolute inset-0 mix-blend-multiply opacity-40"
             :style="{ background: v.swatch }"
           />

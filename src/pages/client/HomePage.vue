@@ -43,6 +43,7 @@ import { useMeasurementsStore } from '@/stores/measurements';
 import { completionPercent } from '@/data/measurements-mock';
 import { designImageFor } from '@/utils/images';
 import { filterByContentPref } from '@/utils/content-pref';
+import { parseDemoCount } from '@/utils/demo-visuals';
 import type { Client, MarketKind } from '@/types/domain';
 import CategoryHero from '@/components/domain/CategoryHero.vue';
 import { marketSubCategories } from '@/data/landing-content';
@@ -98,10 +99,17 @@ const { data: fabricsRes, loading: loadingFabrics } = useRequest(
 );
 const fabrics = computed(() => fabricsRes.value?.data ?? []);
 
-const { data: sewPostsRes, loading: loadingSewPosts } = useRequest(() => sewPostsApi.preview(3), {
+// Over-fetch and client-filter to the first 3 posts that have visuals
+// (real uploads OR a `__demo:N` tag). Stopgap until the preview endpoint
+// accepts `?hasVisuals=true` server-side — see BACKEND_TODO §8.e.
+const { data: sewPostsRes, loading: loadingSewPosts } = useRequest(() => sewPostsApi.preview(12), {
   immediate: true,
 });
-const sewPosts = computed(() => sewPostsRes.value ?? []);
+const sewPosts = computed(() =>
+  (sewPostsRes.value ?? [])
+    .filter((p) => (p.visuals?.length ?? 0) > 0 || parseDemoCount(p.tags) > 0)
+    .slice(0, 3),
+);
 
 onMounted(() => {
   void measurements.load();
@@ -595,7 +603,7 @@ function switchTab(key: string) {
       </template>
       <div
         v-else
-        v-for="p in sewPosts.slice(0, 3)"
+        v-for="p in sewPosts"
         :key="p.id"
         class="w-[85%] shrink-0"
         @click="goToPost(p.id)"

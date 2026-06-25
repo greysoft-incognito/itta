@@ -9,6 +9,7 @@
 import type { BidGateSpec, Creator, SewPost } from '@/types/domain';
 import { reliabilityLabel } from '@/utils/deadline';
 import { formatNaira } from '@/utils/format';
+import { stripDemoTags } from '@/utils/demo-visuals';
 
 const DAY = 86_400_000;
 
@@ -153,13 +154,14 @@ export function creatorEligibility(creator: Creator, post: SewPost): Eligibility
       return { eligible: false, reason: 'PRO-only post. Upgrade to Itta Pro to bid.' };
     }
     if (gates.specialismMatchRequired) {
-      const tagsLc = (post.tags ?? []).map((t) => t.toLowerCase());
+      const realTags = stripDemoTags(post.tags);
+      const tagsLc = realTags.map((t) => t.toLowerCase());
       const specs = (creator.specialisms ?? []).map((s) => s.toLowerCase());
       const overlap = specs.some((s) => tagsLc.some((t) => t.includes(s) || s.includes(t)));
       if (!overlap) {
         return {
           eligible: false,
-          reason: `Specialism match required (${post.tags.join(', ')}).`,
+          reason: `Specialism match required (${realTags.join(', ')}).`,
         };
       }
     }

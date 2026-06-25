@@ -232,6 +232,16 @@ Frontend ships a full client-side flow against a fixture in `src/data/rentals-mo
 
 ---
 
+### 8.e SewPost preview: `hasVisuals` filter (new — 2026-06-25)
+
+The homepage "See what people are asking for" rail only wants to feature sew-posts that carry at least one visual (uploaded image OR demo placeholder). The frontend currently over-fetches `preview(12)` and client-filters to the first 3 with `post.visuals?.length > 0 || parseDemoCount(post.tags) > 0` — wasteful and the rail can come up short if the first 12 happen to have no visuals.
+
+Request: extend `GET /sew-posts/preview` to accept `?hasVisuals=true`. When set, the server should only return posts whose visual count (uploads + tagged-style references) is > 0. Same query param worth honouring on `GET /sew-posts` (paginated index) so future surfaces — search filters, "trending" rails, fashioner inbox curation — share the gate.
+
+Once shipped, the frontend collapses back to `sewPostsApi.preview(3, { hasVisuals: true })` and drops the client-side filter at [HomePage.vue](src/pages/client/HomePage.vue).
+
+---
+
 ### 8.b "Picked for you" personalised rail (new — 2026-06-23)
 
 Homepage Explore tab carries a `Picked for you` rail (between the Flash sale banner cluster and the "See what people are asking for" section). It's currently stubbed on the frontend — it just reuses the trending designs list reversed + sliced. Need a proper endpoint.
