@@ -40,7 +40,7 @@ import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationStore } from '@/stores/gamification';
 import { useMeasurementsStore } from '@/stores/measurements';
-import { completionPercent } from '@/data/measurements-mock';
+import { completionPercent } from '@/utils/measurements';
 import { designImageFor } from '@/utils/images';
 import { filterByContentPref } from '@/utils/content-pref';
 import type { Client, MarketKind } from '@/types/domain';

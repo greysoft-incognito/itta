@@ -30,7 +30,7 @@ import { useWishlistStore } from '@/stores/wishlist';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { useGamificationStore } from '@/stores/gamification';
 import { useCountUp } from '@/composables/useCountUp';
-import { completionPercent } from '@/data/measurements-mock';
+import { completionPercent } from '@/utils/measurements';
 import type { ActivityEvent, Client, Order, SewPost } from '@/types/domain';
 
 const auth = useAuthStore();

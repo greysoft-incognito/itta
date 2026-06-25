@@ -18,7 +18,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { isTierMet } from '@/services/api/kyc';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
-import { completionPercent } from '@/data/measurements-mock';
+import { completionPercent } from '@/utils/measurements';
 import { formatNaira } from '@/utils/format';
 import type {
   Creator,

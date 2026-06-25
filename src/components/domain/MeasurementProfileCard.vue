@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { completionPercent } from '@/data/measurements-mock';
+import { completionPercent } from '@/utils/measurements';
 import { formatTimeAgo } from '@/utils/format';
 import type { MeasurementProfile } from '@/types/domain';
 

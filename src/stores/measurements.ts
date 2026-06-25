@@ -1,7 +1,7 @@
 import type { MeasurementProfile, MeasurementZone } from '@/types/domain';
 import { computed, ref } from 'vue';
 
-import { completionPercent } from '@/data/measurements-mock';
+import { completionPercent } from '@/utils/measurements';
 import { defineStore } from 'pinia';
 import { measurementsApi } from '@/services/api/measurements';
 import { useAuthStore } from '@/stores/auth';
