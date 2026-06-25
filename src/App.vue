@@ -7,6 +7,7 @@ import GamificationHost from '@/components/gamification/GamificationHost.vue';
 import SplashScreen from '@/components/layout/SplashScreen.vue';
 import ComingSoonDesktop from '@/components/layout/ComingSoonDesktop.vue';
 import { useAuthStore } from '@/stores/auth';
+import { useCartStore } from '@/stores/cart';
 import { useGamificationStore } from '@/stores/gamification';
 import { initImages } from './utils/images';
 import { setUnauthorizedHandler } from './services/alova';
@@ -22,6 +23,7 @@ if (showSplash.value) sessionStorage.setItem(SPLASH_KEY, '1');
 
 const auth = useAuthStore();
 const game = useGamificationStore();
+const cart = useCartStore();
 const router = useRouter();
 const route = useRoute();
 onBeforeMount(async () => {
@@ -73,10 +75,16 @@ function syncGamification() {
 // Run at setup so the home page sees a profile on first paint (persisted auth rehydrates synchronously).
 syncGamification();
 
+// Reconcile the persisted cart with the server on load and after login.
+if (auth.isAuthenticated) cart.hydrate();
+
 // And keep in sync on login / logout / role switch.
 watch(
   () => [auth.user?.id, auth.role],
-  () => syncGamification(),
+  () => {
+    syncGamification();
+    if (auth.isAuthenticated) cart.hydrate();
+  },
 );
 
 // Frontend-only demo sessions (e.g. curator) live on a sentinel token the

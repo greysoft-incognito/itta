@@ -29,9 +29,7 @@ const discount = computed(() => discountFor(props.product.id));
 const urgency = computed(() => urgencyFor(props.product.id));
 const finalPrice = computed(() => discountedPrice(props.product.price, discount.value));
 const priceParts = computed(() => formatNairaParts(finalPrice.value));
-const savings = computed(() =>
-  discount.value ? props.product.price - finalPrice.value : 0,
-);
+const savings = computed(() => (discount.value ? props.product.price - finalPrice.value : 0));
 
 function open() {
   void router.push(props.to ?? `/marketplace/${props.product.id}`);
