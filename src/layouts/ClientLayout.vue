@@ -5,7 +5,7 @@ import BottomNav, { type NavItem } from '@/components/layout/BottomNav.vue';
 
 const items: NavItem[] = [
   { label: 'Home', to: '/client', icon: 'home' },
-  { label: 'Posts', to: '/client/posts', icon: 'posts' },
+  { label: 'Feeds', to: '/client/posts', icon: 'posts' },
   { label: 'Market', to: '/marketplace', icon: 'market' },
   { label: 'Orders', to: '/client/orders', icon: 'orders' },
   { label: 'Profile', to: '/client/profile', icon: 'profile' },
