@@ -12,6 +12,7 @@ import HomeFlashSaleBanner, {
 } from '@/components/domain/HomeFlashSaleBanner.vue';
 import HomeTopBar from '@/components/domain/HomeTopBar.vue';
 import HomeSearchTabs from '@/components/domain/HomeSearchTabs.vue';
+import PullToRefresh from '@/components/ui/PullToRefresh.vue';
 import HomeQuickNav from '@/components/domain/HomeQuickNav.vue';
 import HomeRentalsPromo from '@/components/domain/HomeRentalsPromo.vue';
 import HomeTailorsRail from '@/components/domain/HomeTailorsRail.vue';
@@ -50,20 +51,27 @@ const measurements = useMeasurementsStore();
 const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
 
 // Active-order count for the nav tile; scope server-side and read the meta total.
-const { data: ordersRes } = useRequest(() => ordersApi.list({ status: 'active', perPage: 1 }), {
-  immediate: true,
-});
+const { data: ordersRes, send: refreshOrders } = useRequest(
+  () => ordersApi.list({ status: 'active', perPage: 1 }),
+  { immediate: true },
+);
 const activeOrders = computed(() => ordersRes.value?.meta.total ?? 0);
 
 // Discovery rails — fire in parallel on mount. Paginated lists unwrap `.data`;
-// trending designs and the sew-post preview return bare arrays.
-const { data: creatorsRes, loading: loadingCreators } = useRequest(
-  () => tailorsApi.list({ filter: 'top', perPage: 12 }),
-  { immediate: true },
-);
+// trending designs and the sew-post preview return bare arrays. Each `send`
+// is captured so pull-to-refresh can re-fire them all in parallel.
+const {
+  data: creatorsRes,
+  loading: loadingCreators,
+  send: refreshCreators,
+} = useRequest(() => tailorsApi.list({ filter: 'top', perPage: 12 }), { immediate: true });
 const tailors = computed(() => creatorsRes.value?.data ?? []);
 
-const { data: trendingRes, loading: loadingTrending } = useRequest(() => designsApi.trending(), {
+const {
+  data: trendingRes,
+  loading: loadingTrending,
+  send: refreshTrending,
+} = useRequest(() => designsApi.trending(), {
   immediate: true,
 });
 // Trending designs feed = the API response plus EnKay's demo catalog
@@ -82,18 +90,21 @@ const trendingDesigns = computed(() => {
   return merged;
 });
 
-const { data: fabricsRes, loading: loadingFabrics } = useRequest(
-  () => fabricsApi.list({ perPage: 12 }),
-  { immediate: true },
-);
+const {
+  data: fabricsRes,
+  loading: loadingFabrics,
+  send: refreshFabrics,
+} = useRequest(() => fabricsApi.list({ perPage: 12 }), { immediate: true });
 const fabrics = computed(() => fabricsRes.value?.data ?? []);
 
 // Over-fetch and client-filter to the first 3 posts that have visuals
 // (real uploads OR a `__demo:N` tag). Stopgap until the preview endpoint
 // accepts `?hasVisuals=true` server-side — see BACKEND_TODO §8.e.
-const { data: sewPostsRes, loading: loadingSewPosts } = useRequest(() => sewPostsApi.preview(12), {
-  immediate: true,
-});
+const {
+  data: sewPostsRes,
+  loading: loadingSewPosts,
+  send: refreshSewPosts,
+} = useRequest(() => sewPostsApi.preview(12), { immediate: true });
 const sewPosts = computed(() =>
   (sewPostsRes.value ?? [])
     .filter((p) => (p.visuals?.length ?? 0) > 0 || parseDemoCount(p.tags) > 0)
@@ -107,11 +118,25 @@ onMounted(() => {
 // Counts that hang on the home nav tiles.
 const rewardsCount = computed(() => game.claimableCount);
 const wishlistCount = computed(() => wishlist.totalCount);
-const { data: shortlistedRes } = useRequest(() => bidsApi.shortlistedForClient(), {
-  immediate: true,
-  initialData: [],
-});
+const { data: shortlistedRes, send: refreshShortlist } = useRequest(
+  () => bidsApi.shortlistedForClient(),
+  { immediate: true, initialData: [] },
+);
 const shortlistCount = computed(() => shortlistedRes.value?.length ?? 0);
+
+// Pull-to-refresh handler. Fires every page-level fetch in parallel; the
+// PullToRefresh wrapper awaits this and holds the loader visible until done.
+async function refreshAll(): Promise<void> {
+  await Promise.allSettled([
+    refreshOrders(),
+    refreshCreators(),
+    refreshTrending(),
+    refreshFabrics(),
+    refreshSewPosts(),
+    refreshShortlist(),
+    measurements.load(),
+  ]);
+}
 const measurementsMissing = computed(() => {
   const p = measurements.defaultProfile;
   if (!p) return 0;
@@ -262,8 +287,13 @@ function switchTab(key: string) {
     @search="goToSearch"
   />
 
-  <!-- Tab body. Keyed wrapper makes Vue mount the new tab fresh on switch;
-       no transition — instant swap. -->
+  <!-- Tab body wrapped in pull-to-refresh. Drag down at the top of the page
+       to reveal a white loader strip between the sticky tabs above and the
+       spotlight content below; release past threshold fires `refreshAll()`
+       which re-fetches every page-level rail in parallel. -->
+  <PullToRefresh :on-refresh="refreshAll">
+  <!-- Keyed wrapper makes Vue mount the new tab fresh on switch; no
+       transition — instant swap. -->
   <div :key="activeTab">
       <!-- Category-tab body: hero + filled sub-pill row + product feed.
            Sub-pills only render for kind-level tabs (they're the only
@@ -350,5 +380,6 @@ function switchTab(key: string) {
         <HomeExplore title="More to love" />
       </template>
     </div>
+  </PullToRefresh>
 </template>
 
