@@ -9,6 +9,7 @@ import HeroShell from '@/components/layout/HeroShell.vue';
 import HomeGamificationCard from '@/components/gamification/HomeGamificationCard.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
+import NavCountBadge from '@/components/ui/NavCountBadge.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
 import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
 import { ordersApi } from '@/services/api/orders';
@@ -94,10 +95,7 @@ const completedThisMonth = computed(() => 12);
           <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
           <path d="M13.73 21a2 2 0 01-3.46 0" />
         </svg>
-        <span
-          v-if="unread > 0"
-          class="absolute top-1 right-1 w-2 h-2 rounded-full bg-coral border-2 border-white"
-        />
+        <NavCountBadge :count="unread" tone="coral" />
       </RouterLink>
       <RouterLink
         to="/tailor/profile"

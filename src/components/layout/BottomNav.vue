@@ -3,6 +3,7 @@ import { computed, markRaw, type Component } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { notificationsApi } from '@/services/api/notifications';
 import { useRequest } from '@/services/alova';
+import NavCountBadge from '@/components/ui/NavCountBadge.vue';
 import IconNavHome from '@/components/icons/IconNavHome.vue';
 import IconNavPosts from '@/components/icons/IconNavPosts.vue';
 import IconNavMarket from '@/components/icons/IconNavMarket.vue';
@@ -52,15 +53,17 @@ const ICON_MAP: Record<NavIconKey, Component> = {
 
 const route = useRoute();
 
-// Coral dot on the Profile tab when there are unread notifications.
+// Coral count badge on the Profile tab when there are unread notifications.
+// Per-tab dispatch keeps it on the profile pill (Notifications is reached
+// from Profile in every role's tree).
 const { data: unread } = useRequest(() => notificationsApi.unreadCount(), {
   immediate: true,
   initialData: { unread: 0 },
 });
-const hasUnread = computed(() => (unread.value?.unread ?? 0) > 0);
+const unreadCount = computed(() => unread.value?.unread ?? 0);
 
-function showDot(item: NavItem): boolean {
-  return item.icon === 'profile' && hasUnread.value;
+function badgeCount(item: NavItem): number {
+  return item.icon === 'profile' ? unreadCount.value : 0;
 }
 
 // Role roots only match exactly (otherwise "/client" prefixes every route).
@@ -96,10 +99,7 @@ function isActive(to: string): boolean {
       :to="item.to"
       :class="['itta-bottom-tab relative', isActive(item.to) && 'on']"
     >
-      <span
-        v-if="showDot(item)"
-        class="absolute top-0.5 right-3 w-2 h-2 rounded-full bg-coral border-2 border-white"
-      />
+      <NavCountBadge :count="badgeCount(item)" tone="coral" class="!top-0.5 !right-3" />
       <component :is="ICON_MAP[item.icon]" :size="22" />
       <span class="text-[9.5px] font-semibold">{{ item.label }}</span>
     </RouterLink>

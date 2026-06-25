@@ -8,10 +8,12 @@ import { useRequest } from '@/services/alova';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import IconBell from '@/components/icons/IconBell.vue';
+import NavCountBadge from '@/components/ui/NavCountBadge.vue';
 import { sellerProductsApi } from '@/services/api/sellers';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import { sellerOrdersApi } from '@/services/api/seller-orders';
 import { sellerPayoutsApi } from '@/services/api/seller-payouts';
+import { notificationsApi } from '@/services/api/notifications';
 import { useAuthStore } from '@/stores/auth';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { marketImageFor } from '@/utils/images';
@@ -19,6 +21,12 @@ import type { Seller } from '@/types/domain';
 
 const auth = useAuthStore();
 const me = computed(() => auth.user as Seller | null);
+
+const { data: unreadRes } = useRequest(() => notificationsApi.unreadCount(), {
+  immediate: true,
+  initialData: { unread: 0 },
+});
+const unread = computed(() => unreadRes.value?.unread ?? 0);
 
 const { data: productsRes, loading: loadingProducts } = useRequest(
   () => sellerProductsApi.list({ perPage: 6 }),
@@ -66,6 +74,7 @@ const initials = computed(() =>
         aria-label="Notifications"
       >
         <IconBell :size="16" :class="dark ? 'text-navy-1' : 'text-white'" />
+        <NavCountBadge :count="unread" tone="coral" />
       </RouterLink>
       <RouterLink
         to="/seller/profile"
