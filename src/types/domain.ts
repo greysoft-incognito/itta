@@ -763,8 +763,44 @@ export interface ExtensionRequest {
 }
 
 // ─── Measurement ─────────────────────────────────────────────────────────────
+//
+// A comprehensive set of body measurements covering tailoring needs across
+// menswear, womenswear, and traditional Nigerian dress. Grouped by region
+// (torso / arms / legs / head) in the ZONES fixture for sectioned rendering.
+// Always stored in cm internally; the profile's `unitPreference` controls
+// how values are entered + displayed.
 
-export type MeasurementZone = 'shoulder' | 'bust' | 'waist' | 'hip' | 'sleeve' | 'inseam';
+export type MeasurementZone =
+  // Torso
+  | 'neck'
+  | 'shoulder'
+  | 'across-chest'
+  | 'across-back'
+  | 'bust'
+  | 'underbust'
+  | 'waist'
+  | 'hip'
+  | 'back-length'
+  | 'front-length'
+  // Arms
+  | 'sleeve'
+  | 'upper-arm'
+  | 'forearm'
+  | 'wrist'
+  | 'hand-length'
+  | 'hand-circumference'
+  // Legs
+  | 'outseam'
+  | 'inseam'
+  | 'rise'
+  | 'thigh'
+  | 'knee'
+  | 'lower-leg-length'
+  | 'calf'
+  | 'ankle'
+  | 'foot-length'
+  // Head
+  | 'head-circumference';
 
 export interface MeasurementProfile {
   id: string;

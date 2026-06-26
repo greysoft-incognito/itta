@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+// Measurement edit — flat list grouped by body region (Torso · Arms ·
+// Legs · Head). Tap any zone row to open the ZoneSheet for input.
+// Replaces the previous lifted mannequin-stage design — same store +
+// same sheet, just a calmer layout that scales to the full 26-zone set.
+import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
-import AppButton from '@/components/ui/AppButton.vue';
-import MannequinSvg from '@/components/domain/MannequinSvg.vue';
+import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import ZoneSheet from '@/components/domain/ZoneSheet.vue';
 import { useMeasurementsStore } from '@/stores/measurements';
-import { ZONES, formatLength } from '@/data/measurement-zones';
+import { ZONES, ZONES_BY_GROUP, formatLength } from '@/data/measurement-zones';
 import type { MeasurementZone } from '@/types/domain';
 
 const route = useRoute();
@@ -22,30 +25,16 @@ const activeZone = ref<MeasurementZone | null>(null);
 
 const measured = computed(() => profile.value?.values ?? {});
 const unit = computed(() => profile.value?.unitPreference ?? 'cm');
+const totalZones = ZONES.length;
 const completedCount = computed(
   () => Object.values(measured.value).filter((v) => v != null).length,
 );
-const totalZones = ZONES.length;
 const progressPct = computed(() => Math.round((completedCount.value / totalZones) * 100));
 const allDone = computed(() => completedCount.value >= totalZones);
 
 onMounted(async () => {
   await store.load();
 });
-
-// If first time and no measurement, auto-open the first un-measured zone for guided flow
-watch(
-  () => profile.value,
-  (p) => {
-    if (!p) return;
-    if (sheetOpen.value) return;
-    const firstUnmeasured = ZONES.find((z) => measured.value[z.zone] == null);
-    if (firstUnmeasured && Object.keys(p.values).length === 0) {
-      // don't auto-open; let user tap. Just mark first unmeasured as suggested.
-      activeZone.value = firstUnmeasured.zone;
-    }
-  },
-);
 
 function openZone(zone: MeasurementZone) {
   activeZone.value = zone;
@@ -57,14 +46,16 @@ async function saveZone(cm: number) {
   const z = activeZone.value;
   await store.setZone(profile.value.id, z, cm);
   sheetOpen.value = false;
-  // Auto-advance: highlight the next unmeasured zone (so user knows where to tap)
+  // Auto-advance to the next unmeasured zone in the list so the user
+  // keeps moving without scrolling back to find what's empty.
   const next = ZONES.find((zone) => zone.zone !== z && measured.value[zone.zone] == null);
   activeZone.value = next?.zone ?? null;
 }
 
 async function toggleUnit() {
   if (!profile.value) return;
-  // Storage is always cm, switching unit just changes how values display/enter.
+  // Storage is always cm; switching unit just changes how values
+  // display + are entered.
   await store.setUnit(profile.value.id, unit.value === 'cm' ? 'in' : 'cm');
 }
 
@@ -77,12 +68,11 @@ function done() {
   <TopBar
     :title="profile?.label ?? 'Measurements'"
     back-fallback="/client/profile/measurements"
-    tone="dark"
   >
     <template v-if="profile" #action>
       <button
         type="button"
-        class="text-xs font-bold text-white/90 bg-white/10 rounded-full px-3 py-1.5"
+        class="text-[11px] font-bold text-ink-2 hover:text-ink-1 bg-warm/60 rounded-full px-3 py-1.5 transition-colors"
         @click="toggleUnit"
       >
         {{ unit === 'cm' ? 'cm → in' : 'in → cm' }}
@@ -90,67 +80,85 @@ function done() {
     </template>
   </TopBar>
 
-  <!-- Hero header (overrides TopBar to dark) -->
-  <section
-    class="relative overflow-hidden px-5 pt-3 pb-4 text-white -mt-[1px] bg-[linear-gradient(160deg,#1a2a3e,#0d1b2a)]"
-  >
-    <div class="font-display text-xl">Your body. Digitised.</div>
-    <div class="text-xs text-white/50 mt-1">Tap a zone on the mannequin to measure</div>
-  </section>
-
-  <!-- Mannequin stage -->
-  <section
-    class="min-h-[340px] grid place-items-center relative bg-gradient-to-b from-warm to-[#ebe6da]"
-  >
-    <div
-      class="absolute top-3 right-3.5 bg-navy-1/90 text-white px-3 py-1.5 rounded-full text-[10px] font-semibold flex items-center gap-1.5"
-    >
-      <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-white fill-none" stroke-width="2">
-        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-        <circle cx="12" cy="7" r="4" />
-      </svg>
-      Mannequin · {{ unit }}
+  <!-- Profile header. No banner, no gradient — just the count + thin
+       progress bar sitting on the same white surface as the list. -->
+  <section v-if="profile" class="bg-white px-5 pt-3 pb-4">
+    <div class="flex items-baseline justify-between gap-3 mb-2">
+      <div class="text-sm text-ink-2">
+        <span class="font-bold text-ink-1 tabular-nums">{{ completedCount }}</span>
+        <span class="text-ink-3"> of </span>
+        <span class="tabular-nums">{{ totalZones }}</span>
+        <span class="text-ink-3"> measured</span>
+      </div>
+      <div class="text-[11px] font-bold text-ink-2 tabular-nums">{{ progressPct }}%</div>
     </div>
-    <MannequinSvg :measured="measured" :active-zone="activeZone" @tap="openZone" />
-  </section>
-
-  <!-- Chip rail -->
-  <div class="flex gap-1.5 px-4 py-2.5 overflow-x-auto no-scrollbar">
-    <button
-      v-for="z in ZONES"
-      :key="z.zone"
-      type="button"
-      :class="[
-        'px-3.5 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap border transition-colors',
-        measured[z.zone] != null
-          ? 'bg-teal-light text-teal border-teal/30'
-          : activeZone === z.zone
-            ? 'bg-navy-1 text-white border-navy-1'
-            : 'bg-white text-ink-3 border-line',
-      ]"
-      @click="openZone(z.zone)"
-    >
-      <template v-if="measured[z.zone] != null">
-        {{ z.short }} · {{ formatLength(measured[z.zone] as number, unit) }}
-      </template>
-      <template v-else>{{ z.short }}</template>
-    </button>
-  </div>
-
-  <!-- Progress bar -->
-  <div class="px-5 py-2.5">
-    <div class="h-1 bg-navy-1/10 rounded-full overflow-hidden">
+    <div class="h-1 bg-line rounded-full overflow-hidden">
       <div
-        class="h-full transition-all duration-300"
+        class="h-full transition-[width] duration-500"
         :class="allDone ? 'bg-teal' : 'bg-gold'"
         :style="{ width: `${progressPct}%` }"
       />
     </div>
-    <div class="flex justify-between mt-1.5 text-[11px]">
-      <span class="text-ink-3">{{ profile?.label ?? 'Profile' }}</span>
-      <span class="text-navy-1 font-bold">{{ completedCount }} of {{ totalZones }}</span>
-    </div>
-  </div>
+    <p class="text-[11px] text-ink-3 mt-2 leading-relaxed">
+      Tap any zone to enter or update it. Values are stored in cm and convert automatically
+      when you switch units.
+    </p>
+  </section>
+
+  <!-- Sectioned list. One section per body region (Torso · Arms ·
+       Legs · Head). Each row is a tap target opening the ZoneSheet. -->
+  <template v-if="profile">
+    <section
+      v-for="section in ZONES_BY_GROUP"
+      :key="section.group"
+      class="bg-white"
+    >
+      <h2
+        class="px-5 pt-5 pb-2 text-xs font-bold text-ink-3"
+      >
+        {{ section.label }}
+      </h2>
+      <button
+        v-for="z in section.zones"
+        :key="z.zone"
+        type="button"
+        :class="[
+          'w-full flex items-center gap-3 px-5 py-3 border-b border-line/30 transition-colors text-left',
+          activeZone === z.zone ? 'bg-warm/40' : 'hover:bg-warm/30',
+        ]"
+        @click="openZone(z.zone)"
+      >
+        <!-- Status dot. Teal = measured, gold = active, line = empty. -->
+        <span
+          :class="[
+            'w-2 h-2 rounded-full shrink-0',
+            measured[z.zone] != null
+              ? 'bg-teal'
+              : activeZone === z.zone
+                ? 'bg-gold'
+                : 'bg-line',
+          ]"
+        />
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-bold text-ink-1 truncate">{{ z.label }}</div>
+          <div class="text-[11px] text-ink-3 truncate mt-0.5">{{ z.sub }}</div>
+        </div>
+        <div class="shrink-0 text-right">
+          <div
+            v-if="measured[z.zone] != null"
+            class="text-sm font-bold text-ink-1 tabular-nums"
+          >
+            {{ formatLength(measured[z.zone] as number, unit) }}
+          </div>
+          <div v-else class="text-[11px] font-semibold text-ink-3">Add</div>
+        </div>
+        <IconChevronRight :size="14" class="text-ink-3 shrink-0" />
+      </button>
+    </section>
+  </template>
+
+  <!-- Bottom spacer so the action bar doesn't clip the last row. -->
+  <div class="h-24" />
 
   <BottomActionBar
     :variant="allDone ? 'gold' : 'primary'"
@@ -165,7 +173,6 @@ function done() {
     @click="done"
   />
 
-  <!-- Zone sheet -->
   <ZoneSheet
     v-model="sheetOpen"
     :zone="activeZone"

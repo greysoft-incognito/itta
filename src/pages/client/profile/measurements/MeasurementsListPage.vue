@@ -73,8 +73,16 @@ async function createProfile() {
     </p>
   </section>
 
-  <section v-if="store.loading && !store.profiles.length" class="px-5 grid gap-2.5 bg-white">
-    <AppSkeleton v-for="i in 2" :key="i" w="w-full" h="h-[88px]" rounded="lg" />
+  <section v-if="store.loading && !store.profiles.length" class="bg-white">
+    <div
+      v-for="i in 2"
+      :key="`sk-${i}`"
+      class="px-5 py-4 border-b border-line/40"
+    >
+      <AppSkeleton w="w-1/3" h="h-4" />
+      <AppSkeleton w="w-full" h="h-1" class="mt-3" />
+      <AppSkeleton w="w-1/2" h="h-3" class="mt-2.5" />
+    </div>
   </section>
 
   <AppEmptyState
@@ -88,7 +96,7 @@ async function createProfile() {
     </button>
   </AppEmptyState>
 
-  <section v-else class="px-5 grid gap-2.5 pb-8>bg-white">
+  <section v-else class="bg-white pb-8">
     <MeasurementProfileCard
       v-for="p in store.profiles"
       :key="p.id"

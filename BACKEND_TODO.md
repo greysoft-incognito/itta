@@ -385,6 +385,19 @@ Damage-claim photos use the existing `/me/uploads` axios pipeline (matches `Phot
 
 ---
 
+### 8.m Measurement zones — comprehensive set (new — 2026-06-26)
+
+Frontend has expanded `MeasurementZone` from 6 zones (`shoulder | bust | waist | hip | sleeve | inseam`) to **26 zones** covering full-body tailoring: neck, shoulder, across-chest, across-back, bust, underbust, waist, hip, back-length, front-length, sleeve, upper-arm, forearm, wrist, hand-length, hand-circumference, outseam, inseam, rise, thigh, knee, lower-leg-length, calf, ankle, foot-length, head-circumference. See `src/data/measurement-zones.ts` for the full metadata (group, guide copy, min/max cm range).
+
+**Backend posture:** `measurement_profiles.values` is a JSONB keyed by zone, so it stores the new keys without a schema change. Older saved profiles missing the new zones still load — the UI just renders them as "Add". When the backend ships its own zone catalogue (or persists the metadata server-side for guides), the frontend can read it from `GET /measurement-zones` and drop the in-app fixture.
+
+**Action:**
+- Accept + persist the new zone keys without rejection.
+- Optionally serve the zone catalogue at `GET /measurement-zones` (key + label + group + guide + min_cm / max_cm) so the metadata is editable without a frontend release.
+- Keep tolerating the legacy 6-key payloads during a transition window.
+
+---
+
 ### 8.l Activity feed: kind filter on `GET /activities` (new — 2026-06-26)
 
 The home page surfaces a "Latest activity" peek (2 most recent items) but filters out self-action kinds (`design-saved`, `creator-followed`) — re-showing the user something they just did themselves is noise on a home. Filtering is currently client-side: the peek over-fetches `perPage: 8` and drops self-actions before slicing to 2.

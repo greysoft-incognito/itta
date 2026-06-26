@@ -2,6 +2,7 @@
 // Swapped to /measurement-profiles endpoints once backend lands.
 
 import type { MeasurementProfile, MeasurementZone } from '@/types/domain';
+import { ZONES } from '@/data/measurement-zones';
 
 const ME_ID = 'me';
 
@@ -99,7 +100,13 @@ export function renameProfile(profileId: string, label: string): MeasurementProf
 }
 
 export function completionPercent(profile: MeasurementProfile): number {
-  const total = 6; // 6 standard zones
+  const total = ZONES.length;
   const done = Object.values(profile.values).filter((v) => v != null).length;
   return Math.round((done / total) * 100);
+}
+
+/** Count of measured zones — used directly when callers want the
+ *  numerator separate from the percent (e.g. "12 of 26 measured"). */
+export function measuredCount(profile: MeasurementProfile): number {
+  return Object.values(profile.values).filter((v) => v != null).length;
 }
