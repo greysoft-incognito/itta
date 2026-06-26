@@ -19,13 +19,11 @@ const auth = useAuthStore();
 
 const tab = ref<'active' | 'history'>('active');
 
+const FINAL_STATUSES: RentalStatus[] = ['completed', 'cancelled'];
+
 const myRentals = computed(() => rentals.listMine(auth.user?.id));
-const active = computed(() =>
-  myRentals.value.filter((r) => r.status !== 'returned' && r.status !== 'cancelled'),
-);
-const history = computed(() =>
-  myRentals.value.filter((r) => r.status === 'returned' || r.status === 'cancelled'),
-);
+const active = computed(() => myRentals.value.filter((r) => !FINAL_STATUSES.includes(r.status)));
+const history = computed(() => myRentals.value.filter((r) => FINAL_STATUSES.includes(r.status)));
 const visible = computed(() => (tab.value === 'active' ? active.value : history.value));
 
 const statusMeta: Record<RentalStatus, { label: string; tone: string }> = {
@@ -33,6 +31,10 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string }> = {
   confirmed: { label: 'Confirmed', tone: 'bg-gold-light text-gold-dark' },
   collected: { label: 'In use', tone: 'bg-teal-light text-teal' },
   returned: { label: 'Returned', tone: 'bg-warm text-ink-2' },
+  inspecting: { label: 'Inspecting', tone: 'bg-gold-light text-gold-dark' },
+  completed: { label: 'Completed', tone: 'bg-teal-light text-teal' },
+  damage_claimed: { label: 'Damage claim', tone: 'bg-coral-light text-coral' },
+  disputed: { label: 'Disputed', tone: 'bg-coral text-white' },
   overdue: { label: 'Overdue', tone: 'bg-coral text-white' },
   cancelled: { label: 'Cancelled', tone: 'bg-warm text-ink-3' },
 };

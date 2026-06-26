@@ -1,81 +1,25 @@
 <script setup lang="ts">
-// Rental item detail + booking. Nested page (carries a back arrow).
-// Image hero on top, then info, then the booking sheet (dates picker +
-// computed fees + confirm). Booking writes a Rental to the rentals
-// store and routes to /client/rentals on success.
+// Rental item detail. Nested page (carries a back arrow). Image hero +
+// info + booked-window hints. The "Rent now" action now opens the
+// multi-step booking flow at /rentals/:id/book — a slide-up modal that
+// owns date selection, review, terms acceptance, and confirm.
 defineOptions({ name: 'RentalDetailPage' });
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
-import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
-import { useRentalsStore, daysBetween } from '@/stores/rentals';
-import { useAuthStore } from '@/stores/auth';
-import { useUiStore } from '@/stores/ui';
+import { useRentalsStore } from '@/stores/rentals';
 import { formatNaira } from '@/utils/format';
 
 const route = useRoute();
 const router = useRouter();
 const rentals = useRentalsStore();
-const auth = useAuthStore();
-const ui = useUiStore();
 
 const item = computed(() => rentals.detail(route.params.id as string));
 
-const showBookSheet = ref(false);
-const startDate = ref('');
-const endDate = ref('');
-const booking = ref(false);
-
-const todayIso = computed(() => new Date().toISOString().slice(0, 10));
-
-const days = computed(() =>
-  startDate.value && endDate.value ? daysBetween(startDate.value, endDate.value) : 0,
-);
-const rentalFee = computed(() => (item.value ? item.value.pricePerDay * days.value : 0));
-const total = computed(() => (item.value ? rentalFee.value + item.value.deposit : 0));
-
-const dateError = computed<string | null>(() => {
-  if (!item.value || !startDate.value || !endDate.value) return null;
-  if (days.value <= 0) return 'End date must be on or after the start date.';
-  if (days.value < item.value.minDays)
-    return `Minimum rental is ${item.value.minDays} day${item.value.minDays === 1 ? '' : 's'}.`;
-  if (days.value > item.value.maxDays)
-    return `Maximum rental is ${item.value.maxDays} day${item.value.maxDays === 1 ? '' : 's'}.`;
-  if (rentals.overlapsBooked(item.value, startDate.value, endDate.value))
-    return "That window overlaps a booked window. Pick different dates.";
-  return null;
-});
-
-const canConfirm = computed(
-  () => !!item.value && !!startDate.value && !!endDate.value && !dateError.value,
-);
-
-function openBook() {
+function openBookingFlow() {
   if (!item.value) return;
-  startDate.value = todayIso.value;
-  endDate.value = todayIso.value;
-  showBookSheet.value = true;
-}
-
-async function confirmBooking() {
-  if (!item.value || !canConfirm.value || booking.value) return;
-  booking.value = true;
-  try {
-    const rental = rentals.book({
-      itemId: item.value.id,
-      clientId: auth.user?.id ?? 'client-me',
-      startDate: startDate.value,
-      endDate: endDate.value,
-    });
-    showBookSheet.value = false;
-    ui.toast('Rental booked. Pending payment.', 'success');
-    await router.replace(`/client/rentals/${rental.id}`);
-  } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not book.', 'error');
-  } finally {
-    booking.value = false;
-  }
+  void router.push(`/rentals/${item.value.id}/book`);
 }
 </script>
 
@@ -100,7 +44,7 @@ async function confirmBooking() {
       <span class="w-9 h-9" />
     </header>
 
-    <!-- Hero image (square-ish portrait so it fits the bridal item shapes). -->
+    <!-- Hero image. -->
     <section class="bg-white px-5 pt-3">
       <div class="aspect-[4/5] rounded-[14px] overflow-hidden bg-warm relative">
         <img
@@ -174,67 +118,6 @@ async function confirmBooking() {
       </div>
     </section>
 
-    <BottomActionBar label="Rent now" variant="gold" @click="openBook" />
-
-    <!-- Booking sheet: pick start + end, see live fee math, confirm. -->
-    <AppBottomSheet
-      v-model="showBookSheet"
-      title="Pick your dates"
-      sub="Rental fee is per day. Deposit is held until clean return."
-    >
-      <div class="grid gap-3">
-        <label class="block">
-          <span class="block text-xs font-bold text-ink-2 mb-1.5">Start date</span>
-          <input
-            v-model="startDate"
-            type="date"
-            :min="todayIso"
-            class="w-full border border-line rounded-btn px-3.5 py-2.5 text-sm focus:border-gold focus:outline-none"
-          />
-        </label>
-        <label class="block">
-          <span class="block text-xs font-bold text-ink-2 mb-1.5">End date</span>
-          <input
-            v-model="endDate"
-            type="date"
-            :min="startDate || todayIso"
-            class="w-full border border-line rounded-btn px-3.5 py-2.5 text-sm focus:border-gold focus:outline-none"
-          />
-        </label>
-
-        <!-- Fee math -->
-        <div class="bg-warm/40 rounded-card p-3.5 text-[12px] grid gap-1.5">
-          <div class="flex justify-between text-ink-2">
-            <span>Days</span>
-            <span class="font-semibold tabular-nums">{{ days || '—' }}</span>
-          </div>
-          <div class="flex justify-between text-ink-2">
-            <span>Rental fee</span>
-            <span class="font-semibold tabular-nums">{{ formatNaira(rentalFee) }}</span>
-          </div>
-          <div class="flex justify-between text-ink-2">
-            <span>Deposit</span>
-            <span class="font-semibold tabular-nums">{{ formatNaira(item.deposit) }}</span>
-          </div>
-          <div class="flex justify-between pt-1.5 mt-1 border-t border-line/60">
-            <span class="font-bold text-ink-1">Total to pay</span>
-            <span class="font-bold text-ink-1 tabular-nums">{{ formatNaira(total) }}</span>
-          </div>
-        </div>
-
-        <p v-if="dateError" class="text-[12px] font-semibold text-coral leading-snug">
-          {{ dateError }}
-        </p>
-
-        <button
-          type="button"
-          class="w-full py-3 rounded-btn bg-navy-1 text-white text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed transition-colors hover:bg-navy-2"
-          :disabled="!canConfirm || booking"
-          @click="confirmBooking"
-        >
-          {{ booking ? 'Booking…' : 'Confirm booking' }}
-        </button>
-      </div>
-    </AppBottomSheet>
+    <BottomActionBar label="Rent now" variant="gold" @click="openBookingFlow" />
   </template>
 </template>

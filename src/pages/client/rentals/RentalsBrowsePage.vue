@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Bridal rentals browse — top-level page (reachable from home), so the
-// header carries no back arrow. Sticky search composer + a horizontal
-// category strip + 2-column rental cards. Frontend mock data (see
+// Rentals browse — top-level page (reachable from home), so the header
+// carries no back arrow. Sticky search composer + a horizontal category
+// strip + 2-column rental cards. Frontend mock data (see
 // src/data/rentals-mock.ts); swap to a real list call once /rentals is
 // available server-side.
 defineOptions({ name: 'RentalsBrowsePage' });
@@ -43,7 +43,7 @@ function openItem(id: string) {
       <input
         v-model="search"
         type="search"
-        placeholder="Search tiaras, veils, jewellery…"
+        placeholder="Search gowns, suits, accessories…"
         class="flex-1 min-w-0 bg-transparent text-xs text-ink-1 placeholder:text-ink-3 focus:outline-none"
       />
       <span class="w-8 h-8 rounded-[10px] bg-navy-1 text-white grid place-items-center shrink-0">
@@ -78,13 +78,13 @@ function openItem(id: string) {
     </button>
   </header>
 
-  <!-- Strap line. Bridal rentals are a niche surface, so this short
-       intro orients the user. -->
+  <!-- Strap line. Sets expectations on what's rentable + how the deposit
+       model works (refundable on clean return). -->
   <section class="bg-white px-5 pt-3 pb-3">
-    <h1 class="font-display text-2xl text-ink-1 leading-tight">Bridal rentals</h1>
+    <h1 class="font-display text-2xl text-ink-1 leading-tight">Rentals</h1>
     <p class="text-[12px] text-ink-3 mt-1 leading-snug">
-      Tiaras, veils, jewellery, gowns and accessories from verified bridal vendors. Rent by the
-      day, deposit clears back after a clean return.
+      Wear it once, pay once. Dresses, suits, traditional pieces, jewellery, shoes and bags from
+      verified vendors. Rent by the day; deposit clears back on a clean return.
     </p>
   </section>
 

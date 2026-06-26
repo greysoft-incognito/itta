@@ -28,7 +28,7 @@ const existing = computed(() => (editingId.value ? rentals.detail(editingId.valu
 
 const name = ref('');
 const description = ref('');
-const category = ref<RentalCategory>('tiara');
+const category = ref<RentalCategory>('dress');
 // Number inputs use string refs so AppInput's string modelValue stays
 // happy; values are coerced via Number() at save time + validated > 0.
 const pricePerDay = ref('');
@@ -38,11 +38,12 @@ const maxDays = ref('7');
 const images = ref<string[]>([]);
 
 const CATEGORIES: { key: RentalCategory; label: string }[] = [
-  { key: 'tiara', label: 'Tiara' },
-  { key: 'veil', label: 'Veil' },
+  { key: 'dress', label: 'Dress' },
+  { key: 'suit', label: 'Suit' },
+  { key: 'traditional', label: 'Traditional' },
   { key: 'jewelry', label: 'Jewellery' },
   { key: 'shoes', label: 'Shoes' },
-  { key: 'gown', label: 'Gown' },
+  { key: 'bag', label: 'Bag' },
   { key: 'accessory', label: 'Accessory' },
 ];
 

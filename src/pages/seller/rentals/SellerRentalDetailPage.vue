@@ -1,17 +1,20 @@
 <script setup lang="ts">
 // One rental item, from the seller's perspective. Header summary, edit/
 // delete actions, then the full booking history (pending → returned),
-// each row with the right status-mutation buttons (mark collected, mark
-// returned, claim deposit on damage).
+// each row with the right status-mutation buttons. Returns resolve via
+// the two-sided damage-claim flow: seller picks "clean return" (refund)
+// or "open damage claim" (renter accepts or disputes).
 defineOptions({ name: 'SellerRentalDetailPage' });
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
+import DamageClaimSheet from '@/components/domain/DamageClaimSheet.vue';
 import { useRentalsStore } from '@/stores/rentals';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
-import type { Rental, RentalStatus } from '@/types/domain';
+import type { DamageClaim, Rental, RentalStatus } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -24,7 +27,7 @@ const bookings = computed<Rental[]>(() => rentals.bookingsForItem(itemId.value))
 
 const totalRevenue = computed(() =>
   bookings.value
-    .filter((r) => r.status === 'returned' || r.status === 'collected')
+    .filter((r) => r.status === 'returned' || r.status === 'collected' || r.status === 'completed')
     .reduce((sum, r) => sum + r.rentalFee, 0),
 );
 
@@ -33,6 +36,10 @@ function statusTone(s: RentalStatus): string {
   if (s === 'collected') return 'bg-gold-light text-gold-dark';
   if (s === 'overdue') return 'bg-coral-light text-coral';
   if (s === 'returned') return 'bg-warm text-ink-2';
+  if (s === 'inspecting') return 'bg-gold-light text-gold-dark';
+  if (s === 'completed') return 'bg-teal-light text-teal';
+  if (s === 'damage_claimed') return 'bg-coral-light text-coral';
+  if (s === 'disputed') return 'bg-coral text-white';
   if (s === 'pending_payment') return 'bg-warm text-ink-3';
   return 'bg-warm text-ink-3';
 }
@@ -43,15 +50,45 @@ function markCollected(rentalId: string) {
 }
 function markReturned(rentalId: string) {
   rentals.setIncomingStatus(rentalId, 'returned');
-  ui.toast('Marked as returned. Deposit refunded to client.', 'success');
+  ui.toast('Marked as returned. Inspect and resolve below.', 'info');
 }
-function claimDeposit(rentalId: string) {
-  if (!confirm('Claim the deposit? This usually means damage or non-return — the booking is closed and the deposit is NOT refunded to the client.')) {
-    return;
-  }
-  rentals.claimDeposit(rentalId);
-  ui.toast('Deposit claimed. Booking closed.', 'info');
+
+// ─── Return-resolution flow ────────────────────────────────────────────
+// On a `returned` booking the seller decides: clean (refund deposit) or
+// damaged (open a claim with specifics).
+const pendingCleanRentalId = ref<string | null>(null);
+const showCleanConfirm = ref(false);
+function startCleanReturn(rentalId: string) {
+  pendingCleanRentalId.value = rentalId;
+  showCleanConfirm.value = true;
 }
+function confirmCleanReturn() {
+  const id = pendingCleanRentalId.value;
+  if (!id) return;
+  rentals.markCleanReturn(id);
+  showCleanConfirm.value = false;
+  pendingCleanRentalId.value = null;
+  ui.toast('Clean return logged. Deposit refunded to renter.', 'success');
+}
+
+const damageClaimRentalId = ref<string | null>(null);
+const showDamageSheet = ref(false);
+function startDamageClaim(rentalId: string) {
+  damageClaimRentalId.value = rentalId;
+  showDamageSheet.value = true;
+}
+function submitDamageClaim(rentalId: string, claim: DamageClaim) {
+  rentals.openDamageClaim(rentalId, claim);
+  showDamageSheet.value = false;
+  damageClaimRentalId.value = null;
+  ui.toast('Claim opened. The renter can accept or dispute.', 'info');
+}
+
+const damageClaimRental = computed(() =>
+  damageClaimRentalId.value
+    ? bookings.value.find((r) => r.id === damageClaimRentalId.value) ?? null
+    : null,
+);
 
 function deleteItem() {
   if (!item.value) return;
@@ -154,7 +191,7 @@ function deleteItem() {
       v-if="!bookings.length"
       icon="orders"
       title="No bookings yet"
-      body="When a client books this item, the booking shows up here with options to mark it collected, returned, or to claim the deposit."
+      body="When a client books this item, the booking shows up here with options to mark it collected, returned, and to resolve the deposit (clean return or damage claim)."
     />
 
     <section v-else class="bg-white pb-4">
@@ -190,6 +227,7 @@ function deleteItem() {
           </span>
         </div>
 
+        <!-- Step CTAs by status -->
         <div v-if="r.status === 'confirmed'" class="flex gap-2">
           <button
             type="button"
@@ -199,6 +237,7 @@ function deleteItem() {
             Mark collected
           </button>
         </div>
+
         <div v-else-if="r.status === 'collected' || r.status === 'overdue'" class="flex gap-2">
           <button
             type="button"
@@ -207,18 +246,75 @@ function deleteItem() {
           >
             Mark returned
           </button>
-          <button
-            type="button"
-            class="text-[12px] font-bold text-coral bg-coral-light/50 px-4 py-2 rounded-card hover:bg-coral-light transition-colors"
-            @click="claimDeposit(r.id)"
-          >
-            Claim deposit
-          </button>
         </div>
-        <div v-else-if="r.paymentReference?.startsWith('deposit-claimed-')" class="text-[11px] text-coral font-bold">
-          Deposit claimed (damage / no-return)
+
+        <div v-else-if="r.status === 'returned' || r.status === 'inspecting'" class="grid gap-2">
+          <p class="text-[11px] text-ink-3 leading-snug">
+            Item is back. Inspect it, then either refund the deposit or open a damage claim.
+          </p>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              class="flex-1 text-[12px] font-bold bg-teal text-white py-2 rounded-card hover:bg-teal/90 transition-colors"
+              @click="startCleanReturn(r.id)"
+            >
+              Clean · refund deposit
+            </button>
+            <button
+              type="button"
+              class="text-[12px] font-bold text-coral bg-coral-light/50 px-4 py-2 rounded-card hover:bg-coral-light transition-colors"
+              @click="startDamageClaim(r.id)"
+            >
+              Open damage claim
+            </button>
+          </div>
+        </div>
+
+        <!-- Resolved-state copy -->
+        <div
+          v-else-if="r.status === 'damage_claimed' && r.damageClaim"
+          class="text-[11px] text-coral font-bold"
+        >
+          Damage claim · {{ formatNaira(r.damageClaim.amount) }} pending renter response.
+        </div>
+        <div
+          v-else-if="r.status === 'completed'"
+          class="text-[11px] text-teal font-bold"
+        >
+          <template v-if="r.damageClaim">
+            Resolved · {{ formatNaira(r.damageClaim.amount) }} retained from deposit.
+          </template>
+          <template v-else>
+            Resolved · deposit refunded in full.
+          </template>
+        </div>
+        <div
+          v-else-if="r.status === 'disputed'"
+          class="text-[11px] text-coral font-bold"
+        >
+          Disputed by renter · awaiting Itta resolution.
         </div>
       </article>
     </section>
+
+    <!-- Clean-return confirm -->
+    <ConfirmSheet
+      v-model="showCleanConfirm"
+      title="Confirm a clean return?"
+      body="The full deposit will be refunded to the renter. This can't be undone."
+      confirm-label="Refund deposit"
+      variant="default"
+      @confirm="confirmCleanReturn"
+    />
+
+    <!-- Damage-claim sheet -->
+    <DamageClaimSheet
+      v-if="damageClaimRental"
+      v-model="showDamageSheet"
+      :rental-id="damageClaimRental.id"
+      :item-name="damageClaimRental.itemSnapshot.name"
+      :deposit="damageClaimRental.deposit"
+      @submit="submitDamageClaim"
+    />
   </template>
 </template>

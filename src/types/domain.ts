@@ -344,20 +344,23 @@ export type MarketplaceOrderStatus =
   | 'cancelled'
   | 'refunded';
 
-// ─── Bridal rentals ──────────────────────────────────────────────────────────
+// ─── Rentals ─────────────────────────────────────────────────────────────────
 //
-// Itta supports renting bridal accessories + bridal wear (tiaras, veils,
-// jewellery sets, shoes, gowns, accessories). A rental is a fixed window
-// (start / end date) with a per-day fee + refundable deposit. Items live
-// on their owner (a seller/tailor), checkout reserves the window, then
-// the renter collects/returns. Deposit clears back after a clean return.
+// Itta supports renting any fashion item the seller can lend out — dresses,
+// suits, traditional wear, jewellery, shoes, bags, accessories. A rental is
+// a fixed window (start / end date) with a per-day fee + refundable deposit.
+// Items live on their owner (a seller/tailor), checkout reserves the window,
+// then the renter collects/returns. Deposit clears back on a clean return;
+// the seller can open a damage claim against it on damaged return (renter
+// accepts or disputes — disputes escalate via `/disputes`).
 
 export type RentalCategory =
-  | 'tiara'
-  | 'veil'
+  | 'dress'
+  | 'suit'
+  | 'traditional'
   | 'jewelry'
   | 'shoes'
-  | 'gown'
+  | 'bag'
   | 'accessory';
 
 export interface RentalItem {
@@ -385,12 +388,34 @@ export interface RentalItem {
 }
 
 export type RentalStatus =
-  | 'pending_payment'
-  | 'confirmed'
-  | 'collected'
-  | 'returned'
+  | 'pending_payment'  // booked, awaiting payment confirmation
+  | 'confirmed'        // paid, deposit on hold
+  | 'collected'        // renter picked up / received
+  | 'returned'         // renter dropped off / shipped back
+  | 'inspecting'       // seller checking before resolution
+  | 'completed'        // clean return resolved, or damage claim accepted; final
+  | 'damage_claimed'   // seller filed a partial-or-full damage claim
+  | 'disputed'         // renter contested the claim; escalated to /disputes
   | 'overdue'
   | 'cancelled';
+
+/**
+ * One-sided damage claim filed by the seller after a return. The amount
+ * is bounded by the rental's deposit (anything above goes to dispute).
+ */
+export interface DamageClaim {
+  amount: number;
+  reason: string;
+  photoUrls: string[];
+  openedAt: string;
+  sellerNotes?: string;
+}
+
+/** Renter's contesting message when they don't agree with a damage claim. */
+export interface DamageDispute {
+  reason: string;
+  openedAt: string;
+}
 
 export interface Rental {
   id: string;
@@ -418,6 +443,31 @@ export interface Rental {
   collectedAt?: string;
   returnedAt?: string;
   createdAt: string;
+  /** Stamped on the booking when the renter accepts the current rental
+   *  terms (Phase 2). Both are required for a real booking. */
+  termsAcceptedAt?: string;
+  termsVersion?: string;
+  /** Set when the seller opens a damage claim against the deposit. */
+  damageClaim?: DamageClaim;
+  /** Set when the renter disputes the seller's claim. */
+  damageDispute?: DamageDispute;
+  /** Links to the escalated dispute record in /disputes/:id. */
+  disputeId?: string;
+}
+
+/**
+ * Versioned rental terms (T&C). The renter agrees to the current version
+ * before a booking can be confirmed; the version is stamped on the
+ * Rental so the contract is auditable even after the doc is re-published.
+ */
+export interface RentalTerms {
+  /** Stable version string (e.g. `"v1"`, `"2026-06-26"`). */
+  version: string;
+  /** Plain-text body, rendered scrollable in the acceptance step. */
+  content: string;
+  publishedAt: string;
+  /** Required checkbox clauses the user must explicitly tick. */
+  required: { id: string; label: string }[];
 }
 
 // ─── Addresses ───────────────────────────────────────────────────────────────

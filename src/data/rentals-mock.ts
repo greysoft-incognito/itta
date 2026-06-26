@@ -1,8 +1,8 @@
-// Bridal rentals fixture — front-end-only demo seed while the backend
-// rental endpoints are stood up. Eight items spanning every category so
-// the browse grid and category chips render meaningfully. Prices in
-// naira whole units; bookedWindows give the date picker something to
-// reject.
+// Rentals fixture — front-end-only demo seed while the backend rental
+// endpoints are stood up. Spans every category (dress / suit / traditional
+// / jewelry / shoes / bag / accessory) so the browse grid and category
+// chips render meaningfully. Prices in naira whole units; bookedWindows
+// give the date picker something to reject.
 
 import type { FashionId, Rental, RentalItem } from '@/types/domain';
 
@@ -26,7 +26,7 @@ export const mockRentalItems: RentalItem[] = [
     name: 'Pearl Royal Tiara',
     description:
       'Handcrafted silver tiara with freshwater pearls. A statement crown for traditional and white wedding ceremonies. Comes in a velvet carrying case.',
-    category: 'tiara',
+    category: 'accessory',
     swatch: 'linear-gradient(135deg, #f8f0e3, #d9c08e)',
     imageUrl: 'https://images.unsplash.com/photo-1530653333484-4ff77f30f55e?w=600',
     pricePerDay: 8_500,
@@ -46,7 +46,7 @@ export const mockRentalItems: RentalItem[] = [
     name: 'Cathedral-Length Lace Veil',
     description:
       '12ft French lace veil with scalloped trim and pearl detailing. Suited for grand church entrances. Steamed and inspected after every rental.',
-    category: 'veil',
+    category: 'accessory',
     swatch: 'linear-gradient(135deg, #fff8f0, #e9d3b0)',
     imageUrl: 'https://images.unsplash.com/photo-1518126170135-c47e6a3a52c4?w=600',
     pricePerDay: 6_000,
@@ -81,9 +81,9 @@ export const mockRentalItems: RentalItem[] = [
   {
     id: 'rnt-004',
     fashionId: 'ITT-A-RNT004' as FashionId,
-    name: 'Italian Ivory Bridal Heels',
+    name: 'Italian Ivory Heels',
     description:
-      'Premium leather block-heel sandals in ivory satin, sizes 38 to 42 available. Reinforced sole; comfortable for an 8-hour ceremony.',
+      'Premium leather block-heel sandals in ivory satin, sizes 38 to 42 available. Reinforced sole; comfortable for an 8-hour event.',
     category: 'shoes',
     swatch: 'linear-gradient(135deg, #fdf6ea, #d8c294)',
     imageUrl: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=600',
@@ -92,7 +92,7 @@ export const mockRentalItems: RentalItem[] = [
     minDays: 1,
     maxDays: 5,
     sellerId: 'rnt-seller-003',
-    sellerName: 'Step Out Bridal',
+    sellerName: 'Step Out',
     sellerLocation: 'Lekki, Lagos',
     rating: 4.7,
     reviewCount: 58,
@@ -103,7 +103,7 @@ export const mockRentalItems: RentalItem[] = [
     name: 'Cinderella Ballgown',
     description:
       'Ivory tulle ballgown with crystal-detail bodice. Petite to size 14 tailoring available with 48hr lead. Dry-cleaned and freshened after every return.',
-    category: 'gown',
+    category: 'dress',
     swatch: 'linear-gradient(135deg, #fffaf3, #d8c294)',
     imageUrl: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=600',
     pricePerDay: 35_000,
@@ -120,10 +120,10 @@ export const mockRentalItems: RentalItem[] = [
   {
     id: 'rnt-006',
     fashionId: 'ITT-A-RNT006' as FashionId,
-    name: 'Beaded Bridal Clutch',
+    name: 'Beaded Ivory Clutch',
     description:
       'Hand-beaded ivory clutch with detachable chain strap. Holds essentials (lipstick, phone, tissue). Pristine condition.',
-    category: 'accessory',
+    category: 'bag',
     swatch: 'linear-gradient(135deg, #fdf2d8, #cea66a)',
     imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600',
     pricePerDay: 3_500,
@@ -131,7 +131,7 @@ export const mockRentalItems: RentalItem[] = [
     minDays: 1,
     maxDays: 7,
     sellerId: 'rnt-seller-003',
-    sellerName: 'Step Out Bridal',
+    sellerName: 'Step Out',
     sellerLocation: 'Lekki, Lagos',
     rating: 4.6,
     reviewCount: 39,
@@ -174,6 +174,122 @@ export const mockRentalItems: RentalItem[] = [
     rating: 4.7,
     reviewCount: 14,
   },
+  // ── Broader-scope additions: suits, traditional wear, designer bag ────────
+  {
+    id: 'rnt-009',
+    fashionId: 'ITT-A-RNT009' as FashionId,
+    name: 'Midnight Navy 3-Piece Suit',
+    description:
+      'Italian wool 3-piece suit (jacket + waistcoat + trousers) tailored for slim-to-regular fit, sizes 38R–46R. Comes pressed and lint-rolled.',
+    category: 'suit',
+    swatch: 'linear-gradient(135deg, #1a2540, #0d1426)',
+    imageUrl: 'https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?w=600',
+    pricePerDay: 18_000,
+    deposit: 120_000,
+    minDays: 1,
+    maxDays: 4,
+    sellerId: 'rnt-seller-004',
+    sellerName: 'Tailor Republic',
+    sellerLocation: 'Yaba, Lagos',
+    rating: 4.8,
+    reviewCount: 53,
+  },
+  {
+    id: 'rnt-010',
+    fashionId: 'ITT-A-RNT010' as FashionId,
+    name: 'Embroidered White Agbada Set',
+    description:
+      'Cream agbada with gold-thread embroidery — flowing robe + matching kaftan + trousers + cap. Perfect for weddings, owambe, and other ceremonies.',
+    category: 'suit',
+    swatch: 'linear-gradient(135deg, #f6efd9, #d4af37)',
+    imageUrl: 'https://images.unsplash.com/photo-1564555082253-79180c5ff571?w=600',
+    pricePerDay: 25_000,
+    deposit: 180_000,
+    minDays: 1,
+    maxDays: 3,
+    sellerId: 'rnt-seller-004',
+    sellerName: 'Tailor Republic',
+    sellerLocation: 'Yaba, Lagos',
+    rating: 4.9,
+    reviewCount: 41,
+    bookedWindows: [{ startDate: isoIn(3), endDate: isoIn(5) }],
+  },
+  {
+    id: 'rnt-011',
+    fashionId: 'ITT-A-RNT011' as FashionId,
+    name: 'Burgundy Velvet Blazer',
+    description:
+      'Single-breasted velvet dinner jacket with satin lapels. Cut for slim sizes 38R–44R. Pairs with black tie or smart-casual.',
+    category: 'suit',
+    swatch: 'linear-gradient(135deg, #4a1020, #7a2030)',
+    imageUrl: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600',
+    pricePerDay: 9_500,
+    deposit: 55_000,
+    minDays: 1,
+    maxDays: 4,
+    sellerId: 'rnt-seller-004',
+    sellerName: 'Tailor Republic',
+    sellerLocation: 'Yaba, Lagos',
+    rating: 4.7,
+    reviewCount: 28,
+  },
+  {
+    id: 'rnt-012',
+    fashionId: 'ITT-A-RNT012' as FashionId,
+    name: 'Aso-Oke Bridal Set',
+    description:
+      'Hand-loomed aso-oke iro & buba with matching gele and ipele. Royal indigo & gold weave, fits sizes 8–14. Includes wrap-tying assistance from the vendor.',
+    category: 'traditional',
+    swatch: 'linear-gradient(135deg, #1a2a5a, #d4af37)',
+    imageUrl: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=600',
+    pricePerDay: 22_000,
+    deposit: 150_000,
+    minDays: 1,
+    maxDays: 3,
+    sellerId: 'rnt-seller-005',
+    sellerName: 'Owambe Threads',
+    sellerLocation: 'Surulere, Lagos',
+    rating: 4.9,
+    reviewCount: 36,
+  },
+  {
+    id: 'rnt-013',
+    fashionId: 'ITT-A-RNT013' as FashionId,
+    name: 'Royal Kaftan & Cap',
+    description:
+      'Long-sleeve embroidered kaftan in deep emerald with matching kufi cap. Free-size cut, fits most. Great for nikkah and traditional ceremonies.',
+    category: 'traditional',
+    swatch: 'linear-gradient(135deg, #1a5a3a, #2a8a5a)',
+    imageUrl: 'https://images.unsplash.com/photo-1622519624596-21f4d5b14e23?w=600',
+    pricePerDay: 12_000,
+    deposit: 60_000,
+    minDays: 1,
+    maxDays: 4,
+    sellerId: 'rnt-seller-005',
+    sellerName: 'Owambe Threads',
+    sellerLocation: 'Surulere, Lagos',
+    rating: 4.8,
+    reviewCount: 19,
+  },
+  {
+    id: 'rnt-014',
+    fashionId: 'ITT-A-RNT014' as FashionId,
+    name: 'Designer Top-Handle Tote',
+    description:
+      'Saffiano leather structured tote, deep tan with gold hardware. Carries a 13" laptop, statement piece for events and editorial shoots.',
+    category: 'bag',
+    swatch: 'linear-gradient(135deg, #8b5a2b, #6a3f1a)',
+    imageUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600',
+    pricePerDay: 6_500,
+    deposit: 95_000,
+    minDays: 1,
+    maxDays: 5,
+    sellerId: 'rnt-seller-003',
+    sellerName: 'Step Out',
+    sellerLocation: 'Lekki, Lagos',
+    rating: 4.6,
+    reviewCount: 24,
+  },
 ];
 
 // Bookings against the demo seller's items. Used by the seller dashboard so
@@ -192,7 +308,7 @@ export const mockIncomingRentals: Rental[] = [
       imageUrl: 'https://images.unsplash.com/photo-1530653333484-4ff77f30f55e?w=600',
       pricePerDay: 8_500,
       deposit: 45_000,
-      category: 'tiara',
+      category: 'accessory',
     },
     clientId: 'demo-client-1',
     startDate: isoIn(-2),
@@ -214,7 +330,7 @@ export const mockIncomingRentals: Rental[] = [
       imageUrl: 'https://images.unsplash.com/photo-1530653333484-4ff77f30f55e?w=600',
       pricePerDay: 8_500,
       deposit: 45_000,
-      category: 'tiara',
+      category: 'accessory',
     },
     clientId: 'demo-client-2',
     startDate: isoIn(6),
@@ -230,19 +346,19 @@ export const mockIncomingRentals: Rental[] = [
     fashionId: 'ITT-R-IN003' as FashionId,
     itemId: 'rnt-003',
     itemSnapshot: {
-      name: 'Lace Cathedral Veil',
-      swatch: 'linear-gradient(135deg, #ffffff, #f5f5f5)',
-      imageUrl: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=600',
-      pricePerDay: 6_000,
-      deposit: 30_000,
-      category: 'veil',
+      name: 'Crystal Drop Earring & Necklace Set',
+      swatch: 'linear-gradient(135deg, #f0f4ff, #b8c8e6)',
+      imageUrl: 'https://images.unsplash.com/photo-1535632066274-66ee3e4ea53c?w=600',
+      pricePerDay: 12_000,
+      deposit: 80_000,
+      category: 'jewelry',
     },
     clientId: 'demo-client-3',
     startDate: isoIn(-12),
     endDate: isoIn(-10),
-    rentalFee: 6_000 * 3,
-    deposit: 30_000,
-    total: 6_000 * 3 + 30_000,
+    rentalFee: 12_000 * 3,
+    deposit: 80_000,
+    total: 12_000 * 3 + 80_000,
     status: 'returned',
     collectedAt: new Date(today.getTime() - 12 * 86_400_000).toISOString(),
     returnedAt: new Date(today.getTime() - 10 * 86_400_000).toISOString(),
@@ -255,10 +371,11 @@ export const rentalCategoryMeta: {
   label: string;
 }[] = [
   { key: 'all', label: 'All' },
-  { key: 'tiara', label: 'Tiaras' },
-  { key: 'veil', label: 'Veils' },
+  { key: 'dress', label: 'Dresses' },
+  { key: 'suit', label: 'Suits' },
+  { key: 'traditional', label: 'Traditional' },
   { key: 'jewelry', label: 'Jewellery' },
   { key: 'shoes', label: 'Shoes' },
-  { key: 'gown', label: 'Gowns' },
+  { key: 'bag', label: 'Bags' },
   { key: 'accessory', label: 'Accessories' },
 ];

@@ -1,15 +1,16 @@
 <script setup lang="ts">
 // User-side rental detail: shows the booked window, fee breakdown,
 // status, and lifecycle controls (pay / mark collected / mark returned
-// / cancel). All mock-backed today — the lifecycle calls go straight
-// to the rentals store, no Paystack handoff yet. BACKEND_TODO will
-// replace `setStatus(...)` with real /rentals/:id/* endpoints once
-// they exist.
+// / cancel). Also surfaces the seller's damage claim when one is open
+// — the renter can accept the claim (deposit deducted, booking closes)
+// or dispute it (routes to /disputes/:id for Itta resolution).
 defineOptions({ name: 'RentalDetailMinePage' });
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
+import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
+import DisputeOpenSheet from '@/components/domain/DisputeOpenSheet.vue';
 import { useRentalsStore, daysBetween } from '@/stores/rentals';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
@@ -45,12 +46,32 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string; body: stri
   returned: {
     label: 'Returned',
     tone: 'bg-warm text-ink-2',
-    body: 'All done. Deposit refunded.',
+    body: "Returned. The vendor will inspect and resolve your deposit shortly.",
+  },
+  inspecting: {
+    label: 'Inspecting',
+    tone: 'bg-gold-light text-gold-dark',
+    body: "Vendor is inspecting the item. You'll hear back within 48 hours.",
+  },
+  completed: {
+    label: 'Completed',
+    tone: 'bg-teal-light text-teal',
+    body: 'All done — see the deposit summary below.',
+  },
+  damage_claimed: {
+    label: 'Damage claim',
+    tone: 'bg-coral-light text-coral',
+    body: 'The vendor has filed a damage claim. Review and accept or dispute below.',
+  },
+  disputed: {
+    label: 'Disputed',
+    tone: 'bg-coral text-white',
+    body: 'You disputed the claim — Itta is reviewing.',
   },
   overdue: {
     label: 'Overdue',
     tone: 'bg-coral text-white',
-    body: 'Past the end date. Return ASAP — the seller can begin a deposit claim after 48h.',
+    body: 'Past the end date. Return ASAP — the vendor can open a damage claim after 48h.',
   },
   cancelled: {
     label: 'Cancelled',
@@ -73,7 +94,7 @@ function markCollected() {
 function markReturned() {
   if (!rental.value) return;
   rentals.setStatus(rental.value.id, 'returned');
-  ui.toast('Returned. Deposit refund issued.', 'success');
+  ui.toast('Returned. Vendor will inspect and resolve the deposit.', 'success');
 }
 function cancel() {
   if (!rental.value) return;
@@ -81,6 +102,37 @@ function cancel() {
   rentals.setStatus(rental.value.id, 'cancelled');
   ui.toast('Booking cancelled.', 'info');
 }
+
+// ─── Damage-claim response (renter side) ───────────────────────────────
+const showAcceptConfirm = ref(false);
+const showDisputeSheet = ref(false);
+
+function confirmAccept() {
+  if (!rental.value) return;
+  rentals.acceptDamageClaim(rental.value.id);
+  showAcceptConfirm.value = false;
+  ui.toast('Claim accepted. Booking closed.', 'success');
+}
+
+function submitDispute(reason: string) {
+  if (!rental.value) return;
+  const disputeId = rentals.openDamageDispute(rental.value.id, reason);
+  showDisputeSheet.value = false;
+  if (disputeId) {
+    ui.toast('Dispute opened. Itta will review.', 'info');
+    void router.push(`/disputes/${disputeId}`);
+  } else {
+    ui.toast('Could not open dispute. Try again.', 'error');
+  }
+}
+
+// Deposit math for the completed banner — if a damage claim was
+// accepted, only the un-claimed portion came back.
+const depositRefunded = computed(() => {
+  if (!rental.value) return 0;
+  if (rental.value.damageClaim) return rental.value.deposit - rental.value.damageClaim.amount;
+  return rental.value.deposit;
+});
 </script>
 
 <template>
@@ -171,8 +223,89 @@ function cancel() {
       </div>
     </section>
 
-    <!-- Lifecycle actions. Bottom action bar; what shows depends on the
-         current rental status. -->
+    <!-- Damage-claim banner. Only renders when the seller has filed a
+         claim that the renter hasn't yet accepted or disputed. -->
+    <section
+      v-if="rental.status === 'damage_claimed' && rental.damageClaim"
+      class="bg-white px-5 pb-5"
+    >
+      <div class="border-[1.5px] border-coral-light bg-coral-light/30 rounded-card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-bold text-ink-1">Damage claim</h3>
+          <span class="text-base font-bold text-coral tabular-nums">
+            {{ formatNaira(rental.damageClaim.amount) }}
+          </span>
+        </div>
+        <p class="text-[12px] text-ink-2 leading-relaxed">{{ rental.damageClaim.reason }}</p>
+
+        <div
+          v-if="rental.damageClaim.photoUrls.length"
+          class="mt-3 flex gap-2 overflow-x-auto no-scrollbar"
+        >
+          <img
+            v-for="(url, i) in rental.damageClaim.photoUrls"
+            :key="`dmg-${i}`"
+            :src="url"
+            :alt="`Damage photo ${i + 1}`"
+            loading="lazy"
+            class="w-20 h-20 rounded-lg object-cover bg-warm shrink-0"
+          />
+        </div>
+
+        <p class="text-[10px] text-ink-3 mt-3">
+          Filed {{ formatTimeAgo(rental.damageClaim.openedAt) }}. If accepted, this amount
+          is deducted from your deposit; {{ formatNaira(rental.deposit - rental.damageClaim.amount) }}
+          comes back to you.
+        </p>
+      </div>
+    </section>
+
+    <!-- Completed-state resolution copy -->
+    <section v-else-if="rental.status === 'completed'" class="bg-white px-5 pb-5">
+      <div class="border border-line/60 bg-warm/30 rounded-card p-4">
+        <div class="text-sm font-bold text-ink-1">
+          <template v-if="rental.damageClaim">
+            Resolved with damage retained
+          </template>
+          <template v-else>
+            Deposit refunded in full
+          </template>
+        </div>
+        <div class="grid gap-1.5 text-[12px] mt-2.5">
+          <div class="flex justify-between text-ink-2">
+            <span>Deposit held</span>
+            <span class="tabular-nums">{{ formatNaira(rental.deposit) }}</span>
+          </div>
+          <div v-if="rental.damageClaim" class="flex justify-between text-coral">
+            <span>Retained for damage</span>
+            <span class="tabular-nums">− {{ formatNaira(rental.damageClaim.amount) }}</span>
+          </div>
+          <div class="flex justify-between pt-1.5 mt-0.5 border-t border-line/60 font-bold text-ink-1">
+            <span>Refunded to you</span>
+            <span class="tabular-nums">{{ formatNaira(depositRefunded) }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Disputed-state link out -->
+    <section v-else-if="rental.status === 'disputed' && rental.disputeId" class="bg-white px-5 pb-5">
+      <RouterLink
+        :to="`/disputes/${rental.disputeId}`"
+        class="block border border-coral/60 bg-coral-light/30 rounded-card p-4 hover:border-coral transition-colors"
+      >
+        <div class="flex items-center justify-between">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-ink-1">Open dispute</div>
+            <p class="text-[12px] text-ink-3 mt-0.5">Itta is reviewing. Tap to view thread.</p>
+          </div>
+          <span class="text-navy-1 text-lg">›</span>
+        </div>
+      </RouterLink>
+    </section>
+
+    <!-- Lifecycle actions. Bottom action bar; what shows depends on
+         the current status. -->
     <BottomActionBar v-if="rental.status === 'pending_payment'">
       <div class="flex items-center gap-2.5 w-full">
         <button
@@ -202,6 +335,47 @@ function cancel() {
       label="Mark as returned"
       variant="gold"
       @click="markReturned"
+    />
+
+    <!-- Damage-claim response: Accept vs Dispute. Two-button row. -->
+    <BottomActionBar v-else-if="rental.status === 'damage_claimed'">
+      <div class="flex items-center gap-2.5 w-full">
+        <button
+          type="button"
+          class="flex-1 py-2.5 rounded-full border-[1.5px] border-coral text-coral text-sm font-bold hover:bg-coral-light/30 transition-colors"
+          @click="showDisputeSheet = true"
+        >
+          Dispute
+        </button>
+        <button
+          type="button"
+          class="flex-1 py-2.5 rounded-full bg-navy-1 text-white text-sm font-bold transition-colors hover:bg-navy-2"
+          @click="showAcceptConfirm = true"
+        >
+          Accept claim
+        </button>
+      </div>
+    </BottomActionBar>
+
+    <!-- Accept-confirm sheet -->
+    <ConfirmSheet
+      v-model="showAcceptConfirm"
+      title="Accept the damage claim?"
+      :body="
+        rental.damageClaim
+          ? `${formatNaira(rental.damageClaim.amount)} will be deducted from your deposit. The remaining ${formatNaira(rental.deposit - rental.damageClaim.amount)} will be refunded to you. This closes the booking.`
+          : `Confirm to accept the vendor's damage claim.`
+      "
+      confirm-label="Accept claim"
+      variant="default"
+      @confirm="confirmAccept"
+    />
+
+    <!-- Dispute sheet -->
+    <DisputeOpenSheet
+      v-model="showDisputeSheet"
+      :item-name="rental.itemSnapshot.name"
+      @submit="submitDispute"
     />
   </template>
 </template>

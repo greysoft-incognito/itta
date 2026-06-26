@@ -351,6 +351,40 @@ Frontend has rebranded "Creator" → "Tailor" across the visible surface (UI str
 
 ---
 
+### 8.n Rental terms versioning (new — 2026-06-26)
+
+Each booking now records `termsAcceptedAt` and `termsVersion` (the version of the rental T&C the renter agreed to). The contract is auditable even after the doc is updated.
+
+**Endpoints needed:**
+
+- `GET /rentals/terms/current` → `RentalTerms` (`{ version, content, publishedAt, required[] }`). Frontend caches per-version; current shape in `src/types/domain.ts` + mock in `src/data/rentals-terms-mock.ts`.
+- Optional admin endpoint to publish new versions.
+
+`POST /me/rentals` should reject bookings that don't carry a `termsVersion` matching the latest published version. Frontend stamps both fields server-side at creation time as well, but the server is the source of truth.
+
+---
+
+### 8.m Rentals — broaden scope + damage-claim flow (new — 2026-06-26)
+
+Frontend has broadened the rentals surface from bridal-only to any rentable fashion item — categories are now `dress | suit | traditional | jewelry | shoes | bag | accessory`. The seller editor + browse + home promo all use this set.
+
+A real damage-claim flow now exists between seller and renter, replacing the previous binary `claimDeposit`. New states on the `Rental` resource: `inspecting`, `completed`, `damage_claimed`, `disputed`. New fields: `damageClaim: { amount, reason, photoUrls[], openedAt, sellerNotes? }`, `damageDispute: { reason, openedAt }`, `disputeId` (links to `/disputes/:id` once escalated).
+
+**Endpoints needed (all `/me/rentals/:rental/*`):**
+
+| Verb · path | Caller | Effect |
+| --- | --- | --- |
+| `POST /clean-return` | seller | Closes the booking, transitions to `completed`, triggers deposit refund. |
+| `POST /damage-claim` | seller | Body `{ amount, reason, photoUrls[], sellerNotes? }`. Validates `amount ≤ rental.deposit`. Transitions to `damage_claimed`. |
+| `POST /accept-damage-claim` | renter | Transitions to `completed`. Server retains the `damageClaim` record on the booking for the ledger; refunds `deposit − damageClaim.amount`. |
+| `POST /dispute` | renter | Body `{ reason }`. Transitions to `disputed`. Creates a Dispute record linked to this rental; returns `disputeId`. |
+
+Damage-claim photos use the existing `/me/uploads` axios pipeline (matches `PhotoUploader` `kind: 'dispute'` media-spec).
+
+**Dispute system tie-in:** the existing `disputesApi` may not yet accept a rental as the underlying subject — when the renter dispute endpoint above creates a Dispute, the subject type should be `'rental'` with `rental.id` as the linked id. Add this to the Dispute schema if missing.
+
+---
+
 ### 8.l Activity feed: kind filter on `GET /activities` (new — 2026-06-26)
 
 The home page surfaces a "Latest activity" peek (2 most recent items) but filters out self-action kinds (`design-saved`, `creator-followed`) — re-showing the user something they just did themselves is noise on a home. Filtering is currently client-side: the peek over-fetches `perPage: 8` and drops self-actions before slicing to 2.

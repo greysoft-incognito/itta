@@ -150,9 +150,9 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
-  // Bridal rentals — public browse + per-item detail/booking. Sits
-  // alongside marketplace; the user's own rentals live under
-  // /client/rentals (below).
+  // Rentals — public browse + per-item detail + slide-up booking modal.
+  // Sits alongside marketplace; the user's own rentals (bookings) live
+  // under /client/rentals (below).
   {
     path: '/rentals',
     component: () => import('@/layouts/SharedLayout.vue'),
@@ -167,6 +167,11 @@ const routes: RouteRecordRaw[] = [
         path: ':id',
         name: 'rental',
         component: () => import('@/pages/client/rentals/RentalDetailPage.vue'),
+      },
+      {
+        path: ':id/book',
+        name: 'rental.book',
+        component: () => import('@/pages/client/rentals/RentalBookingFlow.vue'),
       },
     ],
   },

@@ -10,7 +10,14 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import { DEMO_SELLER_ID, mockIncomingRentals, mockRentalItems } from '@/data/rentals-mock';
-import type { FashionId, Rental, RentalCategory, RentalItem, RentalStatus } from '@/types/domain';
+import type {
+  DamageClaim,
+  FashionId,
+  Rental,
+  RentalCategory,
+  RentalItem,
+  RentalStatus,
+} from '@/types/domain';
 
 export interface RentalFilters {
   category?: RentalCategory | 'all';
@@ -22,6 +29,9 @@ export interface BookRentalPayload {
   clientId: string;
   startDate: string;
   endDate: string;
+  /** Renter agreement stamped at booking; required for a real booking. */
+  termsVersion: string;
+  termsAcceptedAt: string;
 }
 
 export interface CreateRentalItemPayload {
@@ -128,6 +138,8 @@ export const useRentalsStore = defineStore(
         deposit: item.deposit,
         total,
         status: 'pending_payment',
+        termsVersion: payload.termsVersion,
+        termsAcceptedAt: payload.termsAcceptedAt,
         createdAt: new Date().toISOString(),
       };
       myRentals.value = [rental, ...myRentals.value];
@@ -214,17 +226,89 @@ export const useRentalsStore = defineStore(
       if (status === 'returned') r.returnedAt = new Date().toISOString();
     }
 
-    /**
-     * Mark a returned booking's deposit as claimed (damage / no-return).
-     * Status transitions to `cancelled` so the rental drops out of active.
-     * The frontend tracks claim by setting `paymentReference` to a marker
-     * string — the real backend would record a `depositClaim` ledger entry.
-     */
-    function claimDeposit(rentalId: string) {
-      const r = incomingRentals.value.find((x) => x.id === rentalId);
+    // ─── Return resolution (seller-side) ─────────────────────────────────
+    // Replaces the old binary claimDeposit() — the seller now picks
+    // either a clean return (deposit refunded) or opens a damage claim
+    // with a specific amount + photos + reason. The renter then sees
+    // the claim on their detail page and accepts or disputes it.
+
+    /** Seller flags the returned item as undamaged. Deposit is released
+     *  back to the renter (frontend marker; real flow is a backend
+     *  payment-provider refund). */
+    function markCleanReturn(rentalId: string) {
+      const r =
+        incomingRentals.value.find((x) => x.id === rentalId) ??
+        myRentals.value.find((x) => x.id === rentalId);
       if (!r) return;
-      r.paymentReference = `deposit-claimed-${Date.now().toString(36)}`;
-      r.status = 'cancelled';
+      r.status = 'completed';
+      r.paymentReference = `deposit-refunded-${Date.now().toString(36)}`;
+    }
+
+    /** Seller opens a damage claim. Caller is responsible for clamping
+     *  `amount` to the rental's deposit (UI does this); store records as-is. */
+    function openDamageClaim(rentalId: string, claim: DamageClaim) {
+      const r =
+        incomingRentals.value.find((x) => x.id === rentalId) ??
+        myRentals.value.find((x) => x.id === rentalId);
+      if (!r) return;
+      r.damageClaim = claim;
+      r.status = 'damage_claimed';
+      // Mirror the claim onto the renter-facing copy too if the booking
+      // lives in both lists (the seller and the renter are different
+      // users in production; in our local mock the rental can show in
+      // either array depending on entry point).
+      mirrorBetweenLists(rentalId, (target) => {
+        target.damageClaim = claim;
+        target.status = 'damage_claimed';
+      });
+    }
+
+    /** Renter accepts the seller's claim. Booking closes; deducted
+     *  amount stays on the claim record for the ledger. */
+    function acceptDamageClaim(rentalId: string) {
+      const r =
+        myRentals.value.find((x) => x.id === rentalId) ??
+        incomingRentals.value.find((x) => x.id === rentalId);
+      if (!r) return;
+      r.status = 'completed';
+      r.paymentReference = `damage-resolved-${Date.now().toString(36)}`;
+      mirrorBetweenLists(rentalId, (target) => {
+        target.status = 'completed';
+        target.paymentReference = r.paymentReference;
+      });
+    }
+
+    /** Renter disputes the seller's claim. Status transitions to
+     *  `disputed`; a Dispute record would be created by the backend
+     *  with `disputeId` populated. The store stamps a placeholder
+     *  disputeId so the renter detail page can link out without 404. */
+    function openDamageDispute(rentalId: string, reason: string): string {
+      const r =
+        myRentals.value.find((x) => x.id === rentalId) ??
+        incomingRentals.value.find((x) => x.id === rentalId);
+      if (!r) return '';
+      const disputeId = `dsp-${Date.now().toString(36)}`;
+      const dispute = { reason, openedAt: new Date().toISOString() };
+      r.damageDispute = dispute;
+      r.disputeId = disputeId;
+      r.status = 'disputed';
+      mirrorBetweenLists(rentalId, (target) => {
+        target.damageDispute = dispute;
+        target.disputeId = disputeId;
+        target.status = 'disputed';
+      });
+      return disputeId;
+    }
+
+    /** Apply a mutation to a rental in whichever list ALSO holds it.
+     *  Necessary because the same booking can appear in both `myRentals`
+     *  (renter persistence) and `incomingRentals` (seller persistence)
+     *  during a single local session — keep them in lockstep. */
+    function mirrorBetweenLists(rentalId: string, apply: (r: Rental) => void) {
+      const inMine = myRentals.value.find((x) => x.id === rentalId);
+      const inIncoming = incomingRentals.value.find((x) => x.id === rentalId);
+      if (inMine) apply(inMine);
+      if (inIncoming && inIncoming !== inMine) apply(inIncoming);
     }
 
     function createItem(payload: CreateRentalItemPayload): RentalItem {
@@ -281,7 +365,10 @@ export const useRentalsStore = defineStore(
       bookingsForSeller,
       bookingsForItem,
       setIncomingStatus,
-      claimDeposit,
+      markCleanReturn,
+      openDamageClaim,
+      acceptDamageClaim,
+      openDamageDispute,
       createItem,
       updateItem,
       deleteItem,

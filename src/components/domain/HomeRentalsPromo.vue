@@ -24,9 +24,9 @@ import { RouterLink } from 'vue-router';
         </svg>
       </div>
       <div class="flex-1 min-w-0">
-        <div class="text-[10px] font-bold text-gold-dark tracking-wider">BRIDAL RENTALS</div>
-        <div class="text-sm font-bold text-navy-1 mt-0.5">Tiaras, veils, jewellery & more</div>
-        <div class="text-[10px] text-navy-1/70 mt-0.5">Rent by the day · deposit refunded</div>
+        <div class="text-[10px] font-bold text-gold-dark tracking-wider">RENTALS</div>
+        <div class="text-sm font-bold text-navy-1 mt-0.5">Wear it once, pay once</div>
+        <div class="text-[10px] text-navy-1/70 mt-0.5">Dresses, suits, jewellery · deposit refunded</div>
       </div>
       <span
         class="w-8 h-8 rounded-full bg-navy-1 text-white grid place-items-center text-base flex-shrink-0"
