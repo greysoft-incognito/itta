@@ -1,0 +1,96 @@
+<script setup lang="ts">
+import { RouterLink } from 'vue-router';
+import HeroShell from '@/components/layout/HeroShell.vue';
+import AppAvatar from '@/components/ui/AppAvatar.vue';
+import VerifiedBadge from '@/components/domain/VerifiedBadge.vue';
+import AccountSwitcher from '@/components/domain/AccountSwitcher.vue';
+import TierBadge from '@/components/gamification/TierBadge.vue';
+import type { AccountKyc, Client, TierDef } from '@/types/domain';
+
+interface Props {
+  user: Client | null;
+  kyc: AccountKyc | null;
+  tierDef: TierDef | null;
+  followerCount?: number;
+  followingCount?: number;
+  postCount?: number;
+}
+withDefaults(defineProps<Props>(), {
+  followerCount: 0,
+  followingCount: 0,
+  postCount: 0,
+});
+</script>
+
+<template>
+  <HeroShell :show-back="false">
+    <template #action="{ dark }">
+      <RouterLink
+        to="/settings"
+        class="w-9 h-9 grid place-items-center transition-colors"
+        aria-label="Settings"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="w-5 h-5 fill-none transition-colors"
+          :class="dark ? 'stroke-navy-1' : 'stroke-white'"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"
+          />
+        </svg>
+      </RouterLink>
+    </template>
+
+    <div v-if="user" class="flex items-center gap-3.5">
+      <AppAvatar
+        :id="user.id"
+        :src="user.avatarUrl"
+        :name="user.name"
+        size="lg"
+        tone="gold"
+      />
+      <div class="min-w-0 flex-1">
+        <div class="font-display text-xl flex items-center gap-1.5">
+          <span class="truncate">{{ user.name }}</span>
+          <VerifiedBadge :kyc="kyc" :size="18" />
+          <AccountSwitcher tone="light" :size="14" />
+        </div>
+        <div class="text-[11px] text-white/55 flex items-center gap-1.5 mt-0.5">
+          <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-gold fill-none" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          {{ user.location ?? 'Nigeria' }}
+        </div>
+        <div
+          v-if="user.fashionId"
+          class="text-[10px] text-gold/80 font-bold tracking-wider mt-1"
+        >
+          {{ user.fashionId }}
+        </div>
+      </div>
+      <TierBadge v-if="tierDef" :tier="tierDef" size="md" />
+    </div>
+
+    <!-- Followers / Following / Posts strip -->
+    <div class="mt-4 grid grid-cols-3 bg-white/[0.06] border border-white/10 rounded-xl p-3">
+      <div class="text-center">
+        <div class="text-base font-bold font-display">{{ followerCount }}</div>
+        <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWERS</div>
+      </div>
+      <div class="text-center border-l border-white/10">
+        <div class="text-base font-bold font-display">{{ followingCount }}</div>
+        <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWING</div>
+      </div>
+      <div class="text-center border-l border-white/10">
+        <div class="text-base font-bold font-display">{{ postCount }}</div>
+        <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">POSTS</div>
+      </div>
+    </div>
+  </HeroShell>
+</template>

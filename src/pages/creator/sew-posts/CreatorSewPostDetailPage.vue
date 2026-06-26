@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
+import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
@@ -18,6 +19,7 @@ import { creatorEligibility } from '@/utils/discovery';
 import { isTierMet } from '@/services/api/kyc';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { formatBudgetRange, formatNaira, formatTimeAgo } from '@/utils/format';
+import { stripDemoTags } from '@/utils/demo-visuals';
 import type { SewPost, Bid, Creator } from '@/types/domain';
 
 const route = useRoute();
@@ -115,7 +117,7 @@ void auth; // intentional, keeps store loaded for future user-context use
 </script>
 
 <template>
-  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+  <DetailPageSkeleton v-if="loading" />
 
   <template v-else-if="post">
     <section
@@ -152,7 +154,7 @@ void auth; // intentional, keeps store loaded for future user-context use
       <p class="text-[15px] text-ink-1 leading-relaxed mb-3">{{ post.body }}</p>
       <div class="flex flex-wrap gap-1.5 mb-3">
         <span
-          v-for="t in post.tags"
+          v-for="t in stripDemoTags(post.tags)"
           :key="t"
           class="text-[10px] font-semibold bg-warm text-ink-2 px-2.5 py-1 rounded-md"
           >{{ t }}</span

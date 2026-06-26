@@ -123,6 +123,27 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
+  // Bridal rentals — public browse + per-item detail/booking. Sits
+  // alongside marketplace; the user's own rentals live under
+  // /client/rentals (below).
+  {
+    path: '/rentals',
+    component: () => import('@/layouts/SharedLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: 'rentals',
+        component: () => import('@/pages/client/rentals/RentalsBrowsePage.vue'),
+      },
+      {
+        path: ':id',
+        name: 'rental',
+        component: () => import('@/pages/client/rentals/RentalDetailPage.vue'),
+      },
+    ],
+  },
+
   // Marketplace purchases (buyer order tracking — both roles can buy).
   {
     path: '/purchases',
@@ -135,6 +156,17 @@ const routes: RouteRecordRaw[] = [
         name: 'purchase',
         component: () => import('@/pages/shared/PurchaseDetailPage.vue'),
       },
+    ],
+  },
+
+  // Marketplace cart — review + bulk checkout. Wired to the cart store
+  // (localStorage today; backend cart endpoints land later).
+  {
+    path: '/cart',
+    component: () => import('@/layouts/SharedLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      { path: '', name: 'cart', component: () => import('@/pages/client/cart/CartPage.vue') },
     ],
   },
 
@@ -185,6 +217,17 @@ const routes: RouteRecordRaw[] = [
         path: 'shortlist',
         name: 'client.shortlist',
         component: () => import('@/pages/client/shortlist/ShortlistPage.vue'),
+      },
+      // My rentals — the Client's own bookings (browse is /rentals).
+      {
+        path: 'rentals',
+        name: 'client.rentals',
+        component: () => import('@/pages/client/rentals/MyRentalsPage.vue'),
+      },
+      {
+        path: 'rentals/:id',
+        name: 'client.rental',
+        component: () => import('@/pages/client/rentals/RentalDetailMinePage.vue'),
       },
       // Orders
       {
@@ -369,6 +412,26 @@ const routes: RouteRecordRaw[] = [
         path: 'notifications',
         name: 'seller.notifications',
         component: () => import('@/pages/seller/SellerNotificationsPage.vue'),
+      },
+      {
+        path: 'rentals',
+        name: 'seller.rentals',
+        component: () => import('@/pages/seller/rentals/SellerRentalsListPage.vue'),
+      },
+      {
+        path: 'rentals/new',
+        name: 'seller.rentals.new',
+        component: () => import('@/pages/seller/rentals/SellerRentalEditorPage.vue'),
+      },
+      {
+        path: 'rentals/:id',
+        name: 'seller.rentals.detail',
+        component: () => import('@/pages/seller/rentals/SellerRentalDetailPage.vue'),
+      },
+      {
+        path: 'rentals/:id/edit',
+        name: 'seller.rentals.edit',
+        component: () => import('@/pages/seller/rentals/SellerRentalEditorPage.vue'),
       },
     ],
   },

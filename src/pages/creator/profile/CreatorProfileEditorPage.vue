@@ -103,7 +103,7 @@ const visibilityAdvice = computed(() => {
 
 <template>
   <template v-if="me">
-    <HeroShell back-fallback="/creator">
+    <HeroShell :show-back="false">
       <template #action="{ dark }">
         <RouterLink
           to="/settings"

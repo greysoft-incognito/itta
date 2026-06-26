@@ -7,6 +7,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
+import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import { sellerOrdersApi } from '@/services/api/seller-orders';
@@ -44,8 +45,9 @@ const stageMap: { stage: MarketplaceOrderStatus; label: string; sub: string }[] 
 ];
 
 function stageReached(s: MarketplaceOrderStatus): boolean {
-  if (!order.value) return false;
-  const idx = stageMap.findIndex((x) => x.stage === order.value!.status);
+  const o = order.value;
+  if (!o) return false;
+  const idx = stageMap.findIndex((x) => x.stage === o.status);
   const target = stageMap.findIndex((x) => x.stage === s);
   return target <= idx;
 }
@@ -101,9 +103,7 @@ function goDispute() {
 <template>
   <TopBar title="Fulfil order" back-fallback="/seller/orders" />
 
-  <main v-if="loading && !order" class="min-h-[40vh] grid place-items-center text-ink-3">
-    Loading…
-  </main>
+  <DetailPageSkeleton v-if="loading && !order" />
 
   <template v-else-if="order">
     <!-- Order meta -->

@@ -164,9 +164,17 @@ Per system prompt: "Premium content gating is enforced server-side. The client n
 
 ---
 
-### 7. Order timeline real-time updates
+### 7. Real-time push (order timeline + notifications) — updated 2026-06-25
 
-**Need:** WebSocket channel or polling endpoint so the Sewee's order detail screen reflects new milestones/photos without a manual refresh. Laravel Echo + Pusher/Reverb is fine.
+**Need:** a push transport (WebSocket / Server-Sent Events) so two surfaces stop relying on manual refresh:
+- **Order detail** — new milestones / photos / status flips should propagate to whichever client is viewing the order without a refresh.
+- **Notifications surface** — `/client/notifications` + the header bell badge should tick in as events land server-side (new bid on my post, dispute reply, payout settled, rental status change, etc.).
+
+Laravel Echo + Pusher / Reverb is the team's stated direction. Channel layout suggestion:
+- `private-order.{orderId}` — milestone + photo events, scoped to the order's participants.
+- `private-user.{userId}` — notification stream for everything else (folds in marketplace, rentals, gamification claimable, dispute updates).
+
+Frontend wiring (not yet started): an Alova-level adapter that hydrates `useRequest` caches on a matching channel event, plus a thin `useRealtime(channel, handler)` composable. Alova's `useAutoRequest` can carry the polling fallback if a push transport is unavailable on a given network. No frontend work until the channel + event-shape contract lands; flagging here so the frontend team can wire as soon as it does.
 
 ---
 
@@ -187,6 +195,116 @@ The frontend `SewPost` type now carries `clientAvatarUrl?: string` and the rende
 - `GET /me/sew-posts` and any other endpoint that returns `SewPost`.
 
 If the field is missing, the frontend gracefully degrades to the initials avatar.
+
+---
+
+### 8.c Marketplace cart (new — 2026-06-24)
+
+The frontend ships a local-only cart at `src/stores/cart.ts` (localStorage-persisted) backing `/cart` (review page) and the cart icon in the marketplace header. Every line carries `{ productId, variantId?, qty, snapshot }`. Checkout reuses `POST /checkout` with the full line list — the existing endpoint already supports multi-line bodies and creates one order per seller, so no new endpoint is strictly required for the demo.
+
+That said, a real server-backed cart is the right model long term:
+
+| Endpoint                                | Purpose                                    | Notes                                                                                                                                                |
+| --------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /me/cart`                          | Read the user's current cart               | Returns `{ lines: [{ productId, variantId?, qty, addedAt }] }`. Server hydrates snapshots from the live product on read so the cart stays accurate. |
+| `POST /me/cart/items`                   | Add (or increment) a line                  | Body: `{ productId, variantId?, qty }`. Increments if `productId+variantId` already present.                                                         |
+| `PATCH /me/cart/items/:lineKey`         | Update line qty                            | Body: `{ qty }`. Qty `0` deletes.                                                                                                                    |
+| `DELETE /me/cart/items/:lineKey`        | Remove a line                              |                                                                                                                                                      |
+| `DELETE /me/cart`                       | Clear the cart                             | Used after successful checkout.                                                                                                                      |
+
+**Notes:**
+- Fabric lines (`kind === 'fabric'`) can stay in the cart visibly, but the existing `POST /checkout` rejects them without a `shipToCreatorId`. The frontend currently bulk-checks-out only the non-fabric lines and hints the user to open the fabric product page; if the server-side cart endpoint lands, that hint can become "Set ship-to creator" inline.
+- The cart must merge across devices when both have items (server source of truth wins on conflict, oldest line wins on identical lines).
+- Persist the cart for 30 days minimum; clear server-side on order placement.
+
+---
+
+### 8.d Bridal rentals (new — 2026-06-24)
+
+Frontend ships a full client-side flow against a fixture in `src/data/rentals-mock.ts` + a Pinia store at `src/stores/rentals.ts`. Pages live at `/rentals`, `/rentals/:id`, `/client/rentals`, `/client/rentals/:id`. Need real endpoints before this leaves demo.
+
+| Endpoint                                   | Purpose                                  | Notes                                                                                                                                                            |
+| ------------------------------------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /rentals?category=&search=&page=`     | Browse catalog                           | Paginated. Returns `RentalItem[]` with `bookedWindows` so the client-side date picker can reject overlapping picks.                                              |
+| `GET /rentals/:id`                         | Item detail                              | Same shape as list with full description, seller info, all current `bookedWindows`.                                                                              |
+| `POST /me/rentals`                         | Book a window                            | Body: `{ itemId, startDate, endDate }`. Server validates min/max days + window overlap. Returns a `Rental` in `pending_payment` status with `total` to charge.   |
+| `GET /me/rentals?status=`                  | User's bookings                          | Paginated. Filter by status (`active`/`history`).                                                                                                                |
+| `GET /me/rentals/:id`                      | Booking detail                           | Includes `itemSnapshot` so the page renders even if the source item is delisted.                                                                                 |
+| `POST /me/rentals/:id/pay`                 | Initialise Paystack charge for deposit + rental fee | Mirror of marketplace `pay`/`verify` flow.                                                                                                                       |
+| `PATCH /me/rentals/:id/status`             | Lifecycle transition                     | Body: `{ status: 'collected' \| 'returned' \| 'cancelled' }`. Server-side validation (can only collect after `confirmed`, can only return after `collected`, etc.). |
+
+**Notes:**
+- Status transitions are linear: `pending_payment → confirmed → collected → returned`. `cancelled` is reachable only from `pending_payment` or `confirmed`. `overdue` is a server-computed projection (now > endDate AND status === 'collected'), not a state the user sets.
+- On `returned`, server-side scheduled job refunds the deposit via Paystack and emits a notification.
+
+**Seller side (new — 2026-06-25):** the seller-rentals dashboard now lives at `/seller/rentals` (list + detail + create/edit form, see `src/pages/seller/rentals/*`). Mock-backed via `useRentalsStore`'s `listForSeller` / `bookingsForSeller` / `bookingsForItem` / `setIncomingStatus` / `claimDeposit` / `createItem` / `updateItem` / `deleteItem` methods. Endpoints needed:
+
+| Endpoint                                       | Purpose                                  | Notes                                                                                                                                                              |
+| ---------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /me/rental-items`                         | Items the authenticated seller owns      | Paginated. Returns `RentalItem[]`. Frontend currently uses a demo fallback to seed-seller-id-001 when the auth user has no matches — strict filter once real.        |
+| `POST /me/rental-items`                        | List a new rental item                   | Body: `CreateRentalItemPayload` (name, description, category, pricePerDay, deposit, minDays, maxDays, imageUrl?). Server stamps `sellerId` from the token.         |
+| `PATCH /me/rental-items/:id`                   | Edit an existing item                    | Body: partial of the create payload. 404 if not owned by the auth seller.                                                                                          |
+| `DELETE /me/rental-items/:id`                  | Delist an item                           | Reject with 409 if there's any `confirmed` / `collected` booking against it; otherwise soft-delete.                                                                |
+| `GET /me/rental-bookings?status=&itemId=`      | Bookings against my items                | Paginated. Filter by status (`active`/`history`) and optionally narrow to a single item. Returns `Rental[]` with `itemSnapshot` for orphan-safe rendering.         |
+| `PATCH /me/rental-bookings/:id/status`         | Seller-side lifecycle transition         | Body: `{ status: 'collected' \| 'returned' }`. Server validates transition (collect → only from confirmed, return → only from collected/overdue).                  |
+| `POST /me/rental-bookings/:id/claim-deposit`   | Claim deposit on damage / no-return      | Closes the booking (`status: cancelled`), records a `depositClaim` ledger entry, refunds nothing to the client. Optional body: `{ reason?: string, photos?: [] }`. |
+
+**Notes (seller side):**
+- `POST /me/rental-bookings/:id/claim-deposit` should emit a notification to the client and surface in their /client/rentals detail so they can dispute via the existing dispute flow.
+- A `GET /me/rental-revenue` aggregate (item-by-item) is nice-to-have for the dashboard's stats strip but not strictly required — the frontend can compute it from the bookings list.
+
+---
+
+### 8.e SewPost preview: `hasVisuals` filter (new — 2026-06-25)
+
+The homepage "See what people are asking for" rail only wants to feature sew-posts that carry at least one visual (uploaded image OR demo placeholder). The frontend currently over-fetches `preview(12)` and client-filters to the first 3 with `post.visuals?.length > 0 || parseDemoCount(post.tags) > 0` — wasteful and the rail can come up short if the first 12 happen to have no visuals.
+
+Request: extend `GET /sew-posts/preview` to accept `?hasVisuals=true`. When set, the server should only return posts whose visual count (uploads + tagged-style references) is > 0. Same query param worth honouring on `GET /sew-posts` (paginated index) so future surfaces — search filters, "trending" rails, fashioner inbox curation — share the gate.
+
+Once shipped, the frontend collapses back to `sewPostsApi.preview(3, { hasVisuals: true })` and drops the client-side filter at [HomePage.vue](src/pages/client/HomePage.vue).
+
+---
+
+### 8.f Coin-store catalog server-managed (new — 2026-06-25)
+
+The reward-store catalog (`/rewards/store`) is a hard-coded frontend fixture at [src/data/store-catalog.ts](src/data/store-catalog.ts). Consumed by `RewardStorePage.vue` and `SpendModal.vue`. The shape is `StoreItem { id, category: 'boost' | 'cosmetic' | 'utility' | 'subscription', name, description, price (coins), icon: IconName, role?, available?, cosmeticSlot? }`.
+
+Request: stand up `GET /rewards/store` returning `StoreItem[]`. Authoritative data lives server-side so the team can:
+- price-tune without a frontend deploy,
+- soft-launch items via `available: false` ("Coming soon" UI is already wired),
+- gate items by role (`role: 'client' | 'creator' | 'seller'`) without leaking the catalog to the wrong audience,
+- track redemptions and remove items when stock runs out.
+
+The `icon` field must remain a `IconName` enum the frontend renders via the central Icon dispatcher — server returns the name, frontend draws the SVG. No image URLs needed.
+
+Once the endpoint lands, drop the fixture file and have `rewardsApi.storeCatalog()` hit the real route.
+
+---
+
+### 8.g EnKay demo creator stub (new — 2026-06-25)
+
+[src/data/enkay-stub.ts](src/data/enkay-stub.ts) seeds a fictional creator "EnKay" (id `demo-enkay-1`, fashion id `ITT-U-ENKAY`) with a 10-piece catalog. The frontend interleaves these designs into the homepage Trending rail and exposes a stub creator profile so the demo tells a complete story. Pure presentation; no real backend record.
+
+Cleanup: create a real Creator + Catalog + Designs record server-side (or remove the seed entirely if EnKay won't survive the demo). Once that exists, drop the import sites — search for `enkayDesigns` / `enkayCreator` / `findEnkayDesign` (currently used by `HomePage.vue` and `DesignDetailPage.vue`) and delete the stub file.
+
+---
+
+### 8.h Gamification system server-managed (new — 2026-06-25)
+
+The full gamification engine (coins, tiers, quests, streaks, prompts, store) is mock-backed. Frontend reads tunable config (`TIER_DEFS`, `QUEST_DEFS`, role-scoped variants) from [src/data/gamification-mock.ts](src/data/gamification-mock.ts) and routes every event through [src/services/api/gamification.ts](src/services/api/gamification.ts). The shape, lifecycle, server vs client authority, and economy assumptions are spec'd in [GAMIFICATION_PLAN.md](GAMIFICATION_PLAN.md).
+
+What the backend needs to own:
+- `GET /me/gamification/config` returning `{ tiers, quests, economy }` keyed by `UserRole`. Today the frontend reads it from the mock fixture; the API contract is set.
+- `GET /me/gamification/profile` returning the user's `{ coins, tierKey, streak, questProgress, claimable, prompts }`.
+- `POST /me/gamification/events` — frontend POSTs `{ type, meta }`; server applies the deltas (coins, quest counter ticks, streak bookkeeping) and returns the updated profile.
+- `POST /me/gamification/claim` — claim a quest reward (idempotent on `questId`).
+- `POST /me/gamification/spend` — spend coins on a store item (`{ itemId }`); server validates affordability, decrements coins, mutates inventory if cosmetic.
+
+Authoritative-event rule: events that confer XP/coins for irreversible actions (`order-completed`, `review-left`, `kyc-verified`) must be server-awarded — the frontend MUST NOT post these. The mock service already enforces this; carry it into the real backend.
+
+§24 (Seller tier projection) is a sub-case of this entry — confirms the seller ladder needs the same config endpoint with the seller role.
+
+---
 
 ---
 

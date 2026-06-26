@@ -92,8 +92,7 @@ function done() {
 
   <!-- Hero header (overrides TopBar to dark) -->
   <section
-    class="relative overflow-hidden px-5 pt-3 pb-4 text-white -mt-[1px]"
-    style="background: linear-gradient(160deg, #1a2a3e, #0d1b2a)"
+    class="relative overflow-hidden px-5 pt-3 pb-4 text-white -mt-[1px] bg-[linear-gradient(160deg,#1a2a3e,#0d1b2a)]"
   >
     <div class="font-display text-xl">Your body. Digitised.</div>
     <div class="text-xs text-white/50 mt-1">Tap a zone on the mannequin to measure</div>
@@ -101,8 +100,7 @@ function done() {
 
   <!-- Mannequin stage -->
   <section
-    class="min-h-[340px] grid place-items-center relative"
-    style="background: linear-gradient(180deg, #f4f1ea 0%, #ebe6da 100%)"
+    class="min-h-[340px] grid place-items-center relative bg-gradient-to-b from-warm to-[#ebe6da]"
   >
     <div
       class="absolute top-3 right-3.5 bg-navy-1/90 text-white px-3 py-1.5 rounded-full text-[10px] font-semibold flex items-center gap-1.5"

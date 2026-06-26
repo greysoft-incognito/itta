@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useRequest } from '@/services/alova';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
+import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
@@ -143,7 +144,7 @@ const statusLabel = computed((): string => {
 </script>
 
 <template>
-  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+  <DetailPageSkeleton v-if="loading" />
 
   <template v-else-if="order">
     <HeroShell

@@ -14,7 +14,7 @@ import { fashionIdApi, type ResolvedStyle } from '@/services/api/fashion-id';
 import { isFashionId } from '@/utils/fashion-id';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
-import { useDemoPostVisualsStore } from '@/stores/demo-post-visuals';
+import { encodeDemoTag } from '@/utils/demo-visuals';
 import { formatNaira } from '@/utils/format';
 import { defaultTargetGender } from '@/utils/content-pref';
 import type { FashionId, TargetGender } from '@/types/domain';
@@ -22,7 +22,6 @@ import type { FashionId, TargetGender } from '@/types/domain';
 const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
-const demoVisuals = useDemoPostVisualsStore();
 
 const step = ref(1);
 const total = 5;
@@ -207,11 +206,6 @@ const {
 );
 
 onSuccess(async ({ data: post }) => {
-  // Record demo placeholder count locally so the post displays N stub
-  // SVGs while the backend upload pipeline is still down.
-  if (useDemoFallback.value) {
-    demoVisuals.set(post.id, demoCount.value);
-  }
   ui.toast('Sew post is live, creators can now bid.', 'success');
   await router.replace(`/client/posts/${post.id}`);
 });
@@ -225,9 +219,15 @@ onError(({ error: err }) => {
 
 async function submit() {
   if (submitting.value || !canAdvance()) return;
+  // Demo-visual placeholders ride along on the post's tags as `__demo:N`,
+  // stripped on render. Round-trips through the backend so every device
+  // sees the same placeholder count.
+  const outboundTags = useDemoFallback.value
+    ? [...tags.value, encodeDemoTag(demoCount.value)]
+    : tags.value;
   const payload: CreateSewPostInput = {
     body: body.value.trim(),
-    tags: tags.value,
+    tags: outboundTags,
     budget:
       budgetKind.value === 'open'
         ? { kind: 'open' }
@@ -460,8 +460,7 @@ const budgetLabel = computed(() =>
               ×
             </button>
             <div
-              class="absolute inset-x-0 bottom-0 px-1.5 py-1 text-white"
-              style="background: linear-gradient(transparent, rgba(13, 27, 42, 0.85))"
+              class="absolute inset-x-0 bottom-0 px-1.5 py-1 text-white bg-gradient-to-b from-transparent to-navy-1/85"
             >
               <div class="text-[8px] font-bold uppercase tracking-wider text-gold">
                 {{ s.kind }}

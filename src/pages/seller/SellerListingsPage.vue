@@ -5,9 +5,9 @@ defineOptions({ name: 'SellerListingsPage' });
 import { computed, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
-import BackButton from '@/components/layout/BackButton.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import { sellerProductsApi } from '@/services/api/sellers';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
@@ -60,7 +60,7 @@ function openCreate() {
   <section
     class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
   >
-    <BackButton fallback="/seller" />
+    <span class="w-9 h-9" />
     <h1 class="text-base font-bold text-ink-1">My listings</h1>
     <button
       type="button"
@@ -89,8 +89,19 @@ function openCreate() {
     ]"
   />
 
-  <section v-if="loading && !products.length" class="text-center text-ink-3 text-sm py-12">
-    Loading…
+  <section v-if="loading && !products.length" class="py-2 bg-white">
+    <div
+      v-for="i in 3"
+      :key="`sk-${i}`"
+      class="bg-white border-b border-line/50 px-5 py-3.5 flex items-center gap-3"
+    >
+      <AppSkeleton w="w-14" h="h-14" rounded="md" />
+      <div class="flex-1">
+        <AppSkeleton w="w-2/3" h="h-3.5" />
+        <AppSkeleton w="w-1/3" h="h-3" class="mt-1.5" />
+      </div>
+      <AppSkeleton w="w-12" h="h-4" />
+    </div>
   </section>
 
   <AppEmptyState

@@ -34,6 +34,23 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const cart = useCartStore();
+
+// Coral pulse on the cart badge whenever the line count ticks up — gives
+// the "added to cart" action a quick visual ack from the header.
+const cartPulse = ref(false);
+let pulseTimer: ReturnType<typeof setTimeout> | null = null;
+watch(
+  () => cart.count,
+  (next, prev) => {
+    if (next > (prev ?? 0)) {
+      cartPulse.value = true;
+      if (pulseTimer) clearTimeout(pulseTimer);
+      pulseTimer = setTimeout(() => {
+        cartPulse.value = false;
+      }, 600);
+    }
+  },
+);
 const { track } = useGamificationTracker();
 
 // Client content preference biases the grid toward female / male / all.
@@ -187,7 +204,10 @@ function openProduct(id: string) {
       </svg>
       <span
         v-if="cart.count > 0"
-        class="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-coral text-white text-[9px] font-bold grid place-items-center tabular-nums leading-none"
+        :class="[
+          'absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-coral text-white text-[9px] font-bold grid place-items-center tabular-nums leading-none',
+          cartPulse && 'cart-badge-pulse',
+        ]"
       >
         {{ cart.count > 99 ? '99+' : cart.count }}
       </span>
@@ -221,8 +241,13 @@ function openProduct(id: string) {
          the surface palette rule). Active item's bg-white visually
          bleeds into the right panel since both surfaces are pure
          white sitting flush. -->
+    <!-- iOS Safari has known sticky-jitter on first scroll when the
+         sticky element is also a scroll container. The marketplace-sidebar
+         class (defined in <style scoped>) forces GPU compositing via
+         `transform: translateZ(0)` + `will-change: transform` and enables
+         smooth-scroll on the inner overflow. -->
     <aside
-      class="w-[88px] shrink-0 sticky top-[60px] self-start max-h-[calc(100vh-60px)] overflow-y-auto bg-warm/40"
+      class="marketplace-sidebar w-[88px] shrink-0 sticky top-[60px] self-start max-h-[calc(100vh-60px)] overflow-y-auto bg-warm/40"
     >
       <button
         v-for="c in mainCats"
@@ -424,5 +449,27 @@ function openProduct(id: string) {
 .marquee-rise-leave-to {
   opacity: 0;
   transform: translateY(-100%);
+}
+
+/* iOS Safari sticky workaround. Promoting the sidebar to its own GPU
+   layer (translateZ + will-change) prevents the first-scroll jitter
+   that ships when a `position: sticky` element is also a scroll
+   container. `-webkit-overflow-scrolling: touch` gives the inner
+   overflow native inertia on older iOS builds. */
+.marketplace-sidebar {
+  transform: translateZ(0);
+  will-change: transform;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Coral pulse on cart badge when a line is added. ~600ms total — long
+   enough to register, short enough not to feel like a glitch. */
+.cart-badge-pulse {
+  animation: cart-badge-pulse 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes cart-badge-pulse {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.35); box-shadow: 0 0 0 4px rgba(255, 79, 79, 0.25); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 79, 79, 0); }
 }
 </style>

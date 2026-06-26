@@ -39,7 +39,7 @@ function goToOrder(id: string) {
 </script>
 
 <template>
-  <HeroShell title="My orders" back-fallback="/client">
+  <HeroShell title="My orders" :show-back="false">
     <template #action="{ dark }">
       <RouterLink
         to="/purchases"

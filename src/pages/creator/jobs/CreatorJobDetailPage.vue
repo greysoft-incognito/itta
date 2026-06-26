@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useRequest } from '@/services/alova';
 import { useRoute, RouterLink } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
+import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
@@ -130,7 +131,7 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
 </script>
 
 <template>
-  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+  <DetailPageSkeleton v-if="loading" />
 
   <template v-else-if="order">
     <HeroShell

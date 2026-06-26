@@ -2,12 +2,14 @@
 // Designer registry: search the dropdown the submit form draws from, add
 // new entries inline. Designers are attribution metadata only (not Itta
 // platform users) — see types/domain.ts FashionDesigner.
+defineOptions({ name: 'CuratorDesignersPage' });
 import { computed, ref, watch } from 'vue';
 import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import { designersApi } from '@/services/api/curator';
 import { useUiStore } from '@/stores/ui';
 import type { FashionDesigner } from '@/types/domain';
@@ -67,7 +69,7 @@ async function save() {
 </script>
 
 <template>
-  <TopBar title="Designers" back-fallback="/curator">
+  <TopBar title="Designers" :show-back="false">
     <template #action>
       <button
         type="button"
@@ -83,8 +85,18 @@ async function save() {
     <AppInput v-model="search" label="" placeholder="Search designers…" />
   </section>
 
-  <div v-if="loading && !designers.length" class="text-center text-ink-3 text-sm py-8">
-    Loading…
+  <div v-if="loading && !designers.length" class="px-5 grid gap-2 bg-white">
+    <article
+      v-for="i in 5"
+      :key="`sk-${i}`"
+      class="flex items-center gap-3 py-3 border-b border-line/50 last:border-b-0"
+    >
+      <AppSkeleton w="w-10" h="h-10" rounded="full" />
+      <div class="flex-1">
+        <AppSkeleton w="w-1/2" h="h-3.5" />
+        <AppSkeleton w="w-1/3" h="h-3" class="mt-1.5" />
+      </div>
+    </article>
   </div>
 
   <div v-else-if="!designers.length" class="text-center py-10 px-5">

@@ -2,7 +2,6 @@
 defineOptions({ name: 'CreatorRequestsListPage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import BackButton from '@/components/layout/BackButton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -49,7 +48,7 @@ const tabs = [
   <section
     class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
   >
-    <BackButton fallback="/creator" />
+    <span class="w-9 h-9" />
     <h1 class="text-base font-bold text-ink-1">Requests inbox</h1>
     <span class="w-9 h-9" />
   </section>

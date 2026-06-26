@@ -54,7 +54,7 @@ function createNew() {
 <template>
   <HeroShell
     title="Sew posts"
-    back-fallback="/client"
+    :show-back="false"
     gradient="linear-gradient(155deg, #0D1B2A, #1A2840)"
   >
     <template #action>

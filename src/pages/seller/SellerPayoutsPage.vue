@@ -1,12 +1,14 @@
 <script setup lang="ts">
 // Seller payouts. Balance hero + withdraw CTA gated by KYC Tier 2 (BVN +
 // address required for bank payouts). Pending / paid history.
+defineOptions({ name: 'SellerPayoutsPage' });
 import { computed, ref } from 'vue';
 import { useRequest } from '@/services/alova';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { sellerPayoutsApi } from '@/services/api/seller-payouts';
 import type { SellerWithdrawal } from '@/services/api/seller-payouts';
@@ -82,7 +84,7 @@ function statusTone(s: SellerWithdrawal['status']): string {
 </script>
 
 <template>
-  <HeroShell title="Payouts" back-fallback="/seller" decor-tone="mixed">
+  <HeroShell title="Payouts" :show-back="false" decor-tone="mixed">
     <div>
       <div class="text-[10px] font-bold text-white/40 tracking-wider">AVAILABLE</div>
       <div class="font-display text-4xl font-bold mt-1 text-gold tabular-nums">
@@ -108,8 +110,19 @@ function statusTone(s: SellerWithdrawal['status']): string {
   <!-- Withdrawals -->
   <section class="mt-4 bg-white">
     <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">WITHDRAWALS</h2>
-    <div v-if="loading && !withdrawals.length" class="text-center text-ink-3 text-sm py-6">
-      Loading…
+    <div v-if="loading && !withdrawals.length" class="bg-white border-y border-line/50">
+      <div
+        v-for="i in 3"
+        :key="`sk-${i}`"
+        class="px-5 py-3 flex items-center gap-3 border-t border-line/50 first:border-t-0"
+      >
+        <AppSkeleton w="w-9" h="h-9" rounded="full" />
+        <div class="flex-1">
+          <AppSkeleton w="w-1/2" h="h-3.5" />
+          <AppSkeleton w="w-1/3" h="h-2.5" class="mt-1.5" />
+        </div>
+        <AppSkeleton w="w-16" h="h-4" />
+      </div>
     </div>
     <div v-else-if="!withdrawals.length" class="text-center text-ink-3 text-sm py-6 px-5">
       No withdrawals yet.

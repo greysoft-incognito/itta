@@ -4,6 +4,7 @@
 // as the edit form for pending submissions when mounted at the edit route
 // (param :id present): pre-fills from curatorApi.submissionDetail and posts
 // the diff via updateSubmission instead of submit.
+defineOptions({ name: 'CuratorSubmitPage' });
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
@@ -152,8 +153,12 @@ async function submit() {
 </script>
 
 <template>
+  <!-- /curator/submit is reachable two ways: as a top-level bottom-nav
+       tab (new submission, no back button per the no-back-on-top-level
+       rule), or as ?edit=:id from a library row (nested, needs back). -->
   <TopBar
     :title="isEdit ? 'Edit submission' : 'Submit design'"
+    :show-back="isEdit"
     :back-fallback="isEdit && editId ? `/curator/library/${editId}` : '/curator'"
   />
 

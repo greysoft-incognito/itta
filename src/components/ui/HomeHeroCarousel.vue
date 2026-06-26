@@ -155,8 +155,7 @@ const tagToneClass: Record<HeroSlide['tagTone'], string> = {
             :style="{ background: slide.bg }"
           />
           <div
-            class="absolute inset-0 flex flex-col justify-end px-5 pb-5 text-white"
-            style="background: linear-gradient(transparent 20%, rgba(13, 27, 42, 0.85))"
+            class="absolute inset-0 flex flex-col justify-end px-5 pb-5 text-white bg-gradient-to-b from-transparent from-[20%] to-navy-1/85"
           >
             <span
               :class="[
@@ -167,10 +166,9 @@ const tagToneClass: Record<HeroSlide['tagTone'], string> = {
               {{ slide.tag }}
             </span>
             <div
-              class="font-display text-xl font-bold leading-tight mb-1"
+              class="font-display text-xl font-bold leading-tight mb-1 whitespace-pre-line"
               style="text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3)"
-              v-html="slide.title"
-            />
+            >{{ slide.title }}</div>
             <div class="text-[11px] text-white/80 font-medium">{{ slide.sub }}</div>
           </div>
         </template>

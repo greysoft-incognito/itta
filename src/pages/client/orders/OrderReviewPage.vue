@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { invalidateCache } from 'alova';
 import { useRequest, useForm } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
+import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -48,19 +49,22 @@ const {
   error: submitError,
   onSuccess: onReviewSuccess,
 } = useForm(
-  () =>
-    ordersApi.review(order.value!.id, {
+  () => {
+    const o = order.value;
+    if (!o) throw new Error('Order not loaded');
+    return ordersApi.review(o.id, {
       rating: rating.value,
       body: body.value.trim(),
-      garmentTag: order.value?.title,
+      garmentTag: o.title,
       photos: photoRefs.value.map((ref) => ref.id).filter((id): id is string => Boolean(id)),
-    }),
+    });
+  },
   { immediate: false },
 );
 
 onReviewSuccess(() => {
-  // `order` is guaranteed loaded here (submit is guarded on it).
-  const orderId = order.value!.id;
+  const orderId = order.value?.id;
+  if (!orderId) return;
   // `review-left` (and `order-completed`) are server-awarded authoritative events
   // — the backend grants them on review creation; the client must not POST them.
   // Drop the order-detail cache so it re-fetches with `reviewed: true`.
@@ -82,7 +86,7 @@ void error;
 </script>
 
 <template>
-  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">Loading…</main>
+  <DetailPageSkeleton v-if="loading" />
 
   <template v-else-if="order">
     <section

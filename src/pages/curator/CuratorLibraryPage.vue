@@ -1,12 +1,14 @@
 <script setup lang="ts">
 // All submissions by this curator, tabbed by status. Tap any row to see
 // detail (read-only for now; edit lives behind a separate route).
+defineOptions({ name: 'CuratorLibraryPage' });
 import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import { curatorApi } from '@/services/api/curator';
 import { formatTimeAgo } from '@/utils/format';
 import type { CuratorSubmission, CuratorSubmissionStatus } from '@/types/domain';
@@ -37,7 +39,7 @@ function statusTone(s: CuratorSubmission['status']): string {
 </script>
 
 <template>
-  <TopBar title="Library" back-fallback="/curator" />
+  <TopBar title="Library" :show-back="false" />
 
   <AppTabs
     v-model="tab"
@@ -49,7 +51,20 @@ function statusTone(s: CuratorSubmission['status']): string {
     ]"
   />
 
-  <div v-if="loading && !items.length" class="text-center text-ink-3 text-sm py-8">Loading…</div>
+  <div v-if="loading && !items.length" class="px-5 py-4 grid gap-3 bg-white">
+    <article
+      v-for="i in 4"
+      :key="`sk-${i}`"
+      class="flex items-center gap-3 border-b border-line/50 pb-3 last:border-b-0"
+    >
+      <AppSkeleton w="w-14" h="h-14" rounded="md" />
+      <div class="flex-1">
+        <AppSkeleton w="w-2/3" h="h-3.5" />
+        <AppSkeleton w="w-1/3" h="h-3" class="mt-1.5" />
+      </div>
+      <AppSkeleton w="w-14" h="h-5" rounded="md" />
+    </article>
+  </div>
 
   <div v-else-if="!items.length" class="text-center py-10 px-5">
     <AppEmptyState

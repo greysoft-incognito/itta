@@ -18,14 +18,26 @@ const items: NavItem[] = [
 // under whichever one is rendered.
 const route = useRoute();
 const isRoot = computed(() => items.some((i) => i.to === route.path));
+
+// KeepAlive cache for the root tabs only — switching between Home / Requests
+// / Jobs / Listings / Profile preserves scroll position, fetched lists, and
+// form state instead of re-mounting + re-fetching every time. Detail/sub-
+// pages aren't in the include list so they mount fresh on each visit.
+const KEEP_ALIVE_ROOTS = [
+  'CreatorHomePage',
+  'CreatorRequestsListPage',
+  'CreatorJobsListPage',
+  'CreatorListingsPage',
+  'CreatorProfileEditorPage',
+];
 </script>
 
 <template>
   <div class="min-h-screen pb-[88px]">
-    <RouterView v-slot="{ Component, route }">
-      <div :key="route.path" class="route-fade">
+    <RouterView v-slot="{ Component }">
+      <KeepAlive :include="KEEP_ALIVE_ROOTS">
         <component :is="Component" />
-      </div>
+      </KeepAlive>
     </RouterView>
     <BottomNav v-if="isRoot" :items="items" />
   </div>

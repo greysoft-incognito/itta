@@ -62,8 +62,7 @@ const imageSrc = computed(() => designImageFor(props.design));
          the image; title truncates with ellipsis on a single line so a
          long name doesn't force the overlay to grow. -->
     <div
-      class="absolute inset-x-0 bottom-0 pt-6 px-3.5 pb-3 z-10"
-      style="background: linear-gradient(to bottom, rgba(10,15,26,0) 0%, rgba(10,15,26,0.4) 55%, rgba(10,15,26,0.88) 100%)"
+      class="absolute inset-x-0 bottom-0 pt-6 px-3.5 pb-3 z-10 bg-gradient-to-b from-[#0a0f1a]/0 via-[#0a0f1a]/40 to-[#0a0f1a]/[0.88]"
     >
       <h3
         class="font-display text-[14px] font-bold text-white leading-tight truncate"

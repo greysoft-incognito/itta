@@ -9,6 +9,7 @@ import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import { marketImageFor } from '@/utils/images';
 import HeroShell from '@/components/layout/HeroShell.vue';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import type { MarketplaceOrderLine } from '@/types/domain';
 
 const route = useRoute();
@@ -96,7 +97,13 @@ function fmtDate(iso: string | null): string {
   </HeroShell>
 
   <main class="px-5 py-4 bg-white">
-    <div v-if="loading" class="text-ink-3 text-sm py-10 text-center">Loading…</div>
+    <div v-if="loading" class="grid gap-3">
+      <AppSkeleton w="w-full" h="h-16" rounded="lg" />
+      <AppSkeleton w="w-full" h="h-32" rounded="lg" />
+      <AppSkeleton w="w-2/3" h="h-4" class="mt-2" />
+      <AppSkeleton w="w-1/2" h="h-3" />
+      <AppSkeleton w="w-1/3" h="h-3" />
+    </div>
     <div v-else-if="error || !order" class="text-coral text-sm py-10 text-center">
       Order not found.
     </div>

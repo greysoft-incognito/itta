@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import BackButton from '@/components/layout/BackButton.vue';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import { useForm, usePagination } from '@/services/alova';
 import { supportApi } from '@/services/api/support';
 import type { SupportTicket, SupportTicketKind, SupportTicketStatus } from '@/types/domain';
@@ -140,9 +141,20 @@ function summary(t: SupportTicket): string {
   <!-- Past tickets -->
   <div class="px-5 pt-2 pb-2 text-[10px] font-bold text-ink-3 tracking-wider">YOUR MESSAGES</div>
   <section class="px-5 pb-10 bg-white">
-    <div v-if="loading && !tickets.length" class="text-center text-ink-3 text-sm py-8">
-      Loading…
-    </div>
+    <ul v-if="loading && !tickets.length" class="grid gap-2.5">
+      <li
+        v-for="i in 3"
+        :key="`sk-${i}`"
+        class="bg-white border border-line rounded-card p-3.5"
+      >
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <AppSkeleton w="w-16" h="h-3" />
+          <AppSkeleton w="w-12" h="h-3" rounded="md" />
+        </div>
+        <AppSkeleton w="w-3/4" h="h-4" class="mt-1" />
+        <AppSkeleton w="w-1/2" h="h-3" class="mt-1.5" />
+      </li>
+    </ul>
     <div v-else-if="!tickets.length" class="text-center text-ink-3 text-sm py-8">
       No messages yet.
     </div>

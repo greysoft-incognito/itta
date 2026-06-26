@@ -4,31 +4,23 @@
 defineOptions({ name: 'HomePage' });
 import { computed, onMounted, ref } from 'vue';
 import { useRequest } from '@/services/alova';
-import { RouterLink, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import HomeHeroCarousel from '@/components/ui/HomeHeroCarousel.vue';
-import AppLogo from '@/components/ui/AppLogo.vue';
-import NavCountBadge from '@/components/ui/NavCountBadge.vue';
-import CreatorCard from '@/components/domain/CreatorCard.vue';
-import DesignCard from '@/components/domain/DesignCard.vue';
-import FabricMiniCard from '@/components/domain/FabricMiniCard.vue';
-import SewPostCard from '@/components/domain/SewPostCard.vue';
-import AppSkeleton from '@/components/ui/AppSkeleton.vue';
-import CreatorCardSkeleton from '@/components/skeletons/CreatorCardSkeleton.vue';
-import DesignCardSkeleton from '@/components/skeletons/DesignCardSkeleton.vue';
-import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
 import HomeExplore from '@/components/domain/HomeExplore.vue';
 import HomeFlashSaleBanner, {
   type FlashSaleProduct,
 } from '@/components/domain/HomeFlashSaleBanner.vue';
+import HomeTopBar from '@/components/domain/HomeTopBar.vue';
+import HomeSearchTabs from '@/components/domain/HomeSearchTabs.vue';
+import HomeQuickNav from '@/components/domain/HomeQuickNav.vue';
+import HomeRentalsPromo from '@/components/domain/HomeRentalsPromo.vue';
+import HomeCreatorsRail from '@/components/domain/HomeCreatorsRail.vue';
+import HomeDesignsRail from '@/components/domain/HomeDesignsRail.vue';
+import HomeFabricsRail from '@/components/domain/HomeFabricsRail.vue';
+import HomeSewPostsRail from '@/components/domain/HomeSewPostsRail.vue';
+import CategoryHero from '@/components/domain/CategoryHero.vue';
 import { enkayDesigns } from '@/data/enkay-stub';
-import IconBell from '@/components/icons/IconBell.vue';
-import IconSearch from '@/components/icons/IconSearch.vue';
-import IconGift from '@/components/icons/IconGift.vue';
-import IconBox from '@/components/icons/IconBox.vue';
-import IconStar from '@/components/icons/IconStar.vue';
-import IconHeart from '@/components/icons/IconHeart.vue';
-import IconRuler from '@/components/icons/IconRuler.vue';
-import { heroSlides } from '@/data/landing-content';
+import { heroSlides, marketSubCategories } from '@/data/landing-content';
 import { bidsApi } from '@/services/api/bids';
 import { ordersApi } from '@/services/api/orders';
 import { creatorsApi } from '@/services/api/creators';
@@ -43,9 +35,8 @@ import { useMeasurementsStore } from '@/stores/measurements';
 import { completionPercent } from '@/utils/measurements';
 import { designImageFor } from '@/utils/images';
 import { filterByContentPref } from '@/utils/content-pref';
-import type { Client, MarketKind } from '@/types/domain';
-import CategoryHero from '@/components/domain/CategoryHero.vue';
-import { marketSubCategories } from '@/data/landing-content';
+import { parseDemoCount } from '@/utils/demo-visuals';
+import type { Client, Design, MarketKind } from '@/types/domain';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -66,7 +57,6 @@ const activeOrders = computed(() => ordersRes.value?.meta.total ?? 0);
 
 // Discovery rails — fire in parallel on mount. Paginated lists unwrap `.data`;
 // trending designs and the sew-post preview return bare arrays.
-// Top-ranked server-side (`filter: 'top'`); the rail shows the best handful.
 const { data: creatorsRes, loading: loadingCreators } = useRequest(
   () => creatorsApi.list({ filter: 'top', perPage: 12 }),
   { immediate: true },
@@ -98,10 +88,17 @@ const { data: fabricsRes, loading: loadingFabrics } = useRequest(
 );
 const fabrics = computed(() => fabricsRes.value?.data ?? []);
 
-const { data: sewPostsRes, loading: loadingSewPosts } = useRequest(() => sewPostsApi.preview(3), {
+// Over-fetch and client-filter to the first 3 posts that have visuals
+// (real uploads OR a `__demo:N` tag). Stopgap until the preview endpoint
+// accepts `?hasVisuals=true` server-side — see BACKEND_TODO §8.e.
+const { data: sewPostsRes, loading: loadingSewPosts } = useRequest(() => sewPostsApi.preview(12), {
   immediate: true,
 });
-const sewPosts = computed(() => sewPostsRes.value ?? []);
+const sewPosts = computed(() =>
+  (sewPostsRes.value ?? [])
+    .filter((p) => (p.visuals?.length ?? 0) > 0 || parseDemoCount(p.tags) > 0)
+    .slice(0, 3),
+);
 
 onMounted(() => {
   void measurements.load();
@@ -127,7 +124,7 @@ const measurementsMissing = computed(() => {
 function goToCreator(id: string) {
   void router.push(`/creators/${id}`);
 }
-function goToDesign(d: { id: string; isPremium?: boolean }) {
+function goToDesign(d: Design) {
   // Premium designs are access-gated server-side: the backend returns 404 on
   // /designs/:id when the viewer isn't an Itta Plus subscriber, which would
   // dump them on the page's "Design not found" fallback. Catch it here and
@@ -150,11 +147,6 @@ function goToPost(id: string) {
 function goToSearch() {
   void router.push('/search');
 }
-function toggleBookmark(id: string) {
-  const wasSaved = wishlist.hasDesign(id);
-  wishlist.toggleDesign(id);
-  ui.toast(wasSaved ? 'Removed from wishlist' : 'Saved to wishlist', 'success');
-}
 
 const designsWithBookmark = computed(() =>
   filterByContentPref(trendingDesigns.value, contentPref.value).map((d) => ({
@@ -164,13 +156,11 @@ const designsWithBookmark = computed(() =>
 );
 
 // Picked-for-you rail. Stub today — pulls from the same trending pool in
-// reverse + skips the first 3 items so it doesn't duplicate the Trending
-// rail above. The bookmark flag is layered on per-item like Trending.
+// reverse + skips nothing for now (slice trims to 8). The bookmark flag is
+// already layered on by `designsWithBookmark` above.
 // BACKEND_TODO: replace with a real /me/picks endpoint that personalises
 // off wishlist, recent views, contentGender, and order history.
-const pickedForYou = computed(() =>
-  [...designsWithBookmark.value].reverse().slice(0, 8),
-);
+const pickedForYou = computed(() => [...designsWithBookmark.value].reverse().slice(0, 8));
 
 // Three products shown inside the flash-sale banner strip. Pulled from
 // trending designs and reshaped to the banner's flat product shape.
@@ -182,8 +172,6 @@ const flashSaleProducts = computed<FlashSaleProduct[]>(() =>
     imageUrl: designImageFor(d),
   })),
 );
-
-const topCreators = computed(() => creators.value);
 
 // Top-level home tabs. The chip strip sits sticky under the search bar;
 // switching off "Explore" swaps the whole body to that filter's marketplace
@@ -274,74 +262,14 @@ function switchTab(key: string) {
 </script>
 
 <template>
-  <!-- Header (scrolls away). Naked white on white — no border, no shadow.
-       Bell sits without a chip background so it reads like an icon, not a
-       button, matching the rest of the home chrome. -->
-  <header
-    class="px-5 pb-2.5 flex items-center justify-between bg-white"
-    style="padding-top: max(0.75rem, env(safe-area-inset-top))"
-  >
-    <AppLogo tone="dark" :height="32" />
-    <RouterLink
-      to="/client/notifications"
-      class="relative w-9 h-9 grid place-items-center text-navy-1 hover:text-gold-dark transition-colors"
-      aria-label="Notifications"
-    >
-      <IconBell :size="18" />
-      <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-coral border-2 border-white" />
-    </RouterLink>
-  </header>
+  <HomeTopBar />
 
-  <!-- Sticky top stack: search bar + tab strip live in a SINGLE sticky
-       container so they share one continuous bg-white surface. Two stacked
-       sticky elements (top-0 + top-[60px]) hairline a faint seam where they
-       meet because the browser composites them on separate layers; one
-       container collapses that seam. Both pin together when scrolling — the
-       outer container is what's sticky, the inner children just stack. -->
-  <div class="sticky top-0 z-40 bg-white">
-    <div class="pt-2 pb-2">
-      <!-- Search composer. The magnifier sits in a self-contained
-           rounded button on the right, with breathing room on all sides
-           (pl-3.5 pr-1.5 py-1) — not glued to the composer's edges. -->
-      <div
-        class="mx-5 border border-line rounded-[14px] pl-3.5 pr-0.5 py-0.5 flex items-center gap-1.5 cursor-pointer transition-colors hover:border-gold"
-        @click="goToSearch"
-      >
-        <span class="text-xs text-ink-3 flex-1 truncate"
-          >Search creators, designs, fabrics…</span
-        >
-        <span
-          class="text-[9px] font-bold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
-          >FASHION ID</span
-        >
-        <span
-          class="w-8 h-8 rounded-[10px] bg-navy-1 text-white grid place-items-center shrink-0"
-        >
-          <IconSearch :size="14" />
-        </span>
-      </div>
-    </div>
-
-    <!-- Top-level tab strip: Explore (full home) / Ready-made / Fabrics /
-         Accessories. Switching off "Explore" replaces the body below with
-         that category's marketplace feed. -->
-    <nav aria-label="Home sections">
-      <div class="flex gap-5 px-5 pt-1 pb-1 overflow-x-auto no-scrollbar">
-        <button
-          v-for="t in HOME_TABS"
-          :key="t.key"
-          type="button"
-          :class="[
-            'shrink-0 whitespace-nowrap text-sm font-semibold transition-colors',
-            activeTab === t.key ? 'text-ink-1' : 'text-ink-3 hover:text-ink-2',
-          ]"
-          @click="switchTab(t.key)"
-        >
-          {{ t.label }}
-        </button>
-      </div>
-    </nav>
-  </div>
+  <HomeSearchTabs
+    :tabs="HOME_TABS"
+    :active-tab="activeTab"
+    @select-tab="switchTab"
+    @search="goToSearch"
+  />
 
   <!-- Tab body with a slide transition on switch. The keyed wrapper makes
        Vue treat each tab as a fresh mount, so the transition runs every
@@ -366,211 +294,75 @@ function switchTab(key: string) {
           :subs="heroSubs"
           :kind="activeTabDef.kind"
         />
-        <HomeExplore
-          :kind="activeTabDef.kind"
-          :category="effectiveCategory"
-        />
+        <HomeExplore :kind="activeTabDef.kind" :category="effectiveCategory" />
       </template>
 
       <!-- Explore tab: the full curated home with the marketplace mixed
-           feed at the tail as "More to love". Every block here is wrapped
-           in .page-section so heading + content stay visually unified
-           inside one white container, with the grey body showing in the
-           gutters between sections. Banners with their own coloured
-           backgrounds use .section-gap (margin only). -->
+           feed at the tail as "More to love". -->
       <template v-else>
-  <!-- Hero → CTAs → Flash sale: these three stack with NO grey gutter
-       between them. The hero has no bottom margin, the CTA block sits
-       directly under it in bg-white (no .page-section, which would add a
-       gap), and the flash sale banner butts directly under the CTAs.
-       Only the flash banner contributes section-gap *below* itself to
-       separate this cluster from the rails that follow. -->
-  <HomeHeroCarousel :slides="heroSlides" />
+        <!-- Hero → CTAs → Flash sale: these three stack with NO grey gutter
+             between them. Only the flash banner contributes section-gap
+             *below* itself to separate this cluster from the rails. -->
+        <HomeHeroCarousel :slides="heroSlides" />
 
-  <!-- Quick nav row, Rewards, Orders, Shortlist, Wishlist, Sizes. Flush
-       with hero above and flash sale below — bg-white only, no margin. -->
-  <section class="bg-white pt-3">
-    <div class="px-5 pb-3 grid grid-cols-5 gap-2">
-      <RouterLink to="/rewards" class="home-nav-tile" aria-label="Rewards">
-        <span class="relative w-14 h-14 grid place-items-center">
-          <img
-            src="/icons/reward_icon_transparent.png"
-            alt=""
-            class="w-14 h-14 object-contain"
-          />
-          <NavCountBadge :count="rewardsCount" tone="coral" />
-        </span>
-        <span class="home-nav-label">Rewards</span>
-      </RouterLink>
-      <RouterLink to="/client/orders" class="home-nav-tile" aria-label="Orders">
-        <span class="home-nav-icon bg-teal-light text-teal relative">
-          <IconBox :size="20" />
-          <NavCountBadge :count="activeOrders" tone="teal" />
-        </span>
-        <span class="home-nav-label">Orders</span>
-      </RouterLink>
-      <RouterLink to="/client/shortlist" class="home-nav-tile" aria-label="Shortlist">
-        <span class="relative w-14 h-14 grid place-items-center">
-          <img
-            src="/icons/shortlist_icon_transparent.png"
-            alt=""
-            class="w-14 h-14 object-contain"
-          />
-          <NavCountBadge :count="shortlistCount" tone="coral" />
-        </span>
-        <span class="home-nav-label">Shortlist</span>
-      </RouterLink>
-      <RouterLink to="/client/wishlist" class="home-nav-tile" aria-label="Wishlist">
-        <span class="home-nav-icon bg-coral-light text-coral relative">
-          <IconHeart :size="20" />
-          <NavCountBadge :count="wishlistCount" tone="coral" />
-        </span>
-        <span class="home-nav-label">Wishlist</span>
-      </RouterLink>
-      <RouterLink to="/client/profile/measurements" class="home-nav-tile" aria-label="Measurements">
-        <span class="relative w-14 h-14 grid place-items-center">
-          <img
-            src="/icons/sizes_icon_transparent_256.png"
-            alt=""
-            class="w-14 h-14 object-contain"
-          />
-          <NavCountBadge :count="measurementsMissing" tone="gold" />
-        </span>
-        <span class="home-nav-label">Sizes</span>
-      </RouterLink>
-    </div>
-  </section>
+        <HomeQuickNav
+          :rewards-count="rewardsCount"
+          :active-orders="activeOrders"
+          :shortlist-count="shortlistCount"
+          :wishlist-count="wishlistCount"
+          :measurements-missing="measurementsMissing"
+        />
 
-  <!-- Flash sale banner — blue card with rotating headline, sale-ends
-       caption, decorative graphic, and a strip of 3 sale products. Butts
-       directly under the CTA section above (no top margin). section-gap
-       below separates the hero/CTA/banner cluster from the rails. -->
-  <HomeFlashSaleBanner
-    to="/marketplace"
-    :products="flashSaleProducts"
-    :loading="loadingTrending"
-  />
+        <HomeFlashSaleBanner
+          to="/marketplace"
+          :products="flashSaleProducts"
+          :loading="loadingTrending"
+        />
 
-  <!-- Top creators -->
-  <section class="page-section pb-3">
-    <div class="itta-section">
-      <h2 class="itta-section-title">Top creators near you</h2>
-      <RouterLink to="/creators" class="itta-section-link">See all ›</RouterLink>
-    </div>
-    <div class="flex gap-3 px-5 overflow-x-auto no-scrollbar stagger">
-      <template v-if="loadingCreators && !topCreators.length">
-        <CreatorCardSkeleton v-for="i in 4" :key="`cs-${i}`" />
-      </template>
-      <CreatorCard
-        v-else
-        v-for="f in topCreators"
-        :key="f.id"
-        :creator="f"
-        @click="goToCreator(f.id)"
-      />
-    </div>
-  </section>
+        <HomeRentalsPromo />
 
-  <!-- Trending designs -->
-  <section class="page-section pb-3">
-    <div class="itta-section">
-      <h2 class="itta-section-title">Trending designs</h2>
-      <span class="itta-section-link">Explore ›</span>
-    </div>
-    <div class="flex gap-3 px-5 overflow-x-auto no-scrollbar stagger">
-      <template v-if="loadingTrending && !designsWithBookmark.length">
-        <DesignCardSkeleton v-for="i in 4" :key="`ds-${i}`" />
-      </template>
-      <DesignCard
-        v-else
-        v-for="d in designsWithBookmark"
-        :key="d.id"
-        :design="d"
-        :show-heart="false"
-        class="cursor-pointer"
-        @click="goToDesign(d)"
-      />
-    </div>
-  </section>
+        <HomeCreatorsRail
+          :creators="creators"
+          :loading="loadingCreators"
+          @select="goToCreator"
+        />
 
-  <!-- Fresh fabrics -->
-  <section class="page-section pb-3">
-    <div class="itta-section">
-      <h2 class="itta-section-title">Fresh fabrics</h2>
-      <RouterLink to="/marketplace" class="itta-section-link">Shop all ›</RouterLink>
-    </div>
-    <div class="flex gap-2.5 px-5 overflow-x-auto no-scrollbar stagger">
-      <template v-if="loadingFabrics && !fabrics.length">
-        <article v-for="i in 5" :key="`fs-${i}`" class="w-[110px] flex-shrink-0">
-          <AppSkeleton w="w-[110px]" h="h-[110px]" rounded="lg" />
-          <AppSkeleton w="w-3/4" h="h-3" class="mt-2" />
-          <AppSkeleton w="w-1/2" h="h-2.5" class="mt-1" />
-        </article>
-      </template>
-      <FabricMiniCard
-        v-else
-        v-for="f in fabrics"
-        :key="f.id"
-        :fabric="f"
-        @click="goToFabric(f.listingId)"
-      />
-    </div>
-  </section>
+        <HomeDesignsRail
+          title="Trending designs"
+          link="/marketplace"
+          link-label="Explore ›"
+          key-prefix="trending"
+          :designs="designsWithBookmark"
+          :loading="loadingTrending"
+          @select="goToDesign"
+        />
 
-  <!-- Picked for you — placeholder personalised rail. Sits where the
-       redundant marketplace banner used to live. -->
-  <section class="page-section pb-3">
-    <div class="itta-section">
-      <h2 class="itta-section-title">Picked for you</h2>
-      <RouterLink to="/marketplace" class="itta-section-link">More ›</RouterLink>
-    </div>
-    <div class="flex gap-3 px-5 overflow-x-auto no-scrollbar stagger">
-      <template v-if="loadingTrending && !pickedForYou.length">
-        <DesignCardSkeleton v-for="i in 4" :key="`pf-${i}`" />
-      </template>
-      <DesignCard
-        v-else
-        v-for="d in pickedForYou"
-        :key="`pf-${d.id}`"
-        :design="d"
-        :show-heart="false"
-        class="cursor-pointer"
-        @click="goToDesign(d)"
-      />
-    </div>
-  </section>
+        <HomeFabricsRail
+          :fabrics="fabrics"
+          :loading="loadingFabrics"
+          @select="goToFabric"
+        />
 
-  <!-- See what people are asking for — Client posts other Clients have made,
-       where Creators are bidding. Rendered as a horizontal scroll of
-       quote-style cards so the section reads as overheard requests, not
-       another product rail. Each card is 85% of viewport so one fits with
-       a peek of the next, signalling more on swipe. -->
-  <section class="page-section pb-4">
-    <div class="itta-section">
-      <h2 class="itta-section-title">See what people are asking for</h2>
-      <RouterLink to="/client/posts" class="itta-section-link">View all ›</RouterLink>
-    </div>
-    <div class="flex gap-3 px-5 overflow-x-auto no-scrollbar stagger">
-      <template v-if="loadingSewPosts && !sewPosts.length">
-        <div v-for="i in 3" :key="`ss-${i}`" class="w-[85%] shrink-0">
-          <SewPostCardSkeleton variant="quote" />
-        </div>
-      </template>
-      <div
-        v-else
-        v-for="p in sewPosts.slice(0, 3)"
-        :key="p.id"
-        class="w-[85%] shrink-0"
-        @click="goToPost(p.id)"
-      >
-        <SewPostCard :post="p" variant="quote" />
-      </div>
-    </div>
-  </section>
+        <HomeDesignsRail
+          title="Picked for you"
+          link="/marketplace"
+          link-label="More ›"
+          key-prefix="picked"
+          :designs="pickedForYou"
+          :loading="loadingTrending"
+          @select="goToDesign"
+        />
 
-  <!-- "More to love" — mixed marketplace feed at the tail of the Explore
-       tab. No `kind` prop so the grid pulls across every category. -->
-  <HomeExplore title="More to love" />
+        <HomeSewPostsRail
+          :posts="sewPosts"
+          :loading="loadingSewPosts"
+          @select="goToPost"
+        />
+
+        <!-- "More to love" — mixed marketplace feed at the tail of the
+             Explore tab. No `kind` prop so the grid pulls across every
+             category. -->
+        <HomeExplore title="More to love" />
       </template>
     </div>
   </Transition>

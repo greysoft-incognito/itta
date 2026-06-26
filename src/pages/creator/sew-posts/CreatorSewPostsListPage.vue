@@ -8,6 +8,7 @@ import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
 import { formatBudgetRange, formatNaira, formatTimeAgo } from '@/utils/format';
+import { stripDemoTags } from '@/utils/demo-visuals';
 
 const router = useRouter();
 
@@ -111,7 +112,7 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
       <p class="text-[13px] text-ink-2 leading-relaxed line-clamp-2 mb-2.5">{{ p.body }}</p>
       <div class="flex flex-wrap gap-1.5 mb-2">
         <span
-          v-for="t in p.tags.slice(0, 3)"
+          v-for="t in stripDemoTags(p.tags).slice(0, 3)"
           :key="t"
           class="text-[10px] font-semibold bg-warm text-ink-2 px-2 py-1 rounded-md"
         >
