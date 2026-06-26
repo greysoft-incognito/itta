@@ -5,6 +5,7 @@ import BackButton from '@/components/layout/BackButton.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import HardStopPickerSheet from '@/components/domain/HardStopPickerSheet.vue';
+import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import DemoVisualPlaceholder from '@/components/domain/DemoVisualPlaceholder.vue';
 import { useRequest } from '@/services/alova';
 import { sewPostsApi } from '@/services/api/sew-posts';
@@ -43,7 +44,15 @@ const { data: bids, send: reloadBids } = useRequest(
   { immediate: true, initialData: [] as Bid[] },
 );
 
-const isOwner = computed(() => !!post.value && post.value.clientId === auth.user?.id);
+// Owner check has to accept either id shape: backend stamps `clientId` from
+// the JWT (Person-level `authUser.id`) on real accounts, but earlier demo
+// paths echoed the profile id back (`user.id`). Comparing against both keeps
+// the owner-only UI (delete button, bid management) visible in either case.
+const isOwner = computed(() => {
+  const cid = post.value?.clientId;
+  if (!cid) return false;
+  return cid === auth.authUser?.id || cid === auth.user?.id;
+});
 // Server visuals ∪ demo placeholders derived from the post's `__demo:N` tag
 // (backend uploads are broken; demo entries are dropped once real uploads land).
 const visuals = computed(() => [
@@ -141,23 +150,28 @@ const {
   onError: onDeleteError,
 } = useRequest((id: string) => sewPostsApi.delete(id), { immediate: false });
 
+// In-app confirmation sheet replaces the old browser-native confirm(). The
+// `showDeleteConfirm` flag drives the ConfirmSheet at the bottom of the
+// template; `confirmDelete()` is what actually fires the API call.
+const showDeleteConfirm = ref(false);
+
 onDeleteSuccess(() => {
+  showDeleteConfirm.value = false;
   ui.toast('Request deleted', 'info');
   void router.replace('/client/my-requests');
 });
 onDeleteError(({ error }) => {
+  showDeleteConfirm.value = false;
   ui.toast(error?.message || 'Could not delete the request', 'error');
 });
 
 function deletePost() {
   if (!post.value || deleting.value) return;
-  if (
-    !confirm(
-      `Delete this request? Tailors won't see it any more and bids will be withdrawn. This can't be undone.`,
-    )
-  ) {
-    return;
-  }
+  showDeleteConfirm.value = true;
+}
+
+function confirmDelete() {
+  if (!post.value || deleting.value) return;
   void sendDelete(post.value.id);
 }
 
@@ -462,5 +476,15 @@ function confirmAccept(hardStopDate: string) {
     :promised-date="pendingPromisedDate"
     :started-at="new Date().toISOString()"
     @confirm="confirmAccept"
+  />
+
+  <ConfirmSheet
+    v-model="showDeleteConfirm"
+    title="Delete this request?"
+    body="Tailors won't see it any more and bids will be withdrawn. This can't be undone."
+    confirm-label="Delete request"
+    variant="danger"
+    :loading="deleting"
+    @confirm="confirmDelete"
   />
 </template>

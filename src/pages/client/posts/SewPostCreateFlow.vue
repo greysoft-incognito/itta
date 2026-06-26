@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onActivated, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useForm, useRequest } from '@/services/alova';
-import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
+import IconX from '@/components/icons/IconX.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
@@ -189,6 +189,37 @@ function back() {
   }
 }
 
+// Modal entry / exit animation state. The wrapper's `:key` rotates per
+// activation so the slide-up keyframe fires fresh each time the page is
+// shown (initial mount + every KeepAlive re-show). `closing` flips on
+// when X is tapped: the modal animates DOWN, and only when the slide-
+// down finishes do we actually pop the route. Without this, the modal
+// would snap out instantly because router.back() unmounts immediately.
+const CLOSE_MS = 260;
+const enterKey = ref(0);
+const closing = ref(false);
+onActivated(() => {
+  enterKey.value++;
+  closing.value = false;
+});
+
+// Hard dismiss — used by the X close at top-left. Plays the slide-down
+// exit animation, then pops the route once the animation has finished.
+// Falls back to /client/posts when there's no in-app history (deep
+// link / refresh).
+function close() {
+  if (closing.value) return;
+  closing.value = true;
+  window.setTimeout(() => {
+    const hasHistory = window.history.length > 1 && window.history.state?.back != null;
+    if (hasHistory) {
+      router.back();
+    } else {
+      void router.replace('/client/posts');
+    }
+  }, CLOSE_MS);
+}
+
 // The wizard's answers live in per-step local refs, so adopting `useForm`'s
 // own `form` wholesale would be awkward. Instead the hook binds the create
 // Method and we hand it the assembled payload at submit time via `send()`.
@@ -256,20 +287,48 @@ const budgetLabel = computed(() =>
 </script>
 
 <template>
-  <TopBar title="New sew post" :show-back="false" back-fallback="/client/posts">
-    <template #action>
-      <button class="itta-top-bar-btn bg-warm" aria-label="Back" @click="back">
+  <!-- Slide-up modal wrapper. The `:key` rotates on every KeepAlive
+       activation so the entry animation fires each time the user
+       opens the composer, not just the first time. animation-fill-mode
+       stays at its default `none` so the transform is removed after
+       the slide settles — sticky positioning on the inner header then
+       resolves against the real viewport, not a transformed parent. -->
+  <div :key="`create-modal-${enterKey}`" :class="['create-modal', closing && 'is-closing']">
+    <!-- Modal header. X close on the left always dismisses the whole
+         flow; chevron-left on the right walks back one step (visible
+         only past step 1, since on step 1 the X already exits). -->
+    <header
+      class="px-5 pb-3 sticky top-0 z-50 bg-white flex items-center justify-between"
+      style="padding-top: max(0.75rem, env(safe-area-inset-top))"
+    >
+      <button
+        type="button"
+        class="w-9 h-9 rounded-full grid place-items-center text-ink-1 hover:bg-warm/60 transition-colors"
+        aria-label="Close"
+        @click="close"
+      >
+        <IconX :size="18" />
+      </button>
+      <h1 class="text-base font-bold text-ink-1">New sew post</h1>
+      <button
+        v-if="step > 1"
+        type="button"
+        class="w-9 h-9 rounded-full grid place-items-center text-ink-1 hover:bg-warm/60 transition-colors"
+        aria-label="Previous step"
+        @click="back"
+      >
         <svg
           viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-navy-1 fill-none"
+          class="w-4 h-4 stroke-current fill-none"
           stroke-width="2.5"
           stroke-linecap="round"
+          stroke-linejoin="round"
         >
           <polyline points="15 18 9 12 15 6" />
         </svg>
       </button>
-    </template>
-  </TopBar>
+      <span v-else class="w-9 h-9" />
+    </header>
 
   <FullScreenStep :current="step" :total="total" :label="`STEP ${step} OF ${total}`">
     <template #title>
@@ -668,18 +727,64 @@ const budgetLabel = computed(() =>
     </div>
   </FullScreenStep>
 
-  <BottomActionBar
-    v-if="step < total"
-    label="Continue"
-    variant="primary"
-    :disabled="!canAdvance()"
-    @click="next"
-  />
-  <BottomActionBar
-    v-else
-    label="Post publicly"
-    variant="gold"
-    :loading="submitting"
-    @click="submit"
-  />
+    <BottomActionBar
+      v-if="step < total"
+      inline
+      label="Continue"
+      variant="primary"
+      :disabled="!canAdvance()"
+      @click="next"
+    />
+    <BottomActionBar
+      v-else
+      inline
+      label="Post publicly"
+      variant="gold"
+      :loading="submitting"
+      @click="submit"
+    />
+  </div>
 </template>
+
+<style scoped>
+/* Slide-up entry. Plays on every activation (the wrapper's `:key`
+   rotates per-activation, forcing a fresh node and a fresh animation).
+   `animation-fill-mode: none` (default) so the transform is removed
+   after the keyframe finishes — sticky positioning on the inner header
+   then resolves against the real viewport rather than a transformed
+   parent. iOS-style decelerate curve. */
+.create-modal {
+  animation: create-modal-slide-up 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform, opacity;
+}
+
+/* Slide-down exit. Overrides the entry animation while `is-closing`
+   is set. `forwards` holds the final state (modal off-screen) until
+   router.back() unmounts the page — without this, the modal would
+   snap back to translateY(0) at the moment the animation ends. */
+.create-modal.is-closing {
+  animation: create-modal-slide-down 260ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes create-modal-slide-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes create-modal-slide-down {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+</style>

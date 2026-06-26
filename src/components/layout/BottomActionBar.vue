@@ -25,12 +25,20 @@ interface Props {
   variant?: 'primary' | 'gold' | 'ghost';
   disabled?: boolean;
   loading?: boolean;
+  /**
+   * Render inline (skip `<Teleport to="body">`). Use when the bar lives
+   * inside a modal/animated wrapper: without this, the teleported DOM
+   * lives at the body and can linger after the parent is deactivated
+   * via KeepAlive, AND it doesn't animate with the wrapper.
+   */
+  inline?: boolean;
 }
 const props = withDefaults(defineProps<Props>(), {
   label: '',
   variant: 'gold',
   disabled: false,
   loading: false,
+  inline: false,
 });
 defineEmits<{ click: [] }>();
 
@@ -48,7 +56,7 @@ const variantClass = computed(() => {
 </script>
 
 <template>
-  <Teleport to="body">
+  <Teleport to="body" :disabled="inline">
     <!-- Action surface, white, thin top hairline, content centred. -->
     <div
       class="fixed left-0 right-0 bottom-0 z-50 bg-white border-t border-line/50 px-5 pt-3 flex justify-center"

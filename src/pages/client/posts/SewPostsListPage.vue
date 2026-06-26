@@ -1,122 +1,252 @@
 <script setup lang="ts">
+// Sew-requests feed (the bottom-nav "Feeds" tab). Twitter/IG-shaped layout:
+// sticky title row at the top with a search affordance, a composer strip
+// below the title (avatar + tap-to-write input), then a "Top picks" rail
+// of trending designs, then the infinite-scrolling feed of sew posts.
+// All white surface — no grey gutters — so the page reads as one
+// continuous feed.
 defineOptions({ name: 'SewPostsListPage' });
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { usePagination } from '@/services/alova';
+import { useRequest, usePagination } from '@/services/alova';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
-import HeroShell from '@/components/layout/HeroShell.vue';
+import { sewPostsApi } from '@/services/api/sew-posts';
+import { designsApi } from '@/services/api/designs';
+import { useAuthStore } from '@/stores/auth';
+import { enkayDesigns } from '@/data/enkay-stub';
+import { designImageFor } from '@/utils/images';
 import SewPostCard from '@/components/domain/SewPostCard.vue';
-import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
-import { sewPostsApi, type SewPostFilters } from '@/services/api/sew-posts';
+import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import AppAvatar from '@/components/ui/AppAvatar.vue';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
+import IconSearch from '@/components/icons/IconSearch.vue';
 
 const router = useRouter();
+const auth = useAuthStore();
 
-const tab = ref<NonNullable<SewPostFilters['budgetKind']>>('all');
+// Composer placeholder — cycles three prompts on a vertical slot-machine
+// rise (~3.2s) so the input feels alive without any chrome around it.
+// Same rhythm used by the home flash-sale headline rotator.
+const placeholders = [
+  'What do you want sewn?',
+  'Got a sew on your mind?',
+  'Tell tailors what you need...',
+] as const;
+const placeholderIdx = ref(0);
+const currentPlaceholder = computed(
+  () => placeholders[placeholderIdx.value % placeholders.length]!,
+);
+let placeholderTimer = 0;
+onMounted(() => {
+  placeholderTimer = window.setInterval(() => {
+    placeholderIdx.value = (placeholderIdx.value + 1) % placeholders.length;
+  }, 3200);
+});
+onBeforeUnmount(() => {
+  if (placeholderTimer) window.clearInterval(placeholderTimer);
+});
 
-const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'fixed', label: 'Budget set' },
-  { key: 'open', label: 'Open bid' },
-];
+// Top picks — trending designs from the API, interleaved with EnKay's
+// local catalog the same way the home rail does so the demo surface has
+// enough material to scroll. Image-led horizontal cards; tap → design
+// detail.
+const { data: trendingRes, loading: loadingTrending } = useRequest(
+  () => designsApi.trending(),
+  { immediate: true },
+);
 
-// Paginated feed (infinite scroll); re-paginates from page 1 when the tab changes.
+const topPicks = computed(() => {
+  const api = trendingRes.value ?? [];
+  if (!enkayDesigns.length) return api;
+  const merged = [...api];
+  enkayDesigns.forEach((d, i) => {
+    const pos = Math.min(merged.length, i * 3 + 1);
+    merged.splice(pos, 0, d);
+  });
+  return merged.slice(0, 10);
+});
+
+// Sew-post feed — paginated, infinite scroll. No budget-kind filter here
+// (the previous design's chip row is gone; search handles narrowing if a
+// user needs to find a specific budget shape).
 const {
   data: posts,
   loading,
   page,
   isLastPage,
   fetching,
-} = usePagination(
-  (page, pageSize) => sewPostsApi.list({ budgetKind: tab.value, page, perPage: pageSize }),
-  {
-    data: (r) => r.data,
-    total: (r) => r.meta.total,
-    append: true,
-    initialPageSize: 15,
-    watchingStates: [tab],
-  },
-);
+} = usePagination((page, pageSize) => sewPostsApi.list({ page, perPage: pageSize }), {
+  data: (r) => r.data,
+  total: (r) => r.meta.total,
+  append: true,
+  initialPageSize: 15,
+});
 
 const canLoadMore = computed(() => !isLastPage.value && !fetching.value);
 const { sentinel } = useInfiniteScroll(() => {
   page.value += 1;
 }, canLoadMore);
 
-function open(id: string) {
+function openPost(id: string) {
   void router.push(`/client/posts/${id}`);
+}
+function openDesign(id: string) {
+  void router.push(`/designs/${id}`);
 }
 function createNew() {
   void router.push('/client/posts/new');
 }
+function goToSearch() {
+  void router.push('/search');
+}
 </script>
 
 <template>
-  <HeroShell
-    title="Sew posts"
-    :show-back="false"
-    gradient="linear-gradient(155deg, #0D1B2A, #1A2840)"
+  <!-- Title row. Sticky so it stays anchored as the feed scrolls.
+       Borderless — header, composer, and top picks all sit on the same
+       white surface as siblings, no demarcating lines. -->
+  <header
+    class="sticky top-0 z-30 bg-white flex items-center justify-between px-5 pb-2.5"
+    style="padding-top: max(0.75rem, env(safe-area-inset-top))"
   >
-    <template #action>
-      <button
-        class="w-9 h-9 rounded-full bg-gold grid place-items-center"
-        aria-label="New post"
-        @click="createNew"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-navy-1 fill-none"
-          stroke-width="2.5"
-          stroke-linecap="round"
-        >
-          <line x1="12" y1="5" x2="12" y2="19" />
-          <line x1="5" y1="12" x2="19" y2="12" />
-        </svg>
-      </button>
-    </template>
-
-    <div class="font-display text-2xl mb-1">Trending styles</div>
-    <div class="text-xs text-white/45">
-      What Clients are commissioning. Tap to view, or post your own.
-    </div>
-  </HeroShell>
-
-  <!-- Filter chips -->
-  <div class="flex gap-2 px-5 py-3 overflow-x-auto no-scrollbar">
+    <h1 class="text-lg font-bold text-ink-1">Sew requests</h1>
     <button
-      v-for="f in filters"
-      :key="f.key"
-      :class="[
-        'px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border-[1.5px] transition-colors',
-        tab === f.key
-          ? 'bg-navy-1 text-white border-navy-1'
-          : 'bg-white text-ink-2 border-line hover:border-gold',
-      ]"
-      @click="tab = f.key"
+      type="button"
+      class="w-9 h-9 grid place-items-center text-navy-1 hover:text-gold-dark transition-colors"
+      aria-label="Search"
+      @click="goToSearch"
     >
-      {{ f.label }}
+      <IconSearch :size="22" />
     </button>
+  </header>
+
+  <!-- Composer. Tap-to-write trigger — opens the create flow. No
+       background, no border; the input is just text sitting on the
+       page surface beside the avatar. The placeholder cycles three
+       prompts on a vertical slot-machine rise so the field reads as
+       alive without any chrome around it. -->
+  <div
+    class="flex items-center gap-3 px-5 py-3 bg-white cursor-pointer transition-colors"
+    role="button"
+    tabindex="0"
+    :aria-label="currentPlaceholder"
+    @click="createNew"
+    @keydown.enter="createNew"
+  >
+    <AppAvatar
+      :id="auth.user?.id"
+      :name="auth.user?.name"
+      :src="auth.user?.avatarUrl"
+      size="md"
+      shape="circle"
+    />
+    <div class="flex-1 min-w-0 h-6 overflow-hidden relative">
+      <Transition name="composer-rise" mode="out-in">
+        <span
+          :key="currentPlaceholder"
+          class="absolute inset-0 flex items-center text-sm text-ink-3"
+        >
+          {{ currentPlaceholder }}
+        </span>
+      </Transition>
+    </div>
   </div>
 
-  <!-- List, twitter-style feed: full-bleed, hairline separators, no gap. -->
-  <section class="pb-8">
+  <!-- Top picks rail. Designs trending right now, horizontal scroll,
+       image-led cards with a soft title strip underneath. Tap → design
+       detail. Hidden when no picks. Skeleton during cold fetch sized to
+       the real cards so the layout doesn't pop.
+       Hairline divider at the bottom marks the boundary between the
+       curated head and the post feed proper. -->
+  <section class="bg-white pt-2.5 pb-4 border-b border-line/60">
+    <div class="flex items-center justify-between px-5 mb-2.5">
+      <h2 class="text-sm font-bold text-ink-1">Top picks</h2>
+      <button
+        type="button"
+        class="text-[11px] font-bold text-navy-1/70 hover:text-navy-1 transition-colors"
+        @click="router.push('/c/trending-designs')"
+      >
+        See all ›
+      </button>
+    </div>
+    <div class="flex gap-2.5 px-5 overflow-x-auto no-scrollbar">
+      <template v-if="loadingTrending && !topPicks.length">
+        <article v-for="i in 4" :key="`tp-sk-${i}`" class="w-[120px] shrink-0">
+          <AppSkeleton w="w-[120px]" h="h-[150px]" rounded="lg" />
+          <AppSkeleton w="w-3/4" h="h-3" class="mt-1.5" />
+          <AppSkeleton w="w-1/2" h="h-2.5" class="mt-1" />
+        </article>
+      </template>
+      <article
+        v-else
+        v-for="d in topPicks"
+        :key="d.id"
+        class="w-[120px] shrink-0 cursor-pointer"
+        @click="openDesign(d.id)"
+      >
+        <div class="relative w-[120px] h-[150px] rounded-lg overflow-hidden">
+          <div class="absolute inset-0" :style="{ background: d.swatch }" />
+          <img
+            :src="designImageFor(d)"
+            :alt="d.title"
+            loading="lazy"
+            class="absolute inset-0 w-full h-full object-cover"
+          />
+        </div>
+        <div class="text-[11px] font-bold text-ink-1 truncate mt-1.5">{{ d.title }}</div>
+        <div class="text-[11px] text-ink-3 truncate">{{ d.creatorName }}</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Sew-post feed. Twitter-style: full-bleed cards, hairline
+       separators, infinite scroll. -->
+  <section class="bg-white pb-8">
     <template v-if="loading">
-      <SewPostCardSkeleton v-for="i in 3" :key="i" variant="flat" />
+      <SewPostCardSkeleton v-for="i in 3" :key="`p-sk-${i}`" variant="flat" />
     </template>
     <AppEmptyState
       v-else-if="!posts.length"
       icon="posts"
-      title="No posts match"
-      body="Try a different filter, or be the first to post, tailors are watching this feed."
+      title="No requests yet"
+      body="Be the first to post, tailors are watching this feed."
     >
       <button class="text-sm font-bold text-navy-1" @click="createNew">Create a post →</button>
     </AppEmptyState>
-    <div v-else>
-      <SewPostCard v-for="p in posts" :key="p.id" :post="p" variant="flat" @click="open(p.id)" />
-    </div>
+    <template v-else>
+      <SewPostCard
+        v-for="p in posts"
+        :key="p.id"
+        :post="p"
+        variant="flat"
+        @click="openPost(p.id)"
+      />
+    </template>
     <div v-if="fetching && posts.length" class="py-4 text-center text-xs text-ink-3">
       Loading more…
     </div>
     <div ref="sentinel" class="h-px" />
   </section>
 </template>
+
+<style scoped>
+/* Vertical slot-machine rise for the composer placeholder. Old line
+   slides up + fades out, new line rises in from below + fades in.
+   Slower / softer easing than the flash-sale headline rotator — this
+   is a quiet prompt, not a promo. */
+.composer-rise-enter-active,
+.composer-rise-leave-active {
+  transition:
+    opacity 320ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 320ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.composer-rise-enter-from {
+  opacity: 0;
+  transform: translateY(100%);
+}
+.composer-rise-leave-to {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+</style>
