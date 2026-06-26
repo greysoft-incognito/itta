@@ -63,13 +63,21 @@ interface Props {
    * shift when data lands.
    */
   loading?: boolean;
-  /** Hours from now until the sale ends. Used to render the countdown caption. */
+  /**
+   * ISO datetime when the sale ends. Source of truth is the
+   * `flash-sale-weekend` collection's `expiresAt`. When absent, the banner
+   * falls back to `hoursUntilEnd` so it still renders during a backend
+   * outage / before the home has fetched the collection.
+   */
+  expiresAt?: string;
+  /** Fallback duration (hours from now) when `expiresAt` isn't provided. */
   hoursUntilEnd?: number;
 }
 const props = withDefaults(defineProps<Props>(), {
-  to: '/marketplace',
+  to: '/c/flash-sale-weekend',
   products: () => [],
   loading: false,
+  expiresAt: undefined,
   hoursUntilEnd: 36,
 });
 
@@ -88,12 +96,56 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   if (headlineTimer) window.clearInterval(headlineTimer);
+  if (tickTimer) window.clearInterval(tickTimer);
 });
 
-// "Sale Ends: Jun 27, 07:59 WAT" — pinned to hoursUntilEnd from now.
-const saleEndsLabel = computed(() => {
+// ─── Countdown ─────────────────────────────────────────────────────────
+// The end-time is either `expiresAt` from the collection (truth) or a
+// derived `hoursUntilEnd`-from-now fallback. We lock the fallback at
+// mount time so it stays stable across re-renders rather than drifting
+// every reactive tick.
+const fallbackEnd = (() => {
   const d = new Date();
   d.setHours(d.getHours() + props.hoursUntilEnd);
+  return d.toISOString();
+})();
+const endIso = computed(() => props.expiresAt ?? fallbackEnd);
+
+// Live tick — drives the remaining-time ticker. Stops at zero rather than
+// going negative so an expired sale reads "Ended" rather than "−1h …".
+const now = ref(Date.now());
+let tickTimer = 0;
+onMounted(() => {
+  tickTimer = window.setInterval(() => {
+    now.value = Date.now();
+  }, 1000);
+});
+
+const msRemaining = computed(() => {
+  const ms = new Date(endIso.value).getTime() - now.value;
+  return ms > 0 ? ms : 0;
+});
+
+const isEnded = computed(() => msRemaining.value === 0);
+
+// Compact remaining-time ticker. Days/hours format when above a day,
+// hours/minutes/seconds when under. Reads "ENDS IN ..." over the banner.
+const remainingLabel = computed(() => {
+  if (isEnded.value) return 'Ended';
+  const total = Math.floor(msRemaining.value / 1000);
+  const days = Math.floor(total / 86400);
+  const hours = Math.floor((total % 86400) / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  if (days >= 1) return `${days}d ${hours}h`;
+  if (hours >= 1) return `${hours}h ${String(minutes).padStart(2, '0')}m`;
+  return `${minutes}m ${String(seconds).padStart(2, '0')}s`;
+});
+
+// Absolute "Sale Ends: Jun 27, 07:59 WAT" stamp. Derived from the same
+// `endIso` so the two labels are always consistent.
+const saleEndsLabel = computed(() => {
+  const d = new Date(endIso.value);
   const months = [
     'Jan',
     'Feb',
@@ -122,30 +174,70 @@ const saleEndsLabel = computed(() => {
   >
     <!-- Headline / countdown / side decoration. -->
     <div class="relative px-5 pt-2.5 pb-2.5">
-      <!-- Decorative graphic — placeholder. Swap for a designed PNG later
-           (matches the CTA-icon workflow). Tilted gold box + coral % badge
-           + a few sparkle dots; built from CSS shapes so it scales cleanly. -->
+      <!-- Decorative graphic. Two stacked price-tags + lightning bolt for
+           the "flash" idiom. Pure CSS — scales cleanly across devices, no
+           PNG to author. The back tag is rotated the opposite way and
+           slightly darker to suggest depth without colour noise. -->
       <div
-        class="absolute right-2 top-1/2 -translate-y-1/2 z-0 pointer-events-none w-28 h-24"
+        class="absolute right-1 top-1/2 -translate-y-1/2 z-0 pointer-events-none w-28 h-28"
         aria-hidden="true"
       >
-        <div class="absolute left-4 bottom-3 w-20 h-12 rounded-md bg-gold rotate-6 shadow-lg" />
-        <div class="absolute left-5 top-4 w-18 h-5 rounded-md bg-gold-dark -rotate-2" />
-        <div class="absolute left-1/2 top-3 w-1.5 h-14 bg-coral -translate-x-1/2 rotate-3" />
+        <!-- Back tag — depth layer. -->
         <div
-          class="absolute -top-1 right-1 w-9 h-9 rounded-full bg-white grid place-items-center font-bold shadow-md"
-          style="color: #ea0834"
+          class="absolute right-1 top-3 w-[62px] h-[84px] rounded-[14px] bg-gold-dark/80 rotate-[12deg] shadow-md"
+        />
+
+        <!-- Front tag. -->
+        <div
+          class="absolute right-3 top-0 w-[68px] h-[92px] rounded-[16px] shadow-xl -rotate-[5deg] flex flex-col items-center pt-2.5"
+          style="background: linear-gradient(150deg, #f0c860 0%, #d4a634 100%)"
         >
-          %
+          <!-- Hole-punch dot at the top. -->
+          <div class="w-[6px] h-[6px] rounded-full bg-white/40" />
+          <!-- Subtle highlight line across the top. -->
+          <div class="absolute top-2.5 inset-x-3 h-px bg-white/25 rounded-full" />
+          <!-- Mini caption + lightning bolt. -->
+          <div class="text-[8.5px] font-bold tracking-[0.18em] mt-2" style="color: #ea0834">
+            FLASH
+          </div>
+          <svg
+            class="mt-1.5 w-8 h-10"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            style="color: #ea0834"
+            aria-hidden="true"
+          >
+            <path d="M13 2L4.5 13.5h6L9 22l9-12.5h-6L13 2z" />
+          </svg>
         </div>
-        <div class="absolute top-0 left-1 w-1.5 h-1.5 rounded-full bg-white/80" />
-        <div class="absolute -bottom-1 left-0 w-1 h-1 rounded-full bg-coral" />
-        <div class="absolute top-1 right-12 w-1 h-1 rounded-full bg-white/70" />
+
+        <!-- Accent sparkle — one element, intentional. -->
+        <div
+          class="absolute -top-1 right-16 w-2 h-2 rotate-45"
+          style="background: rgba(255, 255, 255, 0.85); clip-path: polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)"
+        />
       </div>
 
-      <!-- Countdown caption. -->
-      <div class="relative z-10 text-[12px] font-semibold text-white/95">
-        Sale Ends: {{ saleEndsLabel }}
+      <!-- Countdown caption: absolute end-time + live remaining ticker.
+           Two-part layout puts the "when" on the left and a coral pulse
+           chip with the live time on the right of the same line. -->
+      <div class="relative z-10 flex items-center gap-2">
+        <span class="text-[11px] font-semibold text-white/95">
+          Sale ends · {{ saleEndsLabel }}
+        </span>
+        <span
+          v-if="!isEnded"
+          class="text-[9px] font-bold tracking-[0.12em] uppercase px-1.5 py-0.5 rounded-md tabular-nums flash-pulse"
+          style="background: rgba(255, 255, 255, 0.18); color: #ffe89a"
+        >
+          {{ remainingLabel }}
+        </span>
+        <span
+          v-else
+          class="text-[9px] font-bold tracking-[0.12em] uppercase px-1.5 py-0.5 rounded-md bg-white/15 text-white/70"
+        >
+          Ended
+        </span>
       </div>
 
       <!-- Rotating headline slot. Fixed height so the slide doesn't bump
@@ -278,5 +370,24 @@ const saleEndsLabel = computed(() => {
   animation: chip-zoom 0.9s ease-in-out infinite;
   transform-origin: center;
   will-change: transform;
+}
+
+/* Live-countdown chip pulse — slower, gentler than the chevron, so the
+   eye is drawn to the urgency without it feeling frantic. */
+@keyframes flash-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.03);
+  }
+}
+.flash-pulse {
+  animation: flash-pulse 1.6s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform, opacity;
 }
 </style>

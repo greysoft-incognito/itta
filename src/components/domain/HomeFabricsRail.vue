@@ -18,7 +18,7 @@ defineEmits<{
   <section class="page-section pb-3">
     <div class="itta-section">
       <h2 class="itta-section-title">Fresh fabrics</h2>
-      <RouterLink to="/marketplace" class="itta-section-link">Shop all ›</RouterLink>
+      <RouterLink to="/c/fresh-fabrics" class="itta-section-link">Shop all ›</RouterLink>
     </div>
     <div class="flex gap-1.5 px-5 overflow-x-auto no-scrollbar">
       <template v-if="loading && !fabrics.length">

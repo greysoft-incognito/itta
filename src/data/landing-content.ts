@@ -24,20 +24,37 @@ export interface HeroSlide {
   imageUrl?: string;
 }
 
-// Hero carousel slides — currently the 6 designed spotlight banners
-// dropped into public/banners. Each slide carries its own imageUrl so the
-// carousel renders the banner edge-to-edge with no text overlay. Spaces
-// in the filename ("spotlight (1).png") are URL-encoded.
-export const heroSlides: HeroSlide[] = Array.from({ length: 6 }, (_, i) => {
+// Hero carousel slides — the 6 designed spotlight banners dropped into
+// `public/banners/`. Each slide carries its own imageUrl so the carousel
+// renders the banner edge-to-edge; the carousel's caption strip below
+// the image reads `tag` + `title` + `sub` from each slide so users see
+// what each spotlight contains *before* they tap.
+//
+// `href` points at the collection landing page (`/c/:slug`) — taps land
+// inside the specific curation behind the banner instead of dumping
+// users on the general marketplace. Slide titles/subs mirror the
+// collection metadata in `src/data/collections-mock.ts` so the home
+// caption and the destination page stay in sync. Backend curation lands
+// under BACKEND_TODO §8.k.
+const SPOTLIGHT_CAPTIONS: { title: string; sub: string }[] = [
+  { title: 'The Wedding Edit', sub: 'Ivory, pearl & ceremonial gold' },
+  { title: 'Senator & Suit', sub: 'Tailored for the office, the night out' },
+  { title: 'Heritage Aso-Oke', sub: 'Traditional weaves, modern wardrobe' },
+  { title: 'Modern Cuts', sub: 'Clean lines, contemporary silhouettes' },
+  { title: 'Bold Statements', sub: 'For the wearer who walks in first' },
+  { title: 'Everyday Luxe', sub: 'Quiet refinement, day to day' },
+];
+
+export const heroSlides: HeroSlide[] = SPOTLIGHT_CAPTIONS.map((c, i) => {
   const n = i + 1;
   return {
     id: `spotlight-${n}`,
     tag: 'Spotlight',
     tagTone: 'gold',
-    title: `Spotlight ${n}`,
-    sub: 'Featured on Itta',
+    title: c.title,
+    sub: c.sub,
     bg: swatch('#000000', '#1A1A1A', '#2A2A2A'),
-    href: '/marketplace',
+    href: `/c/spotlight-${n}`,
     imageUrl: `/banners/spotlight%20(${n}).png`,
   };
 });

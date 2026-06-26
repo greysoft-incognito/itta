@@ -351,6 +351,56 @@ Frontend has rebranded "Creator" → "Tailor" across the visible surface (UI str
 
 ---
 
+### 8.l Activity feed: kind filter on `GET /activities` (new — 2026-06-26)
+
+The home page surfaces a "Latest activity" peek (2 most recent items) but filters out self-action kinds (`design-saved`, `creator-followed`) — re-showing the user something they just did themselves is noise on a home. Filtering is currently client-side: the peek over-fetches `perPage: 8` and drops self-actions before slicing to 2.
+
+**Action:** Add a repeatable `kinds[]` (or comma-separated `kinds=`) query param to `GET /activities`, e.g. `GET /activities?kinds=bid-received,milestone-reached,order-accepted,order-completed,post-new-bid,review-published`. Server filters before paging so `perPage: 2` returns 2 qualifying rows, not 2 rows of which 0–2 happen to qualify.
+
+**Frontend posture:** Once the param ships, `HomeActivityPeek.vue` drops the over-fetch and reads the filtered count directly. The full `/client/activity` page keeps the unfiltered list so users can still see their own actions in their ledger.
+
+---
+
+### 8.k Curated collections (spotlights, flash sales, editorial edits) (new — 2026-06-25)
+
+**Frontend posture:** Featured surfaces on the home page (hero carousel spotlights, flash-sale banner) used to dump users on `/marketplace`, breaking the curated context. Frontend now routes those taps to `/c/:slug` — a Collection landing page that mirrors the Shopify / ASOS / Amazon "collection" idiom (hero · curated items · related collections · "more to love" tail). While the backend route is missing, the page falls back to a local fixture (`src/data/collections-mock.ts`) covering the 6 spotlight banners + 1 flash sale — same soft-landing pattern as `findEnkayDesign`.
+
+**Endpoint needed:** `GET /collections/:slug` → `Collection` (shape in `src/types/collection.ts`).
+
+```ts
+type CollectionItemKind = 'design' | 'market' | 'fabric' | 'rental';
+interface CollectionItemRef {
+  kind: CollectionItemKind;
+  id: string;
+  // OPTIONAL inline preview — when present, the page renders without a
+  // per-item detail roundtrip. Backend chooses whether to denormalise.
+  preview?: { title: string; price: number; imageUrl?: string; swatch?: string; rating?: number };
+}
+interface Collection {
+  slug: string;
+  title: string;
+  subtitle?: string;
+  heroImageUrl?: string;
+  heroBg?: string;            // CSS gradient fallback
+  tagLabel?: string;          // "Spotlight" / "Flash Sale" / "Editor's Pick"
+  tagTone?: 'gold' | 'coral' | 'teal';
+  items: CollectionItemRef[];
+  relatedSlugs?: string[];    // sister collections
+  expiresAt?: string;         // ISO; when set the page renders a countdown
+}
+```
+
+**Admin surface:** `POST /admin/collections` / `PATCH /admin/collections/:slug` so an editor can curate slugs without a code release. Seed the 6 banner slugs (`spotlight-1` … `spotlight-6`) + `flash-sale-weekend` on deploy so the live URLs match the homepage banner ordering today.
+
+**Hero images.** Today the 6 spotlight banner PNGs live in `public/banners/spotlight (N).png` (frontend asset). When `heroImageUrl` is server-curated these can move to S3 / CDN and the public/ copies can be deleted.
+
+**Optional later:**
+- `GET /collections` — admin index of all collections.
+- `expiresAt` enforcement (return 404 once expired, or expose an `endedAt` and let the page show "Ended").
+- Inline `preview` denormalisation on the items so the page doesn't need per-kind detail calls; or skip and let the page hydrate on demand.
+
+---
+
 ### 8.b "Picked for you" personalised rail (new — 2026-06-23)
 
 Homepage Explore tab carries a `Picked for you` rail (between the Flash sale banner cluster and the "See what people are asking for" section). It's currently stubbed on the frontend — it just reuses the trending designs list reversed + sliced. Need a proper endpoint.

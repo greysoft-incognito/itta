@@ -25,6 +25,7 @@ import { tailorsApi } from '@/services/api/tailors';
 import { productReviewsApi } from '@/services/api/product-reviews';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
+import { useRecentDesignsStore } from '@/stores/recent-designs';
 import { formatNaira } from '@/utils/format';
 import { copyToClipboard } from '@/utils/clipboard';
 import { enkayCreator, findEnkayDesign } from '@/data/enkay-stub';
@@ -36,6 +37,7 @@ const route = useRoute();
 const router = useRouter();
 const wishlist = useWishlistStore();
 const ui = useUiStore();
+const recent = useRecentDesignsStore();
 
 const id = computed(() => route.params.id as string);
 
@@ -97,6 +99,16 @@ watch(
       return;
     }
     selectedVariant.value = d.variants?.length ? d.variants[0].id : null;
+
+    // Record the view in the local "Recently viewed" history so the home
+    // rail can surface it on the next visit. Deduped + capped in the store.
+    recent.recordView({
+      id: d.id,
+      title: d.title,
+      price: d.price,
+      imageUrl: d.imageUrl,
+      swatch: d.swatch,
+    });
     // Resolve the tailor by the design's owner handle. EnKay is a local
     // stub so the API can't resolve him — substitute the local Tailor
     // record. Otherwise best-effort: chip is v-if-gated.

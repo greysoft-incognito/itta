@@ -68,14 +68,14 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
-  // Legacy /tailors/* redirects — old role naming. Keep these soft-landing
+  // Legacy /creators/* redirects — old role naming. Keep these soft-landing
   // for at least one release so existing bookmarks + cached sessions don't 404.
-  { path: '/tailors', redirect: '/tailors' },
-  { path: '/tailors/:id', redirect: (to) => `/tailors/${to.params.id as string}` },
-  { path: '/tailors/@:handle', redirect: (to) => `/tailors/@${to.params.handle as string}` },
-  // Legacy /tailor/* role-scoped redirects.
-  { path: '/tailor', redirect: '/tailor' },
-  { path: '/tailor/:rest(.*)', redirect: (to) => `/tailor/${to.params.rest as string}` },
+  { path: '/creators', redirect: '/tailors' },
+  { path: '/creators/:id', redirect: (to) => `/tailors/${to.params.id as string}` },
+  { path: '/creators/@:handle', redirect: (to) => `/tailors/@${to.params.handle as string}` },
+  // Legacy /creator/* role-scoped redirects.
+  { path: '/creator', redirect: '/tailor' },
+  { path: '/creator/:rest(.*)', redirect: (to) => `/tailor/${to.params.rest as string}` },
 
   {
     path: '/tailors',
@@ -129,6 +129,24 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
     children: [
       { path: '', name: 'search', component: () => import('@/pages/client/search/SearchPage.vue') },
+    ],
+  },
+
+  // Curated collections (spotlights, flash sales, editorial edits). One
+  // dynamic page renders any collection by slug — tapping a homepage
+  // spotlight or flash-sale banner lands the user inside the specific
+  // curation that drew them in, instead of the generic /marketplace.
+  // See BACKEND_TODO §8.k for the GET /collections/:slug endpoint.
+  {
+    path: '/c',
+    component: () => import('@/layouts/SharedLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: ':slug',
+        name: 'collection',
+        component: () => import('@/pages/client/collections/CollectionPage.vue'),
+      },
     ],
   },
 
@@ -287,7 +305,7 @@ const routes: RouteRecordRaw[] = [
       // Legacy redirects for the old /client/* discovery paths
       { path: 'market', redirect: '/marketplace' },
       { path: 'market/:id', redirect: (to) => `/marketplace/${to.params.id as string}` },
-      { path: 'tailors/:id', redirect: (to) => `/tailors/${to.params.id as string}` },
+      { path: 'creators/:id', redirect: (to) => `/tailors/${to.params.id as string}` },
       { path: 'designs/:id', redirect: (to) => `/designs/${to.params.id as string}` },
       { path: 'catalogs/:id', redirect: (to) => `/catalogs/${to.params.id as string}` },
       { path: 'search', redirect: '/search' },

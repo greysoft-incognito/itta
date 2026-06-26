@@ -19,15 +19,19 @@ import HomeTailorsRail from '@/components/domain/HomeTailorsRail.vue';
 import HomeDesignsRail from '@/components/domain/HomeDesignsRail.vue';
 import HomeFabricsRail from '@/components/domain/HomeFabricsRail.vue';
 import HomeSewPostsRail from '@/components/domain/HomeSewPostsRail.vue';
+import HomeRecentlyViewedRail from '@/components/domain/HomeRecentlyViewedRail.vue';
+import HomeActivityPeek from '@/components/domain/HomeActivityPeek.vue';
 import CategoryHero from '@/components/domain/CategoryHero.vue';
 import { enkayDesigns } from '@/data/enkay-stub';
 import { heroSlides, marketSubCategories } from '@/data/landing-content';
+import { findCollection } from '@/data/collections-mock';
 import { bidsApi } from '@/services/api/bids';
 import { ordersApi } from '@/services/api/orders';
 import { tailorsApi } from '@/services/api/tailors';
 import { designsApi } from '@/services/api/designs';
 import { fabricsApi } from '@/services/api/fabrics';
 import { sewPostsApi } from '@/services/api/sew-posts';
+import { collectionsApi } from '@/services/api/collections';
 import { useAuthStore } from '@/stores/auth';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
@@ -198,6 +202,23 @@ const flashSaleProducts = computed<FlashSaleProduct[]>(() =>
   })),
 );
 
+// Flash-sale collection metadata — drives the live `expiresAt` on the
+// banner so the home countdown and the destination `/c/flash-sale-weekend`
+// page stay in lockstep. Same backend-with-fallback pattern as the
+// collection page itself (BACKEND_TODO §8.k).
+const {
+  data: flashSaleCollection,
+  onError: onFlashSaleError,
+  update: updateFlashSale,
+} = useRequest(() => collectionsApi.detail('flash-sale-weekend'), { immediate: true });
+
+onFlashSaleError(() => {
+  const local = findCollection('flash-sale-weekend');
+  updateFlashSale({ data: local ?? undefined });
+});
+
+const flashSaleExpiresAt = computed(() => flashSaleCollection.value?.expiresAt);
+
 // Top-level home tabs. The chip strip sits sticky under the search bar;
 // switching off "Explore" swaps the whole body to that filter's marketplace
 // feed. Three kinds + a curated mix of sub-categories for browsing depth.
@@ -329,12 +350,22 @@ function switchTab(key: string) {
         />
 
         <HomeFlashSaleBanner
-          to="/marketplace"
+          to="/c/flash-sale-weekend"
           :products="flashSaleProducts"
           :loading="loadingTrending"
+          :expires-at="flashSaleExpiresAt"
         />
 
         <HomeRentalsPromo />
+
+        <!-- Latest activity peek: filtered to incoming/meaningful events
+             (bids, orders, milestones, reviews). Self-actions like
+             design-saved and creator-followed never appear here —
+             they live on the full /client/activity timeline only.
+             Hidden when no qualifying events. Sits between the
+             marketing cluster and the discovery rails so the home
+             reads as "deals → updates → discover". -->
+        <HomeActivityPeek />
 
         <HomeTailorsRail
           :tailors="tailors"
@@ -344,7 +375,7 @@ function switchTab(key: string) {
 
         <HomeDesignsRail
           title="Trending designs"
-          link="/marketplace"
+          link="/c/trending-designs"
           link-label="Explore ›"
           key-prefix="trending"
           :designs="designsWithBookmark"
@@ -358,9 +389,14 @@ function switchTab(key: string) {
           @select="goToFabric"
         />
 
+        <!-- Personal history: hidden when empty so first-time users never
+             see a placeholder section. Renders above "Picked for you" so
+             the two personal rails read as a continuation. -->
+        <HomeRecentlyViewedRail />
+
         <HomeDesignsRail
           title="Picked for you"
-          link="/marketplace"
+          link="/c/picked-for-you"
           link-label="More ›"
           key-prefix="picked"
           :designs="pickedForYou"

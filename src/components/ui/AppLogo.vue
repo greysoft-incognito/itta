@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import logoUrl from '@/assets/itta-logo-black.png';
+// Locked in on `itta_halo.png` after the side-by-side trial against
+// `itta.png`. Both alternates stay in `src/assets/` as fallbacks until
+// the brand mark is fully retired in code.
+import logoUrl from '@/assets/itta_halo.png';
 
 withDefaults(
   defineProps<{

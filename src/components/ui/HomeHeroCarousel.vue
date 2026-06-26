@@ -137,11 +137,11 @@ const tagToneClass: Record<HeroSlide['tagTone'], string> = {
         :to="slide.href"
         class="relative shrink-0 w-full h-full snap-start snap-always block"
         :aria-hidden="i === slides.length ? true : undefined"
-        :aria-label="slide.tag + ': ' + slide.sub"
+        :aria-label="slide.tag + ': ' + slide.title"
       >
         <!-- Image. When the slide carries a pre-designed `imageUrl`, render
-             that banner edge-to-edge with no overlays. Otherwise fall back
-             to the deterministic landscape image + colour wash + text. -->
+             that banner edge-to-edge. Otherwise fall back to the
+             deterministic landscape image + colour wash + text. -->
         <img
           :src="slide.imageUrl ?? landscapeImage(`hero-${slide.id}`)"
           alt=""

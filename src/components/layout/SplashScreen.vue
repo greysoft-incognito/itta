@@ -35,7 +35,7 @@ onMounted(() => {
     >
       <div class="flex flex-col items-center splash-pop">
         <img
-          src="@/assets/itta-logo-black.png"
+          src="@/assets/itta_halo.png"
           alt="Itta"
           class="h-12 w-auto"
           style="filter: brightness(0) invert(1)"
