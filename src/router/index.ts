@@ -176,13 +176,30 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
-  // Marketplace purchases (buyer order tracking — both roles can buy).
+  // Unified "My orders" — single destination for tailoring orders, shop
+  // purchases, and rentals. The detail pages stay split (each has its own
+  // lifecycle), but the list lives here.
+  {
+    path: '/orders',
+    component: () => import('@/layouts/SharedLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: 'orders',
+        component: () => import('@/pages/client/orders/OrdersPage.vue'),
+      },
+    ],
+  },
+
+  // Marketplace purchases. The list page now redirects into the unified
+  // /orders surface; only the detail page lives here directly.
   {
     path: '/purchases',
     component: () => import('@/layouts/SharedLayout.vue'),
     meta: { requiresAuth: true },
     children: [
-      { path: '', name: 'purchases', component: () => import('@/pages/shared/PurchasesPage.vue') },
+      { path: '', redirect: '/orders' },
       {
         path: ':id',
         name: 'purchase',
@@ -268,12 +285,10 @@ const routes: RouteRecordRaw[] = [
         name: 'client.rental',
         component: () => import('@/pages/client/rentals/RentalDetailMinePage.vue'),
       },
-      // Orders
-      {
-        path: 'orders',
-        name: 'client.orders',
-        component: () => import('@/pages/client/orders/OrdersPage.vue'),
-      },
+      // Orders — list moved to /orders (shared, unified). Bare /client/orders
+      // redirects there; detail + review still live here so existing
+      // permalinks keep working.
+      { path: 'orders', redirect: '/orders' },
       {
         path: 'orders/:id',
         name: 'client.order',

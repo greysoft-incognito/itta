@@ -7,7 +7,7 @@ const items: NavItem[] = [
   { label: 'Home', to: '/client', icon: 'home' },
   { label: 'Feeds', to: '/client/posts', icon: 'posts' },
   { label: 'Market', to: '/marketplace', icon: 'market' },
-  { label: 'Orders', to: '/client/orders', icon: 'orders' },
+  { label: 'Orders', to: '/orders', icon: 'orders' },
   { label: 'Profile', to: '/client/profile', icon: 'profile' },
 ];
 

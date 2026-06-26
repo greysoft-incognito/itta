@@ -1,121 +1,602 @@
 <script setup lang="ts">
+// Unified "My orders" surface — single destination for every transactional
+// thing on a user's account. Three previously-separate surfaces fold in:
+//   - Tailoring (bespoke sew jobs)   ← was /client/orders
+//   - Shop      (marketplace buys)   ← was /purchases
+//   - Rentals   (booked rentals)     ← was /client/rentals
+//
+// Reads as a single list (no banner, no hero) with text-only tab filtering
+// across kind, grouped by Active vs Completed. Each row carries an inline
+// kind-tag so a glance tells the user what type of transaction it is, and
+// taps route to the kind-appropriate detail page (each has its own
+// lifecycle so we don't unify the detail).
 defineOptions({ name: 'OrdersPage' });
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import HeroShell from '@/components/layout/HeroShell.vue';
-import OrderCard from '@/components/domain/OrderCard.vue';
-import AppTabs from '@/components/ui/AppTabs.vue';
+import { RouterLink } from 'vue-router';
+import BackButton from '@/components/layout/BackButton.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
-import OrderCardSkeleton from '@/components/skeletons/OrderCardSkeleton.vue';
-import { ordersApi } from '@/services/api/orders';
+import AppSkeleton from '@/components/ui/AppSkeleton.vue';
+import IconSearch from '@/components/icons/IconSearch.vue';
+import IconX from '@/components/icons/IconX.vue';
 import { useRequest } from '@/services/alova';
-import { formatNaira } from '@/utils/format';
+import { ordersApi } from '@/services/api/orders';
+import { marketplaceOrdersApi } from '@/services/api/marketplaceOrders';
+import { useAuthStore } from '@/stores/auth';
+import { useRentalsStore, daysBetween } from '@/stores/rentals';
+import { formatNaira, formatTimeAgo } from '@/utils/format';
+import { designImageFor, marketImageFor } from '@/utils/images';
+import type {
+  Order,
+  MarketplaceOrder,
+  Rental,
+  Milestone,
+  MilestoneStage,
+  FashionId,
+} from '@/types/domain';
 
-const router = useRouter();
-const tab = ref<'active' | 'completed' | 'disputes'>('active');
+type Kind = 'tailoring' | 'shop' | 'rental';
+type TabKey = 'all' | Kind;
 
-const { data: res, loading } = useRequest(() => ordersApi.list({ perPage: 50 }), {
-  immediate: true,
-});
-
-const orders = computed(() => res.value?.data ?? []);
-
-const filtered = computed(() => {
-  if (tab.value === 'active') return orders.value.filter((o) => o.status === 'active');
-  if (tab.value === 'completed') return orders.value.filter((o) => o.status === 'completed');
-  return orders.value.filter((o) => o.status === 'disputed');
-});
-
-const stats = computed(() => {
-  const active = orders.value.filter((o) => o.status === 'active').length;
-  const completed = orders.value.filter((o) => o.status === 'completed').length;
-  const total = orders.value.reduce((sum, o) => sum + o.price, 0);
-  return { active, completed, total };
-});
-
-function goToOrder(id: string) {
-  void router.push(`/client/orders/${id}`);
+interface OrderRow {
+  id: string;
+  /** Human-readable ID shown on the row + searched against. Tailoring +
+   *  Rental use their Fashion ID (`ITT-O-…` / `ITT-R-…`); shop orders
+   *  show a `#`-prefixed last-6 of the order id until the backend
+   *  ships a real human-readable order code. */
+  displayId: string;
+  kind: Kind;
+  title: string;
+  subtitle: string;
+  imageUrl?: string;
+  swatch: string;
+  status: { label: string; tone: string };
+  price: number;
+  createdAt: string;
+  isActive: boolean;
+  href: string;
+  /** Sewing-progress milestones — tailoring rows only, drives the
+   *  compact MilestoneTracker rendered below the row body so an
+   *  at-a-glance "where is this job?" is always visible without
+   *  drilling into the detail page. */
+  milestones?: Milestone[];
+  currentStage?: MilestoneStage;
 }
+
+const auth = useAuthStore();
+const rentalsStore = useRentalsStore();
+
+// Tailoring orders (bespoke sew jobs the user commissioned).
+const { data: tailoringRes, loading: loadingTailoring } = useRequest(
+  () => ordersApi.list({ perPage: 50 }),
+  { immediate: true },
+);
+
+// Marketplace purchases (ready-made items the user bought).
+const { data: shopRes, loading: loadingShop } = useRequest(
+  () => marketplaceOrdersApi.mine({ perPage: 50 }),
+  { immediate: true },
+);
+
+const loading = computed(() => loadingTailoring.value || loadingShop.value);
+
+// ─── Normalisation ─────────────────────────────────────────────────────
+// Each source maps to the same OrderRow shape so the list rendering is
+// kind-agnostic. Status tones are tuned per-kind so e.g. "in use" reads
+// teal (active+positive) for rentals while "fulfilling" reads gold
+// (active+pending) for shop purchases — same visual language, distinct
+// signals.
+
+// Active-milestone label lookup. The card only surfaces the current
+// stage by name — the full vertical timeline (with dates, notes,
+// photos) lives on /client/orders/:id.
+const STAGE_LABELS: Record<MilestoneStage, string> = {
+  'request-accepted': 'Request accepted',
+  'fabric-received': 'Fabric received',
+  'cutting-started': 'Cutting started',
+  'sewing-in-progress': 'Sewing in progress',
+  delivered: 'Delivered',
+  'review-rating': 'Review',
+};
+function stageLabel(stage: MilestoneStage): string {
+  return STAGE_LABELS[stage] ?? stage;
+}
+
+const KIND_LABELS: Record<Kind, string> = {
+  tailoring: 'TAILORING',
+  shop: 'SHOP',
+  rental: 'RENTAL',
+};
+
+const KIND_TONES: Record<Kind, string> = {
+  tailoring: 'text-gold-dark',
+  shop: 'text-navy-1',
+  rental: 'text-teal',
+};
+
+const TAILORING_TONES: Record<Order['status'], { label: string; tone: string }> = {
+  active: { label: 'in progress', tone: 'bg-gold-light text-gold-dark' },
+  completed: { label: 'completed', tone: 'bg-teal-light text-teal' },
+  disputed: { label: 'disputed', tone: 'bg-coral-light text-coral' },
+  cancelled: { label: 'cancelled', tone: 'bg-warm text-ink-3' },
+};
+
+const SHOP_TONES: Record<MarketplaceOrder['status'], { label: string; tone: string }> = {
+  pending_payment: { label: 'pending payment', tone: 'bg-warm text-ink-2' },
+  paid: { label: 'paid', tone: 'bg-teal-light text-teal' },
+  fulfilling: { label: 'fulfilling', tone: 'bg-gold-light text-gold-dark' },
+  shipped: { label: 'shipped', tone: 'bg-gold-light text-gold-dark' },
+  delivered: { label: 'delivered', tone: 'bg-teal-light text-teal' },
+  cancelled: { label: 'cancelled', tone: 'bg-warm text-ink-3' },
+  refunded: { label: 'refunded', tone: 'bg-coral-light text-coral' },
+};
+
+const RENTAL_TONES: Record<Rental['status'], { label: string; tone: string }> = {
+  pending_payment: { label: 'pending payment', tone: 'bg-warm text-ink-2' },
+  confirmed: { label: 'confirmed', tone: 'bg-gold-light text-gold-dark' },
+  collected: { label: 'in use', tone: 'bg-teal-light text-teal' },
+  returned: { label: 'returned', tone: 'bg-warm text-ink-2' },
+  inspecting: { label: 'inspecting', tone: 'bg-gold-light text-gold-dark' },
+  completed: { label: 'completed', tone: 'bg-teal-light text-teal' },
+  damage_claimed: { label: 'damage claim', tone: 'bg-coral-light text-coral' },
+  disputed: { label: 'disputed', tone: 'bg-coral-light text-coral' },
+  overdue: { label: 'overdue', tone: 'bg-coral text-white' },
+  cancelled: { label: 'cancelled', tone: 'bg-warm text-ink-3' },
+};
+
+const TAILORING_ACTIVE = new Set<Order['status']>(['active', 'disputed']);
+const SHOP_ACTIVE = new Set<MarketplaceOrder['status']>([
+  'pending_payment',
+  'paid',
+  'fulfilling',
+  'shipped',
+]);
+const RENTAL_ACTIVE = new Set<Rental['status']>([
+  'pending_payment',
+  'confirmed',
+  'collected',
+  'returned',
+  'inspecting',
+  'damage_claimed',
+  'disputed',
+  'overdue',
+]);
+
+function summariseShopLines(o: MarketplaceOrder): string {
+  const first = o.lines[0]?.name ?? 'Order';
+  const extra = o.lines.length - 1;
+  return extra > 0 ? `${first} +${extra} more` : first;
+}
+
+function shopThumb(o: MarketplaceOrder): string | undefined {
+  // Marketplace order lines don't carry imageUrl on the server today;
+  // fall back to a deterministic generated image keyed off the listing id.
+  const listingId = o.lines[0]?.listableId;
+  if (!listingId) return undefined;
+  return marketImageFor({ id: listingId, kind: 'ready-made' });
+}
+
+// ─── Design stub ────────────────────────────────────────────────────────
+// One in-flight tailoring order injected client-side so the milestone
+// tracker + active-tailoring row layout has something to render while
+// the backend has no real orders for the demo account. Tap-through
+// routes to `/client/orders/${stub.id}` which 404s gracefully — the
+// stub is purely a list-design fixture and can be removed by deleting
+// `STUB_ACTIVE_ORDER` + the spread below once real orders flow.
+const STUB_STARTED_AT = new Date(Date.now() - 5 * 86_400_000).toISOString();
+function isoAgo(days: number): string {
+  return new Date(Date.now() - days * 86_400_000).toISOString();
+}
+const STUB_MILESTONES: Milestone[] = [
+  {
+    stage: 'request-accepted',
+    label: 'Request accepted',
+    reachedAt: isoAgo(5),
+    note: 'Tunde Designs accepted your sew request.',
+  },
+  {
+    stage: 'fabric-received',
+    label: 'Fabric received',
+    reachedAt: isoAgo(4),
+    note: 'Aso-oke arrived in studio; colour-matched to swatch.',
+  },
+  {
+    stage: 'cutting-started',
+    label: 'Cutting started',
+    reachedAt: isoAgo(2),
+  },
+  { stage: 'sewing-in-progress', label: 'Sewing in progress' },
+  { stage: 'delivered', label: 'Delivered' },
+  { stage: 'review-rating', label: 'Review' },
+];
+const STUB_ACTIVE_ORDER: Order = {
+  id: 'stub-order-1',
+  fashionId: 'ITT-O-DEMO01' as FashionId,
+  sewRequestId: 'stub-post-1',
+  clientId: 'demo-client',
+  creatorId: 'demo-tailor-1',
+  creatorName: 'Tunde Designs',
+  creatorAvatarInitials: 'TD',
+  title: 'Burgundy Senator Suit',
+  price: 85_000,
+  status: 'active',
+  currentStage: 'cutting-started',
+  milestones: STUB_MILESTONES,
+  startedAt: STUB_STARTED_AT,
+  etaDays: 7,
+  promisedDate: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10),
+};
+
+const tailoringRows = computed<OrderRow[]>(() => {
+  const items = [...(tailoringRes.value?.data ?? []), STUB_ACTIVE_ORDER];
+  return items.map((o) => ({
+    id: o.id,
+    displayId: o.fashionId,
+    kind: 'tailoring',
+    title: o.title,
+    subtitle: o.creatorName,
+    // Tailoring orders don't carry a hero image; use a deterministic
+    // design-shaped seed so each row gets a unique-looking thumb.
+    imageUrl: designImageFor({ id: o.id }),
+    swatch: 'linear-gradient(135deg, #faf5ee, #d4c8b0)',
+    status: TAILORING_TONES[o.status],
+    price: o.price,
+    createdAt: o.startedAt,
+    isActive: TAILORING_ACTIVE.has(o.status),
+    href: `/client/orders/${o.id}`,
+    milestones: o.milestones,
+    currentStage: o.currentStage,
+  }));
+});
+
+const shopRows = computed<OrderRow[]>(() => {
+  const items = (shopRes.value?.data ?? []) as MarketplaceOrder[];
+  return items.map((o) => ({
+    id: o.id,
+    // Marketplace orders don't carry a fashionId today — synthesise a
+    // short display code from the order id so the row still surfaces a
+    // searchable identifier. BACKEND_TODO: ship a human-readable
+    // `orderCode` on `MarketplaceOrder` (e.g. `ITT-P-XXXXXX`).
+    displayId: `#${o.id.slice(-6).toUpperCase()}`,
+    kind: 'shop',
+    title: summariseShopLines(o),
+    subtitle: `${o.lines.length} item${o.lines.length === 1 ? '' : 's'}`,
+    imageUrl: shopThumb(o),
+    swatch: 'linear-gradient(135deg, #f5f5f7, #e0e0e8)',
+    status: SHOP_TONES[o.status] ?? { label: o.status, tone: 'bg-warm text-ink-2' },
+    price: o.total,
+    createdAt: o.createdAt ?? new Date().toISOString(),
+    isActive: SHOP_ACTIVE.has(o.status),
+    href: `/purchases/${o.id}`,
+  }));
+});
+
+const rentalRows = computed<OrderRow[]>(() => {
+  const items = rentalsStore.listMine(auth.user?.id);
+  return items.map((r) => {
+    const days = daysBetween(r.startDate, r.endDate);
+    return {
+      id: r.id,
+      displayId: r.fashionId,
+      kind: 'rental',
+      title: r.itemSnapshot.name,
+      subtitle: `${days} day${days === 1 ? '' : 's'} · ${r.startDate} → ${r.endDate}`,
+      imageUrl: r.itemSnapshot.imageUrl,
+      swatch: r.itemSnapshot.swatch,
+      status: RENTAL_TONES[r.status] ?? { label: r.status, tone: 'bg-warm text-ink-2' },
+      price: r.total,
+      createdAt: r.createdAt,
+      isActive: RENTAL_ACTIVE.has(r.status),
+      href: `/client/rentals/${r.id}`,
+    };
+  });
+});
+
+// ─── Tabs + search + grouping ──────────────────────────────────────────
+const tab = ref<TabKey>('all');
+const search = ref('');
+
+const all = computed(() =>
+  [...tailoringRows.value, ...shopRows.value, ...rentalRows.value].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  ),
+);
+
+const visibleByTab = computed(() => {
+  if (tab.value === 'all') return all.value;
+  if (tab.value === 'tailoring') return tailoringRows.value;
+  if (tab.value === 'shop') return shopRows.value;
+  return rentalRows.value;
+});
+
+// Search filter — matches against the displayed name (title), the
+// seller / metadata line (subtitle), and the visible ID (displayId).
+// Case-insensitive substring match — keeps it cheap for the 50-row
+// scale and works for partials like "ITT-O" or the last few hex of an
+// order code.
+const visible = computed(() => {
+  const q = search.value.trim().toLowerCase();
+  if (!q) return visibleByTab.value;
+  return visibleByTab.value.filter((r) =>
+    [r.title, r.subtitle, r.displayId].some((s) => s.toLowerCase().includes(q)),
+  );
+});
+
+const active = computed(() => visible.value.filter((r) => r.isActive));
+const completed = computed(() => visible.value.filter((r) => !r.isActive));
+
+const counts = computed(() => ({
+  all: all.value.length,
+  tailoring: tailoringRows.value.length,
+  shop: shopRows.value.length,
+  rental: rentalRows.value.length,
+}));
+
+// Stats strip — derived from `visible` so it tracks the active tab.
+const stats = computed(() => ({
+  active: active.value.length,
+  completed: completed.value.length,
+  total: visible.value.reduce((sum, r) => sum + r.price, 0),
+}));
+
+const isEmpty = computed(
+  () => !loading.value && !active.value.length && !completed.value.length,
+);
+
+const TABS: { key: TabKey; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'tailoring', label: 'Tailoring' },
+  { key: 'shop', label: 'Shop' },
+  { key: 'rental', label: 'Rentals' },
+];
 </script>
 
 <template>
-  <HeroShell title="My orders" :show-back="false">
-    <template #action="{ dark }">
-      <RouterLink
-        to="/purchases"
-        :class="[
-          'w-9 h-9 grid place-items-center rounded-lg border transition-colors',
-          dark ? 'bg-navy-1/5 border-line' : 'bg-white/[0.07] border-white/10',
-        ]"
-        aria-label="Marketplace purchases"
-        title="Marketplace purchases"
+  <!-- Header + search + tab strip share one sticky white surface so
+       they pin together (two stacked sticky elements composite a faint
+       seam where they meet). Same idiom as the home page's search +
+       tabs. -->
+  <div class="sticky top-0 z-30 bg-white">
+    <header
+      class="px-5 pb-2 flex items-center gap-3"
+      style="padding-top: max(0.75rem, env(safe-area-inset-top))"
+    >
+      <BackButton fallback="/client" />
+      <h1 class="text-lg font-bold text-ink-1">My orders</h1>
+    </header>
+
+    <!-- Search — matches against title (item name), subtitle (seller /
+         metadata), and the visible ID. Always-on; the user lands here
+         specifically to find something, so a hidden affordance would
+         waste a tap. Magnifier sits on the right; swaps for a clear-X
+         while the input has text. -->
+    <div class="px-5 pb-2">
+      <div
+        class="flex items-center gap-2 border border-line rounded-[14px] px-3.5 py-2 focus-within:border-gold transition-colors"
       >
-        <svg
-          viewBox="0 0 24 24"
-          :class="['w-4 h-4 fill-none', dark ? 'stroke-navy-1' : 'stroke-white']"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+        <input
+          v-model="search"
+          type="search"
+          placeholder="Search by ID or name…"
+          class="flex-1 min-w-0 bg-transparent text-xs text-ink-1 placeholder:text-ink-3 focus:outline-none"
+        />
+        <button
+          v-if="search"
+          type="button"
+          class="text-ink-3 hover:text-ink-1 shrink-0 transition-colors"
+          aria-label="Clear search"
+          @click="search = ''"
         >
-          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
-          <line x1="3" y1="6" x2="21" y2="6" />
-          <path d="M16 10a4 4 0 01-8 0" />
-        </svg>
-      </RouterLink>
-    </template>
-    <div class="grid grid-cols-3 gap-2.5">
-      <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
-        <div class="text-lg font-bold font-display">{{ stats.active }}</div>
-        <div class="text-[9px] text-white/40 font-semibold tracking-wider">ACTIVE</div>
-      </div>
-      <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
-        <div class="text-lg font-bold font-display">{{ stats.completed }}</div>
-        <div class="text-[9px] text-white/40 font-semibold tracking-wider">COMPLETED</div>
-      </div>
-      <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
-        <div class="text-lg font-bold font-display">
-          {{ formatNaira(stats.total, { compact: true }) }}
-        </div>
-        <div class="text-[9px] text-white/40 font-semibold tracking-wider">SPENT</div>
+          <IconX :size="14" />
+        </button>
+        <IconSearch v-else :size="14" class="text-ink-3 shrink-0" />
       </div>
     </div>
-  </HeroShell>
 
-  <!-- Tabs -->
-  <AppTabs
-    v-model="tab"
-    :tabs="[
-      { key: 'active', label: 'Active', badge: stats.active },
-      { key: 'completed', label: 'Completed', badge: stats.completed },
-      { key: 'disputes', label: 'Disputes' },
-    ]"
-  />
+    <nav aria-label="Order kind" class="flex gap-5 px-5 pt-1 pb-2 overflow-x-auto no-scrollbar">
+      <button
+        v-for="t in TABS"
+        :key="t.key"
+        type="button"
+        :class="[
+          'shrink-0 whitespace-nowrap text-sm font-semibold transition-colors',
+          tab === t.key ? 'text-ink-1' : 'text-ink-3 hover:text-ink-2',
+        ]"
+        @click="tab = t.key"
+      >
+        {{ t.label }}
+        <span v-if="counts[t.key === 'all' ? 'all' : (t.key as 'tailoring' | 'shop' | 'rental')]" class="text-[10px] ml-1 opacity-70">
+          {{ counts[t.key === 'all' ? 'all' : (t.key as 'tailoring' | 'shop' | 'rental')] }}
+        </span>
+      </button>
+    </nav>
+  </div>
 
-  <!-- List -->
-  <section class="pt-2 pb-6 bg-white">
-    <div v-if="loading">
-      <OrderCardSkeleton v-for="i in 3" :key="i" />
+  <!-- Stats strip. Compact, no banner. Counts reflect the active tab so
+       switching from All → Tailoring updates them in lockstep. -->
+  <section
+    class="bg-white px-5 py-3 flex items-baseline justify-between gap-4 border-b border-line/40"
+  >
+    <div class="text-[12px] text-ink-3">
+      <span class="font-bold text-ink-1 tabular-nums">{{ stats.active }}</span>
+      <span class="ml-1">active</span>
+      <span class="mx-2">·</span>
+      <span class="font-bold text-ink-1 tabular-nums">{{ stats.completed }}</span>
+      <span class="ml-1">completed</span>
     </div>
-    <AppEmptyState
-      v-else-if="!filtered.length"
-      icon="orders"
-      :title="
-        tab === 'active'
-          ? 'No active orders'
-          : tab === 'completed'
-            ? 'Nothing completed yet'
-            : 'No disputes'
-      "
-      :body="
-        tab === 'active'
-          ? 'When you send a sew request, it shows up here once the tailor accepts.'
-          : tab === 'completed'
-            ? 'Your finished orders will appear here.'
-            : 'Disputes only show up if something goes wrong with an active order.'
-      "
-    />
-    <div v-else>
-      <OrderCard v-for="o in filtered" :key="o.id" :order="o" @click="goToOrder(o.id)" />
+    <div class="text-[12px] text-ink-3">
+      <span>spent</span>
+      <span class="font-bold text-ink-1 tabular-nums ml-1">
+        {{ formatNaira(stats.total, { compact: true }) }}
+      </span>
     </div>
   </section>
+
+  <!-- Loading skeletons match real-row geometry so the layout doesn't
+       reflow when data lands. -->
+  <section v-if="loading" class="bg-white">
+    <div
+      v-for="i in 4"
+      :key="`sk-${i}`"
+      class="flex items-center gap-3 px-5 py-3 border-b border-line/30"
+    >
+      <AppSkeleton w="w-14" h="h-14" rounded="lg" />
+      <div class="flex-1 min-w-0">
+        <AppSkeleton w="w-3/4" h="h-3.5" />
+        <AppSkeleton w="w-1/2" h="h-2.5" class="mt-1.5" />
+        <AppSkeleton w="w-1/3" h="h-2" class="mt-1.5" />
+      </div>
+      <div class="flex flex-col items-end gap-1.5">
+        <AppSkeleton w="w-16" h="h-3.5" rounded="md" />
+        <AppSkeleton w="w-12" h="h-3" />
+      </div>
+    </div>
+  </section>
+
+  <AppEmptyState
+    v-else-if="isEmpty && search.trim()"
+    icon="orders"
+    title="No matches"
+    :body="`Nothing in your ${tab === 'all' ? 'orders' : tab + ' orders'} matches “${search.trim()}”. Try a shorter query or clear the filter.`"
+  />
+  <AppEmptyState
+    v-else-if="isEmpty"
+    icon="orders"
+    :title="
+      tab === 'tailoring'
+        ? 'No tailoring orders yet'
+        : tab === 'shop'
+          ? 'No shop purchases yet'
+          : tab === 'rental'
+            ? 'No rentals yet'
+            : 'No orders yet'
+    "
+    :body="
+      tab === 'tailoring'
+        ? 'Once a tailor accepts a sew request — whether you posted publicly or sent it direct — the order shows up here.'
+        : tab === 'shop'
+          ? 'Items you buy from the marketplace show up here.'
+          : tab === 'rental'
+            ? 'Booked rentals appear here once you confirm a window.'
+            : 'Tailoring jobs, marketplace purchases, and rentals all live here.'
+    "
+  />
+
+  <template v-else>
+    <section v-if="active.length" class="bg-white">
+      <h2 class="px-5 pt-4 pb-2 text-xs font-bold text-ink-3">Active</h2>
+      <RouterLink
+        v-for="r in active"
+        :key="r.id"
+        :to="r.href"
+        class="block px-5 py-3 hover:bg-warm/40 transition-colors border-b border-line/30"
+      >
+        <div class="flex items-center gap-3">
+          <div class="w-14 h-14 rounded-lg bg-warm overflow-hidden relative shrink-0">
+            <div class="absolute inset-0" :style="{ background: r.swatch }" />
+            <img
+              v-if="r.imageUrl"
+              :src="r.imageUrl"
+              :alt="r.title"
+              loading="lazy"
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold text-ink-1 truncate">{{ r.title }}</div>
+            <div class="text-[11px] text-ink-3 truncate mt-0.5">
+              <span :class="['font-bold tracking-wider mr-1', KIND_TONES[r.kind]]">
+                {{ KIND_LABELS[r.kind] }}
+              </span>
+              <span class="text-ink-3">· {{ r.subtitle }}</span>
+            </div>
+            <div class="text-[10px] text-ink-3 mt-1 tabular-nums">
+              <span class="font-semibold tracking-wide">{{ r.displayId }}</span>
+              <span class="mx-1">·</span>
+              <span>{{ formatTimeAgo(r.createdAt) }}</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            <span
+              :class="[
+                'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider uppercase',
+                r.status.tone,
+              ]"
+            >
+              {{ r.status.label }}
+            </span>
+            <span class="text-[12px] font-bold text-ink-1 tabular-nums">
+              {{ formatNaira(r.price) }}
+            </span>
+          </div>
+        </div>
+        <!-- Tailoring stage hint. Just signals the active milestone —
+             the full vertical timeline lives on the detail page, so
+             the row only needs to say "where are we?" in one line. -->
+        <div
+          v-if="r.kind === 'tailoring' && r.currentStage"
+          class="mt-2 flex items-center gap-1.5 text-[11px]"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
+          <span class="font-semibold text-ink-2">{{ stageLabel(r.currentStage) }}</span>
+        </div>
+      </RouterLink>
+    </section>
+
+    <section v-if="completed.length" class="bg-white">
+      <h2 class="px-5 pt-4 pb-2 text-xs font-bold text-ink-3">Completed</h2>
+      <RouterLink
+        v-for="r in completed"
+        :key="r.id"
+        :to="r.href"
+        class="block px-5 py-3 hover:bg-warm/40 transition-colors border-b border-line/30"
+      >
+        <div class="flex items-center gap-3">
+          <div class="w-14 h-14 rounded-lg bg-warm overflow-hidden relative shrink-0">
+            <div class="absolute inset-0" :style="{ background: r.swatch }" />
+            <img
+              v-if="r.imageUrl"
+              :src="r.imageUrl"
+              :alt="r.title"
+              loading="lazy"
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold text-ink-1 truncate">{{ r.title }}</div>
+            <div class="text-[11px] text-ink-3 truncate mt-0.5">
+              <span :class="['font-bold tracking-wider mr-1', KIND_TONES[r.kind]]">
+                {{ KIND_LABELS[r.kind] }}
+              </span>
+              <span class="text-ink-3">· {{ r.subtitle }}</span>
+            </div>
+            <div class="text-[10px] text-ink-3 mt-1 tabular-nums">
+              <span class="font-semibold tracking-wide">{{ r.displayId }}</span>
+              <span class="mx-1">·</span>
+              <span>{{ formatTimeAgo(r.createdAt) }}</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            <span
+              :class="[
+                'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider uppercase',
+                r.status.tone,
+              ]"
+            >
+              {{ r.status.label }}
+            </span>
+            <span class="text-[12px] font-bold text-ink-1 tabular-nums">
+              {{ formatNaira(r.price) }}
+            </span>
+          </div>
+        </div>
+        <div v-if="r.kind === 'tailoring' && r.milestones && r.currentStage" class="mt-3">
+          <MilestoneTracker
+            :milestones="r.milestones"
+            :current-stage="r.currentStage"
+            compact
+          />
+        </div>
+      </RouterLink>
+    </section>
+  </template>
 </template>
