@@ -14,7 +14,6 @@ import HomeTopBar from '@/components/domain/HomeTopBar.vue';
 import HomeSearchTabs from '@/components/domain/HomeSearchTabs.vue';
 import PullToRefresh from '@/components/ui/PullToRefresh.vue';
 import HomeQuickNav from '@/components/domain/HomeQuickNav.vue';
-import HomeRentalsPromo from '@/components/domain/HomeRentalsPromo.vue';
 import HomeTailorsRail from '@/components/domain/HomeTailorsRail.vue';
 import HomeDesignsRail from '@/components/domain/HomeDesignsRail.vue';
 import HomeFabricsRail from '@/components/domain/HomeFabricsRail.vue';
@@ -26,7 +25,6 @@ import { enkayDesigns } from '@/data/enkay-stub';
 import { heroSlides, marketSubCategories } from '@/data/landing-content';
 import { findCollection } from '@/data/collections-mock';
 import { bidsApi } from '@/services/api/bids';
-import { ordersApi } from '@/services/api/orders';
 import { tailorsApi } from '@/services/api/tailors';
 import { designsApi } from '@/services/api/designs';
 import { fabricsApi } from '@/services/api/fabrics';
@@ -37,7 +35,9 @@ import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationStore } from '@/stores/gamification';
 import { useMeasurementsStore } from '@/stores/measurements';
+import { useRentalsStore } from '@/stores/rentals';
 import { completionPercent } from '@/data/measurements-mock';
+import { ZONES } from '@/data/measurement-zones';
 import { designImageFor } from '@/utils/images';
 import { filterByContentPref } from '@/utils/content-pref';
 import { parseDemoCount } from '@/utils/demo-visuals';
@@ -49,17 +49,16 @@ const wishlist = useWishlistStore();
 const ui = useUiStore();
 const game = useGamificationStore();
 const measurements = useMeasurementsStore();
+const rentalsStore = useRentalsStore();
 
 // Client content preference — drives a soft feed bias toward female / male
 // / all. Items tagged unisex (or untagged) always show.
 const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
 
-// Active-order count for the nav tile; scope server-side and read the meta total.
-const { data: ordersRes, send: refreshOrders } = useRequest(
-  () => ordersApi.list({ status: 'active', perPage: 1 }),
-  { immediate: true },
-);
-const activeOrders = computed(() => ordersRes.value?.meta.total ?? 0);
+// Active-rentals count for the nav tile. Reads off the local rentals
+// store — bookings persist in localStorage so the count is correct
+// across page refreshes without a roundtrip.
+const activeRentals = computed(() => rentalsStore.totalActive);
 
 // Discovery rails — fire in parallel on mount. Paginated lists unwrap `.data`;
 // trending designs and the sew-post preview return bare arrays. Each `send`
@@ -132,7 +131,6 @@ const shortlistCount = computed(() => shortlistedRes.value?.length ?? 0);
 // PullToRefresh wrapper awaits this and holds the loader visible until done.
 async function refreshAll(): Promise<void> {
   await Promise.allSettled([
-    refreshOrders(),
     refreshCreators(),
     refreshTrending(),
     refreshFabrics(),
@@ -146,8 +144,10 @@ const measurementsMissing = computed(() => {
   if (!p) return 0;
   const pct = completionPercent(p);
   if (pct >= 100) return 0;
-  // 6 standard zones; show how many are still missing.
-  return Math.max(0, 6 - Object.values(p.values).filter((v) => v != null).length);
+  // How many zones are still un-measured against the full ZONES set.
+  // The NavCountBadge caps at 20+ so a brand-new profile reads as
+  // "20+" rather than a literal "26" which would look alarmist.
+  return Math.max(0, ZONES.length - Object.values(p.values).filter((v) => v != null).length);
 });
 
 function goToCreator(id: string) {
@@ -343,7 +343,7 @@ function switchTab(key: string) {
 
         <HomeQuickNav
           :rewards-count="rewardsCount"
-          :active-orders="activeOrders"
+          :active-rentals="activeRentals"
           :shortlist-count="shortlistCount"
           :wishlist-count="wishlistCount"
           :measurements-missing="measurementsMissing"
@@ -355,8 +355,6 @@ function switchTab(key: string) {
           :loading="loadingTrending"
           :expires-at="flashSaleExpiresAt"
         />
-
-        <HomeRentalsPromo />
 
         <!-- Latest activity peek: filtered to incoming/meaningful events
              (bids, orders, milestones, reviews). Self-actions like

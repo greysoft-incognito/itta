@@ -1,19 +1,23 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
 import NavCountBadge from '@/components/ui/NavCountBadge.vue';
-import IconBox from '@/components/icons/IconBox.vue';
 import IconHeart from '@/components/icons/IconHeart.vue';
 
+// Quick-nav grid sits under the hero. Five tiles: Rewards · Rentals ·
+// Shortlist · Wishlist · Sizes. Orders moved out of here entirely —
+// the bottom nav's Orders tab is the canonical destination, no point
+// duplicating it as a tile. Rentals takes the position the orders
+// tile used to occupy.
 interface Props {
   rewardsCount?: number;
-  activeOrders?: number;
+  activeRentals?: number;
   shortlistCount?: number;
   wishlistCount?: number;
   measurementsMissing?: number;
 }
 withDefaults(defineProps<Props>(), {
   rewardsCount: 0,
-  activeOrders: 0,
+  activeRentals: 0,
   shortlistCount: 0,
   wishlistCount: 0,
   measurementsMissing: 0,
@@ -34,12 +38,27 @@ withDefaults(defineProps<Props>(), {
         </span>
         <span class="home-nav-label">Rewards</span>
       </RouterLink>
-      <RouterLink to="/client/orders" class="home-nav-tile" aria-label="Orders">
+      <RouterLink to="/client/rentals" class="home-nav-tile" aria-label="Rentals">
         <span class="home-nav-icon bg-teal-light text-teal relative">
-          <IconBox :size="20" />
-          <NavCountBadge :count="activeOrders" tone="teal" />
+          <!-- Calendar / date-window glyph — matches the rental concept
+               (a booked window). Stroke 1.7 to read clearly inside the
+               coloured tile at this small size. -->
+          <svg
+            viewBox="0 0 24 24"
+            class="w-5 h-5 stroke-current fill-none"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="5" width="18" height="16" rx="2.2" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+            <line x1="8" y1="3" x2="8" y2="7" />
+            <line x1="16" y1="3" x2="16" y2="7" />
+          </svg>
+          <NavCountBadge :count="activeRentals" tone="teal" />
         </span>
-        <span class="home-nav-label">Orders</span>
+        <span class="home-nav-label">Rentals</span>
       </RouterLink>
       <RouterLink to="/client/shortlist" class="home-nav-tile" aria-label="Shortlist">
         <span class="relative w-14 h-14 grid place-items-center">

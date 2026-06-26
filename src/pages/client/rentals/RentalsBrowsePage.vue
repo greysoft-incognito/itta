@@ -1,12 +1,14 @@
 <script setup lang="ts">
-// Rentals browse — top-level page (reachable from home), so the header
-// carries no back arrow. Sticky search composer + a horizontal category
-// strip + 2-column rental cards. Frontend mock data (see
-// src/data/rentals-mock.ts); swap to a real list call once /rentals is
-// available server-side.
+// Rentals browse — reached from the home quick-nav Rentals tile (via
+// /client/rentals' "Browse rentals" affordance) or directly. Not a
+// bottom-nav root anymore, so the header carries a BackButton. Sticky
+// search composer + horizontal category strip + 2-column rental cards.
+// Frontend mock data (see src/data/rentals-mock.ts); swap to a real
+// list call once /rentals is available server-side.
 defineOptions({ name: 'RentalsBrowsePage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import BackButton from '@/components/layout/BackButton.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { useRentalsStore } from '@/stores/rentals';
@@ -34,9 +36,12 @@ function openItem(id: string) {
 </script>
 
 <template>
-  <!-- Header: search composer + a quick link to "My rentals" (matches the
-       cart-icon pattern on marketplace). Top-level page → no back arrow. -->
-  <header class="sticky top-0 z-40 bg-white px-5 py-3 flex items-center gap-2.5">
+  <!-- Header: back + search composer + a quick link to "My rentals"
+       (matches the cart-icon pattern on marketplace). Nested page now
+       (reached from home via the quick-nav tile), so the back arrow
+       lands the user back where they came from. -->
+  <header class="sticky top-0 z-40 bg-white px-5 py-3 flex items-center gap-2">
+    <BackButton fallback="/client" />
     <div
       class="flex-1 border border-line rounded-[14px] pl-3.5 pr-0.5 py-0.5 flex items-center gap-1.5 focus-within:border-gold transition-colors"
     >
