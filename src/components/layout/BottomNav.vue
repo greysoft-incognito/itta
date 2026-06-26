@@ -83,7 +83,7 @@ function isActive(to: string): boolean {
       :to="item.to"
       :class="['itta-bottom-tab relative', isActive(item.to) && 'on']"
     >
-      <component :is="ICON_MAP[item.icon]" :size="22" />
+      <component :is="ICON_MAP[item.icon]" :size="22" :filled="isActive(item.to)" />
       <span class="text-[9.5px] font-semibold">{{ item.label }}</span>
     </RouterLink>
   </nav>
