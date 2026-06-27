@@ -6,7 +6,6 @@
 
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import { wirePaths } from '@/services/wire-paths';
 
 export interface TailorBalance {
   /** Cash on hand for the Tailor to withdraw, in major NGN units. */
@@ -30,18 +29,18 @@ export interface TailorWithdrawal {
 
 export const tailorPayoutsApi = {
   balance: () =>
-    alova.Get<TailorBalance, ApiResponse<TailorBalance>>(wirePaths.meTailorBalance, {
+    alova.Get<TailorBalance, ApiResponse<TailorBalance>>('/me/tailor/balance', {
       transform: (res) => res.data,
     }),
 
   // Paginated withdrawal history.
   listWithdrawals: (params: PageParams = {}) =>
-    alova.Get<Paginated<TailorWithdrawal>>(wirePaths.meTailorPayouts, { params }),
+    alova.Get<Paginated<TailorWithdrawal>>('/me/tailor/payouts', { params }),
 
   // Request a withdrawal. Bank account is read from the BVN linkage
   // server-side; client supplies amount only.
   request: (payload: { amount: number }) =>
-    alova.Post<TailorWithdrawal, ApiResponse<TailorWithdrawal>>(wirePaths.meTailorPayouts, payload, {
+    alova.Post<TailorWithdrawal, ApiResponse<TailorWithdrawal>>('/me/tailor/payouts', payload, {
       transform: (res) => res.data,
     }),
 };

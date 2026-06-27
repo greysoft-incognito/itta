@@ -4,7 +4,6 @@
 
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import { wirePaths } from '@/services/wire-paths';
 import type { BlockedAccount } from '@/types/domain';
 
 interface BlockState {
@@ -16,11 +15,11 @@ export const blocksApi = {
   list: (page?: PageParams) => alova.Get<Paginated<BlockedAccount>>('/me/blocks', { params: page }),
 
   blockTailor: (tailorId: string) =>
-    alova.Post<BlockState, ApiResponse<BlockState>>(wirePaths.tailorBlock(tailorId), undefined, {
+    alova.Post<BlockState, ApiResponse<BlockState>>(`/tailors/${tailorId}/block`, undefined, {
       transform: (res) => res.data,
     }),
   unblockTailor: (tailorId: string) =>
-    alova.Delete<BlockState, ApiResponse<BlockState>>(wirePaths.tailorBlock(tailorId), undefined, {
+    alova.Delete<BlockState, ApiResponse<BlockState>>(`/tailors/${tailorId}/block`, undefined, {
       transform: (res) => res.data,
     }),
 

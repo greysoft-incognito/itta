@@ -1,6 +1,5 @@
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import { wirePaths } from '@/services/wire-paths';
 import type { Tailor, Review, PortfolioItem } from '@/types/domain';
 
 export interface TailorFilters {
@@ -18,25 +17,25 @@ export const tailorsApi = {
   // forwarded but currently ignored server-side. Paginated — drive with
   // `usePagination`.
   list: (filters: TailorFilters & PageParams = {}) =>
-    alova.Get<Paginated<Tailor>>(wirePaths.tailorList, { params: filters }),
+    alova.Get<Paginated<Tailor>>('/tailors', { params: filters }),
 
   detail: (id: string) =>
-    alova.Get<Tailor, ApiResponse<Tailor>>(wirePaths.tailor(id), {
+    alova.Get<Tailor, ApiResponse<Tailor>>(`/tailors/${id}`, {
       transform: (res) => res.data,
     }),
 
   detailByHandle: (handle: string) =>
-    alova.Get<Tailor, ApiResponse<Tailor>>(wirePaths.tailorByHandle(handle), {
+    alova.Get<Tailor, ApiResponse<Tailor>>(`/tailors/handle/${handle}`, {
       transform: (res) => res.data,
     }),
 
   reviews: (id: string) =>
-    alova.Get<Review[], ApiResponse<Review[]>>(wirePaths.tailorReviews(id), {
+    alova.Get<Review[], ApiResponse<Review[]>>(`/tailors/${id}/reviews`, {
       transform: (res) => res.data,
     }),
 
   portfolio: (id: string) =>
-    alova.Get<PortfolioItem[], ApiResponse<PortfolioItem[]>>(wirePaths.tailorPortfolio(id), {
+    alova.Get<PortfolioItem[], ApiResponse<PortfolioItem[]>>(`/tailors/${id}/portfolio`, {
       transform: (res) => res.data,
     }),
 

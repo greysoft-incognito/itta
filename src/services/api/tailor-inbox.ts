@@ -1,6 +1,5 @@
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import { wirePaths } from '@/services/wire-paths';
 import type { FashionId } from '@/types/domain';
 
 export interface TailorInboxItem {
@@ -31,20 +30,20 @@ const INBOX_MUTATION = 'tailor-inbox:mutate';
 export const tailorInboxApi = {
   // Paginated — drive with `usePagination`. Auto-invalidated on inbox mutations.
   list: (page?: PageParams) =>
-    alova.Get<Paginated<TailorInboxItem>>(wirePaths.tailorInbox, {
+    alova.Get<Paginated<TailorInboxItem>>('/tailor/inbox', {
       params: page,
       hitSource: INBOX_MUTATION,
     }),
 
   detail: (id: string) =>
-    alova.Get<TailorInboxItem, ApiResponse<TailorInboxItem>>(wirePaths.tailorInboxItem(id), {
+    alova.Get<TailorInboxItem, ApiResponse<TailorInboxItem>>(`/tailor/inbox/${id}`, {
       hitSource: INBOX_MUTATION,
       transform: (res) => res.data,
     }),
 
   accept: (id: string) =>
     alova.Patch<TailorInboxItem, ApiResponse<TailorInboxItem>>(
-      wirePaths.tailorInboxAction(id, 'accept'),
+      `/tailor/inbox/${id}/accept`,
       undefined,
       {
         name: INBOX_MUTATION,
@@ -54,7 +53,7 @@ export const tailorInboxApi = {
 
   decline: (id: string) =>
     alova.Patch<TailorInboxItem, ApiResponse<TailorInboxItem>>(
-      wirePaths.tailorInboxAction(id, 'decline'),
+      `/tailor/inbox/${id}/decline`,
       undefined,
       {
         name: INBOX_MUTATION,
@@ -64,7 +63,7 @@ export const tailorInboxApi = {
 
   reply: (id: string, message: string) =>
     alova.Patch<TailorInboxItem, ApiResponse<TailorInboxItem>>(
-      wirePaths.tailorInboxAction(id, 'reply'),
+      `/tailor/inbox/${id}/reply`,
       { message },
       {
         name: INBOX_MUTATION,

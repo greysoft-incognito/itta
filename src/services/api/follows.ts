@@ -4,16 +4,15 @@
 
 import { alova } from '@/services/alova';
 import type { ApiResponse } from '@/services/alova';
-import { wirePaths } from '@/services/wire-paths';
 
 // Mutations are named so `following` auto-invalidates on any follow change.
 const FOLLOW_MUTATION = 'follows:mutate';
 
 export const followsApi = {
   followTailor: (tailorId: string) =>
-    alova.Post<unknown>(wirePaths.tailorFollow(tailorId), undefined, { name: FOLLOW_MUTATION }),
+    alova.Post<unknown>(`/tailors/${tailorId}/follow`, undefined, { name: FOLLOW_MUTATION }),
   unfollowTailor: (tailorId: string) =>
-    alova.Delete<unknown>(wirePaths.tailorFollow(tailorId), undefined, { name: FOLLOW_MUTATION }),
+    alova.Delete<unknown>(`/tailors/${tailorId}/follow`, undefined, { name: FOLLOW_MUTATION }),
 
   // POST/DELETE /clients/:client/follow — :client is the client's user id.
   followClient: (clientId: string) =>

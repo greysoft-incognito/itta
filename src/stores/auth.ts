@@ -305,11 +305,6 @@ export const useAuthStore = defineStore(
   },
   {
     persist: {
-      // v5 — bumped after the Creator → Tailor frontend rename. Old v4
-      // localStorage contained `role: 'creator'` literals; ignoring it
-      // and forcing a fresh sign-in is cleaner than walking the JSON to
-      // rewrite role values per session. Wire-format adapter then
-      // delivers the normalised `'tailor'` shape on the next /auth/me.
       key: 'itta.auth.v5',
       pick: ['token', 'authUser', 'activeRole', 'isDemoSession'],
     },

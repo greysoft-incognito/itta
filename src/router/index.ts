@@ -68,15 +68,6 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
-  // Legacy /creators/* redirects — old role naming. Keep these soft-landing
-  // for at least one release so existing bookmarks + cached sessions don't 404.
-  { path: '/creators', redirect: '/tailors' },
-  { path: '/creators/:id', redirect: (to) => `/tailors/${to.params.id as string}` },
-  { path: '/creators/@:handle', redirect: (to) => `/tailors/@${to.params.handle as string}` },
-  // Legacy /creator/* role-scoped redirects.
-  { path: '/creator', redirect: '/tailor' },
-  { path: '/creator/:rest(.*)', redirect: (to) => `/tailor/${to.params.rest as string}` },
-
   {
     path: '/tailors',
     component: () => import('@/layouts/SharedLayout.vue'),
@@ -325,7 +316,6 @@ const routes: RouteRecordRaw[] = [
       // Legacy redirects for the old /client/* discovery paths
       { path: 'market', redirect: '/marketplace' },
       { path: 'market/:id', redirect: (to) => `/marketplace/${to.params.id as string}` },
-      { path: 'creators/:id', redirect: (to) => `/tailors/${to.params.id as string}` },
       { path: 'designs/:id', redirect: (to) => `/designs/${to.params.id as string}` },
       { path: 'catalogs/:id', redirect: (to) => `/catalogs/${to.params.id as string}` },
       { path: 'search', redirect: '/search' },
