@@ -18,12 +18,12 @@ const ui = useUiStore();
 
 const role = computed<UserRole>(() => {
   const q = route.query.role;
-  if (q === 'creator') return 'creator';
+  if (q === 'tailor') return 'tailor';
   if (q === 'seller') return 'seller';
   return 'client';
 });
 const otherRoleLabel = computed(() => {
-  if (role.value === 'creator') return 'Tailor';
+  if (role.value === 'tailor') return 'Tailor';
   if (role.value === 'seller') return 'Seller';
   return 'Client';
 });
@@ -51,7 +51,7 @@ async function save() {
       name: name.value.trim(),
       location: location.value.trim(),
       specialisms:
-        role.value === 'creator' || role.value === 'seller'
+        role.value === 'tailor' || role.value === 'seller'
           ? specialismsRaw.value
               .split(',')
               .map((s) => s.trim())
@@ -74,7 +74,7 @@ async function save() {
   <section class="px-5 pt-4 pb-2 bg-white">
     <h2 class="font-display text-xl text-ink-1">Set up your {{ otherRoleLabel }} identity</h2>
     <p class="text-[12px] text-ink-2 mt-1 leading-relaxed">
-      <template v-if="role === 'creator'">
+      <template v-if="role === 'tailor'">
         Your Tailor profile sits next to your other accounts. Clients see this name when they find
         your work, not the display name on your other accounts.
       </template>
@@ -92,7 +92,7 @@ async function save() {
     <AppInput v-model="name" label="Display name" placeholder="e.g. Aisha Atelier" />
     <AppInput v-model="location" label="Location" placeholder="Lagos, Nigeria" />
     <AppInput
-      v-if="role === 'creator'"
+      v-if="role === 'tailor'"
       v-model="specialismsRaw"
       label="Specialisms"
       hint="Comma-separated. e.g. Agbada, Aso-Oke, Kaftan"

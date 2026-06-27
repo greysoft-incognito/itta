@@ -42,7 +42,7 @@ watch(design, (d) => {
 });
 
 const { data: catalogsRes } = useRequest(
-  () => catalogsApi.list({ creatorId: auth.authUser?.id ?? '', perPage: 50 }),
+  () => catalogsApi.list({ tailorId: auth.authUser?.id ?? '', perPage: 50 }),
   { immediate: !!auth.authUser },
 );
 const catalogs = computed(() => catalogsRes.value?.data ?? []);

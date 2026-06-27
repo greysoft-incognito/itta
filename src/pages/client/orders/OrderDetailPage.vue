@@ -154,14 +154,14 @@ const statusLabel = computed((): string => {
     >
       <div class="flex items-center gap-3 mb-4">
         <AppAvatar
-          :name="order.creatorName"
-          :initials="order.creatorAvatarInitials"
-          :src="order.creatorAvatar ?? undefined"
+          :name="order.tailorName"
+          :initials="order.tailorAvatarInitials"
+          :src="order.tailorAvatar ?? undefined"
           size="lg"
           tone="gold"
         />
         <div class="min-w-0 flex-1">
-          <div class="font-display text-lg">{{ order.creatorName }}</div>
+          <div class="font-display text-lg">{{ order.tailorName }}</div>
           <div class="text-xs text-white/60">
             {{ order.title }} · started {{ formatTimeAgo(order.startedAt) }}
           </div>
@@ -249,7 +249,7 @@ const statusLabel = computed((): string => {
         EXTENSION REQUESTED
       </div>
       <div class="text-sm text-ink-1 leading-snug">
-        <span class="font-bold">{{ order.creatorName }}</span> needs until
+        <span class="font-bold">{{ order.tailorName }}</span> needs until
         <span class="font-bold">{{ fmtDate(pendingExtension.toPromisedDate) }}</span>
         ({{
           Math.max(

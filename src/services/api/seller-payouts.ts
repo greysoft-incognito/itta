@@ -1,5 +1,5 @@
 // Seller payouts — balance + withdrawal queue. Mirrors the eventual
-// creator-payouts shape; both should consolidate on a shared backend later.
+// tailor-payouts shape; both should consolidate on a shared backend later.
 //
 // Backend status: endpoints not landed.
 

@@ -17,7 +17,7 @@ const clientItems: NavItem[] = [
   { label: 'Profile', to: '/client/profile', icon: 'profile' },
 ];
 
-const creatorItems: NavItem[] = [
+const tailorItems: NavItem[] = [
   { label: 'Home', to: '/tailor', icon: 'home' },
   { label: 'Requests', to: '/tailor/requests', icon: 'inbox' },
   { label: 'Market', to: '/marketplace', icon: 'market' },
@@ -25,7 +25,7 @@ const creatorItems: NavItem[] = [
   { label: 'Profile', to: '/tailor/profile', icon: 'profile' },
 ];
 
-const items = computed(() => (auth.role === 'creator' ? creatorItems : clientItems));
+const items = computed(() => (auth.role === 'tailor' ? tailorItems : clientItems));
 
 // Bottom nav shows on root tab pages only. Nested pages reclaim the bottom
 // for a contextual <BottomActionBar>. Path-equality match.

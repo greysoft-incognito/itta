@@ -46,7 +46,7 @@ const { data: tailor, loading } = useRequest(
   { immediate: true },
 ).onSuccess(({ data }) => {
   if (data && data.id !== auth.user?.id) {
-    track('creator-viewed', {
+    track('tailor-viewed', {
       forRole: 'client',
       key: `viewed-${data.id}-${dayKey(Date.now())}`,
     });
@@ -54,10 +54,10 @@ const { data: tailor, loading } = useRequest(
 });
 
 // Related lists need the resolved tailor's id, so they fire once it loads.
-const creatorId = computed(() => tailor.value?.id);
+const tailorId = computed(() => tailor.value?.id);
 const { data: portfolioRaw } = useWatcher(
-  () => tailorsApi.portfolio(creatorId.value as string),
-  [creatorId],
+  () => tailorsApi.portfolio(tailorId.value as string),
+  [tailorId],
   { immediate: false, initialData: [] },
 );
 // Apply the signed-in Client's content-gender preference. Items tagged
@@ -66,8 +66,8 @@ const { data: portfolioRaw } = useWatcher(
 const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
 const portfolio = computed(() => filterByContentPref(portfolioRaw.value, contentPref.value));
 const { data: reviews } = useWatcher(
-  () => tailorsApi.reviews(creatorId.value as string),
-  [creatorId],
+  () => tailorsApi.reviews(tailorId.value as string),
+  [tailorId],
   { immediate: false, initialData: [] },
 );
 
@@ -80,7 +80,7 @@ const typeLabel = computed(() => {
     stylist: 'Stylist',
     'fabric-vendor': 'Fabric vendor',
   };
-  return tailor.value?.creatorType ? (labels[tailor.value.creatorType] ?? null) : null;
+  return tailor.value?.tailorType ? (labels[tailor.value.tailorType] ?? null) : null;
 });
 const reliability = computed(() => {
   const score = tailor.value?.reliabilityScore;
@@ -103,11 +103,11 @@ const isSelf = computed(() => {
   if (!id) return false;
   return auth.linkedAccounts.some((a) => a.user.id === id);
 });
-const isFollowing = computed(() => (tailor.value ? wishlist.hasCreator(tailor.value.id) : false));
+const isFollowing = computed(() => (tailor.value ? wishlist.hasTailor(tailor.value.id) : false));
 function toggleFollow() {
   if (!tailor.value) return;
   const was = isFollowing.value;
-  wishlist.toggleCreator(tailor.value.id);
+  wishlist.toggleTailor(tailor.value.id);
   ui.toast(was ? `Unfollowed ${tailor.value.name}` : `Following ${tailor.value.name}`, 'success');
 }
 
@@ -129,7 +129,7 @@ async function submitReport(payload: { reason: ReportReason; details: string }) 
   if (!tailor.value) return;
   try {
     await reportsApi.create({
-      targetType: 'creator',
+      targetType: 'tailor',
       targetId: tailor.value.id,
       reason: payload.reason,
       details: payload.details || undefined,
@@ -147,11 +147,11 @@ async function toggleBlock() {
   blocking.value = true;
   try {
     if (blocked.value) {
-      await blocksApi.unblockCreator(id);
+      await blocksApi.unblockTailor(id);
       blocked.value = false;
       ui.toast(`Unblocked ${name}`, 'success');
     } else {
-      await blocksApi.blockCreator(id);
+      await blocksApi.blockTailor(id);
       blocked.value = true;
       ui.toast(`Blocked ${name}`, 'success');
     }
@@ -437,11 +437,11 @@ function stars(n: number) {
             </span>
           </header>
           <p class="text-[13px] text-ink-2 leading-relaxed">{{ r.body }}</p>
-          <div v-if="r.creatorReply" class="mt-2.5 pl-3 border-l-2 border-gold">
+          <div v-if="r.tailorReply" class="mt-2.5 pl-3 border-l-2 border-gold">
             <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-0.5">
-              CREATOR REPLIED
+              TAILOR REPLIED
             </div>
-            <p class="text-[12px] text-ink-2 leading-relaxed">{{ r.creatorReply }}</p>
+            <p class="text-[12px] text-ink-2 leading-relaxed">{{ r.tailorReply }}</p>
           </div>
         </li>
       </ul>

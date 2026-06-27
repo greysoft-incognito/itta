@@ -1,8 +1,8 @@
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
+import { wirePaths } from '@/services/wire-paths';
 import type { FashionId } from '@/types/domain';
 
-/** A creator's incoming direct sew request, as served by `GET /creator/inbox`. */
 export interface TailorInboxItem {
   id: string;
   fashionId: FashionId;
@@ -10,14 +10,14 @@ export interface TailorInboxItem {
   clientName: string;
   clientInitials: string;
   designSummary: string;
-  fabricHandling: 'market-purchase' | 'own-fabric' | 'creator-sources';
+  fabricHandling: 'market-purchase' | 'own-fabric' | 'tailor-sources';
   budget: number;
   desiredDeliveryDays: number;
   measurementProfileLabel: string;
   measurementCompletion: number;
   notes?: string;
   status: 'new' | 'replied' | 'accepted' | 'declined';
-  /** The creator's "reply with questions" message, once sent. */
+  /** The tailor's "reply with questions" message, once sent. */
   replyMessage?: string | null;
   /** The order created on accept — link to its job management page. */
   orderId?: string | null;
@@ -26,28 +26,25 @@ export interface TailorInboxItem {
 
 // Mutations are named so the list/detail GETs can auto-invalidate via `hitSource`
 // (alova auto cache invalidation) when any of them succeed.
-const INBOX_MUTATION = 'creator-inbox:mutate';
+const INBOX_MUTATION = 'tailor-inbox:mutate';
 
 export const tailorInboxApi = {
-  // GET /creator/inbox — incoming direct sew requests for the creator.
   // Paginated — drive with `usePagination`. Auto-invalidated on inbox mutations.
   list: (page?: PageParams) =>
-    alova.Get<Paginated<TailorInboxItem>>('/creator/inbox', {
+    alova.Get<Paginated<TailorInboxItem>>(wirePaths.tailorInbox, {
       params: page,
       hitSource: INBOX_MUTATION,
     }),
 
-  // GET /creator/inbox/:directSewRequest
   detail: (id: string) =>
-    alova.Get<TailorInboxItem, ApiResponse<TailorInboxItem>>(`/creator/inbox/${id}`, {
+    alova.Get<TailorInboxItem, ApiResponse<TailorInboxItem>>(wirePaths.tailorInboxItem(id), {
       hitSource: INBOX_MUTATION,
       transform: (res) => res.data,
     }),
 
-  // PATCH /creator/inbox/:directSewRequest/accept
   accept: (id: string) =>
     alova.Patch<TailorInboxItem, ApiResponse<TailorInboxItem>>(
-      `/creator/inbox/${id}/accept`,
+      wirePaths.tailorInboxAction(id, 'accept'),
       undefined,
       {
         name: INBOX_MUTATION,
@@ -55,10 +52,9 @@ export const tailorInboxApi = {
       },
     ),
 
-  // PATCH /creator/inbox/:directSewRequest/decline
   decline: (id: string) =>
     alova.Patch<TailorInboxItem, ApiResponse<TailorInboxItem>>(
-      `/creator/inbox/${id}/decline`,
+      wirePaths.tailorInboxAction(id, 'decline'),
       undefined,
       {
         name: INBOX_MUTATION,
@@ -66,10 +62,9 @@ export const tailorInboxApi = {
       },
     ),
 
-  // PATCH /creator/inbox/:directSewRequest/reply — sends the creator's questions.
   reply: (id: string, message: string) =>
     alova.Patch<TailorInboxItem, ApiResponse<TailorInboxItem>>(
-      `/creator/inbox/${id}/reply`,
+      wirePaths.tailorInboxAction(id, 'reply'),
       { message },
       {
         name: INBOX_MUTATION,

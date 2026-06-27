@@ -80,7 +80,7 @@ async function publishUpdate() {
 
     // `milestone-updated` is a client event; `order-completed` is server-awarded
     // (and only on the client's receipt confirmation), so we don't fire it here.
-    track('milestone-updated', { forRole: 'creator', key: `ms-${order.value.id}-${stage}` });
+    track('milestone-updated', { forRole: 'tailor', key: `ms-${order.value.id}-${stage}` });
 
     showUpdate.value = false;
     ui.toast(`${label ?? 'Milestone'} update published`, 'success');
@@ -141,8 +141,8 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
     >
       <div class="flex items-center gap-3 mb-4">
         <AppAvatar
-          :name="order.creatorName"
-          :initials="order.creatorAvatarInitials"
+          :name="order.tailorName"
+          :initials="order.tailorAvatarInitials"
           size="lg"
           tone="gold"
         />

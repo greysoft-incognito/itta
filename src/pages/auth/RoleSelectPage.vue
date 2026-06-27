@@ -110,11 +110,11 @@ function next() {
           type="button"
           :class="[
             'text-left bg-white border-[1.5px] rounded-card p-5 transition-all',
-            selected === 'creator'
+            selected === 'tailor'
               ? 'border-navy-1 ring-4 ring-navy-1/10 shadow-card'
               : 'border-line hover:border-gold',
           ]"
-          @click="pick('creator')"
+          @click="pick('tailor')"
         >
           <div class="flex items-start gap-4">
             <div
@@ -141,11 +141,11 @@ function next() {
             <span
               :class="[
                 'w-6 h-6 rounded-full border-2 grid place-items-center flex-shrink-0 mt-1 transition-colors',
-                selected === 'creator' ? 'bg-navy-1 border-navy-1' : 'border-line',
+                selected === 'tailor' ? 'bg-navy-1 border-navy-1' : 'border-line',
               ]"
             >
               <svg
-                v-if="selected === 'creator'"
+                v-if="selected === 'tailor'"
                 viewBox="0 0 24 24"
                 class="w-3.5 h-3.5 stroke-white fill-none"
                 stroke-width="3"

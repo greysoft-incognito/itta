@@ -12,7 +12,7 @@ export interface MarketFilters {
   search?: string;
 }
 
-/** Fields accepted when a creator creates a marketplace listing. */
+/** Fields accepted when a tailor creates a marketplace listing. */
 export interface CreateMarketListingPayload {
   kind: Exclude<MarketKind, 'fabric'>;
   name: string;
@@ -26,7 +26,7 @@ export interface CreateMarketListingPayload {
   sellerLocation?: string | null;
 }
 
-/** Partial update of a creator's listing; only sent keys are touched. */
+/** Partial update of a tailor's listing; only sent keys are touched. */
 export type UpdateMarketListingPayload = Partial<Omit<CreateMarketListingPayload, 'kind'>>;
 
 export const marketApi = {

@@ -1,9 +1,10 @@
 // Blocks API (Phase 7). Blocking stops direct sew requests in either direction.
-// Tailor targets are addressed by creator-profile id (resolved to a user
+// Tailor targets are addressed by tailor-profile id (resolved to a user
 // server-side), mirroring the follow routes; clients by user id.
 
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
+import { wirePaths } from '@/services/wire-paths';
 import type { BlockedAccount } from '@/types/domain';
 
 interface BlockState {
@@ -14,13 +15,12 @@ export const blocksApi = {
   // GET /me/blocks — the accounts the viewer has blocked (for management).
   list: (page?: PageParams) => alova.Get<Paginated<BlockedAccount>>('/me/blocks', { params: page }),
 
-  // POST/DELETE /creators/:creatorId/block — block/unblock a creator.
-  blockCreator: (creatorId: string) =>
-    alova.Post<BlockState, ApiResponse<BlockState>>(`/creators/${creatorId}/block`, undefined, {
+  blockTailor: (tailorId: string) =>
+    alova.Post<BlockState, ApiResponse<BlockState>>(wirePaths.tailorBlock(tailorId), undefined, {
       transform: (res) => res.data,
     }),
-  unblockCreator: (creatorId: string) =>
-    alova.Delete<BlockState, ApiResponse<BlockState>>(`/creators/${creatorId}/block`, undefined, {
+  unblockTailor: (tailorId: string) =>
+    alova.Delete<BlockState, ApiResponse<BlockState>>(wirePaths.tailorBlock(tailorId), undefined, {
       transform: (res) => res.data,
     }),
 

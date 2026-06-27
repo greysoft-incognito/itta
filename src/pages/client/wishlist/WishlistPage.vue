@@ -36,25 +36,25 @@ const { data: savedFabricsRes, loading: loadingFabrics } = useRequest(
   () => fabricsApi.saved({ perPage: 50 }),
   { immediate: true },
 );
-const { data: allCreatorsRes, loading: loadingCreators } = useRequest(
+const { data: allTailorsRes, loading: loadingTailors } = useRequest(
   () => tailorsApi.list({ perPage: 50 }),
   { immediate: true },
 );
 
 const loading = computed(
-  () => loadingDesigns.value || loadingFabrics.value || loadingCreators.value,
+  () => loadingDesigns.value || loadingFabrics.value || loadingTailors.value,
 );
 
 const savedDesigns = computed<Design[]>(() => savedDesignsRes.value?.data ?? []);
 const savedFabrics = computed<Fabric[]>(() => savedFabricsRes.value?.data ?? []);
-const savedCreators = computed<Tailor[]>(() =>
-  (allCreatorsRes.value?.data ?? []).filter((f) => wishlist.tailors.includes(f.id)),
+const savedTailors = computed<Tailor[]>(() =>
+  (allTailorsRes.value?.data ?? []).filter((f) => wishlist.tailors.includes(f.id)),
 );
 
 const counts = computed(() => ({
   designs: savedDesigns.value.length,
   fabrics: savedFabrics.value.length,
-  tailors: savedCreators.value.length,
+  tailors: savedTailors.value.length,
 }));
 
 function openDesign(id: string) {
@@ -64,7 +64,7 @@ function openFabric(listingId?: string) {
   // A fabric is browsed via its marketplace listing, not its own id.
   if (listingId) void router.push(`/marketplace/${listingId}`);
 }
-function openCreator(id: string) {
+function openTailor(id: string) {
   void router.push(`/tailors/${id}`);
 }
 
@@ -161,18 +161,18 @@ const tabs = [
   <!-- Tailors -->
   <section v-else class="px-5 py-4 bg-white">
     <AppEmptyState
-      v-if="!savedCreators.length"
+      v-if="!savedTailors.length"
       icon="wishlist"
       title="No tailors followed"
       body="Follow tailors whose work you love, you'll see updates from them and they'll surface first when you search."
     />
     <div v-else class="grid grid-cols-2 gap-3">
       <TailorCard
-        v-for="f in savedCreators"
+        v-for="f in savedTailors"
         :key="f.id"
         :tailor="f"
         class="!w-full"
-        @click="openCreator(f.id)"
+        @click="openTailor(f.id)"
       />
     </div>
   </section>

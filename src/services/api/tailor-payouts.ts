@@ -1,11 +1,12 @@
 // Tailor payouts — balance + withdrawal queue. Parallel shape to
-// sellerPayoutsApi so the /creator/payouts page, the home earnings tile
+// sellerPayoutsApi so the tailor payouts page, the home earnings tile,
 // and the profile earnings strip all read the same numbers.
 //
 // Backend status: endpoints not landed.
 
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
+import { wirePaths } from '@/services/wire-paths';
 
 export interface TailorBalance {
   /** Cash on hand for the Tailor to withdraw, in major NGN units. */
@@ -28,20 +29,19 @@ export interface TailorWithdrawal {
 }
 
 export const tailorPayoutsApi = {
-  // GET /me/creator/balance
   balance: () =>
-    alova.Get<TailorBalance, ApiResponse<TailorBalance>>('/me/creator/balance', {
+    alova.Get<TailorBalance, ApiResponse<TailorBalance>>(wirePaths.meTailorBalance, {
       transform: (res) => res.data,
     }),
 
-  // GET /me/creator/payouts — paginated history.
+  // Paginated withdrawal history.
   listWithdrawals: (params: PageParams = {}) =>
-    alova.Get<Paginated<TailorWithdrawal>>('/me/creator/payouts', { params }),
+    alova.Get<Paginated<TailorWithdrawal>>(wirePaths.meTailorPayouts, { params }),
 
-  // POST /me/creator/payouts — request a withdrawal. Bank account is read
-  // from the BVN linkage server-side; client supplies amount only.
+  // Request a withdrawal. Bank account is read from the BVN linkage
+  // server-side; client supplies amount only.
   request: (payload: { amount: number }) =>
-    alova.Post<TailorWithdrawal, ApiResponse<TailorWithdrawal>>('/me/creator/payouts', payload, {
+    alova.Post<TailorWithdrawal, ApiResponse<TailorWithdrawal>>(wirePaths.meTailorPayouts, payload, {
       transform: (res) => res.data,
     }),
 };

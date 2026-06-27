@@ -17,10 +17,10 @@ const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
 
-const role = computed<UserRole>(() => (route.query.role === 'creator' ? 'creator' : 'client'));
-const roleLabel = computed(() => (role.value === 'creator' ? 'Tailor' : 'Client'));
+const role = computed<UserRole>(() => (route.query.role === 'tailor' ? 'tailor' : 'client'));
+const roleLabel = computed(() => (role.value === 'tailor' ? 'Tailor' : 'Client'));
 const roleBlurb = computed(() =>
-  role.value === 'creator'
+  role.value === 'tailor'
     ? 'You make beautiful clothes. We give you jobs, a portfolio, and a way to manage orders.'
     : 'You wear beautiful clothes. We save your measurements and connect you with the right tailors.',
 );

@@ -28,7 +28,7 @@ const ROWS: SettingsRow[] = [
     label: 'My purchases',
     sub: 'Marketplace orders & payment',
     to: '/purchases',
-    roles: ['client', 'creator', 'seller'],
+    roles: ['client', 'tailor', 'seller'],
   },
   {
     icon: 'pencil',
@@ -41,14 +41,14 @@ const ROWS: SettingsRow[] = [
     label: 'Linked accounts',
     sub: 'Switch between Client, Tailor, Seller',
     to: '/settings/accounts',
-    roles: ['client', 'creator', 'seller'],
+    roles: ['client', 'tailor', 'seller'],
   },
   {
     icon: 'check',
     label: 'Verification (KYC)',
     sub: 'Verify your identity to unlock more',
     to: '/settings/verification',
-    roles: ['client', 'creator', 'seller'],
+    roles: ['client', 'tailor', 'seller'],
   },
   {
     icon: 'user',
@@ -67,7 +67,7 @@ const ROWS: SettingsRow[] = [
     label: 'Itta Plus / Pro',
     sub: 'Subscription & billing',
     to: '/settings/subscription',
-    roles: ['client', 'creator', 'seller'],
+    roles: ['client', 'tailor', 'seller'],
   },
   { icon: 'globe', label: 'Region & currency', sub: 'Nigeria · NGN', to: '/settings/region' },
   {
@@ -85,7 +85,7 @@ const rows = computed(() =>
 
 const roleLabel = computed(() => {
   if (auth.role === 'client') return 'Client';
-  if (auth.role === 'creator') return 'Tailor';
+  if (auth.role === 'tailor') return 'Tailor';
   if (auth.role === 'seller') return 'Seller';
   if (auth.role === 'curator') return 'Curator';
   return '';

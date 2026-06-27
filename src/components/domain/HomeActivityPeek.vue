@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Latest activity peek — surfaces the most recent events that actually
 // matter to a Client opening the home: incoming bids, order milestones,
-// completions, reviews. Self-actions (design-saved, creator-followed)
+// completions, reviews. Self-actions (design-saved, tailor-followed)
 // are filtered out because re-showing the user something they just did
 // themselves is noise, not information.
 //
@@ -23,7 +23,7 @@ import type { ActivityKind } from '@/types/domain';
 
 // Kinds we exclude from the home peek. They're recorded on the full
 // /client/activity timeline; the home just doesn't echo them back.
-const SELF_ACTION_KINDS = new Set<ActivityKind>(['design-saved', 'creator-followed']);
+const SELF_ACTION_KINDS = new Set<ActivityKind>(['design-saved', 'tailor-followed']);
 const VISIBLE_LIMIT = 2;
 
 // Over-fetch so the post-filter slice usually has enough to fill the

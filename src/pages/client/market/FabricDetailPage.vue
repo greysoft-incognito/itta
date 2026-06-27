@@ -88,7 +88,7 @@ function confirmShip() {
   showShipSheet.value = false;
   void buy({
     items: [{ listingId, quantity: quantity.value }],
-    shipToCreatorId: chosenTailorId.value,
+    shipToTailorId: chosenTailorId.value,
   });
 }
 </script>

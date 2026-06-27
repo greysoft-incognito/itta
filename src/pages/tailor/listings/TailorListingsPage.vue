@@ -20,16 +20,16 @@ const tab = ref<'catalogs' | 'designs'>('catalogs');
 const showCreate = ref(false);
 
 // The logged-in tailor's own listings, fetched server-side. The backend's
-// `creatorId` filter on /designs and /catalogs maps to the owning USER id, so
+// `tailorId` filter on /designs and /catalogs maps to the owning USER id, so
 // filter by the auth user's id (NOT the profile id from `auth.user`).
-const creatorId = computed(() => auth.authUser?.id ?? '');
+const tailorId = computed(() => auth.authUser?.id ?? '');
 
 const { data: designsRes, loading: loadingDesigns } = useRequest(
-  () => designsApi.list({ creatorId: creatorId.value, perPage: 50 }),
+  () => designsApi.list({ tailorId: tailorId.value, perPage: 50 }),
   { immediate: !!auth.authUser },
 );
 const { data: catalogsRes, loading: loadingCatalogs } = useRequest(
-  () => catalogsApi.list({ creatorId: creatorId.value, perPage: 50 }),
+  () => catalogsApi.list({ tailorId: tailorId.value, perPage: 50 }),
   { immediate: !!auth.authUser },
 );
 

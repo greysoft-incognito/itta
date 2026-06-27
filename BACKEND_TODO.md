@@ -68,17 +68,17 @@ After the fix, restart workers: `php artisan config:clear && php artisan queue:r
 
 ## 🟡 Open — Important
 
-### 2. Role vocabulary: `customer`/`fashioneer` → `client`/`creator`/`seller`
+### 2. Role vocabulary: `customer`/`fashioneer` → `client`/`tailor`/`seller`
 
-**Symptom:** Backend stores and returns `role: 'customer' | 'fashioneer'`. Frontend has since landed three first-class roles — **Client** (buyer), **Creator** (tailor/designer) and **Seller** (storefront vendor for fabric / ready-made / accessories). Frontend currently maps at the API boundary in `src/services/api/auth.ts`, but every endpoint that mentions a role is one more place to drift.
+**Symptom:** Backend stores and returns `role: 'customer' | 'fashioneer'`. Frontend has since landed three first-class roles — **Client** (buyer), **Tailor** (tailor/designer) and **Seller** (storefront vendor for fabric / ready-made / accessories). Frontend currently maps at the API boundary in `src/services/api/auth.ts`, but every endpoint that mentions a role is one more place to drift.
 
 **Suggested approach:**
 
 - Add an enum/cast and rename DB column values (data migration:
   `UPDATE users SET role = 'client' WHERE role = 'customer';`
-  `UPDATE users SET role = 'creator' WHERE role = 'fashioneer';`).
-- Add `'seller'` as a brand-new role value (not a creator sub-type). Multi-account model: a single Person can hold one Client + one Creator + one Seller `Account` row, sharing identity/KYC.
-- Update validation rules (`Rule::in(['client', 'creator', 'seller'])`) and any seeders/factories.
+  `UPDATE users SET role = 'tailor' WHERE role = 'fashioneer';`).
+- Add `'seller'` as a brand-new role value (not a tailor sub-type). Multi-account model: a single Person can hold one Client + one Tailor + one Seller `Account` row, sharing identity/KYC.
+- Update validation rules (`Rule::in(['client', 'tailor', 'seller'])`) and any seeders/factories.
 - Bump API version or coordinate a single deploy with the frontend mapping removal.
 
 **Frontend cleanup once done:** drop `mapRole` / `reverseMapRole` in `src/services/api/auth.ts`.
@@ -186,7 +186,7 @@ Per system prompt: measurements are versioned. If a Sewee edits their measuremen
 
 ### 8.a SewPost.clientAvatarUrl (new — 2026-06-24)
 
-The frontend `SewPost` type now carries `clientAvatarUrl?: string` and the rendering surfaces (SewPostCard variants flat / quote / full, SewPostDetailPage, CreatorSewPostDetailPage) pass it to `AppAvatar` via `:src`. Without a value the avatar falls back to initials, which mismatches the user's actual profile picture once they upload one.
+The frontend `SewPost` type now carries `clientAvatarUrl?: string` and the rendering surfaces (SewPostCard variants flat / quote / full, SewPostDetailPage, TailorSewPostDetailPage) pass it to `AppAvatar` via `:src`. Without a value the avatar falls back to initials, which mismatches the user's actual profile picture once they upload one.
 
 **Server responsibility:** when serving any post payload, include the poster's current `avatarUrl` (the URL stored on their active profile) as `clientAvatarUrl`. This is denormalised at serve time, not stored on the post row — so if the user updates their avatar, future post fetches reflect the new one. Same shape needed in:
 - `GET /sew-posts` (list)
@@ -213,7 +213,7 @@ That said, a real server-backed cart is the right model long term:
 | `DELETE /me/cart`                       | Clear the cart                             | Used after successful checkout.                                                                                                                      |
 
 **Notes:**
-- Fabric lines (`kind === 'fabric'`) can stay in the cart visibly, but the existing `POST /checkout` rejects them without a `shipToCreatorId`. The frontend currently bulk-checks-out only the non-fabric lines and hints the user to open the fabric product page; if the server-side cart endpoint lands, that hint can become "Set ship-to creator" inline.
+- Fabric lines (`kind === 'fabric'`) can stay in the cart visibly, but the existing `POST /checkout` rejects them without a `shipToTailorId`. The frontend currently bulk-checks-out only the non-fabric lines and hints the user to open the fabric product page; if the server-side cart endpoint lands, that hint can become "Set ship-to tailor" inline.
 - The cart must merge across devices when both have items (server source of truth wins on conflict, oldest line wins on identical lines).
 - Persist the cart for 30 days minimum; clear server-side on order placement.
 
@@ -272,7 +272,7 @@ The reward-store catalog (`/rewards/store`) is a hard-coded frontend fixture at 
 Request: stand up `GET /rewards/store` returning `StoreItem[]`. Authoritative data lives server-side so the team can:
 - price-tune without a frontend deploy,
 - soft-launch items via `available: false` ("Coming soon" UI is already wired),
-- gate items by role (`role: 'client' | 'creator' | 'seller'`) without leaking the catalog to the wrong audience,
+- gate items by role (`role: 'client' | 'tailor' | 'seller'`) without leaking the catalog to the wrong audience,
 - track redemptions and remove items when stock runs out.
 
 The `icon` field must remain a `IconName` enum the frontend renders via the central Icon dispatcher — server returns the name, frontend draws the SVG. No image URLs needed.
@@ -281,11 +281,11 @@ Once the endpoint lands, drop the fixture file and have `rewardsApi.storeCatalog
 
 ---
 
-### 8.g EnKay demo creator stub (new — 2026-06-25)
+### 8.g EnKay demo tailor stub (new — 2026-06-25)
 
-[src/data/enkay-stub.ts](src/data/enkay-stub.ts) seeds a fictional creator "EnKay" (id `demo-enkay-1`, fashion id `ITT-U-ENKAY`) with a 10-piece catalog. The frontend interleaves these designs into the homepage Trending rail and exposes a stub creator profile so the demo tells a complete story. Pure presentation; no real backend record.
+[src/data/enkay-stub.ts](src/data/enkay-stub.ts) seeds a fictional tailor "EnKay" (id `demo-enkay-1`, fashion id `ITT-U-ENKAY`) with a 10-piece catalog. The frontend interleaves these designs into the homepage Trending rail and exposes a stub tailor profile so the demo tells a complete story. Pure presentation; no real backend record.
 
-Cleanup: create a real Creator + Catalog + Designs record server-side (or remove the seed entirely if EnKay won't survive the demo). Once that exists, drop the import sites — search for `enkayDesigns` / `enkayCreator` / `findEnkayDesign` (currently used by `HomePage.vue` and `DesignDetailPage.vue`) and delete the stub file.
+Cleanup: create a real Tailor + Catalog + Designs record server-side (or remove the seed entirely if EnKay won't survive the demo). Once that exists, drop the import sites — search for `enkayDesigns` / `enkayTailor` / `findEnkayDesign` (currently used by `HomePage.vue` and `DesignDetailPage.vue`) and delete the stub file.
 
 ---
 
@@ -400,7 +400,7 @@ Frontend has expanded `MeasurementZone` from 6 zones (`shoulder | bust | waist |
 
 ### 8.l Activity feed: kind filter on `GET /activities` (new — 2026-06-26)
 
-The home page surfaces a "Latest activity" peek (2 most recent items) but filters out self-action kinds (`design-saved`, `creator-followed`) — re-showing the user something they just did themselves is noise on a home. Filtering is currently client-side: the peek over-fetches `perPage: 8` and drops self-actions before slicing to 2.
+The home page surfaces a "Latest activity" peek (2 most recent items) but filters out self-action kinds (`design-saved`, `tailor-followed`) — re-showing the user something they just did themselves is noise on a home. Filtering is currently client-side: the peek over-fetches `perPage: 8` and drops self-actions before slicing to 2.
 
 **Action:** Add a repeatable `kinds[]` (or comma-separated `kinds=`) query param to `GET /activities`, e.g. `GET /activities?kinds=bid-received,milestone-reached,order-accepted,order-completed,post-new-bid,review-published`. Server filters before paging so `perPage: 2` returns 2 qualifying rows, not 2 rows of which 0–2 happen to qualify.
 
@@ -459,7 +459,7 @@ Homepage Explore tab carries a `Picked for you` rail (between the Flash sale ban
 **Signals the server should weight (rough priority order):**
 
 1. Items in the same category as recent wishlist adds.
-2. Items from creators the user follows or has hearted previously.
+2. Items from tailors the user follows or has hearted previously.
 3. Items matching the user's `contentGender` preference.
 4. Items recently viewed (so the rail surfaces "almost bought" items).
 5. Cold-start fallback: top-rated unseen items in the user's region.
@@ -579,10 +579,10 @@ POST /fashioner/inbox/:id/reply  → status='replied', opens message thread
 
 ### 16. Multi-account (Person → Account[*])
 
-Frontend now models a `Person` that holds 1-2 `Account`s, one per role (Client / Creator). The Pinia auth store persists `{ token, person, activeAccountId }`. Backend needs:
+Frontend now models a `Person` that holds 1-2 `Account`s, one per role (Client / Tailor). The Pinia auth store persists `{ token, person, activeAccountId }`. Backend needs:
 
 - `Person` entity: `id`, `email`, `passwordHash`, `identity` (legal name, DOB, NIN, selfie, phone, address) shared across the Person's accounts.
-- `Account` entity belongs-to Person: `id`, `role` (client | creator), `userProfileId` (FK to the role-specific profile record), `kycTier`, `kycStatus`, `bvn?`, `businessAddress?`, `createdAt`. Unique constraint: one account per (person, role).
+- `Account` entity belongs-to Person: `id`, `role` (client | tailor), `userProfileId` (FK to the role-specific profile record), `kycTier`, `kycStatus`, `bvn?`, `businessAddress?`, `createdAt`. Unique constraint: one account per (person, role).
 - `POST /auth/login` returns `{ token, person: { id, email, identity, accounts[], primaryAccountId }, activeAccountId }`. `activeAccountId` should default to the role-matching account for the email used, then primary.
 - `POST /auth/accounts` to link a second account for the same Person, accepts the new role's draft profile, returns the appended `Account`.
 - `POST /auth/switch-account` (or stash `activeAccountId` in the JWT claim and rotate the token) so subsequent API calls scope to the right role-data partition. Most existing endpoints (orders, jobs, listings, follows, measurements) should accept the token and resolve "me" from the active account.
@@ -595,7 +595,7 @@ Mock implementation: `src/services/api/kyc.ts` auto-flips submissions to "verifi
 - Provider integrations (Smile ID, VerifyMe, or Dojah are common in NG):
   - **NIN lookup**, validates 11-digit NIN against NIMC, returns identity record for biometric match.
   - **Selfie liveness**, Smile ID Smart Selfie or equivalent, anti-spoofing.
-  - **BVN lookup**, validates 11-digit BVN against NIBSS, returns the bank-of-record details. Required for Creator payouts.
+  - **BVN lookup**, validates 11-digit BVN against NIBSS, returns the bank-of-record details. Required for Tailor payouts.
 - `POST /kyc/tier1` body: `{ legalName, dateOfBirth, nin, phone, selfiePhotoId }`. Returns `{ status: 'pending' | 'rejected', rejectionReason? }`. Async webhook flips to `verified` when provider confirms.
 - `POST /kyc/tier2` body: `{ bvn, businessAddress | addressLine1+city+state }`. Same flow.
 - `GET /kyc/status` returns `{ tier, status, submittedAt, verifiedAt, rejectionReason }` for the active account.
@@ -608,26 +608,26 @@ Mock implementation: `src/services/api/kyc.ts` auto-flips submissions to "verifi
 
 Frontend gates these client-side; server must enforce too:
 
-- `POST /bids` should reject if the active Creator account `kycTier < 1`.
+- `POST /bids` should reject if the active Tailor account `kycTier < 1`.
 - `POST /orders` should reject if the active Client account `kycTier < 1` AND `price > ₦50,000`.
-- `POST /payouts` (item #19) should reject if active Creator account `kycTier < 2`.
+- `POST /payouts` (item #19) should reject if active Tailor account `kycTier < 2`.
 
 Surface the failing gate in the error response so the client can open the KYC gate modal with the right tier requirement.
 
 ### 19. Payouts
 
-`/creator/payouts` shows available balance + a withdraw form gated by Tier 2 KYC. Backend needs:
+`/tailor/payouts` shows available balance + a withdraw form gated by Tier 2 KYC. Backend needs:
 
-- `GET /creator/balance` returns `{ available, pendingHold, lifetimeEarnings, currency }`. "Available" = net of platform fee, refunds, and pending escrow holds.
-- `GET /creator/payouts?limit=&cursor=` paginated payout history.
-- `POST /creator/payouts` body: `{ amount }`. Bank account is read from the BVN linkage, not user-supplied. Returns `{ id, status: 'queued' }`; webhook updates to `paid` / `failed`.
+- `GET /tailor/balance` returns `{ available, pendingHold, lifetimeEarnings, currency }`. "Available" = net of platform fee, refunds, and pending escrow holds.
+- `GET /tailor/payouts?limit=&cursor=` paginated payout history.
+- `POST /tailor/payouts` body: `{ amount }`. Bank account is read from the BVN linkage, not user-supplied. Returns `{ id, status: 'queued' }`; webhook updates to `paid` / `failed`.
 - Disbursement integration with Paystack Transfers, Flutterwave Transfers, or NIBSS NIP.
 - Fee model: 1.5% above ₦50,000 (matches the inline copy in the withdraw sheet) is a placeholder; backend owns the canonical fee schedule.
 - Daily / monthly payout caps tied to KYC tier.
 
 ### 20. Verified badge projection
 
-The public Creator profile (`/creators/:id`) shows a "Verified" / "Pro Verified" badge from `Creator.verifiedTier`. Backend should project the account-level KYC tier onto the public Creator resource (don't leak the full AccountKyc shape). Recompute when KYC status changes.
+The public Tailor profile (`/tailors/:id`) shows a "Verified" / "Pro Verified" badge from `Tailor.verifiedTier`. Backend should project the account-level KYC tier onto the public Tailor resource (don't leak the full AccountKyc shape). Recompute when KYC status changes.
 
 ---
 
@@ -635,7 +635,7 @@ The public Creator profile (`/creators/:id`) shows a "Verified" / "Pro Verified"
 
 ### 21. Seller storefront endpoints
 
-Seller is a **third first-class role** (not a Creator sub-type). A single Person can hold any combination of Client / Creator / Seller `Account` rows. Frontend is wired against alova Methods at the URLs below — `src/services/api/sellers.ts` is the canonical shape. Server should publish a public `Seller` resource (the storefront identity) without leaking the underlying account / KYC structure.
+Seller is a **third first-class role** (not a Tailor sub-type). A single Person can hold any combination of Client / Tailor / Seller `Account` rows. Frontend is wired against alova Methods at the URLs below — `src/services/api/sellers.ts` is the canonical shape. Server should publish a public `Seller` resource (the storefront identity) without leaking the underlying account / KYC structure.
 
 | Endpoint                                                | Purpose                           | Notes                                                                                                  |
 | ------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -681,9 +681,9 @@ Reuses the existing `MarketplaceOrder` + `MarketplaceOrderLine` shape (no separa
 
 ---
 
-### 23. Seller payouts (separate from creator payouts)
+### 23. Seller payouts (separate from tailor payouts)
 
-Mirrors the creator payout mechanic but earnings come from completed marketplace orders, not job milestones.
+Mirrors the tailor payout mechanic but earnings come from completed marketplace orders, not job milestones.
 
 | Endpoint                  | Purpose             | Notes                                                                                                                     |
 | ------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -691,11 +691,11 @@ Mirrors the creator payout mechanic but earnings come from completed marketplace
 | `GET /me/seller/payouts`  | Withdrawal history  | Paginated `SellerWithdrawal[]`: `{ id, amount, fee, status, requestedAt, settledAt?, reference? }`                        |
 | `POST /me/seller/payouts` | Request withdrawal  | Body: `{ amount: number }`. Reject if `amount > available`, if KYC tier < T2, or if amount below floor (currently ₦5,000) |
 
-**KYC gate:** Tier 2 required to request a payout (matches existing creator payout gate — see item #18).
+**KYC gate:** Tier 2 required to request a payout (matches existing tailor payout gate — see item #18).
 
-**Disbursement:** Same provider story as creator payouts (item #19) — Paystack Transfers / NIBSS NIP / Flutterwave Transfers.
+**Disbursement:** Same provider story as tailor payouts (item #19) — Paystack Transfers / NIBSS NIP / Flutterwave Transfers.
 
-**Fees:** Backend owns canonical fee schedule. Frontend currently shows the same 1.5% > ₦50,000 placeholder as creator payouts.
+**Fees:** Backend owns canonical fee schedule. Frontend currently shows the same 1.5% > ₦50,000 placeholder as tailor payouts.
 
 ---
 
@@ -705,23 +705,23 @@ Seller has its own gem ladder (stall / vendor / merchant / premier — see `Sell
 
 ---
 
-### 25. Creator payout endpoints (parity with seller)
+### 25. Tailor payout endpoints (parity with seller)
 
-Mirrors the seller payout shape (see #23) so the `/creator/payouts` page, the Creator home "PAYABLE" tile and the profile earnings strip read the same numbers. Frontend is wired against alova Methods in `src/services/api/creator-payouts.ts`.
+Mirrors the seller payout shape (see #23) so the `/tailor/payouts` page, the Tailor home "PAYABLE" tile and the profile earnings strip read the same numbers. Frontend is wired against alova Methods in `src/services/api/tailor-payouts.ts`.
 
 | Endpoint                   | Purpose              | Notes                                                                                                                                                                                                |
 | -------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /me/creator/balance`  | Available + clearing | Returns `{ available: number, pendingClearance: number, lifetime: number, currency: 'NGN' }`. `available` = lifetime − paid withdrawals; `pendingClearance` = total of active orders still in flight |
-| `GET /me/creator/payouts`  | Withdrawal history   | Paginated `CreatorWithdrawal[]`: `{ id, amount, bankSummary, status: 'pending'\|'paid'\|'failed', requestedAt, paidAt?, failureReason? }`                                                            |
-| `POST /me/creator/payouts` | Request withdrawal   | Body: `{ amount: number }`. Reject if `amount > available`, KYC tier < T2, or below floor (₦5,000)                                                                                                   |
+| `GET /me/tailor/balance`  | Available + clearing | Returns `{ available: number, pendingClearance: number, lifetime: number, currency: 'NGN' }`. `available` = lifetime − paid withdrawals; `pendingClearance` = total of active orders still in flight |
+| `GET /me/tailor/payouts`  | Withdrawal history   | Paginated `TailorWithdrawal[]`: `{ id, amount, bankSummary, status: 'pending'\|'paid'\|'failed', requestedAt, paidAt?, failureReason? }`                                                            |
+| `POST /me/tailor/payouts` | Request withdrawal   | Body: `{ amount: number }`. Reject if `amount > available`, KYC tier < T2, or below floor (₦5,000)                                                                                                   |
 
 **KYC gate:** Tier 2 required to request a payout (same as seller — item #18).
 
 **Earnings derivation (server-side):**
 
-- `lifetime` = `SUM(order.price)` for orders where `creatorId = me AND status = 'completed'`.
-- `pendingClearance` = `SUM(order.price)` for orders where `creatorId = me AND status = 'active'` (clear on delivery).
-- `available` = `lifetime - SUM(creator_withdrawals.amount WHERE status = 'paid')`.
+- `lifetime` = `SUM(order.price)` for orders where `tailorId = me AND status = 'completed'`.
+- `pendingClearance` = `SUM(order.price)` for orders where `tailorId = me AND status = 'active'` (clear on delivery).
+- `available` = `lifetime - SUM(tailor_withdrawals.amount WHERE status = 'paid')`.
 
 **Disbursement:** Same provider story as item #19 — Paystack Transfers / NIBSS NIP / Flutterwave Transfers. Until landed, the page shows zeros and the withdraw button is disabled (`:disabled="available <= 0"`), which is the expected empty state.
 
@@ -733,11 +733,11 @@ Mirrors the seller payout shape (see #23) so the `/creator/payouts` page, the Cr
 
 Curators ingest designs into the public discovery library — they don't transact. The role is **admin-provisioned only**: it is NOT in the public sign-up flow (`/auth/register`) and NOT in the self-link UI (`linkableRoles` excludes it in `src/stores/auth.ts`).
 
-- Extend role vocabulary (see #2): `Rule::in(['client', 'creator', 'seller', 'curator'])`.
+- Extend role vocabulary (see #2): `Rule::in(['client', 'tailor', 'seller', 'curator'])`.
 - Reject `role = 'curator'` on `POST /auth/register`.
 - New endpoint `POST /admin/users` provisions any role from the admin dashboard — see #29 below.
 
-The `Curator` shape (see `src/types/domain.ts`) is intentionally tiny: `submissionsCount` + `approvedCount`. Identity / KYC reuses the multi-account model — a single Person may hold a curator account alongside client/creator/seller.
+The `Curator` shape (see `src/types/domain.ts`) is intentionally tiny: `submissionsCount` + `approvedCount`. Identity / KYC reuses the multi-account model — a single Person may hold a curator account alongside client/tailor/seller.
 
 ---
 
@@ -762,7 +762,7 @@ The submit form, library page, and submission detail bind against alova Methods 
 
 ### 28. Fashion designer registry
 
-Designers are attribution metadata for curator submissions — they are NOT Itta platform users. Distinct from `Creator` (tailors) and `Seller` (vendors).
+Designers are attribution metadata for curator submissions — they are NOT Itta platform users. Distinct from `Tailor` (tailors) and `Seller` (vendors).
 
 | Endpoint                         | Purpose                               | Notes                                                                         |
 | -------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------- |
@@ -804,11 +804,11 @@ The frontend now writes a single `targetGender: 'female' | 'male' | 'unisex'` fi
 
 | Endpoint            | Purpose                             | Notes                                                                                                                                              |
 | ------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /admin/users` | Provision a new account of any role | Body: `{ name, email, role: 'client'\|'creator'\|'seller'\|'curator', location?, notes? }`. Returns `AdminUser`. Sends a temporary-password email. |
+| `POST /admin/users` | Provision a new account of any role | Body: `{ name, email, role: 'client'\|'tailor'\|'seller'\|'curator', location?, notes? }`. Returns `AdminUser`. Sends a temporary-password email. |
 
 This is the only way a `curator` row gets created. The admin UI is at `/admin/users/new`; the role picker exposes all four roles. Backend should:
 
-- Validate role against the same enum used everywhere (`'client' | 'creator' | 'seller' | 'curator'`).
+- Validate role against the same enum used everywhere (`'client' | 'tailor' | 'seller' | 'curator'`).
 - Generate a strong temporary password, store hashed, email the cleartext to the user with a "must change on first login" flag.
 - Require `users.manage` permission (already gated in the admin store).
 - Audit-log the creation with the admin actor + role.

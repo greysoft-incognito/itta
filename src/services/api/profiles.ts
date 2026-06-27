@@ -11,7 +11,7 @@ export interface ProfileSummary {
   name: string;
   location: string | null;
   onboardingCompleted: boolean;
-  // creator-only
+  // tailor-only
   specialisms?: string[];
   bio?: string | null;
   startingPrice?: number | null;
@@ -39,9 +39,9 @@ export interface LinkProfilePayload {
 export interface UpdateProfilePayload {
   name?: string;
   location?: string;
-  // creator-only
+  // tailor-only
   specialisms?: string[];
-  creatorType?: 'creator' | 'designer' | 'seller' | 'stylist' | 'fabric-vendor';
+  tailorType?: 'tailor' | 'designer' | 'seller' | 'stylist' | 'fabric-vendor';
   bio?: string;
   startingPrice?: number;
   // client-only

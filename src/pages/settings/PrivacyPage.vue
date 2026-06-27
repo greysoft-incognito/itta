@@ -21,7 +21,7 @@ async function loadBlocked() {
 
 async function unblock(account: BlockedAccount) {
   try {
-    if (account.creatorId) await blocksApi.unblockCreator(account.creatorId);
+    if (account.tailorId) await blocksApi.unblockTailor(account.tailorId);
     else await blocksApi.unblockClient(account.userId);
     blocked.value = blocked.value.filter((b) => b.id !== account.id);
     ui.toast(`Unblocked ${account.name}`, 'success');

@@ -64,11 +64,11 @@ const activeRentals = computed(() => rentalsStore.totalActive);
 // trending designs and the sew-post preview return bare arrays. Each `send`
 // is captured so pull-to-refresh can re-fire them all in parallel.
 const {
-  data: creatorsRes,
-  loading: loadingCreators,
-  send: refreshCreators,
+  data: tailorsRes,
+  loading: loadingTailors,
+  send: refreshTailors,
 } = useRequest(() => tailorsApi.list({ filter: 'top', perPage: 12 }), { immediate: true });
-const tailors = computed(() => creatorsRes.value?.data ?? []);
+const tailors = computed(() => tailorsRes.value?.data ?? []);
 
 const {
   data: trendingRes,
@@ -131,7 +131,7 @@ const shortlistCount = computed(() => shortlistedRes.value?.length ?? 0);
 // PullToRefresh wrapper awaits this and holds the loader visible until done.
 async function refreshAll(): Promise<void> {
   await Promise.allSettled([
-    refreshCreators(),
+    refreshTailors(),
     refreshTrending(),
     refreshFabrics(),
     refreshSewPosts(),
@@ -150,7 +150,7 @@ const measurementsMissing = computed(() => {
   return Math.max(0, ZONES.length - Object.values(p.values).filter((v) => v != null).length);
 });
 
-function goToCreator(id: string) {
+function goToTailor(id: string) {
   void router.push(`/tailors/${id}`);
 }
 function goToDesign(d: Design) {
@@ -358,7 +358,7 @@ function switchTab(key: string) {
 
         <!-- Latest activity peek: filtered to incoming/meaningful events
              (bids, orders, milestones, reviews). Self-actions like
-             design-saved and creator-followed never appear here —
+             design-saved and tailor-followed never appear here —
              they live on the full /client/activity timeline only.
              Hidden when no qualifying events. Sits between the
              marketing cluster and the discovery rails so the home
@@ -367,8 +367,8 @@ function switchTab(key: string) {
 
         <HomeTailorsRail
           :tailors="tailors"
-          :loading="loadingCreators"
-          @select="goToCreator"
+          :loading="loadingTailors"
+          @select="goToTailor"
         />
 
         <HomeDesignsRail

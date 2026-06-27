@@ -38,16 +38,16 @@ Method with the **appropriate** Alova client hook — never `await alova.Get(...
 ad hoc in a component when a hook fits.
 
 ```ts
-// src/services/api/creators.ts
+// src/services/api/designs.ts
 import { alova } from '@/services/alova';
 import type { ApiResponse } from '@/services/alova';
-import type { Creator } from '@/types/domain';
+import type { Design } from '@/types/domain';
 
-export const creatorsApi = {
+export const designsApi = {
   // Method factory — no request fires until a hook/await uses it.
-  detail: (id: string) => alova.Get<ApiResponse<Creator>>(`/creators/${id}`),
+  detail: (id: string) => alova.Get<ApiResponse<Design>>(`/designs/${id}`),
   list: (params: { page: number; perPage: number }) =>
-    alova.Get<ApiResponse<Creator[]>>('/creators', { params }),
+    alova.Get<ApiResponse<Design[]>>('/designs', { params }),
 };
 ```
 

@@ -1,6 +1,6 @@
 // Order deadline-extension flow, wired to itta-api via Alova.
 //
-// The assigned creator requests an extension (one pending at a time); the client
+// The assigned tailor requests an extension (one pending at a time); the client
 // approves or denies it. Each backend route returns the full updated order
 // (the promised date / hard stop shift happens server-side), so callers adopt
 // the returned order directly.

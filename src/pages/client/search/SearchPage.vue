@@ -100,7 +100,7 @@ const counts = computed(() => ({
   posts: posts.value.length,
 }));
 
-function goToCreator(id: string) {
+function goToTailor(id: string) {
   void router.push(`/tailors/${id}`);
 }
 function goToDesign(id: string) {
@@ -179,7 +179,7 @@ const tabs = [
           :key="f.id"
           :tailor="f"
           class="!w-full"
-          @click="goToCreator(f.id)"
+          @click="goToTailor(f.id)"
         />
       </div>
     </section>

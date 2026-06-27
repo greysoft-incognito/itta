@@ -97,7 +97,7 @@ export function discoveryInputFor(f: Tailor): DiscoveryInput {
 }
 
 // Tailor ranking/filtering for discovery now happens server-side
-// (`GET /tailors?filter=top`), so the former `rankCreators`/`filterDiscoverable`
+// (`GET /tailors?filter=top`), so the former `rankTailors`/`filterDiscoverable`
 // client helpers were removed — paginated clients can't re-rank a single page.
 
 // ─── Bid eligibility ─────────────────────────────────────────────────────────
@@ -109,7 +109,7 @@ export interface EligibilityResult {
 }
 
 /** Resolve whether `tailor` may place a bid on `post`. */
-export function creatorEligibility(tailor: Tailor, post: SewPost): EligibilityResult {
+export function tailorEligibility(tailor: Tailor, post: SewPost): EligibilityResult {
   // ─ System gates (always apply) ─
   const rel = tailor.reliabilityScore ?? 70;
   if (rel < 50 && post.budget.kind === 'fixed' && (post.budget.amount ?? 0) >= 100_000) {

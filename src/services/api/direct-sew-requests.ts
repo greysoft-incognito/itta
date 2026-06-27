@@ -1,5 +1,5 @@
-// Direct sew requests — the client-side counterpart to the creator inbox: a
-// client commissions a specific creator directly (vs. the public bid-on sew
+// Direct sew requests — the client-side counterpart to the tailor inbox: a
+// client commissions a specific tailor directly (vs. the public bid-on sew
 // posts). Wired to itta-api (DirectSewRequestController) via Alova.
 
 import { alova } from '@/services/alova';
@@ -7,7 +7,7 @@ import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
 import type { SewRequest, DesignReference, FabricHandling, BudgetSpec } from '@/types/domain';
 
 export interface CreateDirectSewRequestInput {
-  creatorId: string;
+  tailorId: string;
   designReference: DesignReference;
   measurementProfileId?: string | null;
   fabricHandling: FabricHandling;

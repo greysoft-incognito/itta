@@ -6,7 +6,7 @@ export interface DesignFilters {
   category?: string;
   tag?: string;
   userId?: string;
-  creatorId?: string;
+  tailorId?: string;
   catalogId?: string;
   search?: string;
   location?: string;
@@ -38,21 +38,21 @@ export interface CreateDesignInput {
 export const designsApi = {
   // GET /designs — index. Filters pass through as query params. The backend
   // `index` reads `category` (audience match, `kids` special-cased), `tag`,
-  // `userId`/`creatorId`, `catalogId`, `search` (full-text on
+  // `userId`/`tailorId`, `catalogId`, `search` (full-text on
   // title/description/category/tag), `location`, and `isBookmarked` (limits to
   // the auth user's liked designs). Result is paginated server-side; `data` is
   // the design array. Paginated — drive with `usePagination`.
   list: (filters: DesignFilters & PageParams = {}) =>
     alova.Get<Paginated<Design>>('/designs', { params: filters, hitSource: 'designs:mutate' }),
 
-  // POST /designs — DesignController.create (creator-gated). JSON body of URLs.
+  // POST /designs — DesignController.create (tailor-gated). JSON body of URLs.
   create: (input: CreateDesignInput) =>
     alova.Post<Design, ApiResponse<Design>>('/designs', input, {
       name: 'designs:mutate',
       transform: (res) => res.data,
     }),
 
-  // PUT /designs/:design — DesignController.update (creator-gated, partial).
+  // PUT /designs/:design — DesignController.update (tailor-gated, partial).
   update: (id: string, input: Partial<CreateDesignInput>) =>
     alova.Put<Design, ApiResponse<Design>>(`/designs/${id}`, input, {
       name: 'designs:mutate',
@@ -74,7 +74,7 @@ export const designsApi = {
     }),
 
   // GET /designs/:design/related — DesignController.related (designs sharing a
-  // catalog/creator, then most engaging).
+  // catalog/tailor, then most engaging).
   related: (id: string) =>
     alova.Get<Design[], ApiResponse<Design[]>>(`/designs/${id}/related`, {
       transform: (res) => res.data,

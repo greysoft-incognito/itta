@@ -2,7 +2,7 @@
 // (a buyer purchase). From the seller's perspective the same record is the
 // thing they need to fulfil (mark preparing → shipped → delivered).
 //
-// Backend status: endpoints not landed. Mirrors shape from creator-side
+// Backend status: endpoints not landed. Mirrors shape from tailor-side
 // ordersApi.
 
 import { alova } from '@/services/alova';

@@ -12,7 +12,7 @@ import type {
 
 // ─── Tier ladders ────────────────────────────────────────────────────────────
 // XP floor = monotonic unlock (never lost). Gates = current maintenance requirements
-// (creator tiers are losable, drop below a gate and you fall a tier).
+// (tailor tiers are losable, drop below a gate and you fall a tier).
 
 export const TIER_DEFS: TierDef[] = [
   // Client gem ladder (loyalty / buyer-trust), sticky.
@@ -37,10 +37,10 @@ export const TIER_DEFS: TierDef[] = [
   },
 
   // Tailor craft ladder (maker reputation), composite-gated, losable.
-  { key: 'apprentice', role: 'creator', order: 0, label: 'Apprentice', xpFloor: 0, tone: 'navy' },
+  { key: 'apprentice', role: 'tailor', order: 0, label: 'Apprentice', xpFloor: 0, tone: 'navy' },
   {
-    key: 'creator',
-    role: 'creator',
+    key: 'tailor',
+    role: 'tailor',
     order: 1,
     label: 'Tailor',
     xpFloor: 500,
@@ -49,7 +49,7 @@ export const TIER_DEFS: TierDef[] = [
   },
   {
     key: 'master',
-    role: 'creator',
+    role: 'tailor',
     order: 2,
     label: 'Master',
     xpFloor: 2000,
@@ -58,7 +58,7 @@ export const TIER_DEFS: TierDef[] = [
   },
   {
     key: 'couturier',
-    role: 'creator',
+    role: 'tailor',
     order: 3,
     label: 'Couturier',
     xpFloor: 6000,
@@ -67,7 +67,7 @@ export const TIER_DEFS: TierDef[] = [
   },
   {
     key: 'atelier',
-    role: 'creator',
+    role: 'tailor',
     order: 4,
     label: 'Atelier',
     xpFloor: 15000,
@@ -139,8 +139,8 @@ export const QUEST_DEFS: QuestDef[] = [
     id: 'sw-d-explore',
     role: 'client',
     cadence: 'daily',
-    title: 'Check out a creator',
-    event: 'creator-viewed',
+    title: 'Check out a tailor',
+    event: 'tailor-viewed',
     target: 1,
     coinReward: 10,
   },
@@ -206,8 +206,8 @@ export const QUEST_DEFS: QuestDef[] = [
     id: 'sw-m-follow3',
     role: 'client',
     cadence: 'milestone',
-    title: 'Follow 3 creators',
-    event: 'creator-followed',
+    title: 'Follow 3 tailors',
+    event: 'tailor-followed',
     target: 3,
     coinReward: 40,
   },
@@ -215,7 +215,7 @@ export const QUEST_DEFS: QuestDef[] = [
   // Tailor, daily
   {
     id: 'fx-d-respond',
-    role: 'creator',
+    role: 'tailor',
     cadence: 'daily',
     title: 'Respond to a request',
     event: 'request-responded',
@@ -224,7 +224,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-d-milestone',
-    role: 'creator',
+    role: 'tailor',
     cadence: 'daily',
     title: 'Update a job milestone',
     event: 'milestone-updated',
@@ -233,7 +233,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-d-bid',
-    role: 'creator',
+    role: 'tailor',
     cadence: 'daily',
     title: 'Place a bid',
     event: 'bid-placed',
@@ -243,7 +243,7 @@ export const QUEST_DEFS: QuestDef[] = [
   // Tailor, weekly
   {
     id: 'fx-w-complete',
-    role: 'creator',
+    role: 'tailor',
     cadence: 'weekly',
     title: 'Complete 3 orders',
     event: 'order-completed',
@@ -252,7 +252,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-w-bids',
-    role: 'creator',
+    role: 'tailor',
     cadence: 'weekly',
     title: 'Place 3 bids',
     event: 'bid-placed',
@@ -261,7 +261,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-w-reply',
-    role: 'creator',
+    role: 'tailor',
     cadence: 'weekly',
     title: 'Reply to a review',
     event: 'review-replied',
@@ -270,7 +270,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-w-5star',
-    role: 'creator',
+    role: 'tailor',
     cadence: 'weekly',
     title: 'Earn a 5★ review',
     event: 'five-star-received',
@@ -280,7 +280,7 @@ export const QUEST_DEFS: QuestDef[] = [
   // Tailor, milestones
   {
     id: 'fx-m-portfolio',
-    role: 'creator',
+    role: 'tailor',
     cadence: 'milestone',
     title: 'Publish your portfolio',
     event: 'portfolio-published',
@@ -290,7 +290,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-m-catalog',
-    role: 'creator',
+    role: 'tailor',
     cadence: 'milestone',
     title: 'Create your first catalog',
     event: 'catalog-created',
@@ -300,7 +300,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-m-10',
-    role: 'creator',
+    role: 'tailor',
     cadence: 'milestone',
     title: 'Complete 10 orders',
     event: 'order-completed',
@@ -309,7 +309,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-m-50',
-    role: 'creator',
+    role: 'tailor',
     cadence: 'milestone',
     title: 'Complete 50 orders',
     event: 'order-completed',
@@ -318,7 +318,7 @@ export const QUEST_DEFS: QuestDef[] = [
   },
   {
     id: 'fx-m-100',
-    role: 'creator',
+    role: 'tailor',
     cadence: 'milestone',
     title: 'Complete 100 orders',
     event: 'order-completed',
@@ -336,7 +336,7 @@ export function questDefsFor(role: UserRole): QuestDef[] {
 export const COIN_RULES = {
   dailyOpenBase: 5, // × streak multiplier, once/day, capped
   dailyCap: 300, // max coins/day from capped (grindable) sources
-  onTimeDelivery: 50, // creator, order-completed w/ meta.onTime
+  onTimeDelivery: 50, // tailor, order-completed w/ meta.onTime
   earlyDeliveryBonus: 25, // extra if meta.early
   referralSignup: 50, // pending grant on referee signup
   referralConvert: 200, // on referee's first paid order
@@ -381,7 +381,7 @@ export const DEMO_SEED: Record<UserRole, DemoSeed> = {
       rating: 0,
     },
   },
-  creator: {
+  tailor: {
     coins: 320,
     xp: 2300, // ≥ Master floor (2000), gates met below
     streakCurrent: 5,

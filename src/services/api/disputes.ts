@@ -1,4 +1,4 @@
-// Dispute service. Replaces direct client/creator messaging with an
+// Dispute service. Replaces direct client/tailor messaging with an
 // admin-mediated thread served by the backend `DisputeController`.
 
 import { alova } from '@/services/alova';

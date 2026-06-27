@@ -44,7 +44,7 @@ export const STORE_CATALOG: StoreItem[] = [
     description: '24h higher placement in marketplace + discover rails.',
     price: 150,
     icon: 'sparkle',
-    role: 'creator',
+    role: 'tailor',
     available: true,
   },
 

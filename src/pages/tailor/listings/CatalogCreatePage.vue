@@ -34,7 +34,7 @@ const { loading, send, onSuccess, onError } = useRequest(
 
 onSuccess(({ data: created }) => {
   track('catalog-created', {
-    forRole: 'creator',
+    forRole: 'tailor',
     key: `cat-${created.id}`,
   });
   ui.toast('Catalog created', 'success');

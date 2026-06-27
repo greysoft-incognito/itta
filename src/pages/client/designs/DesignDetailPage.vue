@@ -28,7 +28,7 @@ import { useUiStore } from '@/stores/ui';
 import { useRecentDesignsStore } from '@/stores/recent-designs';
 import { formatNaira } from '@/utils/format';
 import { copyToClipboard } from '@/utils/clipboard';
-import { enkayCreator, findEnkayDesign } from '@/data/enkay-stub';
+import { enkayTailor, findEnkayDesign } from '@/data/enkay-stub';
 import { designImageFor } from '@/utils/images';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 import type { Design, Tailor } from '@/types/domain';
@@ -112,12 +112,12 @@ watch(
     // Resolve the tailor by the design's owner handle. EnKay is a local
     // stub so the API can't resolve him — substitute the local Tailor
     // record. Otherwise best-effort: chip is v-if-gated.
-    if (d.creatorId === enkayCreator.id) {
-      tailor.value = enkayCreator;
+    if (d.tailorId === enkayTailor.id) {
+      tailor.value = enkayTailor;
     } else {
       try {
-        tailor.value = d.creatorUsername
-          ? await tailorsApi.detailByHandle(d.creatorUsername)
+        tailor.value = d.tailorUsername
+          ? await tailorsApi.detailByHandle(d.tailorUsername)
           : null;
       } catch {
         tailor.value = null;
@@ -167,10 +167,10 @@ function requestThis() {
   void router.push({
     path: '/client/sew-request',
     // `tailor` is the tailor's handle (the flow resolves it); pre-select this design.
-    query: { tailor: design.value.creatorUsername, design: design.value.id },
+    query: { tailor: design.value.tailorUsername, design: design.value.id },
   });
 }
-function viewCreator() {
+function viewTailor() {
   const c = tailor.value;
   if (!c) return;
   void router.push(c.username ? `/tailors/@${c.username}` : `/tailors/${c.id}`);
@@ -271,7 +271,7 @@ function viewCreator() {
 
     <!-- Tailor card -->
     <section v-if="tailor" class="px-5 py-4 border-t border-line bg-white">
-      <button type="button" class="flex items-center gap-3 w-full text-left" @click="viewCreator">
+      <button type="button" class="flex items-center gap-3 w-full text-left" @click="viewTailor">
         <AppAvatar :src="tailor.avatarUrl" :name="tailor.name" size="md" tone="navy" />
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-1.5">

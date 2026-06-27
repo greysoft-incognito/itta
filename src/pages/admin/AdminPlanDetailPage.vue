@@ -57,8 +57,8 @@ const form = reactive<{
   code: string;
   name: string;
   description: string;
-  audience: 'client' | 'creator';
-  entitlementPlan: 'itta_plus' | 'creator_pro';
+  audience: 'client' | 'tailor';
+  entitlementPlan: 'itta_plus' | 'tailor_pro';
   amount: number;
   interval: 'monthly' | 'quarterly' | 'yearly';
   status: 'active' | 'inactive';
@@ -253,7 +253,7 @@ function confirmDelete(): void {
               class="bg-white border border-line rounded-btn px-3 py-2 text-sm"
             >
               <option value="itta_plus">itta_plus</option>
-              <option value="creator_pro">creator_pro</option>
+              <option value="tailor_pro">tailor_pro</option>
             </select>
           </label>
           <label class="grid gap-1 text-sm">

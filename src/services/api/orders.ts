@@ -18,7 +18,7 @@ export interface AdvanceMilestoneInput {
 }
 
 export const ordersApi = {
-  // Orders the authenticated user participates in (as client or creator).
+  // Orders the authenticated user participates in (as client or tailor).
   // The backend scopes by role; an optional `status` filter is supported.
   // Paginated — drive with `usePagination`.
   list: (params: { status?: OrderStatus } & PageParams = {}) =>
@@ -35,7 +35,7 @@ export const ordersApi = {
       name: 'orders:mutate',
       transform: (res) => res.data,
     }),
-  // PATCH /orders/:job/milestones — OrderController.advance (creator completes the
+  // PATCH /orders/:job/milestones — OrderController.advance (tailor completes the
   // next milestone with an optional note + progress photo media ids).
   advance: (orderId: string, input: AdvanceMilestoneInput) =>
     alova.Patch<Order, ApiResponse<Order>>(`/orders/${orderId}/milestones`, input, {

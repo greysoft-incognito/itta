@@ -24,18 +24,18 @@ const orderedImages: string[] = Object.keys(moduleMap)
 const ENKAY_ID = 'demo-enkay-1';
 const ENKAY_CATALOG_ID = 'demo-enkay-catalog-1';
 
-export const enkayCreator: Tailor = {
+export const enkayTailor: Tailor = {
   id: ENKAY_ID,
   fashionId: 'ITT-U-ENKAY' as FashionId,
   username: 'enkay',
   name: 'EnKay',
   email: 'enkay@itta.demo.ng',
-  role: 'creator',
+  role: 'tailor',
   avatarUrl: orderedImages[0],
   location: 'Lagos, Nigeria',
   createdAt: '2025-01-15T09:00:00.000Z',
   specialisms: ['Agbada', 'Kaftan', 'Senator'],
-  creatorType: 'designer',
+  tailorType: 'designer',
   bio: "Bespoke menswear with a modern Nigerian sensibility. EnKay's pieces have been worn at over 200 weddings across Lagos and Abuja.",
   rating: 4.9,
   reviewCount: 142,
@@ -52,8 +52,8 @@ export const enkayCreator: Tailor = {
 export const enkayCatalog: Catalog = {
   id: ENKAY_CATALOG_ID,
   fashionId: 'ITT-C-ENKAY1' as FashionId,
-  creatorId: ENKAY_ID,
-  creatorUsername: enkayCreator.username,
+  tailorId: ENKAY_ID,
+  tailorUsername: enkayTailor.username,
   name: "EnKay's Signature Collection",
   visibility: 'public',
   designCount: orderedImages.length,
@@ -96,9 +96,9 @@ export const enkayDesigns: Design[] = orderedImages.map((url, i) => {
     id: `demo-enkay-d${idSuffix}`,
     fashionId: `ITT-D-NK${idSuffix}` as FashionId,
     catalogId: ENKAY_CATALOG_ID,
-    creatorId: ENKAY_ID,
-    creatorUsername: enkayCreator.username,
-    creatorName: enkayCreator.name,
+    tailorId: ENKAY_ID,
+    tailorUsername: enkayTailor.username,
+    tailorName: enkayTailor.name,
     title: TITLES[i] ?? `EnKay Look ${idSuffix}`,
     price: PRICES[i] ?? 80_000,
     rating: 4.7 + (i % 3) * 0.1,

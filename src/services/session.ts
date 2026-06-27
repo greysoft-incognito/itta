@@ -33,10 +33,10 @@ function lightProfile(p: ProfileSummary, email: string): Client | Tailor {
     location: p.location ?? undefined,
     createdAt: new Date().toISOString(),
   };
-  if (p.role === 'creator') {
+  if (p.role === 'tailor') {
     return {
       ...base,
-      role: 'creator',
+      role: 'tailor',
       specialisms: p.specialisms ?? [],
       bio: p.bio ?? undefined,
       rating: p.rating ?? 0,

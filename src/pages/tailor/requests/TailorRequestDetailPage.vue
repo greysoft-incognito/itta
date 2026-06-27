@@ -55,7 +55,7 @@ const working = computed(() => accepting.value || declining.value || replying.va
 
 function trackResponse(itemId: string) {
   track('request-responded', {
-    forRole: 'creator',
+    forRole: 'tailor',
     key: `respond-${itemId}`,
   });
 }

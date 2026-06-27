@@ -23,7 +23,7 @@ const { data: metrics, loading, error } = useRequest(() => adminApi.metrics(), {
             {{ metrics.users.total }}
           </div>
           <div class="text-xs text-ink-3 mt-1">
-            {{ metrics.users.clients }} clients · {{ metrics.users.creators }} tailors
+            {{ metrics.users.clients }} clients · {{ metrics.users.tailors }} tailors
             <span v-if="metrics.users.suspended" class="text-coral">
               · {{ metrics.users.suspended }} suspended</span
             >

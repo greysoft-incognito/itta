@@ -14,7 +14,7 @@ export interface CheckoutItem {
 export interface CheckoutBody {
   items: CheckoutItem[];
   addressId?: string | null;
-  shipToCreatorId?: string | null;
+  shipToTailorId?: string | null;
   sewRequestId?: string | null;
 }
 

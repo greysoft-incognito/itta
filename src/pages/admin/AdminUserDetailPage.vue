@@ -123,10 +123,10 @@ function date(iso: string): string {
             <AdminAvatar :name="user.name" :src="a.avatarUrl" :size="40" />
             <div class="min-w-0">
               <div class="font-semibold text-ink-1 capitalize flex items-center gap-1.5">
-                <i :class="a.type === 'creator' ? 'ri-scissors-cut-line' : 'ri-user-line'" />
+                <i :class="a.type === 'tailor' ? 'ri-scissors-cut-line' : 'ri-user-line'" />
                 {{ a.type }}
               </div>
-              <div v-if="a.type === 'creator'" class="text-[11px] text-ink-3">
+              <div v-if="a.type === 'tailor'" class="text-[11px] text-ink-3">
                 ★ {{ (a.rating ?? 0).toFixed(1)
                 }}<span v-if="a.specialisms?.length"> · {{ a.specialisms.join(', ') }}</span>
               </div>

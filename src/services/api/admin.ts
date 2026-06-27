@@ -70,8 +70,8 @@ export interface AdminPlan {
   code: string;
   name: string;
   description: string | null;
-  audience: 'client' | 'creator';
-  entitlementPlan: 'itta_plus' | 'creator_pro';
+  audience: 'client' | 'tailor';
+  entitlementPlan: 'itta_plus' | 'tailor_pro';
   amount: number;
   currency: string;
   interval: 'monthly' | 'quarterly' | 'yearly';
@@ -87,7 +87,7 @@ export interface AdminFeatureCatalogEntry {
   key: string;
   label: string;
   description: string;
-  audience: 'client' | 'creator';
+  audience: 'client' | 'tailor';
 }
 
 /** Create/update payload — `features`, when present, replaces the plan's feature set. */
@@ -95,8 +95,8 @@ export interface AdminPlanInput {
   code?: string;
   name?: string;
   description?: string | null;
-  audience?: 'client' | 'creator';
-  entitlementPlan?: 'itta_plus' | 'creator_pro';
+  audience?: 'client' | 'tailor';
+  entitlementPlan?: 'itta_plus' | 'tailor_pro';
   amount?: number;
   currency?: string;
   interval?: 'monthly' | 'quarterly' | 'yearly';
@@ -143,7 +143,7 @@ export interface AdminMetrics {
     total: number;
     suspended: number;
     clients: number;
-    creators: number;
+    tailors: number;
   };
   sewOrders: {
     active: number;
@@ -189,7 +189,7 @@ export interface AdminUser {
 }
 
 export interface AdminAccount {
-  type: 'client' | 'creator';
+  type: 'client' | 'tailor';
   id: string;
   avatarUrl: string | null;
   rating?: number;

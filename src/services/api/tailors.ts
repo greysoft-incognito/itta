@@ -1,5 +1,6 @@
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
+import { wirePaths } from '@/services/wire-paths';
 import type { Tailor, Review, PortfolioItem } from '@/types/domain';
 
 export interface TailorFilters {
@@ -7,40 +8,35 @@ export interface TailorFilters {
   search?: string;
   location?: string;
   proOnly?: boolean;
-  /** `'top'` ranks creators server-side for discovery (best-first across pages). */
+  /** `'top'` ranks tailors server-side for discovery (best-first across pages). */
   filter?: 'top';
 }
 
 export const tailorsApi = {
-  // GET /creators — index. Filters pass through as query params. The backend
   // `index` reads `search` (full-text on name) and `filter` (e.g. 'top'); it
   // does NOT filter by `specialism`/`location`/`proOnly`, so those params are
   // forwarded but currently ignored server-side. Paginated — drive with
   // `usePagination`.
   list: (filters: TailorFilters & PageParams = {}) =>
-    alova.Get<Paginated<Tailor>>('/creators', { params: filters }),
+    alova.Get<Paginated<Tailor>>(wirePaths.tailorList, { params: filters }),
 
-  // GET /creators/:creator — show by creator-profile id. Throws 404 on miss.
   detail: (id: string) =>
-    alova.Get<Tailor, ApiResponse<Tailor>>(`/creators/${id}`, {
+    alova.Get<Tailor, ApiResponse<Tailor>>(wirePaths.tailor(id), {
       transform: (res) => res.data,
     }),
 
-  // GET /creators/handle/:handle — show by public username handle.
   detailByHandle: (handle: string) =>
-    alova.Get<Tailor, ApiResponse<Tailor>>(`/creators/handle/${handle}`, {
+    alova.Get<Tailor, ApiResponse<Tailor>>(wirePaths.tailorByHandle(handle), {
       transform: (res) => res.data,
     }),
 
-  // GET /creators/:creator/reviews — ReviewController.forCreator.
   reviews: (id: string) =>
-    alova.Get<Review[], ApiResponse<Review[]>>(`/creators/${id}/reviews`, {
+    alova.Get<Review[], ApiResponse<Review[]>>(wirePaths.tailorReviews(id), {
       transform: (res) => res.data,
     }),
 
-  // GET /creators/:creator/portfolio — PortfolioController.index.
   portfolio: (id: string) =>
-    alova.Get<PortfolioItem[], ApiResponse<PortfolioItem[]>>(`/creators/${id}/portfolio`, {
+    alova.Get<PortfolioItem[], ApiResponse<PortfolioItem[]>>(wirePaths.tailorPortfolio(id), {
       transform: (res) => res.data,
     }),
 

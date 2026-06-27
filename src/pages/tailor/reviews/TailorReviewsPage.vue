@@ -38,7 +38,7 @@ onReplySuccess(({ data: updated }) => {
   if (replyingId.value === updated.id) replyingId.value = null;
   delete replyDrafts.value[updated.id];
   track('review-replied', {
-    forRole: 'creator',
+    forRole: 'tailor',
     key: `reply-${updated.id}`,
   });
   ui.toast('Reply posted', 'success');
@@ -50,7 +50,7 @@ const avgRating = computed(() => {
   if (!reviews.value.length) return 0;
   return reviews.value.reduce((s, r) => s + r.rating, 0) / reviews.value.length;
 });
-const pendingCount = computed(() => reviews.value.filter((r) => !r.creatorReply).length);
+const pendingCount = computed(() => reviews.value.filter((r) => !r.tailorReply).length);
 
 function stars(n: number) {
   return Array.from({ length: 5 }, (_, i) => i < Math.round(n));
@@ -157,9 +157,9 @@ function submitReply(review: Review) {
       <p class="text-[13px] text-ink-2 leading-relaxed">{{ r.body }}</p>
 
       <!-- Existing reply -->
-      <div v-if="r.creatorReply" class="mt-2.5 pl-3 border-l-2 border-gold">
+      <div v-if="r.tailorReply" class="mt-2.5 pl-3 border-l-2 border-gold">
         <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-0.5">YOUR REPLY</div>
-        <p class="text-[12px] text-ink-2 leading-relaxed">{{ r.creatorReply }}</p>
+        <p class="text-[12px] text-ink-2 leading-relaxed">{{ r.tailorReply }}</p>
       </div>
 
       <!-- Reply composer -->

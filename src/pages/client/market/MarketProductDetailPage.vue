@@ -80,11 +80,11 @@ const chosenTailorId = ref<string | null>(null);
 
 // Tailors list for the fabric ship-to sheet; only sent on demand.
 // `tailorsApi.list()` returns `Paginated<Tailor>` — unwrap `.data` for the template.
-const { data: creatorsRes, send: loadCreators } = useRequest(
+const { data: tailorsRes, send: loadTailors } = useRequest(
   () => tailorsApi.list({ perPage: 50 }),
   { immediate: false },
 );
-const tailors = computed(() => creatorsRes.value?.data ?? []);
+const tailors = computed(() => tailorsRes.value?.data ?? []);
 
 // Derive view state once the product resolves.
 watch(
@@ -92,7 +92,7 @@ watch(
   (p) => {
     if (!p) return;
     if (p.variants?.length) chosenVariant.value = p.variants[0].id;
-    if (p.kind === 'fabric') void loadCreators();
+    if (p.kind === 'fabric') void loadTailors();
   },
   { immediate: true },
 );
@@ -200,7 +200,7 @@ function confirmShip() {
   showShipSheet.value = false;
   void runCheckout({
     items: [{ listingId, quantity: quantity.value, variant: variantPayload() }],
-    shipToCreatorId: chosenTailorId.value,
+    shipToTailorId: chosenTailorId.value,
   });
 }
 </script>

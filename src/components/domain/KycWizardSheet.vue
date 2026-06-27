@@ -74,7 +74,7 @@ const step0Valid = computed(() =>
 const step1Valid = computed(() =>
   props.tier === 1
     ? isValidNin(nin.value) && isValidPhone(phone.value)
-    : auth.role === 'creator'
+    : auth.role === 'tailor'
       ? businessAddress.value.trim().length > 4
       : addressLine1.value.trim().length > 2 && city.value.trim().length > 1,
 );
@@ -159,7 +159,7 @@ const stepTitle = computed(() => {
   return (
     [
       'Bank Verification (BVN)',
-      auth.role === 'creator' ? 'Business address' : 'Residential address',
+      auth.role === 'tailor' ? 'Business address' : 'Residential address',
       'Review & submit',
     ][step.value] ?? ''
   );
@@ -217,7 +217,7 @@ const stepTitle = computed(() => {
 
     <!-- Tier 2 · step 1: address -->
     <div v-else-if="props.tier === 2 && step === 1" class="grid gap-3">
-      <template v-if="auth.role === 'creator'">
+      <template v-if="auth.role === 'tailor'">
         <AppInput
           v-model="businessAddress"
           label="Business address"
@@ -273,7 +273,7 @@ const stepTitle = computed(() => {
                 {{ bvn.replace(/(\d{4})(\d{4})(\d{3})/, '$1 $2 $3') }}
               </dd>
             </div>
-            <div v-if="auth.role === 'creator'" class="flex justify-between gap-3">
+            <div v-if="auth.role === 'tailor'" class="flex justify-between gap-3">
               <dt class="text-ink-3">Business</dt>
               <dd class="font-bold text-ink-1 text-right truncate">{{ businessAddress }}</dd>
             </div>

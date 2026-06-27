@@ -1,7 +1,7 @@
 // Itta domain types. Vocabulary is enforced, never substitute synonyms.
 // See concept/ITTA_System_Prompt.md.
 
-export type UserRole = 'client' | 'creator' | 'seller' | 'curator';
+export type UserRole = 'client' | 'tailor' | 'seller' | 'curator';
 
 export type Gender = 'female' | 'male' | 'other';
 
@@ -100,15 +100,15 @@ export interface Client extends UserProfile {
 }
 
 /** What a tailor is, distinct from their `specialisms` (what they make). */
-export type CreatorType = 'creator' | 'designer' | 'seller' | 'stylist' | 'fabric-vendor';
+export type TailorType = 'tailor' | 'designer' | 'seller' | 'stylist' | 'fabric-vendor';
 
 export interface Tailor extends UserProfile {
-  role: 'creator';
+  role: 'tailor';
   /** Public handle for pretty profile URLs (/tailors/@:username). */
   username?: string;
   specialisms: string[];
   /** Predefined tailor type (tailor/designer/seller/…), set at signup/profile. */
-  creatorType?: CreatorType | null;
+  tailorType?: TailorType | null;
   bio?: string;
   rating: number;
   reviewCount: number;
@@ -225,9 +225,9 @@ export interface MediaRef {
 export interface Catalog {
   id: string;
   fashionId: FashionId;
-  creatorId: string;
+  tailorId: string;
   /** Owning tailor's handle (detail endpoints) — links to /tailors/@:username. */
-  creatorUsername?: string;
+  tailorUsername?: string;
   name: string;
   visibility: CatalogVisibility;
   designCount: number;
@@ -251,10 +251,10 @@ export interface Design {
   id: string;
   fashionId: FashionId;
   catalogId: string;
-  creatorId: string;
+  tailorId: string;
   /** Owning tailor's handle (detail endpoints) — links to /tailors/@:username. */
-  creatorUsername?: string;
-  creatorName: string;
+  tailorUsername?: string;
+  tailorName: string;
   title: string;
   price: number;
   rating?: number;
@@ -506,7 +506,7 @@ export interface MarketplaceOrder {
   buyerId: string;
   sellerId: string;
   addressId: string | null;
-  shipToCreatorId: string | null;
+  shipToTailorId: string | null;
   sewRequestId: string | null;
   subtotal: number;
   shippingFee: number;
@@ -547,7 +547,7 @@ export interface DesignReference {
   description?: string;
 }
 
-export type FabricHandling = 'market-purchase' | 'own-fabric' | 'creator-sources';
+export type FabricHandling = 'market-purchase' | 'own-fabric' | 'tailor-sources';
 
 export interface BudgetSpec {
   kind: 'fixed' | 'open';
@@ -558,7 +558,7 @@ export interface SewRequest {
   id: string;
   fashionId: FashionId;
   clientId: string;
-  creatorId: string;
+  tailorId: string;
   designReference: DesignReference;
   measurementProfileId: string;
   fabricHandling: FabricHandling;
@@ -674,7 +674,7 @@ export type DisputeStatus =
   | 'resolved-no-action'
   | 'closed';
 
-export type DisputeParty = 'client' | 'creator' | 'admin';
+export type DisputeParty = 'client' | 'tailor' | 'admin';
 
 export interface DisputeMessage {
   id: string;
@@ -691,7 +691,7 @@ export interface DisputeMessage {
 export interface Dispute {
   id: string;
   orderId: string;
-  openedBy: 'client' | 'creator';
+  openedBy: 'client' | 'tailor';
   openedById: string;
   category: DisputeCategory;
   status: DisputeStatus;
@@ -708,11 +708,11 @@ export interface Order {
   fashionId: FashionId;
   sewRequestId: string;
   clientId: string;
-  creatorId: string;
-  creatorName: string;
-  creatorAvatarInitials: string;
+  tailorId: string;
+  tailorName: string;
+  tailorAvatarInitials: string;
   /** Tailor's avatar URL (server-hydrated); null when unset — fall back to initials. */
-  creatorAvatar?: string | null;
+  tailorAvatar?: string | null;
   title: string;
   price: number;
   status: OrderStatus;
@@ -818,11 +818,11 @@ export interface Bid {
   id: string;
   fashionId: FashionId;
   postId: string;
-  creatorId: string;
-  creatorName: string;
-  creatorRating: number;
-  creatorProSubscriber: boolean;
-  creatorAvatarSwatch: string; // gradient css
+  tailorId: string;
+  tailorName: string;
+  tailorRating: number;
+  tailorProSubscriber: boolean;
+  tailorAvatarSwatch: string; // gradient css
   amount: number;
   estimatedDays: number;
   message: string;
@@ -835,7 +835,7 @@ export interface Bid {
 
 export interface Review {
   id: string;
-  creatorId: string;
+  tailorId: string;
   orderId: string;
   clientName: string;
   clientInitials: string;
@@ -845,14 +845,14 @@ export interface Review {
   /** Garment photos attached to the review (data URLs / URLs). */
   photos?: string[];
   createdAt: string;
-  creatorReply?: string;
+  tailorReply?: string;
 }
 
 // ─── Portfolio item (image card in a Tailor's portfolio) ──────────────────
 
 export interface PortfolioItem {
   id: string;
-  creatorId: string;
+  tailorId: string;
   swatch: string; // gradient or image
   caption?: string;
   garmentTag?: string;
@@ -897,7 +897,7 @@ export type ActivityKind =
   | 'order-accepted'
   | 'order-completed'
   | 'design-saved'
-  | 'creator-followed'
+  | 'tailor-followed'
   | 'post-new-bid'
   | 'review-published';
 
@@ -919,10 +919,10 @@ export interface ActivityEvent {
 /** Client gem ladder (loyalty / buyer-trust). */
 export type ClientTierKey = 'silver' | 'gold' | 'diamond';
 /** Tailor craft ladder (maker reputation). */
-export type CreatorTierKey = 'apprentice' | 'creator' | 'master' | 'couturier' | 'atelier';
+export type TailorTierKey = 'apprentice' | 'tailor' | 'master' | 'couturier' | 'atelier';
 /** Seller retail ladder (storefront reputation). */
 export type SellerTierKey = 'stall' | 'vendor' | 'merchant' | 'premier';
-export type TierKey = ClientTierKey | CreatorTierKey | SellerTierKey;
+export type TierKey = ClientTierKey | TailorTierKey | SellerTierKey;
 
 /** Maintenance gates a tailor must *currently* meet to hold a tier (losable). */
 export interface TierGates {
@@ -947,8 +947,8 @@ export type GamificationEventType =
   | 'app-open'
   | 'design-saved'
   | 'marketplace-viewed'
-  | 'creator-viewed'
-  | 'creator-followed'
+  | 'tailor-viewed'
+  | 'tailor-followed'
   | 'measurement-updated'
   | 'measurement-profile-completed'
   | 'profile-completed'
@@ -1135,7 +1135,7 @@ export interface SupportTicket {
 
 // ─── Moderation: reports + blocks (Phase 7) ──────────────────────────────────
 
-export type ReportTargetType = 'creator' | 'client' | 'sew-post' | 'review';
+export type ReportTargetType = 'tailor' | 'client' | 'sew-post' | 'review';
 export type ReportReason =
   | 'spam'
   | 'inappropriate'
@@ -1166,7 +1166,7 @@ export interface BlockedAccount {
   userId: string;
   name: string;
   /** The blocked account's tailor-profile id, if any. */
-  creatorId: string | null;
+  tailorId: string | null;
   /** The blocked account's client-profile id, if any. */
   clientId: string | null;
   createdAt: string;

@@ -347,14 +347,14 @@ const completedThisMonth = computed(() => 12);
       >
         <header class="flex items-center gap-3 mb-3">
           <AppAvatar
-            :name="j.creatorName"
-            :initials="j.creatorAvatarInitials"
+            :name="j.tailorName"
+            :initials="j.tailorAvatarInitials"
             size="md"
             tone="navy"
           />
           <div class="min-w-0 flex-1">
             <div class="text-sm font-bold text-ink-1 truncate">{{ j.title }}</div>
-            <div class="text-[11px] text-ink-3 mt-0.5">{{ j.fashionId }} · {{ j.creatorName }}</div>
+            <div class="text-[11px] text-ink-3 mt-0.5">{{ j.fashionId }} · {{ j.tailorName }}</div>
           </div>
           <span class="text-sm font-bold font-display text-navy-1">{{
             formatNaira(j.price, { compact: true })

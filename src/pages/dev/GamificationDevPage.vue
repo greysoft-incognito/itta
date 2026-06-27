@@ -25,14 +25,14 @@ const sharedEvents: GamificationEventType[] = ['app-open', 'order-completed'];
 const clientEvents: GamificationEventType[] = [
   'design-saved',
   'marketplace-viewed',
-  'creator-viewed',
-  'creator-followed',
+  'tailor-viewed',
+  'tailor-followed',
   'measurement-profile-completed',
   'profile-completed',
   'order-placed',
   'review-left',
 ];
-const creatorEvents: GamificationEventType[] = [
+const tailorEvents: GamificationEventType[] = [
   'request-responded',
   'milestone-updated',
   'bid-placed',
@@ -45,7 +45,7 @@ const creatorEvents: GamificationEventType[] = [
 
 const eventButtons = computed(() => [
   ...sharedEvents,
-  ...(role.value === 'client' ? clientEvents : creatorEvents),
+  ...(role.value === 'client' ? clientEvents : tailorEvents),
 ]);
 
 function fire(type: GamificationEventType, meta?: Record<string, string | number | boolean>) {
@@ -64,7 +64,7 @@ function applyReliability() {
     <!-- Role + reset -->
     <div class="flex items-center gap-2 mb-4">
       <button
-        v-for="r in ['client', 'creator'] as UserRole[]"
+        v-for="r in ['client', 'tailor'] as UserRole[]"
         :key="r"
         :class="[
           'px-3 py-1.5 rounded-btn text-xs font-bold border',

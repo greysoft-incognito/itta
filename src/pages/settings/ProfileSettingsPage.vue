@@ -33,7 +33,7 @@ const { send: saveProfile } = useRequest(
   { immediate: false },
 );
 
-const isCreator = computed(() => auth.role === 'creator');
+const isTailor = computed(() => auth.role === 'tailor');
 const isClient = computed(() => auth.role === 'client');
 const dirty = ref(false);
 const saving = ref(false);
@@ -62,10 +62,10 @@ const showAllToggleDisabled = computed(() => !gender.value || gender.value === '
 const bio = ref('');
 const startingPrice = ref('');
 const specialismsInput = ref('');
-const creatorType = ref<NonNullable<Tailor['creatorType']> | ''>('');
+const tailorType = ref<NonNullable<Tailor['tailorType']> | ''>('');
 
-const creatorTypes: { key: NonNullable<Tailor['creatorType']>; label: string }[] = [
-  { key: 'creator', label: 'Tailor' },
+const tailorTypes: { key: NonNullable<Tailor['tailorType']>; label: string }[] = [
+  { key: 'tailor', label: 'Tailor' },
   { key: 'designer', label: 'Designer' },
   { key: 'seller', label: 'Seller' },
   { key: 'stylist', label: 'Stylist' },
@@ -82,12 +82,12 @@ onMounted(() => {
     gender.value = c.gender ?? '';
     contentGender.value = c.contentGender ?? 'all';
   }
-  if (isCreator.value) {
+  if (isTailor.value) {
     const f = auth.user as Tailor;
     bio.value = f.bio ?? '';
     startingPrice.value = String(f.startingPrice ?? '');
     specialismsInput.value = f.specialisms.join(', ');
-    creatorType.value = f.creatorType ?? '';
+    tailorType.value = f.tailorType ?? '';
   }
 });
 
@@ -110,9 +110,9 @@ async function save() {
       payload.gender = gender.value || undefined;
       payload.contentGender = contentGender.value;
     }
-    if (isCreator.value) {
+    if (isTailor.value) {
       payload.bio = bio.value;
-      if (creatorType.value) payload.creatorType = creatorType.value;
+      if (tailorType.value) payload.tailorType = tailorType.value;
       const n = Number(startingPrice.value);
       if (n > 0) payload.startingPrice = n;
       payload.specialisms = specialismsInput.value
@@ -143,7 +143,7 @@ async function save() {
 
 const startingPriceHint = computed(() => {
   const n = Number(startingPrice.value);
-  if (!n || !isCreator.value) return '';
+  if (!n || !isTailor.value) return '';
   const f = auth.user as Client | Tailor;
   const tailor = f as Tailor;
   return `Clients see "${formatNaira(n || tailor.startingPrice, { compact: true })}+" on your cards`;
@@ -261,22 +261,22 @@ const startingPriceHint = computed(() => {
     </template>
 
     <!-- Tailor-only fields -->
-    <template v-if="isCreator">
+    <template v-if="isTailor">
       <div>
         <span class="block text-xs font-bold text-ink-2 mb-1.5">I am a…</span>
         <div class="flex flex-wrap gap-2">
           <button
-            v-for="t in creatorTypes"
+            v-for="t in tailorTypes"
             :key="t.key"
             type="button"
             :class="[
               'px-3.5 py-2 rounded-full text-sm font-semibold border transition-colors',
-              creatorType === t.key
+              tailorType === t.key
                 ? 'border-navy-1 bg-navy-1 text-white'
                 : 'border-line/60 text-ink-2 hover:bg-warm/40',
             ]"
             @click="
-              creatorType = t.key;
+              tailorType = t.key;
               markDirty();
             "
           >

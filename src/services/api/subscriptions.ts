@@ -16,8 +16,8 @@ export interface Plan {
   code: string;
   name: string;
   description: string | null;
-  audience: 'client' | 'creator';
-  entitlementPlan: 'itta_plus' | 'creator_pro';
+  audience: 'client' | 'tailor';
+  entitlementPlan: 'itta_plus' | 'tailor_pro';
   amount: number;
   currency: string;
   interval: 'monthly' | 'quarterly' | 'yearly';

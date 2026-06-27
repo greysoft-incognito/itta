@@ -69,7 +69,7 @@ const tier2Unlocks = [
             {{ tierLabel(currentTier) }}
           </div>
           <div class="text-[11px] text-ink-3 mt-0.5">
-            {{ auth.role === 'creator' ? 'Tailor account' : 'Client account' }}
+            {{ auth.role === 'tailor' ? 'Tailor account' : 'Client account' }}
           </div>
         </div>
         <span
@@ -144,12 +144,12 @@ const tier2Unlocks = [
       <div class="flex items-start gap-3 mb-3">
         <div class="flex-1">
           <div class="text-sm font-bold text-ink-1">
-            BVN + {{ auth.role === 'creator' ? 'business' : 'home' }} address
+            BVN + {{ auth.role === 'tailor' ? 'business' : 'home' }} address
           </div>
           <div class="text-[11px] text-ink-3 mt-0.5">
             Requires Tier 1.
             {{
-              auth.role === 'creator'
+              auth.role === 'tailor'
                 ? 'Needed before payouts.'
                 : 'Optional, unlocks higher limits.'
             }}

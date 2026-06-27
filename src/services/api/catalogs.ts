@@ -9,19 +9,19 @@ export interface CreateCatalogInput {
 }
 
 export interface CatalogFilters {
-  /** Owner's USER id (the backend's `creatorId`/`userId` filter maps to user_id). */
-  creatorId?: string;
+  /** Owner's USER id (the backend's `tailorId`/`userId` filter maps to user_id). */
+  tailorId?: string;
   visibility?: 'public' | 'premium';
   search?: string;
 }
 
 export const catalogsApi = {
-  // GET /catalogs — CatalogController.index (paginated). `creatorId` filters by
+  // GET /catalogs — CatalogController.index (paginated). `tailorId` filters by
   // the owning user's id.
   list: (filters: CatalogFilters & PageParams = {}) =>
     alova.Get<Paginated<Catalog>>('/catalogs', { params: filters, hitSource: 'catalogs:mutate' }),
 
-  // POST /catalogs — CatalogController.create (creator-gated). Owner is derived
+  // POST /catalogs — CatalogController.create (tailor-gated). Owner is derived
   // from the session.
   create: (input: CreateCatalogInput) =>
     alova.Post<Catalog, ApiResponse<Catalog>>('/catalogs', input, {
@@ -29,7 +29,7 @@ export const catalogsApi = {
       transform: (res) => res.data,
     }),
 
-  // PUT /catalogs/:catalog — CatalogController.update (creator-gated, partial).
+  // PUT /catalogs/:catalog — CatalogController.update (tailor-gated, partial).
   update: (id: string, input: Partial<CreateCatalogInput>) =>
     alova.Put<Catalog, ApiResponse<Catalog>>(`/catalogs/${id}`, input, {
       name: 'catalogs:mutate',
@@ -37,18 +37,18 @@ export const catalogsApi = {
     }),
 
   // GET /catalogs/:catalog — `show`. CatalogResource returns the Catalog only
-  // (it exposes `creatorId` but does NOT embed the full `creator`), so we
-  // reshape the unwrapped Catalog into the existing `{ catalog, creator }`
-  // contract. `creator` cannot be supplied from this route.
-  // TODO(no-route): no creator embedded in GET /catalogs/:id; the caller must
-  // resolve `creator` separately from `catalog.creatorId` (e.g. tailorsApi.detail).
+  // (it exposes `tailorId` but does NOT embed the full `tailor`), so we
+  // reshape the unwrapped Catalog into the existing `{ catalog, tailor }`
+  // contract. `tailor` cannot be supplied from this route.
+  // TODO(no-route): no tailor embedded in GET /catalogs/:id; the caller must
+  // resolve `tailor` separately from `catalog.tailorId` (e.g. tailorsApi.detail).
   detail: (id: string) =>
-    alova.Get<{ catalog: Catalog; creator: Tailor | null }, ApiResponse<Catalog>>(
+    alova.Get<{ catalog: Catalog; tailor: Tailor | null }, ApiResponse<Catalog>>(
       `/catalogs/${id}`,
       {
         transform: (res) => ({
           catalog: res.data,
-          creator: null,
+          tailor: null,
         }),
       },
     ),

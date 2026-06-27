@@ -213,9 +213,9 @@ const STUB_ACTIVE_ORDER: Order = {
   fashionId: 'ITT-O-DEMO01' as FashionId,
   sewRequestId: 'stub-post-1',
   clientId: 'demo-client',
-  creatorId: 'demo-tailor-1',
-  creatorName: 'Tunde Designs',
-  creatorAvatarInitials: 'TD',
+  tailorId: 'demo-tailor-1',
+  tailorName: 'Tunde Designs',
+  tailorAvatarInitials: 'TD',
   title: 'Burgundy Senator Suit',
   price: 85_000,
   status: 'active',
@@ -233,7 +233,7 @@ const tailoringRows = computed<OrderRow[]>(() => {
     displayId: o.fashionId,
     kind: 'tailoring',
     title: o.title,
-    subtitle: o.creatorName,
+    subtitle: o.tailorName,
     // Tailoring orders don't carry a hero image; use a deterministic
     // design-shaped seed so each row gets a unique-looking thumb.
     imageUrl: designImageFor({ id: o.id }),

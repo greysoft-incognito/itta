@@ -32,7 +32,7 @@ export const useWishlistStore = defineStore(
       return (id: string): boolean => fabrics.value.includes(id);
     });
 
-    const hasCreator = computed(() => {
+    const hasTailor = computed(() => {
       return (id: string): boolean => tailors.value.includes(id);
     });
 
@@ -74,17 +74,17 @@ export const useWishlistStore = defineStore(
       fire(fabricsApi.like(id));
     }
 
-    function toggleCreator(id: string) {
+    function toggleTailor(id: string) {
       const i = tailors.value.indexOf(id);
 
       if (i >= 0) {
         tailors.value.splice(i, 1);
-        fire(followsApi.unfollowCreator(id));
+        fire(followsApi.unfollowTailor(id));
         return;
       }
 
       tailors.value.push(id);
-      fire(followsApi.followCreator(id));
+      fire(followsApi.followTailor(id));
     }
 
     function toggleClient(id: string) {
@@ -131,14 +131,14 @@ export const useWishlistStore = defineStore(
 
       hasDesign,
       hasFabric,
-      hasCreator,
+      hasTailor,
       hasClient,
       followingCount,
       totalCount,
 
       toggleDesign,
       toggleFabric,
-      toggleCreator,
+      toggleTailor,
       toggleClient,
       clear,
       seedDemo,

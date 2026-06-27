@@ -336,7 +336,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/tailor',
     component: () => import('@/layouts/TailorLayout.vue'),
-    meta: { requiresAuth: true, role: 'creator' },
+    meta: { requiresAuth: true, role: 'tailor' },
     children: [
       {
         path: '',
@@ -541,7 +541,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/tailor/jobs/:id/dispute',
     name: 'tailor.job.dispute',
-    meta: { requiresAuth: true, role: 'creator' },
+    meta: { requiresAuth: true, role: 'tailor' },
     component: () => import('@/pages/shared/DisputeThreadPage.vue'),
   },
   {

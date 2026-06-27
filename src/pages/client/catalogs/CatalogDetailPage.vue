@@ -41,7 +41,7 @@ const designs = computed(() => filterByContentPref(rawDesigns.value, contentPref
 
 // Tailor — the catalog route no longer embeds it, so resolve it by the owning
 // tailor's handle once the catalog loads.
-const { data: tailor, send: loadCreator } = useRequest(
+const { data: tailor, send: loadTailor } = useRequest(
   (handle: string) => tailorsApi.detailByHandle(handle),
   { immediate: false },
 );
@@ -54,7 +54,7 @@ const loading = computed(() => catalogLoading.value);
 onCatalogSuccess(({ data }) => {
   if (data?.catalog) {
     void loadDesigns(data.catalog.id);
-    if (data.catalog.creatorUsername) void loadCreator(data.catalog.creatorUsername);
+    if (data.catalog.tailorUsername) void loadTailor(data.catalog.tailorUsername);
   }
 });
 
@@ -63,7 +63,7 @@ const isPremium = computed(() => catalog.value?.visibility === 'premium');
 function openDesign(id: string) {
   void router.push(`/designs/${id}`);
 }
-function viewCreator() {
+function viewTailor() {
   const c = tailor.value;
   if (!c) return;
   void router.push(c.username ? `/tailors/@${c.username}` : `/tailors/${c.id}`);
@@ -110,7 +110,7 @@ function viewCreator() {
       v-if="tailor"
       type="button"
       class="w-full px-5 py-3.5 flex items-center gap-3 border-b border-line hover:bg-warm transition-colors"
-      @click="viewCreator"
+      @click="viewTailor"
     >
       <AppAvatar :src="tailor.avatarUrl" :name="tailor.name" size="sm" tone="navy" />
       <div class="flex-1 text-left min-w-0">

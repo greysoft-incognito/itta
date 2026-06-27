@@ -67,8 +67,11 @@ export const useAuthStore = defineStore(
       return role.value === 'client';
     });
 
-    const isCreator = computed<boolean>(() => {
-      return role.value === 'creator';
+    // The role value is still 'tailor' on the wire — the rename to
+    // 'tailor' happens in lockstep with the backend per BACKEND_TODO §8.j.
+    // This getter exposes the renamed name locally.
+    const isTailor = computed<boolean>(() => {
+      return role.value === 'tailor';
     });
 
     const isSeller = computed<boolean>(() => {
@@ -94,7 +97,7 @@ export const useAuthStore = defineStore(
 
       // Curator is admin-provisioned only — users cannot self-link a curator
       // account from settings. Only the consumer-facing roles are linkable.
-      return (['client', 'creator', 'seller'] as UserRole[]).filter((r) => !have.has(r));
+      return (['client', 'tailor', 'seller'] as UserRole[]).filter((r) => !have.has(r));
     });
 
     /**
@@ -146,7 +149,7 @@ export const useAuthStore = defineStore(
 
     function dashboardPath(): string {
       if (role.value === 'client') return '/client';
-      if (role.value === 'creator') return '/tailor';
+      if (role.value === 'tailor') return '/tailor';
       if (role.value === 'seller') return '/seller';
       if (role.value === 'curator') return '/curator';
 
@@ -221,7 +224,7 @@ export const useAuthStore = defineStore(
         return {
           ...a,
           user:
-            a.role === 'creator' || a.role === 'seller'
+            a.role === 'tailor' || a.role === 'seller'
               ? { ...a.user, proSubscriber: value }
               : { ...a.user, plusSubscriber: value },
         };
@@ -277,7 +280,7 @@ export const useAuthStore = defineStore(
       kyc,
       identity,
       isClient,
-      isCreator,
+      isTailor,
       isSeller,
       isCurator,
       linkedAccounts,
@@ -302,7 +305,12 @@ export const useAuthStore = defineStore(
   },
   {
     persist: {
-      key: 'itta.auth.v4',
+      // v5 — bumped after the Creator → Tailor frontend rename. Old v4
+      // localStorage contained `role: 'creator'` literals; ignoring it
+      // and forcing a fresh sign-in is cleaner than walking the JSON to
+      // rewrite role values per session. Wire-format adapter then
+      // delivers the normalised `'tailor'` shape on the next /auth/me.
+      key: 'itta.auth.v5',
       pick: ['token', 'authUser', 'activeRole', 'isDemoSession'],
     },
   },

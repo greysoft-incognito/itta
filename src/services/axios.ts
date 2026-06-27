@@ -15,6 +15,7 @@ import { ValidationException } from '@/Exceptions/ValidationException';
 import { getApiUrl } from '@/utils/system';
 import { createClientTokenAuthentication } from 'alova/client';
 import { clearToken, getToken, setToken } from './token';
+import { tailorize, untailorize } from './wire-adapter';
 
 export interface ApiResponse<T> {
   data: T;
@@ -98,7 +99,9 @@ async function ResponseHandler<T>(
 
   if (response.status === 204) return { data: undefined as T };
 
-  return response.data;
+  // Wire-format adapter: rename `creator*` keys + values to `tailor*` so
+  // consumers see one consistent vocabulary across both Alova instances.
+  return tailorize(response.data);
 }
 
 const { onAuthRequired, onResponseRefreshToken } = createClientTokenAuthentication<
@@ -136,6 +139,16 @@ export const alova = createAlova({
       Accept: 'application/json',
       ...method.config.headers,
     };
+    // Wire-format adapter: rename `tailor*` back to `creator*` on plain
+    // JSON bodies. FormData uploads pass through untouched (untailorize
+    // is a no-op on non-plain values).
+    if (
+      method.data !== undefined &&
+      method.data !== null &&
+      !(method.data instanceof FormData)
+    ) {
+      method.data = untailorize(method.data);
+    }
   }),
   responded: onResponseRefreshToken({
     onSuccess: ResponseHandler,

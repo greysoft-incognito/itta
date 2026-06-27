@@ -15,7 +15,7 @@ import { tailorsApi } from '@/services/api/tailors';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
-import { creatorEligibility } from '@/utils/discovery';
+import { tailorEligibility } from '@/utils/discovery';
 import { isTierMet } from '@/services/api/kyc';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { formatBudgetRange, formatNaira, formatTimeAgo } from '@/utils/format';
@@ -64,11 +64,11 @@ const { loading: submitting, send: doPlaceBid } = useRequest(
   { immediate: false },
 );
 
-const myBid = computed(() => bids.value.find((b) => b.creatorId === me.value?.id));
+const myBid = computed(() => bids.value.find((b) => b.tailorId === me.value?.id));
 
 const eligibility = computed(() => {
   if (!post.value || !me.value) return { eligible: true };
-  return creatorEligibility(me.value, post.value);
+  return tailorEligibility(me.value, post.value);
 });
 
 const budgetLabel = computed(() => {
@@ -98,18 +98,18 @@ async function placeBid() {
   if (!(amount > 0) || !(days > 0) || !bidMessage.value.trim()) return;
   const bid = await doPlaceBid({
     postId: post.value.id,
-    creatorId: me.value.id,
-    creatorName: me.value.name,
-    creatorRating: me.value.rating,
-    creatorProSubscriber: me.value.proSubscriber,
-    creatorAvatarSwatch: 'linear-gradient(135deg,#D4C4A8,#E8DCC8,#FAF0D8)',
+    tailorId: me.value.id,
+    tailorName: me.value.name,
+    tailorRating: me.value.rating,
+    tailorProSubscriber: me.value.proSubscriber,
+    tailorAvatarSwatch: 'linear-gradient(135deg,#D4C4A8,#E8DCC8,#FAF0D8)',
     amount,
     estimatedDays: days,
     message: bidMessage.value.trim(),
   });
   await reloadBids();
   showBidSheet.value = false;
-  track('bid-placed', { forRole: 'creator', key: `bid-${bid.id}` });
+  track('bid-placed', { forRole: 'tailor', key: `bid-${bid.id}` });
   ui.toast('Bid placed, the Client will be notified', 'success');
 }
 
@@ -234,16 +234,16 @@ void auth; // intentional, keeps store loaded for future user-context use
       </h2>
       <ul>
         <li
-          v-for="b in bids.filter((x) => x.creatorId !== me?.id)"
+          v-for="b in bids.filter((x) => x.tailorId !== me?.id)"
           :key="b.id"
           class="bg-white border-b border-line/50 px-5 py-3 flex items-center gap-3"
         >
           <div
             class="w-9 h-9 rounded-[12px] grid place-items-center font-bold text-xs text-navy-3"
-            :style="{ background: b.creatorAvatarSwatch }"
+            :style="{ background: b.tailorAvatarSwatch }"
           >
             {{
-              b.creatorName
+              b.tailorName
                 .split(' ')
                 .map((s) => s[0])
                 .slice(0, 2)
@@ -251,9 +251,9 @@ void auth; // intentional, keeps store loaded for future user-context use
             }}
           </div>
           <div class="flex-1 min-w-0">
-            <div class="text-sm font-bold text-ink-1 truncate">{{ b.creatorName }}</div>
+            <div class="text-sm font-bold text-ink-1 truncate">{{ b.tailorName }}</div>
             <div class="text-[10px] text-ink-3">
-              ★ {{ b.creatorRating.toFixed(1) }} · {{ b.estimatedDays }}d
+              ★ {{ b.tailorRating.toFixed(1) }} · {{ b.estimatedDays }}d
             </div>
           </div>
           <span class="text-sm font-bold font-display text-navy-1">{{

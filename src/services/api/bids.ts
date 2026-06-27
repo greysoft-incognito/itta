@@ -4,11 +4,11 @@ import type { Bid, Order } from '@/types/domain';
 
 export interface PlaceBidInput {
   postId: string;
-  creatorId: string;
-  creatorName: string;
-  creatorRating: number;
-  creatorProSubscriber: boolean;
-  creatorAvatarSwatch: string;
+  tailorId: string;
+  tailorName: string;
+  tailorRating: number;
+  tailorProSubscriber: boolean;
+  tailorAvatarSwatch: string;
   amount: number;
   estimatedDays: number;
   message: string;
@@ -25,8 +25,8 @@ export const bidsApi = {
       transform: (res) => res.data,
     }),
   place: (input: PlaceBidInput) =>
-    // The creator identity (name, rating, pro, swatch, portfolio) is snapshotted
-    // server-side from the authenticated creator profile, so only the commercial
+    // The tailor identity (name, rating, pro, swatch, portfolio) is snapshotted
+    // server-side from the authenticated tailor profile, so only the commercial
     // terms are sent.
     alova.Post<Bid, ApiResponse<Bid>>(
       `/sew-posts/${input.postId}/bids`,

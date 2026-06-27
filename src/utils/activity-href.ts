@@ -21,12 +21,12 @@ export function resolveActivityHref(
   switch (type) {
     case 'orders':
       // Clients see the order detail; tailors see it as a job.
-      return role === 'creator' ? `/tailor/jobs/${id}` : `/client/orders/${id}`;
+      return role === 'tailor' ? `/tailor/jobs/${id}` : `/client/orders/${id}`;
     case 'sew-posts':
-      return role === 'creator' ? `/tailor/sew-posts/${id}` : `/client/posts/${id}`;
+      return role === 'tailor' ? `/tailor/sew-posts/${id}` : `/client/posts/${id}`;
     case 'requests':
       // Tailors have a request inbox detail; clients have no direct-request page.
-      return role === 'creator' ? `/tailor/requests/${id}` : undefined;
+      return role === 'tailor' ? `/tailor/requests/${id}` : undefined;
     default:
       // Already role-prefixed (/client/* or /tailor/*) from the backend — pass through.
       return href;

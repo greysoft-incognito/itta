@@ -14,8 +14,8 @@ const auth = useAuthStore();
 const ui = useUiStore();
 const { busy: starting, checkout } = usePaystackCheckout();
 
-const isCreator = computed(() => auth.role === 'creator');
-const audience = computed(() => (isCreator.value ? 'Tailors' : 'Clients'));
+const isTailor = computed(() => auth.role === 'tailor');
+const audience = computed(() => (isTailor.value ? 'Tailors' : 'Clients'));
 
 // Live plans + the caller's subscriptions.
 const { data: plans, loading } = useRequest(() => subscriptionsApi.plans(), {
@@ -38,8 +38,8 @@ const activeSub = computed<Subscription | null>(
     null,
 );
 
-const planName = computed(() => plan.value?.name ?? (isCreator.value ? 'Itta Pro' : 'Itta Plus'));
-const monthlyPrice = computed(() => plan.value?.amount ?? (isCreator.value ? 4500 : 2500));
+const planName = computed(() => plan.value?.name ?? (isTailor.value ? 'Itta Pro' : 'Itta Plus'));
+const monthlyPrice = computed(() => plan.value?.amount ?? (isTailor.value ? 4500 : 2500));
 const features = computed(() => (plan.value?.features ?? []).filter((f) => f.included));
 
 // Subscribe via the shared Paystack Inline checkout (popup, no redirect). The
@@ -93,7 +93,7 @@ function subscribe(): void {
     <p class="text-sm text-white/70 mt-2 leading-relaxed">
       Unlock
       {{
-        isCreator
+        isTailor
           ? 'more visibility and the tools to manage scale'
           : 'premium designs and a smoother experience'
       }}.

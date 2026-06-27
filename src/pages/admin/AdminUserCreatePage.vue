@@ -21,7 +21,7 @@ interface RoleOption {
 const ROLE_OPTIONS: RoleOption[] = [
   { value: 'client', label: 'Client', hint: 'Buyer. Places sew requests + marketplace orders.' },
   {
-    value: 'creator',
+    value: 'tailor',
     label: 'Tailor',
     hint: 'Tailor / designer. Takes commissions, runs a portfolio.',
   },
