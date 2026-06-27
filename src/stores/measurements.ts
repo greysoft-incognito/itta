@@ -7,10 +7,46 @@ import { measurementsApi } from '@/services/api/measurements';
 import { useAuthStore } from '@/stores/auth';
 import { useGamificationStore } from '@/stores/gamification';
 
+/** Per-zone marker dropped on every value the photo-scan flow pre-fills.
+ *  Lives in the store (not the API) — these markers are transient UI
+ *  state that disappears once the user has explicitly confirmed each
+ *  value. `'high'` / `'low'` track the estimator's own confidence so the
+ *  edit list can badge low-confidence rows more loudly. */
+export type EstimatedZoneState = 'high' | 'low';
+
 export const useMeasurementsStore = defineStore('measurements', () => {
   const profiles = ref<MeasurementProfile[]>([]);
   const loaded = ref(false);
   const loading = ref(false);
+
+  // Transient marker map for photo-estimated values, keyed by
+  // `${profileId}::${zone}`. Populated by `applyEstimatedZones()` from
+  // the measurement-scan module; consumed by MeasurementEditPage to
+  // render an "Estimated · verify" chip on each affected row. Entries
+  // clear as soon as the user opens that zone and saves a value (via
+  // `setZone` → `confirmZone`), or wholesale via `clearEstimated()`.
+  const estimated = ref<Map<string, EstimatedZoneState>>(new Map());
+  const estimateKey = (profileId: string, zone: MeasurementZone) => `${profileId}::${zone}`;
+
+  function estimatedFor(profileId: string) {
+    return (zone: MeasurementZone): EstimatedZoneState | undefined =>
+      estimated.value.get(estimateKey(profileId, zone));
+  }
+  function confirmZone(profileId: string, zone: MeasurementZone) {
+    const next = new Map(estimated.value);
+    if (next.delete(estimateKey(profileId, zone))) estimated.value = next;
+  }
+  function clearEstimated(profileId?: string) {
+    if (!profileId) {
+      estimated.value = new Map();
+      return;
+    }
+    const next = new Map(estimated.value);
+    for (const k of next.keys()) {
+      if (k.startsWith(`${profileId}::`)) next.delete(k);
+    }
+    estimated.value = next;
+  }
 
   const defaultProfile = computed<MeasurementProfile | null>(() => {
     return profiles.value.find((p) => p.isDefault) ?? profiles.value[0] ?? null;
@@ -71,6 +107,9 @@ export const useMeasurementsStore = defineStore('measurements', () => {
 
     if (updated) {
       profiles.value = profiles.value.map((p) => (p.id === id ? updated : p));
+      // The user has now explicitly confirmed this value — drop any
+      // "estimated" badge that was riding on it.
+      confirmZone(id, zone);
 
       if (completionPercent(updated) === 100) {
         const auth = useAuthStore();
@@ -84,6 +123,61 @@ export const useMeasurementsStore = defineStore('measurements', () => {
     }
 
     return updated;
+  }
+
+  /**
+   * Apply a batch of photo-estimated zone values to a profile in one
+   * pass. Values are persisted through the same `/measurements/:id`
+   * route the manual flow uses (no new endpoint), and each zone is
+   * tagged in the transient `estimated` map so the edit list can
+   * badge rows for the user to verify.
+   *
+   * Called by the measurement-scan module; the module never reaches
+   * into store internals — this action is the only seam.
+   */
+  async function applyEstimatedZones(
+    profileId: string,
+    zones: Partial<Record<MeasurementZone, number>>,
+    confidence: Partial<Record<MeasurementZone, EstimatedZoneState>> = {},
+  ) {
+    const entries = Object.entries(zones) as [MeasurementZone, number][];
+    if (!entries.length) return null;
+
+    // Persist sequentially via `measurementsApi.setZone` rather than
+    // the store's `setZone`, because the store action clears the
+    // "estimated" marker on save (treating it as a user confirmation).
+    // The scan flow needs the markers to stay so the edit list can
+    // ask the user to verify each value.
+    let last: MeasurementProfile | null = null;
+    for (const [zone, cm] of entries) {
+      last = await measurementsApi.setZone(profileId, zone, cm);
+      if (last) {
+        profiles.value = profiles.value.map((p) => (p.id === profileId ? last! : p));
+      }
+    }
+
+    // Set markers after persistence so a network failure on the
+    // setZone calls doesn't leave the edit list claiming things are
+    // estimated that never landed on the server.
+    const nextEstimated = new Map(estimated.value);
+    for (const [zone] of entries) {
+      nextEstimated.set(estimateKey(profileId, zone), confidence[zone] ?? 'low');
+    }
+    estimated.value = nextEstimated;
+
+    // Fire the completion gamification event if the batch finished
+    // off the profile — mirrors what `setZone` does for individual
+    // saves, since we bypassed it above.
+    if (last && completionPercent(last) === 100) {
+      const auth = useAuthStore();
+      if (auth.user?.role === 'client') {
+        useGamificationStore().track('measurement-profile-completed', {
+          key: `measure-${last.id}`,
+        });
+      }
+    }
+
+    return last;
   }
 
   async function setUnit(id: string, unit: 'cm' | 'in') {
@@ -110,9 +204,11 @@ export const useMeasurementsStore = defineStore('measurements', () => {
     profiles,
     loaded,
     loading,
+    estimated,
 
     defaultProfile,
     byId,
+    estimatedFor,
 
     load,
     create,
@@ -121,6 +217,9 @@ export const useMeasurementsStore = defineStore('measurements', () => {
     setZone,
     setUnit,
     setDefault,
+    applyEstimatedZones,
+    confirmZone,
+    clearEstimated,
   };
 });
 // Measurement profiles are server-owned; they are NOT persisted. Persisting them

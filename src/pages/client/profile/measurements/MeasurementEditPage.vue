@@ -9,6 +9,7 @@ import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import ZoneSheet from '@/components/domain/ZoneSheet.vue';
+import { ScanEntryButton } from '@/measurement-scan';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { ZONES, ZONES_BY_GROUP, formatLength } from '@/data/measurement-zones';
 import type { MeasurementZone } from '@/types/domain';
@@ -25,6 +26,11 @@ const activeZone = ref<MeasurementZone | null>(null);
 
 const measured = computed(() => profile.value?.values ?? {});
 const unit = computed(() => profile.value?.unitPreference ?? 'cm');
+// Per-zone "estimated by photo scan" badge state. Lives in the
+// measurements store as a transient map; cleared automatically when
+// the user opens that zone and saves a value via the existing
+// `store.setZone` action.
+const estimatedFor = computed(() => store.estimatedFor(profileId.value));
 const totalZones = ZONES.length;
 const completedCount = computed(
   () => Object.values(measured.value).filter((v) => v != null).length,
@@ -103,6 +109,10 @@ function done() {
       Tap any zone to enter or update it. Values are stored in cm and convert automatically
       when you switch units.
     </p>
+    <!-- Optional secondary CTA. Manual entry stays the default; the
+         scan button is a shortcut that pre-fills values for the user
+         to verify. -->
+    <ScanEntryButton :profile-id="profileId" />
   </section>
 
   <!-- Sectioned list. One section per body region (Torso · Arms ·
@@ -140,7 +150,24 @@ function done() {
           ]"
         />
         <div class="flex-1 min-w-0">
-          <div class="text-sm font-bold text-ink-1 truncate">{{ z.label }}</div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm font-bold text-ink-1 truncate">{{ z.label }}</span>
+            <!-- "Estimated" chip lives in the title row so it's near
+                 the field name, not competing with the value. Gold
+                 tone = high confidence, coral = low confidence
+                 (estimator told us the number is shakier). Disappears
+                 once the user saves this zone manually. -->
+            <span
+              v-if="estimatedFor(z.zone) === 'low'"
+              class="shrink-0 text-[8.5px] font-bold text-coral bg-coral/10 px-1.5 py-0.5 rounded tracking-wider uppercase"
+              >Verify</span
+            >
+            <span
+              v-else-if="estimatedFor(z.zone) === 'high'"
+              class="shrink-0 text-[8.5px] font-bold text-gold-dark bg-gold/15 px-1.5 py-0.5 rounded tracking-wider uppercase"
+              >Estimated</span
+            >
+          </div>
           <div class="text-[11px] text-ink-3 truncate mt-0.5">{{ z.sub }}</div>
         </div>
         <div class="shrink-0 text-right">
