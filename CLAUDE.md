@@ -77,8 +77,8 @@ handler returns that envelope, so type Methods as `ApiResponse<T>` and read
 `response.data`, or add a Method `transform` to unwrap to `T`:
 
 ```ts
-list: () => alova.Get<Creator[]>('/creators', {
-  transform: (res: ApiResponse<Creator[]>) => res.data,
+list: () => alova.Get<Tailor[]>('/tailors', {
+  transform: (res: ApiResponse<Tailor[]>) => res.data,
 }),
 ```
 

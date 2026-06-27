@@ -320,36 +320,6 @@ The frontend ships the client's own "My requests" page at `/client/my-requests` 
 - A delete cascades: outstanding `pending`/`shortlisted` bids withdraw automatically; tailors who bid get a notification ("Request was deleted — bid withdrawn"). Accepted bids should block the delete (force the client to dispute or fulfil first).
 - Once `DELETE` ships, drop the BACKEND_TODO comment in `src/services/api/sew-posts.ts` (look for "§8.i").
 
----
-
-### 8.j Creator → Tailor rename — backend coordination (new — 2026-06-25)
-
-Frontend has rebranded "Creator" → "Tailor" across the visible surface (UI strings, route paths `/creator/*` → `/tailor/*` with backward-compat redirects, file names, TypeScript interface names: `Creator` → `Tailor`, `CreatorType` → `TailorType`, API client objects: `creatorsApi` → `tailorsApi`). What the backend still owns and needs to flip:
-
-**Role value in JWT + responses.** The auth response and JWT claim still send `role: 'creator'`. Frontend's `UserRole = 'client' | 'creator' | 'seller' | 'curator'` mirrors that and keeps the `'creator'` literal everywhere it checks roles. When the backend renames the role value to `'tailor'`, the frontend can flip `UserRole` in lockstep and remove a sprinkling of `role === 'creator'` checks (search: `'creator'`).
-
-**Field names on responses.** All wire-shape `creatorId` / `creatorName` / `creatorAvatarUrl` / `creatorUsername` / `creatorRating` / `creatorPro*` / `creatorAvatarSwatch` fields still mirror the backend exactly. Rename plan (when backend ships):
-
-| Frontend field (today)    | New name                | Surfaces                                                                                                              |
-| ------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `creatorId`               | `tailorId`              | `Catalog`, `Design`, `Order`, `Bid`, `Dispute` opener, `MarketProduct.creatorId` if used, sew-request, payout records |
-| `creatorName`             | `tailorName`            | Same as above + order line snapshots                                                                                  |
-| `creatorAvatarUrl`        | `tailorAvatarUrl`       | Order, Bid, Dispute, payout                                                                                            |
-| `creatorAvatarSwatch`     | `tailorAvatarSwatch`    | Bid                                                                                                                    |
-| `creatorAvatarInitials`   | `tailorAvatarInitials`  | Order                                                                                                                  |
-| `creatorUsername`         | `tailorUsername`        | Catalog, Design                                                                                                        |
-| `creatorRating`           | `tailorRating`          | Bid                                                                                                                    |
-| `creatorProSubscriber`    | `tailorProSubscriber`   | Bid                                                                                                                    |
-| `'creator-sources'`       | `'tailor-sources'`      | `FabricHandling` literal — sew-request fabric option                                                                   |
-| `'creator-followed'`      | `'tailor-followed'`     | Activity event type + gamification event key                                                                           |
-| `'creator-viewed'`        | `'tailor-viewed'`       | Activity event type + gamification event key                                                                           |
-| `'creator'`               | `'tailor'`              | `DisputeParty`, `Dispute.openedBy`, `UserRole`, gamification role keys                                                 |
-
-**API route paths.** Backend currently exposes `/creators`, `/creators/:id`, `/creators/handle/:handle`, `/creator/inbox`, `/creator/inbox/:id/*`, `/sew-requests` (carries `creatorId` body field), `/creators/:id/follow`, `/creators/:id/block`. Frontend still calls these literally; once backend ships `/tailors` + `/tailor` equivalents, the frontend service files in `src/services/api/{tailors,tailor-inbox,tailor-payouts,follows,blocks}.ts` flip their path strings in one commit and the rename is done.
-
-**Migration discipline:** ship the field renames in one backend release with both old and new field names present (dual-write window), give the frontend a release to switch, then drop the old field. Same for the role value (`'creator'` and `'tailor'` both accepted for a release).
-
----
 
 ### 8.n Rental terms versioning (new — 2026-06-26)
 
