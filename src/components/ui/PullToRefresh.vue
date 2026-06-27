@@ -16,6 +16,13 @@ interface Props {
   onRefresh: () => Promise<unknown> | unknown;
   /** Pixels of pull required to trigger refresh. Default 70. */
   threshold?: number;
+  /**
+   * Element that owns the scroll position the gesture should arm
+   * against. Defaults to window. Pass a fixed-overflow scroll region
+   * (e.g. a drawer body) so the pull only triggers when that region is
+   * at the top — not on every drag while the window happens to be at 0.
+   */
+  scrollEl?: HTMLElement | null;
 }
 const props = defineProps<Props>();
 
@@ -23,6 +30,9 @@ const containerRef = ref<HTMLElement | null>(null);
 const { pullDistance, isRefreshing, attach } = usePullToRefresh({
   onRefresh: props.onRefresh,
   threshold: props.threshold,
+  getScrollTop: props.scrollEl
+    ? () => props.scrollEl?.scrollTop ?? 0
+    : undefined,
 });
 
 onMounted(() => {

@@ -65,7 +65,13 @@ const quoteBody = computed(() => {
         class="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90"
         @click.stop
       >
-        <AppAvatar :src="post.clientAvatarUrl" :name="post.clientName" size="sm" tone="warm" />
+        <AppAvatar
+          :id="post.clientId"
+          :src="post.clientAvatarUrl"
+          :name="post.clientName"
+          size="sm"
+          tone="warm"
+        />
         <div class="min-w-0">
           <div class="text-xs font-bold text-ink-1 truncate">{{ post.clientName }}</div>
           <div class="text-[10px] text-ink-3 flex items-center gap-1.5">
@@ -122,9 +128,10 @@ const quoteBody = computed(() => {
        `clear-both` so they always start on a new row below the float. -->
   <article
     v-else-if="variant === 'quote'"
-    class="flow-root bg-white border border-line rounded-2xl p-2.5 cursor-pointer transition-all hover:border-navy-4 hover:shadow-card"
+    class="flow-root bg-white border border-line rounded-2xl p-2.5 cursor-pointer"
   >
     <AppAvatar
+      :id="post.clientId"
       :src="post.clientAvatarUrl"
       :name="post.clientName"
       size="md"
@@ -183,7 +190,13 @@ const quoteBody = computed(() => {
         class="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90"
         @click.stop
       >
-        <AppAvatar :src="post.clientAvatarUrl" :name="post.clientName" size="sm" tone="warm" />
+        <AppAvatar
+          :id="post.clientId"
+          :src="post.clientAvatarUrl"
+          :name="post.clientName"
+          size="sm"
+          tone="warm"
+        />
         <div class="min-w-0">
           <div class="text-xs font-bold text-ink-1 truncate">{{ post.clientName }}</div>
           <div class="text-[10px] text-ink-3">{{ formatTimeAgo(post.createdAt) }}</div>

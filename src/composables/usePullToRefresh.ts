@@ -17,6 +17,14 @@ export interface UsePullToRefreshOptions {
   /** Resistance factor: pull-distance = finger-distance × resistance.
    *  0.5 = half-pull (feels rubbery). Default 0.5. */
   resistance?: number;
+  /**
+   * Override for the "at top" check. By default reads window.scrollY,
+   * which is right for a normal page. For a scroll region that isn't
+   * the window (e.g. a fixed drawer body with overflow-y-auto), supply
+   * a function that returns that element's scrollTop so the pull only
+   * arms when the user has actually scrolled the inner region to 0.
+   */
+  getScrollTop?: () => number;
 }
 
 export interface UsePullToRefreshHandle {
@@ -41,6 +49,7 @@ export function usePullToRefresh(opts: UsePullToRefreshOptions): UsePullToRefres
   let attachedEl: HTMLElement | null = null;
 
   function atTop(): boolean {
+    if (opts.getScrollTop) return opts.getScrollTop() <= 0;
     return (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
   }
 

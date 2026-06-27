@@ -760,6 +760,46 @@ The frontend now writes a single `targetGender: 'female' | 'male' | 'unisex'` fi
 
 ---
 
+### 29.zz Notifications: add a stable `topic` + a group-fetch endpoint
+
+**Symptom:** sign-in alerts (and other recurring system notifications) flood the notifications drawer with N near-identical rows. The frontend now collapses these into one rollup row that links to a full-list "group" page, but it has to derive the topic from `${kind}::${title}` — fragile because:
+
+- A wording change to the title splits one logical group into two.
+- The full-list page filters the paginated `/notifications` stream in-memory, so to see all entries in a long-running group the user has to scroll the source list far enough that the relevant rows are loaded. There is no targeted fetch.
+
+**Action:**
+
+1. Add a `topic` field (or `template_key`) to every `Notification`. Stable string keyed off the underlying template, not the rendered title. Examples: `auth.signin.detected`, `order.milestone.shipped`, `bid.received`. Frontend will switch to grouping by `topic` once it lands.
+2. Add a list endpoint that filters by topic:
+   `GET /notifications?topic=auth.signin.detected&page=1&perPage=30` returning the same envelope as `/notifications` today. Frontend uses this in `NotificationGroupPage` instead of in-memory filtering.
+3. Optional: `POST /notifications/topic/:topic/mark-read` to mark every entry of that topic as read in one round-trip (today the frontend fires N `PATCH /notifications/:id/read` calls).
+
+The rollup count is the cap-aware thing to surface; if a topic exceeds e.g. 99 unread, the frontend renders `99+`.
+
+---
+
+### 29.z User avatar URL not aligned between /auth/me and sew-post snapshot
+
+**Symptom:** the demo Client account shows ONE avatar on `/client/profile` and a DIFFERENT avatar on every sew post they authored. The post's `clientAvatarUrl` is the "correct" one (the photo the user actually has); the profile is rendering something else.
+
+**Why:** `/auth/me`'s `profile.avatarUrl` and `SewPost.clientAvatarUrl` are diverging.
+
+- If the user profile's `avatarUrl` is `null`, the frontend falls back to a deterministic auto-portrait (seeded by `user.id`). The post snapshot has a real URL stored at create time. Result: profile shows the auto-portrait, post shows the snapped real URL.
+- Alternative cause: profile's `avatarUrl` IS set but to a different URL than what's stored on the post (snapshot was taken with a different value, or the user later updated their avatar and the post stayed stale).
+
+**Action:**
+
+1. Make sure `/auth/me` (and `/me/profiles` for inactive profiles) return `profile.avatarUrl` populated whenever the account has an avatar on file — including seeded demo accounts. The demo client should not return `avatarUrl: null`.
+2. Decide the snapshot model for `SewPost.clientAvatarUrl`:
+   - **Option A (live):** when serving a post, project the author's CURRENT `avatarUrl`, not a stored snapshot. Posts always reflect the latest photo. Simplest, no drift.
+   - **Option B (snapshot, kept fresh):** keep a snapshot column but refresh it when the user updates their avatar. Pick this only if there's a product reason to preserve historical posts with the avatar that was current when they were posted (e.g. moderation).
+
+Either is fine as long as profile and post agree. Recommendation: **Option A** unless there's a clear reason to preserve history.
+
+**Frontend posture:** the post-rendering surfaces (`SewPostCard`, `SewPostDetailPage`, `TailorSewPostDetailPage`) now also pass `:id="post.clientId"` to `AppAvatar`, so when `clientAvatarUrl` is null the fallback seed matches the seed used by the profile hero. That closes the discrepancy only for the null-on-both case — real avatar alignment still depends on backend serving consistent URLs.
+
+---
+
 ### 29. Admin-side user provisioning
 
 | Endpoint            | Purpose                             | Notes                                                                                                                                              |

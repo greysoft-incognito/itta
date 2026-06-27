@@ -10,13 +10,15 @@
 // splitByParity so paginated appends never displace existing cards).
 defineOptions({ name: 'FabricMarketplacePage' });
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { usePagination } from '@/services/alova';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import ProductCard from '@/components/domain/ProductCard.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
+import IconBag from '@/components/icons/IconBag.vue';
+import NavCountBadge from '@/components/ui/NavCountBadge.vue';
 import NotificationsBell from '@/components/layout/NotificationsBell.vue';
 import Icon from '@/components/icons/Icon.vue';
 import type { IconName } from '@/components/icons/Icon.vue';
@@ -27,6 +29,7 @@ import { dayKey } from '@/utils/gamification';
 import { filterByContentPref } from '@/utils/content-pref';
 import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
+import { useUiStore } from '@/stores/ui';
 import { marketImageFor } from '@/utils/images';
 import { formatNaira } from '@/utils/format';
 import type { Client, MarketProduct, MarketKind } from '@/types/domain';
@@ -35,23 +38,8 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const cart = useCartStore();
+const ui = useUiStore();
 
-// Coral pulse on the cart badge whenever the line count ticks up — gives
-// the "added to cart" action a quick visual ack from the header.
-const cartPulse = ref(false);
-let pulseTimer: ReturnType<typeof setTimeout> | null = null;
-watch(
-  () => cart.count,
-  (next, prev) => {
-    if (next > (prev ?? 0)) {
-      cartPulse.value = true;
-      if (pulseTimer) clearTimeout(pulseTimer);
-      pulseTimer = setTimeout(() => {
-        cartPulse.value = false;
-      }, 600);
-    }
-  },
-);
 const { track } = useGamificationTracker();
 
 // Client content preference biases the grid toward female / male / all.
@@ -167,52 +155,31 @@ function openProduct(id: string) {
        search composer (no fill, just border) + a naked purchases
        icon (no chip background). -->
   <header class="sticky top-0 z-40 bg-white px-5 py-3 flex items-center gap-2.5">
-    <div
-      class="flex-1 border border-line rounded-[14px] pl-3.5 pr-0.5 py-0.5 flex items-center gap-1.5 focus-within:border-gold transition-colors"
+    <!-- Search composer. Tap-through pill that opens the global
+         SearchDrawer so the entry experience matches home + feeds. -->
+    <button
+      type="button"
+      class="flex-1 border border-line rounded-[14px] pl-3.5 pr-0.5 py-0.5 flex items-center gap-1.5 hover:border-gold transition-colors text-left"
+      @click="ui.openSearch()"
     >
-      <input
-        v-model="search"
-        type="search"
-        placeholder="Search outfits, fabrics, sellers…"
-        class="flex-1 min-w-0 bg-transparent text-xs text-ink-1 placeholder:text-ink-3 focus:outline-none"
-      />
+      <span class="text-xs text-ink-3 flex-1 truncate">Search outfits, fabrics, sellers…</span>
       <span
         class="w-8 h-8 rounded-[10px] bg-navy-1 text-white grid place-items-center shrink-0"
       >
         <IconSearch :size="14" />
       </span>
-    </div>
-    <!-- Cart icon with count badge. Naked icon (no chip background)
-         per the no-background-on-icon-buttons rule. The Purchases
-         history lives on the user's profile, not here. -->
-    <button
-      type="button"
-      class="relative w-8 h-8 grid place-items-center text-navy-1 shrink-0"
-      aria-label="Cart"
-      @click="router.push('/cart')"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        class="w-6 h-6 stroke-current fill-none"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <circle cx="9" cy="21" r="1" />
-        <circle cx="20" cy="21" r="1" />
-        <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
-      </svg>
-      <span
-        v-if="cart.count > 0"
-        :class="[
-          'absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-coral text-white text-[9px] font-bold grid place-items-center tabular-nums leading-none',
-          cartPulse && 'cart-badge-pulse',
-        ]"
-      >
-        {{ cart.count > 99 ? '99+' : cart.count }}
-      </span>
     </button>
+    <!-- Cart action. Matches HomeTopBar: naked IconBag + NavCountBadge,
+         RouterLink wrapper. Same affordance whether the user is on home
+         or in the marketplace. -->
+    <RouterLink
+      to="/cart"
+      class="relative w-9 h-9 grid place-items-center text-navy-1 hover:text-gold-dark transition-colors shrink-0"
+      aria-label="Cart"
+    >
+      <IconBag :size="24" />
+      <NavCountBadge :count="cart.count" tone="coral" />
+    </RouterLink>
     <NotificationsBell />
   </header>
 
@@ -464,14 +431,4 @@ function openProduct(id: string) {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Coral pulse on cart badge when a line is added. ~600ms total — long
-   enough to register, short enough not to feel like a glitch. */
-.cart-badge-pulse {
-  animation: cart-badge-pulse 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-@keyframes cart-badge-pulse {
-  0%   { transform: scale(1); }
-  35%  { transform: scale(1.35); box-shadow: 0 0 0 4px rgba(255, 79, 79, 0.25); }
-  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 79, 79, 0); }
-}
 </style>

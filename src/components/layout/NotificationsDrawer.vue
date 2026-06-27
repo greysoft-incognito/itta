@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
+import PullToRefresh from '@/components/ui/PullToRefresh.vue';
 import { notificationsApi } from '@/services/api/notifications';
 import { usePagination, useRequest } from '@/services/alova';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
@@ -13,7 +14,8 @@ import { defineComponent, h } from 'vue';
 
 const router = useRouter();
 const ui = useUiStore();
-const { notificationsOpen } = storeToRefs(ui);
+const { notificationsOpen, notificationGroupOpen: groupPanelOpen } = storeToRefs(ui);
+const scrollBodyEl = ref<HTMLDivElement | null>(null);
 
 // Same paginator the route-page version uses. Lives at the app root so
 // list state survives drawer open/close; only `reload()` re-fetches.
@@ -99,6 +101,17 @@ function categoryOf(n: Notification): CategoryKey {
   }
 }
 
+// A row is either a single notification or a rollup of N same-kind/
+// same-title notifications. Floods of repeat alerts (e.g. "Sign-in
+// detected") collapse into one rollup so the surface stays scannable;
+// tapping a rollup navigates to the full-list group page.
+interface DrawerRow {
+  topic: string;
+  latest: Notification;
+  count: number;
+  unreadCount: number;
+}
+
 const groups = computed(() => {
   const buckets = new Map<CategoryKey, Notification[]>();
   for (const n of items.value) {
@@ -107,19 +120,50 @@ const groups = computed(() => {
     bucket.push(n);
     buckets.set(key, bucket);
   }
-  const sortedGroups: { key: CategoryKey; label: string; items: Notification[] }[] = [];
+  const sortedGroups: { key: CategoryKey; label: string; rows: DrawerRow[] }[] = [];
   for (const [key, list] of buckets) {
-    sortedGroups.push({
-      key,
-      label: CATEGORY_LABEL[key],
-      items: [...list].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)),
-    });
+    // Sub-group by kind + exact title. Same-title repeats are the flood
+    // pattern; different titles within the same kind stay separate rows.
+    const subBuckets = new Map<string, Notification[]>();
+    for (const n of list) {
+      const k = `${n.kind}::${n.title}`;
+      const arr = subBuckets.get(k) ?? [];
+      arr.push(n);
+      subBuckets.set(k, arr);
+    }
+    const rows: DrawerRow[] = [];
+    for (const [topic, arr] of subBuckets) {
+      const sorted = [...arr].sort(
+        (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt),
+      );
+      rows.push({
+        topic,
+        latest: sorted[0]!,
+        count: sorted.length,
+        unreadCount: sorted.filter((n) => !n.read).length,
+      });
+    }
+    rows.sort((a, b) => +new Date(b.latest.createdAt) - +new Date(a.latest.createdAt));
+    sortedGroups.push({ key, label: CATEGORY_LABEL[key], rows });
   }
   sortedGroups.sort(
-    (a, b) => +new Date(b.items[0]!.createdAt) - +new Date(a.items[0]!.createdAt),
+    (a, b) => +new Date(b.rows[0]!.latest.createdAt) - +new Date(a.rows[0]!.latest.createdAt),
   );
   return sortedGroups;
 });
+
+function openRow(row: DrawerRow) {
+  if (row.count > 1) {
+    // Rollup → go to the group's full-list page. Keep the drawer OPEN
+    // in the background so the group page slides in from the right like
+    // the next page in a book; tapping back on the group page slides it
+    // off to reveal the drawer again. NotificationGroupPage is teleported
+    // to body and stacks above the drawer.
+    void router.push(`/client/notifications/group/${encodeURIComponent(row.topic)}`);
+    return;
+  }
+  open(row.latest);
+}
 
 const toneClass: Record<NonNullable<Notification['iconTone']>, string> = {
   gold: 'bg-gold-light text-gold-dark',
@@ -211,29 +255,24 @@ const NotifIcon = defineComponent({
 </script>
 
 <template>
-  <!-- Backdrop. Fades; tapping it closes the drawer. -->
-  <Transition name="notif-backdrop">
-    <div
-      v-if="notificationsOpen"
-      class="fixed inset-0 z-[80] bg-ink-1/40"
-      aria-hidden="true"
-      @click="close"
-    />
-  </Transition>
-
-  <!-- Drawer. Slides from the right. Width capped to a sensible reading
-       column on tablets; on phones it sits flush at full-width minus a
-       sliver so the page edge is still visible (cue that this is an
-       overlay, not a new page). -->
+  <!-- Drawer. Slides from the right and fills the whole viewport so it
+       reads as a full-page surface. The global BottomNav hides itself
+       while either drawer is open (see BottomNav.vue), so the drawer can
+       safely cover the bottom of the page. -->
   <Transition name="notif-drawer">
     <aside
       v-if="notificationsOpen"
-      class="fixed top-0 right-0 bottom-0 z-[90] w-[92vw] max-w-[420px] bg-[#f5f5f7] shadow-2xl flex flex-col"
+      class="fixed inset-0 z-[90] bg-[#f5f5f7]"
       role="dialog"
       aria-label="Notifications"
     >
-      <!-- Header. Sticky inside the drawer, same paint-brush mark-all
-           affordance as the route page. X-close on the left. -->
+      <!-- Inner stage: gets pushed left while the group panel is open
+           on top, mirroring the .app-stage push that runs underneath the
+           drawer itself. The aside's own slide animation runs on the
+           outer element; this transform is independent. -->
+      <div :class="['drawer-stage absolute inset-0 flex flex-col', groupPanelOpen && 'is-pushed']">
+      <!-- Header. Sticky inside the drawer, same mark-all affordance as
+           the route page. Back arrow on the left. -->
       <header
         class="bg-white/95 backdrop-blur-md px-5 pt-3.5 pb-3 flex items-center justify-between shrink-0"
         style="padding-top: max(0.875rem, env(safe-area-inset-top))"
@@ -241,7 +280,7 @@ const NotifIcon = defineComponent({
         <button
           type="button"
           class="w-9 h-9 grid place-items-center text-ink-2 hover:text-navy-1 transition-colors"
-          aria-label="Close"
+          aria-label="Back"
           @click="close"
         >
           <svg
@@ -254,8 +293,7 @@ const NotifIcon = defineComponent({
             stroke-linejoin="round"
             aria-hidden="true"
           >
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
+            <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
         <h1 class="text-base font-bold text-ink-1">Notifications</h1>
@@ -267,6 +305,9 @@ const NotifIcon = defineComponent({
           title="Mark all as read"
           @click="markAll"
         >
+          <!-- Double-check glyph: universal "all read" symbol — same shape
+               used by WhatsApp / iMessage read receipts. Reads cleaner
+               than the previous paint-brush at this size. -->
           <svg
             viewBox="0 0 24 24"
             class="w-5 h-5"
@@ -277,113 +318,126 @@ const NotifIcon = defineComponent({
             stroke-linejoin="round"
             aria-hidden="true"
           >
-            <path
-              d="M18.37 2.63 21 5.26a1 1 0 0 1 0 1.42L13.4 14.3a.5.5 0 0 1-.71 0L9.7 11.31a.5.5 0 0 1 0-.71L17.31 3a1 1 0 0 1 1.06-.37Z"
-            />
-            <path d="m9 11-3.5 3.5a2.12 2.12 0 0 0 3 3L12 14" />
-            <path d="M9 14c-2 1-3 2.5-3 4 0 1.33 1 2 2 2 2 0 4-3 4-5" />
+            <polyline points="2 12 7 17 14 8" />
+            <polyline points="10 17 15 17 22 8" />
           </svg>
         </button>
       </header>
 
-      <!-- Body. Scroll-y; everything below the sticky header. -->
-      <div class="flex-1 min-h-0 overflow-y-auto">
-        <section v-if="loading && !items.length" class="page-section">
-          <ul class="divide-y divide-line">
-            <li v-for="i in 5" :key="`sk-${i}`" class="px-5 py-3.5">
-              <div class="flex gap-3">
-                <AppSkeleton w="w-10" h="h-10" rounded="lg" />
-                <div class="flex-1 min-w-0">
-                  <AppSkeleton w="w-2/3" h="h-3.5" />
-                  <AppSkeleton w="w-5/6" h="h-3" class="mt-1.5" />
-                  <AppSkeleton w="w-16" h="h-2.5" class="mt-2" />
+      <!-- Body. Scroll-y; everything below the sticky header. Pull-to-
+           refresh wraps the scroll region so a drag-down at the top
+           triggers reload() with the same spinner the home page uses.
+           PullToRefresh checks `scrollBodyEl.scrollTop` so the gesture
+           only arms when the drawer body itself is scrolled to the top,
+           not whenever the window happens to be at 0 (window always is
+           — the drawer is fixed and locks page scroll). -->
+      <div ref="scrollBodyEl" class="flex-1 min-h-0 overflow-y-auto">
+        <PullToRefresh :on-refresh="reload" :scroll-el="scrollBodyEl">
+          <section v-if="loading && !items.length" class="page-section">
+            <ul class="divide-y divide-line">
+              <li v-for="i in 5" :key="`sk-${i}`" class="px-5 py-3.5">
+                <div class="flex gap-3">
+                  <AppSkeleton w="w-10" h="h-10" rounded="lg" />
+                  <div class="flex-1 min-w-0">
+                    <AppSkeleton w="w-2/3" h="h-3.5" />
+                    <AppSkeleton w="w-5/6" h="h-3" class="mt-1.5" />
+                    <AppSkeleton w="w-16" h="h-2.5" class="mt-2" />
+                  </div>
                 </div>
-              </div>
-            </li>
-          </ul>
-        </section>
-
-        <div v-else-if="!items.length" class="text-center text-ink-3 text-sm py-12 px-6">
-          No notifications yet. We'll let you know when there's news on your orders, bids, or
-          posts.
-        </div>
-
-        <template v-else>
-          <section class="page-section">
-            <template v-for="g in groups" :key="g.key">
-              <div class="text-[10px] font-bold text-ink-3 tracking-wider px-5 pt-4 pb-1">
-                {{ g.label }}
-              </div>
-              <ul class="fade-divide-y">
-                <li
-                  v-for="n in g.items"
-                  :key="n.id"
-                  :class="[
-                    'px-5 py-3.5 cursor-pointer hover:bg-warm/40 transition-colors',
-                    n.read ? 'opacity-80' : '',
-                  ]"
-                  @click="open(n)"
-                >
-                  <article class="flex gap-3">
-                    <span
-                      :class="[
-                        'w-10 h-10 rounded-[14px] grid place-items-center flex-shrink-0',
-                        toneClass[n.iconTone ?? 'navy'],
-                      ]"
-                    >
-                      <NotifIcon :kind="iconFor(n.kind)" />
-                    </span>
-                    <div class="flex-1 min-w-0">
-                      <div
-                        :class="[
-                          'text-sm text-ink-1',
-                          n.read ? 'font-semibold' : 'font-bold',
-                        ]"
-                      >
-                        {{ n.title }}
-                      </div>
-                      <p
-                        :class="[
-                          'text-[12px] leading-relaxed mt-0.5',
-                          n.read ? 'text-ink-3' : 'text-ink-2',
-                        ]"
-                      >
-                        {{ n.body }}
-                      </p>
-                      <div class="text-[10px] text-ink-3 mt-1.5">
-                        {{ formatTimeAgo(n.createdAt) }}
-                      </div>
-                    </div>
-                    <span
-                      v-if="!n.read"
-                      class="w-2 h-2 rounded-full bg-coral flex-shrink-0 mt-1.5"
-                    />
-                  </article>
-                </li>
-              </ul>
-            </template>
+              </li>
+            </ul>
           </section>
 
-          <div v-if="fetching && items.length" class="py-4 text-center text-xs text-ink-3">
-            Loading more…
+          <div v-else-if="!items.length" class="text-center text-ink-3 text-sm py-12 px-6">
+            No notifications yet. We'll let you know when there's news on your orders, bids,
+            or posts.
           </div>
-          <div ref="sentinel" class="h-px" />
-        </template>
+
+          <template v-else>
+            <section class="page-section">
+              <template v-for="g in groups" :key="g.key">
+                <div class="text-[10px] font-bold text-ink-3 tracking-wider px-5 pt-4 pb-1">
+                  {{ g.label }}
+                </div>
+                <ul class="fade-divide-y">
+                  <li
+                    v-for="row in g.rows"
+                    :key="row.topic"
+                    :class="[
+                      'px-5 py-3.5 cursor-pointer hover:bg-warm/40 transition-colors',
+                      row.unreadCount === 0 ? 'opacity-80' : '',
+                    ]"
+                    @click="openRow(row)"
+                  >
+                    <article class="flex gap-3">
+                      <span
+                        :class="[
+                          'w-10 h-10 rounded-[14px] grid place-items-center flex-shrink-0 relative',
+                          toneClass[row.latest.iconTone ?? 'navy'],
+                        ]"
+                      >
+                        <NotifIcon :kind="iconFor(row.latest.kind)" />
+                        <!-- Unread marker rides the icon's top-right
+                             corner so the right column is reserved for
+                             the date + count chip stack. -->
+                        <span
+                          v-if="row.unreadCount > 0"
+                          class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-coral border border-white"
+                        />
+                      </span>
+                      <div class="flex-1 min-w-0">
+                        <span
+                          :class="[
+                            'block text-sm text-ink-1 truncate',
+                            row.unreadCount > 0 ? 'font-bold' : 'font-semibold',
+                          ]"
+                        >
+                          {{ row.latest.title }}
+                        </span>
+                        <p
+                          :class="[
+                            'text-[12px] leading-relaxed mt-0.5 line-clamp-2',
+                            row.unreadCount > 0 ? 'text-ink-2' : 'text-ink-3',
+                          ]"
+                        >
+                          {{ row.latest.body }}
+                        </p>
+                        <div v-if="row.count > 1" class="text-[10px] text-ink-3/80 mt-1.5">
+                          View all {{ row.count }} ›
+                        </div>
+                      </div>
+                      <!-- Right gutter: timestamp above, count chip
+                           below. Both right-aligned vertically. -->
+                      <div class="shrink-0 flex flex-col items-end gap-1 pt-0.5">
+                        <span class="text-[10px] text-ink-3 whitespace-nowrap">
+                          {{ formatTimeAgo(row.latest.createdAt) }}
+                        </span>
+                        <span
+                          v-if="row.count > 1"
+                          class="text-[9.5px] font-bold text-white bg-sale rounded-full px-1.5 leading-[16px] min-w-[18px] text-center tabular-nums"
+                        >
+                          {{ row.count > 20 ? '20+' : row.count }}
+                        </span>
+                      </div>
+                    </article>
+                  </li>
+                </ul>
+              </template>
+            </section>
+
+            <div v-if="fetching && items.length" class="py-4 text-center text-xs text-ink-3">
+              Loading more…
+            </div>
+            <div ref="sentinel" class="h-px" />
+          </template>
+        </PullToRefresh>
+      </div>
       </div>
     </aside>
   </Transition>
 </template>
 
 <style scoped>
-.notif-backdrop-enter-active,
-.notif-backdrop-leave-active {
-  transition: opacity 220ms ease;
-}
-.notif-backdrop-enter-from,
-.notif-backdrop-leave-to {
-  opacity: 0;
-}
-
 .notif-drawer-enter-active,
 .notif-drawer-leave-active {
   transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -391,5 +445,16 @@ const NotifIcon = defineComponent({
 .notif-drawer-enter-from,
 .notif-drawer-leave-to {
   transform: translateX(100%);
+}
+
+/* Push the drawer's inner content leftwards while the nested group
+   panel is rendered on top. Curve + duration mirror the group panel's
+   own slide so the two animations stay perfectly in lockstep. */
+.drawer-stage {
+  transition: transform 280ms ease-out;
+  will-change: transform;
+}
+.drawer-stage.is-pushed {
+  transform: translateX(-32px);
 }
 </style>

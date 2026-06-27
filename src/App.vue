@@ -7,8 +7,11 @@ import GamificationHost from '@/components/gamification/GamificationHost.vue';
 import SplashScreen from '@/components/layout/SplashScreen.vue';
 import ComingSoonDesktop from '@/components/layout/ComingSoonDesktop.vue';
 import NotificationsDrawer from '@/components/layout/NotificationsDrawer.vue';
+import SearchDrawer from '@/components/layout/SearchDrawer.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
+import { useUiStore } from '@/stores/ui';
+import { storeToRefs } from 'pinia';
 import { useGamificationStore } from '@/stores/gamification';
 import { initImages } from './utils/images';
 import { setUnauthorizedHandler } from './services/alova';
@@ -25,6 +28,10 @@ if (showSplash.value) sessionStorage.setItem(SPLASH_KEY, '1');
 const auth = useAuthStore();
 const game = useGamificationStore();
 const cart = useCartStore();
+const ui = useUiStore();
+const { notificationsOpen, searchOpen } = storeToRefs(ui);
+// Either drawer pushes the underlying page leftwards.
+const anyDrawerOpen = computed(() => notificationsOpen.value || searchOpen.value);
 const router = useRouter();
 const route = useRoute();
 onBeforeMount(async () => {
@@ -109,11 +116,28 @@ setAxiosUnauthorizedHandler(handleUnauthorized);
 <template>
   <ComingSoonDesktop v-if="showComingSoon" />
   <template v-else>
-    <RouterView />
+    <!-- The page surface eases to the left as a right-slide drawer
+         (notifications or search) opens over it, so the drawer reads as
+         physically pushing the page out of the way rather than appearing
+         on top of it. -->
+    <div :class="['app-stage', anyDrawerOpen && 'is-pushed']">
+      <RouterView />
+    </div>
     <NotificationsDrawer />
+    <SearchDrawer />
     <AppToastHost />
     <CoinBurstHost />
     <GamificationHost />
     <SplashScreen v-if="showSplash" />
   </template>
 </template>
+
+<style>
+.app-stage {
+  transition: transform 280ms ease-out;
+  will-change: transform;
+}
+.app-stage.is-pushed {
+  transform: translateX(-32px);
+}
+</style>

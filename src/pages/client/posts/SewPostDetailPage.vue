@@ -204,7 +204,13 @@ function confirmAccept(hardStopDate: string) {
           :to="`/clients/${post.clientId}`"
           class="flex items-center gap-3 min-w-0 flex-1 hover:opacity-90"
         >
-          <AppAvatar :src="post.clientAvatarUrl" :name="post.clientName" size="md" tone="warm" />
+          <AppAvatar
+            :id="post.clientId"
+            :src="post.clientAvatarUrl"
+            :name="post.clientName"
+            size="md"
+            tone="warm"
+          />
           <div class="min-w-0">
             <div class="text-sm font-bold text-ink-1 truncate">{{ post.clientName }}</div>
             <div class="text-[11px] text-ink-3">

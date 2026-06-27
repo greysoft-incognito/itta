@@ -76,15 +76,29 @@ function isActive(to: string): boolean {
 </script>
 
 <template>
-  <nav class="itta-bottom-nav">
-    <RouterLink
-      v-for="item in items"
-      :key="item.to"
-      :to="item.to"
-      :class="['itta-bottom-tab relative', isActive(item.to) && 'on']"
-    >
-      <component :is="ICON_MAP[item.icon]" :size="22" :filled="isActive(item.to)" />
-      <span class="text-[9.5px] font-semibold">{{ item.label }}</span>
-    </RouterLink>
-  </nav>
+  <!-- Teleport to body so the nav stays anchored to the viewport when an
+       ancestor (e.g. the notifications-drawer push wrapper) applies a CSS
+       transform. `transform` on an ancestor establishes a containing block
+       for `position: fixed` descendants, which would otherwise drag the
+       nav along with the page during the drawer's slide-in. -->
+  <Teleport to="body">
+    <!-- The nav stays rendered when right-slide drawers (notifications,
+         search) are open. They sit at z-[90] with an opaque background,
+         so they cover the nav (z-50) by stacking once they've finished
+         sliding in. Hiding the nav explicitly with v-show used to flash
+         the page underneath during the 280ms drawer slide, because the
+         nav vanished instantly while the drawer hadn't yet reached the
+         bottom-left corner. -->
+    <nav class="itta-bottom-nav">
+      <RouterLink
+        v-for="item in items"
+        :key="item.to"
+        :to="item.to"
+        :class="['itta-bottom-tab relative', isActive(item.to) && 'on']"
+      >
+        <component :is="ICON_MAP[item.icon]" :size="22" :filled="isActive(item.to)" />
+        <span class="text-[9.5px] font-semibold">{{ item.label }}</span>
+      </RouterLink>
+    </nav>
+  </Teleport>
 </template>

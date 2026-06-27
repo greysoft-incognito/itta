@@ -22,9 +22,11 @@ import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import NotificationsBell from '@/components/layout/NotificationsBell.vue';
+import { useUiStore } from '@/stores/ui';
 
 const router = useRouter();
 const auth = useAuthStore();
+const ui = useUiStore();
 
 // Composer placeholder — cycles three prompts on a vertical slot-machine
 // rise (~3.2s) so the input feels alive without any chrome around it.
@@ -99,7 +101,7 @@ function createNew() {
   void router.push('/client/posts/new');
 }
 function goToSearch() {
-  void router.push('/search');
+  ui.openSearch();
 }
 </script>
 

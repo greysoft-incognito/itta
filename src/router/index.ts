@@ -223,6 +223,11 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/pages/client/notifications/NotificationsPage.vue'),
       },
       {
+        path: 'notifications/group/:key',
+        name: 'client.notifications.group',
+        component: () => import('@/pages/client/notifications/NotificationGroupPage.vue'),
+      },
+      {
         path: 'wishlist',
         name: 'client.wishlist',
         component: () => import('@/pages/client/wishlist/WishlistPage.vue'),

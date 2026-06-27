@@ -131,7 +131,13 @@ void auth; // intentional, keeps store loaded for future user-context use
     <!-- Post -->
     <section class="px-5 py-4 border-b border-line bg-white">
       <header class="flex items-center gap-3 mb-3">
-        <AppAvatar :src="post.clientAvatarUrl" :name="post.clientName" size="md" tone="warm" />
+        <AppAvatar
+          :id="post.clientId"
+          :src="post.clientAvatarUrl"
+          :name="post.clientName"
+          size="md"
+          tone="warm"
+        />
         <div class="min-w-0 flex-1">
           <div class="text-sm font-bold text-ink-1 truncate">{{ post.clientName }}</div>
           <div class="text-[11px] text-ink-3">{{ formatTimeAgo(post.createdAt) }}</div>

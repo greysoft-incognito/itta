@@ -301,7 +301,7 @@ function goToPost(id: string) {
   void router.push(`/client/posts/${id}`);
 }
 function goToSearch() {
-  void router.push('/search');
+  ui.openSearch();
 }
 
 const designsWithBookmark = computed(() =>

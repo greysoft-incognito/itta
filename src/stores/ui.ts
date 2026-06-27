@@ -21,6 +21,17 @@ export const useUiStore = defineStore('ui', () => {
   // Right-slide notifications drawer. Mounted once at the app root and
   // toggled from any page that surfaces the bell.
   const notificationsOpen = ref(false);
+  // Right-slide search drawer. Same mounting model — opened from search
+  // composers (feeds, marketplace, home) so the search entry experience
+  // is consistent everywhere.
+  const searchOpen = ref(false);
+  // The "book-open" nested panel that stacks on top of the notifications
+  // drawer when the user taps a grouped row. Lifted into the store (not
+  // derived from route) so the drawer's push-back can fire on the SAME
+  // tick the page's slide-out starts — keying off the route would make
+  // the push wait until router.back() runs, by which point the page is
+  // already mid-animation.
+  const notificationGroupOpen = ref(false);
 
   /**
    * Coin-burst event queue.
@@ -60,6 +71,22 @@ export const useUiStore = defineStore('ui', () => {
     notificationsOpen.value = false;
   }
 
+  function openSearch() {
+    searchOpen.value = true;
+  }
+
+  function closeSearch() {
+    searchOpen.value = false;
+  }
+
+  function openNotificationGroup() {
+    notificationGroupOpen.value = true;
+  }
+
+  function closeNotificationGroup() {
+    notificationGroupOpen.value = false;
+  }
+
   function popCoinBurst(id: string) {
     coinBursts.value = coinBursts.value.filter((b) => b.id !== id);
   }
@@ -82,6 +109,8 @@ export const useUiStore = defineStore('ui', () => {
     toasts,
     activeSheet,
     notificationsOpen,
+    searchOpen,
+    notificationGroupOpen,
     coinBursts,
 
     toast,
@@ -90,6 +119,10 @@ export const useUiStore = defineStore('ui', () => {
     closeSheet,
     openNotifications,
     closeNotifications,
+    openSearch,
+    closeSearch,
+    openNotificationGroup,
+    closeNotificationGroup,
     coinBurst,
     popCoinBurst,
   };
