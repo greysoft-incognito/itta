@@ -17,6 +17,7 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import ProductCard from '@/components/domain/ProductCard.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
+import NotificationsBell from '@/components/layout/NotificationsBell.vue';
 import Icon from '@/components/icons/Icon.vue';
 import type { IconName } from '@/components/icons/Icon.vue';
 import { marketApi } from '@/services/api/market';
@@ -212,6 +213,7 @@ function openProduct(id: string) {
         {{ cart.count > 99 ? '99+' : cart.count }}
       </span>
     </button>
+    <NotificationsBell />
   </header>
 
   <!-- Dodger-blue marquee strap. Vertical carousel — one item at a time,

@@ -15,11 +15,13 @@ import { sellerOrdersApi } from '@/services/api/seller-orders';
 import { sellerPayoutsApi } from '@/services/api/seller-payouts';
 import { notificationsApi } from '@/services/api/notifications';
 import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { marketImageFor } from '@/utils/images';
 import type { Seller } from '@/types/domain';
 
 const auth = useAuthStore();
+const ui = useUiStore();
 const me = computed(() => auth.user as Seller | null);
 
 const { data: unreadRes } = useRequest(() => notificationsApi.unreadCount(), {
@@ -65,17 +67,18 @@ const initials = computed(() =>
       <AppLogo :tone="dark ? 'dark' : 'light'" :height="32" />
     </template>
     <template #action="{ dark }">
-      <RouterLink
-        to="/seller/notifications"
+      <button
+        type="button"
         :class="[
           'relative w-9 h-9 rounded-full grid place-items-center transition-colors',
           dark ? 'bg-navy-1/10' : 'bg-white/10',
         ]"
         aria-label="Notifications"
+        @click="ui.openNotifications()"
       >
         <IconBell :size="22" :class="dark ? 'text-navy-1' : 'text-white'" />
         <NavCountBadge :count="unread" tone="coral" />
-      </RouterLink>
+      </button>
       <RouterLink
         to="/seller/profile"
         class="w-9 h-9 rounded-full bg-gold grid place-items-center"

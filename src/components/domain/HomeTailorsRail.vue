@@ -15,7 +15,9 @@ defineEmits<{
 </script>
 
 <template>
-  <section class="page-section pb-3">
+  <!-- Hide the whole section (title included) when there's nothing to show
+       and we're not loading — an orphaned section header reads as broken. -->
+  <section v-if="loading || tailors.length" class="page-section pb-3">
     <div class="itta-section">
       <h2 class="itta-section-title">Top tailors near you</h2>
       <RouterLink to="/tailors" class="itta-section-link">See all ›</RouterLink>

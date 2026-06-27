@@ -1,20 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { storeToRefs } from 'pinia';
-import { useRequest } from '@/services/alova';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import IconBag from '@/components/icons/IconBag.vue';
-import IconBell from '@/components/icons/IconBell.vue';
 import NavCountBadge from '@/components/ui/NavCountBadge.vue';
-import { notificationsApi } from '@/services/api/notifications';
+import NotificationsBell from '@/components/layout/NotificationsBell.vue';
 import { useCartStore } from '@/stores/cart';
-
-const { data: unreadRes } = useRequest(() => notificationsApi.unreadCount(), {
-  immediate: true,
-  initialData: { unread: 0 },
-});
-const unread = computed(() => unreadRes.value?.unread ?? 0);
 
 // Cart line count — persisted to localStorage, so the badge survives reloads
 // and tab suspends. Reactive via storeToRefs so the badge updates the
@@ -42,14 +33,7 @@ const { count: cartCount } = storeToRefs(cart);
         <IconBag :size="24" />
         <NavCountBadge :count="cartCount" tone="coral" />
       </RouterLink>
-      <RouterLink
-        to="/client/notifications"
-        class="relative w-9 h-9 grid place-items-center text-navy-1 hover:text-gold-dark transition-colors"
-        aria-label="Notifications"
-      >
-        <IconBell :size="24" />
-        <NavCountBadge :count="unread" tone="coral" />
-      </RouterLink>
+      <NotificationsBell />
     </div>
   </header>
 </template>

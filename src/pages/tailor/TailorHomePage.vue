@@ -17,11 +17,13 @@ import { sewPostsApi } from '@/services/api/sew-posts';
 import { notificationsApi } from '@/services/api/notifications';
 import { tailorPayoutsApi } from '@/services/api/tailor-payouts';
 import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import type { Order, SewPost } from '@/types/domain';
 
 const router = useRouter();
 const auth = useAuthStore();
+const ui = useUiStore();
 
 // Bounded/incidental dashboard fetches (Pattern S): one bound `useRequest` each,
 // all firing in parallel on mount. The paginated lists are unwrapped via a
@@ -78,13 +80,14 @@ const completedThisMonth = computed(() => 12);
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
         </svg>
       </RouterLink>
-      <RouterLink
-        to="/tailor/notifications"
+      <button
+        type="button"
         :class="[
           'relative w-9 h-9 rounded-full grid place-items-center transition-colors',
           dark ? 'bg-navy-1/10' : 'bg-white/10',
         ]"
         aria-label="Notifications"
+        @click="ui.openNotifications()"
       >
         <svg
           viewBox="0 0 24 24"
@@ -96,7 +99,7 @@ const completedThisMonth = computed(() => 12);
           <path d="M13.73 21a2 2 0 01-3.46 0" />
         </svg>
         <NavCountBadge :count="unread" tone="coral" />
-      </RouterLink>
+      </button>
       <RouterLink
         to="/tailor/profile"
         class="w-9 h-9 rounded-full bg-gold grid place-items-center"

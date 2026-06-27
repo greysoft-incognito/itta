@@ -15,7 +15,9 @@ defineEmits<{
 </script>
 
 <template>
-  <section class="page-section pb-3">
+  <!-- An orphaned section heading reads as broken — hide the whole rail
+       when there's nothing to show and we're not still loading. -->
+  <section v-if="loading || fabrics.length" class="page-section pb-3">
     <div class="itta-section">
       <h2 class="itta-section-title">Fresh fabrics</h2>
       <RouterLink to="/c/fresh-fabrics" class="itta-section-link">Shop all ›</RouterLink>

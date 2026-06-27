@@ -19,7 +19,6 @@ import HomeDesignsRail from '@/components/domain/HomeDesignsRail.vue';
 import HomeFabricsRail from '@/components/domain/HomeFabricsRail.vue';
 import HomeSewPostsRail from '@/components/domain/HomeSewPostsRail.vue';
 import HomeRecentlyViewedRail from '@/components/domain/HomeRecentlyViewedRail.vue';
-import HomeActivityPeek from '@/components/domain/HomeActivityPeek.vue';
 import CategoryHero from '@/components/domain/CategoryHero.vue';
 import { enkayDesigns } from '@/data/enkay-stub';
 import { heroSlides, marketSubCategories } from '@/data/landing-content';
@@ -41,7 +40,7 @@ import { ZONES } from '@/data/measurement-zones';
 import { designImageFor } from '@/utils/images';
 import { filterByContentPref } from '@/utils/content-pref';
 import { parseDemoCount } from '@/utils/demo-visuals';
-import type { Client, Design, MarketKind } from '@/types/domain';
+import type { Client, Design, FashionId, MarketKind, Tailor } from '@/types/domain';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -68,7 +67,135 @@ const {
   loading: loadingTailors,
   send: refreshTailors,
 } = useRequest(() => tailorsApi.list({ filter: 'top', perPage: 12 }), { immediate: true });
-const tailors = computed(() => tailorsRes.value?.data ?? []);
+
+// Stub tailors for the "Top tailors near you" rail while backend hasn't
+// shipped `/tailors`. Real API data (when it arrives) merges in alongside
+// the stub — when backend lands and we want stub-free, delete the
+// STUB_TAILORS const + the spread in `tailors`.
+const STUB_TAILORS: Tailor[] = [
+  {
+    id: 'stub-tailor-1',
+    fashionId: 'ITT-U-TND1' as FashionId,
+    username: 'tundedesigns',
+    name: 'Tunde Designs',
+    email: 'tunde@itta.demo.ng',
+    role: 'tailor',
+    avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300',
+    location: 'Yaba, Lagos',
+    createdAt: '2025-02-10T10:00:00.000Z',
+    specialisms: ['Agbada', 'Senator', 'Suit'],
+    tailorType: 'tailor',
+    bio: 'Bespoke menswear with sharp edges.',
+    rating: 4.9,
+    reviewCount: 184,
+    completedJobs: 312,
+    avgTurnaroundDays: 8,
+    startingPrice: 45_000,
+    proSubscriber: true,
+    online: true,
+    reliabilityScore: 97,
+    followerCount: 2_140,
+    verifiedTier: 2,
+  },
+  {
+    id: 'stub-tailor-2',
+    fashionId: 'ITT-U-ASH2' as FashionId,
+    username: 'aishabridal',
+    name: 'Aisha Bridal Studio',
+    email: 'aisha@itta.demo.ng',
+    role: 'tailor',
+    avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300',
+    location: 'Ikoyi, Lagos',
+    createdAt: '2024-11-05T10:00:00.000Z',
+    specialisms: ['Gown', 'Bridal', 'Aso-Oke'],
+    tailorType: 'designer',
+    bio: 'Bridal and evening wear, hand-finished.',
+    rating: 4.8,
+    reviewCount: 96,
+    completedJobs: 142,
+    avgTurnaroundDays: 14,
+    startingPrice: 95_000,
+    proSubscriber: true,
+    online: false,
+    reliabilityScore: 93,
+    followerCount: 1_580,
+    verifiedTier: 2,
+  },
+  {
+    id: 'stub-tailor-3',
+    fashionId: 'ITT-U-OWB3' as FashionId,
+    username: 'owambethreads',
+    name: 'Owambe Threads',
+    email: 'owambe@itta.demo.ng',
+    role: 'tailor',
+    avatarUrl: 'https://images.unsplash.com/photo-1564564321837-a57b7070ac4f?w=300',
+    location: 'Surulere, Lagos',
+    createdAt: '2025-01-20T10:00:00.000Z',
+    specialisms: ['Aso-Oke', 'Iro & Buba', 'Gele'],
+    tailorType: 'tailor',
+    bio: 'Traditional & owambe wear, woven to order.',
+    rating: 4.7,
+    reviewCount: 68,
+    completedJobs: 110,
+    avgTurnaroundDays: 12,
+    startingPrice: 35_000,
+    proSubscriber: false,
+    online: true,
+    reliabilityScore: 91,
+    followerCount: 870,
+    verifiedTier: 1,
+  },
+  {
+    id: 'stub-tailor-4',
+    fashionId: 'ITT-U-CHM4' as FashionId,
+    username: 'chimaclassics',
+    name: 'Chima Classics',
+    email: 'chima@itta.demo.ng',
+    role: 'tailor',
+    avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300',
+    location: 'Lekki, Lagos',
+    createdAt: '2025-03-12T10:00:00.000Z',
+    specialisms: ['Suit', 'Blazer', 'Shirt'],
+    tailorType: 'tailor',
+    bio: 'Italian-cut suits for the modern man.',
+    rating: 4.9,
+    reviewCount: 122,
+    completedJobs: 198,
+    avgTurnaroundDays: 9,
+    startingPrice: 60_000,
+    proSubscriber: true,
+    online: false,
+    reliabilityScore: 95,
+    followerCount: 1_330,
+    verifiedTier: 2,
+  },
+  {
+    id: 'stub-tailor-5',
+    fashionId: 'ITT-U-LRN5' as FashionId,
+    username: 'larenroyale',
+    name: "L'Aren Royale",
+    email: 'laren@itta.demo.ng',
+    role: 'tailor',
+    avatarUrl: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=300',
+    location: 'Victoria Island, Lagos',
+    createdAt: '2024-09-15T10:00:00.000Z',
+    specialisms: ['Kaftan', 'Cocktail Dress', 'Editorial'],
+    tailorType: 'stylist',
+    bio: 'Editorial pieces, red-carpet ready.',
+    rating: 5.0,
+    reviewCount: 54,
+    completedJobs: 78,
+    avgTurnaroundDays: 16,
+    startingPrice: 120_000,
+    proSubscriber: true,
+    online: true,
+    reliabilityScore: 99,
+    followerCount: 2_900,
+    verifiedTier: 2,
+  },
+];
+
+const tailors = computed(() => [...(tailorsRes.value?.data ?? []), ...STUB_TAILORS]);
 
 const {
   data: trendingRes,
@@ -355,15 +482,6 @@ function switchTab(key: string) {
           :loading="loadingTrending"
           :expires-at="flashSaleExpiresAt"
         />
-
-        <!-- Latest activity peek: filtered to incoming/meaningful events
-             (bids, orders, milestones, reviews). Self-actions like
-             design-saved and tailor-followed never appear here —
-             they live on the full /client/activity timeline only.
-             Hidden when no qualifying events. Sits between the
-             marketing cluster and the discovery rails so the home
-             reads as "deals → updates → discover". -->
-        <HomeActivityPeek />
 
         <HomeTailorsRail
           :tailors="tailors"

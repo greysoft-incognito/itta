@@ -5,6 +5,7 @@ import AppAvatar from '@/components/ui/AppAvatar.vue';
 import VerifiedBadge from '@/components/domain/VerifiedBadge.vue';
 import AccountSwitcher from '@/components/domain/AccountSwitcher.vue';
 import TierBadge from '@/components/gamification/TierBadge.vue';
+import NotificationsBell from '@/components/layout/NotificationsBell.vue';
 import type { AccountKyc, Client, TierDef } from '@/types/domain';
 
 interface Props {
@@ -25,6 +26,7 @@ withDefaults(defineProps<Props>(), {
 <template>
   <HeroShell :show-back="false">
     <template #action="{ dark }">
+      <NotificationsBell :tone="dark ? 'light' : 'dark'" :size="22" />
       <RouterLink
         to="/settings"
         class="w-9 h-9 grid place-items-center transition-colors"

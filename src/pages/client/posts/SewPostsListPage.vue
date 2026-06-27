@@ -21,6 +21,7 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
+import NotificationsBell from '@/components/layout/NotificationsBell.vue';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -111,14 +112,17 @@ function goToSearch() {
     style="padding-top: max(0.75rem, env(safe-area-inset-top))"
   >
     <h1 class="text-lg font-bold text-ink-1">Sew requests</h1>
-    <button
-      type="button"
-      class="w-9 h-9 grid place-items-center text-navy-1 hover:text-gold-dark transition-colors"
-      aria-label="Search"
-      @click="goToSearch"
-    >
-      <IconSearch :size="22" />
-    </button>
+    <div class="flex items-center gap-1">
+      <button
+        type="button"
+        class="w-9 h-9 grid place-items-center text-navy-1 hover:text-gold-dark transition-colors"
+        aria-label="Search"
+        @click="goToSearch"
+      >
+        <IconSearch :size="22" />
+      </button>
+      <NotificationsBell />
+    </div>
   </header>
 
   <!-- Composer. Tap-to-write trigger — opens the create flow. No

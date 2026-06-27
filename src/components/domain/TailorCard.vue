@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { formatNaira } from '@/utils/format';
 import { avatarImage } from '@/utils/images';
 import type { Tailor } from '@/types/domain';
 
@@ -12,7 +11,6 @@ interface Props {
     | 'specialisms'
     | 'rating'
     | 'reviewCount'
-    | 'startingPrice'
     | 'proSubscriber'
     | 'online'
     | 'avatarUrl'
@@ -38,32 +36,33 @@ const oftenLate = computed(
         loading="lazy"
         class="absolute inset-0 w-full h-full object-cover"
       />
-      <span
-        v-if="tailor.proSubscriber"
-        class="absolute top-2 right-2 bg-gold text-navy-1 text-[8px] font-bold px-2 py-0.5 rounded-md tracking-wider z-10"
-      >
-        PRO
-      </span>
-      <span
-        v-if="tailor.online"
-        class="absolute bottom-2 left-2 w-2.5 h-2.5 rounded-full bg-[#4DE87A] border-2 border-white z-10"
-      />
-      <span
-        v-if="oftenLate"
-        class="absolute bottom-2 right-2 bg-coral text-white text-[8px] font-bold px-1.5 py-0.5 rounded-md tracking-wide z-10"
-      >
-        ⚠ OFTEN LATE
-      </span>
     </div>
     <div class="px-3 py-2.5">
-      <div class="text-xs font-bold text-ink-1 truncate">{{ tailor.name }}</div>
+      <div class="flex items-center gap-1.5">
+        <span
+          v-if="tailor.online"
+          class="w-1.5 h-1.5 rounded-full bg-[#4DE87A] shrink-0"
+          aria-label="Online"
+        />
+        <span class="text-xs font-bold text-ink-1 truncate">{{ tailor.name }}</span>
+      </div>
       <div class="text-[9.5px] text-ink-3 leading-tight truncate mt-0.5">{{ specStr }}</div>
       <div class="flex items-center gap-1.5 mt-1.5">
-        <span class="text-[10px] font-bold text-gold">★ {{ tailor.rating.toFixed(1) }}</span>
-        <span class="text-[9px] text-ink-3">({{ tailor.reviewCount }})</span>
-        <span class="ml-auto text-[9px] font-bold text-navy-1 bg-warm px-1.5 py-0.5 rounded-md">
-          {{ formatNaira(tailor.startingPrice, { compact: true }) }}+
+        <span class="text-[10px] font-bold text-gold whitespace-nowrap">
+          ★ {{ tailor.rating.toFixed(1) }}
+          <span class="font-normal text-ink-3">({{ tailor.reviewCount }})</span>
         </span>
+        <span
+          v-if="tailor.proSubscriber"
+          class="ml-auto text-[8px] font-bold text-navy-1 bg-gold/30 px-1.5 py-0.5 rounded tracking-wider"
+          >PRO</span
+        >
+      </div>
+      <div
+        v-if="oftenLate"
+        class="mt-1.5 text-[9px] font-normal text-coral inline-flex items-center gap-1"
+      >
+        <span>⚠</span><span>Often late</span>
       </div>
     </div>
   </article>

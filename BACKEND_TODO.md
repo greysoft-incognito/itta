@@ -368,16 +368,6 @@ Frontend has expanded `MeasurementZone` from 6 zones (`shoulder | bust | waist |
 
 ---
 
-### 8.l Activity feed: kind filter on `GET /activities` (new — 2026-06-26)
-
-The home page surfaces a "Latest activity" peek (2 most recent items) but filters out self-action kinds (`design-saved`, `tailor-followed`) — re-showing the user something they just did themselves is noise on a home. Filtering is currently client-side: the peek over-fetches `perPage: 8` and drops self-actions before slicing to 2.
-
-**Action:** Add a repeatable `kinds[]` (or comma-separated `kinds=`) query param to `GET /activities`, e.g. `GET /activities?kinds=bid-received,milestone-reached,order-accepted,order-completed,post-new-bid,review-published`. Server filters before paging so `perPage: 2` returns 2 qualifying rows, not 2 rows of which 0–2 happen to qualify.
-
-**Frontend posture:** Once the param ships, `HomeActivityPeek.vue` drops the over-fetch and reads the filtered count directly. The full `/client/activity` page keeps the unfiltered list so users can still see their own actions in their ledger.
-
----
-
 ### 8.k Curated collections (spotlights, flash sales, editorial edits) (new — 2026-06-25)
 
 **Frontend posture:** Featured surfaces on the home page (hero carousel spotlights, flash-sale banner) used to dump users on `/marketplace`, breaking the curated context. Frontend now routes those taps to `/c/:slug` — a Collection landing page that mirrors the Shopify / ASOS / Amazon "collection" idiom (hero · curated items · related collections · "more to love" tail). While the backend route is missing, the page falls back to a local fixture (`src/data/collections-mock.ts`) covering the 6 spotlight banners + 1 flash sale — same soft-landing pattern as `findEnkayDesign`.

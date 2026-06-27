@@ -6,6 +6,7 @@ import CoinBurstHost from '@/components/gamification/CoinBurstHost.vue';
 import GamificationHost from '@/components/gamification/GamificationHost.vue';
 import SplashScreen from '@/components/layout/SplashScreen.vue';
 import ComingSoonDesktop from '@/components/layout/ComingSoonDesktop.vue';
+import NotificationsDrawer from '@/components/layout/NotificationsDrawer.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
 import { useGamificationStore } from '@/stores/gamification';
@@ -109,6 +110,7 @@ setAxiosUnauthorizedHandler(handleUnauthorized);
   <ComingSoonDesktop v-if="showComingSoon" />
   <template v-else>
     <RouterView />
+    <NotificationsDrawer />
     <AppToastHost />
     <CoinBurstHost />
     <GamificationHost />

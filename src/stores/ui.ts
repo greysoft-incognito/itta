@@ -18,6 +18,9 @@ const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 export const useUiStore = defineStore('ui', () => {
   const toasts = ref<Toast[]>([]);
   const activeSheet = ref<string | null>(null);
+  // Right-slide notifications drawer. Mounted once at the app root and
+  // toggled from any page that surfaces the bell.
+  const notificationsOpen = ref(false);
 
   /**
    * Coin-burst event queue.
@@ -49,6 +52,14 @@ export const useUiStore = defineStore('ui', () => {
     activeSheet.value = null;
   }
 
+  function openNotifications() {
+    notificationsOpen.value = true;
+  }
+
+  function closeNotifications() {
+    notificationsOpen.value = false;
+  }
+
   function popCoinBurst(id: string) {
     coinBursts.value = coinBursts.value.filter((b) => b.id !== id);
   }
@@ -70,12 +81,15 @@ export const useUiStore = defineStore('ui', () => {
   return {
     toasts,
     activeSheet,
+    notificationsOpen,
     coinBursts,
 
     toast,
     dismiss,
     openSheet,
     closeSheet,
+    openNotifications,
+    closeNotifications,
     coinBurst,
     popCoinBurst,
   };
