@@ -13,15 +13,19 @@ import type {
   TierDef,
   UserRole,
 } from '@/types/domain';
+import type { IconName } from '@/components/icons/Icon.vue';
+
+export type StoreCategory = 'boost' | 'cosmetic' | 'utility' | 'subscription';
 
 /** A purchasable item in the coin store (server config; no domain type yet). */
 export interface GamificationStoreItem {
   id: string;
-  category: 'boost' | 'cosmetic' | 'utility' | 'subscription';
+  category: StoreCategory;
   name: string;
   description: string;
   price: number;
-  emoji: string;
+  /** Icon name from the central Icon dispatcher. */
+  icon: IconName;
   role?: UserRole;
   available?: boolean;
   cosmeticSlot?: 'frame' | 'flair' | 'theme';

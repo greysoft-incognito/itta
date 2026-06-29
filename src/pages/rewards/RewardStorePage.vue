@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // /rewards/store, coin sink. Browse boosts / cosmetics / utility / sub-discount,
 // tap to spend coins via the SpendModal confirmation sheet.
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import TopBar from '@/components/layout/TopBar.vue';
 import CoinChip from '@/components/gamification/CoinChip.vue';
 import SpendModal from '@/components/gamification/SpendModal.vue';
@@ -9,19 +9,19 @@ import Icon from '@/components/icons/Icon.vue';
 import { useGamificationStore } from '@/stores/gamification';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
-import {
-  STORE_CATALOG,
-  CATEGORY_LABELS,
-  type StoreItem,
-  type StoreCategory,
-} from '@/data/store-catalog';
+import { CATEGORY_LABELS, type StoreItem, type StoreCategory } from '@/data/store-catalog';
 
 const game = useGamificationStore();
 const auth = useAuthStore();
 const ui = useUiStore();
 
+// Catalog is server-owned (gamification config); load profile + config on mount.
+onMounted(() => {
+  void game.ensure();
+});
+
 const visibleItems = computed(() =>
-  STORE_CATALOG.filter((it) => !it.role || it.role === auth.role),
+  (game.config?.store ?? []).filter((it) => !it.role || it.role === auth.role),
 );
 const grouped = computed(() => {
   const map = new Map<StoreCategory, StoreItem[]>();
