@@ -1,11 +1,18 @@
-// Tailor payouts — balance + withdrawal queue. Parallel shape to
-// sellerPayoutsApi so the tailor payouts page, the home earnings tile,
+// Tailor payouts — balance + withdrawal queue + payout-account setup. Parallel
+// shape to sellerPayoutsApi so the tailor payouts page, the home earnings tile,
 // and the profile earnings strip all read the same numbers.
-//
-// Backend status: endpoints not landed.
 
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
+
+/** The tailor's saved payout bank account (masked), as the server returns it. */
+export interface PayoutAccount {
+  accountName: string | null;
+  accountNumberMasked: string | null;
+  bankCode: string | null;
+  /** A Paystack transfer recipient exists — payouts can be requested. */
+  recipientSet: boolean;
+}
 
 export interface TailorBalance {
   /** Cash on hand for the Tailor to withdraw, in major NGN units. */
@@ -15,6 +22,8 @@ export interface TailorBalance {
   /** Sum of all completed-order earnings to date. */
   lifetime: number;
   currency: string;
+  /** Saved payout account, or null when none is on file yet. */
+  payoutAccount: PayoutAccount | null;
 }
 
 export interface TailorWithdrawal {
@@ -27,6 +36,20 @@ export interface TailorWithdrawal {
   failureReason?: string | null;
 }
 
+/** Result of saving a payout account (masked echo + recipient state). */
+export interface PayoutAccountResult {
+  bankCode: string | null;
+  accountName: string | null;
+  accountNumber: string | null;
+  recipientSet: boolean;
+}
+
+export interface SetPayoutAccountInput {
+  bankCode: string;
+  accountNumber: string;
+  accountName: string;
+}
+
 export const tailorPayoutsApi = {
   balance: () =>
     alova.Get<TailorBalance, ApiResponse<TailorBalance>>('/me/tailor/balance', {
@@ -37,10 +60,18 @@ export const tailorPayoutsApi = {
   listWithdrawals: (params: PageParams = {}) =>
     alova.Get<Paginated<TailorWithdrawal>>('/me/tailor/payouts', { params }),
 
-  // Request a withdrawal. Bank account is read from the BVN linkage
-  // server-side; client supplies amount only.
+  // Request a withdrawal; client supplies amount only (recipient is on file).
   request: (payload: { amount: number }) =>
     alova.Post<TailorWithdrawal, ApiResponse<TailorWithdrawal>>('/me/tailor/payouts', payload, {
       transform: (res) => res.data,
     }),
+
+  // POST /me/tailor/payout-account — save bank details + create the Paystack
+  // transfer recipient. Required once before any withdrawal.
+  setAccount: (payload: SetPayoutAccountInput) =>
+    alova.Post<PayoutAccountResult, ApiResponse<PayoutAccountResult>>(
+      '/me/tailor/payout-account',
+      payload,
+      { transform: (res) => res.data },
+    ),
 };

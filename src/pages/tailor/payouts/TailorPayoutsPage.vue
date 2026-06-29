@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// Tailor payouts hub. Available balance, withdraw button gated by Tier 2 KYC,
-// recent withdrawal history. Reads from tailorPayoutsApi (parallel shape to
-// sellerPayoutsApi) so this page, the home earnings tile and the profile
-// strip all stay in sync.
+// Tailor payouts hub. Available balance, withdraw button gated by Tier 2 KYC +
+// a saved payout account, recent withdrawal history. Reads from tailorPayoutsApi
+// (parallel shape to sellerPayoutsApi) so this page, the home earnings tile and
+// the profile strip all stay in sync.
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
@@ -13,7 +13,8 @@ import AppInput from '@/components/ui/AppInput.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { tailorPayoutsApi } from '@/services/api/tailor-payouts';
-import type { TailorWithdrawal } from '@/services/api/tailor-payouts';
+import type { SetPayoutAccountInput, TailorWithdrawal } from '@/services/api/tailor-payouts';
+import { NIGERIAN_BANKS, bankNameForCode } from '@/data/nigerian-banks';
 import { isTierMet } from '@/services/api/kyc';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
@@ -43,6 +44,56 @@ const available = computed(() => balance.value?.available ?? 0);
 const lifetime = computed(() => balance.value?.lifetime ?? 0);
 const pendingClearance = computed(() => balance.value?.pendingClearance ?? 0);
 
+// ── Payout account ──────────────────────────────────────────────────────────
+const account = computed(() => balance.value?.payoutAccount ?? null);
+const hasAccount = computed(() => Boolean(account.value?.recipientSet));
+const accountBankName = computed(() => bankNameForCode(account.value?.bankCode) ?? 'Bank account');
+
+const showAccountSheet = ref(false);
+const accBankCode = ref('');
+const accNumber = ref('');
+const accName = ref('');
+
+const { send: doSetAccount, loading: savingAccount } = useRequest(
+  (payload: SetPayoutAccountInput) => tailorPayoutsApi.setAccount(payload),
+  { immediate: false },
+);
+
+function openAccountSheet() {
+  accBankCode.value = account.value?.bankCode ?? '';
+  accNumber.value = '';
+  accName.value = account.value?.accountName ?? '';
+  showAccountSheet.value = true;
+}
+
+async function confirmAccount() {
+  if (!accBankCode.value) {
+    ui.toast('Select your bank', 'error');
+    return;
+  }
+  if (!/^\d{10}$/.test(accNumber.value.trim())) {
+    ui.toast('Account number must be 10 digits', 'error');
+    return;
+  }
+  if (!accName.value.trim()) {
+    ui.toast('Enter the account name', 'error');
+    return;
+  }
+  try {
+    await doSetAccount({
+      bankCode: accBankCode.value,
+      accountNumber: accNumber.value.trim(),
+      accountName: accName.value.trim(),
+    });
+    showAccountSheet.value = false;
+    ui.toast('Payout account saved', 'success');
+    await refreshBalance();
+  } catch (err) {
+    ui.toast(err instanceof Error ? err.message : 'Could not save account', 'error');
+  }
+}
+
+// ── Withdrawal ──────────────────────────────────────────────────────────────
 const showSheet = ref(false);
 const showGate = ref(false);
 const amount = ref('');
@@ -53,16 +104,15 @@ const { send: doRequest, loading: submitting } = useRequest(
 );
 
 const canWithdraw = computed(() => isTierMet(auth.kyc, 2));
-const maskedBvn = computed(() => {
-  const b = auth.kyc?.bvn;
-  if (!b) return null;
-  return `•••• •••• ${b.slice(-3)}`;
-});
-const bankName = computed(() => 'Bank linked via BVN');
 
 function startWithdraw() {
   if (!canWithdraw.value) {
     showGate.value = true;
+    return;
+  }
+  if (!hasAccount.value) {
+    ui.toast('Add your payout account first', 'info');
+    openAccountSheet();
     return;
   }
   amount.value = String(Math.min(50_000, Math.floor(available.value)));
@@ -90,10 +140,6 @@ function statusTone(s: TailorWithdrawal['status']): string {
   if (s === 'paid') return 'bg-teal-light text-teal';
   if (s === 'failed') return 'bg-coral-light text-coral';
   return 'bg-gold-light text-gold-dark';
-}
-
-function back() {
-  void router.push('/tailor');
 }
 </script>
 
@@ -143,22 +189,23 @@ function back() {
         </svg>
       </span>
       <div class="min-w-0 flex-1">
-        <template v-if="canWithdraw">
-          <div class="text-sm font-bold text-ink-1">{{ bankName }}</div>
-          <div class="text-[11px] text-ink-3 tabular-nums">{{ maskedBvn }}</div>
+        <template v-if="hasAccount">
+          <div class="text-sm font-bold text-ink-1 truncate">{{ account?.accountName }}</div>
+          <div class="text-[11px] text-ink-3 tabular-nums">
+            {{ accountBankName }} · {{ account?.accountNumberMasked }}
+          </div>
         </template>
         <template v-else>
-          <div class="text-sm font-bold text-ink-1">Pro verification required</div>
-          <div class="text-[11px] text-ink-3">Add your BVN to link your bank for payouts.</div>
+          <div class="text-sm font-bold text-ink-1">No payout account</div>
+          <div class="text-[11px] text-ink-3">Add a bank account to receive your earnings.</div>
         </template>
       </div>
       <button
-        v-if="!canWithdraw"
         type="button"
-        class="text-xs font-bold bg-gold text-navy-1 px-3 py-1.5 rounded-lg hover:bg-gold/90 transition-colors"
-        @click="showGate = true"
+        class="text-xs font-bold bg-gold text-navy-1 px-3 py-1.5 rounded-lg hover:bg-gold/90 transition-colors flex-shrink-0"
+        @click="openAccountSheet"
       >
-        Verify
+        {{ hasAccount ? 'Update' : 'Add' }}
       </button>
     </div>
   </section>
@@ -220,6 +267,51 @@ function back() {
     </div>
   </section>
 
+  <!-- Payout account sheet -->
+  <AppBottomSheet
+    v-model="showAccountSheet"
+    title="Payout account"
+    sub="Where we send your earnings. Must match your bank records."
+  >
+    <div class="grid gap-3">
+      <label class="block">
+        <span class="block text-xs font-bold text-ink-2 mb-1.5">Bank</span>
+        <select
+          v-model="accBankCode"
+          class="w-full h-12 px-4 bg-white border-[1.5px] border-line rounded-btn text-base text-ink-1 font-medium focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+        >
+          <option value="" disabled>Select your bank</option>
+          <option v-for="b in NIGERIAN_BANKS" :key="b.code" :value="b.code">{{ b.name }}</option>
+        </select>
+      </label>
+      <AppInput
+        v-model="accNumber"
+        type="text"
+        inputmode="numeric"
+        label="Account number"
+        placeholder="10-digit NUBAN"
+      />
+      <AppInput
+        v-model="accName"
+        type="text"
+        label="Account name"
+        placeholder="As it appears on your bank account"
+      />
+      <p class="text-[11px] text-ink-3 leading-relaxed">
+        Double-check these details — payouts to a wrong account can't be reversed.
+      </p>
+    </div>
+    <AppButton
+      variant="primary"
+      class="mt-4"
+      :loading="savingAccount"
+      :disabled="!accBankCode || !accNumber.trim() || !accName.trim()"
+      @click="confirmAccount"
+    >
+      Save account
+    </AppButton>
+  </AppBottomSheet>
+
   <!-- Withdraw amount sheet -->
   <AppBottomSheet
     v-model="showSheet"
@@ -237,8 +329,8 @@ function back() {
       <div
         class="bg-warm/40 border border-line/50 rounded-card px-3 py-2.5 text-[12px] text-ink-2 leading-relaxed"
       >
-        <div class="font-bold text-ink-1">{{ bankName }}</div>
-        <div v-if="maskedBvn" class="tabular-nums">{{ maskedBvn }}</div>
+        <div class="font-bold text-ink-1">{{ account?.accountName }}</div>
+        <div class="tabular-nums">{{ accountBankName }} · {{ account?.accountNumberMasked }}</div>
       </div>
       <p class="text-[11px] text-ink-3 leading-relaxed">
         Funds arrive in 1-2 business days. A 1.5% processing fee applies above
