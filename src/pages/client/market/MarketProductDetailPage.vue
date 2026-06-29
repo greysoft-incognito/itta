@@ -200,7 +200,7 @@ function confirmShip() {
   showShipSheet.value = false;
   void runCheckout({
     items: [{ listingId, quantity: quantity.value, variant: variantPayload() }],
-    shipToTailorId: chosenTailorId.value,
+    shipToProviderId: chosenTailorId.value,
   });
 }
 </script>

@@ -225,7 +225,7 @@ export interface MediaRef {
 export interface Catalog {
   id: string;
   fashionId: FashionId;
-  tailorId: string;
+  providerId: string;
   /** Owning tailor's handle (detail endpoints) — links to /tailors/@:username. */
   tailorUsername?: string;
   name: string;
@@ -251,10 +251,10 @@ export interface Design {
   id: string;
   fashionId: FashionId;
   catalogId: string;
-  tailorId: string;
+  providerId: string;
   /** Owning tailor's handle (detail endpoints) — links to /tailors/@:username. */
   tailorUsername?: string;
-  tailorName: string;
+  providerName: string;
   title: string;
   price: number;
   rating?: number;
@@ -506,7 +506,7 @@ export interface MarketplaceOrder {
   buyerId: string;
   sellerId: string;
   addressId: string | null;
-  shipToTailorId: string | null;
+  shipToProviderId: string | null;
   sewRequestId: string | null;
   subtotal: number;
   shippingFee: number;
@@ -558,7 +558,7 @@ export interface SewRequest {
   id: string;
   fashionId: FashionId;
   clientId: string;
-  tailorId: string;
+  providerId: string;
   designReference: DesignReference;
   measurementProfileId: string;
   fabricHandling: FabricHandling;
@@ -708,8 +708,8 @@ export interface Order {
   fashionId: FashionId;
   sewRequestId: string;
   clientId: string;
-  tailorId: string;
-  tailorName: string;
+  providerId: string;
+  providerName: string;
   tailorAvatarInitials: string;
   /** Tailor's avatar URL (server-hydrated); null when unset — fall back to initials. */
   tailorAvatar?: string | null;
@@ -818,11 +818,11 @@ export interface Bid {
   id: string;
   fashionId: FashionId;
   postId: string;
-  tailorId: string;
-  tailorName: string;
-  tailorRating: number;
-  tailorProSubscriber: boolean;
-  tailorAvatarSwatch: string; // gradient css
+  providerId: string;
+  providerName: string;
+  providerRating: number;
+  providerProSubscriber: boolean;
+  providerAvatarSwatch: string; // gradient css
   amount: number;
   estimatedDays: number;
   message: string;
@@ -835,7 +835,7 @@ export interface Bid {
 
 export interface Review {
   id: string;
-  tailorId: string;
+  providerId: string;
   orderId: string;
   clientName: string;
   clientInitials: string;
@@ -845,14 +845,14 @@ export interface Review {
   /** Garment photos attached to the review (data URLs / URLs). */
   photos?: string[];
   createdAt: string;
-  tailorReply?: string;
+  providerReply?: string;
 }
 
 // ─── Portfolio item (image card in a Tailor's portfolio) ──────────────────
 
 export interface PortfolioItem {
   id: string;
-  tailorId: string;
+  providerId: string;
   swatch: string; // gradient or image
   caption?: string;
   garmentTag?: string;
@@ -1166,7 +1166,7 @@ export interface BlockedAccount {
   userId: string;
   name: string;
   /** The blocked account's tailor-profile id, if any. */
-  tailorId: string | null;
+  providerId: string | null;
   /** The blocked account's client-profile id, if any. */
   clientId: string | null;
   createdAt: string;

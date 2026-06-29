@@ -97,7 +97,7 @@ const {
 
 onShortlistSuccess(({ data: updated }) => {
   bids.value = bids.value.map((b) => (b.id === updated.id ? updated : b));
-  ui.toast(`Shortlisted ${updated.tailorName}`, 'success');
+  ui.toast(`Shortlisted ${updated.providerName}`, 'success');
 });
 onShortlistError(() => ui.toast('Could not shortlist that bid', 'error'));
 
@@ -134,7 +134,7 @@ onAcceptSuccess(({ data: result }) => {
     forRole: 'client',
     key: `order-placed-${result.order.id}`,
   });
-  ui.toast(`Accepted ${result.bid.tailorName}, order created`, 'success');
+  ui.toast(`Accepted ${result.bid.providerName}, order created`, 'success');
   void router.push(`/client/orders/${result.order.id}`);
 });
 onAcceptError(() => ui.toast('Could not accept the bid', 'error'));
@@ -342,10 +342,10 @@ function confirmAccept(hardStopDate: string) {
           <header class="flex items-center gap-2.5 mb-2">
             <div
               class="w-10 h-10 rounded-[14px] grid place-items-center font-bold text-navy-3 font-display text-base"
-              :style="{ background: b.tailorAvatarSwatch }"
+              :style="{ background: b.providerAvatarSwatch }"
             >
               {{
-                b.tailorName
+                b.providerName
                   .split(' ')
                   .map((s) => s[0])
                   .slice(0, 2)
@@ -354,16 +354,16 @@ function confirmAccept(hardStopDate: string) {
             </div>
             <div class="min-w-0 flex-1">
               <div class="text-sm font-bold text-ink-1 flex items-center gap-1.5">
-                <span class="truncate">{{ b.tailorName }}</span>
+                <span class="truncate">{{ b.providerName }}</span>
                 <span
-                  v-if="b.tailorProSubscriber"
+                  v-if="b.providerProSubscriber"
                   class="text-[8px] font-bold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider flex-shrink-0"
                 >
                   PRO
                 </span>
               </div>
               <div class="text-[11px] text-ink-3">
-                ★ {{ b.tailorRating.toFixed(1) }} · {{ formatTimeAgo(b.createdAt) }}
+                ★ {{ b.providerRating.toFixed(1) }} · {{ formatTimeAgo(b.createdAt) }}
               </div>
             </div>
             <span
@@ -478,7 +478,7 @@ function confirmAccept(hardStopDate: string) {
   <HardStopPickerSheet
     v-if="pendingBid"
     v-model="showHardStop"
-    :tailor-name="pendingBid.tailorName"
+    :tailor-name="pendingBid.providerName"
     :promised-date="pendingPromisedDate"
     :started-at="new Date().toISOString()"
     @confirm="confirmAccept"

@@ -30,11 +30,11 @@ const game = useGamificationStore();
 
 const me = computed(() => auth.user as Tailor | null);
 
-// The tailor's own designs, fetched server-side. The backend's `tailorId`
+// The tailor's own designs, fetched server-side. The backend's `providerId`
 // filter maps to the owning USER id, so use the auth user's id — NOT the profile
 // id on `auth.user`/`me`.
 const { data: res } = useRequest(
-  () => designsApi.list({ tailorId: auth.authUser?.id, perPage: 50 }),
+  () => designsApi.list({ providerId: auth.authUser?.id, perPage: 50 }),
   { immediate: !!auth.authUser },
 );
 const designs = computed(() => res.value?.data ?? []);

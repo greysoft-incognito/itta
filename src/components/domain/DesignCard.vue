@@ -72,7 +72,7 @@ const imageSrc = computed(() => designImageFor(props.design));
         {{ design.title }}
       </h3>
       <div class="text-[10px] text-white/80 mt-0.5 truncate">
-        by {{ design.tailorName }}<span v-if="design.rating"> · ★ {{ design.rating.toFixed(1) }}</span>
+        by {{ design.providerName }}<span v-if="design.rating"> · ★ {{ design.rating.toFixed(1) }}</span>
       </div>
       <div class="flex items-center justify-between mt-1.5 gap-2">
         <span class="text-[13px] font-bold font-display text-white truncate">

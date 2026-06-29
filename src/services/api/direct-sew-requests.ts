@@ -7,7 +7,7 @@ import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
 import type { SewRequest, DesignReference, FabricHandling, BudgetSpec } from '@/types/domain';
 
 export interface CreateDirectSewRequestInput {
-  tailorId: string;
+  providerId: string;
   designReference: DesignReference;
   measurementProfileId?: string | null;
   fabricHandling: FabricHandling;

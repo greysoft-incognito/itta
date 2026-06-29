@@ -26,10 +26,10 @@ const photos = ref<string[]>([]);
 const photoRefs = ref<{ id?: string; url: string }[]>([]);
 const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
 
-// The signed-in tailor's own catalogs. /catalogs filters `tailorId` by the
+// The signed-in tailor's own catalogs. /catalogs filters `providerId` by the
 // owning USER id, so use the auth user id (not the profile id).
 const { data: catalogsRes } = useRequest(
-  () => catalogsApi.list({ tailorId: auth.authUser?.id ?? '', perPage: 50 }),
+  () => catalogsApi.list({ providerId: auth.authUser?.id ?? '', perPage: 50 }),
   { immediate: !!auth.authUser },
 );
 

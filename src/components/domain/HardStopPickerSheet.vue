@@ -9,7 +9,7 @@ import { addDays, defaultHardStopDate } from '@/utils/deadline';
 
 interface Props {
   modelValue: boolean;
-  tailorName: string;
+  providerName: string;
   /** ISO date the tailor promised in the bid. */
   promisedDate: string;
   /** Started-at, usually "now" when the bid is being accepted. */
@@ -73,7 +73,7 @@ function confirm() {
       <div class="bg-warm border border-line rounded-card p-3.5">
         <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-1">PROMISED</div>
         <div class="text-sm font-bold text-ink-1">
-          {{ tailorName }} promises by {{ promisedFmt }}
+          {{ providerName }} promises by {{ promisedFmt }}
         </div>
       </div>
 
@@ -104,7 +104,7 @@ function confirm() {
         <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-1">YOUR HARD-STOP</div>
         <div class="font-display text-xl font-bold text-navy-1">{{ hardStopFmt }}</div>
         <p class="text-[11px] text-ink-2 mt-1.5 leading-snug">
-          Delivery after this counts as breach, it hurts {{ tailorName }}'s reliability score and
+          Delivery after this counts as breach, it hurts {{ providerName }}'s reliability score and
           you can dispute. They can ask to extend before then.
         </p>
       </div>

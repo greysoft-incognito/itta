@@ -4,11 +4,11 @@ import type { Bid, Order } from '@/types/domain';
 
 export interface PlaceBidInput {
   postId: string;
-  tailorId: string;
-  tailorName: string;
-  tailorRating: number;
-  tailorProSubscriber: boolean;
-  tailorAvatarSwatch: string;
+  providerId: string;
+  providerName: string;
+  providerRating: number;
+  providerProSubscriber: boolean;
+  providerAvatarSwatch: string;
   amount: number;
   estimatedDays: number;
   message: string;

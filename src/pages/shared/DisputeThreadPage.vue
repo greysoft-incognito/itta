@@ -159,7 +159,7 @@ const isClosed = computed(() => {
 
 const otherPartyName = computed(() => {
   if (!order.value) return 'the other party';
-  return role.value === 'client' ? order.value.tailorName : 'the client';
+  return role.value === 'client' ? order.value.providerName : 'the client';
 });
 
 const backFallback = computed(() =>
@@ -274,7 +274,7 @@ function goBack() {
     <!-- Order summary -->
     <section class="bg-white border-y border-line/50 px-5 py-3 flex items-center gap-3">
       <AppAvatar
-        :name="order.tailorName"
+        :name="order.providerName"
         :initials="order.tailorAvatarInitials"
         size="md"
         tone="navy"

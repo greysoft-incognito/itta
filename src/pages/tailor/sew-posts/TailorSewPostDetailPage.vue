@@ -64,7 +64,7 @@ const { loading: submitting, send: doPlaceBid } = useRequest(
   { immediate: false },
 );
 
-const myBid = computed(() => bids.value.find((b) => b.tailorId === me.value?.id));
+const myBid = computed(() => bids.value.find((b) => b.providerId === me.value?.id));
 
 const eligibility = computed(() => {
   if (!post.value || !me.value) return { eligible: true };
@@ -98,11 +98,11 @@ async function placeBid() {
   if (!(amount > 0) || !(days > 0) || !bidMessage.value.trim()) return;
   const bid = await doPlaceBid({
     postId: post.value.id,
-    tailorId: me.value.id,
-    tailorName: me.value.name,
-    tailorRating: me.value.rating,
-    tailorProSubscriber: me.value.proSubscriber,
-    tailorAvatarSwatch: 'linear-gradient(135deg,#D4C4A8,#E8DCC8,#FAF0D8)',
+    providerId: me.value.id,
+    providerName: me.value.name,
+    providerRating: me.value.rating,
+    providerProSubscriber: me.value.proSubscriber,
+    providerAvatarSwatch: 'linear-gradient(135deg,#D4C4A8,#E8DCC8,#FAF0D8)',
     amount,
     estimatedDays: days,
     message: bidMessage.value.trim(),
@@ -240,16 +240,16 @@ void auth; // intentional, keeps store loaded for future user-context use
       </h2>
       <ul>
         <li
-          v-for="b in bids.filter((x) => x.tailorId !== me?.id)"
+          v-for="b in bids.filter((x) => x.providerId !== me?.id)"
           :key="b.id"
           class="bg-white border-b border-line/50 px-5 py-3 flex items-center gap-3"
         >
           <div
             class="w-9 h-9 rounded-[12px] grid place-items-center font-bold text-xs text-navy-3"
-            :style="{ background: b.tailorAvatarSwatch }"
+            :style="{ background: b.providerAvatarSwatch }"
           >
             {{
-              b.tailorName
+              b.providerName
                 .split(' ')
                 .map((s) => s[0])
                 .slice(0, 2)
@@ -257,9 +257,9 @@ void auth; // intentional, keeps store loaded for future user-context use
             }}
           </div>
           <div class="flex-1 min-w-0">
-            <div class="text-sm font-bold text-ink-1 truncate">{{ b.tailorName }}</div>
+            <div class="text-sm font-bold text-ink-1 truncate">{{ b.providerName }}</div>
             <div class="text-[10px] text-ink-3">
-              ★ {{ b.tailorRating.toFixed(1) }} · {{ b.estimatedDays }}d
+              ★ {{ b.providerRating.toFixed(1) }} · {{ b.estimatedDays }}d
             </div>
           </div>
           <span class="text-sm font-bold font-display text-navy-1">{{

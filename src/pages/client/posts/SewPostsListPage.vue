@@ -201,7 +201,7 @@ function goToSearch() {
           />
         </div>
         <div class="text-[11px] font-bold text-ink-1 truncate mt-1.5">{{ d.title }}</div>
-        <div class="text-[11px] text-ink-3 truncate">{{ d.tailorName }}</div>
+        <div class="text-[11px] text-ink-3 truncate">{{ d.providerName }}</div>
       </article>
     </div>
   </section>

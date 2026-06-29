@@ -77,10 +77,10 @@ function openRow(r: Row) {
       <header class="flex items-start gap-2.5 mb-2.5">
         <div
           class="w-10 h-10 rounded-[14px] grid place-items-center font-bold text-navy-3 font-display text-base flex-shrink-0"
-          :style="{ background: r.bid.tailorAvatarSwatch }"
+          :style="{ background: r.bid.providerAvatarSwatch }"
         >
           {{
-            r.bid.tailorName
+            r.bid.providerName
               .split(' ')
               .map((s) => s[0])
               .slice(0, 2)
@@ -89,15 +89,15 @@ function openRow(r: Row) {
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span class="text-sm font-bold text-ink-1 truncate">{{ r.bid.tailorName }}</span>
+            <span class="text-sm font-bold text-ink-1 truncate">{{ r.bid.providerName }}</span>
             <span
-              v-if="r.bid.tailorProSubscriber"
+              v-if="r.bid.providerProSubscriber"
               class="text-[8px] font-bold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider flex-shrink-0"
               >PRO</span
             >
           </div>
           <div class="text-[11px] text-ink-3 mt-0.5 truncate">
-            ★ {{ r.bid.tailorRating.toFixed(1) }} · {{ formatTimeAgo(r.bid.createdAt) }}
+            ★ {{ r.bid.providerRating.toFixed(1) }} · {{ formatTimeAgo(r.bid.createdAt) }}
           </div>
         </div>
         <span

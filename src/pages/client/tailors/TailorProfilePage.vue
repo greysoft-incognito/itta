@@ -437,11 +437,11 @@ function stars(n: number) {
             </span>
           </header>
           <p class="text-[13px] text-ink-2 leading-relaxed">{{ r.body }}</p>
-          <div v-if="r.tailorReply" class="mt-2.5 pl-3 border-l-2 border-gold">
+          <div v-if="r.providerReply" class="mt-2.5 pl-3 border-l-2 border-gold">
             <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-0.5">
               TAILOR REPLIED
             </div>
-            <p class="text-[12px] text-ink-2 leading-relaxed">{{ r.tailorReply }}</p>
+            <p class="text-[12px] text-ink-2 leading-relaxed">{{ r.providerReply }}</p>
           </div>
         </li>
       </ul>

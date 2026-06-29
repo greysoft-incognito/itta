@@ -141,7 +141,7 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
     >
       <div class="flex items-center gap-3 mb-4">
         <AppAvatar
-          :name="order.tailorName"
+          :name="order.providerName"
           :initials="order.tailorAvatarInitials"
           size="lg"
           tone="gold"

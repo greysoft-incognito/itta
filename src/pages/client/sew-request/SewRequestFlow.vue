@@ -100,7 +100,7 @@ function pickProfile(id: string) {
   showProfileSwitcher.value = false;
 }
 
-const tailorName = computed(() => tailor.value?.name ?? 'this tailor');
+const providerName = computed(() => tailor.value?.name ?? 'this tailor');
 
 const designOptions: Array<{
   kind: DesignReferenceKind;
@@ -238,7 +238,7 @@ const {
 });
 
 onCreateSuccess(() => {
-  ui.toast(`Request sent to ${tailorName.value}`, 'success');
+  ui.toast(`Request sent to ${providerName.value}`, 'success');
   void router.replace('/client');
 });
 onCreateError(({ error }) => ui.toast(error.message || 'Could not send your sew request', 'error'));
@@ -251,7 +251,7 @@ function submit() {
     return;
   }
   const payload: CreateDirectSewRequestInput = {
-    tailorId: tailor.value.id,
+    providerId: tailor.value.id,
     designReference: buildDesignReference(),
     measurementProfileId: measurementProfileId.value ?? undefined,
     fabricHandling: fabricHandling.value as FabricHandling,
@@ -476,7 +476,7 @@ function submit() {
         <div class="flex-1 min-w-0">
           <div class="text-sm font-bold text-ink-1">{{ opt.title }}</div>
           <div class="text-[11px] text-ink-3 mt-0.5">
-            {{ opt.sub.replace('the tailor', tailorName) }}
+            {{ opt.sub.replace('the tailor', providerName) }}
           </div>
         </div>
         <span
@@ -554,7 +554,7 @@ function submit() {
     <div v-if="step === 4" class="grid gap-3">
       <div class="itta-card p-4">
         <div class="text-[10px] font-bold text-gold tracking-wider mb-2">TO</div>
-        <div class="text-sm font-bold text-ink-1">{{ tailorName }}</div>
+        <div class="text-sm font-bold text-ink-1">{{ providerName }}</div>
         <div v-if="tailor" class="text-[11px] text-ink-3">
           {{ tailor.location }} · {{ tailor.specialisms.join(' · ') }}
         </div>
@@ -563,7 +563,7 @@ function submit() {
         <div class="text-[10px] font-bold text-gold tracking-wider mb-2">DESIGN</div>
         <div class="text-sm text-ink-1">
           <template v-if="designKind === 'catalog'"
-            >Pick from {{ tailorName }}'s catalog (will choose during chat)</template
+            >Pick from {{ providerName }}'s catalog (will choose during chat)</template
           >
           <template v-else-if="designKind === 'fashion-id'"
             >Fashion ID: {{ designIdInput || ', ' }}</template

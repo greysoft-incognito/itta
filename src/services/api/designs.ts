@@ -6,7 +6,7 @@ export interface DesignFilters {
   category?: string;
   tag?: string;
   userId?: string;
-  tailorId?: string;
+  providerId?: string;
   catalogId?: string;
   search?: string;
   location?: string;
@@ -38,7 +38,7 @@ export interface CreateDesignInput {
 export const designsApi = {
   // GET /designs — index. Filters pass through as query params. The backend
   // `index` reads `category` (audience match, `kids` special-cased), `tag`,
-  // `userId`/`tailorId`, `catalogId`, `search` (full-text on
+  // `userId`/`providerId`, `catalogId`, `search` (full-text on
   // title/description/category/tag), `location`, and `isBookmarked` (limits to
   // the auth user's liked designs). Result is paginated server-side; `data` is
   // the design array. Paginated — drive with `usePagination`.

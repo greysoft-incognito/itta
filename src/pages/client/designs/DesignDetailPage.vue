@@ -112,7 +112,7 @@ watch(
     // Resolve the tailor by the design's owner handle. EnKay is a local
     // stub so the API can't resolve him — substitute the local Tailor
     // record. Otherwise best-effort: chip is v-if-gated.
-    if (d.tailorId === enkayTailor.id) {
+    if (d.providerId === enkayTailor.id) {
       tailor.value = enkayTailor;
     } else {
       try {
