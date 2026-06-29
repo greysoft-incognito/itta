@@ -43,6 +43,22 @@ const available = computed(() => balance.value?.available ?? 0);
 const lifetime = computed(() => balance.value?.lifetime ?? 0);
 const pendingClearance = computed(() => balance.value?.pendingClearance ?? 0);
 
+// Server-owned withdrawal policy (fee/clearing/min) — no hardcoded numbers.
+const policy = computed(
+  () => balance.value?.policy ?? { feeBps: 0, feeThreshold: 0, clearingDays: 2, minAmount: 0 },
+);
+// The processing fee for the amount currently entered.
+const previewFee = computed(() => {
+  const amt = Number(amount.value);
+  if (!Number.isFinite(amt) || amt <= policy.value.feeThreshold || policy.value.feeBps <= 0) {
+    return 0;
+  }
+  return Math.round((amt * policy.value.feeBps) / 10_000);
+});
+const previewNet = computed(() =>
+  Math.max(0, Math.floor(Number(amount.value) || 0) - previewFee.value),
+);
+
 const { data: banksData } = useRequest(() => banksApi.list(), { immediate: true });
 const banks = computed<Bank[]>(() => banksData.value ?? []);
 function bankNameForCode(code: string | null | undefined): string | null {
@@ -119,7 +135,7 @@ function startWithdraw() {
     openAccountSheet();
     return;
   }
-  amount.value = String(Math.min(50_000, Math.floor(available.value)));
+  amount.value = String(Math.floor(available.value));
   showSheet.value = true;
 }
 
@@ -129,10 +145,17 @@ async function confirmWithdraw() {
     ui.toast('Enter a valid amount within your available balance', 'error');
     return;
   }
+  if (v < policy.value.minAmount) {
+    ui.toast(`The minimum withdrawal is ${formatNaira(policy.value.minAmount)}`, 'error');
+    return;
+  }
   try {
     await doRequest(v);
     showSheet.value = false;
-    ui.toast(`Payout of ${formatNaira(v)} requested. Funds in 1-2 business days.`, 'success');
+    ui.toast(
+      `Payout of ${formatNaira(v)} requested. Funds in ${policy.value.clearingDays} business days.`,
+      'success',
+    );
     amount.value = '';
     await refresh();
   } catch (err) {
@@ -335,9 +358,25 @@ function statusTone(s: TailorWithdrawal['status']): string {
         <div class="font-bold text-ink-1">{{ account?.accountName }}</div>
         <div class="tabular-nums">{{ accountBankName }} · {{ account?.accountNumberMasked }}</div>
       </div>
+      <div v-if="previewFee > 0" class="flex items-center justify-between text-[12px]">
+        <span class="text-ink-3">Processing fee</span>
+        <span class="font-bold text-ink-1 tabular-nums">−{{ formatNaira(previewFee) }}</span>
+      </div>
+      <div
+        v-if="previewFee > 0"
+        class="flex items-center justify-between text-[12px] border-t border-line/50 pt-2"
+      >
+        <span class="text-ink-3">You'll receive</span>
+        <span class="font-bold text-ink-1 tabular-nums">{{ formatNaira(previewNet) }}</span>
+      </div>
       <p class="text-[11px] text-ink-3 leading-relaxed">
-        Funds arrive in 1-2 business days. A 1.5% processing fee applies above
-        {{ formatNaira(50_000) }}.
+        Funds arrive in {{ policy.clearingDays }} business days.
+        <template v-if="policy.feeBps > 0">
+          A {{ (policy.feeBps / 100).toFixed(policy.feeBps % 100 ? 2 : 0) }}% processing fee applies
+          above {{ formatNaira(policy.feeThreshold) }}.
+        </template>
+        <template v-else>No withdrawal fee.</template>
+        <template v-if="policy.minAmount > 0"> Minimum {{ formatNaira(policy.minAmount) }}.</template>
       </p>
     </div>
     <AppButton

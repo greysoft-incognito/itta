@@ -14,6 +14,18 @@ export interface PayoutAccount {
   recipientSet: boolean;
 }
 
+/** Server-owned withdrawal rules (shown + enforced); no hardcoded UI numbers. */
+export interface PayoutPolicy {
+  /** Processing fee in basis points, applied to amounts above `feeThreshold`. */
+  feeBps: number;
+  /** Amounts at or below this incur no processing fee (major NGN units). */
+  feeThreshold: number;
+  /** Business days for a transfer to settle. */
+  clearingDays: number;
+  /** Minimum withdrawal amount (major NGN units). */
+  minAmount: number;
+}
+
 export interface TailorBalance {
   /** Cash on hand for the Tailor to withdraw, in major NGN units. */
   available: number;
@@ -24,6 +36,8 @@ export interface TailorBalance {
   currency: string;
   /** Saved payout account, or null when none is on file yet. */
   payoutAccount: PayoutAccount | null;
+  /** Withdrawal policy (fee/clearing/min), server-owned. */
+  policy: PayoutPolicy;
 }
 
 export interface TailorWithdrawal {
