@@ -12,6 +12,7 @@ import type { MeasurementZone } from '@/types/domain';
 import type {
   EstimateConfidence,
   EstimatorInput,
+  EstimatorProgressFn,
   MeasurementEstimate,
   MeasurementProvider,
 } from './types';
@@ -84,11 +85,13 @@ export function createMockProvider(): MeasurementProvider {
     async estimateMeasurements(
       _image: EstimatorInput,
       heightCm: number,
+      onProgress?: EstimatorProgressFn,
     ): Promise<MeasurementEstimate> {
       // Cheap delay so the scaffold UX feels like inference is doing
       // something — same shape callers will see once MediaPipe replaces
       // this. Easy to remove when the real model lands.
       await new Promise((r) => setTimeout(r, 900));
+      onProgress?.({ stage: 'pose-done' });
 
       const measurements: Partial<Record<MeasurementZone, number>> = {};
       const confidence: Partial<Record<MeasurementZone, EstimateConfidence>> = {};
@@ -102,6 +105,7 @@ export function createMockProvider(): MeasurementProvider {
         confidence[zone] = LOW_CONFIDENCE_ZONES.has(zone) ? 'low' : 'high';
       }
 
+      onProgress?.({ stage: 'measurements-done' });
       return { measurements, confidence };
     },
   };
