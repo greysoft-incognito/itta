@@ -35,7 +35,7 @@ import { useUiStore } from '@/stores/ui';
 import { useGamificationStore } from '@/stores/gamification';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { useRentalsStore } from '@/stores/rentals';
-import { completionPercent } from '@/data/measurements-mock';
+import { completionPercent } from '@/utils/measurements';
 import { ZONES } from '@/data/measurement-zones';
 import { designImageFor } from '@/utils/images';
 import { filterByContentPref } from '@/utils/content-pref';

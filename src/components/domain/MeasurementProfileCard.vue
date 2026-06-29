@@ -4,7 +4,7 @@
 // target; "Set as default" lives as a small inline action that stops
 // propagation.
 import { computed } from 'vue';
-import { completionPercent, measuredCount } from '@/data/measurements-mock';
+import { completionPercent, measuredCount } from '@/utils/measurements';
 import { ZONES } from '@/data/measurement-zones';
 import { formatTimeAgo } from '@/utils/format';
 import type { MeasurementProfile } from '@/types/domain';
