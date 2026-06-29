@@ -326,6 +326,51 @@ export interface AdminListing {
   }>;
 }
 
+export interface AdminRentalBooking {
+  id: string;
+  fashionId: string;
+  itemId: string;
+  clientId: string;
+  sellerId: string;
+  itemSnapshot: {
+    name: string;
+    swatch: string;
+    imageUrl?: string;
+    pricePerDay: number;
+    deposit: number;
+  };
+  startDate: string;
+  endDate: string;
+  rentalFee: number;
+  deposit: number;
+  total: number;
+  status: string;
+  createdAt: string;
+}
+
+export interface AdminRentalItem {
+  id: string;
+  fashionId: string;
+  name: string;
+  description: string;
+  category: string;
+  swatch: string;
+  imageUrl?: string;
+  pricePerDay: number;
+  deposit: number;
+  minDays: number;
+  maxDays: number;
+  sellerId: string;
+  sellerName: string;
+  sellerLocation?: string;
+  rating?: number;
+  reviewCount: number;
+  published: boolean;
+  bookedWindows?: Array<{ startDate: string; endDate: string }>;
+  bookings?: AdminRentalBooking[];
+  createdAt: string;
+}
+
 export interface AdminRole {
   id: string;
   key: string;
@@ -587,6 +632,44 @@ export const adminApi = {
     return alova.Post<unknown, ApiResponse<unknown>>(`/admin/listings/${id}/publish`, undefined, {
       transform: unwrap,
     });
+  },
+
+  // ── Rentals ──
+  rentalItems(params: Params) {
+    return alova.Get<Paginated<AdminRentalItem>>('/admin/rental-items', { params });
+  },
+
+  rentalItem(id: string) {
+    return alova.Get<AdminRentalItem, ApiResponse<AdminRentalItem>>(`/admin/rental-items/${id}`, {
+      transform: unwrap,
+    });
+  },
+
+  unpublishRentalItem(id: string) {
+    return alova.Post<unknown, ApiResponse<unknown>>(
+      `/admin/rental-items/${id}/unpublish`,
+      undefined,
+      { transform: unwrap },
+    );
+  },
+
+  publishRentalItem(id: string) {
+    return alova.Post<unknown, ApiResponse<unknown>>(
+      `/admin/rental-items/${id}/publish`,
+      undefined,
+      { transform: unwrap },
+    );
+  },
+
+  rentalBookings(params: Params) {
+    return alova.Get<Paginated<AdminRentalBooking>>('/admin/rental-bookings', { params });
+  },
+
+  rentalBooking(id: string) {
+    return alova.Get<AdminRentalBooking, ApiResponse<AdminRentalBooking>>(
+      `/admin/rental-bookings/${id}`,
+      { transform: unwrap },
+    );
   },
 
   // ── Access (RBAC) ──

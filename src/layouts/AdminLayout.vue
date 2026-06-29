@@ -77,6 +77,13 @@ const NAV: NavItem[] = [
     permission: 'marketplace.manage',
   },
   {
+    label: 'Rentals',
+    description: 'Rental items & bookings',
+    icon: 'ri-shirt-line',
+    to: '/admin/rentals',
+    permission: 'marketplace.manage',
+  },
+  {
     label: 'Disputes',
     description: 'Order disputes',
     icon: 'ri-scales-3-line',
