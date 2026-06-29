@@ -35,6 +35,18 @@ export interface DamageClaimInput {
   sellerNotes?: string;
 }
 
+export interface RentalPayInit {
+  reference: string;
+  authorizationUrl: string;
+  accessCode: string;
+}
+
+export interface RentalPayVerify {
+  paid: boolean;
+  rentalStatus: string | null;
+  providerStatus: string;
+}
+
 const NO_CACHE = { cacheFor: 0 } as const;
 
 export const rentalsApi = {
@@ -75,9 +87,18 @@ export const rentalsApi = {
       transform: (res) => res.data,
     }),
 
-  pay: (id: string) =>
-    alova.Post<Rental, ApiResponse<Rental>>(`/me/rentals/${id}/pay`, undefined, {
+  // Initialise a Paystack charge for the booking (deposit + fee). The booking
+  // confirms on verify / webhook, not here.
+  initPay: (id: string) =>
+    alova.Post<RentalPayInit, ApiResponse<RentalPayInit>>(`/me/rentals/${id}/pay`, undefined, {
       transform: (res) => res.data,
+    }),
+
+  // Confirm the charge after the inline popup succeeds.
+  verifyPay: (reference: string) =>
+    alova.Get<RentalPayVerify, ApiResponse<RentalPayVerify>>(`/payments/${reference}/verify`, {
+      transform: (res) => res.data,
+      cacheFor: 0,
     }),
 
   collect: (id: string) =>

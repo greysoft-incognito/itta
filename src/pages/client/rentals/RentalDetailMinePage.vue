@@ -14,6 +14,7 @@ import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import DisputeOpenSheet from '@/components/domain/DisputeOpenSheet.vue';
 import { rentalsApi } from '@/services/api/rentals';
 import { daysBetween } from '@/utils/rentals';
+import { usePaystackCheckout } from '@/composables/usePaystackCheckout';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import type { RentalStatus } from '@/types/domain';
@@ -23,13 +24,17 @@ const router = useRouter();
 const ui = useUiStore();
 
 const rentalId = computed(() => route.params.id as string);
-const { data: rental, loading } = useRequest(() => rentalsApi.booking(rentalId.value), {
+const {
+  data: rental,
+  loading,
+  send: reloadBooking,
+} = useRequest(() => rentalsApi.booking(rentalId.value), {
   immediate: true,
 });
 
 // All lifecycle actions return the updated booking; assign it back so the view
 // re-renders without a second round-trip.
-type RentalMethod = ReturnType<typeof rentalsApi.pay>;
+type RentalMethod = ReturnType<typeof rentalsApi.collect>;
 const { send: runAction } = useRequest((build: () => RentalMethod) => build(), {
   immediate: false,
 });
@@ -104,9 +109,31 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string; body: stri
   },
 };
 
+// Real payment: initialise a Paystack charge server-side, render the inline
+// popup, then verify — the booking confirms on the server, not the client.
+const { busy: paying, checkout } = usePaystackCheckout();
+const { send: startPay } = useRequest((id: string) => rentalsApi.initPay(id), { immediate: false });
+const { send: verifyPay } = useRequest((reference: string) => rentalsApi.verifyPay(reference), {
+  immediate: false,
+});
+
 function pay() {
-  // Stub: in production this hands off to Paystack like useMarketCheckout.
-  void act(() => rentalsApi.pay(rentalId.value), 'Payment confirmed. Booking is committed.');
+  if (!rental.value) return;
+  void checkout(
+    async () => {
+      const { accessCode, reference } = await startPay(rentalId.value);
+
+      return { accessCode, reference };
+    },
+    async (reference) => {
+      const result = await verifyPay(reference);
+      ui.toast(
+        result.paid ? 'Payment confirmed. Booking is committed.' : 'Payment is processing…',
+        result.paid ? 'success' : 'info',
+      );
+      await reloadBooking();
+    },
+  );
 }
 function markCollected() {
   void act(() => rentalsApi.collect(rentalId.value), 'Marked as collected.');
@@ -343,10 +370,11 @@ const depositRefunded = computed(() => {
         </button>
         <button
           type="button"
-          class="flex-1 py-2.5 rounded-full bg-gold text-navy-1 text-sm font-bold transition-colors hover:bg-gold/90"
+          :disabled="paying"
+          class="flex-1 py-2.5 rounded-full bg-gold text-navy-1 text-sm font-bold transition-colors hover:bg-gold/90 disabled:opacity-60"
           @click="pay"
         >
-          Pay {{ formatNaira(rental.total) }}
+          {{ paying ? 'Processing…' : `Pay ${formatNaira(rental.total)}` }}
         </button>
       </div>
     </BottomActionBar>
