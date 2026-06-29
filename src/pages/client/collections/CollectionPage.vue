@@ -10,11 +10,10 @@
 // (collection.expiresAt is set) get a countdown caption + bottom CTA.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
-import { useWatcher } from '@/services/alova';
+import { useRequest, useWatcher } from '@/services/alova';
 import { collectionsApi } from '@/services/api/collections';
 import { designsApi } from '@/services/api/designs';
 import { marketApi } from '@/services/api/market';
-import { findCollection, mockCollections } from '@/data/collections-mock';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
@@ -39,14 +38,7 @@ const slug = computed(() => route.params.slug as string);
 const {
   data: collection,
   loading,
-  onError,
-  update,
 } = useWatcher(() => collectionsApi.detail(slug.value), [slug], { immediate: true });
-
-onError(() => {
-  const local = findCollection(slug.value);
-  update({ data: local ?? undefined });
-});
 
 // "Tag tone" colour for the hero chip. Mirrors HomeHeroCarousel.
 const tagToneClass = (tone: Collection['tagTone']) =>
@@ -171,13 +163,13 @@ function openItem(item: CollectionItemRef) {
   void router.push(path);
 }
 
-// Hydrated related-collection chips (those whose slugs resolve in our local
-// fixture). Backend would return inline previews here — until then we
-// resolve sibling slugs against `mockCollections`.
+// Related-collection chips, resolved against the full published set.
+const { data: allCollections } = useRequest(() => collectionsApi.list(), { immediate: true });
 const relatedCollections = computed(() => {
   const slugs = collection.value?.relatedSlugs ?? [];
+  const all = allCollections.value ?? [];
   return slugs
-    .map((s) => mockCollections.find((c) => c.slug === s))
+    .map((s) => all.find((c) => c.slug === s))
     .filter((c): c is Collection => Boolean(c));
 });
 

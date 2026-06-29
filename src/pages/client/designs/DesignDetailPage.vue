@@ -28,7 +28,6 @@ import { useUiStore } from '@/stores/ui';
 import { useRecentDesignsStore } from '@/stores/recent-designs';
 import { formatNaira } from '@/utils/format';
 import { copyToClipboard } from '@/utils/clipboard';
-import { enkayTailor, findEnkayDesign } from '@/data/enkay-stub';
 import { designImageFor } from '@/utils/images';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 import type { Design, Tailor } from '@/types/domain';
@@ -48,17 +47,7 @@ const id = computed(() => route.params.id as string);
 const {
   data: design,
   loading,
-  onError,
-  update,
 } = useWatcher(() => designsApi.detail(id.value), [id], { immediate: true });
-// Local-stub fallback for EnKay's demo catalog — the backend doesn't know
-// about him, so a real `designsApi.detail()` call 404s for these ids. When
-// that happens, swap in the local stub instead of dumping the user on the
-// "not found" page. Drop once EnKay is seeded server-side.
-onError(() => {
-  const local = findEnkayDesign(id.value);
-  update({ data: local ?? undefined });
-});
 
 const tailor = ref<Tailor | null>(null);
 const selectedVariant = ref<string | null>(null);
@@ -109,12 +98,9 @@ watch(
       imageUrl: d.imageUrl,
       swatch: d.swatch,
     });
-    // Resolve the tailor by the design's owner handle. EnKay is a local
-    // stub so the API can't resolve him — substitute the local Tailor
-    // record. Otherwise best-effort: chip is v-if-gated.
-    if (d.providerId === enkayTailor.id) {
-      tailor.value = enkayTailor;
-    } else {
+    // Resolve the tailor by the design's owner handle. Best-effort: the chip
+    // is v-if-gated, so a miss just hides it.
+    {
       try {
         tailor.value = d.tailorUsername
           ? await tailorsApi.detailByHandle(d.tailorUsername)

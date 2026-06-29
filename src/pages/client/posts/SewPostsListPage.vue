@@ -13,7 +13,6 @@ import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
-import { enkayDesigns } from '@/data/enkay-stub';
 import { designImageFor } from '@/utils/images';
 import SewPostCard from '@/components/domain/SewPostCard.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
@@ -50,25 +49,14 @@ onBeforeUnmount(() => {
   if (placeholderTimer) window.clearInterval(placeholderTimer);
 });
 
-// Top picks — trending designs from the API, interleaved with EnKay's
-// local catalog the same way the home rail does so the demo surface has
-// enough material to scroll. Image-led horizontal cards; tap → design
-// detail.
+// Top picks — trending designs from the API. Image-led horizontal cards;
+// tap → design detail.
 const { data: trendingRes, loading: loadingTrending } = useRequest(
   () => designsApi.trending(),
   { immediate: true },
 );
 
-const topPicks = computed(() => {
-  const api = trendingRes.value ?? [];
-  if (!enkayDesigns.length) return api;
-  const merged = [...api];
-  enkayDesigns.forEach((d, i) => {
-    const pos = Math.min(merged.length, i * 3 + 1);
-    merged.splice(pos, 0, d);
-  });
-  return merged.slice(0, 10);
-});
+const topPicks = computed(() => (trendingRes.value ?? []).slice(0, 10));
 
 // Sew-post feed — paginated, infinite scroll. No budget-kind filter here
 // (the previous design's chip row is gone; search handles narrowing if a

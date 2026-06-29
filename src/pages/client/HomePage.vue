@@ -20,9 +20,7 @@ import HomeFabricsRail from '@/components/domain/HomeFabricsRail.vue';
 import HomeSewPostsRail from '@/components/domain/HomeSewPostsRail.vue';
 import HomeRecentlyViewedRail from '@/components/domain/HomeRecentlyViewedRail.vue';
 import CategoryHero from '@/components/domain/CategoryHero.vue';
-import { enkayDesigns } from '@/data/enkay-stub';
 import { heroSlides, marketSubCategories } from '@/data/landing-content';
-import { findCollection } from '@/data/collections-mock';
 import { bidsApi } from '@/services/api/bids';
 import { tailorsApi } from '@/services/api/tailors';
 import { designsApi } from '@/services/api/designs';
@@ -204,21 +202,7 @@ const {
 } = useRequest(() => designsApi.trending(), {
   immediate: true,
 });
-// Trending designs feed = the API response plus EnKay's demo catalog
-// sprinkled in at random positions. Pure stub-data injection for the
-// demo; remove once a real backend tailor entry exists for EnKay.
-const trendingDesigns = computed(() => {
-  const api = trendingRes.value ?? [];
-  if (!enkayDesigns.length) return api;
-  // Deterministic interleave: insert each EnKay design every ~3 slots so
-  // they read as "mixed in" rather than clumped at one end.
-  const merged = [...api];
-  enkayDesigns.forEach((d, i) => {
-    const pos = Math.min(merged.length, i * 3 + 1);
-    merged.splice(pos, 0, d);
-  });
-  return merged;
-});
+const trendingDesigns = computed(() => trendingRes.value ?? []);
 
 const {
   data: fabricsRes,
@@ -329,20 +313,13 @@ const flashSaleProducts = computed<FlashSaleProduct[]>(() =>
   })),
 );
 
-// Flash-sale collection metadata — drives the live `expiresAt` on the
-// banner so the home countdown and the destination `/c/flash-sale-weekend`
-// page stay in lockstep. Same backend-with-fallback pattern as the
-// collection page itself (BACKEND_TODO §8.k).
-const {
-  data: flashSaleCollection,
-  onError: onFlashSaleError,
-  update: updateFlashSale,
-} = useRequest(() => collectionsApi.detail('flash-sale-weekend'), { immediate: true });
-
-onFlashSaleError(() => {
-  const local = findCollection('flash-sale-weekend');
-  updateFlashSale({ data: local ?? undefined });
-});
+// Flash-sale collection metadata — drives the live `expiresAt` on the banner
+// so the home countdown and the destination `/c/flash-sale-weekend` page stay
+// in lockstep.
+const { data: flashSaleCollection } = useRequest(
+  () => collectionsApi.detail('flash-sale-weekend'),
+  { immediate: true },
+);
 
 const flashSaleExpiresAt = computed(() => flashSaleCollection.value?.expiresAt);
 
