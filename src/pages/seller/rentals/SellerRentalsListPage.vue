@@ -6,20 +6,23 @@
 defineOptions({ name: 'SellerRentalsListPage' });
 import { computed, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
+import { useRequest } from '@/services/alova';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
-import { useRentalsStore } from '@/stores/rentals';
-import { useAuthStore } from '@/stores/auth';
+import { rentalsApi } from '@/services/api/rentals';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import type { Rental, RentalItem, RentalStatus } from '@/types/domain';
 
 const router = useRouter();
-const rentals = useRentalsStore();
-const auth = useAuthStore();
 
-const sellerId = computed(() => auth.user?.id ?? '');
-const myItems = computed<RentalItem[]>(() => rentals.listForSeller(sellerId.value));
-const incoming = computed<Rental[]>(() => rentals.bookingsForSeller(sellerId.value));
+const { data: myItems } = useRequest(() => rentalsApi.sellerItems(), {
+  immediate: true,
+  initialData: [] as RentalItem[],
+});
+const { data: incoming } = useRequest(() => rentalsApi.sellerBookings(), {
+  immediate: true,
+  initialData: [] as Rental[],
+});
 
 const tab = ref<'items' | 'active'>('items');
 
@@ -116,7 +119,8 @@ function bookingsCountFor(itemId: string): number {
             {{ item.category }} · {{ item.fashionId }}
           </div>
           <div class="text-sm font-bold text-navy-1 font-display mt-0.5 tabular-nums">
-            {{ formatNaira(item.pricePerDay) }}<span class="text-[10px] text-ink-3 font-normal">/day</span>
+            {{ formatNaira(item.pricePerDay)
+            }}<span class="text-[10px] text-ink-3 font-normal">/day</span>
           </div>
         </div>
         <div class="text-right shrink-0">
@@ -177,9 +181,7 @@ function bookingsCountFor(itemId: string): number {
           </span>
         </header>
         <div class="flex items-end justify-between">
-          <div class="text-[11px] text-ink-3">
-            {{ r.startDate }} → {{ r.endDate }}
-          </div>
+          <div class="text-[11px] text-ink-3">{{ r.startDate }} → {{ r.endDate }}</div>
           <span class="text-base font-bold font-display text-navy-1 tabular-nums">
             {{ formatNaira(r.total) }}
           </span>

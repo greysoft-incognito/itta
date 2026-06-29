@@ -6,22 +6,24 @@
 defineOptions({ name: 'MyRentalsPage' });
 import { computed, ref } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
+import { useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
-import { useRentalsStore, daysBetween } from '@/stores/rentals';
-import { useAuthStore } from '@/stores/auth';
+import { rentalsApi } from '@/services/api/rentals';
+import { daysBetween } from '@/utils/rentals';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
-import type { RentalStatus } from '@/types/domain';
+import type { Rental, RentalStatus } from '@/types/domain';
 
 const router = useRouter();
-const rentals = useRentalsStore();
-const auth = useAuthStore();
 
 const tab = ref<'active' | 'history'>('active');
 
 const FINAL_STATUSES: RentalStatus[] = ['completed', 'cancelled'];
 
-const myRentals = computed(() => rentals.listMine(auth.user?.id));
+const { data: myRentals } = useRequest(() => rentalsApi.mine(), {
+  immediate: true,
+  initialData: [] as Rental[],
+});
 const active = computed(() => myRentals.value.filter((r) => !FINAL_STATUSES.includes(r.status)));
 const history = computed(() => myRentals.value.filter((r) => FINAL_STATUSES.includes(r.status)));
 const visible = computed(() => (tab.value === 'active' ? active.value : history.value));
@@ -69,9 +71,7 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string }> = {
       type="button"
       :class="[
         'flex-1 py-2 rounded-btn text-xs font-bold transition-colors border-[1.5px]',
-        tab === 'active'
-          ? 'bg-navy-1 text-white border-navy-1'
-          : 'bg-white text-ink-2 border-line',
+        tab === 'active' ? 'bg-navy-1 text-white border-navy-1' : 'bg-white text-ink-2 border-line',
       ]"
       @click="tab = 'active'"
     >
@@ -124,14 +124,11 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string }> = {
         <div class="flex-1 min-w-0">
           <div class="text-sm font-bold text-ink-1 truncate">{{ r.itemSnapshot.name }}</div>
           <div class="text-[11px] text-ink-3 mt-0.5">
-            {{ r.startDate }} → {{ r.endDate }} ·
-            {{ daysBetween(r.startDate, r.endDate) }} day{{
+            {{ r.startDate }} → {{ r.endDate }} · {{ daysBetween(r.startDate, r.endDate) }} day{{
               daysBetween(r.startDate, r.endDate) === 1 ? '' : 's'
             }}
           </div>
-          <div class="text-[10px] text-ink-3 mt-0.5">
-            Booked {{ formatTimeAgo(r.createdAt) }}
-          </div>
+          <div class="text-[10px] text-ink-3 mt-0.5">Booked {{ formatTimeAgo(r.createdAt) }}</div>
         </div>
         <div class="flex flex-col items-end gap-1 shrink-0">
           <span

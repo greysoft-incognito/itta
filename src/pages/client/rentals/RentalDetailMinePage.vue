@@ -7,21 +7,45 @@
 defineOptions({ name: 'RentalDetailMinePage' });
 import { computed, ref } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import DisputeOpenSheet from '@/components/domain/DisputeOpenSheet.vue';
-import { useRentalsStore, daysBetween } from '@/stores/rentals';
+import { rentalsApi } from '@/services/api/rentals';
+import { daysBetween } from '@/utils/rentals';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import type { RentalStatus } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
-const rentals = useRentalsStore();
 const ui = useUiStore();
 
-const rental = computed(() => rentals.detailRental(route.params.id as string));
+const rentalId = computed(() => route.params.id as string);
+const { data: rental, loading } = useRequest(() => rentalsApi.booking(rentalId.value), {
+  immediate: true,
+});
+
+// All lifecycle actions return the updated booking; assign it back so the view
+// re-renders without a second round-trip.
+type RentalMethod = ReturnType<typeof rentalsApi.pay>;
+const { send: runAction } = useRequest((build: () => RentalMethod) => build(), {
+  immediate: false,
+});
+
+async function act(
+  build: () => RentalMethod,
+  success: string,
+  tone: 'success' | 'info' = 'success',
+) {
+  try {
+    rental.value = await runAction(build);
+    ui.toast(success, tone);
+  } catch (err) {
+    ui.toast(err instanceof Error ? err.message : 'Action failed.', 'error');
+  }
+}
 
 const days = computed(() =>
   rental.value ? daysBetween(rental.value.startDate, rental.value.endDate) : 0,
@@ -46,7 +70,7 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string; body: stri
   returned: {
     label: 'Returned',
     tone: 'bg-warm text-ink-2',
-    body: "Returned. The vendor will inspect and resolve your deposit shortly.",
+    body: 'Returned. The vendor will inspect and resolve your deposit shortly.',
   },
   inspecting: {
     label: 'Inspecting',
@@ -81,48 +105,41 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string; body: stri
 };
 
 function pay() {
-  if (!rental.value) return;
   // Stub: in production this hands off to Paystack like useMarketCheckout.
-  rentals.setStatus(rental.value.id, 'confirmed');
-  ui.toast('Payment confirmed. Booking is committed.', 'success');
+  void act(() => rentalsApi.pay(rentalId.value), 'Payment confirmed. Booking is committed.');
 }
 function markCollected() {
-  if (!rental.value) return;
-  rentals.setStatus(rental.value.id, 'collected');
-  ui.toast('Marked as collected.', 'success');
+  void act(() => rentalsApi.collect(rentalId.value), 'Marked as collected.');
 }
 function markReturned() {
-  if (!rental.value) return;
-  rentals.setStatus(rental.value.id, 'returned');
-  ui.toast('Returned. Vendor will inspect and resolve the deposit.', 'success');
+  void act(
+    () => rentalsApi.return(rentalId.value),
+    'Returned. Vendor will inspect and resolve the deposit.',
+  );
 }
 function cancel() {
-  if (!rental.value) return;
   if (!confirm('Cancel this booking? The window will be released.')) return;
-  rentals.setStatus(rental.value.id, 'cancelled');
-  ui.toast('Booking cancelled.', 'info');
+  void act(() => rentalsApi.cancel(rentalId.value), 'Booking cancelled.', 'info');
 }
 
 // ─── Damage-claim response (renter side) ───────────────────────────────
 const showAcceptConfirm = ref(false);
 const showDisputeSheet = ref(false);
 
-function confirmAccept() {
-  if (!rental.value) return;
-  rentals.acceptDamageClaim(rental.value.id);
+async function confirmAccept() {
   showAcceptConfirm.value = false;
-  ui.toast('Claim accepted. Booking closed.', 'success');
+  await act(() => rentalsApi.acceptClaim(rentalId.value), 'Claim accepted. Booking closed.');
 }
 
-function submitDispute(reason: string) {
-  if (!rental.value) return;
-  const disputeId = rentals.openDamageDispute(rental.value.id, reason);
+async function submitDispute(reason: string) {
   showDisputeSheet.value = false;
-  if (disputeId) {
+  try {
+    const updated = await runAction(() => rentalsApi.dispute(rentalId.value, reason));
+    rental.value = updated;
     ui.toast('Dispute opened. Itta will review.', 'info');
-    void router.push(`/disputes/${disputeId}`);
-  } else {
-    ui.toast('Could not open dispute. Try again.', 'error');
+    if (updated.disputeId) void router.push(`/disputes/${updated.disputeId}`);
+  } catch (err) {
+    ui.toast(err instanceof Error ? err.message : 'Could not open dispute. Try again.', 'error');
   }
 }
 
@@ -136,8 +153,12 @@ const depositRefunded = computed(() => {
 </script>
 
 <template>
+  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">
+    <div class="w-7 h-7 rounded-full border-2 border-line border-t-navy-1 animate-spin" />
+  </main>
+
   <main
-    v-if="!rental"
+    v-else-if="!rental"
     class="min-h-[60vh] grid place-items-center text-ink-3 px-6 text-center"
   >
     Rental not found.
@@ -199,7 +220,11 @@ const depositRefunded = computed(() => {
 
       <div class="mt-4 grid gap-1.5 text-[13px]">
         <div class="flex justify-between text-ink-2">
-          <span>{{ formatNaira(rental.itemSnapshot.pricePerDay) }} × {{ days }} day{{ days === 1 ? '' : 's' }}</span>
+          <span
+            >{{ formatNaira(rental.itemSnapshot.pricePerDay) }} × {{ days }} day{{
+              days === 1 ? '' : 's'
+            }}</span
+          >
           <span class="font-semibold tabular-nums">{{ formatNaira(rental.rentalFee) }}</span>
         </div>
         <div class="flex justify-between text-ink-2">
@@ -253,8 +278,8 @@ const depositRefunded = computed(() => {
         </div>
 
         <p class="text-[10px] text-ink-3 mt-3">
-          Filed {{ formatTimeAgo(rental.damageClaim.openedAt) }}. If accepted, this amount
-          is deducted from your deposit; {{ formatNaira(rental.deposit - rental.damageClaim.amount) }}
+          Filed {{ formatTimeAgo(rental.damageClaim.openedAt) }}. If accepted, this amount is
+          deducted from your deposit; {{ formatNaira(rental.deposit - rental.damageClaim.amount) }}
           comes back to you.
         </p>
       </div>
@@ -264,12 +289,8 @@ const depositRefunded = computed(() => {
     <section v-else-if="rental.status === 'completed'" class="bg-white px-5 pb-5">
       <div class="border border-line/60 bg-warm/30 rounded-card p-4">
         <div class="text-sm font-bold text-ink-1">
-          <template v-if="rental.damageClaim">
-            Resolved with damage retained
-          </template>
-          <template v-else>
-            Deposit refunded in full
-          </template>
+          <template v-if="rental.damageClaim"> Resolved with damage retained </template>
+          <template v-else> Deposit refunded in full </template>
         </div>
         <div class="grid gap-1.5 text-[12px] mt-2.5">
           <div class="flex justify-between text-ink-2">
@@ -280,7 +301,9 @@ const depositRefunded = computed(() => {
             <span>Retained for damage</span>
             <span class="tabular-nums">− {{ formatNaira(rental.damageClaim.amount) }}</span>
           </div>
-          <div class="flex justify-between pt-1.5 mt-0.5 border-t border-line/60 font-bold text-ink-1">
+          <div
+            class="flex justify-between pt-1.5 mt-0.5 border-t border-line/60 font-bold text-ink-1"
+          >
             <span>Refunded to you</span>
             <span class="tabular-nums">{{ formatNaira(depositRefunded) }}</span>
           </div>
@@ -289,7 +312,10 @@ const depositRefunded = computed(() => {
     </section>
 
     <!-- Disputed-state link out -->
-    <section v-else-if="rental.status === 'disputed' && rental.disputeId" class="bg-white px-5 pb-5">
+    <section
+      v-else-if="rental.status === 'disputed' && rental.disputeId"
+      class="bg-white px-5 pb-5"
+    >
       <RouterLink
         :to="`/disputes/${rental.disputeId}`"
         class="block border border-coral/60 bg-coral-light/30 rounded-card p-4 hover:border-coral transition-colors"

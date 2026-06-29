@@ -7,23 +7,52 @@
 defineOptions({ name: 'SellerRentalDetailPage' });
 import { computed, ref } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import DamageClaimSheet from '@/components/domain/DamageClaimSheet.vue';
-import { useRentalsStore } from '@/stores/rentals';
+import { rentalsApi } from '@/services/api/rentals';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import type { DamageClaim, Rental, RentalStatus } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
-const rentals = useRentalsStore();
 const ui = useUiStore();
 
 const itemId = computed(() => route.params.id as string);
-const item = computed(() => rentals.detail(itemId.value));
-const bookings = computed<Rental[]>(() => rentals.bookingsForItem(itemId.value));
+const { data: item, loading } = useRequest(() => rentalsApi.sellerItem(itemId.value), {
+  immediate: true,
+});
+const { data: bookings, send: reloadBookings } = useRequest(
+  () => rentalsApi.itemBookings(itemId.value),
+  {
+    immediate: true,
+    initialData: [] as Rental[],
+  },
+);
+
+// Booking mutations return the updated record; reload the list afterwards so
+// revenue + per-row CTAs recompute. Generic sender avoids a hook per action.
+type RentalMethod = ReturnType<typeof rentalsApi.sellerCollect>;
+const { send: runAction } = useRequest((build: () => RentalMethod) => build(), {
+  immediate: false,
+});
+
+async function act(
+  build: () => RentalMethod,
+  success: string,
+  tone: 'success' | 'info' = 'success',
+) {
+  try {
+    await runAction(build);
+    await reloadBookings();
+    ui.toast(success, tone);
+  } catch (err) {
+    ui.toast(err instanceof Error ? err.message : 'Action failed.', 'error');
+  }
+}
 
 const totalRevenue = computed(() =>
   bookings.value
@@ -45,12 +74,14 @@ function statusTone(s: RentalStatus): string {
 }
 
 function markCollected(rentalId: string) {
-  rentals.setIncomingStatus(rentalId, 'collected');
-  ui.toast('Marked as collected', 'success');
+  void act(() => rentalsApi.sellerCollect(rentalId), 'Marked as collected');
 }
 function markReturned(rentalId: string) {
-  rentals.setIncomingStatus(rentalId, 'returned');
-  ui.toast('Marked as returned. Inspect and resolve below.', 'info');
+  void act(
+    () => rentalsApi.sellerReturn(rentalId),
+    'Marked as returned. Inspect and resolve below.',
+    'info',
+  );
 }
 
 // ─── Return-resolution flow ────────────────────────────────────────────
@@ -65,10 +96,9 @@ function startCleanReturn(rentalId: string) {
 function confirmCleanReturn() {
   const id = pendingCleanRentalId.value;
   if (!id) return;
-  rentals.markCleanReturn(id);
   showCleanConfirm.value = false;
   pendingCleanRentalId.value = null;
-  ui.toast('Clean return logged. Deposit refunded to renter.', 'success');
+  void act(() => rentalsApi.cleanReturn(id), 'Clean return logged. Deposit refunded to renter.');
 }
 
 const damageClaimRentalId = ref<string | null>(null);
@@ -78,35 +108,56 @@ function startDamageClaim(rentalId: string) {
   showDamageSheet.value = true;
 }
 function submitDamageClaim(rentalId: string, claim: DamageClaim) {
-  rentals.openDamageClaim(rentalId, claim);
   showDamageSheet.value = false;
   damageClaimRentalId.value = null;
-  ui.toast('Claim opened. The renter can accept or dispute.', 'info');
+  void act(
+    () =>
+      rentalsApi.damageClaim(rentalId, {
+        amount: claim.amount,
+        reason: claim.reason,
+        photoUrls: claim.photoUrls,
+        sellerNotes: claim.sellerNotes,
+      }),
+    'Claim opened. The renter can accept or dispute.',
+    'info',
+  );
 }
 
 const damageClaimRental = computed(() =>
   damageClaimRentalId.value
-    ? bookings.value.find((r) => r.id === damageClaimRentalId.value) ?? null
+    ? (bookings.value.find((r) => r.id === damageClaimRentalId.value) ?? null)
     : null,
 );
 
-function deleteItem() {
+const { send: sendDelete } = useRequest((id: string) => rentalsApi.deleteItem(id), {
+  immediate: false,
+});
+
+async function deleteItem() {
   if (!item.value) return;
   if (bookings.value.some((r) => r.status === 'confirmed' || r.status === 'collected')) {
     ui.toast('Cannot delete — active bookings exist. Wait for them to complete.', 'error');
     return;
   }
   if (!confirm(`Delete "${item.value.name}"? This can't be undone.`)) return;
-  rentals.deleteItem(item.value.id);
-  ui.toast('Rental item deleted', 'info');
-  void router.replace('/seller/rentals');
+  try {
+    await sendDelete(item.value.id);
+    ui.toast('Rental item deleted', 'info');
+    void router.replace('/seller/rentals');
+  } catch (err) {
+    ui.toast(err instanceof Error ? err.message : 'Could not delete.', 'error');
+  }
 }
 </script>
 
 <template>
   <TopBar title="Rental item" back-fallback="/seller/rentals" />
 
-  <main v-if="!item" class="min-h-[60vh] grid place-items-center text-ink-3">
+  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">
+    <div class="w-7 h-7 rounded-full border-2 border-line border-t-navy-1 animate-spin" />
+  </main>
+
+  <main v-else-if="!item" class="min-h-[60vh] grid place-items-center text-ink-3">
     Item not found.
   </main>
 
@@ -132,7 +183,8 @@ function deleteItem() {
             {{ item.category }} · {{ item.fashionId }}
           </div>
           <div class="text-base font-bold text-navy-1 font-display mt-1 tabular-nums">
-            {{ formatNaira(item.pricePerDay) }}<span class="text-[11px] text-ink-3 font-normal">/day</span>
+            {{ formatNaira(item.pricePerDay)
+            }}<span class="text-[11px] text-ink-3 font-normal">/day</span>
           </div>
           <div class="text-[11px] text-ink-3 mt-0.5">
             Deposit {{ formatNaira(item.deposit) }} · {{ item.minDays }}–{{ item.maxDays }} days
@@ -215,9 +267,7 @@ function deleteItem() {
         </header>
         <div class="flex items-end justify-between mb-2.5">
           <div class="min-w-0">
-            <div class="text-[13px] font-bold text-ink-1">
-              {{ r.startDate }} → {{ r.endDate }}
-            </div>
+            <div class="text-[13px] font-bold text-ink-1">{{ r.startDate }} → {{ r.endDate }}</div>
             <div class="text-[11px] text-ink-3 mt-0.5">
               Fee {{ formatNaira(r.rentalFee) }} · Deposit {{ formatNaira(r.deposit) }}
             </div>
@@ -277,21 +327,13 @@ function deleteItem() {
         >
           Damage claim · {{ formatNaira(r.damageClaim.amount) }} pending renter response.
         </div>
-        <div
-          v-else-if="r.status === 'completed'"
-          class="text-[11px] text-teal font-bold"
-        >
+        <div v-else-if="r.status === 'completed'" class="text-[11px] text-teal font-bold">
           <template v-if="r.damageClaim">
             Resolved · {{ formatNaira(r.damageClaim.amount) }} retained from deposit.
           </template>
-          <template v-else>
-            Resolved · deposit refunded in full.
-          </template>
+          <template v-else> Resolved · deposit refunded in full. </template>
         </div>
-        <div
-          v-else-if="r.status === 'disputed'"
-          class="text-[11px] text-coral font-bold"
-        >
+        <div v-else-if="r.status === 'disputed'" class="text-[11px] text-coral font-bold">
           Disputed by renter · awaiting Itta resolution.
         </div>
       </article>

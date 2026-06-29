@@ -5,26 +5,23 @@
 // On save: create or update via the store, toast, route back to the
 // item detail (or to the list if create).
 defineOptions({ name: 'SellerRentalEditorPage' });
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
-import { useRentalsStore } from '@/stores/rentals';
-import { useAuthStore } from '@/stores/auth';
+import { rentalsApi } from '@/services/api/rentals';
 import { useUiStore } from '@/stores/ui';
 import type { RentalCategory } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
-const rentals = useRentalsStore();
-const auth = useAuthStore();
 const ui = useUiStore();
 
 const editingId = computed(() => (route.params.id as string | undefined) ?? null);
 const isEdit = computed(() => !!editingId.value);
-const existing = computed(() => (editingId.value ? rentals.detail(editingId.value) : null));
 
 const name = ref('');
 const description = ref('');
@@ -47,18 +44,26 @@ const CATEGORIES: { key: RentalCategory; label: string }[] = [
   { key: 'accessory', label: 'Accessory' },
 ];
 
-onMounted(() => {
-  const item = existing.value;
-  if (!item) return;
-  name.value = item.name;
-  description.value = item.description;
-  category.value = item.category;
-  pricePerDay.value = String(item.pricePerDay);
-  deposit.value = String(item.deposit);
-  minDays.value = String(item.minDays);
-  maxDays.value = String(item.maxDays);
-  if (item.imageUrl) images.value = [item.imageUrl];
+// Edit mode: fetch the seller's own item and pre-fill the form once it loads.
+const { data: existing } = useRequest(() => rentalsApi.sellerItem(editingId.value as string), {
+  immediate: isEdit.value,
 });
+
+watch(
+  existing,
+  (item) => {
+    if (!item) return;
+    name.value = item.name;
+    description.value = item.description;
+    category.value = item.category;
+    pricePerDay.value = String(item.pricePerDay);
+    deposit.value = String(item.deposit);
+    minDays.value = String(item.minDays);
+    maxDays.value = String(item.maxDays);
+    if (item.imageUrl) images.value = [item.imageUrl];
+  },
+  { immediate: true },
+);
 
 const canSave = computed(
   () =>
@@ -70,47 +75,48 @@ const canSave = computed(
     Number(maxDays.value) >= Number(minDays.value),
 );
 
-const saving = ref(false);
+const { send: sendCreate, loading: creating } = useRequest(rentalsApi.createItem, {
+  immediate: false,
+});
+const { send: sendUpdate, loading: updating } = useRequest(
+  (id: string, payload) => rentalsApi.updateItem(id, payload),
+  { immediate: false },
+);
+const saving = computed(() => creating.value || updating.value);
 
 async function save() {
   if (!canSave.value || saving.value) return;
-  saving.value = true;
+  const payload = {
+    name: name.value.trim(),
+    description: description.value.trim(),
+    category: category.value,
+    pricePerDay: Number(pricePerDay.value),
+    deposit: Number(deposit.value),
+    minDays: Number(minDays.value),
+    maxDays: Number(maxDays.value),
+    imageUrl: images.value[0],
+  };
   try {
-    const payload = {
-      name: name.value.trim(),
-      description: description.value.trim(),
-      category: category.value,
-      pricePerDay: Number(pricePerDay.value),
-      deposit: Number(deposit.value),
-      minDays: Number(minDays.value),
-      maxDays: Number(maxDays.value),
-      imageUrl: images.value[0],
-    };
     if (isEdit.value && editingId.value) {
-      const updated = rentals.updateItem(editingId.value, payload);
-      if (!updated) throw new Error('Item not found.');
+      const updated = await sendUpdate(editingId.value, payload);
       ui.toast('Rental item updated', 'success');
       void router.replace(`/seller/rentals/${updated.id}`);
     } else {
-      const created = rentals.createItem({
-        ...payload,
-        sellerId: auth.user?.id ?? '',
-        sellerName: auth.user?.name ?? 'Seller',
-        sellerLocation: auth.user?.location,
-      });
+      const created = await sendCreate(payload);
       ui.toast('Rental item listed', 'success');
       void router.replace(`/seller/rentals/${created.id}`);
     }
   } catch (err) {
     ui.toast(err instanceof Error ? err.message : 'Could not save', 'error');
-  } finally {
-    saving.value = false;
   }
 }
 </script>
 
 <template>
-  <TopBar :title="isEdit ? 'Edit rental item' : 'New rental item'" back-fallback="/seller/rentals" />
+  <TopBar
+    :title="isEdit ? 'Edit rental item' : 'New rental item'"
+    back-fallback="/seller/rentals"
+  />
 
   <section class="px-5 py-4 bg-white grid gap-3">
     <AppInput v-model="name" label="Name" placeholder="e.g. Pearl Royal Tiara" />
@@ -134,9 +140,7 @@ async function save() {
           type="button"
           :class="[
             'text-[12px] font-bold px-3 py-1.5 rounded-md transition-colors',
-            category === c.key
-              ? 'bg-navy-1 text-white'
-              : 'bg-warm text-ink-2 hover:bg-warm/70',
+            category === c.key ? 'bg-navy-1 text-white' : 'bg-warm text-ink-2 hover:bg-warm/70',
           ]"
           @click="category = c.key"
         >
@@ -146,12 +150,7 @@ async function save() {
     </div>
 
     <div class="grid grid-cols-2 gap-3">
-      <AppInput
-        v-model="pricePerDay"
-        label="Price / day (₦)"
-        type="number"
-        placeholder="8500"
-      />
+      <AppInput v-model="pricePerDay" label="Price / day (₦)" type="number" placeholder="8500" />
       <AppInput
         v-model="deposit"
         label="Refundable deposit (₦)"

@@ -12,10 +12,10 @@
 defineOptions({ name: 'RentalBookingFlow' });
 import { computed, onActivated, ref } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
-import { useRentalsStore, daysBetween } from '@/stores/rentals';
-import { useAuthStore } from '@/stores/auth';
+import { useRequest } from '@/services/alova';
+import { rentalsApi } from '@/services/api/rentals';
+import { daysBetween, overlapsBooked } from '@/utils/rentals';
 import { useUiStore } from '@/stores/ui';
-import { currentRentalTerms } from '@/data/rentals-terms-mock';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import RentalTermsPanel from '@/components/domain/RentalTermsPanel.vue';
 import IconX from '@/components/icons/IconX.vue';
@@ -23,12 +23,17 @@ import { formatNaira } from '@/utils/format';
 
 const route = useRoute();
 const router = useRouter();
-const rentals = useRentalsStore();
-const auth = useAuthStore();
 const ui = useUiStore();
 
 const itemId = computed(() => route.params.id as string);
-const item = computed(() => rentals.detail(itemId.value));
+const { data: item } = useRequest(() => rentalsApi.detail(itemId.value), { immediate: true });
+
+// Current rental terms (server-owned, versioned) — stamped on the booking.
+const { data: terms } = useRequest(() => rentalsApi.terms(), { immediate: true });
+
+const { send: sendBooking } = useRequest((payload) => rentalsApi.book(payload), {
+  immediate: false,
+});
 
 const step = ref(1);
 const total = 4;
@@ -58,7 +63,7 @@ const dateError = computed<string | null>(() => {
     return `Minimum rental is ${item.value.minDays} day${item.value.minDays === 1 ? '' : 's'}.`;
   if (days.value > item.value.maxDays)
     return `Maximum rental is ${item.value.maxDays} day${item.value.maxDays === 1 ? '' : 's'}.`;
-  if (rentals.overlapsBooked(item.value, startDate.value, endDate.value))
+  if (overlapsBooked(item.value.bookedWindows, startDate.value, endDate.value))
     return 'That window overlaps a booked window. Pick different dates.';
   return null;
 });
@@ -73,12 +78,11 @@ async function submit() {
   if (!item.value || dateError.value || !termsAccepted.value || submitting.value) return;
   submitting.value = true;
   try {
-    const rental = rentals.book({
+    const rental = await sendBooking({
       itemId: item.value.id,
-      clientId: auth.user?.id ?? 'client-me',
       startDate: startDate.value,
       endDate: endDate.value,
-      termsVersion: currentRentalTerms.version,
+      termsVersion: terms.value?.version,
       termsAcceptedAt: new Date().toISOString(),
     });
     closing.value = true;
@@ -184,10 +188,7 @@ function close() {
 
     <!-- Item-not-found guard. The detail page handles its own; here we
          just provide a soft exit. -->
-    <main
-      v-if="!item"
-      class="min-h-[60vh] grid place-items-center text-ink-3 px-6 text-center"
-    >
+    <main v-if="!item" class="min-h-[60vh] grid place-items-center text-ink-3 px-6 text-center">
       Item not found.
       <RouterLink to="/rentals" class="text-navy-1 font-bold underline mt-2">
         Back to rentals
@@ -201,8 +202,8 @@ function close() {
         <section v-if="step === 1" class="grid gap-4">
           <h2 class="font-display text-2xl text-ink-1 leading-tight">Pick your dates</h2>
           <p class="text-[12px] text-ink-3 leading-snug">
-            {{ item.name }} · {{ formatNaira(item.pricePerDay) }} per day. Minimum {{ item.minDays }},
-            maximum {{ item.maxDays }} day{{ item.maxDays === 1 ? '' : 's' }}.
+            {{ item.name }} · {{ formatNaira(item.pricePerDay) }} per day. Minimum
+            {{ item.minDays }}, maximum {{ item.maxDays }} day{{ item.maxDays === 1 ? '' : 's' }}.
           </p>
 
           <div class="grid grid-cols-2 gap-3">
@@ -277,7 +278,10 @@ function close() {
                 :alt="item.name"
                 class="absolute inset-0 w-full h-full object-cover"
               />
-              <div class="absolute inset-0 mix-blend-multiply opacity-30" :style="{ background: item.swatch }" />
+              <div
+                class="absolute inset-0 mix-blend-multiply opacity-30"
+                :style="{ background: item.swatch }"
+              />
             </div>
             <div class="min-w-0 flex-1">
               <div class="text-sm font-bold text-ink-1 truncate">{{ item.name }}</div>
@@ -312,22 +316,24 @@ function close() {
         <section v-else-if="step === 3" class="grid gap-4">
           <h2 class="font-display text-2xl text-ink-1 leading-tight">Rental terms</h2>
           <p class="text-[12px] text-ink-3 leading-snug">
-            Take a moment. These are the rules for this rental — tick the three boxes
-            below to continue.
+            Take a moment. These are the rules for this rental — tick the three boxes below to
+            continue.
           </p>
           <RentalTermsPanel
-            :terms="currentRentalTerms"
-            :deposit="item.deposit"
+            v-if="terms"
             v-model:accepted="termsAccepted"
+            :terms="terms"
+            :deposit="item.deposit"
           />
+          <p v-else class="text-[12px] text-ink-3">Loading terms…</p>
         </section>
 
         <!-- ── Step 4: Confirm ───────────────────────────────────── -->
         <section v-else class="grid gap-4">
           <h2 class="font-display text-2xl text-ink-1 leading-tight">Confirm & pay</h2>
           <p class="text-[13px] text-ink-2 leading-relaxed">
-            You're booking <strong>{{ item.name }}</strong> from <strong>{{ startDate }}</strong>
-            to <strong>{{ endDate }}</strong> ({{ days }} day{{ days === 1 ? '' : 's' }}).
+            You're booking <strong>{{ item.name }}</strong> from <strong>{{ startDate }}</strong> to
+            <strong>{{ endDate }}</strong> ({{ days }} day{{ days === 1 ? '' : 's' }}).
           </p>
           <div class="bg-white border border-line/60 rounded-card p-3.5 text-[13px] grid gap-2">
             <div class="flex justify-between text-ink-2">
@@ -344,7 +350,7 @@ function close() {
             </div>
           </div>
           <p class="text-[11px] text-ink-3 leading-snug">
-            Terms accepted · version {{ currentRentalTerms.version }}.
+            Terms accepted · version {{ terms?.version }}.
           </p>
         </section>
       </main>
@@ -389,11 +395,23 @@ function close() {
 }
 
 @keyframes rental-booking-slide-up {
-  from { transform: translateY(100%); opacity: 0; }
-  to   { transform: translateY(0);    opacity: 1; }
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 @keyframes rental-booking-slide-down {
-  from { transform: translateY(0);    opacity: 1; }
-  to   { transform: translateY(100%); opacity: 0; }
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(100%);
+    opacity: 0;
+  }
 }
 </style>

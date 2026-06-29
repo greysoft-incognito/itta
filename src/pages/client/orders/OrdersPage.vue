@@ -21,8 +21,8 @@ import IconX from '@/components/icons/IconX.vue';
 import { useRequest } from '@/services/alova';
 import { ordersApi } from '@/services/api/orders';
 import { marketplaceOrdersApi } from '@/services/api/marketplaceOrders';
-import { useAuthStore } from '@/stores/auth';
-import { useRentalsStore, daysBetween } from '@/stores/rentals';
+import { rentalsApi } from '@/services/api/rentals';
+import { daysBetween } from '@/utils/rentals';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { designImageFor, marketImageFor } from '@/utils/images';
 import type {
@@ -62,8 +62,11 @@ interface OrderRow {
   currentStage?: MilestoneStage;
 }
 
-const auth = useAuthStore();
-const rentalsStore = useRentalsStore();
+// Rentals the user has booked.
+const { data: myRentals } = useRequest(() => rentalsApi.mine(), {
+  immediate: true,
+  initialData: [] as Rental[],
+});
 
 // Tailoring orders (bespoke sew jobs the user commissioned).
 const { data: tailoringRes, loading: loadingTailoring } = useRequest(
@@ -271,8 +274,7 @@ const shopRows = computed<OrderRow[]>(() => {
 });
 
 const rentalRows = computed<OrderRow[]>(() => {
-  const items = rentalsStore.listMine(auth.user?.id);
-  return items.map((r) => {
+  return (myRentals.value ?? []).map((r) => {
     const days = daysBetween(r.startDate, r.endDate);
     return {
       id: r.id,
@@ -338,9 +340,7 @@ const stats = computed(() => ({
   total: visible.value.reduce((sum, r) => sum + r.price, 0),
 }));
 
-const isEmpty = computed(
-  () => !loading.value && !active.value.length && !completed.value.length,
-);
+const isEmpty = computed(() => !loading.value && !active.value.length && !completed.value.length);
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'all', label: 'All' },
@@ -404,7 +404,10 @@ const TABS: { key: TabKey; label: string }[] = [
         @click="tab = t.key"
       >
         {{ t.label }}
-        <span v-if="counts[t.key === 'all' ? 'all' : (t.key as 'tailoring' | 'shop' | 'rental')]" class="text-[10px] ml-1 opacity-70">
+        <span
+          v-if="counts[t.key === 'all' ? 'all' : (t.key as 'tailoring' | 'shop' | 'rental')]"
+          class="text-[10px] ml-1 opacity-70"
+        >
           {{ counts[t.key === 'all' ? 'all' : (t.key as 'tailoring' | 'shop' | 'rental')] }}
         </span>
       </button>
@@ -590,11 +593,7 @@ const TABS: { key: TabKey; label: string }[] = [
           </div>
         </div>
         <div v-if="r.kind === 'tailoring' && r.milestones && r.currentStage" class="mt-3">
-          <MilestoneTracker
-            :milestones="r.milestones"
-            :current-stage="r.currentStage"
-            compact
-          />
+          <MilestoneTracker :milestones="r.milestones" :current-stage="r.currentStage" compact />
         </div>
       </RouterLink>
     </section>

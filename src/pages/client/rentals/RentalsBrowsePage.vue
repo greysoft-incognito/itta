@@ -3,32 +3,54 @@
 // /client/rentals' "Browse rentals" affordance) or directly. Not a
 // bottom-nav root anymore, so the header carries a BackButton. Sticky
 // search composer + horizontal category strip + 2-column rental cards.
-// Frontend mock data (see src/data/rentals-mock.ts); swap to a real
-// list call once /rentals is available server-side.
+// Catalog comes from GET /rentals (rentalsApi); filtered client-side.
 defineOptions({ name: 'RentalsBrowsePage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
-import { useRentalsStore } from '@/stores/rentals';
-import { useAuthStore } from '@/stores/auth';
-import { rentalCategoryMeta } from '@/data/rentals-mock';
+import { rentalsApi } from '@/services/api/rentals';
+import { rentalCategoryMeta } from '@/utils/rentals';
 import { formatNaira } from '@/utils/format';
 import { splitByParity } from '@/utils/feed-layout';
-import type { RentalCategory } from '@/types/domain';
+import type { Rental, RentalCategory, RentalItem } from '@/types/domain';
 
 const router = useRouter();
-const rentals = useRentalsStore();
-const auth = useAuthStore();
 
 const search = ref('');
 const category = ref<RentalCategory | 'all'>('all');
 
-const items = computed(() => rentals.list({ category: category.value, search: search.value }));
+// Whole published catalog, filtered client-side by chip + search (it's small).
+const { data: catalog, loading } = useRequest(() => rentalsApi.list(), {
+  immediate: true,
+  initialData: [] as RentalItem[],
+});
+
+// The renter's own bookings drive the "My rentals" badge count.
+const { data: myRentals } = useRequest(() => rentalsApi.mine(), {
+  immediate: true,
+  initialData: [] as Rental[],
+});
+
+const items = computed(() => {
+  let list = catalog.value ?? [];
+  if (category.value !== 'all') list = list.filter((i) => i.category === category.value);
+  const q = search.value.trim().toLowerCase();
+  if (q) {
+    list = list.filter(
+      (i) =>
+        i.name.toLowerCase().includes(q) ||
+        i.description.toLowerCase().includes(q) ||
+        i.sellerName.toLowerCase().includes(q),
+    );
+  }
+  return list;
+});
 const columns = computed(() => splitByParity(items.value));
 
-const myCount = computed(() => rentals.listMine(auth.user?.id).length);
+const myCount = computed(() => (myRentals.value ?? []).length);
 
 function openItem(id: string) {
   void router.push(`/rentals/${id}`);
@@ -115,8 +137,17 @@ function openItem(id: string) {
        image · name · per-day price · seller location. Tap = open
        detail + booking. -->
   <section class="bg-white pb-8">
+    <div v-if="loading && !items.length" class="px-3 pt-3 flex items-start gap-2">
+      <div v-for="col in 2" :key="`sk-col-${col}`" class="flex-1 min-w-0">
+        <div v-for="i in 3" :key="`sk-${col}-${i}`" class="mb-3">
+          <div class="aspect-[4/5] rounded-[8px] bg-warm animate-pulse" />
+          <div class="h-3 w-3/4 rounded bg-warm animate-pulse mt-2" />
+          <div class="h-3 w-1/3 rounded bg-warm animate-pulse mt-1.5" />
+        </div>
+      </div>
+    </div>
     <AppEmptyState
-      v-if="!items.length"
+      v-else-if="!items.length"
       icon="fabric"
       title="Nothing matches that filter"
       body="Clear your search or pick a different category."

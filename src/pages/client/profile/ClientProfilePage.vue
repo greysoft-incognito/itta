@@ -22,7 +22,7 @@ import { designsApi } from '@/services/api/designs';
 import { useRequest } from '@/services/alova';
 import { useAuthStore } from '@/stores/auth';
 import { useWishlistStore } from '@/stores/wishlist';
-import { useRentalsStore } from '@/stores/rentals';
+import { rentalsApi } from '@/services/api/rentals';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { useGamificationStore } from '@/stores/gamification';
 import { useCountUp } from '@/composables/useCountUp';
@@ -33,7 +33,18 @@ const auth = useAuthStore();
 const wishlist = useWishlistStore();
 const measurements = useMeasurementsStore();
 const game = useGamificationStore();
-const rentalsStore = useRentalsStore();
+
+// Active-rentals count for the profile tile (bookings still in flight).
+const { data: myRentals } = useRequest(() => rentalsApi.mine(), {
+  immediate: true,
+  initialData: [],
+});
+const activeRentalsCount = computed(
+  () =>
+    (myRentals.value ?? []).filter(
+      (r) => !['returned', 'completed', 'cancelled'].includes(r.status),
+    ).length,
+);
 
 const myOrders = ref<Order[]>([]);
 const myPosts = ref<SewPost[]>([]);
@@ -62,10 +73,9 @@ const { data: shortlistedBids } = useRequest(() => bidsApi.shortlistedForClient(
 // dashboard — mirrors AliExpress's "More to love" tail. Fall back to a
 // general designs list if trending is empty (cold-start / fresh accounts),
 // so the section is rarely blank.
-const { data: trendingRes, loading: loadingTrending } = useRequest(
-  () => designsApi.trending(),
-  { immediate: true },
-);
+const { data: trendingRes, loading: loadingTrending } = useRequest(() => designsApi.trending(), {
+  immediate: true,
+});
 const { data: fallbackRes } = useRequest(() => designsApi.list({ perPage: 12 }), {
   immediate: true,
 });
@@ -73,7 +83,7 @@ const recommended = computed(() => {
   const base =
     trendingRes.value && trendingRes.value.length > 0
       ? trendingRes.value
-      : fallbackRes.value?.data ?? [];
+      : (fallbackRes.value?.data ?? []);
   return base.map((d) => ({ ...d, bookmarked: wishlist.hasDesign(d.id) }));
 });
 const loadingRecommended = computed(() => loadingTrending.value && !recommended.value.length);
@@ -139,7 +149,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
   <ClientProfileBanners
     :needs-kyc-nudge="needsKycNudge"
     :needs-plus-upsell="needsPlusUpsell"
-    :rentals-active-count="rentalsStore.totalActive"
+    :rentals-active-count="activeRentalsCount"
     :shortlisted-count="shortlistedCount"
   />
 

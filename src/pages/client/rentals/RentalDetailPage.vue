@@ -4,18 +4,19 @@
 // multi-step booking flow at /rentals/:id/book — a slide-up modal that
 // owns date selection, review, terms acceptance, and confirm.
 defineOptions({ name: 'RentalDetailPage' });
-import { computed } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
-import { useRentalsStore } from '@/stores/rentals';
+import { rentalsApi } from '@/services/api/rentals';
 import { formatNaira } from '@/utils/format';
 
 const route = useRoute();
 const router = useRouter();
-const rentals = useRentalsStore();
 
-const item = computed(() => rentals.detail(route.params.id as string));
+const { data: item, loading } = useRequest(() => rentalsApi.detail(route.params.id as string), {
+  immediate: true,
+});
 
 function openBookingFlow() {
   if (!item.value) return;
@@ -24,10 +25,11 @@ function openBookingFlow() {
 </script>
 
 <template>
-  <main
-    v-if="!item"
-    class="min-h-[60vh] grid place-items-center text-ink-3 px-6 text-center"
-  >
+  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">
+    <div class="w-7 h-7 rounded-full border-2 border-line border-t-navy-1 animate-spin" />
+  </main>
+
+  <main v-else-if="!item" class="min-h-[60vh] grid place-items-center text-ink-3 px-6 text-center">
     Item not found.
     <RouterLink to="/rentals" class="text-navy-1 font-bold underline mt-2">
       Back to rentals
@@ -103,9 +105,7 @@ function openBookingFlow() {
 
       <!-- Booked-window hints so the renter can avoid clashes. -->
       <div v-if="item.bookedWindows?.length" class="mt-5">
-        <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">
-          ALREADY BOOKED
-        </div>
+        <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">ALREADY BOOKED</div>
         <div class="flex flex-wrap gap-1.5">
           <span
             v-for="(w, i) in item.bookedWindows"

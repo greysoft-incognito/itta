@@ -32,7 +32,7 @@ import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationStore } from '@/stores/gamification';
 import { useMeasurementsStore } from '@/stores/measurements';
-import { useRentalsStore } from '@/stores/rentals';
+import { rentalsApi } from '@/services/api/rentals';
 import { completionPercent } from '@/utils/measurements';
 import { ZONES } from '@/data/measurement-zones';
 import { designImageFor } from '@/utils/images';
@@ -46,16 +46,23 @@ const wishlist = useWishlistStore();
 const ui = useUiStore();
 const game = useGamificationStore();
 const measurements = useMeasurementsStore();
-const rentalsStore = useRentalsStore();
 
 // Client content preference — drives a soft feed bias toward female / male
 // / all. Items tagged unisex (or untagged) always show.
 const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
 
-// Active-rentals count for the nav tile. Reads off the local rentals
-// store — bookings persist in localStorage so the count is correct
-// across page refreshes without a roundtrip.
-const activeRentals = computed(() => rentalsStore.totalActive);
+// Active-rentals count for the nav tile — the user's bookings that are
+// still in flight (anything not returned / completed / cancelled).
+const { data: myRentals } = useRequest(() => rentalsApi.mine(), {
+  immediate: true,
+  initialData: [],
+});
+const activeRentals = computed(
+  () =>
+    (myRentals.value ?? []).filter(
+      (r) => !['returned', 'completed', 'cancelled'].includes(r.status),
+    ).length,
+);
 
 // Discovery rails — fire in parallel on mount. Paginated lists unwrap `.data`;
 // trending designs and the sew-post preview return bare arrays. Each `send`
@@ -371,18 +378,18 @@ const heroSubs = computed<string[]>(() => {
 // tab key isn't in the map.
 const HERO_COPY: Record<string, { caption: string; title: string }> = {
   'ready-made': { caption: 'Daily deals', title: 'Ready to wear, ready to ship' },
-  'agbada': { caption: 'Signature', title: 'Agbada classics' },
-  'senator': { caption: 'Tailored', title: 'Senator suits, modern cut' },
-  'kaftan': { caption: 'Comfort', title: 'Kaftan, breathable luxury' },
-  'gown': { caption: 'Occasion', title: 'Statement gowns' },
-  'fabric': { caption: 'By the yard', title: 'Fabrics for your sew' },
-  'ankara': { caption: 'Bold prints', title: 'Ankara, every season' },
+  agbada: { caption: 'Signature', title: 'Agbada classics' },
+  senator: { caption: 'Tailored', title: 'Senator suits, modern cut' },
+  kaftan: { caption: 'Comfort', title: 'Kaftan, breathable luxury' },
+  gown: { caption: 'Occasion', title: 'Statement gowns' },
+  fabric: { caption: 'By the yard', title: 'Fabrics for your sew' },
+  ankara: { caption: 'Bold prints', title: 'Ankara, every season' },
   'aso-oke': { caption: 'Heritage', title: 'Aso-Oke, woven in Nigeria' },
-  'lace': { caption: 'Premium', title: 'Lace for the occasion' },
-  'accessory': { caption: 'Finish the look', title: 'Caps, beads, bags & more' },
-  'gele': { caption: 'Headwrap', title: 'Gele, statement crowns' },
-  'bags': { caption: 'Carry it well', title: 'Bags for every outfit' },
-  'shoes': { caption: 'Step out', title: 'Shoes that finish the fit' },
+  lace: { caption: 'Premium', title: 'Lace for the occasion' },
+  accessory: { caption: 'Finish the look', title: 'Caps, beads, bags & more' },
+  gele: { caption: 'Headwrap', title: 'Gele, statement crowns' },
+  bags: { caption: 'Carry it well', title: 'Bags for every outfit' },
+  shoes: { caption: 'Step out', title: 'Shoes that finish the fit' },
 };
 const heroForTab = computed(() => {
   const c = HERO_COPY[activeTab.value];
@@ -417,9 +424,9 @@ function switchTab(key: string) {
        spotlight content below; release past threshold fires `refreshAll()`
        which re-fetches every page-level rail in parallel. -->
   <PullToRefresh :on-refresh="refreshAll">
-  <!-- Keyed wrapper makes Vue mount the new tab fresh on switch; no
+    <!-- Keyed wrapper makes Vue mount the new tab fresh on switch; no
        transition — instant swap. -->
-  <div :key="activeTab">
+    <div :key="activeTab">
       <!-- Category-tab body: hero + filled sub-pill row + product feed.
            Sub-pills only render for kind-level tabs (they're the only
            ones with a meaningful secondary axis). Sub-category tabs
@@ -460,11 +467,7 @@ function switchTab(key: string) {
           :expires-at="flashSaleExpiresAt"
         />
 
-        <HomeTailorsRail
-          :tailors="tailors"
-          :loading="loadingTailors"
-          @select="goToTailor"
-        />
+        <HomeTailorsRail :tailors="tailors" :loading="loadingTailors" @select="goToTailor" />
 
         <HomeDesignsRail
           title="Trending designs"
@@ -476,11 +479,7 @@ function switchTab(key: string) {
           @select="goToDesign"
         />
 
-        <HomeFabricsRail
-          :fabrics="fabrics"
-          :loading="loadingFabrics"
-          @select="goToFabric"
-        />
+        <HomeFabricsRail :fabrics="fabrics" :loading="loadingFabrics" @select="goToFabric" />
 
         <!-- Personal history: hidden when empty so first-time users never
              see a placeholder section. Renders above "Picked for you" so
@@ -497,11 +496,7 @@ function switchTab(key: string) {
           @select="goToDesign"
         />
 
-        <HomeSewPostsRail
-          :posts="sewPosts"
-          :loading="loadingSewPosts"
-          @select="goToPost"
-        />
+        <HomeSewPostsRail :posts="sewPosts" :loading="loadingSewPosts" @select="goToPost" />
 
         <!-- "More to love" — mixed marketplace feed at the tail of the
              Explore tab. No `kind` prop so the grid pulls across every
@@ -511,4 +506,3 @@ function switchTab(key: string) {
     </div>
   </PullToRefresh>
 </template>
-
