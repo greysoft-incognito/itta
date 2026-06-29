@@ -4,7 +4,6 @@
 // (parallel shape to sellerPayoutsApi) so this page, the home earnings tile and
 // the profile strip all stay in sync.
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -14,13 +13,13 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { tailorPayoutsApi } from '@/services/api/tailor-payouts';
 import type { SetPayoutAccountInput, TailorWithdrawal } from '@/services/api/tailor-payouts';
-import { NIGERIAN_BANKS, bankNameForCode } from '@/data/nigerian-banks';
+import { banksApi } from '@/services/api/banks';
+import type { Bank } from '@/services/api/banks';
 import { isTierMet } from '@/services/api/kyc';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 
-const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
 
@@ -44,7 +43,13 @@ const available = computed(() => balance.value?.available ?? 0);
 const lifetime = computed(() => balance.value?.lifetime ?? 0);
 const pendingClearance = computed(() => balance.value?.pendingClearance ?? 0);
 
-// ── Payout account ──────────────────────────────────────────────────────────
+const { data: banksData } = useRequest(() => banksApi.list(), { immediate: true });
+const banks = computed<Bank[]>(() => banksData.value ?? []);
+function bankNameForCode(code: string | null | undefined): string | null {
+  if (!code) return null;
+  return banks.value.find((b) => b.code === code)?.name ?? null;
+}
+
 const account = computed(() => balance.value?.payoutAccount ?? null);
 const hasAccount = computed(() => Boolean(account.value?.recipientSet));
 const accountBankName = computed(() => bankNameForCode(account.value?.bankCode) ?? 'Bank account');
@@ -93,7 +98,6 @@ async function confirmAccount() {
   }
 }
 
-// ── Withdrawal ──────────────────────────────────────────────────────────────
 const showSheet = ref(false);
 const showGate = ref(false);
 const amount = ref('');
@@ -213,10 +217,7 @@ function statusTone(s: TailorWithdrawal['status']): string {
   <!-- Recent withdrawals -->
   <section class="mt-6 pb-10 bg-white">
     <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">WITHDRAWALS</h2>
-    <div
-      v-if="loadingWithdrawals && !withdrawals.length"
-      class="bg-white border-y border-line/50"
-    >
+    <div v-if="loadingWithdrawals && !withdrawals.length" class="bg-white border-y border-line/50">
       <div
         v-for="i in 3"
         :key="`sk-${i}`"
@@ -280,8 +281,10 @@ function statusTone(s: TailorWithdrawal['status']): string {
           v-model="accBankCode"
           class="w-full h-12 px-4 bg-white border-[1.5px] border-line rounded-btn text-base text-ink-1 font-medium focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
         >
-          <option value="" disabled>Select your bank</option>
-          <option v-for="b in NIGERIAN_BANKS" :key="b.code" :value="b.code">{{ b.name }}</option>
+          <option value="" disabled>
+            {{ banks.length ? 'Select your bank' : 'Loading banks…' }}
+          </option>
+          <option v-for="b in banks" :key="b.code" :value="b.code">{{ b.name }}</option>
         </select>
       </label>
       <AppInput

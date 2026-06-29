@@ -51,14 +51,17 @@ export interface SetPayoutAccountInput {
 }
 
 export const tailorPayoutsApi = {
+  // Real-time money state — never cache, so refetching after a payout or
+  // account change always reflects the latest balance + payout account.
   balance: () =>
     alova.Get<TailorBalance, ApiResponse<TailorBalance>>('/me/tailor/balance', {
       transform: (res) => res.data,
+      cacheFor: 0,
     }),
 
-  // Paginated withdrawal history.
+  // Paginated withdrawal history — uncached so a new request shows immediately.
   listWithdrawals: (params: PageParams = {}) =>
-    alova.Get<Paginated<TailorWithdrawal>>('/me/tailor/payouts', { params }),
+    alova.Get<Paginated<TailorWithdrawal>>('/me/tailor/payouts', { params, cacheFor: 0 }),
 
   // Request a withdrawal; client supplies amount only (recipient is on file).
   request: (payload: { amount: number }) =>

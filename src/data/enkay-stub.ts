@@ -6,15 +6,16 @@
 // are resolved as static URLs by Vite at build time via the eager glob
 // import below.
 
-import type { Catalog, Tailor, Design, FashionId } from '@/types/domain';
+import type { Catalog, Design, FashionId, Tailor } from '@/types/domain';
 
 // Eager glob: every PNG in the catalog folder turns into a final asset URL.
 // The keys come back sorted so the order is deterministic (which matters
 // because the design titles index off it).
-const moduleMap = import.meta.glob(
-  '@/assets/fashion/enkay_catalog_stub_data/*.png',
-  { eager: true, query: '?url', import: 'default' },
-) as Record<string, string>;
+const moduleMap = import.meta.glob('@/assets/fashion/enkay_catalog_stub_data/*.png', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
 
 const orderedImages: string[] = Object.keys(moduleMap)
   .sort()
