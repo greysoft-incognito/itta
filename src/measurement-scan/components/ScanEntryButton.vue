@@ -34,9 +34,7 @@ function open() {
         stroke-linejoin="round"
         aria-hidden="true"
       >
-        <path
-          d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"
-        />
+        <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
         <circle cx="12" cy="13" r="4" />
       </svg>
     </span>
@@ -45,7 +43,8 @@ function open() {
         <span class="text-sm font-bold text-ink-1">Estimate from a photo</span>
         <span
           class="text-[9px] font-bold text-gold-dark bg-gold/15 px-1.5 py-0.5 rounded tracking-wider"
-        >BETA</span>
+          >BETA</span
+        >
       </span>
       <span class="block text-[11px] text-ink-3 mt-0.5 leading-tight">
         Snap a full-body photo and we'll pre-fill these fields. You verify every value.

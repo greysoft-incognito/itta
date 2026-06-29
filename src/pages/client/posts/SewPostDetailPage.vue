@@ -478,7 +478,7 @@ function confirmAccept(hardStopDate: string) {
   <HardStopPickerSheet
     v-if="pendingBid"
     v-model="showHardStop"
-    :tailor-name="pendingBid.providerName"
+    :provider-name="pendingBid.providerName"
     :promised-date="pendingPromisedDate"
     :started-at="new Date().toISOString()"
     @confirm="confirmAccept"

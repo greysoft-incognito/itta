@@ -17,7 +17,7 @@ const ui = useUiStore();
 
 // Catalog is server-owned (gamification config); load profile + config on mount.
 onMounted(() => {
-  void game.ensure();
+  if (auth.user && auth.role) game.ensure(auth.user.id, auth.role);
 });
 
 const visibleItems = computed(() =>

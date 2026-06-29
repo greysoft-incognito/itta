@@ -19,6 +19,12 @@ export interface MeasurementEstimate {
   /** Per-zone confidence flag. `'low'` zones render with a "verify" hint
    *  in the review surface and badge differently in the edit list. */
   confidence: Partial<Record<MeasurementZone, EstimateConfidence>>;
+  /** Optional segmentation mask as a transparent-on-opaque PNG data URL.
+   *  The UI uses this to clip the scan overlay to the person silhouette
+   *  ("chromakey" affordance) and to surface a "scan complete" visual
+   *  on the review screen. Providers that don't run segmentation can
+   *  omit this. */
+  maskDataUrl?: string;
 }
 
 /** Source image the estimator receives. Accepts the raw File (uploaded
@@ -27,12 +33,30 @@ export interface MeasurementEstimate {
  *  it allocates internally — the image is processed in memory only. */
 export type EstimatorInput = File | ImageBitmap;
 
+/** Streaming progress events emitted while estimation runs. Lets the UI
+ *  apply the segmentation mask the moment it's available, rather than
+ *  waiting for the whole pipeline (pose landmarking, measurement
+ *  derivation) to complete. Optional — providers that can't emit
+ *  intermediate state just skip these. */
+export type EstimatorProgress =
+  | { stage: 'segment-done'; maskDataUrl: string }
+  | { stage: 'pose-done' }
+  | { stage: 'measurements-done' };
+
+export type EstimatorProgressFn = (event: EstimatorProgress) => void;
+
 export interface MeasurementProvider {
   /** Run the estimation pipeline. Throws if the image is unreadable or
    *  no body can be detected — caller surfaces those as user-facing
    *  guidance. Returns a partial measurement set keyed by the existing
-   *  MeasurementZone names. */
-  estimateMeasurements(image: EstimatorInput, heightCm: number): Promise<MeasurementEstimate>;
+   *  MeasurementZone names. `onProgress` lets the UI react to
+   *  intermediate stages (e.g. show the chromakey mask the moment
+   *  segmentation finishes). */
+  estimateMeasurements(
+    image: EstimatorInput,
+    heightCm: number,
+    onProgress?: EstimatorProgressFn,
+  ): Promise<MeasurementEstimate>;
   /** Optional readiness check used by the capture page to pre-warm a
    *  heavy model before the user finishes the height step, so the
    *  inference step doesn't introduce a perceived stall. */
