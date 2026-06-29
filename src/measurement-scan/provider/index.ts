@@ -3,8 +3,8 @@
 // when MediaPipe lands (or a server-side provider replaces it), only
 // this file changes.
 
-import { createMockProvider } from './mock';
 import type { MeasurementProvider } from './types';
+import { createMockProvider } from './mock';
 
 let active: MeasurementProvider | null = null;
 
@@ -13,4 +13,9 @@ export function getProvider(): MeasurementProvider {
   return active;
 }
 
-export type { MeasurementProvider, MeasurementEstimate, EstimatorInput, EstimateConfidence } from './types';
+export type {
+  MeasurementProvider,
+  MeasurementEstimate,
+  EstimatorInput,
+  EstimateConfidence,
+} from './types';
