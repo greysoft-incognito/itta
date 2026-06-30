@@ -38,6 +38,10 @@ function roleSub(role: UserRole) {
   if (role === 'seller') return 'Stocking the marketplace';
   return 'Ordering custom pieces';
 }
+function accountSub(acc: { role: UserRole; managed?: boolean; ownerName?: string }) {
+  if (!acc.managed) return roleSub(acc.role);
+  return acc.ownerName ? `Managed · ${acc.ownerName}` : 'Managed';
+}
 function avatarTone(role: UserRole): 'gold' | 'warm' | 'navy' {
   if (role === 'tailor') return 'gold';
   if (role === 'seller') return 'navy';
@@ -114,12 +118,18 @@ function goLink(role: UserRole) {
           />
           <div class="min-w-0 flex-1">
             <div class="text-sm font-bold text-ink-1 truncate">{{ acc.user.name }}</div>
-            <div class="text-[11px] text-ink-3 mt-0.5">
-              {{ roleLabel(acc.role) }} · {{ roleSub(acc.role) }}
+            <div class="text-[11px] text-ink-3 mt-0.5 truncate">
+              {{ roleLabel(acc.role) }} · {{ accountSub(acc) }}
             </div>
           </div>
           <span
-            v-if="acc.kyc.status === 'verified'"
+            v-if="acc.managed"
+            class="text-[9px] font-bold bg-warm text-ink-2 px-2 py-0.5 rounded-md tracking-wider"
+          >
+            MANAGED
+          </span>
+          <span
+            v-else-if="acc.kyc.status === 'verified'"
             class="text-[9px] font-bold bg-teal-light text-teal px-2 py-0.5 rounded-md tracking-wider"
           >
             VERIFIED

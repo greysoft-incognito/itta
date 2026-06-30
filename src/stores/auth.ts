@@ -107,11 +107,17 @@ export const useAuthStore = defineStore(
      * Roles still available to link.
      */
     const linkableRoles = computed<UserRole[]>(() => {
-      const have = new Set(linkedAccounts.value.map((a) => a.role));
+      // Only owned profiles count against the one-per-type cap (managed grants don't).
+      const have = new Set(linkedAccounts.value.filter((a) => !a.managed).map((a) => a.role));
 
       // Curator is admin-provisioned only — users cannot self-link a curator
       // account from settings. Only the consumer-facing roles are linkable.
-      return (['client', 'tailor', 'seller'] as UserRole[]).filter((r) => !have.has(r));
+      const base = (['client', 'tailor', 'seller'] as UserRole[]).filter((r) => !have.has(r));
+
+      // A curator may own many tailor profiles, so tailor stays addable for them.
+      if (isCuratorUser.value && !base.includes('tailor')) base.push('tailor');
+
+      return base;
     });
 
     /**

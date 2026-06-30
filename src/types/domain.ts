@@ -54,6 +54,12 @@ export interface Account {
   kyc: AccountKyc;
   identity: PersonIdentity;
   createdAt: string;
+  /** True when this profile is managed via a curator grant, not owned (Phase 15D). */
+  managed?: boolean;
+  /** Grant permissions for a managed profile (catalog/orders/inbox/payouts). */
+  scope?: string[];
+  /** The owning person's name, shown on managed entries in the switcher. */
+  ownerName?: string;
 }
 
 /**

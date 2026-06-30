@@ -33,6 +33,24 @@ export interface ProfilesEnvelope {
   data: ProfileSummary[];
 }
 
+/** A profile granted to a curator (admin assignment or owner delegation). */
+export interface ManagedProfileSummary {
+  id: string;
+  profileType: string;
+  role: UserRole | null;
+  name: string | null;
+  scope: string[];
+  grantedBy: 'admin' | 'owner';
+  owner: { id: string; name: string } | null;
+}
+
+export interface ManagedProfilesEnvelope {
+  status: string;
+  message: string;
+  code: number;
+  data: ManagedProfileSummary[];
+}
+
 export interface LinkProfilePayload {
   role: UserRole;
   location?: string;
@@ -58,6 +76,9 @@ export interface UpdateProfilePayload {
 
 export const profilesApi = {
   list: () => alova.Get<ProfilesEnvelope>('/me/profiles'),
+
+  /** Profiles granted to the current user as a curator (assignment/delegation). */
+  managedList: () => alova.Get<ManagedProfilesEnvelope>('/me/managed-profiles'),
 
   create: (payload: LinkProfilePayload) =>
     alova.Post<{ data: ProfileSummary }>('/me/profiles', payload),

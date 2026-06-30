@@ -4,7 +4,12 @@
 
 import { invalidateCache } from 'alova';
 import { authApi, type AuthEnvelope, type BackendAuthUser } from '@/services/api/auth';
-import { profilesApi, type ProfileSummary, type ProfilesEnvelope } from '@/services/api/profiles';
+import {
+  profilesApi,
+  type ManagedProfileSummary,
+  type ProfileSummary,
+  type ProfilesEnvelope,
+} from '@/services/api/profiles';
 import type {
   Account,
   AccountKyc,
@@ -54,10 +59,36 @@ function lightProfile(p: ProfileSummary, email: string): Client | Tailor {
   return { ...base, role: 'client', plusSubscriber: false };
 }
 
+/** A managed (granted) profile as a switchable Account, flagged + carrying its scope. */
+function managedToAccount(m: ManagedProfileSummary, email: string): Account {
+  const summary: ProfileSummary = {
+    role: (m.role ?? 'tailor') as UserRole,
+    id: m.id,
+    name: m.name ?? m.owner?.name ?? 'Managed profile',
+    location: null,
+    onboardingCompleted: true,
+  };
+  return {
+    id: m.id,
+    role: (m.role ?? 'tailor') as UserRole,
+    user: lightProfile(summary, email),
+    kyc: { ...DEFAULT_KYC },
+    identity: {},
+    createdAt: new Date().toISOString(),
+    managed: true,
+    scope: m.scope,
+    ownerName: m.owner?.name,
+  };
+}
+
 /** Assemble the User from `/me` (full active profile) + `/me/profiles` (the list). */
-function buildUser(me: BackendAuthUser, list: ProfilesEnvelope): User {
+function buildUser(
+  me: BackendAuthUser,
+  list: ProfilesEnvelope,
+  managed: ManagedProfileSummary[] = [],
+): User {
   const activeId = list.activeProfileId;
-  const profiles: Account[] = list.data.map((p) => {
+  const owned: Account[] = list.data.map((p) => {
     // The active profile is the header-selected one when set, else the active-role
     // profile. `/auth/me` returns the active role's hasOne profile, so its full data
     // applies only to the exact id it carries (a curator's 2nd tailor falls back to
@@ -79,7 +110,8 @@ function buildUser(me: BackendAuthUser, list: ProfilesEnvelope): User {
     phone: me.phone ?? undefined,
     phoneVerifiedAt: me.phoneVerifiedAt ?? undefined,
     activeRole: list.activeRole,
-    profiles,
+    // Owned profiles first, then any the curator manages via a grant.
+    profiles: [...owned, ...managed.map((m) => managedToAccount(m, me.email))],
   };
 }
 
@@ -100,9 +132,10 @@ export async function sessionFromAuth(envelope: AuthEnvelope): Promise<Session> 
   // GET-cache TTL after User A returns User A's profiles list (the URL is
   // identical, the cache key doesn't include the bearer) and the new
   // session ends up assembled with the wrong profiles + activeRole.
-  await invalidateCache([profilesApi.list()]);
+  await invalidateCache([profilesApi.list(), profilesApi.managedList()]);
   const list = await profilesApi.list();
-  const user = buildUser(envelope.data, list);
+  const managed = list.isCurator ? (await profilesApi.managedList()).data : [];
+  const user = buildUser(envelope.data, list, managed);
   return {
     user,
     activeRole: list.activeRole,
@@ -115,10 +148,11 @@ export async function sessionFromAuth(envelope: AuthEnvelope): Promise<Session> 
 export async function currentSession(): Promise<Session> {
   // Re-pull fresh: drop any cached /auth/me + /me/profiles so an edit (e.g. a
   // profile update) is reflected immediately rather than serving a stale cache.
-  await invalidateCache([authApi.me(), profilesApi.list()]);
+  await invalidateCache([authApi.me(), profilesApi.list(), profilesApi.managedList()]);
   const me = (await authApi.me()).data;
   const list = await profilesApi.list();
-  const user = buildUser(me, list);
+  const managed = list.isCurator ? (await profilesApi.managedList()).data : [];
+  const user = buildUser(me, list, managed);
   return {
     user,
     activeRole: list.activeRole,
