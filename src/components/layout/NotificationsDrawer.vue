@@ -9,16 +9,20 @@ import { usePagination, useRequest } from '@/services/alova';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import { formatTimeAgo } from '@/utils/format';
 import { useUiStore } from '@/stores/ui';
+import { useAuthStore } from '@/stores/auth';
 import type { Notification } from '@/types/domain';
 import { defineComponent, h } from 'vue';
 
 const router = useRouter();
 const ui = useUiStore();
+const auth = useAuthStore();
 const { notificationsOpen, notificationGroupOpen: groupPanelOpen } = storeToRefs(ui);
 const scrollBodyEl = ref<HTMLDivElement | null>(null);
 
 // Same paginator the route-page version uses. Lives at the app root so
-// list state survives drawer open/close; only `reload()` re-fetches.
+// list state survives drawer open/close; only `reload()` re-fetches. The drawer
+// is always mounted (even on public/auth pages), so the initial fetch is gated
+// on auth — otherwise it would hit /notifications and 401 while logged out.
 const {
   data: items,
   loading,
@@ -33,6 +37,16 @@ const {
     total: (r) => r.meta.total,
     append: true,
     initialPageSize: 15,
+    immediate: auth.isAuthenticated,
+  },
+);
+
+// Load (or refresh) once the user is authenticated — covers logging in after the
+// drawer has already mounted on a public page.
+watch(
+  () => auth.isAuthenticated,
+  (authed) => {
+    if (authed) reload();
   },
 );
 

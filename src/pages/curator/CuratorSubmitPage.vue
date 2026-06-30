@@ -52,25 +52,27 @@ const notes = ref('');
 
 const submitting = ref(false);
 
-// In edit mode, pull the existing submission and seed the form. Category
+// In edit mode, pull the existing submission and seed the form from the response
+// (onSuccess — no need to mirror the data ref through a watcher). Category
 // resolves via the label match (the API stores the label string, the form
 // drives the chip selection by key).
-const { data: existing, loading: loadingExisting } = useRequest(
-  () => curatorApi.submissionDetail(editId.value as string),
-  { immediate: isEdit.value },
-);
-watch(existing, (s) => {
-  if (!s) return;
-  photos.value = [...s.images];
-  title.value = s.title;
-  const matchedKey = CATEGORY_TREE.find((c) => c.label === s.category)?.key ?? '';
-  categoryKey.value = matchedKey;
-  subCategory.value = s.subCategory ?? '';
-  designerId.value = s.designerId ?? undefined;
-  designerName.value = s.designerName;
-  targetGender.value = s.targetGender ?? defaultTargetGender(auth.user?.gender);
-  notes.value = s.notes ?? '';
-});
+useRequest(() => curatorApi.submissionDetail(editId.value as string), {
+  immediate: isEdit.value,
+})
+  .onSuccess(({ data: s }) => {
+    if (!s) return;
+    photos.value = [...s.images];
+    title.value = s.title;
+    categoryKey.value = CATEGORY_TREE.find((c) => c.label === s.category)?.key ?? '';
+    subCategory.value = s.subCategory ?? '';
+    designerId.value = s.designerId ?? undefined;
+    designerName.value = s.designerName;
+    targetGender.value = s.targetGender ?? defaultTargetGender(auth.user?.gender);
+    notes.value = s.notes ?? '';
+  })
+  .onError(({ error }) => {
+    ui.toast(error instanceof Error ? error.message : 'Could not load submission', 'error');
+  });
 
 const selectedCategory = computed(() => CATEGORY_TREE.find((c) => c.key === categoryKey.value));
 const subOptions = computed(() => selectedCategory.value?.subs ?? []);
