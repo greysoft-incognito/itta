@@ -10,14 +10,15 @@ import IconHeart from '@/components/icons/IconHeart.vue';
 // tile used to occupy.
 interface Props {
   rewardsCount?: number;
-  activeRentals?: number;
+  // activeRentals removed — the rentals tile now routes to the browse
+  // surface (/rentals), not the user's active list (/client/rentals).
+  // Active-rentals count is carried on the Orders tab.
   shortlistCount?: number;
   wishlistCount?: number;
   measurementsMissing?: number;
 }
 withDefaults(defineProps<Props>(), {
   rewardsCount: 0,
-  activeRentals: 0,
   shortlistCount: 0,
   wishlistCount: 0,
   measurementsMissing: 0,
@@ -38,11 +39,15 @@ withDefaults(defineProps<Props>(), {
         </span>
         <span class="home-nav-label">Rewards</span>
       </RouterLink>
-      <RouterLink to="/client/rentals" class="home-nav-tile" aria-label="Rentals">
+      <RouterLink to="/rentals" class="home-nav-tile" aria-label="Rentals">
         <span class="home-nav-icon bg-teal-light text-teal relative">
           <!-- Calendar / date-window glyph — matches the rental concept
                (a booked window). Stroke 1.7 to read clearly inside the
-               coloured tile at this small size. -->
+               coloured tile at this small size.
+               Route goes to /rentals (browse / discovery), NOT
+               /client/rentals (the user's active rentals). The orders
+               surface already carries the user's in-flight rentals;
+               this tile is for finding things to rent. -->
           <svg
             viewBox="0 0 24 24"
             class="w-5 h-5 stroke-current fill-none"
@@ -56,7 +61,6 @@ withDefaults(defineProps<Props>(), {
             <line x1="8" y1="3" x2="8" y2="7" />
             <line x1="16" y1="3" x2="16" y2="7" />
           </svg>
-          <NavCountBadge :count="activeRentals" tone="teal" />
         </span>
         <span class="home-nav-label">Rentals</span>
       </RouterLink>

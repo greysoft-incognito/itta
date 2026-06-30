@@ -760,6 +760,44 @@ The frontend now writes a single `targetGender: 'female' | 'male' | 'unisex'` fi
 
 ---
 
+### 29.zzz Sew-post lifecycle: reopen + explicit awarded state
+
+**Symptom:** the frontend post-detail page now drives all owner actions
+through a state-aware ellipsis menu. Three logical states surface:
+
+| State | Frontend derivation | Backend support today |
+|---|---|---|
+| Open | `!post.closedAt && no accepted bid` | yes |
+| Closed (manual) | `post.closedAt && no accepted bid` | yes (close endpoint) |
+| Awarded | `bid.status === 'accepted'` for any bid | implicit (must fetch bids) |
+
+The menu wants to render **Reopen** when the post is closed-but-not-awarded
+(user closed manually then changed their mind). There's no endpoint for it
+today. Frontend falls back to a "coming soon" toast.
+
+**Action:**
+
+1. Add `PATCH /sew-posts/:id/reopen` — clears `closedAt`, sets the post
+   back to accepting bids. 409 if there's an accepted bid against it
+   (use the order surface instead).
+2. Surface the awarded state explicitly on `SewPost` to avoid the
+   frontend having to cross-reference `/bids?postId=:id`. Suggest one
+   of: a `status: 'open' | 'closed' | 'awarded' | 'completed'` field,
+   or `acceptedBidId?: string` denormalised from the bid table.
+3. Optional: `archivedAt?: string` if you want a "hide from feed but
+   keep history" state. The menu has room for an Archive action; the
+   frontend doesn't render it today because there's no endpoint.
+
+**Frontend posture:** the ellipsis menu in
+`src/components/domain/SewPostActionsSheet.vue` already encodes the
+state matrix (`SewPostActionsState = 'open' | 'closed' | 'awarded'`).
+Adding new states is a one-line union extension on that type. The
+post-detail page derives state from `closedAt` + `bids[].status` for
+now; if you ship the explicit `status` field we'll switch to reading
+it directly.
+
+---
+
 ### 29.zz Notifications: add a stable `topic` + a group-fetch endpoint
 
 **Symptom:** sign-in alerts (and other recurring system notifications) flood the notifications drawer with N near-identical rows. The frontend now collapses these into one rollup row that links to a full-list "group" page, but it has to derive the topic from `${kind}::${title}` — fragile because:

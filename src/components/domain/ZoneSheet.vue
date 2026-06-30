@@ -38,6 +38,19 @@ watch(
   { immediate: true },
 );
 
+// Step size for the +/- nudge buttons. Quarter-inch in imperial, half-
+// centimetre in metric — small enough to fine-tune, big enough not to
+// feel laggy on a phone keyboard.
+const STEP = computed(() => (props.unit === 'in' ? 0.25 : 0.5));
+
+function nudge(delta: number) {
+  const cur = parseFloat(inputValue.value);
+  const base = Number.isFinite(cur) && cur > 0 ? cur : 0;
+  const next = Math.max(0, base + delta);
+  inputValue.value = next.toFixed(props.unit === 'in' ? 2 : 1);
+  error.value = null;
+}
+
 const rangeLabel = computed(() => {
   if (!meta.value) return '';
   if (props.unit === 'in') {
@@ -89,21 +102,44 @@ function onKeydown(e: KeyboardEvent) {
         <p class="text-xs text-navy-1 leading-relaxed">{{ meta.guide }}</p>
       </div>
 
-      <!-- Input with locked unit suffix (unit is chosen per profile) -->
-      <div class="flex gap-2.5 items-center mb-1">
-        <div class="relative flex-1">
-          <input
-            v-model="inputValue"
-            type="number"
-            inputmode="decimal"
-            step="0.1"
-            placeholder="0.0"
-            class="w-full h-14 bg-white border-[1.5px] border-line rounded-[14px] pl-4 pr-14 text-2xl font-bold text-navy-1 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
-            @keydown="onKeydown"
-          />
-          <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-ink-3">
-            {{ unit }}
-          </span>
+      <!-- Number input. Field on the left, ↑ ↓ stacked on the right
+           edge inside the same bordered box so the steppers read as
+           part of the same control. Tap-and-hold isn't supported yet;
+           single taps step by STEP (0.5 cm / 0.25 in). -->
+      <div class="relative mb-1">
+        <input
+          v-model="inputValue"
+          type="number"
+          inputmode="decimal"
+          step="0.1"
+          placeholder="0.0"
+          class="w-full h-14 bg-white border-[1.5px] border-line rounded-[14px] pl-4 pr-20 text-2xl font-bold text-navy-1 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+          @keydown="onKeydown"
+        />
+        <span class="absolute right-14 top-1/2 -translate-y-1/2 text-sm font-bold text-ink-3">
+          {{ unit }}
+        </span>
+        <div class="absolute right-2 top-1/2 -translate-y-1/2 flex flex-col">
+          <button
+            type="button"
+            class="w-8 h-5 grid place-items-center text-navy-1 hover:text-ink-1 transition-colors active:scale-90"
+            :aria-label="`Increase by ${STEP} ${unit}`"
+            @click="nudge(STEP)"
+          >
+            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true">
+              <path d="M12 6 4 18h16z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="w-8 h-5 grid place-items-center text-navy-1 hover:text-ink-1 transition-colors active:scale-90"
+            :aria-label="`Decrease by ${STEP} ${unit}`"
+            @click="nudge(-STEP)"
+          >
+            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true">
+              <path d="M12 18 4 6h16z" />
+            </svg>
+          </button>
         </div>
       </div>
       <div class="flex justify-between text-[11px] mb-3">

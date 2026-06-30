@@ -33,7 +33,8 @@ import type {
 
 // CDN paths. Google publishes these alongside the npm package; pinning
 // to "latest" gives us automatic patch fixes without re-deploying.
-const VISION_WASM_PATH = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm';
+const VISION_WASM_PATH =
+  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm';
 const POSE_MODEL_URL =
   'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 const SEGMENTER_MODEL_URL =
@@ -143,7 +144,7 @@ function polylineDist(...pts: Px[]): number {
 function ellipseCircumference(widthCm: number, depthRatio = 0.6): number {
   const a = widthCm / 2;
   const b = a * depthRatio;
-  const h = (a - b) ** 2 / ((a + b) ** 2 || 1);
+  const h = ((a - b) ** 2) / ((a + b) ** 2 || 1);
   return Math.PI * (a + b) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
 }
 
@@ -163,7 +164,60 @@ function circleCircumference(diameterCm: number): number {
  * We render it to a hidden canvas as `rgba(0,0,0,1)` for person pixels
  * and `rgba(0,0,0,0)` for background, then export as PNG.
  */
-function maskToDataUrl(mask: Uint8Array, width: number, height: number): string {
+/**
+ * Dilate a binary mask by `radius` pixels using a simple box morphology.
+ * Cheap O(N · r²) sweep that's plenty fast for selfie-segmenter output
+ * (~600×800 px, ~10ms on a phone for r=2). Used to build the edge band
+ * mask: dilated XOR original = a thin ring tracing the silhouette.
+ */
+function dilateMask(
+  mask: Uint8Array,
+  width: number,
+  height: number,
+  radius: number,
+): Uint8Array {
+  const out = new Uint8Array(mask.length);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let hit = false;
+      for (let dy = -radius; dy <= radius && !hit; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= height) continue;
+        for (let dx = -radius; dx <= radius && !hit; dx++) {
+          const xx = x + dx;
+          if (xx < 0 || xx >= width) continue;
+          if (mask[yy * width + xx]! > 0) hit = true;
+        }
+      }
+      out[y * width + x] = hit ? 255 : 0;
+    }
+  }
+  return out;
+}
+
+/**
+ * Edge band: pixels that are inside the dilated mask but outside the
+ * original mask. Forms a thin ring tracing the silhouette's outline.
+ */
+function buildEdgeMask(
+  mask: Uint8Array,
+  width: number,
+  height: number,
+  radius = 2,
+): Uint8Array {
+  const dilated = dilateMask(mask, width, height, radius);
+  const edge = new Uint8Array(mask.length);
+  for (let i = 0; i < mask.length; i++) {
+    edge[i] = dilated[i]! > 0 && mask[i]! === 0 ? 255 : 0;
+  }
+  return edge;
+}
+
+function maskToDataUrl(
+  mask: Uint8Array,
+  width: number,
+  height: number,
+): string {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -213,7 +267,11 @@ function maskVerticalExtent(
 /** Horizontal scan of the mask at a given y — returns the width in
  *  pixels of the person at that row, or 0 if the row has no person.
  *  Used to derive bust/waist/hip/limb widths. */
-function maskWidthAtRow(mask: Uint8Array, width: number, y: number): number {
+function maskWidthAtRow(
+  mask: Uint8Array,
+  width: number,
+  y: number,
+): number {
   if (y < 0 || y >= mask.length / width) return 0;
   let left = -1;
   let right = -1;
@@ -473,7 +531,9 @@ function deriveMeasurements(inputs: DerivationInputs): MeasurementEstimate {
     const earY = Math.round((lEar.y + rEar.y) / 2);
     const headWidthPx = avgMaskWidth(mask, width, height, earY, 2);
     if (headWidthPx > 0) {
-      measurements['head-circumference'] = round1(ellipseCircumference(px2cm(headWidthPx), 0.85));
+      measurements['head-circumference'] = round1(
+        ellipseCircumference(px2cm(headWidthPx), 0.85),
+      );
       confidence['head-circumference'] = 'low';
     }
   }
@@ -519,6 +579,7 @@ export function createMediaPipeProvider(): MeasurementProvider {
         const categoryMask = segResult.categoryMask;
         let mask: Uint8Array | null = null;
         let maskDataUrl: string | undefined;
+        let edgeMaskDataUrl: string | undefined;
         if (categoryMask) {
           // categoryMask.getAsUint8Array() returns 0 for the person
           // category in selfie segmenter, 255 for background. Invert it
@@ -528,9 +589,15 @@ export function createMediaPipeProvider(): MeasurementProvider {
           mask = new Uint8Array(raw.length);
           for (let i = 0; i < raw.length; i++) mask[i] = raw[i] === 0 ? 255 : 0;
           maskDataUrl = maskToDataUrl(mask, bitmap.width, bitmap.height);
+          // Edge-only mask: a 2px ring along the silhouette outline.
+          // The UI clips the rotating sweep to this so the bright
+          // highlight travels ALONG the perimeter instead of pulsing
+          // across the whole body.
+          const edge = buildEdgeMask(mask, bitmap.width, bitmap.height, 2);
+          edgeMaskDataUrl = maskToDataUrl(edge, bitmap.width, bitmap.height);
           // Release the underlying MPMask buffer back to MediaPipe.
           categoryMask.close();
-          onProgress?.({ stage: 'segment-done', maskDataUrl });
+          onProgress?.({ stage: 'segment-done', maskDataUrl, edgeMaskDataUrl });
           // Hold so the chromakey effect is visible long enough to
           // read as "the AI just locked on to the body."
           await new Promise((r) => setTimeout(r, SCAN_PACE_MS.afterSegment));
@@ -559,7 +626,7 @@ export function createMediaPipeProvider(): MeasurementProvider {
         });
         onProgress?.({ stage: 'measurements-done' });
 
-        return { ...estimate, maskDataUrl };
+        return { ...estimate, maskDataUrl, edgeMaskDataUrl };
       } finally {
         bitmap.close();
       }

@@ -2,14 +2,22 @@
 import { computed, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
-import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
+import SewPostDetailSkeleton from '@/components/skeletons/SewPostDetailSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import HardStopPickerSheet from '@/components/domain/HardStopPickerSheet.vue';
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import DemoVisualPlaceholder from '@/components/domain/DemoVisualPlaceholder.vue';
+import SewPostActionsSheet, {
+  type SewPostAction,
+  type SewPostActionsState,
+} from '@/components/domain/SewPostActionsSheet.vue';
 import { useRequest } from '@/services/alova';
 import { sewPostsApi } from '@/services/api/sew-posts';
+import { designsApi } from '@/services/api/designs';
 import { bidsApi } from '@/services/api/bids';
+import HomeDesignsRail from '@/components/domain/HomeDesignsRail.vue';
+import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import NotFoundState from '@/components/ui/NotFoundState.vue';
 import { addDays } from '@/utils/deadline';
 import type { PostVisual } from '@/types/domain';
 import { useAuthStore } from '@/stores/auth';
@@ -43,6 +51,30 @@ const { data: bids, send: reloadBids } = useRequest(
   () => bidsApi.listForPost(route.params.id as string),
   { immediate: true, initialData: [] as Bid[] },
 );
+
+// ── Related requests rail ─────────────────────────────────────────
+// Pulls a handful of other open sew requests to surface as a "people
+// also asked for" rail under the body. No "related" endpoint yet on
+// the backend, so we just take the first page of open posts and filter
+// out the current one in-memory. Capped to 5 for the rail. When a
+// proper `/sew-posts/:id/related` endpoint lands this swaps to that.
+const { data: relatedRequestsRes, loading: loadingRelated } = useRequest(
+  () => sewPostsApi.list({ perPage: 8 }),
+  { immediate: true },
+);
+const relatedRequests = computed(() => {
+  const all = relatedRequestsRes.value?.data ?? [];
+  return all
+    .filter((p) => p.id !== route.params.id)
+    .slice(0, 5);
+});
+
+// ── More to love (trending designs) ──────────────────────────────
+const { data: trendingDesigns, loading: loadingTrending } = useRequest(
+  () => designsApi.trending(),
+  { immediate: true },
+);
+const moreToLove = computed(() => trendingDesigns.value ?? []);
 
 // Owner check has to accept either id shape: backend stamps `clientId` from
 // the JWT (Person-level `authUser.id`) on real accounts, but earlier demo
@@ -165,11 +197,6 @@ onDeleteError(({ error }) => {
   ui.toast(error?.message || 'Could not delete the request', 'error');
 });
 
-function deletePost() {
-  if (!post.value || deleting.value) return;
-  showDeleteConfirm.value = true;
-}
-
 function confirmDelete() {
   if (!post.value || deleting.value) return;
   void sendDelete(post.value.id);
@@ -179,27 +206,132 @@ function confirmAccept(hardStopDate: string) {
   if (!pendingBid.value) return;
   void sendAccept(pendingBid.value.id, hardStopDate);
 }
+
+// ── Carousel state ────────────────────────────────────────────────
+// Tracks the active slide index for the bottom-left "n / N" pill. The
+// carousel is native scroll-snap, so this just rounds scroll-position
+// to slide width.
+const carouselScroller = ref<HTMLDivElement | null>(null);
+const carouselIndex = ref(0);
+function onCarouselScroll() {
+  const el = carouselScroller.value;
+  if (!el) return;
+  const w = el.clientWidth;
+  if (!w) return;
+  carouselIndex.value = Math.round(el.scrollLeft / w);
+}
+
+// ── Owner action sheet (kebab in the post header) ─────────────────
+// Replaces the old bottom-of-page delete button with a state-aware
+// menu. The post can be in one of three states:
+//   - open: still accepting bids (closedAt missing, no accepted bid)
+//   - closed: closedAt set but no accepted bid (manually closed)
+//   - awarded: a bid has been accepted → an order exists
+// The sheet renders close/reopen/delete/view-order conditionally.
+const acceptedBid = computed(() => bids.value.find((b) => b.status === 'accepted') ?? null);
+
+const postState = computed<SewPostActionsState>(() => {
+  if (acceptedBid.value) return 'awarded';
+  if (post.value?.closedAt) return 'closed';
+  return 'open';
+});
+
+const showActionsSheet = ref(false);
+function openActionsSheet() {
+  showActionsSheet.value = true;
+}
+
+// Close-to-bids. Wired to PATCH /sew-posts/:id/close. The backend
+// returns the updated post; we patch the local ref so the state
+// transitions immediately (the actions sheet hides Close, surfaces
+// Reopen, etc).
+const {
+  loading: closing,
+  send: sendClose,
+  onSuccess: onCloseSuccess,
+  onError: onCloseError,
+} = useRequest((id: string) => sewPostsApi.close(id), { immediate: false });
+onCloseSuccess(({ data: updated }) => {
+  if (post.value) post.value = updated;
+  ui.toast('Request closed to new bids', 'info');
+});
+onCloseError(({ error }) => {
+  ui.toast(error?.message || 'Could not close the request', 'error');
+});
+
+const showCloseConfirm = ref(false);
+function confirmClose() {
+  if (!post.value) return;
+  void sendClose(post.value.id);
+  showCloseConfirm.value = false;
+}
+
+function onActionTriggered(action: SewPostAction) {
+  if (!post.value) return;
+  switch (action) {
+    case 'close':
+      // If there are live bids, route through a confirmation; otherwise
+      // it's a no-op decision the user already made by tapping.
+      if (post.value.bidCount > 0) showCloseConfirm.value = true;
+      else void sendClose(post.value.id);
+      break;
+    case 'delete':
+      showDeleteConfirm.value = true;
+      break;
+    case 'reopen':
+      // Backend hasn't shipped reopen yet — surface a non-fatal toast
+      // so the affordance still discoverable while we wait. Logged
+      // under BACKEND_TODO §8.i.
+      ui.toast('Reopen is coming soon. For now, create a fresh request.', 'info');
+      break;
+    case 'view-order':
+      // If we ever store the order id on the bid, route here. For
+      // now, route to the orders page.
+      void router.push('/orders');
+      break;
+  }
+}
 </script>
 
 <template>
-  <DetailPageSkeleton v-if="loading" />
+  <SewPostDetailSkeleton v-if="loading" />
 
   <template v-else-if="post">
-    <!-- Header, flows into post body (no frosted edge, no border) -->
+    <!-- Header. Naked back arrow on the left, universal "Sew request"
+         title, owner-only ellipsis (kebab) on the right that opens the
+         state-aware actions sheet. -->
     <section
       class="px-5 pb-3 sticky top-0 z-50 bg-white flex items-center justify-between"
       style="padding-top: max(0.75rem, env(safe-area-inset-top))"
     >
       <BackButton fallback="/client/posts" />
-      <h1 class="text-base font-bold text-ink-1">
-        {{ isOwner ? 'Your post' : 'Sew post' }}
-      </h1>
-      <span class="w-9 h-9" />
+      <h1 class="text-base font-bold text-ink-1">Sew request</h1>
+      <button
+        v-if="isOwner"
+        type="button"
+        class="w-9 h-9 grid place-items-center text-navy-1 hover:text-gold-dark transition-colors -mr-1.5"
+        aria-label="Request actions"
+        @click="openActionsSheet"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="w-5 h-5 fill-current"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="5" r="2" />
+          <circle cx="12" cy="12" r="2" />
+          <circle cx="12" cy="19" r="2" />
+        </svg>
+      </button>
+      <span v-else class="w-9 h-9" />
     </section>
 
-    <!-- Caption (poster · body · tags · budget) -->
-    <section class="px-5 py-4 border-b border-line bg-white">
-      <header class="flex items-center gap-3 mb-3">
+    <!-- Poster strip. Compact identity line above the carousel: avatar
+         + name + meta + budget chip (and follow for non-owners). Lets
+         the tailor read "who's asking and how much" in one glance
+         before the visuals load. -->
+    <section class="px-5 py-3 bg-white border-b border-line/40">
+      <header class="flex items-center gap-3">
         <RouterLink
           :to="`/clients/${post.clientId}`"
           class="flex items-center gap-3 min-w-0 flex-1 hover:opacity-90"
@@ -208,12 +340,12 @@ function confirmAccept(hardStopDate: string) {
             :id="post.clientId"
             :src="post.clientAvatarUrl"
             :name="post.clientName"
-            size="md"
+            size="sm"
             tone="warm"
           />
           <div class="min-w-0">
-            <div class="text-sm font-bold text-ink-1 truncate">{{ post.clientName }}</div>
-            <div class="text-[11px] text-ink-3">
+            <div class="text-[13px] font-bold text-ink-1 truncate">{{ post.clientName }}</div>
+            <div class="text-[10px] text-ink-3">
               {{ formatTimeAgo(post.createdAt) }} · {{ post.fashionId }}
             </div>
           </div>
@@ -222,7 +354,7 @@ function confirmAccept(hardStopDate: string) {
           v-if="!isOwner"
           type="button"
           :class="[
-            'text-xs font-bold px-3 py-1.5 rounded-btn border-[1.5px] transition-colors tap-press',
+            'text-[11px] font-bold px-2.5 py-1 rounded-btn border-[1.5px] transition-colors tap-press shrink-0',
             isFollowing
               ? 'bg-white text-navy-1 border-navy-1'
               : 'bg-navy-1 text-white border-navy-1 hover:bg-navy-2',
@@ -231,24 +363,66 @@ function confirmAccept(hardStopDate: string) {
         >
           {{ isFollowing ? 'Following' : 'Follow' }}
         </button>
-        <span
-          v-else
-          :class="[
-            'text-[8.5px] font-bold px-2.5 py-1 rounded-lg tracking-wider',
-            post.budget.kind === 'open'
-              ? 'bg-teal-light text-teal'
-              : 'bg-gold-light text-gold-dark',
-          ]"
-        >
-          {{
-            post.budget.kind === 'open'
-              ? 'OPEN BID'
-              : formatNaira(post.budget.amount ?? 0, { compact: true })
-          }}
-        </span>
       </header>
+    </section>
+
+    <!-- Carousel: the brief. Native scroll-snap. Container holds a
+         consistent 4:5 portrait frame (fashion default) but images
+         render with `object-contain` so nothing is cropped — the
+         warm background fills any letterbox padding around non-4:5
+         shots. Tagged-style cards keep their label gradient +
+         Fashion-ID link so taps resolve to the source style. -->
+    <section v-if="visuals.length" class="bg-warm">
+      <div class="relative aspect-[4/5] overflow-hidden">
+        <div
+          ref="carouselScroller"
+          class="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
+          @scroll.passive="onCarouselScroll"
+        >
+          <component
+            :is="v.kind !== 'upload' && v.fashionId ? 'RouterLink' : 'div'"
+            v-for="(v, i) in visuals"
+            :key="`${v.kind}-${i}`"
+            :to="v.kind !== 'upload' && v.fashionId ? resolveDest(v) : undefined"
+            class="relative shrink-0 w-full h-full snap-start snap-always grid place-items-center"
+          >
+            <DemoVisualPlaceholder v-if="v.isDemo" />
+            <img
+              v-else-if="v.src"
+              :src="v.src"
+              :alt="v.label ?? 'Sew request visual'"
+              loading="lazy"
+              class="max-w-full max-h-full w-auto h-auto object-contain"
+            />
+            <div
+              v-if="v.kind !== 'upload'"
+              class="absolute inset-x-0 bottom-0 px-4 py-3 text-white bg-gradient-to-b from-transparent to-navy-1/90 pointer-events-none"
+            >
+              <div class="text-[9px] font-bold tracking-wider uppercase text-gold">
+                Tagged · {{ v.kind }}
+              </div>
+              <div class="text-[12px] font-bold truncate">{{ v.label }}</div>
+              <div v-if="v.fashionId" class="text-[10px] text-white/70 truncate">
+                {{ v.fashionId }}
+              </div>
+            </div>
+          </component>
+        </div>
+        <!-- Indicator pill. Mirrors ProductCarousel's idiom. -->
+        <div
+          v-if="visuals.length > 1"
+          class="absolute bottom-3 left-3 z-10 bg-white/40 backdrop-blur-md rounded-full px-3 py-1 text-[11px] font-bold text-navy-1 tabular-nums"
+        >
+          {{ carouselIndex + 1 }} / {{ visuals.length }}
+        </div>
+      </div>
+    </section>
+
+    <!-- Brief body: description + tags + meta grid. Sits below the
+         carousel so the visuals lead. -->
+    <section class="px-5 py-4 bg-white border-b border-line">
       <p class="text-[15px] text-ink-1 leading-relaxed mb-3">{{ post.body }}</p>
-      <div class="flex flex-wrap gap-1.5 mb-3">
+      <div v-if="displayTags.length" class="flex flex-wrap gap-1.5 mb-3">
         <span
           v-for="t in displayTags"
           :key="t"
@@ -277,53 +451,18 @@ function confirmAccept(hardStopDate: string) {
       </dl>
     </section>
 
-    <!-- Visuals (uploaded images + tagged-style references), DOWN -->
-    <section v-if="visuals.length" class="px-5 py-4 border-b border-line">
-      <div class="grid grid-cols-2 gap-2">
-        <RouterLink
-          v-for="(v, i) in visuals"
-          :key="`${v.kind}-${i}`"
-          :to="v.kind !== 'upload' && v.fashionId ? resolveDest(v) : '#'"
-          :class="[
-            'relative aspect-square rounded-[14px] overflow-hidden bg-warm block',
-            v.kind === 'upload' && 'pointer-events-none',
-          ]"
-        >
-          <DemoVisualPlaceholder v-if="v.isDemo" />
-          <img
-            v-else-if="v.src"
-            :src="v.src"
-            :alt="v.label ?? 'Post visual'"
-            loading="lazy"
-            class="absolute inset-0 w-full h-full object-cover"
-          />
-          <div
-            v-if="!v.isDemo"
-            class="absolute inset-0 mix-blend-multiply opacity-40"
-            :style="{ background: v.swatch }"
-          />
-          <div
-            v-if="v.kind !== 'upload'"
-            class="absolute inset-x-0 bottom-0 px-2.5 py-1.5 text-white bg-gradient-to-b from-transparent to-navy-1/85"
-          >
-            <div class="text-[8.5px] font-bold tracking-wider uppercase text-gold">
-              Tagged · {{ v.kind }}
-            </div>
-            <div class="text-[11px] font-bold truncate">{{ v.label }}</div>
-            <div v-if="v.fashionId" class="text-[9px] text-white/70 truncate">
-              {{ v.fashionId }}
-            </div>
-          </div>
-        </RouterLink>
-      </div>
-    </section>
-
     <!-- ── Owner view: bids list with manage actions ── -->
     <section v-if="isOwner" class="px-5 py-4">
       <h2 class="text-sm font-bold text-ink-1 mb-3">
         {{ bids.length }} bid{{ bids.length === 1 ? '' : 's' }} received
       </h2>
-      <div v-if="!bids.length" class="text-center text-ink-3 text-sm py-6">No bids yet.</div>
+      <AppEmptyState
+        v-if="!bids.length"
+        icon="inbox"
+        title="Waiting on tailors"
+        body="No bids yet. Tailors usually respond within a day, share your request to speed it up."
+        pad="sm"
+      />
       <ul class="grid gap-2.5">
         <li
           v-for="b in sortedBids"
@@ -421,19 +560,9 @@ function confirmAccept(hardStopDate: string) {
         </li>
       </ul>
 
-      <!-- Owner-only destructive action. Quiet footer placement so it doesn't
-           compete with the manage-bids workflow above. Confirmation prompt
-           lives in the handler. -->
-      <div class="mt-6 pt-4 border-t border-line/50 flex justify-center">
-        <button
-          type="button"
-          class="text-[12px] font-bold text-coral hover:underline disabled:opacity-50"
-          :disabled="deleting"
-          @click="deletePost"
-        >
-          {{ deleting ? 'Deleting…' : 'Delete this request' }}
-        </button>
-      </div>
+      <!-- Bottom delete is gone — destructive actions now live in the
+           state-aware ellipsis menu in the header. See
+           SewPostActionsSheet. -->
     </section>
 
     <!-- ── Read-only inspiration view (non-owner) ── -->
@@ -471,9 +600,83 @@ function confirmAccept(hardStopDate: string) {
         </div>
       </div>
     </section>
+
+    <!-- Related requests rail. Horizontal scroll, 3-5 cards. Renders
+         for both owner and non-owner views so it sits after the
+         owner's bids list / the non-owner's inspiration card. Hidden
+         when there's nothing relevant + not still loading (matches
+         the home-rail empty-state pattern). -->
+    <section
+      v-if="loadingRelated || relatedRequests.length"
+      class="bg-white pt-4 pb-2 border-t border-line/40"
+    >
+      <div class="itta-section">
+        <h2 class="itta-section-title">Related requests</h2>
+        <RouterLink to="/client/posts" class="itta-section-link">View all ›</RouterLink>
+      </div>
+      <div class="flex gap-3 px-5 overflow-x-auto no-scrollbar">
+        <template v-if="loadingRelated && !relatedRequests.length">
+          <article
+            v-for="i in 4"
+            :key="`rrsk-${i}`"
+            class="w-[150px] flex-shrink-0 bg-warm/50 rounded-card h-[200px]"
+          />
+        </template>
+        <RouterLink
+          v-else
+          v-for="r in relatedRequests"
+          :key="r.id"
+          :to="`/client/posts/${r.id}`"
+          class="w-[150px] flex-shrink-0 bg-white border border-line rounded-card overflow-hidden hover:border-gold transition-colors block"
+        >
+          <div class="aspect-square bg-warm relative">
+            <img
+              v-if="r.visuals?.[0]?.src"
+              :src="r.visuals[0].src"
+              :alt="r.body.slice(0, 40)"
+              loading="lazy"
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+          </div>
+          <div class="px-3 py-2.5">
+            <div class="text-[10px] font-bold text-gold-dark mb-1">
+              {{
+                r.budget.kind === 'open'
+                  ? 'Open bid'
+                  : formatNaira(r.budget.amount ?? 0, { compact: true })
+              }}
+            </div>
+            <p class="text-[11px] text-ink-2 leading-tight line-clamp-2">{{ r.body }}</p>
+            <div class="text-[10px] text-ink-3 mt-1.5">
+              {{ r.bidCount }} bid{{ r.bidCount === 1 ? '' : 's' }}
+            </div>
+          </div>
+        </RouterLink>
+      </div>
+    </section>
+
+    <!-- More to love. Trending designs feed for inspiration after the
+         related requests rail. Reuses the home rail component so the
+         visuals + tap-through behaviour match what the client sees on
+         home. -->
+    <HomeDesignsRail
+      v-if="loadingTrending || moreToLove.length"
+      title="More to love"
+      link="/c/trending-designs"
+      :designs="moreToLove"
+      :loading="loadingTrending"
+      key-prefix="ptl"
+      @select="(d) => router.push(`/designs/${d.id}`)"
+    />
   </template>
 
-  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Post not found.</main>
+  <NotFoundState
+    v-else
+    icon="posts"
+    title="Sew request not found"
+    body="This request may have been deleted or closed."
+    :primary="{ label: 'Browse requests', to: '/client/posts' }"
+  />
 
   <HardStopPickerSheet
     v-if="pendingBid"
@@ -492,5 +695,23 @@ function confirmAccept(hardStopDate: string) {
     variant="danger"
     :loading="deleting"
     @confirm="confirmDelete"
+  />
+
+  <ConfirmSheet
+    v-model="showCloseConfirm"
+    title="Close this request?"
+    body="No new bids will be accepted. Bids already placed will be dismissed."
+    confirm-label="Close to bids"
+    variant="danger"
+    :loading="closing"
+    @confirm="confirmClose"
+  />
+
+  <SewPostActionsSheet
+    v-if="post"
+    v-model="showActionsSheet"
+    :state="postState"
+    :bid-count="post.bidCount"
+    @action="onActionTriggered"
   />
 </template>

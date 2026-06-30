@@ -66,13 +66,20 @@ const taggedStyles = ref<ResolvedStyle[]>([]);
 // this demo flag must be present before submit is enabled. Max 10
 // total visuals per post.
 const MAX_VISUALS = 10;
+// Minimum 3 visuals per post. A sew request is a brief for tailors to
+// bid on; one image isn't enough context to give a confident quote.
+// Three forces at least a main reference + a detail + a context shot.
+// Visuals can be any mix of uploads, tagged styles, and demo
+// placeholders (the existing tagged-style + demo paths still count).
+const MIN_VISUALS = 3;
 const useDemoFallback = ref(false);
 const demoCount = ref(3);
 
 const totalVisuals = computed(
   () => images.value.length + taggedStyles.value.length + (useDemoFallback.value ? demoCount.value : 0),
 );
-const hasVisuals = computed(() => totalVisuals.value > 0);
+const hasVisuals = computed(() => totalVisuals.value >= MIN_VISUALS);
+const visualsRemaining = computed(() => Math.max(0, MIN_VISUALS - totalVisuals.value));
 const demoCountOptions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 // Resolve a pasted Fashion ID against the API on demand. `resolveStyle` returns
@@ -166,8 +173,8 @@ function canAdvance(): boolean {
     return true;
   }
   if (step.value === 3) {
-    // Every post must carry at least one visual: real uploads, tagged
-    // styles, or the demo-placeholder opt-in.
+    // Every post must carry at least MIN_VISUALS visuals across uploads,
+    // tagged styles, and the demo-placeholder opt-in.
     return hasVisuals.value;
   }
   return true;
@@ -237,7 +244,7 @@ const {
 );
 
 onSuccess(async ({ data: post }) => {
-  ui.toast('Sew post is live, tailors can now bid.', 'success');
+  ui.toast('Sew request is live, tailors can now bid.', 'success');
   await router.replace(`/client/posts/${post.id}`);
 });
 
@@ -309,7 +316,7 @@ const budgetLabel = computed(() =>
       >
         <IconX :size="18" />
       </button>
-      <h1 class="text-base font-bold text-ink-1">New sew post</h1>
+      <h1 class="text-base font-bold text-ink-1">New sew request</h1>
       <button
         v-if="step > 1"
         type="button"
@@ -449,10 +456,17 @@ const budgetLabel = computed(() =>
     <!-- Step 3, visuals (uploads + tag-by-fashion-id + demo fallback). -->
     <div v-if="step === 3" class="grid gap-5">
       <p class="text-[12px] text-ink-3 leading-snug">
-        Every sew post needs at least one visual. Upload photos, tag a public style by
+        Every sew request needs at least <strong class="text-ink-1">{{ MIN_VISUALS }} visuals</strong>
+        so tailors can quote with confidence. Upload photos, tag a public style by
         <strong class="text-ink-1">Fashion ID</strong>, or use demo placeholders while uploads are
-        being fixed. Max 10 visuals per post.
+        being fixed. Max {{ MAX_VISUALS }} total.
       </p>
+      <div
+        v-if="visualsRemaining > 0"
+        class="bg-warm/60 border border-line rounded-btn px-3 py-2 text-[11px] font-bold text-ink-2"
+      >
+        Add {{ visualsRemaining }} more — currently {{ totalVisuals }} / {{ MIN_VISUALS }}.
+      </div>
 
       <!-- Photo uploader -->
       <PhotoUploader
@@ -577,7 +591,8 @@ const budgetLabel = computed(() =>
         v-if="!hasVisuals"
         class="text-[12px] text-coral font-semibold leading-snug -mt-1"
       >
-        Add at least one visual: upload, tag, or check the demo option above.
+        Add at least {{ MIN_VISUALS }} visuals: any mix of uploads, tagged styles, or the demo
+        placeholders above.
       </p>
     </div>
 

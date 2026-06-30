@@ -403,6 +403,20 @@
     }
   }
 
+  /* Stop iOS double-tap-to-zoom from firing on rapid button presses
+     (the +/- steppers, unit switch, filter chips, etc.). `manipulation`
+     keeps tap-to-click and standard panning/pinch-zoom but skips the
+     ~300ms double-tap-zoom wait, so quick repeated taps register as
+     individual clicks instead of zooming the page. Applied broadly to
+     every interactive element so we don't have to remember per-button. */
+  button,
+  [role='button'],
+  a,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
   html,
   body {
     -webkit-font-smoothing: antialiased;

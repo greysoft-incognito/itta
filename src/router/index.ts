@@ -311,11 +311,9 @@ const routes: RouteRecordRaw[] = [
         name: 'client.measurement',
         component: () => import('@/pages/client/profile/measurements/MeasurementEditPage.vue'),
       },
-      {
-        path: 'profile/measurements/:id/scan',
-        name: 'client.measurement.scan',
-        component: () => import('@/measurement-scan/pages/ScanFlow.vue'),
-      },
+      // The scan modal lives at the app root as a UI-state overlay
+      // (see App.vue + ui.openScan). Keeping it off the router means
+      // launching it never unmounts the measurement edit page.
       // Onboarding
       {
         path: 'onboarding',

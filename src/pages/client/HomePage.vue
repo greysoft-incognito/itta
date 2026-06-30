@@ -32,7 +32,6 @@ import { useWishlistStore } from '@/stores/wishlist';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationStore } from '@/stores/gamification';
 import { useMeasurementsStore } from '@/stores/measurements';
-import { rentalsApi } from '@/services/api/rentals';
 import { completionPercent } from '@/utils/measurements';
 import { ZONES } from '@/data/measurement-zones';
 import { designImageFor } from '@/utils/images';
@@ -50,19 +49,6 @@ const measurements = useMeasurementsStore();
 // Client content preference — drives a soft feed bias toward female / male
 // / all. Items tagged unisex (or untagged) always show.
 const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
-
-// Active-rentals count for the nav tile — the user's bookings that are
-// still in flight (anything not returned / completed / cancelled).
-const { data: myRentals } = useRequest(() => rentalsApi.mine(), {
-  immediate: true,
-  initialData: [],
-});
-const activeRentals = computed(
-  () =>
-    (myRentals.value ?? []).filter(
-      (r) => !['returned', 'completed', 'cancelled'].includes(r.status),
-    ).length,
-);
 
 // Discovery rails — fire in parallel on mount. Paginated lists unwrap `.data`;
 // trending designs and the sew-post preview return bare arrays. Each `send`
@@ -454,7 +440,6 @@ function switchTab(key: string) {
 
         <HomeQuickNav
           :rewards-count="rewardsCount"
-          :active-rentals="activeRentals"
           :shortlist-count="shortlistCount"
           :wishlist-count="wishlistCount"
           :measurements-missing="measurementsMissing"

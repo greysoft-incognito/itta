@@ -8,6 +8,7 @@ import AppAvatar from '@/components/ui/AppAvatar.vue';
 import CatalogCard from '@/components/domain/CatalogCard.vue';
 import VerifiedBadge from '@/components/domain/VerifiedBadge.vue';
 import ReportSheet from '@/components/domain/ReportSheet.vue';
+import NotFoundState from '@/components/ui/NotFoundState.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import { useRequest, useWatcher } from '@/services/alova';
 import { tailorsApi } from '@/services/api/tailors';
@@ -450,5 +451,11 @@ function stars(n: number) {
     <BottomActionBar v-if="!isSelf" label="Send a request" variant="primary" @click="sendRequest" />
   </template>
 
-  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Tailor not found.</main>
+  <NotFoundState
+    v-else
+    icon="tailor"
+    title="Tailor not found"
+    body="This tailor profile may have been removed, or the link is out of date."
+    :primary="{ label: 'Browse tailors', to: '/tailors' }"
+  />
 </template>

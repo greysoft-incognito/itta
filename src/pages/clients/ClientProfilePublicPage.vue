@@ -7,6 +7,7 @@ import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
+import NotFoundState from '@/components/ui/NotFoundState.vue';
 import SewPostCard from '@/components/domain/SewPostCard.vue';
 import { clientsApi } from '@/services/api/clients';
 import { sewPostsApi } from '@/services/api/sew-posts';
@@ -138,10 +139,15 @@ function openPost(id: string) {
         v-else
         icon="posts"
         title="No public posts yet"
-        :body="`${client.name.split(' ')[0]} hasn't shared a sew post yet.`"
+        :body="`${client.name.split(' ')[0]} hasn't shared a sew request yet.`"
       />
     </section>
   </template>
 
-  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Client not found.</main>
+  <NotFoundState
+    v-else
+    icon="tailor"
+    title="Profile not found"
+    body="This client profile may have been removed."
+  />
 </template>
