@@ -35,10 +35,15 @@ export const measurementsApi = {
   remove: (id: string) =>
     alova.Delete<void>(`/measurements/${id}`, undefined, { name: 'measurements:mutate' }),
 
+  // Single-zone update. Backend route is `/measurements/:id/zones`
+  // (no trailing zone segment) and the controller validates `zone`
+  // + `value` from the body. Always centimetres regardless of the
+  // profile's unit preference (storage is cm; unit only controls
+  // display + input).
   setZone: (id: string, zone: MeasurementZone, cm: number) =>
     alova.Patch<MeasurementProfile, ApiResponse<MeasurementProfile>>(
       `/measurements/${id}/zones`,
-      { values: { [zone]: cm } },
+      { zone, value: cm },
       { name: 'measurements:mutate', transform: (res) => res.data },
     ),
 

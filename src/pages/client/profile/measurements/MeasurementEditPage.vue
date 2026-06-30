@@ -164,7 +164,7 @@ function done() {
          vertical space on text the user has already seen. -->
     <div class="flex items-center gap-2 mt-2">
       <p class="text-[11px] text-ink-3 leading-snug flex-1">
-        Tap any zone to enter or update it.
+        Tap any zone to enter a value · saves as you go.
       </p>
       <button
         type="button"
@@ -283,18 +283,27 @@ function done() {
   </template>
 
   <!-- Bottom spacer so the action bar doesn't clip the last row. -->
-  <div v-if="completedCount > 0" class="h-24" />
+  <div v-if="profile" class="h-24" />
 
-  <!-- Action bar only appears once the user has at least one
-       measurement. Fresh profiles see no bar — the list itself
-       invites them in (tap a row). Also rendered `inline` so the
+  <!-- Action bar — always present once the profile loads. Each zone
+       PATCHes on its own when the user taps Save in the bottom sheet,
+       so this isn't a "save the whole profile" button — it's a Done
+       button that exits back to the profile list. Label tracks
+       progress so the user knows how much they have left, and reads
+       celebratory once every zone is in. Rendered `inline` so the
        slide-up scan modal can cover it cleanly instead of the bar
        sitting on top of every other surface via the body-teleport. -->
   <BottomActionBar
-    v-if="completedCount > 0"
+    v-if="profile"
     inline
     :variant="allDone ? 'gold' : 'primary'"
-    :label="allDone ? 'All set, save profile' : `Continue (${completedCount}/${totalZones})`"
+    :label="
+      completedCount === 0
+        ? 'Done'
+        : allDone
+          ? 'All measured, done'
+          : `Done (${completedCount}/${totalZones})`
+    "
     @click="done"
   />
 
