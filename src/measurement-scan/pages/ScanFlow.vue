@@ -16,6 +16,13 @@
 // this page.
 
 defineOptions({ name: 'MeasurementScanFlow' });
+// Which scan-in-progress effect plays over the photo while the estimator
+// runs. `'soft'` is the calm warm-wash + drifting shimmer (default).
+// `'hud'` is the cyan grid + sweep-line + corner reticles ("hacker"
+// look). Flip the constant to switch between them; both branches live
+// in the template and styles below so we can A/B them without losing
+// either implementation.
+const SCAN_EFFECT: 'soft' | 'hud' = 'soft';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
@@ -733,7 +740,10 @@ watch(scanOpen, (next) => {
                rectangle. Wrapped in a Vue Transition so the overlay
                fades out on completion instead of snapping off mid-
                shrink. -->
-          <Transition name="scan-overlay-fade">
+          <!-- HUD variant (the original cyan-grid + sweep-line + corner
+               reticles look). Kept around so we can A/B against the
+               soft variant by flipping the SCAN_EFFECT constant. -->
+          <Transition v-if="SCAN_EFFECT === 'hud'" name="scan-overlay-fade">
             <div
               v-if="estimating"
               class="absolute inset-0 pointer-events-none scan-overlay"
@@ -758,6 +768,32 @@ watch(scanOpen, (next) => {
               <span class="scan-corner scan-corner--tr" />
               <span class="scan-corner scan-corner--bl" />
               <span class="scan-corner scan-corner--br" />
+            </div>
+          </Transition>
+
+          <!-- Soft variant. Warm-gold ambient wash that gently breathes
+               across the silhouette, with a wide, blurred shimmer band
+               drifting diagonally. No grid, no corners, no hard
+               scan-line — fluid + calm, reads as "we're looking at
+               you" without the surveillance-camera feel. -->
+          <Transition v-else name="scan-overlay-fade">
+            <div
+              v-if="estimating"
+              class="absolute inset-0 pointer-events-none scan-soft-overlay"
+              :class="{ 'has-mask': !!maskDataUrl }"
+              aria-hidden="true"
+            >
+              <div
+                class="absolute inset-0 scan-soft-clip"
+                :style="
+                  maskDataUrl
+                    ? { '--scan-mask': `url(${maskDataUrl})` }
+                    : undefined
+                "
+              >
+                <div class="scan-soft-wash" />
+                <div class="scan-soft-ribbon" />
+              </div>
             </div>
           </Transition>
 
@@ -1333,5 +1369,101 @@ watch(scanOpen, (next) => {
 @keyframes scan-corner-pulse {
   0%, 100% { opacity: 0.55; }
   50% { opacity: 1; }
+}
+
+/* ── Soft scan variant ────────────────────────────────────────────────
+   Calm alternative to the HUD effect. Two layers:
+     1. .scan-soft-wash — a slow ambient breathing wash of warm gold
+        + cream over the silhouette. No grid, no edges; reads as the
+        body being gently lit from within.
+     2. .scan-soft-ribbon — a wide, heavily-blurred shimmer band
+        drifting diagonally across the masked area. One band, slow,
+        soft — like silk catching light, not a CRT scanline.
+   Both layers are clipped to the segmentation mask once it arrives;
+   before the mask, they fill the rectangle softly. No corner
+   reticles, no flicker, no sharp transitions. */
+.scan-soft-overlay {
+  /* Subtle warm bloom over the whole photo. Strengthens once the
+     mask is in by the clipped layers; before that, this stays as
+     ambient seasoning so the run reads as "something's happening". */
+  background: linear-gradient(
+    180deg,
+    rgba(255, 213, 138, 0.05),
+    rgba(255, 213, 138, 0)
+  );
+  mix-blend-mode: screen;
+}
+
+.scan-soft-clip {
+  -webkit-mask-image: var(--scan-mask, none);
+          mask-image: var(--scan-mask, none);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
+}
+
+/* Ambient warm-wash that breathes in and out over ~4.5s. Radial
+   gradient sits centred on the silhouette and breathes by scaling +
+   opacity. Tones are warm gold + cream so it reads as light, not
+   tech. Screen blend so it adds light on top of the photo without
+   crushing skin tones. */
+.scan-soft-wash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(255, 224, 165, 0.55) 0%,
+    rgba(255, 200, 140, 0.32) 35%,
+    rgba(255, 200, 140, 0.10) 65%,
+    rgba(255, 200, 140, 0) 100%
+  );
+  mix-blend-mode: screen;
+  animation: scan-soft-breathe 4.5s ease-in-out infinite;
+  filter: blur(2px);
+}
+
+/* Diagonal shimmer ribbon. Wider and softer than the HUD scan-line:
+   a broad blurred band of warm cream-white that drifts across the
+   masked silhouette over ~5s. The band is the only motion the eye
+   tracks; everything else stays steady. */
+.scan-soft-ribbon {
+  position: absolute;
+  inset: -25% -10%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    transparent 35%,
+    rgba(255, 248, 230, 0.0) 42%,
+    rgba(255, 248, 230, 0.55) 50%,
+    rgba(255, 248, 230, 0.0) 58%,
+    transparent 65%,
+    transparent 100%
+  );
+  background-size: 220% 220%;
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+  filter: blur(8px);
+  animation: scan-soft-ribbon-drift 5s ease-in-out infinite;
+}
+
+@keyframes scan-soft-breathe {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes scan-soft-ribbon-drift {
+  0% {
+    background-position: -10% 110%;
+  }
+  100% {
+    background-position: 110% -10%;
+  }
 }
 </style>
