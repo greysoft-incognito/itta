@@ -95,16 +95,11 @@ watch(
   },
 );
 
-// Frontend-only demo sessions (e.g. curator) live on a sentinel token the
-// backend rejects — any peripheral request (notifications, gamification)
-// would otherwise 401 and sign us out. Swallow those silently while a demo
-// session is active. For a real session that 401s (token expired after a
-// tab suspend, server invalidated, etc.) clear the WHOLE auth slot, not
-// just the token — leaving authUser + activeRole behind keeps the router
-// guard thinking the user is partially logged in and skews subsequent
-// reloads.
+// On a 401 (token expired after a tab suspend, server invalidated, etc.) clear
+// the WHOLE auth slot, not just the token — leaving authUser + activeRole behind
+// keeps the router guard thinking the user is partially logged in and skews
+// subsequent reloads.
 function handleUnauthorized() {
-  if (auth.isDemoSession) return;
   auth.clear();
   router.replace({ name: 'auth.login' });
 }

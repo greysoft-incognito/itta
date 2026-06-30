@@ -30,11 +30,6 @@ export const useAuthStore = defineStore(
     // The curator's own shareable delegation code (null for non-curators).
     const curationCode = ref<string | null>(null);
     const initialised = ref(false);
-    // True when the active session was synthesised client-side (e.g. the
-    // curator demo). The global 401 handler reads this and skips the
-    // sign-out, so backend routes that the demo's sentinel token can't reach
-    // (notifications, gamification, /me) don't kick us off the surface.
-    const isDemoSession = ref(false);
 
     const isAuthenticated = computed<boolean>(() => {
       return !!token.value && !!authUser.value && !!activeRole.value;
@@ -146,22 +141,6 @@ export const useAuthStore = defineStore(
       activeProfileId.value = session.activeProfileId;
       isCuratorUser.value = session.isCurator;
       curationCode.value = session.curationCode;
-      // Real-login path always clears the demo flag. Without this, an
-      // earlier curator-demo session leaves isDemoSession=true persisted in
-      // localStorage; the global 401 handler then silently swallows
-      // expired-token responses for the new real user instead of bouncing
-      // them to /auth/login. Symptom: rails go blank after a tab suspend
-      // and a reload doesn't recover.
-      isDemoSession.value = false;
-    }
-
-    function setDemoSession(session: Session) {
-      authUser.value = session.user;
-      activeRole.value = session.activeRole;
-      activeProfileId.value = session.activeProfileId;
-      isCuratorUser.value = session.isCurator;
-      curationCode.value = session.curationCode;
-      isDemoSession.value = true;
     }
 
     function clear() {
@@ -171,7 +150,6 @@ export const useAuthStore = defineStore(
       activeProfileId.value = null;
       isCuratorUser.value = false;
       curationCode.value = null;
-      isDemoSession.value = false;
     }
 
     function initialise() {
@@ -311,7 +289,6 @@ export const useAuthStore = defineStore(
       isCuratorUser,
       curationCode,
       initialised,
-      isDemoSession,
 
       isAuthenticated,
       currentAccount,
@@ -330,7 +307,6 @@ export const useAuthStore = defineStore(
 
       setToken,
       setSession,
-      setDemoSession,
       clear,
       initialise,
       dashboardPath,
@@ -346,15 +322,7 @@ export const useAuthStore = defineStore(
   {
     persist: {
       key: 'itta.auth.v5',
-      pick: [
-        'token',
-        'authUser',
-        'activeRole',
-        'activeProfileId',
-        'isCuratorUser',
-        'curationCode',
-        'isDemoSession',
-      ],
+      pick: ['token', 'authUser', 'activeRole', 'activeProfileId', 'isCuratorUser', 'curationCode'],
     },
   },
 );

@@ -1,9 +1,8 @@
 // Curator service — submission queue, fashion designer registry, category
 // metadata. Methods are alova factories pointing at /me/curator/* and
-// /curator/* endpoints. Image uploads still go through POST /me/uploads
-// (axios instance, FormData) and we send back URL strings here.
-//
-// Backend status: endpoints not landed. See BACKEND_TODO.md.
+// /curator/* endpoints (live: curator-gated by curation_code). Image uploads
+// still go through POST /me/uploads (axios instance, FormData) and we send back
+// URL strings here.
 
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
@@ -29,31 +28,23 @@ export interface CuratorStats {
   totalSubmissions: number;
 }
 
-// All curator methods flag handle401='local' so the demo session — which
-// runs against a backend that doesn't have these routes yet — survives the
-// 401 (the global handler would otherwise clear the token + sign out).
-const LOCAL_401 = { handle401: 'local' as const };
-
 export const curatorApi = {
   // GET /me/curator/stats — quick dashboard counters.
   stats: () =>
     alova.Get<CuratorStats, ApiResponse<CuratorStats>>('/me/curator/stats', {
       transform: (res) => res.data,
-      meta: LOCAL_401,
     }),
 
   // GET /me/curator/submissions?status= — paginated submission queue.
   listSubmissions: (params: PageParams & { status?: CuratorSubmissionStatus } = {}) =>
     alova.Get<Paginated<CuratorSubmission>>('/me/curator/submissions', {
       params,
-      meta: LOCAL_401,
     }),
 
   // GET /me/curator/submissions/:id — single submission.
   submissionDetail: (id: string) =>
     alova.Get<CuratorSubmission, ApiResponse<CuratorSubmission>>(`/me/curator/submissions/${id}`, {
       transform: (res) => res.data,
-      meta: LOCAL_401,
     }),
 
   // POST /me/curator/submissions — queue a new design for moderation.
@@ -61,7 +52,7 @@ export const curatorApi = {
     alova.Post<CuratorSubmission, ApiResponse<CuratorSubmission>>(
       '/me/curator/submissions',
       payload,
-      { transform: (res) => res.data, meta: LOCAL_401 },
+      { transform: (res) => res.data },
     ),
 
   // PATCH /me/curator/submissions/:id — edit a pending submission.
@@ -69,7 +60,7 @@ export const curatorApi = {
     alova.Patch<CuratorSubmission, ApiResponse<CuratorSubmission>>(
       `/me/curator/submissions/${id}`,
       patch,
-      { transform: (res) => res.data, meta: LOCAL_401 },
+      { transform: (res) => res.data },
     ),
 
   // DELETE /me/curator/submissions/:id — withdraw a pending submission.
@@ -77,7 +68,7 @@ export const curatorApi = {
     alova.Delete<{ ok: true }, ApiResponse<{ ok: true }>>(
       `/me/curator/submissions/${id}`,
       {},
-      { transform: (res) => res.data, meta: LOCAL_401 },
+      { transform: (res) => res.data },
     ),
 };
 
@@ -86,14 +77,12 @@ export const designersApi = {
   list: (params: PageParams & { search?: string } = {}) =>
     alova.Get<Paginated<FashionDesigner>>('/curator/designers', {
       params,
-      meta: LOCAL_401,
     }),
 
   // GET /curator/designers/:id
   detail: (id: string) =>
     alova.Get<FashionDesigner, ApiResponse<FashionDesigner>>(`/curator/designers/${id}`, {
       transform: (res) => res.data,
-      meta: LOCAL_401,
     }),
 
   // POST /curator/designers — register a new designer the curator wants to
@@ -101,7 +90,6 @@ export const designersApi = {
   create: (payload: { name: string; origin?: string; bio?: string }) =>
     alova.Post<FashionDesigner, ApiResponse<FashionDesigner>>('/curator/designers', payload, {
       transform: (res) => res.data,
-      meta: LOCAL_401,
     }),
 };
 

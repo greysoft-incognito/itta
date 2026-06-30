@@ -15,7 +15,6 @@ import type {
   AccountKyc,
   Client,
   Tailor,
-  Curator,
   FashionId,
   User,
   UserRole,
@@ -162,46 +161,5 @@ export async function currentSession(): Promise<Session> {
     activeProfileId: resolveActiveProfileId(user, list),
     isCurator: Boolean(list.isCurator),
     curationCode: list.curationCode ?? null,
-  };
-}
-
-/**
- * Build a fully synthetic curator session entirely client-side, no backend
- * round-trip. Used to demo the /curator surface before the backend has a
- * curator role on the user enum or the dedicated demo account seeded.
- * Token is a sentinel so any real `/me/curator/*` call will 401 gracefully
- * (pages render their empty state — no crash).
- */
-export function demoCuratorSession(): Session {
-  const curator: Curator = {
-    id: 'demo-curator-1',
-    role: 'curator',
-    fashionId: 'ITT-U-CUR1' as FashionId,
-    name: 'Curator Demo',
-    email: 'curator@itta.demo.ng',
-    createdAt: new Date().toISOString(),
-    submissionsCount: 0,
-    approvedCount: 0,
-  };
-  const account: Account = {
-    id: 'demo-curator-account-1',
-    role: 'curator',
-    user: curator,
-    kyc: { ...DEFAULT_KYC },
-    identity: {},
-    createdAt: new Date().toISOString(),
-  };
-  const user: User = {
-    id: 'demo-curator-user-1',
-    email: curator.email,
-    profiles: [account],
-    activeRole: 'curator',
-  };
-  return {
-    user,
-    activeRole: 'curator',
-    activeProfileId: account.id,
-    isCurator: true,
-    curationCode: null,
   };
 }

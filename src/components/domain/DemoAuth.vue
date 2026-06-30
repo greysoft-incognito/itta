@@ -40,7 +40,6 @@ const accounts = [
   { email: 'client@itta.demo.ng', password: 'password', role: 'client', label: 'Client' },
   { email: 'tailor@itta.demo.ng', password: 'password', role: 'tailor', label: 'Tailor' },
   { email: 'seller@itta.demo.ng', password: 'password', role: 'seller', label: 'Seller' },
-  { email: 'curator@itta.demo.ng', password: 'password', role: 'curator', label: 'Curator' },
   { email: 'superadmin@itta.demo.ng', password: 'password', role: 'client', label: 'Admin' },
 ] as const;
 

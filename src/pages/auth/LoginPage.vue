@@ -10,7 +10,7 @@ import FormError from '@/components/ui/FormError.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { authApi, type AuthEnvelope } from '@/services/api/auth';
-import { sessionFromAuth, demoCuratorSession } from '@/services/session';
+import { sessionFromAuth } from '@/services/session';
 import type { UserRole } from '@/types/domain';
 import DemoAuth from '@/components/domain/DemoAuth.vue';
 
@@ -65,20 +65,6 @@ async function loginAsDemo(account: {
   if (demoLoading.value || loading.value) return;
   demoLoading.value = account.role;
   localError.value = null;
-
-  // Curator is admin-provisioned with no backend hook yet — synth the session
-  // client-side so the /curator surface is reachable for design + demo work.
-  if (account.role === 'curator') {
-    try {
-      auth.setToken('demo-curator-token');
-      auth.setDemoSession(demoCuratorSession());
-      const redirect = (route.query.redirect as string) || '/curator';
-      await router.replace(redirect);
-    } finally {
-      demoLoading.value = null;
-    }
-    return;
-  }
 
   form.value.email = account.email;
   form.value.password = account.password;
