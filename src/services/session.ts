@@ -19,6 +19,10 @@ import type {
 export interface Session {
   user: User;
   activeRole: UserRole;
+  /** The active profile id (drives the `X-Itta-Profile` header, Phase 15A). */
+  activeProfileId: string | null;
+  /** Whether the user is a curator (owns/switches among many tailor profiles). */
+  isCurator: boolean;
 }
 
 const DEFAULT_KYC: AccountKyc = { tier: 0, status: 'unverified' };
@@ -52,14 +56,23 @@ function lightProfile(p: ProfileSummary, email: string): Client | Tailor {
 
 /** Assemble the User from `/me` (full active profile) + `/me/profiles` (the list). */
 function buildUser(me: BackendAuthUser, list: ProfilesEnvelope): User {
-  const profiles: Account[] = list.data.map((p) => ({
-    id: p.id,
-    role: p.role,
-    user: p.role === list.activeRole && me.profile ? me.profile : lightProfile(p, me.email),
-    kyc: { ...DEFAULT_KYC },
-    identity: {},
-    createdAt: me.profile?.createdAt ?? new Date().toISOString(),
-  }));
+  const activeId = list.activeProfileId;
+  const profiles: Account[] = list.data.map((p) => {
+    // The active profile is the header-selected one when set, else the active-role
+    // profile. `/auth/me` returns the active role's hasOne profile, so its full data
+    // applies only to the exact id it carries (a curator's 2nd tailor falls back to
+    // a light summary; its dashboard fetches full data with the header anyway).
+    const isActive = activeId ? p.id === activeId : p.role === list.activeRole;
+    const full = isActive && me.profile && me.profile.id === p.id ? me.profile : null;
+    return {
+      id: p.id,
+      role: p.role,
+      user: full ?? lightProfile(p, me.email),
+      kyc: { ...DEFAULT_KYC },
+      identity: {},
+      createdAt: me.profile?.createdAt ?? new Date().toISOString(),
+    };
+  });
   return {
     id: me.id,
     email: me.email,
@@ -68,6 +81,13 @@ function buildUser(me: BackendAuthUser, list: ProfilesEnvelope): User {
     activeRole: list.activeRole,
     profiles,
   };
+}
+
+/** The active profile id, defaulting to the active-role profile when the header is unset. */
+function resolveActiveProfileId(user: User, list: ProfilesEnvelope): string | null {
+  const byHeader = user.profiles.find((p) => p.id === list.activeProfileId);
+  const byRole = user.profiles.find((p) => p.role === list.activeRole);
+  return (byHeader ?? byRole ?? user.profiles[0])?.id ?? null;
 }
 
 // The bearer token is set by the Alova token-auth interceptor (into the Pinia auth
@@ -82,7 +102,13 @@ export async function sessionFromAuth(envelope: AuthEnvelope): Promise<Session> 
   // session ends up assembled with the wrong profiles + activeRole.
   await invalidateCache([profilesApi.list()]);
   const list = await profilesApi.list();
-  return { user: buildUser(envelope.data, list), activeRole: list.activeRole };
+  const user = buildUser(envelope.data, list);
+  return {
+    user,
+    activeRole: list.activeRole,
+    activeProfileId: resolveActiveProfileId(user, list),
+    isCurator: Boolean(list.isCurator),
+  };
 }
 
 /** Re-pull the current session (after a profile switch/link, or on app open). */
@@ -92,7 +118,13 @@ export async function currentSession(): Promise<Session> {
   await invalidateCache([authApi.me(), profilesApi.list()]);
   const me = (await authApi.me()).data;
   const list = await profilesApi.list();
-  return { user: buildUser(me, list), activeRole: list.activeRole };
+  const user = buildUser(me, list);
+  return {
+    user,
+    activeRole: list.activeRole,
+    activeProfileId: resolveActiveProfileId(user, list),
+    isCurator: Boolean(list.isCurator),
+  };
 }
 
 /**
@@ -127,5 +159,5 @@ export function demoCuratorSession(): Session {
     profiles: [account],
     activeRole: 'curator',
   };
-  return { user, activeRole: 'curator' };
+  return { user, activeRole: 'curator', activeProfileId: account.id, isCurator: true };
 }

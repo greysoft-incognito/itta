@@ -7,7 +7,7 @@ import { ValidationException } from '@/Exceptions/ValidationException';
 import { RequestException } from '@/Exceptions/RequestException';
 import { getApiUrl } from '@/utils/system';
 import { createClientTokenAuthentication } from 'alova/client';
-import { clearToken, getToken, setToken } from './token';
+import { clearToken, getActiveProfileId, getToken, setToken } from './token';
 
 export interface ApiResponse<T> {
   data: T;
@@ -143,9 +143,13 @@ const { onAuthRequired, onResponseRefreshToken } = createClientTokenAuthenticati
     },
   },
   // Attach the bearer to every authenticated request; login/logout requests skip it.
+  // Also send the active-profile header (Phase 15A) so the backend acts as the
+  // selected profile — including a curator's many tailors, keyed per device.
   assignToken(method) {
     const token = getToken();
     if (token) method.config.headers.Authorization = `Bearer ${token}`;
+    const activeProfileId = getActiveProfileId();
+    if (activeProfileId) method.config.headers['X-Itta-Profile'] = activeProfileId;
   },
   visitorMeta: {
     isVisitor: true,

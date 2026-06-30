@@ -30,3 +30,17 @@ export function clearToken(): void {
     /* ignore */
   }
 }
+
+/**
+ * The active session profile id, sent as the `X-Itta-Profile` header (Phase 15A)
+ * so the backend resolves which profile the request acts as — per device, not a
+ * server-mutated role. Null when no profile is selected yet (backend falls back to
+ * the user's default role profile).
+ */
+export function getActiveProfileId(): string | null {
+  try {
+    return useAuthStore().activeProfileId;
+  } catch {
+    return null;
+  }
+}

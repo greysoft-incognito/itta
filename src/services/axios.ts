@@ -14,7 +14,7 @@ import type { ComputedRef, Ref, WatchSource } from 'vue';
 import { ValidationException } from '@/Exceptions/ValidationException';
 import { getApiUrl } from '@/utils/system';
 import { createClientTokenAuthentication } from 'alova/client';
-import { clearToken, getToken, setToken } from './token';
+import { clearToken, getActiveProfileId, getToken, setToken } from './token';
 
 export interface ApiResponse<T> {
   data: T;
@@ -118,9 +118,13 @@ const { onAuthRequired, onResponseRefreshToken } = createClientTokenAuthenticati
     },
   },
   // Attach the bearer to every authenticated request; login/logout requests skip it.
+  // Also send the active-profile header (Phase 15A) so file uploads act as the
+  // selected profile, matching the fetch client.
   assignToken(method) {
     const token = getToken();
     if (token) method.config.headers.Authorization = `Bearer ${token}`;
+    const activeProfileId = getActiveProfileId();
+    if (activeProfileId) method.config.headers['X-Itta-Profile'] = activeProfileId;
   },
   visitorMeta: {
     isVisitor: true,

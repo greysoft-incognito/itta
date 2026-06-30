@@ -24,6 +24,12 @@ export interface ProfilesEnvelope {
   message: string;
   code: number;
   activeRole: UserRole;
+  /** The active profile id from the `X-Itta-Profile` header (Phase 15A), or null. */
+  activeProfileId: string | null;
+  /** Whether the user is a curator (may own/switch among many tailor profiles). */
+  isCurator: boolean;
+  /** The curator's own shareable delegation code (null for non-curators). */
+  curationCode: string | null;
   data: ProfileSummary[];
 }
 

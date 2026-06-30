@@ -20,6 +20,13 @@ export const useAuthStore = defineStore(
     const token = ref<string | null>(null);
     const authUser = ref<User | null>(null);
     const activeRole = ref<UserRole | null>(null);
+    // The active profile id drives the `X-Itta-Profile` header (Phase 15A) — the
+    // session is keyed per profile (so a curator's many tailors are addressable),
+    // per device, not by a server-mutated role.
+    const activeProfileId = ref<string | null>(null);
+    // The backend `is_curator` flag (distinct from the role-based `isCurator`
+    // getter); a curator owns/switches among many tailor profiles.
+    const isCuratorUser = ref(false);
     const initialised = ref(false);
     // True when the active session was synthesised client-side (e.g. the
     // curator demo). The global 401 handler reads this and skips the
@@ -37,7 +44,14 @@ export const useAuthStore = defineStore(
     const currentAccount = computed<Account | null>(() => {
       if (!authUser.value) return null;
 
+      // Prefer the header-selected profile (by id) so a curator's specific tailor
+      // resolves; fall back to the active role's profile, then the first.
+      const byId = activeProfileId.value
+        ? authUser.value.profiles.find((p) => p.id === activeProfileId.value)
+        : null;
+
       return (
+        byId ??
         authUser.value.profiles.find((p) => p.role === activeRole.value) ??
         authUser.value.profiles[0] ??
         null
@@ -121,6 +135,8 @@ export const useAuthStore = defineStore(
     function setSession(session: Session) {
       authUser.value = session.user;
       activeRole.value = session.activeRole;
+      activeProfileId.value = session.activeProfileId;
+      isCuratorUser.value = session.isCurator;
       // Real-login path always clears the demo flag. Without this, an
       // earlier curator-demo session leaves isDemoSession=true persisted in
       // localStorage; the global 401 handler then silently swallows
@@ -133,6 +149,8 @@ export const useAuthStore = defineStore(
     function setDemoSession(session: Session) {
       authUser.value = session.user;
       activeRole.value = session.activeRole;
+      activeProfileId.value = session.activeProfileId;
+      isCuratorUser.value = session.isCurator;
       isDemoSession.value = true;
     }
 
@@ -140,6 +158,8 @@ export const useAuthStore = defineStore(
       token.value = null;
       authUser.value = null;
       activeRole.value = null;
+      activeProfileId.value = null;
+      isCuratorUser.value = false;
       isDemoSession.value = false;
     }
 
@@ -236,7 +256,11 @@ export const useAuthStore = defineStore(
 
       if (!target || !token.value) return;
 
-      await profilesApi.switch(target.role);
+      // Switching is now client-side (Phase 15A): set the active profile id so the
+      // `X-Itta-Profile` header rides the refetch, then re-pull the session as that
+      // profile. No server-side role mutation — different devices stay independent.
+      activeProfileId.value = accountId;
+      activeRole.value = target.role;
 
       setSession(await currentSession());
     }
@@ -253,13 +277,15 @@ export const useAuthStore = defineStore(
         throw new Error(`Already have a ${role} profile`);
       }
 
-      await profilesApi.create({
+      const created = await profilesApi.create({
         role,
         location: draft.location,
         specialisms: draft.specialisms,
       });
 
-      await profilesApi.switch(role);
+      // Make the newly created profile active via the header, then refetch.
+      activeProfileId.value = created.data.id;
+      activeRole.value = role;
 
       setSession(await currentSession());
 
@@ -270,6 +296,8 @@ export const useAuthStore = defineStore(
       token,
       authUser,
       activeRole,
+      activeProfileId,
+      isCuratorUser,
       initialised,
       isDemoSession,
 
@@ -306,7 +334,14 @@ export const useAuthStore = defineStore(
   {
     persist: {
       key: 'itta.auth.v5',
-      pick: ['token', 'authUser', 'activeRole', 'isDemoSession'],
+      pick: [
+        'token',
+        'authUser',
+        'activeRole',
+        'activeProfileId',
+        'isCuratorUser',
+        'isDemoSession',
+      ],
     },
   },
 );
