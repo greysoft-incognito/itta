@@ -157,10 +157,12 @@ export const useAuthStore = defineStore(
     }
 
     function dashboardPath(): string {
-      if (role.value === 'client') return '/client';
+      // An explicit selling profile wins; otherwise a curator (capability, not a
+      // role) lands on the curation surface; else the client home.
       if (role.value === 'tailor') return '/tailor';
       if (role.value === 'seller') return '/seller';
-      if (role.value === 'curator') return '/curator';
+      if (isCuratorUser.value || role.value === 'curator') return '/curator';
+      if (role.value === 'client') return '/client';
 
       return '/';
     }
@@ -168,6 +170,9 @@ export const useAuthStore = defineStore(
     function canAccess(requiredRole?: UserRole): boolean {
       if (!isAuthenticated.value) return false;
       if (!requiredRole) return true;
+      // Curator access is the User-level capability (curation_code), not a role —
+      // a curator acts as a client/tailor profile but may reach /curator.
+      if (requiredRole === 'curator') return isCuratorUser.value;
 
       return role.value === requiredRole;
     }

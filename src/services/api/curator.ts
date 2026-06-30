@@ -28,23 +28,30 @@ export interface CuratorStats {
   totalSubmissions: number;
 }
 
+// Curator reads are real-time: the dashboard mutates its own data (submit, edit,
+// withdraw, add designer) and must reflect it immediately, so GETs don't cache.
+const FRESH = { cacheFor: 0 };
+
 export const curatorApi = {
   // GET /me/curator/stats — quick dashboard counters.
   stats: () =>
     alova.Get<CuratorStats, ApiResponse<CuratorStats>>('/me/curator/stats', {
       transform: (res) => res.data,
+      ...FRESH,
     }),
 
   // GET /me/curator/submissions?status= — paginated submission queue.
   listSubmissions: (params: PageParams & { status?: CuratorSubmissionStatus } = {}) =>
     alova.Get<Paginated<CuratorSubmission>>('/me/curator/submissions', {
       params,
+      ...FRESH,
     }),
 
   // GET /me/curator/submissions/:id — single submission.
   submissionDetail: (id: string) =>
     alova.Get<CuratorSubmission, ApiResponse<CuratorSubmission>>(`/me/curator/submissions/${id}`, {
       transform: (res) => res.data,
+      ...FRESH,
     }),
 
   // POST /me/curator/submissions — queue a new design for moderation.
@@ -77,12 +84,14 @@ export const designersApi = {
   list: (params: PageParams & { search?: string } = {}) =>
     alova.Get<Paginated<FashionDesigner>>('/curator/designers', {
       params,
+      ...FRESH,
     }),
 
   // GET /curator/designers/:id
   detail: (id: string) =>
     alova.Get<FashionDesigner, ApiResponse<FashionDesigner>>(`/curator/designers/${id}`, {
       transform: (res) => res.data,
+      ...FRESH,
     }),
 
   // POST /curator/designers — register a new designer the curator wants to
