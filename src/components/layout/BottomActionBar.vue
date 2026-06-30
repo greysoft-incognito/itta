@@ -17,7 +17,7 @@
 //       </div>
 //     </BottomActionBar>
 
-import { computed } from 'vue';
+import { computed, onActivated, onDeactivated, onMounted, ref } from 'vue';
 
 interface Props {
   /** Single-button mode label. Ignored when default slot is used. */
@@ -26,10 +26,15 @@ interface Props {
   disabled?: boolean;
   loading?: boolean;
   /**
-   * Render inline (skip `<Teleport to="body">`). Use when the bar lives
-   * inside a modal/animated wrapper: without this, the teleported DOM
-   * lives at the body and can linger after the parent is deactivated
-   * via KeepAlive, AND it doesn't animate with the wrapper.
+   * Render inline (no `<Teleport to="body">`). Defaults to `true` and
+   * really should stay that way: Teleport + KeepAlive has a known
+   * lifecycle quirk in Vue 3 where the teleported DOM lingers in the
+   * body after the host page is deactivated — that's the bug where a
+   * product-detail CTA stayed visible on the marketplace browse page
+   * after navigating back. `position: fixed` already anchors the bar
+   * to the viewport, so we don't gain anything from the teleport.
+   * Set `inline={false}` only if you have a transformed ancestor that
+   * breaks the fixed positioning.
    */
   inline?: boolean;
 }
@@ -38,9 +43,25 @@ const props = withDefaults(defineProps<Props>(), {
   variant: 'gold',
   disabled: false,
   loading: false,
-  inline: false,
+  inline: true,
 });
 defineEmits<{ click: [] }>();
+
+// Belt-and-braces: with `inline: true` the bar's DOM is part of the
+// host page tree and disappears naturally when KeepAlive deactivates
+// the host. The isActive ref + v-if are kept as a fallback for the
+// rare callers that explicitly pass `inline={false}` — the same
+// teleport-lifecycle issue would resurface there.
+const isActive = ref(true);
+onMounted(() => {
+  isActive.value = true;
+});
+onActivated(() => {
+  isActive.value = true;
+});
+onDeactivated(() => {
+  isActive.value = false;
+});
 
 const variantClass = computed(() => {
   switch (props.variant) {
@@ -57,8 +78,12 @@ const variantClass = computed(() => {
 
 <template>
   <Teleport to="body" :disabled="inline">
-    <!-- Action surface, white, thin top hairline, content centred. -->
+    <!-- Action surface, white, thin top hairline, content centred.
+         Wrapped in v-if so the body-teleported markup unmounts when
+         the host page is deactivated by KeepAlive — otherwise the bar
+         hangs around on whatever surface the user navigated to next. -->
     <div
+      v-if="isActive"
       class="fixed left-0 right-0 bottom-0 z-50 bg-white border-t border-line/50 px-5 pt-3 flex justify-center"
       style="padding-bottom: max(0.875rem, env(safe-area-inset-bottom))"
     >

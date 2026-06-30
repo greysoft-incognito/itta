@@ -16,11 +16,10 @@
 // this page.
 
 defineOptions({ name: 'MeasurementScanFlow' });
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
 import IconX from '@/components/icons/IconX.vue';
-import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { useUiStore } from '@/stores/ui';
 import { ZONES, ZONES_BY_GROUP, formatLength } from '@/data/measurement-zones';
@@ -55,55 +54,31 @@ function nudgeHeight(delta: number) {
 }
 const HEIGHT_STEP = computed(() => (unit.value === 'cm' ? 1 : 0.5));
 
-// ─── Modal entry/exit animation ────────────────────────────────────
-// Mounted permanently at the app root; the outer Vue Transition
-// handles slide-up on enter and slide-down on leave by toggling
-// `ui.scanOpen`. `enterKey` bumps each open so the keyframe replays
-// even if the component was just hidden milliseconds ago.
-const CLOSE_MS = 260;
-const enterKey = ref(0);
-const closing = ref(false);
-watch(scanOpen, async (next) => {
-  if (next) {
-    enterKey.value++;
-    closing.value = false;
-    // The launching page may have just set scanProfileId; ensure the
-    // store is hydrated before the first render reads `profile`.
-    await nextTick();
-  }
-});
-
-// Real close, no warnings. Plays the slide-down then flips ui.scanOpen
-// off so the modal unmounts; the underlying page (which never
-// unmounted) is still right there.
-function dismiss() {
-  if (closing.value) return;
-  closing.value = true;
-  window.setTimeout(() => {
-    ui.closeScan();
-  }, CLOSE_MS);
-}
-
 // Confirmation-aware close. If the scan finished but the user hasn't
 // hit "Use these values", warn before dumping the results — the photo
 // + estimate sit in component state and are gone the moment we
 // unmount. The header X uses this so the user can't accidentally
 // torch a scan they're mid-review on.
+//
+// The actual slide-up / slide-down animation is owned by the outer
+// `<Transition name="scan-modal">` wrapper in the template; we just
+// flip `ui.scanOpen` and Vue handles the rest. No manual
+// closing-state + setTimeout dance — that was getting wedged the
+// second time a user opened+closed the modal.
 const showLeaveConfirm = ref(false);
 function close() {
   if (estimate.value && !saving.value) {
     showLeaveConfirm.value = true;
     return;
   }
-  dismiss();
+  ui.closeScan();
 }
 function confirmLeave() {
   showLeaveConfirm.value = false;
-  // Wipe the in-progress scan before navigating so when the user
-  // reopens the scan flow, they don't land on the previous photo +
-  // estimate (which KeepAlive would otherwise preserve).
+  // Wipe the in-progress scan before closing so reopening lands
+  // clean (otherwise the photo + estimate stay in component state).
   resetScanFlow();
-  dismiss();
+  ui.closeScan();
 }
 
 // ─── Step state ─────────────────────────────────────────────────────
@@ -453,15 +428,13 @@ watch(scanOpen, (next) => {
 <template>
   <!-- Modal mounts only while ui.scanOpen is true. Always renders at
        the app root (App.vue), so the page that launched it never
-       unmounts and there's no blank flicker between transitions. -->
-  <div
-    v-if="scanOpen"
-    :key="`scan-modal-${enterKey}`"
-    :class="[
-      'scan-modal bg-white fixed inset-0 z-[100] overflow-y-auto',
-      closing && 'is-closing',
-    ]"
-  >
+       unmounts. The slide-up / slide-down is owned by Vue Transition
+       and the .scan-modal keyframes below. -->
+  <Transition name="scan-modal">
+    <div
+      v-if="scanOpen"
+      class="scan-modal bg-white fixed inset-0 z-[100] overflow-y-auto"
+    >
     <header
       class="px-5 pb-3 sticky top-0 z-50 bg-white flex items-center justify-between"
       style="padding-top: max(0.75rem, env(safe-area-inset-top))"
@@ -891,8 +864,13 @@ watch(scanOpen, (next) => {
 
         <!-- Capture guidance. Hidden once the scan completes — the
              review list takes that space. -->
+        <!-- Capture hint. Pre-decision guidance only — once a photo
+             is picked, this block hides so the screen focuses on the
+             actual image + estimate CTA. If the scan comes back rough,
+             the retake-advice callout further down spells out the
+             same tips. -->
         <div
-          v-if="!estimating && !estimate"
+          v-if="!imageUrl && !estimating && !estimate"
           class="bg-warm/40 rounded-btn px-4 py-3 grid gap-1.5 text-[12px] text-ink-2 leading-relaxed"
         >
           <span class="font-bold text-ink-1">For a clean read</span>
@@ -1050,38 +1028,64 @@ watch(scanOpen, (next) => {
       </button>
     </div>
 
-    <!-- Unsaved-scan warning. Shown when the user has a fresh estimate
-         and taps the X without applying it. -->
-    <ConfirmSheet
-      v-model="showLeaveConfirm"
-      title="Leave without saving?"
-      body="Your scanned measurements will be lost if you close this now. Apply them to your profile, or close to discard."
-      confirm-label="Discard scan"
-      cancel-label="Stay"
-      variant="danger"
-      @confirm="confirmLeave"
-    />
-  </div>
+    <!-- Unsaved-scan warning. Inline overlay (not AppBottomSheet) so
+         it stacks ABOVE the scan modal — the bottom-sheet primitive
+         uses z-[60]/[61] which would sit BEHIND the scan modal
+         (z-[100]) and never be visible to the user. -->
+    <div
+      v-if="showLeaveConfirm"
+      class="fixed inset-0 z-[110] bg-ink-1/55 flex items-end sm:items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      @click.self="showLeaveConfirm = false"
+    >
+      <div class="bg-white rounded-card w-full max-w-sm p-5">
+        <h2 class="text-base font-bold text-ink-1">Leave without saving?</h2>
+        <p class="text-sm text-ink-2 leading-relaxed mt-2">
+          Your scanned measurements will be lost if you close this now. Apply
+          them to your profile, or close to discard.
+        </p>
+        <div class="mt-5 flex gap-2.5">
+          <button
+            type="button"
+            class="flex-1 py-3 rounded-full border border-line text-sm font-bold text-ink-2 hover:border-ink-2 hover:text-ink-1 transition-colors"
+            @click="showLeaveConfirm = false"
+          >
+            Stay
+          </button>
+          <button
+            type="button"
+            class="flex-1 py-3 rounded-full text-sm font-bold text-white bg-coral hover:bg-coral/90 transition-colors"
+            @click="confirmLeave"
+          >
+            Discard scan
+          </button>
+        </div>
+      </div>
+    </div>
+    </div>
+  </Transition>
 </template>
 
 <style scoped>
-/* Slide-up entry; slide-down exit while `is-closing` holds. Same idiom
-   as the SewPostCreateFlow / RentalBookingFlow so the family is coherent. */
-.scan-modal {
-  animation: scan-modal-slide-up 300ms cubic-bezier(0.32, 0.72, 0, 1);
-  will-change: transform, opacity;
+/* Slide-up enter, slide-down leave. Vue Transition hooks own this now
+   (was a manual is-closing state + setTimeout, which got wedged the
+   second time the modal opened and closed). */
+.scan-modal-enter-active {
+  transition:
+    transform 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 300ms cubic-bezier(0.32, 0.72, 0, 1);
 }
-.scan-modal.is-closing {
-  animation: scan-modal-slide-down 260ms cubic-bezier(0.4, 0, 1, 1) forwards;
+.scan-modal-leave-active {
+  transition:
+    transform 260ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 260ms cubic-bezier(0.4, 0, 1, 1);
   pointer-events: none;
 }
-@keyframes scan-modal-slide-up {
-  from { transform: translateY(100%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-@keyframes scan-modal-slide-down {
-  from { transform: translateY(0); opacity: 1; }
-  to { transform: translateY(100%); opacity: 0; }
+.scan-modal-enter-from,
+.scan-modal-leave-to {
+  transform: translateY(100%);
+  opacity: 0;
 }
 
 /* ── Scan canvas — the image that hosts the scan + shrinks when done.

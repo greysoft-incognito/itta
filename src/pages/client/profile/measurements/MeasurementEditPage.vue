@@ -112,21 +112,30 @@ function done() {
     back-fallback="/client/profile/measurements"
   >
     <template v-if="profile" #action>
-      <!-- Unit switch. Reads the current state plainly + names the
-           action so it doesn't look like a developer toggle. The
-           arrow style ("cm → in") was unclear about which state was
-           current — this spells it out. -->
+      <!-- Unit + swap icon, no description. Matches the same control
+           on the scan flow's height card: tappable unit label with a
+           bidirectional arrow glyph; aligned compactly so the page
+           title doesn't get pushed off-centre. -->
       <button
         type="button"
-        class="text-[10px] font-bold text-ink-2 hover:text-ink-1 bg-warm/60 hover:bg-warm rounded-full px-3 py-1.5 transition-colors leading-tight text-left"
+        class="inline-flex items-center gap-1.5 text-ink-2 hover:text-ink-1 transition-colors leading-none"
+        :aria-label="`Switch to ${unit === 'cm' ? 'inches' : 'centimetres'}`"
         @click="toggleUnit"
       >
-        <span class="block text-ink-1">
-          In <span class="font-bold">{{ unit }}</span>
-        </span>
-        <span class="block text-ink-3 font-normal">
-          Switch to {{ unit === 'cm' ? 'inches' : 'centimetres' }}
-        </span>
+        <span class="text-xs font-bold uppercase tracking-wider leading-none">{{ unit }}</span>
+        <svg
+          viewBox="0 0 24 24"
+          class="w-3.5 h-3.5 fill-none stroke-current block"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="17 3 21 7 17 11" />
+          <path d="M3 7h18" />
+          <polyline points="7 13 3 17 7 21" />
+          <path d="M21 17H3" />
+        </svg>
       </button>
     </template>
   </TopBar>
