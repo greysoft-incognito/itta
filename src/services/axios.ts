@@ -1,14 +1,10 @@
+/* eslint-disable @typescript-eslint/no-empty-object-type */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import VueHook from 'alova/vue';
 import { type ApiErrorPayload } from '../Exceptions/api-error';
 import { type AxiosResponse, type AxiosResponseHeaders } from 'axios';
 import { axiosRequestAdapter, type AlovaAxiosRequestConfig } from '@alova/adapter-axios';
-import {
-  createAlova,
-  Method,
-  type AlovaDefaultCacheAdapter,
-  type AlovaGenerics,
-  type RespondedHandler,
-} from 'alova';
+import { createAlova, Method, type AlovaDefaultCacheAdapter, type AlovaGenerics } from 'alova';
 import { RequestException } from '@/Exceptions/RequestException';
 import type { ComputedRef, Ref, WatchSource } from 'vue';
 import { ValidationException } from '@/Exceptions/ValidationException';

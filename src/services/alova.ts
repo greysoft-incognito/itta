@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createAlova, Method, type AlovaDefaultCacheAdapter, type AlovaGenerics } from 'alova';
 import adapterFetch, { type FetchRequestInit } from 'alova/fetch';
 import VueHook, { type VueHookExportType } from 'alova/vue';
