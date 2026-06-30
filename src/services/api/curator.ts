@@ -28,30 +28,33 @@ export interface CuratorStats {
   totalSubmissions: number;
 }
 
-// Curator reads are real-time: the dashboard mutates its own data (submit, edit,
-// withdraw, add designer) and must reflect it immediately, so GETs don't cache.
-const FRESH = { cacheFor: 0 };
+// Cached reads carry a stable `name` so a mutation can invalidate every param
+// variant at once (e.g. all library tabs) via invalidateCache(name) + a re-send,
+// rather than defeating the cache with cacheFor:0.
+export const CURATOR_SUBMISSIONS_CACHE = 'curator-submissions';
+export const CURATOR_STATS_CACHE = 'curator-stats';
+export const CURATOR_DESIGNERS_CACHE = 'curator-designers';
 
 export const curatorApi = {
   // GET /me/curator/stats — quick dashboard counters.
   stats: () =>
     alova.Get<CuratorStats, ApiResponse<CuratorStats>>('/me/curator/stats', {
+      name: CURATOR_STATS_CACHE,
       transform: (res) => res.data,
-      ...FRESH,
     }),
 
   // GET /me/curator/submissions?status= — paginated submission queue.
   listSubmissions: (params: PageParams & { status?: CuratorSubmissionStatus } = {}) =>
     alova.Get<Paginated<CuratorSubmission>>('/me/curator/submissions', {
+      name: CURATOR_SUBMISSIONS_CACHE,
       params,
-      ...FRESH,
     }),
 
   // GET /me/curator/submissions/:id — single submission.
   submissionDetail: (id: string) =>
     alova.Get<CuratorSubmission, ApiResponse<CuratorSubmission>>(`/me/curator/submissions/${id}`, {
+      name: `curator-submission-${id}`,
       transform: (res) => res.data,
-      ...FRESH,
     }),
 
   // POST /me/curator/submissions — queue a new design for moderation.
@@ -83,15 +86,14 @@ export const designersApi = {
   // GET /curator/designers?search= — autocomplete the designer dropdown.
   list: (params: PageParams & { search?: string } = {}) =>
     alova.Get<Paginated<FashionDesigner>>('/curator/designers', {
+      name: CURATOR_DESIGNERS_CACHE,
       params,
-      ...FRESH,
     }),
 
   // GET /curator/designers/:id
   detail: (id: string) =>
     alova.Get<FashionDesigner, ApiResponse<FashionDesigner>>(`/curator/designers/${id}`, {
       transform: (res) => res.data,
-      ...FRESH,
     }),
 
   // POST /curator/designers — register a new designer the curator wants to

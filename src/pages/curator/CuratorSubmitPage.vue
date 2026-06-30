@@ -7,7 +7,8 @@
 defineOptions({ name: 'CuratorSubmitPage' });
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useRequest } from '@/services/alova';
+import { invalidateCache } from 'alova';
+import { alova, useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -15,7 +16,13 @@ import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import TargetGenderPicker from '@/components/ui/TargetGenderPicker.vue';
-import { curatorApi, designersApi, CATEGORY_TREE } from '@/services/api/curator';
+import {
+  curatorApi,
+  designersApi,
+  CATEGORY_TREE,
+  CURATOR_STATS_CACHE,
+  CURATOR_SUBMISSIONS_CACHE,
+} from '@/services/api/curator';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { defaultTargetGender } from '@/utils/content-pref';
@@ -137,10 +144,21 @@ async function submit() {
     };
     if (isEdit.value && editId.value) {
       await curatorApi.updateSubmission(editId.value, payload);
+      // Invalidate the queue + stats (every cached tab variant, matched by name)
+      // and this submission's detail so the destination shows fresh data on mount.
+      await invalidateCache([
+        ...alova.snapshots.match(CURATOR_SUBMISSIONS_CACHE),
+        ...alova.snapshots.match(CURATOR_STATS_CACHE),
+        curatorApi.submissionDetail(editId.value),
+      ]);
       ui.toast('Submission updated', 'success');
       void router.replace(`/curator/library/${editId.value}`);
     } else {
       await curatorApi.submit(payload);
+      await invalidateCache([
+        ...alova.snapshots.match(CURATOR_SUBMISSIONS_CACHE),
+        ...alova.snapshots.match(CURATOR_STATS_CACHE),
+      ]);
       ui.toast('Submission queued for review', 'success');
       void router.replace('/curator/library');
     }

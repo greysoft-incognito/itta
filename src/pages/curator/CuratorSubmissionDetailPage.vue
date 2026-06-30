@@ -4,12 +4,13 @@
 // can be withdrawn.
 import { computed, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
-import { useRequest } from '@/services/alova';
+import { invalidateCache } from 'alova';
+import { alova, useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import ImageViewer from '@/components/ui/ImageViewer.vue';
-import { curatorApi } from '@/services/api/curator';
+import { curatorApi, CURATOR_STATS_CACHE, CURATOR_SUBMISSIONS_CACHE } from '@/services/api/curator';
 import { useUiStore } from '@/stores/ui';
 import { formatTimeAgo } from '@/utils/format';
 import type { CuratorSubmission } from '@/types/domain';
@@ -39,6 +40,12 @@ async function withdraw() {
   withdrawing.value = true;
   try {
     await curatorApi.deleteSubmission(submission.value.id);
+    // Refresh the queue + stats (every cached tab variant, matched by name) so
+    // the library/home reflect the withdrawal on arrival.
+    await invalidateCache([
+      ...alova.snapshots.match(CURATOR_SUBMISSIONS_CACHE),
+      ...alova.snapshots.match(CURATOR_STATS_CACHE),
+    ]);
     ui.toast('Submission withdrawn', 'success');
     void router.replace('/curator/library');
   } catch (err) {

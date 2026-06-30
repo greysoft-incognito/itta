@@ -4,6 +4,7 @@
 // platform users) — see types/domain.ts FashionDesigner.
 defineOptions({ name: 'CuratorDesignersPage' });
 import { computed, ref, watch } from 'vue';
+import { invalidateCache } from 'alova';
 import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
@@ -59,6 +60,9 @@ async function save() {
     });
     ui.toast('Designer added', 'success');
     showSheet.value = false;
+    // Drop the cached list (the method bound to the use hook) then re-send, so
+    // the new entry shows instead of the stale cached page.
+    await invalidateCache(designersApi.list({ search: search.value || undefined, perPage: 50 }));
     await refresh();
   } catch (err) {
     ui.toast(err instanceof Error ? err.message : 'Could not save', 'error');
