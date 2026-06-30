@@ -90,6 +90,31 @@ async function pick(id: string) {
     </button>
   </section>
 
+  <section v-if="auth.isTailor || auth.isCuratorUser" class="mt-6 bg-white">
+    <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">DELEGATION</h2>
+    <div class="bg-white border-y border-line/50">
+      <RouterLink
+        to="/settings/accounts/managers"
+        class="flex items-center gap-3 px-5 py-3.5 hover:bg-warm/40 transition-colors"
+      >
+        <span class="w-10 h-10 rounded-[14px] bg-warm grid place-items-center flex-shrink-0">
+          <i class="ri-team-line text-navy-1 text-lg" />
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-bold text-ink-1">Managers</div>
+          <div class="text-[11px] text-ink-3 mt-0.5">
+            {{
+              auth.isCuratorUser
+                ? 'Your curation code + who you manage'
+                : 'Let a curator manage this profile'
+            }}
+          </div>
+        </div>
+        <IconChevronRight :size="14" class="text-ink-3" />
+      </RouterLink>
+    </div>
+  </section>
+
   <section v-if="linkable.length" class="mt-6 bg-white">
     <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">ADD AN ACCOUNT</h2>
     <div class="bg-white border-y border-line/50">

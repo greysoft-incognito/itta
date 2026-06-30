@@ -28,6 +28,8 @@ export interface Session {
   activeProfileId: string | null;
   /** Whether the user is a curator (owns/switches among many tailor profiles). */
   isCurator: boolean;
+  /** The curator's own shareable delegation code (null for non-curators). */
+  curationCode: string | null;
 }
 
 const DEFAULT_KYC: AccountKyc = { tier: 0, status: 'unverified' };
@@ -141,6 +143,7 @@ export async function sessionFromAuth(envelope: AuthEnvelope): Promise<Session> 
     activeRole: list.activeRole,
     activeProfileId: resolveActiveProfileId(user, list),
     isCurator: Boolean(list.isCurator),
+    curationCode: list.curationCode ?? null,
   };
 }
 
@@ -158,6 +161,7 @@ export async function currentSession(): Promise<Session> {
     activeRole: list.activeRole,
     activeProfileId: resolveActiveProfileId(user, list),
     isCurator: Boolean(list.isCurator),
+    curationCode: list.curationCode ?? null,
   };
 }
 
@@ -193,5 +197,11 @@ export function demoCuratorSession(): Session {
     profiles: [account],
     activeRole: 'curator',
   };
-  return { user, activeRole: 'curator', activeProfileId: account.id, isCurator: true };
+  return {
+    user,
+    activeRole: 'curator',
+    activeProfileId: account.id,
+    isCurator: true,
+    curationCode: null,
+  };
 }

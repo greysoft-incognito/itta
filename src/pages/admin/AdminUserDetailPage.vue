@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useRequest, usePagination } from '@/services/alova';
 import { invalidateCache } from 'alova';
 import { adminApi } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
+import { useUiStore } from '@/stores/ui';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import { formatNaira } from '@/utils/format';
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
@@ -50,6 +51,69 @@ const { run: reactivate } = useAdminAction(
   reload,
 );
 const { run: logout } = useAdminAction(() => adminApi.forceLogout(id), 'Sessions revoked', reload);
+
+// ── Curator + profile-management grants (Phase 15D) ──
+const ui = useUiStore();
+const MANAGER_SCOPES = ['catalog', 'orders', 'inbox', 'payouts'] as const;
+
+const { data: managed, send: sendManaged } = useRequest(() => adminApi.managedProfiles(id), {
+  immediate: true,
+  initialData: [],
+});
+async function reloadManaged(): Promise<void> {
+  await invalidateCache(adminApi.managedProfiles(id));
+  await sendManaged();
+}
+async function reloadAll(): Promise<void> {
+  await reload();
+  await reloadManaged();
+}
+
+const { run: grantCurator } = useAdminAction(
+  () => adminApi.grantCurator(id),
+  'Curator provisioned',
+  reloadAll,
+);
+const { run: revokeCurator } = useAdminAction(
+  () => adminApi.revokeCurator(id),
+  'Curator revoked',
+  reloadAll,
+);
+
+const assignForm = reactive({ profileId: '', scope: ['catalog', 'orders', 'inbox'] as string[] });
+function toggleScope(s: string): void {
+  const i = assignForm.scope.indexOf(s);
+  if (i === -1) assignForm.scope.push(s);
+  else assignForm.scope.splice(i, 1);
+}
+const { run: assignProfile } = useAdminAction(
+  () =>
+    adminApi.assignManagedProfile(id, {
+      profileType: 'TailorProfile',
+      profileId: assignForm.profileId.trim(),
+      scope: [...assignForm.scope],
+    }),
+  'Profile assigned',
+  async () => {
+    assignForm.profileId = '';
+    assignForm.scope = ['catalog', 'orders', 'inbox'];
+    await reloadManaged();
+  },
+);
+const { run: revokeManaged } = useAdminAction(
+  (profileId: string) => adminApi.revokeManagedProfile(id, profileId),
+  'Assignment revoked',
+  reloadManaged,
+);
+
+async function copyCode(code: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(code);
+    ui.toast('Curation code copied', 'success');
+  } catch {
+    ui.toast('Copy failed', 'error');
+  }
+}
 
 function fmt(iso: string | null): string {
   return iso ? new Date(iso).toLocaleString() : '—';
@@ -134,6 +198,115 @@ function date(iso: string): string {
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- Curator & profile-management grants (Phase 15D) -->
+      <div class="bg-white border border-line rounded-card p-4 mb-4">
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-[11px] font-bold text-ink-3 uppercase tracking-wider">
+            Curator
+            <span v-if="user.isCurator" class="text-ink-3/60">· manages {{ managed.length }}</span>
+          </div>
+          <button
+            v-if="!user.isCurator"
+            class="inline-flex items-center gap-1.5 bg-navy-1 text-white text-sm font-bold px-3 py-2 rounded-btn hover:bg-navy-1/90"
+            @click="grantCurator(undefined)"
+          >
+            <i class="ri-vip-crown-line" /> Provision as curator
+          </button>
+          <button
+            v-else
+            class="inline-flex items-center gap-1.5 border border-line bg-white text-ink-2 text-sm font-bold px-3 py-2 rounded-btn hover:bg-warm"
+            @click="revokeCurator(undefined)"
+          >
+            <i class="ri-close-line" /> Revoke curator
+          </button>
+        </div>
+
+        <div v-if="!user.isCurator" class="text-sm text-ink-3">
+          Not a curator. Provisioning mints a curation code and lets them manage many tailor
+          profiles.
+        </div>
+
+        <template v-else>
+          <!-- Shareable delegation code -->
+          <div
+            class="flex items-center gap-2 bg-warm/50 border border-line rounded-xl px-3 py-2 mb-3"
+          >
+            <span class="text-[11px] font-bold text-ink-3 uppercase tracking-wider">Code</span>
+            <span class="font-mono text-sm text-ink-1">{{ user.curationCode || '—' }}</span>
+            <button
+              v-if="user.curationCode"
+              class="ml-auto text-ink-3 hover:text-navy-1"
+              title="Copy"
+              @click="copyCode(user.curationCode)"
+            >
+              <i class="ri-file-copy-line" />
+            </button>
+          </div>
+
+          <!-- Currently managed profiles -->
+          <div v-if="!managed.length" class="text-sm text-ink-3 mb-3">No assigned profiles.</div>
+          <ul v-else class="grid gap-2 mb-3">
+            <li
+              v-for="m in managed"
+              :key="m.id"
+              class="flex items-center gap-3 border border-line rounded-xl p-3 text-sm"
+            >
+              <div class="min-w-0 flex-1">
+                <div class="font-semibold text-ink-1 capitalize">
+                  {{ m.profileType.replace('Profile', '') }}
+                  <span v-if="m.owner" class="text-ink-3 font-normal">· {{ m.owner.name }}</span>
+                </div>
+                <div class="text-[11px] text-ink-3">
+                  {{ m.grantedBy }} · {{ m.scope.join(', ') || 'no scope' }}
+                </div>
+                <div class="text-[10px] font-mono text-ink-3/70 truncate">{{ m.profileId }}</div>
+              </div>
+              <button
+                class="text-coral hover:text-coral/80 shrink-0"
+                title="Revoke"
+                @click="revokeManaged(m.profileId)"
+              >
+                <i class="ri-delete-bin-line" />
+              </button>
+            </li>
+          </ul>
+
+          <!-- Assign a profile -->
+          <div class="border-t border-line pt-3">
+            <div class="text-[11px] font-bold text-ink-3 uppercase tracking-wider mb-2">
+              Assign a tailor profile
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input
+                v-model="assignForm.profileId"
+                type="text"
+                placeholder="Tailor profile id"
+                class="flex-1 min-w-48 border border-line rounded-btn px-3 py-2 text-sm font-mono"
+              />
+              <label
+                v-for="s in MANAGER_SCOPES"
+                :key="s"
+                class="inline-flex items-center gap-1 text-[11px] text-ink-2 capitalize cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  :checked="assignForm.scope.includes(s)"
+                  @change="toggleScope(s)"
+                />
+                {{ s }}
+              </label>
+              <button
+                class="inline-flex items-center gap-1.5 bg-navy-1 text-white text-sm font-bold px-3 py-2 rounded-btn hover:bg-navy-1/90 disabled:opacity-50"
+                :disabled="!assignForm.profileId.trim()"
+                @click="assignProfile(undefined)"
+              >
+                <i class="ri-add-line" /> Assign
+              </button>
+            </div>
+          </div>
+        </template>
       </div>
 
       <div class="grid grid-cols-2 gap-4">

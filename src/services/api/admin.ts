@@ -221,6 +221,20 @@ export interface AdminUserDetail extends AdminUser {
     status: string;
     createdAt: string;
   }>;
+  /** Curator status + the shareable delegation code (null for non-curators). */
+  isCurator: boolean;
+  curationCode: string | null;
+}
+
+/** A profile a curator manages via a grant (admin assignment or owner delegation). */
+export interface AdminManagedProfile {
+  /** The grant id. */
+  id: string;
+  profileType: string;
+  profileId: string;
+  scope: string[];
+  grantedBy: 'admin' | 'owner';
+  owner: { id: string; name: string; email?: string } | null;
 }
 
 export interface AdminReport {
@@ -498,6 +512,49 @@ export const adminApi = {
     return alova.Post<AdminUser, ApiResponse<AdminUser>>('/admin/users', payload, {
       transform: unwrap,
     });
+  },
+
+  // ── Curator provisioning + profile-management grants (Phase 15D) ──
+  grantCurator(id: string) {
+    return alova.Post<AdminUser, ApiResponse<AdminUser>>(`/admin/users/${id}/curator`, undefined, {
+      transform: unwrap,
+    });
+  },
+
+  revokeCurator(id: string) {
+    return alova.Delete<AdminUser, ApiResponse<AdminUser>>(
+      `/admin/users/${id}/curator`,
+      undefined,
+      {
+        transform: unwrap,
+      },
+    );
+  },
+
+  managedProfiles(id: string) {
+    return alova.Get<AdminManagedProfile[], ApiResponse<AdminManagedProfile[]>>(
+      `/admin/users/${id}/managed-profiles`,
+      { transform: unwrap },
+    );
+  },
+
+  assignManagedProfile(
+    id: string,
+    payload: { profileType: string; profileId: string; scope: string[] },
+  ) {
+    return alova.Post<AdminManagedProfile, ApiResponse<AdminManagedProfile>>(
+      `/admin/users/${id}/managed-profiles`,
+      payload,
+      { transform: unwrap },
+    );
+  },
+
+  revokeManagedProfile(id: string, profileId: string) {
+    return alova.Delete<unknown, ApiResponse<unknown>>(
+      `/admin/users/${id}/managed-profiles/${profileId}`,
+      undefined,
+      { transform: unwrap },
+    );
   },
 
   // ── Reports + content takedown ──

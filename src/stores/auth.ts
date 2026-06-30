@@ -27,6 +27,8 @@ export const useAuthStore = defineStore(
     // The backend `is_curator` flag (distinct from the role-based `isCurator`
     // getter); a curator owns/switches among many tailor profiles.
     const isCuratorUser = ref(false);
+    // The curator's own shareable delegation code (null for non-curators).
+    const curationCode = ref<string | null>(null);
     const initialised = ref(false);
     // True when the active session was synthesised client-side (e.g. the
     // curator demo). The global 401 handler reads this and skips the
@@ -143,6 +145,7 @@ export const useAuthStore = defineStore(
       activeRole.value = session.activeRole;
       activeProfileId.value = session.activeProfileId;
       isCuratorUser.value = session.isCurator;
+      curationCode.value = session.curationCode;
       // Real-login path always clears the demo flag. Without this, an
       // earlier curator-demo session leaves isDemoSession=true persisted in
       // localStorage; the global 401 handler then silently swallows
@@ -157,6 +160,7 @@ export const useAuthStore = defineStore(
       activeRole.value = session.activeRole;
       activeProfileId.value = session.activeProfileId;
       isCuratorUser.value = session.isCurator;
+      curationCode.value = session.curationCode;
       isDemoSession.value = true;
     }
 
@@ -166,6 +170,7 @@ export const useAuthStore = defineStore(
       activeRole.value = null;
       activeProfileId.value = null;
       isCuratorUser.value = false;
+      curationCode.value = null;
       isDemoSession.value = false;
     }
 
@@ -304,6 +309,7 @@ export const useAuthStore = defineStore(
       activeRole,
       activeProfileId,
       isCuratorUser,
+      curationCode,
       initialised,
       isDemoSession,
 
@@ -346,6 +352,7 @@ export const useAuthStore = defineStore(
         'activeRole',
         'activeProfileId',
         'isCuratorUser',
+        'curationCode',
         'isDemoSession',
       ],
     },

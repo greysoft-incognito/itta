@@ -606,6 +606,11 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/pages/settings/LinkAccountPage.vue'),
       },
       {
+        path: 'accounts/managers',
+        name: 'settings.accounts.managers',
+        component: () => import('@/pages/settings/ProfileManagersPage.vue'),
+      },
+      {
         path: 'verification',
         name: 'settings.verification',
         component: () => import('@/pages/settings/VerificationPage.vue'),
