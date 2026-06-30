@@ -164,6 +164,55 @@ function circleCircumference(diameterCm: number): number {
  * We render it to a hidden canvas as `rgba(0,0,0,1)` for person pixels
  * and `rgba(0,0,0,0)` for background, then export as PNG.
  */
+/**
+ * Dilate a binary mask by `radius` pixels using a simple box morphology.
+ * Cheap O(N · r²) sweep that's plenty fast for selfie-segmenter output
+ * (~600×800 px, ~10ms on a phone for r=2). Used to build the edge band
+ * mask: dilated XOR original = a thin ring tracing the silhouette.
+ */
+function dilateMask(
+  mask: Uint8Array,
+  width: number,
+  height: number,
+  radius: number,
+): Uint8Array {
+  const out = new Uint8Array(mask.length);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let hit = false;
+      for (let dy = -radius; dy <= radius && !hit; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= height) continue;
+        for (let dx = -radius; dx <= radius && !hit; dx++) {
+          const xx = x + dx;
+          if (xx < 0 || xx >= width) continue;
+          if (mask[yy * width + xx]! > 0) hit = true;
+        }
+      }
+      out[y * width + x] = hit ? 255 : 0;
+    }
+  }
+  return out;
+}
+
+/**
+ * Edge band: pixels that are inside the dilated mask but outside the
+ * original mask. Forms a thin ring tracing the silhouette's outline.
+ */
+function buildEdgeMask(
+  mask: Uint8Array,
+  width: number,
+  height: number,
+  radius = 2,
+): Uint8Array {
+  const dilated = dilateMask(mask, width, height, radius);
+  const edge = new Uint8Array(mask.length);
+  for (let i = 0; i < mask.length; i++) {
+    edge[i] = dilated[i]! > 0 && mask[i]! === 0 ? 255 : 0;
+  }
+  return edge;
+}
+
 function maskToDataUrl(
   mask: Uint8Array,
   width: number,
@@ -530,6 +579,7 @@ export function createMediaPipeProvider(): MeasurementProvider {
         const categoryMask = segResult.categoryMask;
         let mask: Uint8Array | null = null;
         let maskDataUrl: string | undefined;
+        let edgeMaskDataUrl: string | undefined;
         if (categoryMask) {
           // categoryMask.getAsUint8Array() returns 0 for the person
           // category in selfie segmenter, 255 for background. Invert it
@@ -539,9 +589,15 @@ export function createMediaPipeProvider(): MeasurementProvider {
           mask = new Uint8Array(raw.length);
           for (let i = 0; i < raw.length; i++) mask[i] = raw[i] === 0 ? 255 : 0;
           maskDataUrl = maskToDataUrl(mask, bitmap.width, bitmap.height);
+          // Edge-only mask: a 2px ring along the silhouette outline.
+          // The UI clips the rotating sweep to this so the bright
+          // highlight travels ALONG the perimeter instead of pulsing
+          // across the whole body.
+          const edge = buildEdgeMask(mask, bitmap.width, bitmap.height, 2);
+          edgeMaskDataUrl = maskToDataUrl(edge, bitmap.width, bitmap.height);
           // Release the underlying MPMask buffer back to MediaPipe.
           categoryMask.close();
-          onProgress?.({ stage: 'segment-done', maskDataUrl });
+          onProgress?.({ stage: 'segment-done', maskDataUrl, edgeMaskDataUrl });
           // Hold so the chromakey effect is visible long enough to
           // read as "the AI just locked on to the body."
           await new Promise((r) => setTimeout(r, SCAN_PACE_MS.afterSegment));
@@ -570,7 +626,7 @@ export function createMediaPipeProvider(): MeasurementProvider {
         });
         onProgress?.({ stage: 'measurements-done' });
 
-        return { ...estimate, maskDataUrl };
+        return { ...estimate, maskDataUrl, edgeMaskDataUrl };
       } finally {
         bitmap.close();
       }

@@ -25,6 +25,13 @@ export interface MeasurementEstimate {
    *  on the review screen. Providers that don't run segmentation can
    *  omit this. */
   maskDataUrl?: string;
+  /** Edge-only version of the mask — a thin ring tracing the body's
+   *  outline, with the interior transparent. The UI uses this to clip
+   *  a moving highlight to the silhouette's perimeter so the persistent
+   *  scan-complete affordance reads as a point traveling along the
+   *  outline rather than a wedge rotating across the body. Optional
+   *  in the same way `maskDataUrl` is. */
+  edgeMaskDataUrl?: string;
 }
 
 /** Source image the estimator receives. Accepts the raw File (uploaded
@@ -39,7 +46,7 @@ export type EstimatorInput = File | ImageBitmap;
  *  derivation) to complete. Optional — providers that can't emit
  *  intermediate state just skip these. */
 export type EstimatorProgress =
-  | { stage: 'segment-done'; maskDataUrl: string }
+  | { stage: 'segment-done'; maskDataUrl: string; edgeMaskDataUrl?: string }
   | { stage: 'pose-done' }
   | { stage: 'measurements-done' };
 

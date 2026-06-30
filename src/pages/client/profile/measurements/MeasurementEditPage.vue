@@ -11,18 +11,31 @@ import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import ZoneSheet from '@/components/domain/ZoneSheet.vue';
 import { ScanEntryButton } from '@/measurement-scan';
 import { useMeasurementsStore } from '@/stores/measurements';
+import { useUiStore } from '@/stores/ui';
 import { ZONES, ZONES_BY_GROUP, formatLength } from '@/data/measurement-zones';
+import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import type { MeasurementZone } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
 const store = useMeasurementsStore();
+const ui = useUiStore();
 
 const profileId = computed(() => route.params.id as string);
 const profile = computed(() => store.byId(profileId.value));
 
 const sheetOpen = ref(false);
 const activeZone = ref<MeasurementZone | null>(null);
+// Tab state for the body-region nav. Defaults to the first group so
+// the surface lands on a meaningful slice instead of the full 26-zone
+// list. User can scroll the tab strip to jump between regions.
+const activeGroup = ref<string>(ZONES_BY_GROUP[0]?.group ?? '');
+const activeSection = computed(() =>
+  ZONES_BY_GROUP.find((s) => s.group === activeGroup.value) ?? ZONES_BY_GROUP[0],
+);
+// Info-bottom-sheet for the longer "how this works" copy. Header
+// shows a short blurb and an `i` button; tapping opens the sheet.
+const infoOpen = ref(false);
 
 const measured = computed(() => profile.value?.values ?? {});
 const unit = computed(() => profile.value?.unitPreference ?? 'cm');
@@ -50,12 +63,35 @@ function openZone(zone: MeasurementZone) {
 async function saveZone(cm: number) {
   if (!profile.value || !activeZone.value) return;
   const z = activeZone.value;
-  await store.setZone(profile.value.id, z, cm);
-  sheetOpen.value = false;
-  // Auto-advance to the next unmeasured zone in the list so the user
-  // keeps moving without scrolling back to find what's empty.
-  const next = ZONES.find((zone) => zone.zone !== z && measured.value[zone.zone] == null);
-  activeZone.value = next?.zone ?? null;
+  try {
+    const updated = await store.setZone(profile.value.id, z, cm);
+    if (!updated) {
+      // The API responded but didn't echo an updated profile. Surface
+      // it so we can spot a backend shape change instead of silently
+      // leaving stale values on screen.
+      ui.toast(
+        'Saved on server but the response was empty. Refresh to confirm.',
+        'warning',
+      );
+    } else {
+      ui.toast('Saved', 'success');
+    }
+    sheetOpen.value = false;
+    // Auto-advance to the next unmeasured zone in the list so the user
+    // keeps moving without scrolling back to find what's empty.
+    const next = ZONES.find((zone) => zone.zone !== z && measured.value[zone.zone] == null);
+    activeZone.value = next?.zone ?? null;
+  } catch (err) {
+    // ValidationException (422) carries field errors; RequestException
+    // carries a status + message. Either way, show the user-facing
+    // string so we know whether it's a shape mismatch, auth, or 500.
+    const message =
+      err instanceof Error && err.message
+        ? err.message
+        : 'Could not save that value.';
+    ui.toast(message, 'error');
+    console.error('[measurements] setZone failed', { zone: z, cm, err });
+  }
 }
 
 async function toggleUnit() {
@@ -76,12 +112,21 @@ function done() {
     back-fallback="/client/profile/measurements"
   >
     <template v-if="profile" #action>
+      <!-- Unit switch. Reads the current state plainly + names the
+           action so it doesn't look like a developer toggle. The
+           arrow style ("cm → in") was unclear about which state was
+           current — this spells it out. -->
       <button
         type="button"
-        class="text-[11px] font-bold text-ink-2 hover:text-ink-1 bg-warm/60 rounded-full px-3 py-1.5 transition-colors"
+        class="text-[10px] font-bold text-ink-2 hover:text-ink-1 bg-warm/60 hover:bg-warm rounded-full px-3 py-1.5 transition-colors leading-tight text-left"
         @click="toggleUnit"
       >
-        {{ unit === 'cm' ? 'cm → in' : 'in → cm' }}
+        <span class="block text-ink-1">
+          In <span class="font-bold">{{ unit }}</span>
+        </span>
+        <span class="block text-ink-3 font-normal">
+          Switch to {{ unit === 'cm' ? 'inches' : 'centimetres' }}
+        </span>
       </button>
     </template>
   </TopBar>
@@ -105,31 +150,75 @@ function done() {
         :style="{ width: `${progressPct}%` }"
       />
     </div>
-    <p class="text-[11px] text-ink-3 mt-2 leading-relaxed">
-      Tap any zone to enter or update it. Values are stored in cm and convert automatically
-      when you switch units.
-    </p>
+    <!-- Short blurb + info button. Full how-it-works copy lives in the
+         tooltip sheet behind the `i`, so the header doesn't waste
+         vertical space on text the user has already seen. -->
+    <div class="flex items-center gap-2 mt-2">
+      <p class="text-[11px] text-ink-3 leading-snug flex-1">
+        Tap any zone to enter or update it.
+      </p>
+      <button
+        type="button"
+        class="w-6 h-6 rounded-full bg-warm/70 hover:bg-warm grid place-items-center text-ink-2 transition-colors shrink-0"
+        aria-label="About measurements"
+        @click="infoOpen = true"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="w-3.5 h-3.5 fill-none stroke-current"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <line x1="12" y1="11" x2="12" y2="16" />
+          <circle cx="12" cy="8" r="0.5" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
     <!-- Optional secondary CTA. Manual entry stays the default; the
          scan button is a shortcut that pre-fills values for the user
          to verify. -->
     <ScanEntryButton :profile-id="profileId" />
   </section>
 
-  <!-- Sectioned list. One section per body region (Torso · Arms ·
-       Legs · Head). Each row is a tap target opening the ZoneSheet. -->
-  <template v-if="profile">
-    <section
+  <!-- Body-region tabs. Replaces the four stacked sections so the page
+       isn't one long scroll; each tab swaps in only that region's
+       zones. Tab strip is horizontally scrollable so it fits all
+       region labels at any text size. -->
+  <nav
+    v-if="profile"
+    class="sticky top-0 z-10 bg-white border-b border-line/40 px-3 flex gap-1.5 overflow-x-auto no-scrollbar"
+    aria-label="Body region"
+  >
+    <button
       v-for="section in ZONES_BY_GROUP"
       :key="section.group"
-      class="bg-white"
+      type="button"
+      :class="[
+        'shrink-0 px-3 py-2.5 text-[12px] font-bold whitespace-nowrap border-b-2 transition-colors',
+        activeGroup === section.group
+          ? 'border-navy-1 text-navy-1'
+          : 'border-transparent text-ink-3 hover:text-ink-2',
+      ]"
+      @click="activeGroup = section.group"
     >
-      <h2
-        class="px-5 pt-5 pb-2 text-xs font-bold text-ink-3"
-      >
-        {{ section.label }}
-      </h2>
+      {{ section.label }}
+      <span class="text-[10px] text-ink-3 font-normal ml-1 tabular-nums">
+        {{
+          section.zones.filter((z) => measured[z.zone] != null).length
+        }}/{{ section.zones.length }}
+      </span>
+    </button>
+  </nav>
+
+  <!-- Zones for the active region only. Each row taps to open the
+       ZoneSheet for input. -->
+  <template v-if="profile && activeSection">
+    <section class="bg-white">
       <button
-        v-for="z in section.zones"
+        v-for="z in activeSection.zones"
         :key="z.zone"
         type="button"
         :class="[
@@ -185,18 +274,18 @@ function done() {
   </template>
 
   <!-- Bottom spacer so the action bar doesn't clip the last row. -->
-  <div class="h-24" />
+  <div v-if="completedCount > 0" class="h-24" />
 
+  <!-- Action bar only appears once the user has at least one
+       measurement. Fresh profiles see no bar — the list itself
+       invites them in (tap a row). Also rendered `inline` so the
+       slide-up scan modal can cover it cleanly instead of the bar
+       sitting on top of every other surface via the body-teleport. -->
   <BottomActionBar
+    v-if="completedCount > 0"
+    inline
     :variant="allDone ? 'gold' : 'primary'"
-    :disabled="!allDone && completedCount === 0"
-    :label="
-      allDone
-        ? 'All set, save profile'
-        : completedCount === 0
-          ? 'Tap a zone to start'
-          : `Continue (${completedCount}/${totalZones})`
-    "
+    :label="allDone ? 'All set, save profile' : `Continue (${completedCount}/${totalZones})`"
     @click="done"
   />
 
@@ -207,4 +296,26 @@ function done() {
     :current-cm="activeZone ? (measured[activeZone] as number | undefined) : undefined"
     @save="saveZone"
   />
+
+  <!-- Info bottom sheet. Holds the longer "how this works" copy that
+       used to live inline under the progress bar. Surfaces only when
+       the user explicitly taps the `i` button. -->
+  <AppBottomSheet v-model="infoOpen" title="About measurements">
+    <div class="grid gap-3 text-[13px] text-ink-2 leading-relaxed pb-1">
+      <p>
+        Tap any zone to enter or update it. Values are stored in
+        <strong class="text-ink-1">cm</strong> and convert automatically when you
+        switch units in the header.
+      </p>
+      <p>
+        Use the body-region tabs above the list to jump between Torso, Arms,
+        Legs, and Head. Each tab shows how many of its zones you've measured.
+      </p>
+      <p>
+        Short on time? Tap <strong class="text-ink-1">Estimate from a photo</strong>
+        to pre-fill the form from a full-body shot. You verify every value
+        before tailors see it.
+      </p>
+    </div>
+  </AppBottomSheet>
 </template>

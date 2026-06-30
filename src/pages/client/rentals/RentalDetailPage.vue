@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
+import NotFoundState from '@/components/ui/NotFoundState.vue';
 import { useRentalsStore } from '@/stores/rentals';
 import { formatNaira } from '@/utils/format';
 
@@ -24,15 +25,13 @@ function openBookingFlow() {
 </script>
 
 <template>
-  <main
+  <NotFoundState
     v-if="!item"
-    class="min-h-[60vh] grid place-items-center text-ink-3 px-6 text-center"
-  >
-    Item not found.
-    <RouterLink to="/rentals" class="text-navy-1 font-bold underline mt-2">
-      Back to rentals
-    </RouterLink>
-  </main>
+    icon="rental"
+    title="Rental not found"
+    body="This rental item may have been delisted, or the link is stale."
+    :primary="{ label: 'Browse rentals', to: '/rentals' }"
+  />
 
   <template v-else>
     <!-- Sticky header. Nested page: keep the back arrow. -->

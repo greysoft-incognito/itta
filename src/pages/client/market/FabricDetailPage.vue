@@ -4,6 +4,7 @@ import { useRoute, RouterLink } from 'vue-router';
 import { useWatcher, useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
+import NotFoundState from '@/components/ui/NotFoundState.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
@@ -259,5 +260,11 @@ function confirmShip() {
     </AppBottomSheet>
   </template>
 
-  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Fabric not found.</main>
+  <NotFoundState
+    v-else
+    icon="market"
+    title="Fabric not found"
+    body="This fabric may have been delisted, or the link is out of date."
+    :primary="{ label: 'Back to marketplace', to: '/marketplace' }"
+  />
 </template>

@@ -5,7 +5,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useWatcher } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
-import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
+import DesignDetailSkeleton from '@/components/skeletons/DesignDetailSkeleton.vue';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
@@ -178,7 +178,7 @@ function viewTailor() {
 </script>
 
 <template>
-  <DetailPageSkeleton v-if="loading" />
+  <DesignDetailSkeleton v-if="loading" />
 
   <template v-else-if="design">
     <!-- Sticky header, back left, search + share right. Fades to solid white. -->

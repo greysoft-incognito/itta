@@ -93,17 +93,20 @@ function openItem(id: string) {
     </p>
   </section>
 
-  <!-- Category strip. Pill chips so they read as filters, not nav. -->
+  <!-- Category strip. Pill chips so they read as filters, not nav.
+       Matches the canonical filter-chip pattern used elsewhere on the
+       app: no borders, bg-warm fill for inactive, bg-navy-1 for the
+       active selection. -->
   <div class="bg-white px-5 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
     <button
       v-for="c in rentalCategoryMeta"
       :key="c.key"
       type="button"
       :class="[
-        'px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border transition-colors',
+        'px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-colors',
         category === c.key
-          ? 'bg-gold text-navy-1 border-gold'
-          : 'bg-white text-ink-2 border-line hover:border-gold',
+          ? 'bg-navy-1 text-white'
+          : 'bg-warm text-ink-2 hover:bg-warm/70',
       ]"
       @click="category = c.key"
     >

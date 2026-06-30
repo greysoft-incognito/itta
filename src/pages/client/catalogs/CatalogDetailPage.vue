@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
+import NotFoundState from '@/components/ui/NotFoundState.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppBadge from '@/components/ui/AppBadge.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
@@ -160,7 +161,12 @@ function viewTailor() {
     </section>
   </template>
 
-  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Catalog not found.</main>
+  <NotFoundState
+    v-else
+    icon="collection"
+    title="Catalog not found"
+    body="This catalog may have been removed by its tailor."
+  />
 </template>
 
 <style scoped>

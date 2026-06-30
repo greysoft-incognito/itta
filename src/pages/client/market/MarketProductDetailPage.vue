@@ -5,7 +5,8 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { useWatcher, useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
-import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
+import MarketProductDetailSkeleton from '@/components/skeletons/MarketProductDetailSkeleton.vue';
+import NotFoundState from '@/components/ui/NotFoundState.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
@@ -206,7 +207,7 @@ function confirmShip() {
 </script>
 
 <template>
-  <DetailPageSkeleton v-if="loading" />
+  <MarketProductDetailSkeleton v-if="loading" />
 
   <template v-else-if="product">
     <!-- Sticky header, back left, search + share right. Fades to solid white. -->
@@ -459,5 +460,11 @@ function confirmShip() {
     <AddressSelectSheet v-model="showAddressSheet" @select="buyToAddress" />
   </template>
 
-  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Product not found.</main>
+  <NotFoundState
+    v-else
+    icon="market"
+    title="Product not found"
+    body="This item may be sold out, removed, or the link is out of date."
+    :primary="{ label: 'Back to marketplace', to: '/marketplace' }"
+  />
 </template>

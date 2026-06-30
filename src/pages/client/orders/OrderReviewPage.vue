@@ -5,6 +5,7 @@ import { invalidateCache } from 'alova';
 import { useRequest, useForm } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
+import NotFoundState from '@/components/ui/NotFoundState.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -179,5 +180,11 @@ void error;
     />
   </template>
 
-  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Order not found.</main>
+  <NotFoundState
+    v-else
+    icon="orders"
+    title="Order not found"
+    body="We couldn't load this order. It may have been removed or the link is out of date."
+    :primary="{ label: 'View my orders', to: '/orders' }"
+  />
 </template>

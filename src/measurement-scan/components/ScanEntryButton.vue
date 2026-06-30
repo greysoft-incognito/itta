@@ -1,20 +1,20 @@
 <script setup lang="ts">
 // Secondary CTA dropped into MeasurementEditPage. Deliberately quiet —
-// manual entry is the primary path; this is an advanced shortcut. Tap
-// routes to /client/measurements/:id/scan, the slide-up capture flow.
-
-import { useRouter } from 'vue-router';
+// manual entry is the primary path; this is an advanced shortcut.
+// Opens the scan modal as a UI-state overlay (no route swap) so the
+// underlying edit page stays mounted while the modal slides up.
+import { useUiStore } from '@/stores/ui';
 
 interface Props {
-  /** The profile being measured. The flow needs this in the URL so it
-   *  can persist back to the same profile without a back-channel. */
+  /** The profile being measured. The modal writes its results back to
+   *  this profile via the measurements store. */
   profileId: string;
 }
 const props = defineProps<Props>();
-const router = useRouter();
+const ui = useUiStore();
 
 function open() {
-  void router.push(`/client/profile/measurements/${props.profileId}/scan`);
+  ui.openScan(props.profileId);
 }
 </script>
 

@@ -32,6 +32,14 @@ export const useUiStore = defineStore('ui', () => {
   // the push wait until router.back() runs, by which point the page is
   // already mid-animation.
   const notificationGroupOpen = ref(false);
+  // Photo-measurement scan modal. Lifted into the store so the modal
+  // can be mounted at the app root and slide up OVER whatever page
+  // launched it, instead of swapping the route (which unmounted the
+  // underlying page and flashed a blank screen between transitions).
+  // `scanProfileId` is the measurement profile the scan should write
+  // back to.
+  const scanOpen = ref(false);
+  const scanProfileId = ref<string | null>(null);
 
   /**
    * Coin-burst event queue.
@@ -87,6 +95,16 @@ export const useUiStore = defineStore('ui', () => {
     notificationGroupOpen.value = false;
   }
 
+  function openScan(profileId: string) {
+    scanProfileId.value = profileId;
+    scanOpen.value = true;
+  }
+
+  function closeScan() {
+    scanOpen.value = false;
+    scanProfileId.value = null;
+  }
+
   function popCoinBurst(id: string) {
     coinBursts.value = coinBursts.value.filter((b) => b.id !== id);
   }
@@ -111,6 +129,8 @@ export const useUiStore = defineStore('ui', () => {
     notificationsOpen,
     searchOpen,
     notificationGroupOpen,
+    scanOpen,
+    scanProfileId,
     coinBursts,
 
     toast,
@@ -123,6 +143,8 @@ export const useUiStore = defineStore('ui', () => {
     closeSearch,
     openNotificationGroup,
     closeNotificationGroup,
+    openScan,
+    closeScan,
     coinBurst,
     popCoinBurst,
   };

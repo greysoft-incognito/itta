@@ -10,9 +10,12 @@ interface Props {
    */
   fallback?: string;
   /**
-   * `light`, cream chip on light pages.
-   * `dark` , white-translucent chip on navy heroes.
-   * `chip` , floating glass chip for headers that overlay an image hero.
+   * `light` — stroke navy for normal white surfaces.
+   * `dark`  — stroke white for navy heroes.
+   * `chip`  — legacy alias for `light`; kept for compatibility with
+   *           callers that overlaid an image hero. The chip background
+   *           and shadow are gone everywhere; only the stroke colour
+   *           varies now.
    */
   tone?: 'light' | 'dark' | 'chip';
 }
@@ -30,23 +33,18 @@ function back() {
 </script>
 
 <template>
+  <!-- Naked arrow. No chip, no border, no shadow. Tone only swaps the
+       stroke colour for dark hero surfaces. -->
   <button
     type="button"
     aria-label="Back"
-    :class="[
-      'w-9 h-9 rounded-full grid place-items-center transition-colors',
-      tone === 'dark'
-        ? 'bg-white/10 hover:bg-white/20'
-        : tone === 'chip'
-          ? 'bg-white/85 backdrop-blur-md shadow-card hover:bg-white'
-          : 'bg-warm hover:bg-gold-light',
-    ]"
+    class="w-9 h-9 grid place-items-center transition-colors -ml-1.5"
+    :class="tone === 'dark' ? 'text-white hover:text-gold' : 'text-navy-1 hover:text-ink-2'"
     @click="back"
   >
     <svg
       viewBox="0 0 24 24"
-      class="w-4 h-4 fill-none"
-      :class="tone === 'dark' ? 'stroke-white' : 'stroke-navy-1'"
+      class="w-5 h-5 fill-none stroke-current"
       stroke-width="2.5"
       stroke-linecap="round"
       stroke-linejoin="round"

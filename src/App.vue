@@ -8,6 +8,7 @@ import SplashScreen from '@/components/layout/SplashScreen.vue';
 import ComingSoonDesktop from '@/components/layout/ComingSoonDesktop.vue';
 import NotificationsDrawer from '@/components/layout/NotificationsDrawer.vue';
 import SearchDrawer from '@/components/layout/SearchDrawer.vue';
+import MeasurementScanFlow from '@/measurement-scan/pages/ScanFlow.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
 import { useUiStore } from '@/stores/ui';
@@ -125,6 +126,7 @@ setAxiosUnauthorizedHandler(handleUnauthorized);
     </div>
     <NotificationsDrawer />
     <SearchDrawer />
+    <MeasurementScanFlow />
     <AppToastHost />
     <CoinBurstHost />
     <GamificationHost />
