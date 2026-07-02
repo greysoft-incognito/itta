@@ -320,6 +320,10 @@
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--tui-line);
+  /* Plain 8px — sticky padding renders at REST too, so safe-area insets
+     here would open a dead gap under the hero on notched devices. The
+     hero above owns the safe-area inset. */
+  padding-top: 8px;
 }
 
 /* ─── Inputs (DS §3.8) ──────────────────────────────────────────────────── */

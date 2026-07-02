@@ -82,7 +82,7 @@ const TABS = [
   </section>
 
   <!-- ═══ Sticky kind switch ═══ -->
-  <div class="tui-toolbar px-5 pb-3" style="padding-top: max(8px, env(safe-area-inset-top))">
+  <div class="tui-toolbar px-5 pb-3">
     <nav class="tui-seg" aria-label="Listing kind">
       <button
         v-for="t in TABS"

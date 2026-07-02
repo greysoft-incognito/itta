@@ -159,10 +159,7 @@ const EMPTY: Record<
   </section>
 
   <!-- ═══ Sticky triage toolbar ═══ -->
-  <div
-    class="tui-toolbar px-5 pb-3 space-y-3"
-    style="padding-top: max(8px, env(safe-area-inset-top))"
-  >
+  <div class="tui-toolbar px-5 pb-3 space-y-3">
     <label class="tui-input">
       <TIcon name="search" :size="18" class="text-tui-mute shrink-0" />
       <input v-model="search" type="search" placeholder="Search by ID or garment" />

@@ -6,6 +6,7 @@ import { useRequest } from '@/services/alova';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import TailorBell from '@/components/tailor/TailorBell.vue';
+import TailorBidCard from '@/components/tailor/TailorBidCard.vue';
 import TailorMilestoneBar from '@/components/tailor/TailorMilestoneBar.vue';
 import TIcon, { type TIconName } from '@/components/tailor/icons/TIcon.vue';
 import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
@@ -312,33 +313,14 @@ const QUICK_ACTIONS: { label: string; to: string; icon: TIconName }[] = [
         <div class="tui-skeleton h-3 w-1/2 mt-2" />
       </div>
     </div>
+    <!-- Same TailorBidCard as the bid board — one tap away, one anatomy. -->
     <div v-else class="px-5 space-y-3">
-      <RouterLink
+      <TailorBidCard
         v-for="p in posts"
         :key="p.id"
-        :to="`/tailor/sew-posts/${p.id}`"
-        class="tui-card block hover:bg-tui-panel transition-colors"
-      >
-        <div class="flex items-center justify-between gap-3">
-          <span class="text-sm leading-5 font-semibold text-tui-ink truncate">{{
-            p.clientName
-          }}</span>
-          <span
-            :class="[
-              'tui-chip shrink-0 tabular-nums',
-              p.budget.kind === 'open' ? 'tui-chip-accent' : 'tui-chip-neutral',
-            ]"
-          >
-            {{
-              p.budget.kind === 'open'
-                ? 'Open bid'
-                : formatNaira(p.budget.amount ?? 0, { compact: true })
-            }}
-          </span>
-        </div>
-        <p class="tui-body mt-2 line-clamp-2">{{ p.body }}</p>
-        <div class="tui-cap mt-3">{{ p.bidCount }} bids · {{ formatTimeAgo(p.createdAt) }}</div>
-      </RouterLink>
+        :post="p"
+        @click="router.push(`/tailor/sew-posts/${p.id}`)"
+      />
     </div>
   </section>
 </template>
