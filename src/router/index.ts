@@ -540,7 +540,8 @@ const routes: RouteRecordRaw[] = [
     path: '/tailor/jobs/:id/dispute',
     name: 'tailor.job.dispute',
     meta: { requiresAuth: true, role: 'tailor' },
-    component: () => import('@/pages/shared/DisputeThreadPage.vue'),
+    // Tui fork — client/seller keep the shared DisputeThreadPage.
+    component: () => import('@/pages/tailor/jobs/TailorDisputeThreadPage.vue'),
   },
   {
     path: '/seller/orders/:id/dispute',
