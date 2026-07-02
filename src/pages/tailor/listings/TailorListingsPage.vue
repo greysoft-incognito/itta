@@ -3,13 +3,10 @@ defineOptions({ name: 'TailorListingsPage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
-import AppButton from '@/components/ui/AppButton.vue';
-import AppEmptyState from '@/components/ui/AppEmptyState.vue';
-import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
-import AppSkeleton from '@/components/ui/AppSkeleton.vue';
-import CatalogCard from '@/components/domain/CatalogCard.vue';
-import DesignCard from '@/components/domain/DesignCard.vue';
-import DesignCardSkeleton from '@/components/skeletons/DesignCardSkeleton.vue';
+import TIcon from '@/components/tailor/icons/TIcon.vue';
+import TailorSheet from '@/components/tailor/TailorSheet.vue';
+import TailorCatalogCard from '@/components/tailor/TailorCatalogCard.vue';
+import TailorDesignTile from '@/components/tailor/TailorDesignTile.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
@@ -43,175 +40,178 @@ function goCreate(kind: 'catalog' | 'design') {
     kind === 'catalog' ? '/tailor/listings/catalogs/new' : '/tailor/listings/designs/new',
   );
 }
+
+const TABS = [
+  { key: 'catalogs' as const, label: 'Catalogs' },
+  { key: 'designs' as const, label: 'Designs' },
+];
 </script>
 
 <template>
-  <!-- Header + tab strip on one sticky white surface — same root-tab
-       anatomy as Home/Requests/Jobs/Profile. The navy "+" chip keeps the
-       create affordance in the header. -->
-  <div class="sticky top-0 z-30 bg-white border-b border-line/40">
-    <header
-      class="px-5 pb-2 flex items-center justify-between"
-      style="padding-top: max(0.875rem, env(safe-area-inset-top))"
-    >
-      <h1 class="text-lg font-bold text-ink-1">My listings</h1>
-      <button
-        type="button"
-        class="itta-top-bar-btn bg-navy-1 text-white"
-        aria-label="New listing"
-        @click="showCreate = true"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-white fill-none"
-          stroke-width="2.5"
-          stroke-linecap="round"
+  <!-- ═══ Studio header — the shop window ═══ -->
+  <section class="relative overflow-hidden bg-white">
+    <div
+      class="absolute -top-20 -right-20 w-56 h-56 rounded-full pointer-events-none"
+      style="background: radial-gradient(circle, rgba(79, 70, 229, 0.06), transparent 70%)"
+      aria-hidden="true"
+    />
+    <div class="relative z-10 px-5 pb-4" style="padding-top: max(12px, env(safe-area-inset-top))">
+      <p class="tui-eyebrow">Shop window</p>
+      <div class="flex items-center justify-between gap-3 mt-1">
+        <h1 class="tui-display">My listings</h1>
+        <button
+          type="button"
+          class="tui-btn tui-btn-primary tui-btn-md shrink-0"
+          @click="showCreate = true"
         >
-          <line x1="12" y1="5" x2="12" y2="19" />
-          <line x1="5" y1="12" x2="19" y2="12" />
-        </svg>
-      </button>
-    </header>
+          <TIcon name="plus" :size="16" />
+          New
+        </button>
+      </div>
+      <div v-if="loading" class="tui-skeleton h-4 w-44 mt-2" />
+      <p v-else class="tui-body mt-2">
+        <template v-if="myCatalogs.length || myDesigns.length">
+          <span class="font-semibold text-tui-ink tabular-nums">{{ myCatalogs.length }}</span>
+          catalog{{ myCatalogs.length === 1 ? '' : 's' }} ·
+          <span class="font-semibold text-tui-ink tabular-nums">{{ myDesigns.length }}</span>
+          design{{ myDesigns.length === 1 ? '' : 's' }} live
+        </template>
+        <template v-else>What clients see when they find your studio.</template>
+      </p>
+    </div>
+  </section>
 
-    <nav aria-label="Listing kind" class="flex gap-5 px-5 pt-1 pb-2 overflow-x-auto no-scrollbar">
+  <!-- ═══ Sticky kind switch ═══ -->
+  <div class="tui-toolbar px-5 pb-3" style="padding-top: max(8px, env(safe-area-inset-top))">
+    <nav class="tui-seg" aria-label="Listing kind">
       <button
-        v-for="t in [
-          { key: 'catalogs' as const, label: 'Catalogs', count: myCatalogs.length },
-          { key: 'designs' as const, label: 'Designs', count: myDesigns.length },
-        ]"
+        v-for="t in TABS"
         :key="t.key"
         type="button"
-        :class="[
-          'shrink-0 whitespace-nowrap text-sm font-semibold transition-colors',
-          tab === t.key ? 'text-ink-1' : 'text-ink-3 hover:text-ink-2',
-        ]"
+        :class="['tui-seg-btn', tab === t.key && 'on']"
         @click="tab = t.key"
       >
         {{ t.label }}
-        <span v-if="t.count" class="text-[10px] ml-1 opacity-70">{{ t.count }}</span>
+        <span class="tabular-nums opacity-60">{{
+          t.key === 'catalogs' ? myCatalogs.length : myDesigns.length
+        }}</span>
       </button>
     </nav>
   </div>
 
-  <AppBottomSheet
-    v-model="showCreate"
-    title="Add to your listings"
-    sub="What do you want to create?"
-  >
-    <div class="grid gap-2.5">
+  <!-- ═══ Skeletons match the active tab's real geometry ═══ -->
+  <section v-if="loading && tab === 'catalogs'" class="px-5 pt-4 pb-8 space-y-3">
+    <div v-for="i in 3" :key="`skc-${i}`" class="tui-card">
+      <div class="flex items-center gap-3">
+        <div class="tui-skeleton w-14 h-14 rounded-xl" />
+        <div class="flex-1 space-y-2">
+          <div class="tui-skeleton h-3 w-1/2" />
+          <div class="tui-skeleton h-3 w-1/3" />
+        </div>
+        <div class="tui-skeleton h-5 w-16 rounded-full" />
+      </div>
+      <div class="flex gap-2 mt-3">
+        <div v-for="p in 3" :key="p" class="tui-skeleton flex-1 h-16 rounded-lg" />
+      </div>
+    </div>
+  </section>
+  <section v-else-if="loading" class="px-5 pt-4 pb-8 grid grid-cols-2 gap-4">
+    <div v-for="i in 4" :key="`skd-${i}`">
+      <div class="tui-skeleton aspect-[4/5] rounded-2xl" />
+      <div class="tui-skeleton h-3 w-2/3 mt-2" />
+      <div class="tui-skeleton h-3 w-1/3 mt-2" />
+    </div>
+  </section>
+
+  <!-- ═══ Catalogs ═══ -->
+  <section v-else-if="tab === 'catalogs'" class="px-5 pt-4 pb-8">
+    <div v-if="!myCatalogs.length" class="flex flex-col items-center text-center py-12">
+      <div class="w-16 h-16 rounded-[20px] bg-tui-panel grid place-items-center text-tui-mute">
+        <TIcon name="grid" :size="28" />
+      </div>
+      <h2 class="tui-h2 mt-4">No catalogs yet</h2>
+      <p class="tui-body mt-1 max-w-[260px]">Create one to bundle related designs.</p>
       <button
         type="button"
-        class="flex items-center gap-3 bg-white border border-line/50 rounded-card p-4 text-left hover:bg-warm/40 transition-colors"
+        class="tui-btn tui-btn-primary tui-btn-md mt-4"
         @click="goCreate('catalog')"
       >
-        <div class="w-10 h-10 rounded-[14px] bg-teal-light grid place-items-center flex-shrink-0">
-          <svg
-            viewBox="0 0 24 24"
-            class="w-5 h-5 stroke-teal fill-none"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M3 3h7v7H3z" />
-            <path d="M14 3h7v7h-7z" />
-            <path d="M14 14h7v7h-7z" />
-            <path d="M3 14h7v7H3z" />
-          </svg>
-        </div>
-        <div>
-          <div class="text-sm font-bold text-ink-1">New catalog</div>
-          <div class="text-[12px] text-ink-3">A collection to group designs</div>
-        </div>
+        Create a catalog
+      </button>
+    </div>
+    <div v-else class="space-y-3">
+      <TailorCatalogCard
+        v-for="c in myCatalogs"
+        :key="c.id"
+        :catalog="c"
+        @click="router.push(`/tailor/listings/catalogs/${c.id}/edit`)"
+      />
+    </div>
+  </section>
+
+  <!-- ═══ Designs ═══ -->
+  <section v-else class="px-5 pt-4 pb-8">
+    <div v-if="!myDesigns.length" class="flex flex-col items-center text-center py-12">
+      <div class="w-16 h-16 rounded-[20px] bg-tui-panel grid place-items-center text-tui-mute">
+        <TIcon name="hanger" :size="28" />
+      </div>
+      <h2 class="tui-h2 mt-4">No designs yet</h2>
+      <p class="tui-body mt-1 max-w-[260px]">
+        Publish a design so clients can find and request your work.
+      </p>
+      <button
+        type="button"
+        class="tui-btn tui-btn-primary tui-btn-md mt-4"
+        @click="goCreate('design')"
+      >
+        Add a design
+      </button>
+    </div>
+    <div v-else class="grid grid-cols-2 gap-4">
+      <TailorDesignTile
+        v-for="d in myDesigns"
+        :key="d.id"
+        :design="d"
+        @click="router.push(`/tailor/listings/designs/${d.id}/edit`)"
+      />
+    </div>
+  </section>
+
+  <!-- ═══ Create sheet ═══ -->
+  <TailorSheet v-model="showCreate" title="Add to your listings" sub="What do you want to create?">
+    <div class="space-y-3">
+      <button
+        type="button"
+        class="tui-card w-full flex items-center gap-3 text-left hover:bg-tui-panel transition-colors"
+        @click="goCreate('catalog')"
+      >
+        <span
+          class="w-10 h-10 rounded-xl bg-tui-accent/5 grid place-items-center text-tui-accent shrink-0"
+        >
+          <TIcon name="grid" :size="20" />
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-sm leading-5 font-semibold text-tui-ink">New catalog</span>
+          <span class="tui-cap block">A collection to group designs</span>
+        </span>
+        <TIcon name="chevron-right" :size="16" class="text-tui-mute shrink-0" />
       </button>
       <button
         type="button"
-        class="flex items-center gap-3 bg-white border border-line/50 rounded-card p-4 text-left hover:bg-warm/40 transition-colors"
+        class="tui-card w-full flex items-center gap-3 text-left hover:bg-tui-panel transition-colors"
         @click="goCreate('design')"
       >
-        <div class="w-10 h-10 rounded-[14px] bg-gold-light grid place-items-center flex-shrink-0">
-          <svg
-            viewBox="0 0 24 24"
-            class="w-5 h-5 stroke-gold-dark fill-none"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
-            <circle cx="12" cy="13" r="4" />
-          </svg>
-        </div>
-        <div>
-          <div class="text-sm font-bold text-ink-1">New design</div>
-          <div class="text-[12px] text-ink-3">Add a piece to one of your catalogs</div>
-        </div>
+        <span
+          class="w-10 h-10 rounded-xl bg-tui-accent/5 grid place-items-center text-tui-accent shrink-0"
+        >
+          <TIcon name="hanger" :size="20" />
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-sm leading-5 font-semibold text-tui-ink">New design</span>
+          <span class="tui-cap block">Add a piece to one of your catalogs</span>
+        </span>
+        <TIcon name="chevron-right" :size="16" class="text-tui-mute shrink-0" />
       </button>
     </div>
-  </AppBottomSheet>
-
-  <!-- Skeletons match the real geometry of the active tab: edge-to-edge
-       CatalogCard rows vs the 2-col design-card grid. -->
-  <section v-if="loading && tab === 'catalogs'" class="py-2 bg-white">
-    <article v-for="i in 3" :key="`skc-${i}`" class="px-5 py-3.5 border-b border-line/50">
-      <div class="flex items-center gap-3">
-        <AppSkeleton w="w-14" h="h-14" rounded="lg" />
-        <div class="flex-1">
-          <AppSkeleton w="w-1/2" h="h-3.5" />
-          <AppSkeleton w="w-1/3" h="h-2.5" class="mt-1.5" />
-        </div>
-        <AppSkeleton w="w-14" h="h-4" rounded="md" />
-      </div>
-    </article>
-  </section>
-  <section v-else-if="loading" class="px-5 py-4 bg-white grid grid-cols-2 gap-3">
-    <DesignCardSkeleton v-for="i in 4" :key="`skd-${i}`" class="!w-full !h-auto aspect-[4/5]" />
-  </section>
-
-  <!-- Catalogs -->
-  <section v-else-if="tab === 'catalogs'" class="py-2 bg-white">
-    <AppEmptyState
-      v-if="!myCatalogs.length"
-      icon="generic"
-      title="No catalogs yet"
-      body="Create one to bundle related designs."
-      pad="sm"
-    >
-      <AppButton variant="primary" :block="false" @click="showCreate = true">
-        Create a catalog
-      </AppButton>
-    </AppEmptyState>
-    <CatalogCard
-      v-for="c in myCatalogs"
-      :key="c.id"
-      :catalog="c"
-      class="cursor-pointer"
-      @click="router.push(`/tailor/listings/catalogs/${c.id}/edit`)"
-    />
-  </section>
-
-  <!-- Designs -->
-  <section v-else class="px-5 py-4 bg-white">
-    <AppEmptyState
-      v-if="!myDesigns.length"
-      icon="generic"
-      title="No designs yet"
-      body="Publish a design so Clients can find and request your work."
-      pad="sm"
-    >
-      <AppButton variant="primary" :block="false" @click="showCreate = true">
-        Add a design
-      </AppButton>
-    </AppEmptyState>
-    <!-- Same DesignCard the client grids use (search, profile recommended),
-         so a tailor's listings look exactly like what clients browse. -->
-    <div v-else class="grid grid-cols-2 gap-3">
-      <div
-        v-for="d in myDesigns"
-        :key="d.id"
-        class="cursor-pointer"
-        @click="router.push(`/tailor/listings/designs/${d.id}/edit`)"
-      >
-        <DesignCard :design="d" :show-heart="false" class="!w-full !h-auto aspect-[4/5]" />
-      </div>
-    </div>
-  </section>
+  </TailorSheet>
 </template>
