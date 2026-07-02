@@ -83,6 +83,7 @@ function submit() {
     <section class="px-5 py-6 space-y-6 pb-8">
       <PhotoUploader
         v-model="cover"
+        tone="tui"
         :initial-refs="initialCover"
         :max="4"
         kind="design"

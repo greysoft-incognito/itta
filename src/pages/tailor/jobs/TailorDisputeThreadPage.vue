@@ -336,6 +336,7 @@ function goBack() {
     <section class="px-5 mt-6">
       <PhotoUploader
         v-model="openingPhotos"
+        tone="tui"
         :max="4"
         kind="dispute"
         label="Photos (optional)"
@@ -466,6 +467,7 @@ function goBack() {
       <PhotoUploader
         v-if="showPhotoUploader"
         v-model="replyPhotos"
+        tone="tui"
         :max="3"
         kind="dispute"
         label=""

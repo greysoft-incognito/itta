@@ -79,6 +79,7 @@ function save() {
 
     <PhotoUploader
       v-model="cover"
+      tone="tui"
       :max="4"
       kind="design"
       label="Cover & previews"

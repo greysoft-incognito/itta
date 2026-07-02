@@ -88,6 +88,7 @@ onError(({ error }) => {
   <section class="px-5 py-6 space-y-6 pb-8">
     <PhotoUploader
       v-model="photos"
+      tone="tui"
       :max="6"
       kind="design"
       label="Photos"

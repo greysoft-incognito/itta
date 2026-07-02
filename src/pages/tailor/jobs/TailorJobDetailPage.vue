@@ -374,6 +374,7 @@ const daysLeftText = computed(() => {
       <div class="mt-4">
         <PhotoUploader
           v-model="photoInput"
+          tone="tui"
           :max="4"
           kind="milestone"
           label="Photos (optional)"

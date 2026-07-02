@@ -25,8 +25,15 @@ interface Props {
   initialRefs?: { id?: string; url: string }[];
   /** Media spec to enforce (aspect, min dimensions, output quality). Defaults to 'design'. */
   kind?: MediaKind;
+  /**
+   * Visual tone. 'client' (default) keeps the original navy/gold/warm skin;
+   * 'tui' renders the tailor-side indigo/slate language. Additive so the
+   * upload/crop logic stays single-source — same pattern as AppAvatar's
+   * tui tone.
+   */
+  tone?: 'client' | 'tui';
 }
-const props = withDefaults(defineProps<Props>(), { max: 4, kind: 'design' });
+const props = withDefaults(defineProps<Props>(), { max: 4, kind: 'design', tone: 'client' });
 const emit = defineEmits<{
   'update:modelValue': [v: string[]];
   // Aligned media references for callers that submit ids (e.g. review photos).
@@ -118,51 +125,70 @@ function openPicker() {
 }
 
 const tileAspect = computed(() => ({ aspectRatio: String(spec.value.aspect) }));
+
+// Tone → class map. The 'client' strings are the original skin, verbatim.
+const c = computed(() =>
+  props.tone === 'tui'
+    ? {
+        label: 'text-xs leading-4 font-medium text-tui-body mb-2 flex items-center justify-between',
+        counter: 'text-tui-mute font-medium tabular-nums',
+        tile: 'relative rounded-[12px] overflow-hidden bg-tui-panel',
+        remove:
+          'absolute top-1 right-1 w-6 h-6 rounded-full bg-tui-ink/80 text-white grid place-items-center text-xs hover:bg-tui-err transition-colors',
+        uploadingTile: 'rounded-[12px] bg-tui-panel grid place-items-center',
+        spinner:
+          'w-5 h-5 rounded-full border-2 border-tui-accent border-t-transparent animate-spin',
+        addTile:
+          'rounded-[12px] border-2 border-dashed border-tui-line bg-white grid place-items-center hover:border-tui-accent hover:bg-tui-accent/5 transition-colors',
+        addIcon: 'w-5 h-5 stroke-current text-tui-mute fill-none mx-auto',
+        addText: 'text-[10px] text-tui-mute mt-1',
+        error: 'text-[10px] text-tui-err mt-1.5',
+        hint: 'text-[10px] text-tui-mute mt-1.5',
+      }
+    : {
+        label: 'text-xs font-bold text-ink-2 mb-2 flex items-center justify-between',
+        counter: 'text-ink-3 font-semibold',
+        tile: 'relative rounded-[12px] overflow-hidden bg-warm',
+        remove:
+          'absolute top-1 right-1 w-6 h-6 rounded-full bg-navy-1/80 text-white grid place-items-center text-xs hover:bg-coral transition-colors',
+        uploadingTile: 'rounded-[12px] bg-warm grid place-items-center',
+        spinner: 'w-5 h-5 rounded-full border-2 border-gold border-t-transparent animate-spin',
+        addTile:
+          'rounded-[12px] border-2 border-dashed border-line bg-white grid place-items-center hover:border-gold hover:bg-gold-light/30 transition-colors',
+        addIcon: 'w-5 h-5 stroke-ink-3 fill-none mx-auto',
+        addText: 'text-[10px] text-ink-3 mt-1',
+        error: 'text-[10px] text-coral mt-1.5',
+        hint: 'text-[10px] text-ink-3 mt-1.5',
+      },
+);
 </script>
 
 <template>
   <div>
-    <div v-if="label" class="text-xs font-bold text-ink-2 mb-2 flex items-center justify-between">
+    <div v-if="label" :class="c.label">
       <span>{{ label }}</span>
-      <span class="text-ink-3 font-semibold">{{ modelValue.length }}/{{ max }}</span>
+      <span :class="c.counter">{{ modelValue.length }}/{{ max }}</span>
     </div>
     <div class="grid grid-cols-4 gap-2">
-      <div
-        v-for="(src, i) in modelValue"
-        :key="i"
-        class="relative rounded-[12px] overflow-hidden bg-warm"
-        :style="tileAspect"
-      >
+      <div v-for="(src, i) in modelValue" :key="i" :class="c.tile" :style="tileAspect">
         <img :src="src" alt="" class="w-full h-full object-cover" />
-        <button
-          type="button"
-          class="absolute top-1 right-1 w-6 h-6 rounded-full bg-navy-1/80 text-white grid place-items-center text-xs hover:bg-coral transition-colors"
-          aria-label="Remove"
-          @click="removeAt(i)"
-        >
-          ×
-        </button>
+        <button type="button" :class="c.remove" aria-label="Remove" @click="removeAt(i)">×</button>
       </div>
       <!-- Per-file uploading placeholders. -->
-      <div
-        v-for="n in uploading"
-        :key="`up-${n}`"
-        class="rounded-[12px] bg-warm grid place-items-center"
-        :style="tileAspect"
-      >
-        <span class="w-5 h-5 rounded-full border-2 border-gold border-t-transparent animate-spin" />
+      <div v-for="n in uploading" :key="`up-${n}`" :class="c.uploadingTile" :style="tileAspect">
+        <span :class="c.spinner" />
       </div>
       <button
         v-if="modelValue.length + uploading < max"
         type="button"
-        class="rounded-[12px] border-2 border-dashed border-line bg-white grid place-items-center hover:border-gold hover:bg-gold-light/30 transition-colors"
+        :class="c.addTile"
         :style="tileAspect"
         @click="openPicker"
       >
         <div class="text-center">
           <svg
             viewBox="0 0 24 24"
-            class="w-5 h-5 stroke-ink-3 fill-none mx-auto"
+            :class="c.addIcon"
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -170,12 +196,12 @@ const tileAspect = computed(() => ({ aspectRatio: String(spec.value.aspect) }));
             <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
             <circle cx="12" cy="13" r="4" />
           </svg>
-          <div class="text-[10px] text-ink-3 mt-1">Add</div>
+          <div :class="c.addText">Add</div>
         </div>
       </button>
     </div>
-    <p v-if="error" class="text-[10px] text-coral mt-1.5">{{ error }}</p>
-    <p v-else-if="effectiveHint" class="text-[10px] text-ink-3 mt-1.5">{{ effectiveHint }}</p>
+    <p v-if="error" :class="c.error">{{ error }}</p>
+    <p v-else-if="effectiveHint" :class="c.hint">{{ effectiveHint }}</p>
     <input
       ref="fileInput"
       type="file"
