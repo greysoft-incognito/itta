@@ -47,31 +47,64 @@ const SEGMENTER_MODEL_URL =
 let poseLandmarker: PoseLandmarker | null = null;
 let imageSegmenter: ImageSegmenter | null = null;
 let initPromise: Promise<void> | null = null;
+// FilesetResolver result cached so we don't refetch the WASM bundle
+// on each rebuild. Tasks-Vision allows constructing multiple tasks
+// against the same fileset.
+let cachedFileset: Awaited<ReturnType<typeof FilesetResolver.forVisionTasks>> | null = null;
+
+async function createPoseLandmarker(): Promise<PoseLandmarker> {
+  if (!cachedFileset) cachedFileset = await FilesetResolver.forVisionTasks(VISION_WASM_PATH);
+  return PoseLandmarker.createFromOptions(cachedFileset, {
+    baseOptions: { modelAssetPath: POSE_MODEL_URL, delegate: 'GPU' },
+    runningMode: 'IMAGE',
+    numPoses: 1,
+  });
+}
+
+async function createImageSegmenter(): Promise<ImageSegmenter> {
+  if (!cachedFileset) cachedFileset = await FilesetResolver.forVisionTasks(VISION_WASM_PATH);
+  return ImageSegmenter.createFromOptions(cachedFileset, {
+    baseOptions: { modelAssetPath: SEGMENTER_MODEL_URL, delegate: 'GPU' },
+    runningMode: 'IMAGE',
+    outputCategoryMask: true,
+    outputConfidenceMasks: false,
+  });
+}
 
 async function init(): Promise<void> {
   if (initPromise) return initPromise;
   initPromise = (async () => {
-    const fileset = await FilesetResolver.forVisionTasks(VISION_WASM_PATH);
-    // Prefer GPU delegate; MediaPipe falls back to CPU automatically if
-    // the runtime can't honour it.
     [poseLandmarker, imageSegmenter] = await Promise.all([
-      PoseLandmarker.createFromOptions(fileset, {
-        baseOptions: { modelAssetPath: POSE_MODEL_URL, delegate: 'GPU' },
-        runningMode: 'IMAGE',
-        numPoses: 1,
-      }),
-      ImageSegmenter.createFromOptions(fileset, {
-        baseOptions: {
-          modelAssetPath: SEGMENTER_MODEL_URL,
-          delegate: 'GPU',
-        },
-        runningMode: 'IMAGE',
-        outputCategoryMask: true,
-        outputConfidenceMasks: false,
-      }),
+      createPoseLandmarker(),
+      createImageSegmenter(),
     ]);
   })();
   return initPromise;
+}
+
+/**
+ * Run a MediaPipe task; if it throws (typically a GPU delegate
+ * texture-binding error when the second call hits a differently-
+ * sized image), tear down the singleton and recreate it before
+ * retrying once. After that we propagate the failure.
+ */
+async function runWithRecovery<T>(
+  taskName: 'pose' | 'segmenter',
+  fn: () => T,
+): Promise<T> {
+  try {
+    return fn();
+  } catch (err) {
+    console.warn(`[mediapipe] ${taskName} failed, recreating task and retrying`, err);
+    if (taskName === 'pose') {
+      poseLandmarker?.close();
+      poseLandmarker = await createPoseLandmarker();
+    } else {
+      imageSegmenter?.close();
+      imageSegmenter = await createImageSegmenter();
+    }
+    return fn();
+  }
 }
 
 async function decodeImage(input: EstimatorInput): Promise<ImageBitmap> {
@@ -574,8 +607,16 @@ export function createMediaPipeProvider(): MeasurementProvider {
 
       try {
         // Step 1: segmentation first — fast, and lets the UI flip on
-        // the chromakey overlay before pose finishes.
-        const segResult: ImageSegmenterResult = imageSegmenter!.segment(bitmap);
+        // the chromakey overlay before pose finishes. Wrapped in
+        // runWithRecovery because the MediaPipe GPU delegate can
+        // throw on the second call if the new bitmap's dimensions
+        // differ from the previous one (stale internal texture
+        // binding). The wrapper retries once after recreating the
+        // task; transparent to the caller.
+        const segResult: ImageSegmenterResult = await runWithRecovery(
+          'segmenter',
+          () => imageSegmenter!.segment(bitmap),
+        );
         const categoryMask = segResult.categoryMask;
         let mask: Uint8Array | null = null;
         let maskDataUrl: string | undefined;
@@ -603,8 +644,14 @@ export function createMediaPipeProvider(): MeasurementProvider {
           await new Promise((r) => setTimeout(r, SCAN_PACE_MS.afterSegment));
         }
 
-        // Step 2: pose landmarks.
-        const pose: PoseLandmarkerResult = poseLandmarker!.detect(bitmap);
+        // Step 2: pose landmarks. Same recovery wrapper as the
+        // segmenter — landmarker is just as susceptible to the
+        // GPU-texture-binding crash on re-use against a new image
+        // size.
+        const pose: PoseLandmarkerResult = await runWithRecovery(
+          'pose',
+          () => poseLandmarker!.detect(bitmap),
+        );
         onProgress?.({ stage: 'pose-done' });
         // Hold so the "Measuring" stage gets its own beat before
         // measurements-done fires.

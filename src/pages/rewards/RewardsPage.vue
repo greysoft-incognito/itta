@@ -3,7 +3,8 @@
 // grouped by cadence. Lives under SharedLayout so both roles see their own ladder.
 import { computed, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
-import HeroShell from '@/components/layout/HeroShell.vue';
+import BackButton from '@/components/layout/BackButton.vue';
+import HeroDecor from '@/components/layout/HeroDecor.vue';
 import CoinChip from '@/components/gamification/CoinChip.vue';
 import StreakFlame from '@/components/gamification/StreakFlame.vue';
 import TierBadge from '@/components/gamification/TierBadge.vue';
@@ -53,65 +54,98 @@ function homePath(): string {
 
 <template>
   <main v-if="game.profile && game.tierDef && game.tierProgressInfo">
-    <HeroShell
-      title="Rewards"
-      :back-fallback="homePath()"
-      gradient="linear-gradient(160deg, #0d1b2a, #1b2d45 55%, #2e4057)"
-      decor-tone="mixed"
+    <!-- Sticky header. Sits transparent over the hero gradient and
+         the same icons stay white because the page below also opens
+         on a navy-to-white fade — no scroll-flip needed. -->
+    <header
+      class="sticky top-0 z-40 px-5 pb-3 flex items-center justify-between text-white"
+      style="padding-top: max(0.875rem, env(safe-area-inset-top))"
     >
-      <!-- Big tier centerpiece -->
-      <div class="flex flex-col items-center pb-1">
-        <TierBadge :tier="game.tierDef" size="lg" glow />
-        <div class="font-display text-2xl font-bold mt-2">{{ game.tierDef.label }}</div>
-        <div v-if="game.tierProgressInfo.next" class="text-xs text-white/60 mt-1">
-          {{ game.tierProgressInfo.xpPct }}% to
-          <span class="font-bold text-gold">{{ game.tierProgressInfo.next.label }}</span>
-        </div>
-        <div v-else class="text-xs font-bold text-teal-light mt-1">Max tier ✦</div>
-        <div
-          v-if="game.tierProgressInfo.blockingGate"
-          class="mt-2.5 text-[11px] font-semibold text-coral bg-coral/10 border border-coral/30 rounded-md px-2.5 py-1"
-        >
-          ⚠ Gate to next tier: {{ game.tierProgressInfo.blockingGate }}
-        </div>
-      </div>
+      <BackButton :fallback="homePath()" tone="dark" />
+      <h1 class="text-base font-bold">Rewards</h1>
+      <span class="w-9 h-9" />
+    </header>
 
-      <!-- XP bar -->
-      <div class="mt-4 max-w-xs mx-auto">
-        <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+    <!-- Hero. Vertical gradient that fades from deep navy at the top
+         through mid-navy into pure white at the bottom, so the hero
+         dissolves into the page surface rather than ending in a hard
+         seam. A soft radial glow centred under the tier badge adds
+         premium depth; doodles stay overlaid. Pull the header up
+         behind the hero so the gradient flows under it. -->
+    <section
+      class="reward-hero relative overflow-hidden text-white px-5 pb-10 pt-2"
+      style="
+        margin-top: calc(-1 * (max(0.875rem, env(safe-area-inset-top)) + 3rem));
+        padding-top: calc(max(0.875rem, env(safe-area-inset-top)) + 3.5rem);
+      "
+    >
+      <HeroDecor tone="mixed" />
+      <!-- Soft gold glow ring under the tier badge — gives the
+           centerpiece a sense of weight + warmth. -->
+      <div class="reward-hero-glow" aria-hidden="true" />
+
+      <div class="relative z-10">
+        <!-- Big tier centerpiece -->
+        <div class="flex flex-col items-center pb-1">
+          <TierBadge :tier="game.tierDef" size="lg" glow />
+          <div class="font-display text-2xl font-bold mt-2">{{ game.tierDef.label }}</div>
+          <div v-if="game.tierProgressInfo.next" class="text-xs text-white/60 mt-1">
+            {{ game.tierProgressInfo.xpPct }}% to
+            <span class="font-bold text-gold">{{ game.tierProgressInfo.next.label }}</span>
+          </div>
+          <div v-else class="text-xs font-bold text-teal-light mt-1">Max tier ✦</div>
           <div
-            class="h-full bg-gold transition-[width] duration-700 ease-out"
-            :style="{ width: `${game.tierProgressInfo.xpPct}%` }"
-          />
-        </div>
-        <div class="flex justify-between text-[10px] text-white/50 mt-1 tabular-nums">
-          <span>{{ game.xp }} XP</span>
-          <span v-if="game.tierProgressInfo.next"
-            >→ {{ game.tierProgressInfo.next.xpFloor }} XP</span
+            v-if="game.tierProgressInfo.blockingGate"
+            class="mt-2.5 text-[11px] font-semibold text-coral bg-coral/10 border border-coral/30 rounded-md px-2.5 py-1"
           >
+            ⚠ Gate to next tier: {{ game.tierProgressInfo.blockingGate }}
+          </div>
         </div>
-      </div>
 
-      <!-- Coin + streak chips -->
-      <div class="mt-5 grid grid-cols-2 gap-2">
-        <div
-          class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-3 flex items-center gap-2"
-        >
-          <CoinChip tone="dark" />
-          <span class="text-[10px] text-white/55 font-bold tracking-wider ml-auto">COINS</span>
+        <!-- XP bar -->
+        <div class="mt-4 max-w-xs mx-auto">
+          <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div
+              class="h-full bg-gold transition-[width] duration-700 ease-out"
+              :style="{ width: `${game.tierProgressInfo.xpPct}%` }"
+            />
+          </div>
+          <div class="flex justify-between text-[10px] text-white/50 mt-1 tabular-nums">
+            <span>{{ game.xp }} XP</span>
+            <span v-if="game.tierProgressInfo.next">
+              → {{ game.tierProgressInfo.next.xpFloor }} XP
+            </span>
+          </div>
         </div>
-        <div
-          class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-3 flex items-center gap-2"
-        >
-          <StreakFlame
-            :days="game.streak?.current ?? 0"
-            :freezes="game.streak?.freezes ?? 0"
-            tone="dark"
-          />
-          <span class="text-[10px] text-white/55 font-bold tracking-wider ml-auto">STREAK</span>
+
+        <!-- Coin + streak chips. Surface drops from glass-on-navy to
+             white card once the gradient fades — but here we stay
+             inside the navy portion so the glass treatment still
+             reads. -->
+        <div class="mt-5 grid grid-cols-2 gap-2">
+          <div
+            class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-3 flex items-center gap-2"
+          >
+            <CoinChip tone="dark" />
+            <span class="text-[10px] text-white/55 font-bold tracking-wider ml-auto">
+              COINS
+            </span>
+          </div>
+          <div
+            class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-3 flex items-center gap-2"
+          >
+            <StreakFlame
+              :days="game.streak?.current ?? 0"
+              :freezes="game.streak?.freezes ?? 0"
+              tone="dark"
+            />
+            <span class="text-[10px] text-white/55 font-bold tracking-wider ml-auto">
+              STREAK
+            </span>
+          </div>
         </div>
       </div>
-    </HeroShell>
+    </section>
 
     <!-- Spend + Invite shortcuts -->
     <section class="px-5 pt-4 grid grid-cols-2 gap-2 bg-white">
@@ -212,3 +246,42 @@ function homePath(): string {
 
   <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Loading rewards…</main>
 </template>
+
+<style scoped>
+/* Vertical gradient that dissolves the hero into the page surface.
+   Top: deep navy. Middle: mid-navy with a touch of warmth. Bottom:
+   pure white — same colour as the sections below — so the seam
+   between hero and content disappears. No hard edge, no banner
+   shadow; fluid + slick. */
+.reward-hero {
+  background:
+    linear-gradient(
+      180deg,
+      #0a1626 0%,
+      #122236 28%,
+      #1a3052 58%,
+      rgba(28, 53, 88, 0.5) 82%,
+      #ffffff 100%
+    );
+}
+
+/* Centre glow under the tier badge. Big, soft, gold-tinted —
+   gives the centerpiece weight without painting a halo on the
+   tier badge itself (the badge handles its own glow). */
+.reward-hero-glow {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  width: 320px;
+  height: 320px;
+  transform: translate(-50%, -10%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 213, 138, 0.22) 0%,
+    rgba(255, 213, 138, 0.08) 35%,
+    rgba(255, 213, 138, 0) 65%
+  );
+  pointer-events: none;
+  filter: blur(2px);
+}
+</style>

@@ -22,7 +22,7 @@ defineOptions({ name: 'MeasurementScanFlow' });
 // look). Flip the constant to switch between them; both branches live
 // in the template and styles below so we can A/B them without losing
 // either implementation.
-const SCAN_EFFECT: 'soft' | 'hud' = 'soft';
+const SCAN_EFFECT: 'soft' | 'hud' = 'hud';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
@@ -131,6 +131,18 @@ function onFile(e: Event) {
   if (imageUrl.value) URL.revokeObjectURL(imageUrl.value);
   imageFile.value = file;
   imageUrl.value = URL.createObjectURL(file);
+  // Picking a new image after a completed scan must wipe the old
+  // estimate + mask state. Without this, the results panel kept
+  // showing the previous estimate and the bottom CTA still read
+  // "Use these N values" — tapping it ran applyAndExit() (saving
+  // the STALE estimate) and closed the modal, which read to users
+  // as "scanning a new photo closes the interface".
+  estimate.value = null;
+  maskDataUrl.value = null;
+  edgeMaskDataUrl.value = null;
+  scanStatus.value = 'idle';
+  progressPct.value = 0;
+  estimateError.value = null;
   // Reset the input so picking the same file twice still fires.
   input.value = '';
 }
@@ -263,6 +275,7 @@ async function runEstimate() {
     );
     if (!Object.keys(result.measurements).length) {
       estimateError.value = "We couldn't pick out a full body in that photo. Try again with a plainer background.";
+      ui.toast(estimateError.value, 'error');
       progressPct.value = 0;
       scanStatus.value = 'idle';
       estimating.value = false;
@@ -287,10 +300,16 @@ async function runEstimate() {
     // happening now, so the device has the headroom.
     estimate.value = result;
   } catch (err) {
+    // Log the actual stack — without this we were swallowing the
+    // underlying failure (e.g. MediaPipe throwing on re-use of the
+    // segmenter against a differently-sized bitmap) and only
+    // showing a generic toast.
+    console.error('[scan-flow] runEstimate failed', err);
     estimateError.value =
       err instanceof Error && err.message
         ? err.message
         : 'Estimation failed. Check the photo or skip back to manual entry.';
+    ui.toast(estimateError.value, 'error');
     progressPct.value = 0;
     scanStatus.value = 'idle';
     estimating.value = false;
@@ -419,16 +438,32 @@ function onCta() {
   }
 }
 
-// Cleanup: photo + object URL never persist beyond the flow.
-onBeforeUnmount(() => {
-  resetScanFlow();
-});
 // Whenever ui.scanOpen flips false (whether via the X close, the
 // success path, or programmatically from elsewhere), wipe all
 // session state so the next open lands clean. Covers the case the
 // previous onDeactivated hook used to handle when this was a route.
 watch(scanOpen, (next) => {
   if (!next) resetScanFlow();
+});
+
+// Lock the underlying page from scrolling while the modal is open.
+// Without this, momentum scrolls inside the modal sometimes bleed
+// through to the host page once the modal's own scroll container
+// hits an edge — reads as "the page behind the modal is moving",
+// which is glitchy. Same pattern as NotificationsDrawer +
+// SearchDrawer use. Restored to '' on close so any other lock
+// owner (e.g. a drawer opened after) isn't trampled.
+watch(scanOpen, (next) => {
+  if (typeof document === 'undefined') return;
+  document.documentElement.style.overflow = next ? 'hidden' : '';
+});
+
+// Cleanup: photo + object URL never persist beyond the flow, and
+// restore the body scroll lock in case the component unmounts
+// while still flagged open (HMR / nav race).
+onBeforeUnmount(() => {
+  resetScanFlow();
+  if (typeof document !== 'undefined') document.documentElement.style.overflow = '';
 });
 </script>
 
@@ -771,11 +806,13 @@ watch(scanOpen, (next) => {
             </div>
           </Transition>
 
-          <!-- Soft variant. Warm-gold ambient wash that gently breathes
-               across the silhouette, with a wide, blurred shimmer band
-               drifting diagonally. No grid, no corners, no hard
-               scan-line — fluid + calm, reads as "we're looking at
-               you" without the surveillance-camera feel. -->
+          <!-- Soft variant. A single warm-gold glow that stays put
+               over the silhouette and gently breathes — no slide,
+               no grid, no scan-line. A subtle inner highlight
+               breathes on a counter-rhythm so the motion reads as
+               living rather than mechanical, but neither layer
+               travels. Reads as "we're looking at you" through
+               quiet presence, not motion. -->
           <Transition v-else name="scan-overlay-fade">
             <div
               v-if="estimating"
@@ -792,21 +829,19 @@ watch(scanOpen, (next) => {
                 "
               >
                 <div class="scan-soft-wash" />
-                <div class="scan-soft-ribbon" />
+                <div class="scan-soft-core" />
               </div>
             </div>
           </Transition>
 
-          <!-- Persistent subject highlight — EDGE ONLY, no body fill.
-               Two layers:
-                 1. Thin static cyan outline via feMorphology +
-                    feComposite (dilate by 1px, subtract original →
-                    edge band, recolour cyan, soft blur).
-                 2. A bright sweep that circles the body: a conic
-                    gradient with one bright arc, masked to the
-                    silhouette, then rotated. The arc appears to
-                    travel around the body's perimeter while the static
-                    outline stays put. -->
+          <!-- Persistent subject highlight — EDGE ONLY, static.
+               A thin cyan outline along the silhouette via SVG
+               feMorphology + feComposite (dilate by 1px, subtract
+               original → edge band, recolour cyan). No rotating
+               sweep — that was a per-frame conic-gradient + mask +
+               drop-shadow composite that pinned the GPU on mobile
+               after the scan finished. The static outline alone
+               already reads as "we locked on" without the lag. -->
           <Transition name="scan-highlight-fade">
             <div
               v-if="estimate && maskDataUrl"
@@ -834,21 +869,6 @@ watch(scanOpen, (next) => {
                   filter="url(#scan-edge-filter)"
                 />
               </svg>
-              <!-- Rotating sweep. Outer div is masked to the edge band
-                   only (a thin ring along the outline) so the bright
-                   arc reads as a point traveling around the perimeter,
-                   not a wedge spreading from the center. Falls back to
-                   the full silhouette mask if the provider didn't emit
-                   an edge-only one. -->
-              <div
-                v-if="edgeMaskDataUrl || maskDataUrl"
-                class="absolute inset-0 scan-highlight-sweep overflow-hidden"
-                :style="{
-                  '--scan-mask': `url(${edgeMaskDataUrl ?? maskDataUrl})`,
-                }"
-              >
-                <div class="scan-highlight-sector" />
-              </div>
             </div>
           </Transition>
 
@@ -884,7 +904,7 @@ watch(scanOpen, (next) => {
              land at 100% and turn green before the canvas shrinks). -->
         <div v-if="estimating || estimate" class="grid gap-2">
           <div class="flex items-center justify-between text-[11px]">
-            <span class="font-bold tracking-wider uppercase text-ink-2">
+            <span class="font-bold text-ink-2">
               {{ statusLabel }}
             </span>
             <span class="text-ink-3 font-bold tabular-nums">{{ progressPct }}%</span>
@@ -915,11 +935,54 @@ watch(scanOpen, (next) => {
           <span>• Fitted clothing, plain background, good light</span>
         </div>
 
+        <!-- Scan failed. Bold red card with an icon and a retry CTA,
+             so the user sees an unmistakable "something went wrong,
+             here's what to do" instead of a quiet footnote that
+             could be mistaken for a tip. -->
         <div
           v-if="estimateError"
-          class="bg-coral/10 border border-coral/30 rounded-btn px-4 py-3 text-[12px] text-coral leading-relaxed"
+          class="bg-red-50 border border-red-200 rounded-card px-4 py-3.5 grid gap-3"
+          role="alert"
         >
-          {{ estimateError }}
+          <div class="flex items-start gap-2.5">
+            <svg
+              viewBox="0 0 24 24"
+              class="w-5 h-5 fill-none stroke-red-600 mt-0.5 shrink-0"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <div class="flex-1 min-w-0">
+              <p class="text-[13px] font-bold text-red-700">Scan failed</p>
+              <p class="text-[12px] text-red-700/90 mt-1 leading-snug">
+                {{ estimateError }}
+              </p>
+            </div>
+          </div>
+          <div class="flex gap-2 pl-7">
+            <button
+              type="button"
+              class="text-[12px] font-bold text-red-700 hover:text-red-800 transition-colors underline underline-offset-2"
+              @click="
+                estimateError = null;
+                if (imageFile) void runEstimate();
+              "
+            >
+              Try again
+            </button>
+            <button
+              type="button"
+              class="text-[12px] font-bold text-ink-3 hover:text-ink-2 transition-colors underline underline-offset-2"
+              @click="pickFile"
+            >
+              Use a different photo
+            </button>
+          </div>
         </div>
 
         <!-- Result list. Drops in below the shrunk canvas via Vue
@@ -1091,7 +1154,7 @@ watch(scanOpen, (next) => {
           </button>
           <button
             type="button"
-            class="flex-1 py-3 rounded-full text-sm font-bold text-white bg-coral hover:bg-coral/90 transition-colors"
+            class="flex-1 py-3 rounded-full text-sm font-bold text-white bg-red-600 hover:bg-red-700 transition-colors"
             @click="confirmLeave"
           >
             Discard scan
@@ -1131,10 +1194,25 @@ watch(scanOpen, (next) => {
    `.is-complete` class set by Vue when `estimate` is truthy. */
 .scan-canvas {
   transition: transform 520ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  /* iOS treats taps on a non-interactive `<img>` as a double-tap-
+     zoom gesture by default — which made the canvas appear to
+     "zoom out" after the result-drop animation. Disable that
+     intent on the whole canvas. */
+  touch-action: manipulation;
+  -webkit-user-select: none;
+          user-select: none;
 }
 .scan-canvas-img {
   max-height: 60vh;
   transition: max-height 520ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  /* The image is purely decorative on this surface — no zoom, no
+     pan, no save-image menu. Killing pointer events on it stops
+     iOS from intercepting taps as a long-press / zoom intent and
+     lets the buttons above it (the swap-photo overlay, the X)
+     stay tappable. */
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
 }
 .scan-canvas.is-complete .scan-canvas-img {
   max-height: 220px;
@@ -1185,6 +1263,13 @@ watch(scanOpen, (next) => {
 .scan-overlay {
   background: linear-gradient(180deg, rgba(0, 229, 255, 0.1), rgba(0, 229, 255, 0));
   mix-blend-mode: screen;
+  /* Containment context so inner animations can size against the
+     overlay's actual height via `cqh`. Lets .scan-line sweep with
+     `transform: translateY(calc(100cqh - 2.5px))` instead of
+     animating `top`, which kept repainting a huge box-shadow on
+     every frame. cqh is supported in Chrome 105+ / Safari 16+ /
+     Firefox 110+ — safe across the user base. */
+  container-type: size;
 }
 
 /* While a mask is available, clip the inner layers to the person
@@ -1231,55 +1316,13 @@ watch(scanOpen, (next) => {
   opacity: 0;
 }
 
-/* Persistent subject highlight — EDGE ONLY + rotating sweep.
-   Outer wrapper adds a soft outer halo (drop-shadow on the visible
-   cyan pixels). The static SVG below paints the thin edge band; the
-   second layer (.scan-highlight-sweep) holds a rotating conic that
-   sends a bright arc circling the silhouette so the lock-on reads
-   as continuously active rather than a static outline. */
-.scan-highlight {
-  filter:
-    drop-shadow(0 0 3px rgba(0, 229, 255, 0.7))
-    drop-shadow(0 0 8px rgba(0, 229, 255, 0.35));
-}
-
-.scan-highlight-sweep {
-  -webkit-mask-image: var(--scan-mask, none);
-          mask-image: var(--scan-mask, none);
-  -webkit-mask-repeat: no-repeat;
-          mask-repeat: no-repeat;
-  -webkit-mask-size: 100% 100%;
-          mask-size: 100% 100%;
-  mix-blend-mode: screen;
-}
-
-/* The sector is larger than its parent so the rotation never reveals
-   its bounding edges. The conic gradient has a single bright arc on
-   an otherwise transparent dial; rotating the element drives the arc
-   around the silhouette. Colour is red on purpose (debug) — the
-   static cyan edge underneath was eating the cyan sweep, making the
-   motion invisible. Once we confirm it's running, swap back to a
-   brand-friendly tone or keep this if it reads well. */
-.scan-highlight-sector {
-  position: absolute;
-  inset: -50%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 240deg,
-    rgba(255, 70, 80, 0.6) 280deg,
-    rgba(255, 255, 255, 1) 320deg,
-    rgba(255, 70, 80, 0.6) 340deg,
-    transparent 360deg
-  );
-  animation: scan-highlight-rotate 2.4s linear infinite;
-  transform-origin: 50% 50%;
-}
-@keyframes scan-highlight-rotate {
-  to {
-    transform: rotate(360deg);
-  }
-}
+/* Persistent subject highlight — EDGE ONLY, static.
+   The SVG inside paints the thin cyan edge band via feMorphology
+   + feComposite. No drop-shadow filter on this wrapper (mobile
+   GPUs were re-blurring the filter every frame even though the
+   element itself doesn't animate), no rotating conic sweep, no
+   mix-blend-mode. Just the static outline — reads as "locked on"
+   without the per-frame composite cost. */
 .scan-highlight-fade-enter-active {
   transition: opacity 420ms ease-out;
 }
@@ -1298,7 +1341,12 @@ watch(scanOpen, (next) => {
     linear-gradient(rgba(0, 229, 255, 0.32) 1px, transparent 1px),
     linear-gradient(90deg, rgba(0, 229, 255, 0.32) 1px, transparent 1px);
   background-size: 32px 32px;
-  mix-blend-mode: screen;
+  /* Parent `.scan-overlay` already has mix-blend-mode: screen, so
+     each inner layer doesn't need its own blend pass — that was
+     stacking three separate compositing operations per frame.
+     Dropping inner blends keeps the luminous wash from the parent
+     and removes the bottleneck that was dropping frames on mobile
+     once the mask-image also kicked in. */
   opacity: 0.6;
   animation: scan-grid-fade 2.4s ease-in-out infinite;
 }
@@ -1316,7 +1364,6 @@ watch(scanOpen, (next) => {
   );
   background-size: 100% 200%;
   background-repeat: no-repeat;
-  mix-blend-mode: screen;
   animation: scan-glow-sweep 2.4s ease-in-out infinite;
 }
 
@@ -1324,6 +1371,7 @@ watch(scanOpen, (next) => {
   position: absolute;
   left: 0;
   right: 0;
+  top: 0;
   height: 2.5px;
   background: linear-gradient(
     90deg,
@@ -1335,6 +1383,11 @@ watch(scanOpen, (next) => {
     0 0 22px rgba(0, 229, 255, 1),
     0 0 44px rgba(0, 229, 255, 0.8);
   animation: scan-line-sweep 2.4s ease-in-out infinite;
+  /* Transform is GPU-only — the line + its box-shadow get
+     rasterised to a layer once, then translated each frame. Was
+     `top` animation which forced the browser to repaint the giant
+     blur radius shadow on every frame. */
+  will-change: transform;
 }
 
 .scan-corner {
@@ -1347,15 +1400,40 @@ watch(scanOpen, (next) => {
   filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.95));
   animation: scan-corner-pulse 2.4s ease-in-out infinite;
 }
-.scan-corner--tl { top: 12px; left: 12px; border-top-width: 2px; border-left-width: 2px; }
-.scan-corner--tr { top: 12px; right: 12px; border-top-width: 2px; border-right-width: 2px; }
-.scan-corner--bl { bottom: 12px; left: 12px; border-bottom-width: 2px; border-left-width: 2px; }
-.scan-corner--br { bottom: 12px; right: 12px; border-bottom-width: 2px; border-right-width: 2px; }
+/* Each corner is an L of borders with the OUTSIDE corner rounded
+   so the two strokes meet on a curve instead of a sharp 90°. The
+   radius is chosen so the curve takes up roughly half the bracket
+   — small enough that the L still reads as a corner mark, big
+   enough to read as a deliberate soft arc. */
+.scan-corner--tl {
+  top: 12px; left: 12px;
+  border-top-width: 2px; border-left-width: 2px;
+  border-top-left-radius: 12px;
+}
+.scan-corner--tr {
+  top: 12px; right: 12px;
+  border-top-width: 2px; border-right-width: 2px;
+  border-top-right-radius: 12px;
+}
+.scan-corner--bl {
+  bottom: 12px; left: 12px;
+  border-bottom-width: 2px; border-left-width: 2px;
+  border-bottom-left-radius: 12px;
+}
+.scan-corner--br {
+  bottom: 12px; right: 12px;
+  border-bottom-width: 2px; border-right-width: 2px;
+  border-bottom-right-radius: 12px;
+}
 
 @keyframes scan-line-sweep {
-  0%   { top: 0%; }
-  50%  { top: calc(100% - 2px); }
-  100% { top: 0%; }
+  /* Sweep via translate against the parent's container height
+     (cqh) so the line stops at the actual bottom edge regardless
+     of how tall the image is. translate keeps the line + its
+     box-shadow on a GPU layer (no per-frame repaint). */
+  0%   { transform: translate3d(0, 0, 0); }
+  50%  { transform: translate3d(0, calc(100cqh - 2.5px), 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 @keyframes scan-glow-sweep {
   0%   { background-position: 0% 0%; }
@@ -1403,67 +1481,68 @@ watch(scanOpen, (next) => {
           mask-size: 100% 100%;
 }
 
-/* Ambient warm-wash that breathes in and out over ~4.5s. Radial
-   gradient sits centred on the silhouette and breathes by scaling +
-   opacity. Tones are warm gold + cream so it reads as light, not
-   tech. Screen blend so it adds light on top of the photo without
-   crushing skin tones. */
+/* Ambient warm-wash that breathes in and out over ~3.5s. Radial
+   gradient sits centred on the silhouette and breathes via
+   transform: scale + opacity. The softness comes from the
+   gradient stops themselves — no `filter: blur()`, because filter
+   blur + mask-image on the parent stalls the keyframe ticker on
+   most browsers (the masked subtree gets composited to a separate
+   layer and the blur recomputation skips frames). Pure transform
+   + opacity stay on the GPU and tick smoothly inside the mask. */
 .scan-soft-wash {
   position: absolute;
-  inset: 0;
+  inset: -10%;
   background: radial-gradient(
     ellipse at 50% 45%,
-    rgba(255, 224, 165, 0.55) 0%,
-    rgba(255, 200, 140, 0.32) 35%,
-    rgba(255, 200, 140, 0.10) 65%,
+    rgba(255, 224, 165, 0.7) 0%,
+    rgba(255, 210, 150, 0.45) 25%,
+    rgba(255, 200, 140, 0.18) 55%,
     rgba(255, 200, 140, 0) 100%
   );
   mix-blend-mode: screen;
-  animation: scan-soft-breathe 4.5s ease-in-out infinite;
-  filter: blur(2px);
+  animation: scan-soft-breathe 3.5s ease-in-out infinite;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
 }
 
-/* Diagonal shimmer ribbon. Wider and softer than the HUD scan-line:
-   a broad blurred band of warm cream-white that drifts across the
-   masked silhouette over ~5s. The band is the only motion the eye
-   tracks; everything else stays steady. */
-.scan-soft-ribbon {
+/* Inner cream highlight breathing on a counter-rhythm. Smaller +
+   brighter than the wash; sits on the body's upper torso so the
+   light reads as catching the chest. Same transform-+-opacity
+   recipe as the wash so it stays GPU-safe inside the mask. */
+.scan-soft-core {
   position: absolute;
-  inset: -25% -10%;
-  background: linear-gradient(
-    115deg,
-    transparent 0%,
-    transparent 35%,
-    rgba(255, 248, 230, 0.0) 42%,
-    rgba(255, 248, 230, 0.55) 50%,
-    rgba(255, 248, 230, 0.0) 58%,
-    transparent 65%,
-    transparent 100%
+  inset: 0;
+  background: radial-gradient(
+    ellipse 55% 40% at 50% 38%,
+    rgba(255, 252, 240, 0.55) 0%,
+    rgba(255, 240, 200, 0.25) 40%,
+    rgba(255, 240, 200, 0) 100%
   );
-  background-size: 220% 220%;
-  background-repeat: no-repeat;
   mix-blend-mode: screen;
-  filter: blur(8px);
-  animation: scan-soft-ribbon-drift 5s ease-in-out infinite;
+  animation: scan-soft-core-pulse 2.6s ease-in-out infinite;
+  transform-origin: 50% 40%;
+  will-change: transform, opacity;
 }
 
 @keyframes scan-soft-breathe {
   0%, 100% {
     opacity: 0.55;
-    transform: scale(1);
+    transform: scale(0.94);
   }
   50% {
-    opacity: 0.95;
-    transform: scale(1.04);
+    opacity: 1;
+    transform: scale(1.08);
   }
 }
 
-@keyframes scan-soft-ribbon-drift {
-  0% {
-    background-position: -10% 110%;
+@keyframes scan-soft-core-pulse {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(0.9);
   }
-  100% {
-    background-position: 110% -10%;
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
   }
 }
 </style>

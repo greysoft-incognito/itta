@@ -11,8 +11,8 @@
 // taps route to the kind-appropriate detail page (each has its own
 // lifecycle so we don't unify the detail).
 defineOptions({ name: 'OrdersPage' });
-import { computed, ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import { computed, ref, watch } from 'vue';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
@@ -37,6 +37,14 @@ import type {
 type Kind = 'tailoring' | 'shop' | 'rental';
 type TabKey = 'all' | Kind;
 
+/**
+ * Lifecycle bucket each row falls into. Used by the `?status=`
+ * URL filter (driven from the profile-page order strip). One row
+ * can only belong to one bucket so the filtered counts stay
+ * deterministic; mapping is per-kind in the row builders below.
+ */
+type Stage = 'in-progress' | 'delivered' | 'to-review' | 'disputed' | 'closed';
+
 interface OrderRow {
   id: string;
   /** Human-readable ID shown on the row + searched against. Tailoring +
@@ -53,6 +61,8 @@ interface OrderRow {
   price: number;
   createdAt: string;
   isActive: boolean;
+  /** Lifecycle bucket — see Stage type. */
+  stage: Stage;
   href: string;
   /** Sewing-progress milestones — tailoring rows only, drives the
    *  compact MilestoneTracker rendered below the row body so an
@@ -164,6 +174,37 @@ const RENTAL_ACTIVE = new Set<Rental['status']>([
   'overdue',
 ]);
 
+// Lifecycle-bucket mappers per kind. The profile-page "My orders"
+// strip routes to /client/orders?status=<key>, which filters the
+// list down to one of these buckets. A row falls into exactly one
+// bucket so the filtered counts add up cleanly.
+function tailoringStage(s: Order['status'], currentStage?: MilestoneStage): Stage {
+  if (s === 'disputed') return 'disputed';
+  if (s === 'cancelled') return 'closed';
+  if (s === 'completed') {
+    // `completed` covers both "just delivered, awaiting review" and
+    // "review submitted". Without a backend flag we can't tell them
+    // apart, so the completed bucket counts as both `delivered` and
+    // `to-review` — the strip's `toReviewCount` will overshoot in
+    // mixed cases but the filtered view stays correct because each
+    // row still gets exactly one bucket. We bias to `to-review`
+    // here so the explicit "to review" filter is non-empty.
+    return currentStage === 'review-rating' ? 'to-review' : 'delivered';
+  }
+  return 'in-progress';
+}
+function shopStage(s: MarketplaceOrder['status']): Stage {
+  if (s === 'cancelled' || s === 'refunded') return 'closed';
+  if (s === 'delivered') return 'delivered';
+  return 'in-progress';
+}
+function rentalStage(s: Rental['status']): Stage {
+  if (s === 'disputed' || s === 'damage_claimed') return 'disputed';
+  if (s === 'cancelled') return 'closed';
+  if (s === 'completed' || s === 'returned') return 'delivered';
+  return 'in-progress';
+}
+
 function summariseShopLines(o: MarketplaceOrder): string {
   const first = o.lines[0]?.name ?? 'Order';
   const extra = o.lines.length - 1;
@@ -245,6 +286,7 @@ const tailoringRows = computed<OrderRow[]>(() => {
     price: o.price,
     createdAt: o.startedAt,
     isActive: TAILORING_ACTIVE.has(o.status),
+    stage: tailoringStage(o.status, o.currentStage),
     href: `/client/orders/${o.id}`,
     milestones: o.milestones,
     currentStage: o.currentStage,
@@ -269,6 +311,7 @@ const shopRows = computed<OrderRow[]>(() => {
     price: o.total,
     createdAt: o.createdAt ?? new Date().toISOString(),
     isActive: SHOP_ACTIVE.has(o.status),
+    stage: shopStage(o.status),
     href: `/purchases/${o.id}`,
   }));
 });
@@ -288,6 +331,7 @@ const rentalRows = computed<OrderRow[]>(() => {
       price: r.total,
       createdAt: r.createdAt,
       isActive: RENTAL_ACTIVE.has(r.status),
+      stage: rentalStage(r.status),
       href: `/client/rentals/${r.id}`,
     };
   });
@@ -296,6 +340,38 @@ const rentalRows = computed<OrderRow[]>(() => {
 // ─── Tabs + search + grouping ──────────────────────────────────────────
 const tab = ref<TabKey>('all');
 const search = ref('');
+const route = useRoute();
+const router = useRouter();
+
+// URL-driven stage filter, sourced from `?status=`. The profile
+// page's "My orders" strip links here with a specific bucket
+// (in-progress / delivered / to-review / disputed); we honour it,
+// let the user clear it via a chip in the header, and keep the
+// URL as the source of truth so a refresh preserves the view.
+const STAGE_LABELS_UI: Record<Stage, string> = {
+  'in-progress': 'In progress',
+  delivered: 'Delivered',
+  'to-review': 'To review',
+  disputed: 'Disputed',
+  closed: 'Closed',
+};
+const stageFilter = ref<Stage | null>(readStage(route.query.status));
+function readStage(v: unknown): Stage | null {
+  return v === 'in-progress' || v === 'delivered' || v === 'to-review' || v === 'disputed' || v === 'closed'
+    ? v
+    : null;
+}
+watch(
+  () => route.query.status,
+  (next) => {
+    stageFilter.value = readStage(next);
+  },
+);
+function clearStageFilter() {
+  const q = { ...route.query };
+  delete q.status;
+  void router.replace({ query: q });
+}
 
 const all = computed(() =>
   [...tailoringRows.value, ...shopRows.value, ...rentalRows.value].sort(
@@ -310,6 +386,11 @@ const visibleByTab = computed(() => {
   return rentalRows.value;
 });
 
+const visibleByStage = computed(() => {
+  if (!stageFilter.value) return visibleByTab.value;
+  return visibleByTab.value.filter((r) => r.stage === stageFilter.value);
+});
+
 // Search filter — matches against the displayed name (title), the
 // seller / metadata line (subtitle), and the visible ID (displayId).
 // Case-insensitive substring match — keeps it cheap for the 50-row
@@ -317,8 +398,8 @@ const visibleByTab = computed(() => {
 // order code.
 const visible = computed(() => {
   const q = search.value.trim().toLowerCase();
-  if (!q) return visibleByTab.value;
-  return visibleByTab.value.filter((r) =>
+  if (!q) return visibleByStage.value;
+  return visibleByStage.value.filter((r) =>
     [r.title, r.subtitle, r.displayId].some((s) => s.toLowerCase().includes(q)),
   );
 });
@@ -412,6 +493,24 @@ const TABS: { key: TabKey; label: string }[] = [
         </span>
       </button>
     </nav>
+
+    <!-- Stage filter chip. Only surfaces when a `?status=` came in
+         from the profile-page order strip. Makes the narrowed view
+         obvious (so the user isn't confused by an unexpectedly
+         short list) and one tap clears it. -->
+    <div v-if="stageFilter" class="px-5 pb-2 flex items-center gap-2">
+      <span class="text-[11px] text-ink-3">Showing</span>
+      <button
+        type="button"
+        class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-navy-1 text-white text-[11px] font-bold"
+        @click="clearStageFilter"
+      >
+        {{ STAGE_LABELS_UI[stageFilter] }}
+        <span class="w-4 h-4 grid place-items-center rounded-full bg-white/15">
+          <IconX :size="10" />
+        </span>
+      </button>
+    </div>
   </div>
 
   <!-- Stats strip. Compact, no banner. Counts reflect the active tab so

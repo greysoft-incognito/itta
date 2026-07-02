@@ -29,7 +29,7 @@ withDefaults(defineProps<Props>(), {
       </RouterLink>
     </div>
     <div class="grid grid-cols-4 gap-1">
-      <RouterLink to="/client/orders" class="order-status">
+      <RouterLink :to="{ path: '/client/orders', query: { status: 'in-progress' } }" class="order-status">
         <span class="order-status-icon">
           <svg
             viewBox="0 0 24 24"
@@ -47,7 +47,7 @@ withDefaults(defineProps<Props>(), {
         </span>
         <span class="order-status-label">In progress</span>
       </RouterLink>
-      <RouterLink to="/client/orders" class="order-status">
+      <RouterLink :to="{ path: '/client/orders', query: { status: 'delivered' } }" class="order-status">
         <span class="order-status-icon">
           <svg
             viewBox="0 0 24 24"
@@ -63,7 +63,7 @@ withDefaults(defineProps<Props>(), {
         </span>
         <span class="order-status-label">Delivered</span>
       </RouterLink>
-      <RouterLink to="/client/orders" class="order-status">
+      <RouterLink :to="{ path: '/client/orders', query: { status: 'to-review' } }" class="order-status">
         <span class="order-status-icon">
           <svg
             viewBox="0 0 24 24"
@@ -82,7 +82,7 @@ withDefaults(defineProps<Props>(), {
         </span>
         <span class="order-status-label">To review</span>
       </RouterLink>
-      <RouterLink to="/client/orders" class="order-status">
+      <RouterLink :to="{ path: '/client/orders', query: { status: 'disputed' } }" class="order-status">
         <span class="order-status-icon">
           <svg
             viewBox="0 0 24 24"

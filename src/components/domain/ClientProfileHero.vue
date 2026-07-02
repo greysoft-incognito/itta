@@ -1,11 +1,19 @@
 <script setup lang="ts">
+// Client profile header — flat, white-surface. Replaces the previous
+// navy-gradient hero (HeroShell). The username + avatar now share
+// the sticky header row with the notifications bell + settings
+// gear, so we don't leave the empty top band that opened up once
+// the back button was dropped from parent pages.
+//
+// Doodles (HeroDecor) are kept for now to see how they read on
+// the white surface — easy to drop if they feel out of place.
 import { RouterLink } from 'vue-router';
-import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import VerifiedBadge from '@/components/domain/VerifiedBadge.vue';
 import AccountSwitcher from '@/components/domain/AccountSwitcher.vue';
 import TierBadge from '@/components/gamification/TierBadge.vue';
 import NotificationsBell from '@/components/layout/NotificationsBell.vue';
+import HeroDecor from '@/components/layout/HeroDecor.vue';
 import type { AccountKyc, Client, TierDef } from '@/types/domain';
 
 interface Props {
@@ -24,18 +32,41 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-  <HeroShell :show-back="false">
-    <template #action="{ dark }">
-      <NotificationsBell :tone="dark ? 'light' : 'dark'" :size="22" />
+  <!-- Sticky white header. Avatar + name on the left share the row
+       with the bell + settings on the right — no more empty band
+       above the username. Avatar dropped from `lg` (64px) to `sm`
+       (36px) and uses AppAvatar's default circle shape so it lines
+       up cleanly with the 36px action icons. -->
+  <header
+    class="sticky top-0 z-40 bg-white px-5 pb-3 flex items-center justify-between gap-3"
+    style="padding-top: max(0.875rem, env(safe-area-inset-top))"
+  >
+    <div v-if="user" class="flex items-center gap-2.5 min-w-0 flex-1">
+      <AppAvatar
+        :id="user.id"
+        :src="user.avatarUrl"
+        :name="user.name"
+        size="sm"
+        tone="gold"
+      />
+      <div class="min-w-0 flex-1 flex items-center gap-1.5">
+        <span class="text-[15px] font-bold text-ink-1 truncate">
+          {{ user.name }}
+        </span>
+        <VerifiedBadge :kyc="kyc" :size="14" />
+        <AccountSwitcher tone="dark" :size="14" />
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <NotificationsBell tone="light" :size="22" />
       <RouterLink
         to="/settings"
-        class="w-9 h-9 grid place-items-center transition-colors"
+        class="w-9 h-9 grid place-items-center text-ink-1 transition-colors"
         aria-label="Settings"
       >
         <svg
           viewBox="0 0 24 24"
-          class="w-5 h-5 fill-none transition-colors"
-          :class="dark ? 'stroke-navy-1' : 'stroke-white'"
+          class="w-5 h-5 fill-none stroke-current"
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
@@ -46,53 +77,60 @@ withDefaults(defineProps<Props>(), {
           />
         </svg>
       </RouterLink>
-    </template>
-
-    <div v-if="user" class="flex items-center gap-3.5">
-      <AppAvatar
-        :id="user.id"
-        :src="user.avatarUrl"
-        :name="user.name"
-        size="lg"
-        tone="gold"
-      />
-      <div class="min-w-0 flex-1">
-        <div class="font-display text-xl flex items-center gap-1.5">
-          <span class="truncate">{{ user.name }}</span>
-          <VerifiedBadge :kyc="kyc" :size="18" />
-          <AccountSwitcher tone="light" :size="14" />
-        </div>
-        <div class="text-[11px] text-white/55 flex items-center gap-1.5 mt-0.5">
-          <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-gold fill-none" stroke-width="2">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
-            <circle cx="12" cy="10" r="3" />
-          </svg>
-          {{ user.location ?? 'Nigeria' }}
-        </div>
-        <div
-          v-if="user.fashionId"
-          class="text-[10px] text-gold/80 font-bold tracking-wider mt-1"
-        >
-          {{ user.fashionId }}
-        </div>
-      </div>
-      <TierBadge v-if="tierDef" :tier="tierDef" size="md" />
     </div>
+  </header>
 
-    <!-- Followers / Following / Posts strip -->
-    <div class="mt-4 grid grid-cols-3 bg-white/[0.06] border border-white/10 rounded-xl p-3">
-      <div class="text-center">
-        <div class="text-base font-bold font-display">{{ followerCount }}</div>
-        <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWERS</div>
+  <!-- Hero body. No navy gradient — just a white surface with the
+       doodles lightly overlaid (text-gold @ 0.16 opacity, still
+       reads on white). Holds the Fashion ID + tier badge row and
+       the followers / following / posts stats strip. -->
+  <section class="relative overflow-hidden bg-white px-5 pt-1 pb-5">
+    <HeroDecor tone="gold" />
+    <div class="relative z-10 grid gap-4">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Meta row: location + fashion ID stacked, tier badge on
+             the right. Location moved here from beside the name so
+             the header row stays a single visual unit. -->
+        <div class="min-w-0 flex flex-col gap-1">
+          <div class="text-[11px] text-ink-3 flex items-center gap-1 min-w-0">
+            <svg
+              viewBox="0 0 24 24"
+              class="w-3 h-3 stroke-gold-dark fill-none shrink-0"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span class="truncate">{{ user?.location ?? 'Nigeria' }}</span>
+          </div>
+          <span
+            v-if="user?.fashionId"
+            class="text-[10px] font-bold text-gold-dark tracking-[0.22em]"
+          >
+            {{ user.fashionId }}
+          </span>
+        </div>
+        <TierBadge v-if="tierDef" :tier="tierDef" size="sm" />
       </div>
-      <div class="text-center border-l border-white/10">
-        <div class="text-base font-bold font-display">{{ followingCount }}</div>
-        <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWING</div>
-      </div>
-      <div class="text-center border-l border-white/10">
-        <div class="text-base font-bold font-display">{{ postCount }}</div>
-        <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">POSTS</div>
+
+      <!-- Stats strip. Soft warm card instead of the previous
+           white/[0.06] glass — the surface behind is now white so
+           the glass treatment had nothing to read against. -->
+      <div class="grid grid-cols-3 bg-warm/50 border border-line/40 rounded-xl p-3">
+        <div class="text-center">
+          <div class="text-base font-bold text-ink-1 font-display">{{ followerCount }}</div>
+          <div class="text-[8.5px] text-ink-3 font-semibold tracking-wider">FOLLOWERS</div>
+        </div>
+        <div class="text-center border-l border-line/40">
+          <div class="text-base font-bold text-ink-1 font-display">{{ followingCount }}</div>
+          <div class="text-[8.5px] text-ink-3 font-semibold tracking-wider">FOLLOWING</div>
+        </div>
+        <div class="text-center border-l border-line/40">
+          <div class="text-base font-bold text-ink-1 font-display">{{ postCount }}</div>
+          <div class="text-[8.5px] text-ink-3 font-semibold tracking-wider">POSTS</div>
+        </div>
       </div>
     </div>
-  </HeroShell>
+  </section>
 </template>

@@ -10,6 +10,20 @@ import type { UserRole } from '@/types/domain';
 const router = useRouter();
 const selected = ref<UserRole | null>(null);
 
+// Role choices rendered as a calm row picker (see template). Icons
+// are inlined directly in the template per-role (SVG namespace
+// quirks make v-html into <svg> unreliable across browsers).
+interface RoleOption {
+  role: UserRole;
+  title: string;
+  sub: string;
+}
+const roleOptions: RoleOption[] = [
+  { role: 'client', title: 'Get clothes made', sub: 'Save measurements, find a tailor.' },
+  { role: 'tailor', title: 'Take on jobs', sub: 'Portfolio, bids, orders, payouts.' },
+  { role: 'seller', title: 'Sell fabric or ready-mades', sub: 'Storefront, listings, fulfilment.' },
+];
+
 function pick(role: UserRole) {
   selected.value = role;
 }
@@ -53,161 +67,105 @@ function next() {
         </div>
       </section>
 
-      <!-- Role cards -->
-      <section class="px-5 pt-6 pb-4 grid gap-3">
+      <!-- Role list. Refined row picker, not chunky cards: a slim
+           warm-circle icon, an action-first title, a one-line
+           subtitle. Selection state fills the whole row with navy
+           and swaps the chevron for a gold check — the row colour
+           IS the affordance, so the right-side radio dot is gone.
+           No competing gold / teal / coral tile colours — the three
+           options now share a calm visual baseline so the eye picks
+           on copy + chevron, not chroma. -->
+      <section class="px-5 pt-6 pb-4 grid gap-2">
         <button
+          v-for="opt in roleOptions"
+          :key="opt.role"
           type="button"
           :class="[
-            'text-left bg-white border-[1.5px] rounded-card p-5 transition-all',
-            selected === 'client'
-              ? 'border-navy-1 ring-4 ring-navy-1/10 shadow-card'
-              : 'border-line hover:border-gold',
+            'group text-left rounded-[18px] px-4 py-4 flex items-center gap-4 transition-colors',
+            selected === opt.role
+              ? 'bg-navy-1 text-white'
+              : 'bg-white border border-line hover:border-navy-1/40',
           ]"
-          @click="pick('client')"
+          @click="pick(opt.role)"
         >
-          <div class="flex items-start gap-4">
-            <div
-              class="w-14 h-14 rounded-[16px] bg-gold-light grid place-items-center flex-shrink-0"
+          <span
+            :class="[
+              'w-10 h-10 rounded-full grid place-items-center flex-shrink-0 transition-colors',
+              selected === opt.role ? 'bg-white/12' : 'bg-warm',
+            ]"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              :class="[
+                'w-[18px] h-[18px] fill-none transition-colors',
+                selected === opt.role ? 'stroke-white' : 'stroke-ink-1',
+              ]"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
             >
-              <svg
-                viewBox="0 0 24 24"
-                class="w-7 h-7 stroke-gold-dark fill-none"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
+              <template v-if="opt.role === 'client'">
                 <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
                 <circle cx="12" cy="7" r="4" />
-              </svg>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="font-display text-xl font-bold text-ink-1">I'm a Client</div>
-              <p class="text-[13px] text-ink-2 mt-1 leading-relaxed">
-                I want custom clothes made. I'll save my measurements and find tailors.
-              </p>
-            </div>
-            <span
-              :class="[
-                'w-6 h-6 rounded-full border-2 grid place-items-center flex-shrink-0 mt-1 transition-colors',
-                selected === 'client' ? 'bg-navy-1 border-navy-1' : 'border-line',
-              ]"
-            >
-              <svg
-                v-if="selected === 'client'"
-                viewBox="0 0 24 24"
-                class="w-3.5 h-3.5 stroke-white fill-none"
-                stroke-width="3"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </span>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          :class="[
-            'text-left bg-white border-[1.5px] rounded-card p-5 transition-all',
-            selected === 'tailor'
-              ? 'border-navy-1 ring-4 ring-navy-1/10 shadow-card'
-              : 'border-line hover:border-gold',
-          ]"
-          @click="pick('tailor')"
-        >
-          <div class="flex items-start gap-4">
-            <div
-              class="w-14 h-14 rounded-[16px] bg-teal-light grid place-items-center flex-shrink-0"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                class="w-7 h-7 stroke-teal fill-none"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
+              </template>
+              <template v-else-if="opt.role === 'tailor'">
                 <path
                   d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"
                 />
-              </svg>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="font-display text-xl font-bold text-ink-1">I'm a Tailor</div>
-              <p class="text-[13px] text-ink-2 mt-1 leading-relaxed">
-                I'm a tailor or designer. I want jobs, a portfolio, and a way to manage orders.
-              </p>
-            </div>
-            <span
-              :class="[
-                'w-6 h-6 rounded-full border-2 grid place-items-center flex-shrink-0 mt-1 transition-colors',
-                selected === 'tailor' ? 'bg-navy-1 border-navy-1' : 'border-line',
-              ]"
-            >
-              <svg
-                v-if="selected === 'tailor'"
-                viewBox="0 0 24 24"
-                class="w-3.5 h-3.5 stroke-white fill-none"
-                stroke-width="3"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </span>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          :class="[
-            'text-left bg-white border-[1.5px] rounded-card p-5 transition-all',
-            selected === 'seller'
-              ? 'border-navy-1 ring-4 ring-navy-1/10 shadow-card'
-              : 'border-line hover:border-gold',
-          ]"
-          @click="pick('seller')"
-        >
-          <div class="flex items-start gap-4">
-            <div
-              class="w-14 h-14 rounded-[16px] bg-coral-light grid place-items-center flex-shrink-0"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                class="w-7 h-7 stroke-coral fill-none"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
+              </template>
+              <template v-else>
                 <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <path d="M16 10a4 4 0 01-8 0" />
-              </svg>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="font-display text-xl font-bold text-ink-1">I'm a Seller</div>
-              <p class="text-[13px] text-ink-2 mt-1 leading-relaxed">
-                I stock fabrics, ready-mades, or accessories. I want a storefront and fulfilment.
-              </p>
-            </div>
-            <span
+              </template>
+            </svg>
+          </span>
+          <div class="flex-1 min-w-0">
+            <div
               :class="[
-                'w-6 h-6 rounded-full border-2 grid place-items-center flex-shrink-0 mt-1 transition-colors',
-                selected === 'seller' ? 'bg-navy-1 border-navy-1' : 'border-line',
+                'text-[15px] font-bold leading-tight',
+                selected === opt.role ? 'text-white' : 'text-ink-1',
               ]"
             >
-              <svg
-                v-if="selected === 'seller'"
-                viewBox="0 0 24 24"
-                class="w-3.5 h-3.5 stroke-white fill-none"
-                stroke-width="3"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </span>
+              {{ opt.title }}
+            </div>
+            <p
+              :class="[
+                'text-[12px] mt-0.5 leading-snug truncate',
+                selected === opt.role ? 'text-white/70' : 'text-ink-3',
+              ]"
+            >
+              {{ opt.sub }}
+            </p>
           </div>
+          <span
+            :class="[
+              'w-7 h-7 rounded-full grid place-items-center flex-shrink-0 transition-colors',
+              selected === opt.role ? 'bg-gold text-navy-1' : 'text-ink-3 group-hover:text-ink-2',
+            ]"
+            aria-hidden="true"
+          >
+            <svg
+              v-if="selected === opt.role"
+              viewBox="0 0 24 24"
+              class="w-3.5 h-3.5 stroke-current fill-none"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <svg
+              v-else
+              viewBox="0 0 24 24"
+              class="w-4 h-4 stroke-current fill-none"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </span>
         </button>
       </section>
 
