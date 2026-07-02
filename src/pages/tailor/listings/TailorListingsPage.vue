@@ -3,7 +3,10 @@ defineOptions({ name: 'TailorListingsPage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import TopBar from '@/components/layout/TopBar.vue';
 import AppBadge from '@/components/ui/AppBadge.vue';
+import AppButton from '@/components/ui/AppButton.vue';
+import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
@@ -46,28 +49,26 @@ function goCreate(kind: 'catalog' | 'design') {
 </script>
 
 <template>
-  <section
-    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
-  >
-    <span class="w-9 h-9" />
-    <h1 class="text-base font-bold text-ink-1">My listings</h1>
-    <button
-      type="button"
-      class="itta-top-bar-btn bg-navy-1 text-white"
-      aria-label="New listing"
-      @click="showCreate = true"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        class="w-4 h-4 stroke-white fill-none"
-        stroke-width="2.5"
-        stroke-linecap="round"
+  <TopBar title="My listings" :show-back="false">
+    <template #action>
+      <button
+        type="button"
+        class="itta-top-bar-btn bg-navy-1 text-white"
+        aria-label="New listing"
+        @click="showCreate = true"
       >
-        <line x1="12" y1="5" x2="12" y2="19" />
-        <line x1="5" y1="12" x2="19" y2="12" />
-      </svg>
-    </button>
-  </section>
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-white fill-none"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        >
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </button>
+    </template>
+  </TopBar>
 
   <AppBottomSheet
     v-model="showCreate"
@@ -142,9 +143,17 @@ function goCreate(kind: 'catalog' | 'design') {
 
   <!-- Catalogs -->
   <section v-else-if="tab === 'catalogs'" class="py-2 bg-white">
-    <div v-if="!myCatalogs.length" class="text-center text-ink-3 text-sm py-8 px-5">
-      No catalogs yet. Create one to bundle related designs.
-    </div>
+    <AppEmptyState
+      v-if="!myCatalogs.length"
+      icon="generic"
+      title="No catalogs yet"
+      body="Create one to bundle related designs."
+      pad="sm"
+    >
+      <AppButton variant="primary" :block="false" @click="showCreate = true">
+        Create a catalog
+      </AppButton>
+    </AppEmptyState>
     <CatalogCard
       v-for="c in myCatalogs"
       :key="c.id"
@@ -156,7 +165,17 @@ function goCreate(kind: 'catalog' | 'design') {
 
   <!-- Designs -->
   <section v-else class="px-5 py-4 bg-white">
-    <div v-if="!myDesigns.length" class="text-center text-ink-3 text-sm py-8">No designs yet.</div>
+    <AppEmptyState
+      v-if="!myDesigns.length"
+      icon="generic"
+      title="No designs yet"
+      body="Publish a design so Clients can find and request your work."
+      pad="sm"
+    >
+      <AppButton variant="primary" :block="false" @click="showCreate = true">
+        Add a design
+      </AppButton>
+    </AppEmptyState>
     <div v-else class="grid grid-cols-2 gap-3">
       <article
         v-for="d in myDesigns"

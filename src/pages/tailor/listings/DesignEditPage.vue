@@ -4,8 +4,10 @@ import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
+import NotFoundState from '@/components/ui/NotFoundState.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
+import OptionCard from '@/components/ui/OptionCard.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import TargetGenderPicker from '@/components/ui/TargetGenderPicker.vue';
 import { catalogsApi } from '@/services/api/catalogs';
@@ -104,26 +106,15 @@ function submit() {
       <div>
         <div class="text-xs font-bold text-ink-2 mb-2">Catalog</div>
         <div class="grid gap-2">
-          <button
+          <OptionCard
             v-for="c in catalogs"
             :key="c.id"
-            type="button"
-            :class="[
-              'flex items-center justify-between px-4 py-3 rounded-card border text-left transition-colors',
-              catalogId === c.id
-                ? 'border-navy-1 bg-navy-1/[0.03]'
-                : 'border-line/50 hover:bg-warm/40',
-            ]"
-            @click="catalogId = c.id"
+            :selected="catalogId === c.id"
+            @select="catalogId = c.id"
           >
-            <div>
-              <div class="text-sm font-bold text-ink-1">{{ c.name }}</div>
-              <div class="text-[11px] text-ink-3">
-                {{ c.designCount }} designs · {{ c.visibility }}
-              </div>
-            </div>
-            <span v-if="catalogId === c.id" class="text-teal">✓</span>
-          </button>
+            <template #title>{{ c.name }}</template>
+            <template #sub>{{ c.designCount }} designs · {{ c.visibility }}</template>
+          </OptionCard>
         </div>
       </div>
 
@@ -139,7 +130,11 @@ function submit() {
     />
   </template>
 
-  <main v-else class="min-h-[40vh] grid place-items-center text-ink-3 text-sm">
-    Design not found.
-  </main>
+  <NotFoundState
+    v-else
+    icon="design"
+    title="Design not found"
+    body="It may have been removed, or the link is old."
+    :primary="{ label: 'Back to listings', to: '/tailor/listings' }"
+  />
 </template>

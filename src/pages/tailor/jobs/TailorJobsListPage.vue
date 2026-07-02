@@ -3,6 +3,7 @@ defineOptions({ name: 'TailorJobsListPage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import TopBar from '@/components/layout/TopBar.vue';
 import OrderCard from '@/components/domain/OrderCard.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -38,13 +39,7 @@ const tabs = [
 </script>
 
 <template>
-  <section
-    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
-  >
-    <span class="w-9 h-9" />
-    <h1 class="text-base font-bold text-ink-1">Jobs</h1>
-    <span class="w-9 h-9" />
-  </section>
+  <TopBar title="Jobs" :show-back="false" />
 
   <AppTabs v-model="tab" :tabs="tabs.map((t) => ({ ...t, badge: counts[t.key] }))" />
 

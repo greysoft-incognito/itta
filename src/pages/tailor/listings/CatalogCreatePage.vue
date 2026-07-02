@@ -3,8 +3,9 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
+import AppBadge from '@/components/ui/AppBadge.vue';
 import AppInput from '@/components/ui/AppInput.vue';
-import AppButton from '@/components/ui/AppButton.vue';
+import OptionCard from '@/components/ui/OptionCard.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { useRequest } from '@/services/alova';
 import { catalogsApi } from '@/services/api/catalogs';
@@ -57,47 +58,20 @@ function save() {
 
     <div>
       <div class="text-xs font-bold text-ink-2 mb-2">Visibility</div>
-      <div class="grid gap-2.5">
-        <button
-          type="button"
-          :class="[
-            'text-left bg-white border rounded-card p-4 transition-colors',
-            visibility === 'public'
-              ? 'border-navy-1 bg-navy-1/[0.03]'
-              : 'border-line/50 hover:bg-warm/40',
-          ]"
-          @click="visibility = 'public'"
-        >
-          <div class="flex items-center justify-between">
-            <div class="text-sm font-bold text-ink-1">Public</div>
-            <span v-if="visibility === 'public'" class="text-teal">✓</span>
-          </div>
-          <p class="text-[12px] text-ink-3 mt-0.5">Anyone can browse and request these designs.</p>
-        </button>
-        <button
-          type="button"
-          :class="[
-            'text-left bg-white border rounded-card p-4 transition-colors',
-            visibility === 'premium'
-              ? 'border-navy-1 bg-navy-1/[0.03]'
-              : 'border-line/50 hover:bg-warm/40',
-          ]"
-          @click="visibility = 'premium'"
-        >
-          <div class="flex items-center justify-between">
-            <div class="text-sm font-bold text-ink-1 flex items-center gap-1.5">
-              Premium
-              <span
-                class="text-[8px] font-bold bg-gold text-navy-1 px-1.5 py-0.5 rounded tracking-wider"
-                >ITTA PLUS</span
-              >
-            </div>
-            <span v-if="visibility === 'premium'" class="text-teal">✓</span>
-          </div>
-          <p class="text-[12px] text-ink-3 mt-0.5">
+      <div class="grid gap-2">
+        <OptionCard :selected="visibility === 'public'" @select="visibility = 'public'">
+          <template #title>Public</template>
+          <template #sub>Anyone can browse and request these designs.</template>
+        </OptionCard>
+        <OptionCard :selected="visibility === 'premium'" @select="visibility = 'premium'">
+          <template #title>
+            Premium
+            <AppBadge tone="gold" filled>ITTA PLUS</AppBadge>
+          </template>
+          <template #sub>
             Only Itta Plus subscribers see full designs. Non-subscribers see blurred previews.
-          </p>
-        </button>
+          </template>
+        </OptionCard>
       </div>
     </div>
 

@@ -4,8 +4,10 @@ import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
+import NotFoundState from '@/components/ui/NotFoundState.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
+import OptionCard from '@/components/ui/OptionCard.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { useUiStore } from '@/stores/ui';
@@ -80,38 +82,14 @@ function submit() {
       <div>
         <div class="text-xs font-bold text-ink-2 mb-2">Visibility</div>
         <div class="grid gap-2">
-          <button
-            type="button"
-            :class="[
-              'flex items-center justify-between px-4 py-3 rounded-card border text-left transition-colors',
-              visibility === 'public'
-                ? 'border-navy-1 bg-navy-1/[0.03]'
-                : 'border-line/50 hover:bg-warm/40',
-            ]"
-            @click="visibility = 'public'"
-          >
-            <div>
-              <div class="text-sm font-bold text-ink-1">Public</div>
-              <div class="text-[12px] text-ink-3">Anyone can see the designs</div>
-            </div>
-            <span v-if="visibility === 'public'" class="text-teal">✓</span>
-          </button>
-          <button
-            type="button"
-            :class="[
-              'flex items-center justify-between px-4 py-3 rounded-card border text-left transition-colors',
-              visibility === 'premium'
-                ? 'border-navy-1 bg-navy-1/[0.03]'
-                : 'border-line/50 hover:bg-warm/40',
-            ]"
-            @click="visibility = 'premium'"
-          >
-            <div>
-              <div class="text-sm font-bold text-ink-1">Premium</div>
-              <div class="text-[12px] text-ink-3">Only Itta Plus subscribers see full designs</div>
-            </div>
-            <span v-if="visibility === 'premium'" class="text-teal">✓</span>
-          </button>
+          <OptionCard :selected="visibility === 'public'" @select="visibility = 'public'">
+            <template #title>Public</template>
+            <template #sub>Anyone can see the designs</template>
+          </OptionCard>
+          <OptionCard :selected="visibility === 'premium'" @select="visibility = 'premium'">
+            <template #title>Premium</template>
+            <template #sub>Only Itta Plus subscribers see full designs</template>
+          </OptionCard>
         </div>
       </div>
     </section>
@@ -125,7 +103,11 @@ function submit() {
     />
   </template>
 
-  <main v-else class="min-h-[40vh] grid place-items-center text-ink-3 text-sm">
-    Catalog not found.
-  </main>
+  <NotFoundState
+    v-else
+    icon="collection"
+    title="Catalog not found"
+    body="It may have been removed, or the link is old."
+    :primary="{ label: 'Back to listings', to: '/tailor/listings' }"
+  />
 </template>

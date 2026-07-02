@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import BackButton from '@/components/layout/BackButton.vue';
+import TopBar from '@/components/layout/TopBar.vue';
+import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
+import RatingStars from '@/components/product/RatingStars.vue';
 import { tailorsApi } from '@/services/api/tailors';
 import { useRequest } from '@/services/alova';
 import { useAuthStore } from '@/stores/auth';
@@ -52,10 +54,6 @@ const avgRating = computed(() => {
 });
 const pendingCount = computed(() => reviews.value.filter((r) => !r.providerReply).length);
 
-function stars(n: number) {
-  return Array.from({ length: 5 }, (_, i) => i < Math.round(n));
-}
-
 function submitReply(review: Review) {
   const text = (replyDrafts.value[review.id] ?? '').trim();
   if (!text) return;
@@ -64,34 +62,17 @@ function submitReply(review: Review) {
 </script>
 
 <template>
-  <section
-    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
-  >
-    <BackButton fallback="/tailor" />
-    <h1 class="text-base font-bold text-ink-1">Reviews</h1>
-    <span class="w-9 h-9" />
-  </section>
+  <TopBar title="Reviews" back-fallback="/tailor" />
 
   <!-- Summary -->
   <section
     v-if="!loading && reviews.length"
-    class="px-5 py-4 flex items-center gap-4 border-b border-line"
+    class="px-5 py-4 flex items-center gap-4 border-b border-line bg-white"
   >
     <div class="font-display text-4xl font-bold text-navy-1">{{ avgRating.toFixed(1) }}</div>
     <div>
-      <div class="flex gap-0.5 text-gold mb-1">
-        <svg
-          v-for="(filled, i) in stars(avgRating)"
-          :key="i"
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-gold"
-          :class="filled ? 'fill-gold' : 'fill-none'"
-          stroke-width="2"
-        >
-          <polygon
-            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
-          />
-        </svg>
+      <div class="mb-1">
+        <RatingStars :value="avgRating" size="md" :show-value="false" />
       </div>
       <div class="text-xs text-ink-3 font-semibold">
         {{ reviews.length }} reviews<span v-if="pendingCount">
@@ -124,32 +105,17 @@ function submitReply(review: Review) {
       class="bg-white border-b border-line/50 px-5 py-3.5"
     >
       <header class="flex items-center gap-2.5 mb-2">
-        <div
-          class="w-9 h-9 rounded-full bg-warm grid place-items-center text-xs font-bold text-navy-3"
-        >
-          {{ r.clientInitials }}
-        </div>
+        <AppAvatar :initials="r.clientInitials" size="sm" shape="circle" tone="warm" no-image />
         <div class="min-w-0 flex-1">
           <div class="text-sm font-bold text-ink-1 truncate">{{ r.clientName }}</div>
           <div class="flex items-center gap-1 mt-0.5">
-            <svg
-              v-for="(filled, i) in stars(r.rating)"
-              :key="i"
-              viewBox="0 0 24 24"
-              class="w-3 h-3 stroke-gold"
-              :class="filled ? 'fill-gold' : 'fill-none'"
-              stroke-width="2"
-            >
-              <polygon
-                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
-              />
-            </svg>
+            <RatingStars :value="r.rating" size="sm" :show-value="false" />
             <span class="text-[10px] text-ink-3 ml-1">{{ formatTimeAgo(r.createdAt) }}</span>
           </div>
         </div>
         <span
           v-if="r.garmentTag"
-          class="text-[10px] font-semibold bg-warm text-ink-2 px-2 py-0.5 rounded-md"
+          class="text-[10px] font-semibold bg-warm text-ink-2 px-2.5 py-1 rounded-md"
         >
           {{ r.garmentTag }}
         </span>
@@ -177,12 +143,12 @@ function submitReply(review: Review) {
             v-model="replyDrafts[r.id]"
             rows="2"
             placeholder="Thank the customer or address their feedback…"
-            class="w-full bg-white border-[1.5px] border-line rounded-btn px-3 py-2 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+            class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
           />
           <div class="flex gap-2 mt-2">
             <button
               type="button"
-              class="flex-1 text-xs font-bold bg-navy-1 text-white rounded-lg py-2.5 disabled:opacity-40"
+              class="flex-1 text-xs font-bold bg-navy-1 text-white rounded-lg py-2.5 hover:bg-navy-2 transition-colors disabled:opacity-50"
               :disabled="!(replyDrafts[r.id] ?? '').trim()"
               @click="submitReply(r)"
             >
@@ -190,7 +156,7 @@ function submitReply(review: Review) {
             </button>
             <button
               type="button"
-              class="px-4 text-xs font-bold text-ink-3"
+              class="px-4 text-xs font-bold text-ink-3 hover:text-ink-1 transition-colors"
               @click="replyingId = null"
             >
               Cancel

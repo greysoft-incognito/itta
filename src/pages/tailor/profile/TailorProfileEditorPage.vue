@@ -6,6 +6,7 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
+import AppBadge from '@/components/ui/AppBadge.vue';
 import AccountSwitcher from '@/components/domain/AccountSwitcher.vue';
 import VerifiedBadge from '@/components/domain/VerifiedBadge.vue';
 import TierBadge from '@/components/gamification/TierBadge.vue';
@@ -133,11 +134,7 @@ const visibilityAdvice = computed(() => {
             <span class="font-display text-xl truncate">{{ me.name }}</span>
             <VerifiedBadge :kyc="auth.kyc" :size="18" />
             <AccountSwitcher tone="light" :size="14" />
-            <span
-              v-if="me.proSubscriber"
-              class="text-[8px] font-bold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider ml-1"
-              >PRO</span
-            >
+            <AppBadge v-if="me.proSubscriber" tone="gold" filled class="ml-1">PRO</AppBadge>
           </div>
           <div class="text-[11px] text-white/55 flex items-center gap-1.5 mt-0.5">
             <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-gold fill-none" stroke-width="2">
@@ -321,7 +318,7 @@ const visibilityAdvice = computed(() => {
         <div class="text-[10px] font-bold text-ink-3 tracking-wider">VISIBILITY</div>
         <span
           :class="[
-            'text-[10px] font-bold px-2 py-1 rounded-md tracking-wider',
+            'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider uppercase',
             visibility.tone === 'teal' && 'bg-teal-light text-teal',
             visibility.tone === 'gold' && 'bg-gold-light text-gold-dark',
             visibility.tone === 'coral' && 'bg-coral-light text-coral',

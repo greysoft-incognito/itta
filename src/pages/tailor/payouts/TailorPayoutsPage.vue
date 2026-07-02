@@ -174,7 +174,7 @@ function statusTone(s: TailorWithdrawal['status']): string {
   <TopBar title="Payouts" back-fallback="/tailor/profile" />
 
   <!-- Available balance hero -->
-  <section class="px-5 pt-6 pb-5 bg-gradient-to-br from-navy-1 to-navy-2 text-white">
+  <section class="itta-hero px-5 pt-6 pb-5 text-white">
     <div class="text-[10px] font-bold text-white/55 tracking-wider uppercase">
       Available to withdraw
     </div>

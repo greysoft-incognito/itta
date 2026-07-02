@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useRequest } from '@/services/alova';
 import { useRoute, RouterLink } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
+import NotFoundState from '@/components/ui/NotFoundState.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -303,7 +304,7 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
     <section class="px-5 pb-8 grid gap-2.5 bg-white">
       <RouterLink
         :to="`/tailor/jobs/${order.id}/dispute`"
-        class="itta-btn itta-btn-ghost text-coral border-coral hover:bg-coral/5"
+        class="itta-btn itta-btn-ghost text-xs text-coral border-coral hover:bg-coral/5"
       >
         <svg
           viewBox="0 0 24 24"
@@ -363,5 +364,11 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
     />
   </template>
 
-  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Job not found.</main>
+  <NotFoundState
+    v-else
+    icon="orders"
+    title="Job not found"
+    body="This job may have been closed, or the link is old."
+    :primary="{ label: 'Back to jobs', to: '/tailor/jobs' }"
+  />
 </template>

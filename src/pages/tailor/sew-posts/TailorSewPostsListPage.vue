@@ -63,6 +63,7 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
     <button
       v-for="f in filters"
       :key="f.key"
+      type="button"
       :class="[
         'px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border-[1.5px] transition-colors',
         tab === f.key
@@ -75,9 +76,9 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
     </button>
   </div>
 
-  <section class="pb-8>bg-white">
+  <section class="pb-8 bg-white">
     <template v-if="loading">
-      <SewPostCardSkeleton v-for="i in 3" :key="i" />
+      <SewPostCardSkeleton v-for="i in 3" :key="i" variant="flat" />
     </template>
     <AppEmptyState
       v-else-if="!posts.length"
@@ -100,7 +101,7 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
         </div>
         <span
           :class="[
-            'text-[8.5px] font-bold px-2.5 py-1 rounded-lg tracking-wider',
+            'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider uppercase',
             p.budget.kind === 'open' ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
           ]"
         >
@@ -114,7 +115,7 @@ const filters: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
         <span
           v-for="t in stripDemoTags(p.tags).slice(0, 3)"
           :key="t"
-          class="text-[10px] font-semibold bg-warm text-ink-2 px-2 py-1 rounded-md"
+          class="text-[10px] font-semibold bg-warm text-ink-2 px-2.5 py-1 rounded-md"
         >
           {{ t }}
         </span>

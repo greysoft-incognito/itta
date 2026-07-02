@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
+import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import HomeGamificationCard from '@/components/gamification/HomeGamificationCard.vue';
@@ -48,7 +49,6 @@ const { data: balance } = useRequest(() => tailorPayoutsApi.balance(), { immedia
 const inbox = computed<TailorInboxItem[]>(() => inboxRes.value?.data ?? []);
 const jobs = computed<Order[]>(() => jobsRes.value?.data ?? []);
 const unread = computed(() => unreadRes.value?.unread ?? 0);
-const loading = computed(() => loadingInbox.value || loadingJobs.value || loadingPosts.value);
 
 const newRequests = computed(() => inbox.value.filter((i) => i.status === 'new'));
 const earningsAvailable = computed(() => balance.value?.available ?? 0);
@@ -100,21 +100,8 @@ const completedThisMonth = computed(() => 12);
         </svg>
         <NavCountBadge :count="unread" tone="coral" />
       </button>
-      <RouterLink
-        to="/tailor/profile"
-        class="w-9 h-9 rounded-full bg-gold grid place-items-center"
-        aria-label="Profile"
-      >
-        <span class="text-[11px] font-bold text-navy-1 font-display">
-          {{
-            (auth.user?.name ?? 'F')
-              .split(' ')
-              .map((n) => n[0])
-              .slice(0, 2)
-              .join('')
-              .toUpperCase()
-          }}
-        </span>
+      <RouterLink to="/tailor/profile" aria-label="Profile">
+        <AppAvatar :name="auth.user?.name ?? 'Tailor'" size="sm" shape="circle" tone="gold" no-image />
       </RouterLink>
     </template>
 
@@ -285,19 +272,36 @@ const completedThisMonth = computed(() => 12);
     </RouterLink>
   </div>
 
-  <!-- New requests, edge-to-edge rows -->
-  <div v-if="newRequests.length" class="mt-5">
+  <!-- New requests, edge-to-edge rows. Section shows with skeletons while
+       the inbox loads and hides only when loaded-and-empty — same idiom as
+       the client home rails (HomeSewPostsRail). -->
+  <div v-if="loadingInbox || newRequests.length" class="mt-5">
     <div class="itta-section">
       <h2 class="itta-section-title">
         New requests
         <span
-          class="ml-1.5 text-[10px] font-bold bg-coral text-white px-1.5 py-0.5 rounded-md tracking-wider"
+          v-if="newRequests.length"
+          class="ml-1.5 text-[9px] font-bold bg-coral text-white px-2 py-0.5 rounded-md tracking-wider"
           >{{ newRequests.length }} NEW</span
         >
       </h2>
       <RouterLink to="/tailor/requests" class="itta-section-link">View all ›</RouterLink>
     </div>
-    <div>
+    <div v-if="loadingInbox && !newRequests.length">
+      <article v-for="i in 2" :key="`rq-${i}`" class="bg-white border-b border-line/50 px-5 py-3.5">
+        <header class="flex items-center gap-2.5 mb-2">
+          <AppSkeleton w="w-9" h="h-9" rounded="lg" />
+          <div class="flex-1">
+            <AppSkeleton w="w-1/3" h="h-3" />
+            <AppSkeleton w="w-1/4" h="h-2.5" class="mt-1" />
+          </div>
+          <AppSkeleton w="w-14" h="h-4" />
+        </header>
+        <AppSkeleton w="w-full" h="h-3" />
+        <AppSkeleton w="w-2/3" h="h-3" class="mt-1.5" />
+      </article>
+    </div>
+    <div v-else>
       <RouterLink
         v-for="r in newRequests.slice(0, 2)"
         :key="r.id"
@@ -340,7 +344,13 @@ const completedThisMonth = computed(() => 12);
         </div>
       </article>
     </div>
-    <div v-else-if="!jobs.length" class="text-center text-ink-3 text-sm py-6">No active jobs.</div>
+    <AppEmptyState
+      v-else-if="!jobs.length"
+      icon="orders"
+      title="No active jobs"
+      body="Accept a request or win a bid to start your next job."
+      pad="sm"
+    />
     <div v-else>
       <article
         v-for="j in jobs.slice(0, 3)"
@@ -368,8 +378,9 @@ const completedThisMonth = computed(() => 12);
     </div>
   </div>
 
-  <!-- Public sew posts to bid on, edge-to-edge rows -->
-  <div class="mt-5 pb-6">
+  <!-- Public sew posts to bid on, edge-to-edge rows. Hidden when
+       loaded-and-empty, same as the client home rails. -->
+  <div v-if="loadingPosts || posts?.length" class="mt-5 pb-6">
     <div class="itta-section">
       <h2 class="itta-section-title">Bid on public posts</h2>
       <RouterLink to="/tailor/sew-posts" class="itta-section-link">View all ›</RouterLink>
@@ -388,7 +399,7 @@ const completedThisMonth = computed(() => 12);
           <div class="text-sm font-bold text-ink-1 truncate">{{ p.clientName }}</div>
           <span
             :class="[
-              'text-[8.5px] font-bold px-2 py-0.5 rounded-md tracking-wider',
+              'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider uppercase',
               p.budget.kind === 'open' ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
             ]"
           >

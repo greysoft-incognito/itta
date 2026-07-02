@@ -5,7 +5,7 @@ import { useRequest, useForm } from 'alova/client';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
-import AppButton from '@/components/ui/AppButton.vue';
+import OptionCard from '@/components/ui/OptionCard.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import TargetGenderPicker from '@/components/ui/TargetGenderPicker.vue';
 import { catalogsApi } from '@/services/api/catalogs';
@@ -115,26 +115,15 @@ onError(({ error }) => {
         >
       </div>
       <div v-else class="grid gap-2">
-        <button
+        <OptionCard
           v-for="c in catalogs"
           :key="c.id"
-          type="button"
-          :class="[
-            'flex items-center justify-between px-4 py-3 rounded-card border text-left transition-colors',
-            catalogId === c.id
-              ? 'border-navy-1 bg-navy-1/[0.03]'
-              : 'border-line/50 hover:bg-warm/40',
-          ]"
-          @click="catalogId = c.id"
+          :selected="catalogId === c.id"
+          @select="catalogId = c.id"
         >
-          <div>
-            <div class="text-sm font-bold text-ink-1">{{ c.name }}</div>
-            <div class="text-[11px] text-ink-3">
-              {{ c.designCount }} designs · {{ c.visibility }}
-            </div>
-          </div>
-          <span v-if="catalogId === c.id" class="text-teal">✓</span>
-        </button>
+          <template #title>{{ c.name }}</template>
+          <template #sub>{{ c.designCount }} designs · {{ c.visibility }}</template>
+        </OptionCard>
       </div>
     </div>
 

@@ -2,8 +2,9 @@
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useRequest } from '@/services/alova';
-import BackButton from '@/components/layout/BackButton.vue';
+import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
+import NotFoundState from '@/components/ui/NotFoundState.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -20,7 +21,7 @@ import { isTierMet } from '@/services/api/kyc';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { formatBudgetRange, formatNaira, formatTimeAgo } from '@/utils/format';
 import { stripDemoTags } from '@/utils/demo-visuals';
-import type { SewPost, Bid, Tailor } from '@/types/domain';
+import type { Bid } from '@/types/domain';
 
 const route = useRoute();
 const auth = useAuthStore();
@@ -120,13 +121,7 @@ void auth; // intentional, keeps store loaded for future user-context use
   <DetailPageSkeleton v-if="loading" />
 
   <template v-else-if="post">
-    <section
-      class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
-    >
-      <BackButton fallback="/tailor/sew-posts" />
-      <h1 class="text-base font-bold text-ink-1">{{ post.fashionId }}</h1>
-      <span class="w-9 h-9" />
-    </section>
+    <TopBar :title="post.fashionId" back-fallback="/tailor/sew-posts" />
 
     <!-- Post -->
     <section class="px-5 py-4 border-b border-line bg-white">
@@ -144,7 +139,7 @@ void auth; // intentional, keeps store loaded for future user-context use
         </div>
         <span
           :class="[
-            'text-[8.5px] font-bold px-2.5 py-1 rounded-lg tracking-wider',
+            'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider uppercase',
             post.budget.kind === 'open'
               ? 'bg-teal-light text-teal'
               : 'bg-gold-light text-gold-dark',
@@ -169,31 +164,31 @@ void auth; // intentional, keeps store loaded for future user-context use
       <div v-if="post.bidGates" class="flex flex-wrap gap-1.5 mb-3">
         <span
           v-if="post.bidGates.minRating != null"
-          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md"
+          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2.5 py-1 rounded-md"
         >
           {{ post.bidGates.minRating }}★+
         </span>
         <span
           v-if="post.bidGates.minReliability != null"
-          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md"
+          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2.5 py-1 rounded-md"
         >
           {{ post.bidGates.minReliability }}+ reliable
         </span>
         <span
           v-if="post.bidGates.minCompletedJobs != null"
-          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md"
+          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2.5 py-1 rounded-md"
         >
           {{ post.bidGates.minCompletedJobs }}+ jobs
         </span>
         <span
           v-if="post.bidGates.proOnly"
-          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md"
+          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2.5 py-1 rounded-md"
         >
           PRO only
         </span>
         <span
           v-if="post.bidGates.specialismMatchRequired"
-          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md"
+          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2.5 py-1 rounded-md"
         >
           Specialism match
         </span>
@@ -332,5 +327,11 @@ void auth; // intentional, keeps store loaded for future user-context use
     <KycGateModal v-model="showKycGate" :required="1" action="place a bid" />
   </template>
 
-  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Post not found.</main>
+  <NotFoundState
+    v-else
+    icon="posts"
+    title="Post not found"
+    body="The Client may have taken this post down, or the link is old."
+    :primary="{ label: 'Browse posts', to: '/tailor/sew-posts' }"
+  />
 </template>

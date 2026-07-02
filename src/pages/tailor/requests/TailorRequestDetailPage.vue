@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import BackButton from '@/components/layout/BackButton.vue';
+import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
+import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
+import NotFoundState from '@/components/ui/NotFoundState.vue';
 import { tailorInboxApi } from '@/services/api/tailor-inbox';
 import { useRequest } from '@/services/alova';
 import { useUiStore } from '@/stores/ui';
@@ -41,6 +43,7 @@ const {
   immediate: false,
 });
 const showReply = ref(false);
+const showDeclineConfirm = ref(false);
 const replyMessage = ref('');
 const {
   loading: replying,
@@ -71,6 +74,7 @@ onAcceptError(() => ui.toast('Could not accept this request', 'error'));
 
 onDeclineSuccess(({ data }) => {
   item.value = data;
+  showDeclineConfirm.value = false;
   trackResponse(id);
   ui.toast('Request declined', 'info');
   void router.replace('/tailor/requests');
@@ -92,6 +96,10 @@ function accept() {
 }
 function decline() {
   if (!item.value || working.value) return;
+  showDeclineConfirm.value = true;
+}
+function confirmDecline() {
+  if (!item.value || working.value) return;
   void doDecline();
 }
 function openReply() {
@@ -109,13 +117,7 @@ function sendReply() {
   <DetailPageSkeleton v-if="loading" />
 
   <template v-else-if="item">
-    <section
-      class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
-    >
-      <BackButton fallback="/tailor/requests" />
-      <h1 class="text-base font-bold text-ink-1">{{ item.fashionId }}</h1>
-      <span class="w-9 h-9" />
-    </section>
+    <TopBar :title="item.fashionId" back-fallback="/tailor/requests" />
 
     <!-- Client block -->
     <section class="px-5 py-4 border-b border-line bg-white">
@@ -127,17 +129,17 @@ function sendReply() {
         </div>
         <span
           v-if="item.status === 'new'"
-          class="text-[9px] font-bold bg-coral text-white px-2 py-1 rounded-md tracking-wider"
+          class="text-[9px] font-bold bg-coral text-white px-2 py-0.5 rounded-md tracking-wider"
           >NEW</span
         >
         <span
           v-else-if="item.status === 'accepted'"
-          class="text-[9px] font-bold bg-teal text-white px-2 py-1 rounded-md tracking-wider"
+          class="text-[9px] font-bold bg-teal text-white px-2 py-0.5 rounded-md tracking-wider"
           >ACCEPTED</span
         >
         <span
           v-else-if="item.status === 'replied'"
-          class="text-[9px] font-bold bg-gold-light text-gold-dark px-2 py-1 rounded-md tracking-wider"
+          class="text-[9px] font-bold bg-gold-light text-gold-dark px-2 py-0.5 rounded-md tracking-wider"
           >REPLIED</span
         >
       </header>
@@ -199,7 +201,7 @@ function sendReply() {
       <div class="flex gap-2.5">
         <button
           type="button"
-          class="flex-1 itta-btn itta-btn-ghost"
+          class="flex-1 itta-btn itta-btn-ghost disabled:opacity-50"
           :disabled="working"
           @click="openReply"
         >
@@ -207,7 +209,7 @@ function sendReply() {
         </button>
         <button
           type="button"
-          class="flex-1 itta-btn bg-white border border-coral text-coral"
+          class="flex-1 itta-btn itta-btn-ghost text-coral hover:bg-coral/5 disabled:opacity-50"
           :disabled="working"
           @click="decline"
         >
@@ -244,7 +246,7 @@ function sendReply() {
         v-model="replyMessage"
         rows="4"
         placeholder="e.g. Do you have the fabric, or should I source it? Any colour preference?"
-        class="w-full rounded-card border border-line/60 px-3.5 py-2.5 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold outline-none resize-none"
+        class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20 resize-none"
       />
       <AppButton
         variant="primary"
@@ -256,7 +258,23 @@ function sendReply() {
         Send to client
       </AppButton>
     </AppBottomSheet>
+
+    <ConfirmSheet
+      v-model="showDeclineConfirm"
+      title="Decline this request?"
+      :body="`${item.clientName} will be notified and the request leaves your inbox. This can't be undone.`"
+      confirm-label="Decline"
+      variant="danger"
+      :loading="declining"
+      @confirm="confirmDecline"
+    />
   </template>
 
-  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Request not found.</main>
+  <NotFoundState
+    v-else
+    icon="posts"
+    title="Request not found"
+    body="It may have been withdrawn by the Client, or the link is old."
+    :primary="{ label: 'Back to requests', to: '/tailor/requests' }"
+  />
 </template>

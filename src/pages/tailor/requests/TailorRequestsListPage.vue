@@ -2,6 +2,7 @@
 defineOptions({ name: 'TailorRequestsListPage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -45,19 +46,13 @@ const tabs = [
 </script>
 
 <template>
-  <section
-    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
-  >
-    <span class="w-9 h-9" />
-    <h1 class="text-base font-bold text-ink-1">Requests inbox</h1>
-    <span class="w-9 h-9" />
-  </section>
+  <TopBar title="Requests inbox" :show-back="false" />
 
   <AppTabs v-model="tab" :tabs="tabs.map((t) => ({ ...t, badge: counts[t.key] }))" />
 
   <section>
     <template v-if="loading">
-      <SewPostCardSkeleton v-for="i in 3" :key="i" />
+      <SewPostCardSkeleton v-for="i in 3" :key="i" variant="flat" />
     </template>
     <AppEmptyState
       v-else-if="!filtered.length"
@@ -78,12 +73,12 @@ const tabs = [
             <span class="text-sm font-bold text-ink-1 truncate">{{ r.clientName }}</span>
             <span
               v-if="r.status === 'new'"
-              class="text-[8.5px] font-bold bg-coral text-white px-1.5 py-0.5 rounded-md tracking-wider"
+              class="text-[9px] font-bold bg-coral text-white px-2 py-0.5 rounded-md tracking-wider"
               >NEW</span
             >
             <span
               v-else-if="r.status === 'accepted'"
-              class="text-[8.5px] font-bold bg-teal text-white px-1.5 py-0.5 rounded-md tracking-wider"
+              class="text-[9px] font-bold bg-teal text-white px-2 py-0.5 rounded-md tracking-wider"
               >ACCEPTED</span
             >
           </div>
