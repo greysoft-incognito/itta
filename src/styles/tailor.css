@@ -368,6 +368,99 @@
   padding-top: env(safe-area-inset-top);
 }
 
+/* ─── Bottom sheet (tui fork of the shared sheet mechanics) ─────────────── */
+
+.tui-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms;
+}
+.tui-sheet-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.tui-sheet {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 61;
+  background: var(--tui-bg);
+  border-radius: 20px 20px 0 0;
+  padding: 8px 20px calc(28px + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.tui-sheet.open {
+  transform: translateY(0);
+}
+.tui-sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--tui-line);
+  margin: 6px auto 14px;
+}
+
+/* ─── Pinned decision bar (nested pages reclaim the bottom edge) ────────── */
+
+.tui-action-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--tui-line);
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+}
+
+/* ─── Textarea (matches .tui-input focus behavior) ──────────────────────── */
+
+.tui-textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--tui-bg);
+  border: 1px solid var(--tui-line);
+  font-size: 16px; /* iOS zoom floor */
+  line-height: 24px;
+  color: var(--tui-ink);
+  resize: none;
+  outline: none;
+  transition:
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+.tui-textarea::placeholder {
+  color: var(--tui-mute);
+}
+.tui-textarea:focus {
+  border-color: var(--tui-accent);
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+}
+
+/* ─── Button spinner (the only spinner in the system, DS §3.7) ──────────── */
+
+.tui-spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  opacity: 0.9;
+  animation: tuiSpin 700ms linear infinite;
+}
+@keyframes tuiSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* ─── Skeletons ─────────────────────────────────────────────────────────── */
 
 .tui-skeleton {

@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
-import AppButton from '@/components/ui/AppButton.vue';
-import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
-import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
-import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
-import NotFoundState from '@/components/ui/NotFoundState.vue';
-import { tailorInboxApi } from '@/services/api/tailor-inbox';
+import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
+import TailorSheet from '@/components/tailor/TailorSheet.vue';
+import TIcon from '@/components/tailor/icons/TIcon.vue';
+import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
 import { useRequest } from '@/services/alova';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
@@ -111,170 +108,255 @@ function sendReply() {
   if (!replyMessage.value.trim() || working.value) return;
   void doReply();
 }
+
+// The request is still "open" while the tailor can act on it.
+const isOpen = computed(
+  () => item.value && item.value.status !== 'accepted' && item.value.status !== 'declined',
+);
+
+const STATUS_CHIP: Record<TailorInboxItem['status'], { label: string; cls: string }> = {
+  new: { label: 'New', cls: 'tui-chip-accent' },
+  replied: { label: 'Awaiting client', cls: 'tui-chip-warn' },
+  accepted: { label: 'Accepted', cls: 'tui-chip-ok' },
+  declined: { label: 'Declined', cls: 'tui-chip-err' },
+};
+
+const FABRIC_DETAIL: Record<TailorInboxItem['fabricHandling'], string> = {
+  'market-purchase': 'Client buys fabric from the market',
+  'own-fabric': 'Client provides their own fabric',
+  'tailor-sources': 'You source the fabric',
+};
 </script>
 
 <template>
-  <DetailPageSkeleton v-if="loading" />
+  <!-- ═══ Loading — geometry-matched skeleton ═══ -->
+  <template v-if="loading">
+    <TailorTopBar title="" to="/tailor/requests" />
+    <div class="px-5 py-6">
+      <div class="flex items-center gap-4">
+        <div class="tui-skeleton w-16 h-16 rounded-full" />
+        <div class="flex-1 space-y-2">
+          <div class="tui-skeleton h-5 w-1/2" />
+          <div class="tui-skeleton h-3 w-1/3" />
+        </div>
+      </div>
+      <div class="tui-skeleton h-24 w-full mt-6 rounded-2xl" />
+      <div class="tui-skeleton h-3 w-full mt-6" />
+      <div class="tui-skeleton h-3 w-full mt-2" />
+      <div class="tui-skeleton h-3 w-2/3 mt-2" />
+      <div class="tui-skeleton h-14 w-full mt-6 rounded-2xl" />
+      <div class="tui-skeleton h-14 w-full mt-3 rounded-2xl" />
+    </div>
+  </template>
 
   <template v-else-if="item">
-    <TopBar :title="item.fashionId" back-fallback="/tailor/requests" />
+    <TailorTopBar :title="String(item.fashionId)" to="/tailor/requests">
+      <template #actions>
+        <span :class="['tui-chip', STATUS_CHIP[item.status].cls]">{{
+          STATUS_CHIP[item.status].label
+        }}</span>
+      </template>
+    </TailorTopBar>
 
-    <!-- Client block -->
-    <section class="px-5 py-4 border-b border-line bg-white">
-      <header class="flex items-center gap-3 mb-3">
-        <AppAvatar :initials="item.clientInitials" size="lg" tone="warm" />
-        <div class="min-w-0 flex-1">
-          <div class="font-display text-lg font-bold text-ink-1 truncate">{{ item.clientName }}</div>
-          <div class="text-[11px] text-ink-3">{{ formatTimeAgo(item.createdAt) }}</div>
-        </div>
-        <span
-          v-if="item.status === 'new'"
-          class="text-[9px] font-bold bg-coral text-white px-2 py-0.5 rounded-md tracking-wider"
-          >NEW</span
-        >
-        <span
-          v-else-if="item.status === 'accepted'"
-          class="text-[9px] font-bold bg-teal text-white px-2 py-0.5 rounded-md tracking-wider"
-          >ACCEPTED</span
-        >
-        <span
-          v-else-if="item.status === 'replied'"
-          class="text-[9px] font-bold bg-gold-light text-gold-dark px-2 py-0.5 rounded-md tracking-wider"
-          >REPLIED</span
-        >
-      </header>
+    <!-- ═══ Who's asking ═══ -->
+    <section class="px-5 pt-6 flex items-center gap-4">
+      <AppAvatar :initials="item.clientInitials" size="lg" shape="circle" tone="tui" />
+      <div class="min-w-0">
+        <h1 class="tui-h1 truncate">{{ item.clientName }}</h1>
+        <p class="tui-cap mt-1">Requested {{ formatTimeAgo(item.createdAt) }}</p>
+      </div>
     </section>
 
-    <!-- Brief -->
-    <section class="px-5 py-4 border-b border-line bg-white">
-      <h2 class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">BRIEF</h2>
-      <p class="text-[15px] text-ink-1 leading-relaxed">{{ item.designSummary }}</p>
-      <p v-if="item.notes" class="text-[13px] text-ink-2 leading-relaxed mt-2">{{ item.notes }}</p>
+    <!-- ═══ The offer — the two numbers that decide this ═══ -->
+    <section class="px-5 mt-6">
+      <div class="tui-panel-card grid grid-cols-2 divide-x divide-tui-line !p-0">
+        <div class="p-4">
+          <div class="tui-eyebrow">Budget</div>
+          <div class="tui-h1 tabular-nums mt-1">{{ formatNaira(item.budget) }}</div>
+        </div>
+        <div class="p-4">
+          <div class="tui-eyebrow">Delivery</div>
+          <div class="tui-h1 tabular-nums mt-1">
+            {{ item.desiredDeliveryDays }}<span class="tui-sub font-medium"> days</span>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- Specs -->
-    <section class="px-5 py-4 border-b border-line bg-white">
-      <h2 class="text-[10px] font-bold text-ink-3 tracking-wider mb-3">SPECIFICATIONS</h2>
-      <dl class="grid grid-cols-2 gap-4 text-[12px]">
-        <div>
-          <dt class="text-ink-3 font-semibold">Budget</dt>
-          <dd class="text-ink-1 font-bold mt-0.5">{{ formatNaira(item.budget) }}</dd>
-        </div>
-        <div>
-          <dt class="text-ink-3 font-semibold">Timeline</dt>
-          <dd class="text-ink-1 font-bold mt-0.5">{{ item.desiredDeliveryDays }} days</dd>
-        </div>
-        <div>
-          <dt class="text-ink-3 font-semibold">Fabric</dt>
-          <dd class="text-ink-1 font-bold mt-0.5 capitalize">
-            {{ item.fabricHandling.replace(/-/g, ' ') }}
-          </dd>
-        </div>
-        <div>
-          <dt class="text-ink-3 font-semibold">Measurements</dt>
-          <dd class="text-ink-1 font-bold mt-0.5">
-            {{ item.measurementProfileLabel }}
-            <span :class="item.measurementCompletion >= 100 ? 'text-teal' : 'text-coral'">
-              · {{ item.measurementCompletion }}%
-            </span>
-          </dd>
-        </div>
-      </dl>
+    <!-- ═══ Brief ═══ -->
+    <section class="px-5 mt-8">
+      <h2 class="tui-h2">Brief</h2>
+      <p class="tui-body-lg mt-3" style="color: var(--tui-ink)">{{ item.designSummary }}</p>
+      <p v-if="item.notes" class="tui-body mt-3">{{ item.notes }}</p>
+      <button
+        v-if="isOpen"
+        type="button"
+        class="tui-btn tui-btn-ghost tui-btn-md mt-4 -ml-4"
+        :disabled="working"
+        @click="openReply"
+      >
+        Ask the client a question
+      </button>
     </section>
 
-    <!-- Actions -->
-    <section
-      v-if="item.status !== 'accepted' && item.status !== 'declined'"
-      class="px-5 py-4 grid gap-2.5 bg-white"
-    >
-      <AppButton variant="primary" :loading="working" @click="accept">
-        <svg
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-white fill-none"
-          stroke-width="2.5"
-          stroke-linecap="round"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-        Accept &amp; start order
-      </AppButton>
-      <div class="flex gap-2.5">
+    <!-- ═══ Job readiness ═══ -->
+    <section class="px-5 mt-8">
+      <h2 class="tui-h2">Readiness</h2>
+      <div class="mt-3 space-y-3">
+        <div class="tui-card flex items-center gap-3 !py-3">
+          <span
+            class="w-10 h-10 rounded-xl bg-tui-accent/5 grid place-items-center text-tui-accent shrink-0"
+          >
+            <TIcon name="bag" :size="20" />
+          </span>
+          <div class="min-w-0">
+            <div class="tui-cap">Fabric</div>
+            <div class="text-sm leading-5 font-semibold text-tui-ink">
+              {{ FABRIC_DETAIL[item.fabricHandling] }}
+            </div>
+          </div>
+        </div>
+        <div class="tui-card flex items-center gap-3 !py-3">
+          <span
+            class="w-10 h-10 rounded-xl bg-tui-accent/5 grid place-items-center text-tui-accent shrink-0"
+          >
+            <TIcon name="ruler" :size="20" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="tui-cap">Measurements</div>
+            <div class="text-sm leading-5 font-semibold text-tui-ink truncate">
+              {{ item.measurementProfileLabel }}
+            </div>
+          </div>
+          <span
+            :class="[
+              'tui-chip shrink-0 tabular-nums',
+              item.measurementCompletion >= 100 ? 'tui-chip-ok' : 'tui-chip-warn',
+            ]"
+          >
+            {{ item.measurementCompletion >= 100 ? 'Complete' : `${item.measurementCompletion}%` }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Questions you've sent ═══ -->
+    <section v-if="item.replyMessage" class="px-5 mt-8 pb-6">
+      <h2 class="tui-h2">Your questions</h2>
+      <div class="tui-panel-card mt-3 flex gap-3">
+        <TIcon name="inbox" :size="18" class="text-tui-mute shrink-0 mt-0.5" />
+        <p class="tui-body">{{ item.replyMessage }}</p>
+      </div>
+    </section>
+    <div v-else class="pb-6" />
+
+    <!-- ═══ Pinned decision bar ═══ -->
+    <div class="tui-action-bar">
+      <div v-if="isOpen" class="flex gap-3">
         <button
           type="button"
-          class="flex-1 itta-btn itta-btn-ghost disabled:opacity-50"
-          :disabled="working"
-          @click="openReply"
-        >
-          Reply with questions
-        </button>
-        <button
-          type="button"
-          class="flex-1 itta-btn itta-btn-ghost text-coral hover:bg-coral/5 disabled:opacity-50"
+          class="tui-btn tui-btn-danger-soft tui-btn-lg basis-2/5"
           :disabled="working"
           @click="decline"
         >
           Decline
         </button>
+        <button
+          type="button"
+          class="tui-btn tui-btn-primary tui-btn-lg basis-3/5"
+          :disabled="working"
+          @click="accept"
+        >
+          <span v-if="accepting" class="tui-spin" />
+          <template v-else>Accept &amp; start order</template>
+        </button>
       </div>
-    </section>
-    <section v-else class="px-5 py-4 grid gap-3 text-center bg-white">
-      <p class="text-ink-3 text-sm">You {{ item.status }} this request.</p>
-      <AppButton
-        v-if="item.status === 'accepted' && item.orderId"
-        variant="primary"
-        @click="router.push(`/tailor/jobs/${item.orderId}`)"
-      >
-        View order
-      </AppButton>
-    </section>
+      <div v-else class="flex items-center gap-3">
+        <p class="tui-body flex-1">You {{ item.status }} this request.</p>
+        <button
+          v-if="item.status === 'accepted' && item.orderId"
+          type="button"
+          class="tui-btn tui-btn-primary tui-btn-md"
+          @click="router.push(`/tailor/jobs/${item.orderId}`)"
+        >
+          View order
+        </button>
+        <button
+          v-else
+          type="button"
+          class="tui-btn tui-btn-secondary tui-btn-md"
+          @click="router.push('/tailor/requests')"
+        >
+          Back to requests
+        </button>
+      </div>
+    </div>
 
-    <!-- Questions you've sent (when replied) -->
-    <section v-if="item.replyMessage" class="px-5 pb-4 bg-white">
-      <h2 class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">YOUR QUESTIONS</h2>
-      <p class="text-[13px] text-ink-2 leading-relaxed bg-warm rounded-card p-3">
-        {{ item.replyMessage }}
-      </p>
-    </section>
-
-    <!-- Reply-with-questions sheet -->
-    <AppBottomSheet
+    <!-- ═══ Reply-with-questions sheet ═══ -->
+    <TailorSheet
       v-model="showReply"
-      title="Reply with questions"
-      sub="Ask the client anything you need before accepting."
+      title="Ask the client"
+      sub="Anything you need to know before accepting."
     >
       <textarea
         v-model="replyMessage"
         rows="4"
         placeholder="e.g. Do you have the fabric, or should I source it? Any colour preference?"
-        class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20 resize-none"
+        class="tui-textarea"
       />
-      <AppButton
-        variant="primary"
-        class="mt-3"
-        :loading="replying"
-        :disabled="!replyMessage.trim()"
+      <button
+        type="button"
+        class="tui-btn tui-btn-primary tui-btn-lg w-full mt-4"
+        :disabled="!replyMessage.trim() || replying"
         @click="sendReply"
       >
-        Send to client
-      </AppButton>
-    </AppBottomSheet>
+        <span v-if="replying" class="tui-spin" />
+        <template v-else>Send to client</template>
+      </button>
+    </TailorSheet>
 
-    <ConfirmSheet
-      v-model="showDeclineConfirm"
-      title="Decline this request?"
-      :body="`${item.clientName} will be notified and the request leaves your inbox. This can't be undone.`"
-      confirm-label="Decline"
-      variant="danger"
-      :loading="declining"
-      @confirm="confirmDecline"
-    />
+    <!-- ═══ Decline confirm sheet ═══ -->
+    <TailorSheet v-model="showDeclineConfirm" title="Decline this request?">
+      <p class="tui-body">
+        {{ item.clientName }} will be notified and the request leaves your inbox. This can’t be
+        undone.
+      </p>
+      <div class="flex gap-3 mt-6">
+        <button
+          type="button"
+          class="tui-btn tui-btn-secondary tui-btn-lg flex-1"
+          :disabled="declining"
+          @click="showDeclineConfirm = false"
+        >
+          Keep it
+        </button>
+        <button
+          type="button"
+          class="tui-btn tui-btn-danger tui-btn-lg flex-1"
+          :disabled="declining"
+          @click="confirmDecline"
+        >
+          <span v-if="declining" class="tui-spin" />
+          <template v-else>Decline</template>
+        </button>
+      </div>
+    </TailorSheet>
   </template>
 
-  <NotFoundState
-    v-else
-    icon="posts"
-    title="Request not found"
-    body="It may have been withdrawn by the Client, or the link is old."
-    :primary="{ label: 'Back to requests', to: '/tailor/requests' }"
-  />
+  <!-- ═══ Not found ═══ -->
+  <template v-else>
+    <TailorTopBar title="Request" to="/tailor/requests" />
+    <div class="flex flex-col items-center text-center px-5 py-16">
+      <div class="w-16 h-16 rounded-[20px] bg-tui-panel grid place-items-center text-tui-mute">
+        <TIcon name="inbox" :size="28" />
+      </div>
+      <h2 class="tui-h2 mt-4">Request not found</h2>
+      <p class="tui-body mt-1 max-w-[280px]">
+        It may have been withdrawn by the client, or the link is old.
+      </p>
+      <RouterLink to="/tailor/requests" class="tui-btn tui-btn-secondary tui-btn-md mt-4">
+        Back to requests
+      </RouterLink>
+    </div>
+  </template>
 </template>
