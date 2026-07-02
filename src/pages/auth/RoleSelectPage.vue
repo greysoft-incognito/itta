@@ -86,12 +86,13 @@ function next() {
               ? 'bg-navy-1 text-white'
               : 'bg-white border border-line hover:border-navy-1/40',
           ]"
+          :aria-pressed="selected === opt.role"
           @click="pick(opt.role)"
         >
           <span
             :class="[
               'w-10 h-10 rounded-full grid place-items-center flex-shrink-0 transition-colors',
-              selected === opt.role ? 'bg-white/12' : 'bg-warm',
+              selected === opt.role ? 'bg-white/[0.12]' : 'bg-warm',
             ]"
           >
             <svg

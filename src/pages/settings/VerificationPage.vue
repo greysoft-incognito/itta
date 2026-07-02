@@ -69,7 +69,13 @@ const tier2Unlocks = [
             {{ tierLabel(currentTier) }}
           </div>
           <div class="text-[11px] text-ink-3 mt-0.5">
-            {{ auth.role === 'tailor' ? 'Tailor account' : 'Client account' }}
+            {{
+              auth.role === 'tailor'
+                ? 'Tailor account'
+                : auth.role === 'seller'
+                  ? 'Seller account'
+                  : 'Client account'
+            }}
           </div>
         </div>
         <span
@@ -117,7 +123,7 @@ const tier2Unlocks = [
         <button
           v-else
           type="button"
-          class="text-xs font-bold bg-navy-1 text-white px-3.5 py-2 rounded-lg hover:bg-navy-2 transition-colors"
+          class="text-xs font-bold bg-navy-1 text-white px-3.5 py-2 rounded-lg hover:bg-navy-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           :disabled="status === 'pending'"
           @click="startTier1"
         >

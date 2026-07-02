@@ -79,8 +79,23 @@ async function copyCode(): Promise<void> {
       <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-1">YOUR CURATION CODE</div>
       <div class="flex items-center gap-2">
         <span class="font-mono text-lg font-bold text-navy-1">{{ auth.curationCode }}</span>
-        <button class="ml-auto text-ink-3 hover:text-navy-1" title="Copy" @click="copyCode">
-          <i class="ri-file-copy-line text-lg" />
+        <button
+          type="button"
+          class="ml-auto text-ink-3 hover:text-navy-1"
+          title="Copy"
+          aria-label="Copy curation code"
+          @click="copyCode"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="w-[18px] h-[18px] stroke-current fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+          </svg>
         </button>
       </div>
       <p class="text-[11px] text-ink-3 mt-1">

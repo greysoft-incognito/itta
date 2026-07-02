@@ -19,11 +19,12 @@ import {
   DISPUTE_CATEGORY_LABELS,
   DISPUTE_STATUS_LABELS,
 } from '@/services/api/disputes';
+import { clientsApi } from '@/services/api/clients';
 import { ordersApi } from '@/services/api/orders';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { formatTimeAgo, formatNaira } from '@/utils/format';
-import type { Dispute, DisputeCategory, DisputeMessage, Order } from '@/types/domain';
+import type { Client, Dispute, DisputeCategory, DisputeMessage, Order } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -34,6 +35,11 @@ const orderId = computed(() => route.params.id as string);
 const role = computed(() => auth.role);
 
 const order = ref<Order | null>(null);
+
+// Order only denormalises the tailor's name/avatar. When the Tailor views the
+// dispute, the counterparty is the client — resolved lazily from the public
+// client profile. Falls back to a generic "Client" if the fetch fails.
+const clientProfile = ref<Client | null>(null);
 
 // Dispute fetch bound to its Method via useRequest (manual-fire via send from
 // refresh()/polling; also fires immediately on mount). `dispute` keeps its name.
@@ -116,7 +122,6 @@ const replyBody = ref('');
 const replyPhotos = ref<string[]>([]);
 const replyPhotoRefs = ref<{ id?: string; url: string }[]>([]);
 const showPhotoUploader = ref(false);
-const scrollEl = ref<HTMLElement | null>(null);
 
 // Poll-light: re-fetch the dispute every 4s so the mock admin replies appear
 let pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -126,6 +131,13 @@ onMounted(async () => {
   // alongside it for the first paint, then poll both every 4s.
   order.value = await ordersApi.detail(orderId.value);
   pollTimer = setInterval(refresh, 4_000);
+  if (role.value === 'tailor' && order.value) {
+    try {
+      clientProfile.value = await clientsApi.detail(order.value.clientId);
+    } catch {
+      clientProfile.value = null;
+    }
+  }
 });
 function teardown() {
   if (pollTimer) clearInterval(pollTimer);
@@ -143,9 +155,9 @@ async function refresh() {
 }
 
 function scrollToBottom() {
-  const el = scrollEl.value;
-  if (!el) return;
-  el.scrollTop = el.scrollHeight;
+  // The page scrolls (the timeline section has no overflow of its own), so
+  // jump the window to the document end to reveal the newest message.
+  window.scrollTo(0, document.documentElement.scrollHeight);
 }
 
 const statusMeta = computed(() => {
@@ -159,7 +171,25 @@ const isClosed = computed(() => {
 
 const otherPartyName = computed(() => {
   if (!order.value) return 'the other party';
-  return role.value === 'client' ? order.value.providerName : 'the client';
+  return role.value === 'client'
+    ? order.value.providerName
+    : (clientProfile.value?.name ?? 'the client');
+});
+
+// Who the order-summary card portrays: always the counterparty, never self.
+const counterparty = computed(() => {
+  if (role.value === 'tailor') {
+    return {
+      name: clientProfile.value?.name ?? 'Client',
+      src: clientProfile.value?.avatarUrl,
+      initials: undefined,
+    };
+  }
+  return {
+    name: order.value?.providerName ?? '',
+    src: order.value?.tailorAvatar ?? undefined,
+    initials: order.value?.tailorAvatarInitials,
+  };
 });
 
 const backFallback = computed(() =>
@@ -258,7 +288,11 @@ function goBack() {
   <DetailPageSkeleton v-if="loading" />
 
   <template v-else-if="!order">
-    <AppEmptyState icon="orders" title="Order not found" body="This order may have been removed." />
+    <AppEmptyState
+      icon="orders"
+      :title="role === 'tailor' ? 'Job not found' : 'Order not found'"
+      :body="role === 'tailor' ? 'This job may have been removed.' : 'This order may have been removed.'"
+    />
   </template>
 
   <!-- Open-dispute form (no dispute yet) -->
@@ -274,8 +308,9 @@ function goBack() {
     <!-- Order summary -->
     <section class="bg-white border-y border-line/50 px-5 py-3 flex items-center gap-3">
       <AppAvatar
-        :name="order.providerName"
-        :initials="order.tailorAvatarInitials"
+        :name="counterparty.name"
+        :src="counterparty.src"
+        :initials="counterparty.initials"
         size="md"
         tone="navy"
       />
@@ -321,7 +356,7 @@ function goBack() {
           v-model="openingBody"
           rows="5"
           placeholder="Describe the issue clearly. The moderator will use this + your photos to determine next steps."
-          class="w-full bg-white border border-line/50 rounded-card px-3 py-2.5 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+          class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
         />
       </label>
     </section>
@@ -395,7 +430,7 @@ function goBack() {
     </section>
 
     <!-- Timeline -->
-    <section ref="scrollEl" class="px-5 py-4 grid gap-3 bg-white">
+    <section class="px-5 py-4 grid gap-3 bg-white">
       <template v-for="(m, idx) in dispute.messages" :key="m.id">
         <div
           :class="[

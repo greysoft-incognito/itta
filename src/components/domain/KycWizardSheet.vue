@@ -298,14 +298,14 @@ const stepTitle = computed(() => {
       <button
         v-if="step > 0"
         type="button"
-        class="px-4 py-2.5 rounded-btn text-xs font-bold text-ink-2 hover:bg-warm/40 transition-colors"
+        class="px-4 py-2.5 rounded-btn text-xs font-bold text-ink-2 hover:bg-warm/40 transition-colors disabled:opacity-50"
         :disabled="submitting"
         @click="back"
       >
         Back
       </button>
       <AppButton
-        :variant="isReview ? 'primary' : 'primary'"
+        variant="primary"
         class="flex-1"
         :loading="submitting"
         :disabled="!canAdvance || submitting"

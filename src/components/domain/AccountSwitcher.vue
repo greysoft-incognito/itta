@@ -48,17 +48,27 @@ function avatarTone(role: UserRole): 'gold' | 'warm' | 'navy' {
   return 'warm';
 }
 
+const switching = ref(false);
+
 async function pick(id: string) {
+  if (switching.value) return;
   if (id === auth.activeAccountId) {
     open.value = false;
     return;
   }
   // Await the switch so role/session are updated before we toast + navigate;
   // otherwise we'd route into the OLD role's dashboard and need a refresh.
-  await auth.switchAccount(id);
-  open.value = false;
-  ui.toast(`Switched to ${roleLabel(auth.role ?? 'client')} account`, 'success');
-  void router.replace(auth.dashboardPath());
+  switching.value = true;
+  try {
+    await auth.switchAccount(id);
+    open.value = false;
+    ui.toast(`Switched to ${roleLabel(auth.role ?? 'client')} account`, 'success');
+    void router.replace(auth.dashboardPath());
+  } catch (err) {
+    ui.toast(err instanceof Error ? err.message : 'Could not switch account', 'error');
+  } finally {
+    switching.value = false;
+  }
 }
 
 function goLink(role: UserRole) {
@@ -98,7 +108,7 @@ function goLink(role: UserRole) {
   </button>
 
   <AppBottomSheet v-model="open" title="Switch account" sub="One identity per role">
-    <ul class="grid gap-2">
+    <ul :class="['grid gap-2', switching && 'opacity-50 pointer-events-none']">
       <li v-for="acc in accounts" :key="acc.id">
         <button
           type="button"

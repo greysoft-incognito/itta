@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // List of accounts linked to this Person. Tap any row to switch active account.
 // Below: a CTA to link the other role if it's still available.
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
@@ -35,12 +35,21 @@ function avatarTone(role: UserRole): 'gold' | 'warm' | 'navy' {
   return 'warm';
 }
 
+const switching = ref(false);
+
 async function pick(id: string) {
-  if (id === auth.activeAccountId) return;
+  if (switching.value || id === auth.activeAccountId) return;
   // Await so role/session update before we navigate (otherwise: old context).
-  await auth.switchAccount(id);
-  ui.toast(`Switched to ${roleLabel(auth.role ?? 'client')} account`, 'success');
-  void router.replace(auth.dashboardPath());
+  switching.value = true;
+  try {
+    await auth.switchAccount(id);
+    ui.toast(`Switched to ${roleLabel(auth.role ?? 'client')} account`, 'success');
+    void router.replace(auth.dashboardPath());
+  } catch (err) {
+    ui.toast(err instanceof Error ? err.message : 'Could not switch account', 'error');
+  } finally {
+    switching.value = false;
+  }
 }
 </script>
 
@@ -52,7 +61,7 @@ async function pick(id: string) {
     Tailor, stock the marketplace as a Seller. Switch any time.
   </p>
 
-  <section class="bg-white border-y border-line/50">
+  <section :class="['bg-white border-y border-line/50', switching && 'opacity-50 pointer-events-none']">
     <button
       v-for="acc in accounts"
       :key="acc.id"
@@ -98,7 +107,18 @@ async function pick(id: string) {
         class="flex items-center gap-3 px-5 py-3.5 hover:bg-warm/40 transition-colors"
       >
         <span class="w-10 h-10 rounded-[14px] bg-warm grid place-items-center flex-shrink-0">
-          <i class="ri-team-line text-navy-1 text-lg" />
+          <svg
+            viewBox="0 0 24 24"
+            class="w-5 h-5 stroke-navy-1 fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 00-3-3.87" />
+            <path d="M16 3.13a4 4 0 010 7.75" />
+          </svg>
         </span>
         <div class="min-w-0 flex-1">
           <div class="text-sm font-bold text-ink-1">Managers</div>

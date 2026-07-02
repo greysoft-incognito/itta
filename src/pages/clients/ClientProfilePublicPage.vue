@@ -48,9 +48,16 @@ function toggleFollow() {
   wishlist.toggleClient(client.value.id);
   ui.toast(was ? `Unfollowed ${client.value.name}` : `Following ${client.value.name}`, 'success');
 }
+
+// /client/** is role-gated; send each role to its own post-detail surface so
+// non-client viewers (tailors browsing a requester's profile) don't bounce
+// off the router guard.
 function openPost(id: string) {
-  void router.push(`/client/posts/${id}`);
+  void router.push(auth.role === 'tailor' ? `/tailor/sew-posts/${id}` : `/client/posts/${id}`);
 }
+
+// Same guard problem for the back fallback — land on the viewer's own home.
+const backFallback = computed(() => auth.dashboardPath());
 </script>
 
 <template>
@@ -59,7 +66,7 @@ function openPost(id: string) {
   <template v-else-if="client">
     <HeroShell
       title="Profile"
-      back-fallback="/client"
+      :back-fallback="backFallback"
       gradient="linear-gradient(160deg, #0d1b2a, #1b2d45 55%, #2e4057)"
     >
       <div class="flex items-center gap-4">
@@ -97,7 +104,7 @@ function openPost(id: string) {
         </div>
         <div class="text-center border-l border-white/10">
           <div class="text-lg font-bold font-display">
-            {{ isSelf ? wishlist.followingCount : ', ' }}
+            {{ isSelf ? wishlist.followingCount : '—' }}
           </div>
           <div class="text-[9px] text-white/50 font-semibold tracking-wider">FOLLOWING</div>
         </div>
