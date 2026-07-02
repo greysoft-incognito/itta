@@ -9,7 +9,7 @@ interface Props {
   initials?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   shape?: 'circle' | 'square';
-  tone?: 'navy' | 'gold' | 'warm';
+  tone?: 'navy' | 'gold' | 'warm' | 'tui';
   online?: boolean;
 }
 const props = withDefaults(defineProps<Props>(), {
@@ -30,6 +30,10 @@ const toneClass: Record<NonNullable<Props['tone']>, string> = {
   navy: 'bg-navy-1 text-gold',
   gold: 'bg-gold text-navy-1',
   warm: 'bg-warm text-navy-3',
+  // Tailor-side ("Atelier Console") tone — indigo tint on slate initials.
+  // Additive so tailor surfaces get an on-language avatar without forking
+  // the image-fallback logic; never use on client surfaces.
+  tui: 'bg-tui-accent/10 text-tui-accent-deep',
 };
 
 const initialsText = computed(() =>
