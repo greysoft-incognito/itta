@@ -215,6 +215,7 @@ const c = computed(() =>
       :source="cropperSource"
       :filename="cropperFilename"
       :kind="kind"
+      :tone="tone"
       @cropped="onCropped"
     />
   </div>

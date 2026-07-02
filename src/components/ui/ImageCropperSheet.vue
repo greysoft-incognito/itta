@@ -9,6 +9,7 @@ import { Cropper, type CropperResult } from 'vue-advanced-cropper';
 import 'vue-advanced-cropper/dist/style.css';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppButton from '@/components/ui/AppButton.vue';
+import TailorSheet from '@/components/tailor/TailorSheet.vue';
 import { MEDIA_SPECS, validateDimensions, type MediaKind } from '@/utils/media-spec';
 
 interface Props {
@@ -18,8 +19,16 @@ interface Props {
   /** Filename the cropped File should carry. Falls back to "image.jpg". */
   filename?: string | null;
   kind: MediaKind;
+  /**
+   * Visual tone, threaded down from PhotoUploader. 'client' (default) keeps
+   * the original sheet/button skin; 'tui' renders the tailor language
+   * (TailorSheet chrome + tui buttons). Crop logic is tone-agnostic.
+   */
+  tone?: 'client' | 'tui';
 }
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { tone: 'client' });
+
+const sheetComponent = computed(() => (props.tone === 'tui' ? TailorSheet : AppBottomSheet));
 const emit = defineEmits<{
   'update:modelValue': [v: boolean];
   cropped: [file: File];
@@ -93,8 +102,13 @@ async function save() {
 </script>
 
 <template>
-  <AppBottomSheet v-model="open" :title="`Crop · ${spec.label}`" :sub="spec.hint">
-    <div class="bg-warm/50 rounded-card overflow-hidden cropper-frame">
+  <component :is="sheetComponent" v-model="open" :title="`Crop · ${spec.label}`" :sub="spec.hint">
+    <div
+      :class="[
+        'overflow-hidden cropper-frame',
+        tone === 'tui' ? 'bg-tui-panel rounded-2xl' : 'bg-warm/50 rounded-card',
+      ]"
+    >
       <Cropper
         v-if="source"
         ref="cropperRef"
@@ -108,14 +122,47 @@ async function save() {
         :default-boundaries="'fill'"
         background-class="cropper-bg"
       />
-      <div v-else class="aspect-square grid place-items-center text-ink-3 text-sm">No image</div>
+      <div
+        v-else
+        :class="[
+          'aspect-square grid place-items-center text-sm',
+          tone === 'tui' ? 'text-tui-mute' : 'text-ink-3',
+        ]"
+      >
+        No image
+      </div>
     </div>
 
-    <p v-if="error" class="mt-3 text-[12px] text-coral bg-coral-light/60 rounded-md px-3 py-2">
+    <p
+      v-if="error"
+      :class="[
+        'mt-3 text-[12px] rounded-md px-3 py-2',
+        tone === 'tui' ? 'text-tui-err bg-tui-err/5' : 'text-coral bg-coral-light/60',
+      ]"
+    >
       {{ error }}
     </p>
 
-    <div class="flex items-center gap-2 mt-4">
+    <div v-if="tone === 'tui'" class="flex items-center gap-3 mt-4">
+      <button
+        type="button"
+        class="tui-btn tui-btn-secondary tui-btn-lg"
+        :disabled="saving"
+        @click="close"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="tui-btn tui-btn-primary tui-btn-lg flex-1"
+        :disabled="!source || saving"
+        @click="save"
+      >
+        <span v-if="saving" class="tui-spin" />
+        <template v-else>Use this crop</template>
+      </button>
+    </div>
+    <div v-else class="flex items-center gap-2 mt-4">
       <button
         type="button"
         class="px-4 py-2.5 rounded-btn text-xs font-bold text-ink-2 hover:bg-warm/40 transition-colors"
@@ -134,7 +181,7 @@ async function save() {
         Use this crop
       </AppButton>
     </div>
-  </AppBottomSheet>
+  </component>
 </template>
 
 <style>
