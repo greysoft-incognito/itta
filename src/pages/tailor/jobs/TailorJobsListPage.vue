@@ -1,18 +1,14 @@
 <script setup lang="ts">
-// Tailor "My jobs" — same surface anatomy as the client "My orders" page
-// (client/orders/OrdersPage.vue): one sticky white block with title +
-// always-on search + text-tab strip, a stats strip, then edge-to-edge
-// thumbnail rows with status pill, price, deadline, and a compact
-// milestone tracker on in-flight jobs.
+// Tailor "My jobs" — the workbench. Studio header with an adaptive urgency
+// line, one sticky triage toolbar (search + segmented status filter), then
+// edge-to-edge rows: garment thumb, semantic stage chip, price, deadline
+// tone, and a slim milestone bar on in-flight jobs.
 defineOptions({ name: 'TailorJobsListPage' });
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
-import AppEmptyState from '@/components/ui/AppEmptyState.vue';
-import AppSkeleton from '@/components/ui/AppSkeleton.vue';
-import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
-import IconSearch from '@/components/icons/IconSearch.vue';
-import IconX from '@/components/icons/IconX.vue';
+import TIcon from '@/components/tailor/icons/TIcon.vue';
+import TailorMilestoneBar from '@/components/tailor/TailorMilestoneBar.vue';
 import { ordersApi } from '@/services/api/orders';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
@@ -47,13 +43,16 @@ const byTab = computed(() =>
 const visible = computed(() => {
   const q = search.value.trim().toLowerCase();
   if (!q) return byTab.value;
-  return byTab.value.filter((o) =>
-    [o.title, o.fashionId].some((s) => s.toLowerCase().includes(q)),
-  );
+  return byTab.value.filter((o) => [o.title, o.fashionId].some((s) => s.toLowerCase().includes(q)));
 });
 
-// Stats strip mirrors the client orders page: lifecycle counts on the
-// left, money on the right ("earned" = completed jobs' totals).
+// Adaptive urgency line for the hero: overdue beats everything, then
+// lifetime earnings as the steady-state second signal.
+const overdueCount = computed(
+  () =>
+    orders.value.filter((o) => o.status === 'active' && orderDeadline(o).state === 'overdue')
+      .length,
+);
 const earned = computed(() =>
   orders.value.filter((o) => o.status === 'completed').reduce((sum, o) => sum + o.price, 0),
 );
@@ -64,35 +63,34 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'disputed', label: 'Disputed' },
 ];
 
-// Status pill per row. Disputed/completed read off order.status; active
-// rows surface the current milestone by name so a glance answers
-// "where is this job?" without opening the detail page.
-const STAGE_PILLS: Record<MilestoneStage, string> = {
-  'request-accepted': 'ACCEPTED',
-  'fabric-received': 'FABRIC IN',
-  'cutting-started': 'CUTTING',
-  'sewing-in-progress': 'SEWING',
-  delivered: 'DELIVERED',
-  'review-rating': 'DONE',
+// Stage chips: indigo = in someone's hands right now (active state),
+// emerald = delivered/completed, red = disputed, neutral = cancelled.
+const STAGE_LABEL: Record<MilestoneStage, string> = {
+  'request-accepted': 'Accepted',
+  'fabric-received': 'Fabric in',
+  'cutting-started': 'Cutting',
+  'sewing-in-progress': 'Sewing',
+  delivered: 'Delivered',
+  'review-rating': 'Done',
 };
-function pillFor(o: Order): { label: string; cls: string } {
-  if (o.status === 'disputed') return { label: 'DISPUTED', cls: 'bg-coral-light text-coral' };
-  if (o.status === 'completed') return { label: 'COMPLETED', cls: 'bg-teal-light text-teal' };
-  if (o.status === 'cancelled') return { label: 'CANCELLED', cls: 'bg-warm text-ink-3' };
+function chipFor(o: Order): { label: string; cls: string } {
+  if (o.status === 'disputed') return { label: 'Disputed', cls: 'tui-chip-err' };
+  if (o.status === 'completed') return { label: 'Completed', cls: 'tui-chip-ok' };
+  if (o.status === 'cancelled') return { label: 'Cancelled', cls: 'tui-chip-neutral' };
   const done = o.currentStage === 'delivered' || o.currentStage === 'review-rating';
   return {
-    label: STAGE_PILLS[o.currentStage] ?? 'IN PROGRESS',
-    cls: done ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
+    label: STAGE_LABEL[o.currentStage] ?? 'In progress',
+    cls: done ? 'tui-chip-ok' : 'tui-chip-accent',
   };
 }
 
-// Deadline readout for in-flight rows — the tailor-specific signal the
-// client page doesn't need. Tone follows the shared deadline matrix.
+// Deadline readout — the tailor-specific signal. The shared deadline
+// matrix's tones map onto the tui status colors.
 const DEADLINE_TEXT_TONES: Record<string, string> = {
-  teal: 'text-teal',
-  gold: 'text-gold-dark',
-  coral: 'text-coral',
-  navy: 'text-ink-3',
+  teal: 'text-tui-ok',
+  gold: 'text-tui-warn',
+  coral: 'text-tui-err',
+  navy: 'text-tui-mute',
 };
 function deadlineFor(o: Order): { text: string; cls: string } {
   const d = orderDeadline(o);
@@ -103,19 +101,25 @@ function deadlineFor(o: Order): { text: string; cls: string } {
       : d.daysLeft <= 0
         ? 'Due today'
         : `${d.daysLeft}d left`;
-  return { text, cls: DEADLINE_TEXT_TONES[tone] ?? 'text-ink-3' };
+  return { text, cls: DEADLINE_TEXT_TONES[tone] ?? 'text-tui-mute' };
 }
 
-const EMPTY_COPY: Record<TabKey, { title: string; body: string }> = {
+const EMPTY: Record<
+  TabKey,
+  { icon: 'scissors' | 'check' | 'shield'; title: string; body: string }
+> = {
   active: {
+    icon: 'scissors',
     title: 'No active jobs',
     body: 'Accept a request from your inbox or bid on a public post to land your next job.',
   },
   completed: {
+    icon: 'check',
     title: 'Nothing completed yet',
     body: 'Finished jobs will appear here once delivered.',
   },
   disputed: {
+    icon: 'shield',
     title: 'No disputes',
     body: 'Jobs under dispute would show here — an empty list is a good list.',
   },
@@ -123,125 +127,118 @@ const EMPTY_COPY: Record<TabKey, { title: string; body: string }> = {
 </script>
 
 <template>
-  <!-- Header + search + tab strip share one sticky white surface so they
-       pin together — same idiom as the client "My orders" page. -->
-  <div class="sticky top-0 z-30 bg-white">
-    <header
-      class="px-5 pb-2 flex items-center"
-      style="padding-top: max(0.875rem, env(safe-area-inset-top))"
-    >
-      <h1 class="text-lg font-bold text-ink-1">My jobs</h1>
-    </header>
-
-    <div class="px-5 pb-2">
-      <div
-        class="flex items-center gap-2 border border-line rounded-[14px] px-3.5 py-2 focus-within:border-gold transition-colors"
-      >
-        <input
-          v-model="search"
-          type="search"
-          placeholder="Search by ID or garment…"
-          class="flex-1 min-w-0 bg-transparent text-xs text-ink-1 placeholder:text-ink-3 focus:outline-none"
-        />
-        <button
-          v-if="search"
-          type="button"
-          class="text-ink-3 hover:text-ink-1 shrink-0 transition-colors"
-          aria-label="Clear search"
-          @click="search = ''"
-        >
-          <IconX :size="14" />
-        </button>
-        <IconSearch v-else :size="14" class="text-ink-3 shrink-0" />
-      </div>
+  <!-- ═══ Studio header — title + adaptive urgency line ═══ -->
+  <section class="relative overflow-hidden bg-white">
+    <div
+      class="absolute -top-20 -right-20 w-56 h-56 rounded-full pointer-events-none"
+      style="background: radial-gradient(circle, rgba(79, 70, 229, 0.06), transparent 70%)"
+      aria-hidden="true"
+    />
+    <div class="relative z-10 px-5 pb-4" style="padding-top: max(12px, env(safe-area-inset-top))">
+      <p class="tui-eyebrow">Workbench</p>
+      <h1 class="tui-display mt-1">My jobs</h1>
+      <div v-if="loading && !orders.length" class="tui-skeleton h-4 w-48 mt-2" />
+      <p v-else class="tui-body mt-2">
+        <template v-if="orders.length">
+          <span class="font-semibold text-tui-ink tabular-nums">{{ counts.active }}</span>
+          in progress ·
+          <template v-if="overdueCount">
+            <span class="font-semibold text-tui-err tabular-nums">{{ overdueCount }}</span>
+            overdue
+          </template>
+          <template v-else>
+            <span class="font-semibold text-tui-ink tabular-nums">{{
+              formatNaira(earned, { compact: true })
+            }}</span>
+            earned
+          </template>
+        </template>
+        <template v-else>Jobs land here when you accept a request or win a bid.</template>
+      </p>
     </div>
+  </section>
 
-    <nav aria-label="Job status" class="flex gap-5 px-5 pt-1 pb-2 overflow-x-auto no-scrollbar">
+  <!-- ═══ Sticky triage toolbar ═══ -->
+  <div
+    class="tui-toolbar px-5 pb-3 space-y-3"
+    style="padding-top: max(8px, env(safe-area-inset-top))"
+  >
+    <label class="tui-input">
+      <TIcon name="search" :size="18" class="text-tui-mute shrink-0" />
+      <input v-model="search" type="search" placeholder="Search by ID or garment" />
+      <button
+        v-if="search"
+        type="button"
+        class="text-tui-mute hover:text-tui-ink shrink-0 transition-colors"
+        aria-label="Clear search"
+        @click="search = ''"
+      >
+        <TIcon name="x" :size="16" />
+      </button>
+    </label>
+    <nav class="tui-seg" aria-label="Job status">
       <button
         v-for="t in TABS"
         :key="t.key"
         type="button"
-        :class="[
-          'shrink-0 whitespace-nowrap text-sm font-semibold transition-colors',
-          tab === t.key ? 'text-ink-1' : 'text-ink-3 hover:text-ink-2',
-        ]"
+        :class="['tui-seg-btn', tab === t.key && 'on']"
         @click="tab = t.key"
       >
         {{ t.label }}
-        <span v-if="counts[t.key]" class="text-[10px] ml-1 opacity-70">{{ counts[t.key] }}</span>
+        <span v-if="counts[t.key]" class="tabular-nums opacity-60">{{ counts[t.key] }}</span>
       </button>
     </nav>
   </div>
 
-  <!-- Stats strip — lifecycle counts left, lifetime earnings right. -->
-  <section
-    class="bg-white px-5 py-3 flex items-baseline justify-between gap-4 border-b border-line/40"
-  >
-    <div class="text-[12px] text-ink-3">
-      <span class="font-bold text-ink-1 tabular-nums">{{ counts.active }}</span>
-      <span class="ml-1">active</span>
-      <span class="mx-2">·</span>
-      <span class="font-bold text-ink-1 tabular-nums">{{ counts.completed }}</span>
-      <span class="ml-1">completed</span>
-    </div>
-    <div class="text-[12px] text-ink-3">
-      <span>earned</span>
-      <span class="font-bold text-ink-1 tabular-nums ml-1">
-        {{ formatNaira(earned, { compact: true }) }}
-      </span>
-    </div>
-  </section>
-
-  <!-- Skeletons match real-row geometry so nothing reflows on load. -->
-  <section v-if="loading" class="bg-white pb-8">
-    <div
-      v-for="i in 4"
-      :key="`sk-${i}`"
-      class="px-5 py-3 border-b border-line/30"
-    >
+  <!-- ═══ Workbench rows ═══ -->
+  <section v-if="loading && !orders.length">
+    <div v-for="i in 4" :key="`sk-${i}`" class="px-5 py-4 border-b border-tui-line">
       <div class="flex items-center gap-3">
-        <AppSkeleton w="w-14" h="h-14" rounded="lg" />
-        <div class="flex-1 min-w-0">
-          <AppSkeleton w="w-3/4" h="h-3.5" />
-          <AppSkeleton w="w-1/2" h="h-2.5" class="mt-1.5" />
+        <div class="tui-skeleton w-14 h-14 rounded-xl" />
+        <div class="flex-1 space-y-2">
+          <div class="tui-skeleton h-3 w-3/4" />
+          <div class="tui-skeleton h-3 w-1/2" />
         </div>
-        <div class="flex flex-col items-end gap-1.5">
-          <AppSkeleton w="w-16" h="h-3.5" rounded="md" />
-          <AppSkeleton w="w-12" h="h-3" />
+        <div class="flex flex-col items-end gap-2">
+          <div class="tui-skeleton h-5 w-16 rounded-full" />
+          <div class="tui-skeleton h-3 w-12" />
         </div>
       </div>
-      <div class="flex gap-1.5 mt-3">
-        <AppSkeleton v-for="d in 5" :key="d" w="w-full" h="h-2" rounded="sm" />
-      </div>
+      <div class="tui-skeleton h-1 w-full mt-4 rounded-full" />
     </div>
   </section>
 
-  <AppEmptyState
-    v-else-if="!visible.length && search.trim()"
-    icon="search"
-    title="No matches"
-    :body="`Nothing in your ${tab} jobs matches “${search.trim()}”. Try a shorter query or clear the search.`"
-  />
-  <AppEmptyState
-    v-else-if="!visible.length"
-    icon="orders"
-    :title="EMPTY_COPY[tab].title"
-    :body="EMPTY_COPY[tab].body"
-  />
+  <div v-else-if="!visible.length" class="flex flex-col items-center text-center px-5 py-12">
+    <div class="w-16 h-16 rounded-[20px] bg-tui-panel grid place-items-center text-tui-mute">
+      <TIcon :name="search.trim() ? 'search' : EMPTY[tab].icon" :size="28" />
+    </div>
+    <h2 class="tui-h2 mt-4">{{ search.trim() ? 'No matches' : EMPTY[tab].title }}</h2>
+    <p class="tui-body mt-1 max-w-[280px]">
+      {{
+        search.trim()
+          ? `Nothing in your ${tab} jobs matches “${search.trim()}”. Try a shorter query or clear the search.`
+          : EMPTY[tab].body
+      }}
+    </p>
+    <button
+      v-if="search.trim()"
+      type="button"
+      class="tui-btn tui-btn-ghost tui-btn-md mt-2"
+      @click="search = ''"
+    >
+      Clear search
+    </button>
+  </div>
 
-  <section v-else class="bg-white pb-8">
+  <section v-else class="pb-8">
     <RouterLink
       v-for="o in visible"
       :key="o.id"
       :to="`/tailor/jobs/${o.id}`"
-      class="block px-5 py-3 hover:bg-warm/40 transition-colors border-b border-line/30"
+      class="block px-5 py-4 border-b border-tui-line hover:bg-tui-panel transition-colors"
     >
       <div class="flex items-center gap-3">
-        <div class="w-14 h-14 rounded-lg bg-warm overflow-hidden relative shrink-0">
-          <div
-            class="absolute inset-0"
-            style="background: linear-gradient(135deg, #faf5ee, #d4c8b0)"
-          />
+        <div class="w-14 h-14 rounded-xl bg-tui-panel overflow-hidden relative shrink-0">
           <img
             :src="designImageFor({ id: o.id })"
             :alt="o.title"
@@ -250,40 +247,34 @@ const EMPTY_COPY: Record<TabKey, { title: string; body: string }> = {
           />
         </div>
         <div class="flex-1 min-w-0">
-          <div class="text-sm font-bold text-ink-1 truncate">{{ o.title }}</div>
-          <div class="text-[10px] text-ink-3 mt-1 tabular-nums">
-            <span class="font-semibold tracking-wide">{{ o.fashionId }}</span>
-            <span class="mx-1">·</span>
-            <span>{{ formatTimeAgo(o.startedAt) }}</span>
+          <div class="text-sm leading-5 font-semibold text-tui-ink truncate">{{ o.title }}</div>
+          <div class="tui-cap tabular-nums mt-1">
+            {{ o.fashionId }} · {{ formatTimeAgo(o.startedAt) }}
           </div>
         </div>
         <div class="flex flex-col items-end gap-1 shrink-0">
-          <span
-            :class="[
-              'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider uppercase',
-              pillFor(o).cls,
-            ]"
-          >
-            {{ pillFor(o).label }}
-          </span>
-          <span class="text-[12px] font-bold text-ink-1 tabular-nums">
-            {{ formatNaira(o.price) }}
+          <span :class="['tui-chip', chipFor(o).cls]">{{ chipFor(o).label }}</span>
+          <span class="text-sm leading-5 font-bold text-tui-ink tabular-nums">
+            {{ formatNaira(o.price, { compact: true }) }}
           </span>
           <span
             v-if="o.status === 'active'"
-            :class="['text-[10px] font-semibold flex items-center gap-1', deadlineFor(o).cls]"
+            :class="[
+              'text-xs leading-4 font-semibold inline-flex items-center gap-1 tabular-nums',
+              deadlineFor(o).cls,
+            ]"
           >
-            <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-current fill-none" stroke-width="2">
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
+            <TIcon name="clock" :size="12" />
             {{ deadlineFor(o).text }}
           </span>
         </div>
       </div>
-      <div v-if="o.status === 'active'" class="mt-3">
-        <MilestoneTracker :milestones="o.milestones" :current-stage="o.currentStage" compact />
-      </div>
+      <TailorMilestoneBar
+        v-if="o.status === 'active'"
+        :order="o"
+        :show-label="false"
+        class="mt-4"
+      />
     </RouterLink>
   </section>
 </template>

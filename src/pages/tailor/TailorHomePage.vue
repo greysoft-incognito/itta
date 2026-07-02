@@ -6,6 +6,7 @@ import { useRequest } from '@/services/alova';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import TailorBell from '@/components/tailor/TailorBell.vue';
+import TailorMilestoneBar from '@/components/tailor/TailorMilestoneBar.vue';
 import TIcon, { type TIconName } from '@/components/tailor/icons/TIcon.vue';
 import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
 import { ordersApi } from '@/services/api/orders';
@@ -50,17 +51,6 @@ const today = new Intl.DateTimeFormat('en', {
   day: 'numeric',
 }).format(new Date());
 const firstName = computed(() => auth.user?.name?.split(' ')[0] ?? 'Tailor');
-
-// Slim milestone progress for the job rows — the full tracker belongs to
-// the job detail page; here a single indigo fill + stage label is enough.
-function jobProgress(j: Order): number {
-  const i = j.milestones.findIndex((m) => m.stage === j.currentStage);
-  if (i < 0 || !j.milestones.length) return 0;
-  return Math.round(((i + 1) / j.milestones.length) * 100);
-}
-function jobStageLabel(j: Order): string {
-  return j.milestones.find((m) => m.stage === j.currentStage)?.label ?? '';
-}
 
 // Quick actions — one indigo icon system ("one spool of thread"), no
 // per-tile candy colors. Home/Requests/Jobs/Listings/Profile live in the
@@ -299,15 +289,7 @@ const QUICK_ACTIONS: { label: string; to: string; icon: TIconName }[] = [
             formatNaira(j.price, { compact: true })
           }}</span>
         </div>
-        <div class="mt-4 flex items-center gap-3">
-          <div class="h-1 flex-1 rounded-full bg-tui-line overflow-hidden">
-            <div
-              class="h-full rounded-full bg-tui-accent transition-[width] duration-300"
-              :style="{ width: `${jobProgress(j)}%` }"
-            />
-          </div>
-          <span class="tui-cap shrink-0">{{ jobStageLabel(j) }}</span>
-        </div>
+        <TailorMilestoneBar :order="j" class="mt-4" />
       </article>
     </div>
   </section>
