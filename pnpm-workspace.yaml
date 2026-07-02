@@ -1,2 +1,9 @@
 allowBuilds:
   esbuild: true
+
+# pnpm settings (pnpm 11 reads these from here, not .npmrc — kept in sync
+# with the pnpm-related options in .npmrc for older pnpm versions).
+shamefullyHoist: true
+strictPeerDependencies: false
+# to get the latest compatible packages when creating the project https://github.com/pnpm/pnpm/issues/6463
+resolutionMode: highest
