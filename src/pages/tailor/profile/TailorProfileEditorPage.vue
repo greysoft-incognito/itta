@@ -1,14 +1,13 @@
 <script setup lang="ts">
-// Tailor profile as a stat-first dashboard. Surfaces earnings, performance, active work,
-// rewards. Editable profile fields + sign-out moved to /settings/profile and /settings.
+// Tailor profile — "the studio front desk": identity, reputation numbers,
+// money, and the four working queues. Editable profile fields + sign-out
+// live in /settings/profile and /settings.
 defineOptions({ name: 'TailorProfileEditorPage' });
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import HeroDecor from '@/components/layout/HeroDecor.vue';
-import Icon from '@/components/icons/Icon.vue';
-import NotificationsBell from '@/components/layout/NotificationsBell.vue';
+import TailorBell from '@/components/tailor/TailorBell.vue';
+import TIcon, { type TIconName } from '@/components/tailor/icons/TIcon.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
-import AppBadge from '@/components/ui/AppBadge.vue';
 import AccountSwitcher from '@/components/domain/AccountSwitcher.vue';
 import VerifiedBadge from '@/components/domain/VerifiedBadge.vue';
 import TierBadge from '@/components/gamification/TierBadge.vue';
@@ -72,8 +71,22 @@ const effRating = computed(() => {
   return score == null ? me.value.rating : effectiveRating(me.value.rating, score);
 });
 
-// Earnings — read from tailorPayoutsApi.balance() so the strip, the home
-// "PAYABLE" tile and the payouts page all show the same numbers.
+// Shared tone names (teal/gold/coral/navy) → tui status colors.
+const TONE_TEXT: Record<string, string> = {
+  teal: 'text-tui-ok',
+  gold: 'text-tui-warn',
+  coral: 'text-tui-err',
+  navy: 'text-tui-ink',
+};
+const TONE_CHIP: Record<string, string> = {
+  teal: 'tui-chip-ok',
+  gold: 'tui-chip-warn',
+  coral: 'tui-chip-err',
+  navy: 'tui-chip-neutral',
+};
+
+// Earnings — read from tailorPayoutsApi.balance() so the panel, the home
+// Obsidian card and the payouts page all show the same numbers.
 const earningsAvailable = computed(() => balance.value?.available ?? 0);
 const earningsClearing = computed(() => balance.value?.pendingClearance ?? 0);
 const earningsLifetime = computed(() => balance.value?.lifetime ?? 0);
@@ -102,311 +115,222 @@ const visibilityAdvice = computed(() => {
   if (me.value.rating < 4.3) return 'Raise your rating to get featured.';
   return 'Stay active, recent completed jobs boost reach.';
 });
+
+// The four working queues — one indigo icon system, no candy colors.
+const QUEUES = computed<
+  { label: string; value: string; sub?: string; to: string; icon: TIconName }[]
+>(() => [
+  {
+    label: 'Rating',
+    value: effRating.value.toFixed(1),
+    sub: `${me.value?.reviewCount ?? 0} reviews`,
+    to: '/tailor/reviews',
+    icon: 'star',
+  },
+  { label: 'Active jobs', value: String(activeJobs.value), to: '/tailor/jobs', icon: 'scissors' },
+  {
+    label: 'New requests',
+    value: String(newRequests.value),
+    to: '/tailor/requests',
+    icon: 'inbox',
+  },
+  {
+    label: 'Listings',
+    value: String(designCount.value),
+    sub: `${catalogCount.value} catalog${catalogCount.value === 1 ? '' : 's'}`,
+    to: '/tailor/listings',
+    icon: 'hanger',
+  },
+]);
 </script>
 
 <template>
   <template v-if="me">
-    <!-- Sticky white header — same flat idiom as ClientProfileHero (which
-         replaced the navy HeroShell profile treatment): small avatar + bold
-         name share the row with the bell + settings gear. -->
-    <header
-      class="sticky top-0 z-40 bg-white px-5 pb-3 flex items-center justify-between gap-3"
-      style="padding-top: max(0.875rem, env(safe-area-inset-top))"
-    >
-      <div class="flex items-center gap-2.5 min-w-0 flex-1">
-        <AppAvatar :src="me.avatarUrl" :name="me.name" size="sm" tone="gold" />
-        <div class="min-w-0 flex-1 flex items-center gap-1.5">
-          <span class="text-[15px] font-bold text-ink-1 truncate">{{ me.name }}</span>
-          <VerifiedBadge :kyc="auth.kyc" :size="14" />
-          <AccountSwitcher tone="dark" :size="14" />
-          <AppBadge v-if="me.proSubscriber" tone="gold" filled>PRO</AppBadge>
+    <!-- ═══ Studio hero — identity + trust numbers ═══ -->
+    <section class="relative overflow-hidden bg-white">
+      <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div
+          class="absolute -top-16 -right-16 w-64 h-64 rounded-full"
+          style="background: radial-gradient(circle, rgba(79, 70, 229, 0.07), transparent 70%)"
+        />
+        <svg class="absolute inset-0 w-full h-full" fill="none" preserveAspectRatio="none">
+          <path
+            d="M-20 130 C 90 100, 210 40, 440 66"
+            stroke="#4F46E5"
+            stroke-opacity="0.08"
+            stroke-width="1.5"
+            stroke-dasharray="6 8"
+          />
+        </svg>
+      </div>
+
+      <div class="relative z-10 px-5 pb-6" style="padding-top: max(12px, env(safe-area-inset-top))">
+        <!-- Utility row -->
+        <div class="flex items-center justify-end gap-1">
+          <TailorBell />
+          <RouterLink to="/settings" class="tui-icon-btn" aria-label="Settings">
+            <TIcon name="gear" :size="22" />
+          </RouterLink>
+        </div>
+
+        <!-- Identity -->
+        <div class="flex items-center gap-4 mt-2">
+          <AppAvatar :src="me.avatarUrl" :name="me.name" size="lg" shape="circle" tone="tui" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 min-w-0">
+              <h1 class="tui-h1 truncate">{{ me.name }}</h1>
+              <VerifiedBadge :kyc="auth.kyc" :size="16" />
+              <AccountSwitcher tone="dark" :size="14" />
+              <span v-if="me.proSubscriber" class="tui-chip tui-chip-accent shrink-0">Pro</span>
+            </div>
+            <div class="flex items-center gap-3 mt-1 min-w-0">
+              <span class="tui-cap inline-flex items-center gap-1 truncate">
+                <TIcon name="map-pin" :size="12" />
+                {{ me.location ?? 'Nigeria' }}
+              </span>
+              <span class="tui-eyebrow tabular-nums shrink-0">{{ me.fashionId }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trust numbers -->
+        <div class="tui-panel-card grid grid-cols-3 divide-x divide-tui-line !p-0 mt-6">
+          <div class="p-3 text-center">
+            <div class="tui-sub font-semibold tabular-nums">{{ followerCount }}</div>
+            <div class="tui-cap">Followers</div>
+          </div>
+          <div class="p-3 text-center">
+            <div class="tui-sub font-semibold tabular-nums">{{ followingCount }}</div>
+            <div class="tui-cap">Following</div>
+          </div>
+          <div v-if="reliability" class="p-3 text-center">
+            <div
+              :class="[
+                'text-base leading-[22px] font-semibold tabular-nums',
+                TONE_TEXT[reliability.tone] ?? 'text-tui-ink',
+              ]"
+            >
+              {{ reliability.score }}%
+            </div>
+            <div class="tui-cap">On-time</div>
+          </div>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <NotificationsBell tone="light" :size="22" />
+    </section>
+
+    <!-- ═══ Money — one card: stat grid + payouts action row ═══ -->
+    <section class="px-5">
+      <div class="tui-card !p-0 overflow-hidden">
+        <div class="grid grid-cols-3 divide-x divide-tui-line">
+          <div class="p-4">
+            <div class="tui-eyebrow">Payable</div>
+            <div class="text-base leading-[22px] font-bold text-tui-ink tabular-nums mt-1">
+              {{ formatNaira(earningsAvailable, { compact: true }) }}
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="tui-eyebrow">Clearing</div>
+            <div class="text-base leading-[22px] font-bold text-tui-warn tabular-nums mt-1">
+              {{ formatNaira(earningsClearing, { compact: true }) }}
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="tui-eyebrow">Lifetime</div>
+            <div class="text-base leading-[22px] font-bold text-tui-ink tabular-nums mt-1">
+              {{ formatNaira(earningsLifetime, { compact: true }) }}
+            </div>
+          </div>
+        </div>
         <RouterLink
-          to="/settings"
-          class="w-9 h-9 grid place-items-center text-ink-1 transition-colors"
-          aria-label="Settings"
+          to="/tailor/payouts"
+          class="flex items-center gap-3 px-4 py-3 border-t border-tui-line hover:bg-tui-panel transition-colors"
         >
-          <svg
-            viewBox="0 0 24 24"
-            class="w-5 h-5 fill-none stroke-current"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+          <span
+            class="w-8 h-8 rounded-lg bg-tui-accent/5 grid place-items-center text-tui-accent shrink-0"
           >
-            <circle cx="12" cy="12" r="3" />
-            <path
-              d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"
-            />
-          </svg>
+            <TIcon name="wallet" :size="16" />
+          </span>
+          <span class="text-sm leading-5 font-semibold text-tui-ink flex-1">
+            Withdraw earnings to your bank
+          </span>
+          <TIcon name="chevron-right" :size="16" class="text-tui-mute shrink-0" />
         </RouterLink>
       </div>
-    </header>
-
-    <!-- Hero body — white surface, gold doodles, meta row + stat strip,
-         mirroring ClientProfileHero. Third stat cell is tailor-specific
-         (ON-TIME reliability instead of POSTS). -->
-    <section class="relative overflow-hidden bg-white px-5 pt-1 pb-5">
-      <HeroDecor tone="gold" />
-      <div class="relative z-10 grid gap-4">
-        <div class="flex items-center justify-between gap-3">
-          <div class="min-w-0 flex flex-col gap-1">
-            <div class="text-[11px] text-ink-3 flex items-center gap-1 min-w-0">
-              <svg
-                viewBox="0 0 24 24"
-                class="w-3 h-3 stroke-gold-dark fill-none shrink-0"
-                stroke-width="2"
-                aria-hidden="true"
-              >
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-              <span class="truncate">{{ me.location ?? 'Nigeria' }}</span>
-            </div>
-            <span class="text-[10px] font-bold text-gold-dark tracking-[0.22em]">
-              {{ me.fashionId }}
-            </span>
-          </div>
-          <TierBadge v-if="game.tierDef" :tier="game.tierDef" size="sm" />
-        </div>
-
-        <div class="grid grid-cols-3 bg-warm/50 border border-line/40 rounded-xl p-3">
-          <div class="text-center">
-            <div class="text-base font-bold text-ink-1 font-display">{{ followerCount }}</div>
-            <div class="text-[8.5px] text-ink-3 font-semibold tracking-wider">FOLLOWERS</div>
-          </div>
-          <div class="text-center border-l border-line/40">
-            <div class="text-base font-bold text-ink-1 font-display">{{ followingCount }}</div>
-            <div class="text-[8.5px] text-ink-3 font-semibold tracking-wider">FOLLOWING</div>
-          </div>
-          <div v-if="reliability" class="text-center border-l border-line/40">
-            <div
-              class="text-base font-bold font-display"
-              :class="{
-                'text-teal': reliability.tone === 'teal',
-                'text-gold-dark': reliability.tone === 'gold',
-                'text-coral': reliability.tone === 'coral',
-              }"
-            >
-              {{ reliability.score }}<span class="text-xs text-ink-3">%</span>
-            </div>
-            <div class="text-[8.5px] text-ink-3 font-semibold tracking-wider">ON-TIME</div>
-          </div>
-        </div>
-      </div>
     </section>
 
-    <!-- Earnings strip, full-bleed 3-col with shared hairlines, no card frames. -->
-    <section class="grid grid-cols-3 bg-white border-y border-line/50 divide-x divide-line/50 mt-2">
-      <div class="px-3 py-4">
-        <div class="text-[10px] text-ink-3 font-bold tracking-wider uppercase">Payable</div>
-        <div class="font-display text-lg font-bold text-navy-1 mt-1 tabular-nums">
-          {{ formatNaira(earningsAvailable, { compact: true }) }}
-        </div>
-      </div>
-      <div class="px-3 py-4">
-        <div class="text-[10px] text-ink-3 font-bold tracking-wider uppercase">Clearing</div>
-        <div class="font-display text-lg font-bold text-teal mt-1 tabular-nums">
-          {{ formatNaira(earningsClearing, { compact: true }) }}
-        </div>
-      </div>
-      <div class="px-3 py-4 bg-gold-light/40">
-        <div class="text-[10px] text-gold-dark font-bold tracking-wider uppercase">Lifetime</div>
-        <div class="font-display text-lg font-bold text-gold-dark mt-1 tabular-nums">
-          {{ formatNaira(earningsLifetime, { compact: true }) }}
-        </div>
-      </div>
-    </section>
-    <RouterLink
-      to="/tailor/payouts"
-      class="bg-white border-b border-line/50 px-5 py-3.5 flex items-center gap-3 hover:bg-warm/40 transition-colors"
-    >
-      <span class="w-10 h-10 rounded-[14px] bg-teal-light grid place-items-center flex-shrink-0">
-        <svg
-          viewBox="0 0 24 24"
-          class="w-5 h-5 stroke-teal fill-none"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <rect x="2" y="6" width="20" height="12" rx="2" />
-          <line x1="2" y1="10" x2="22" y2="10" />
-          <line x1="6" y1="14" x2="10" y2="14" />
-        </svg>
-      </span>
-      <div class="flex-1 min-w-0">
-        <div class="text-sm font-bold text-ink-1">Payouts</div>
-        <div class="text-[11px] text-ink-3 mt-0.5">Withdraw earnings to your bank</div>
-      </div>
-      <svg
-        viewBox="0 0 24 24"
-        class="w-4 h-4 stroke-ink-3 fill-none"
-        stroke-width="2.5"
-        stroke-linecap="round"
-      >
-        <polyline points="9 18 15 12 9 6" />
-      </svg>
-    </RouterLink>
-
-    <!-- Performance grid, full-bleed 2x2 quadrant. -->
-    <section
-      class="grid grid-cols-2 bg-white border-b border-line/50 divide-x divide-y divide-line/50"
-    >
-      <RouterLink to="/tailor/reviews" class="dash-cell">
-        <span class="dash-icon bg-gold-light text-gold-dark">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true">
-            <path
-              d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"
-            />
-          </svg>
-        </span>
-        <div class="dash-text">
-          <span class="dash-label">Rating</span>
-          <span class="dash-value">{{ effRating.toFixed(1) }}</span>
-          <span class="text-[10px] text-ink-3">{{ me.reviewCount }} reviews</span>
-        </div>
-      </RouterLink>
-
-      <RouterLink to="/tailor/jobs" class="dash-cell">
-        <span class="dash-icon bg-teal-light text-teal">
-          <svg
-            viewBox="0 0 24 24"
-            class="w-4 h-4 stroke-current fill-none"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path
-              d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"
-            />
-          </svg>
-        </span>
-        <div class="dash-text">
-          <span class="dash-label">Active jobs</span>
-          <span class="dash-value">{{ activeJobs }}</span>
-        </div>
-      </RouterLink>
-
-      <RouterLink to="/tailor/requests" class="dash-cell">
-        <span class="dash-icon bg-coral-light text-coral">
-          <svg
-            viewBox="0 0 24 24"
-            class="w-4 h-4 stroke-current fill-none"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
-            <path
-              d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"
-            />
-          </svg>
-        </span>
-        <div class="dash-text">
-          <span class="dash-label">New requests</span>
-          <span class="dash-value">{{ newRequests }}</span>
-        </div>
-      </RouterLink>
-
-      <RouterLink to="/tailor/listings" class="dash-cell">
-        <span class="dash-icon bg-warm text-navy-1">
-          <svg
-            viewBox="0 0 24 24"
-            class="w-4 h-4 stroke-current fill-none"
-            stroke-width="2"
-            stroke-linecap="round"
-          >
-            <path d="M3 3h7v7H3z" />
-            <path d="M14 3h7v7h-7z" />
-            <path d="M14 14h7v7h-7z" />
-            <path d="M3 14h7v7H3z" />
-          </svg>
-        </span>
-        <div class="dash-text">
-          <span class="dash-label">Listings</span>
-          <span class="dash-value">{{ designCount }}</span>
-          <span class="text-[10px] text-ink-3"
-            >{{ catalogCount }} catalog{{ catalogCount === 1 ? '' : 's' }}</span
-          >
-        </div>
-      </RouterLink>
-    </section>
-
-    <!-- Visibility, edge-to-edge strip. -->
-    <section v-if="visibility" class="px-5 py-4 bg-white border-b border-line/50">
-      <header class="flex items-center justify-between mb-2">
-        <div class="text-[10px] font-bold text-ink-3 tracking-wider">VISIBILITY</div>
-        <span
+    <!-- ═══ The four queues — 2×2 quadrant ═══ -->
+    <section class="px-5 mt-6">
+      <div class="tui-card !p-0 overflow-hidden grid grid-cols-2">
+        <RouterLink
+          v-for="(q, i) in QUEUES"
+          :key="q.to"
+          :to="q.to"
           :class="[
-            'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider uppercase',
-            visibility.tone === 'teal' && 'bg-teal-light text-teal',
-            visibility.tone === 'gold' && 'bg-gold-light text-gold-dark',
-            visibility.tone === 'coral' && 'bg-coral-light text-coral',
-            visibility.tone === 'navy' && 'bg-warm text-navy-1',
+            'flex items-center gap-3 p-4 hover:bg-tui-panel transition-colors',
+            i % 2 === 1 && 'border-l border-tui-line',
+            i > 1 && 'border-t border-tui-line',
           ]"
         >
-          {{ visibility.label }}
-        </span>
-      </header>
-      <div class="h-1.5 mt-1 bg-warm rounded-full overflow-hidden">
-        <div
-          class="h-full bg-gold transition-[width] duration-500 ease-out"
-          :style="{ width: `${Math.round(visibility.score * 100)}%` }"
-        />
+          <span
+            class="w-9 h-9 rounded-xl bg-tui-accent/5 grid place-items-center text-tui-accent shrink-0"
+          >
+            <TIcon :name="q.icon" :size="18" />
+          </span>
+          <span class="flex flex-col min-w-0">
+            <span class="tui-cap truncate">{{ q.label }}</span>
+            <span class="tui-h1 tabular-nums">{{ q.value }}</span>
+            <span v-if="q.sub" class="tui-cap tabular-nums truncate">{{ q.sub }}</span>
+          </span>
+        </RouterLink>
       </div>
-      <p class="text-[11px] text-ink-3 mt-2 leading-snug">{{ visibilityAdvice }}</p>
     </section>
 
-    <!-- Rewards, edge-to-edge strip. -->
-    <RouterLink
-      v-if="game.tierDef"
-      to="/rewards"
-      class="block px-5 py-4 bg-white border-b border-line/50 hover:bg-warm/40 transition-colors"
-    >
-      <header class="flex items-center gap-3">
-        <TierBadge :tier="game.tierDef" size="sm" />
-        <div class="flex-1 min-w-0">
-          <div class="text-sm font-bold text-ink-1">Rewards · {{ game.tierDef.label }}</div>
-          <div v-if="game.tierProgressInfo?.next" class="text-[11px] text-ink-3 mt-0.5">
-            {{ game.tierProgressInfo.xpPct }}% to {{ game.tierProgressInfo.next.label }}
-          </div>
-          <div v-else class="text-[11px] text-teal font-bold mt-0.5 inline-flex items-center gap-1">
-            Max tier
-            <Icon name="sparkle" :size="11" aria-hidden="true" />
-          </div>
+    <!-- ═══ Visibility ═══ -->
+    <section v-if="visibility" class="px-5 mt-6">
+      <div class="tui-card">
+        <header class="flex items-center justify-between">
+          <span class="tui-eyebrow">Visibility</span>
+          <span :class="['tui-chip', TONE_CHIP[visibility.tone] ?? 'tui-chip-neutral']">
+            {{ visibility.label }}
+          </span>
+        </header>
+        <div class="h-1.5 mt-3 bg-tui-panel rounded-full overflow-hidden">
+          <div
+            class="h-full rounded-full bg-tui-accent transition-[width] duration-500 ease-out"
+            :style="{ width: `${Math.round(visibility.score * 100)}%` }"
+          />
         </div>
-        <CoinChip size="md" />
-      </header>
-      <div class="h-1 mt-2 bg-warm rounded-full overflow-hidden">
-        <div
-          class="h-full bg-gold transition-[width] duration-500 ease-out"
-          :style="{ width: `${game.tierProgressInfo?.xpPct ?? 100}%` }"
-        />
+        <p class="tui-cap mt-2">{{ visibilityAdvice }}</p>
       </div>
-    </RouterLink>
+    </section>
 
-    <div class="h-10" />
+    <!-- ═══ Rewards (gamification keeps its own badge/coin identity) ═══ -->
+    <section v-if="game.tierDef" class="px-5 mt-6 pb-10">
+      <RouterLink to="/rewards" class="tui-card block hover:bg-tui-panel transition-colors">
+        <header class="flex items-center gap-3">
+          <TierBadge :tier="game.tierDef" size="sm" />
+          <div class="flex-1 min-w-0">
+            <div class="text-sm leading-5 font-semibold text-tui-ink">
+              Rewards · {{ game.tierDef.label }}
+            </div>
+            <div v-if="game.tierProgressInfo?.next" class="tui-cap mt-0.5 tabular-nums">
+              {{ game.tierProgressInfo.xpPct }}% to {{ game.tierProgressInfo.next.label }}
+            </div>
+            <div v-else class="text-xs leading-4 font-semibold text-tui-ok mt-0.5">Max tier</div>
+          </div>
+          <CoinChip size="md" />
+        </header>
+        <div class="h-1 mt-3 bg-tui-panel rounded-full overflow-hidden">
+          <div
+            class="h-full rounded-full bg-tui-accent transition-[width] duration-500 ease-out"
+            :style="{ width: `${game.tierProgressInfo?.xpPct ?? 100}%` }"
+          />
+        </div>
+      </RouterLink>
+    </section>
   </template>
 
-  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Not signed in.</main>
+  <main v-else class="min-h-[60vh] grid place-items-center">
+    <p class="tui-body">Not signed in.</p>
+  </main>
 </template>
-
-<style scoped>
-.dash-cell {
-  @apply flex items-center gap-3 px-4 py-4 hover:bg-warm/40 transition-colors;
-}
-.dash-icon {
-  @apply w-9 h-9 rounded-[12px] grid place-items-center flex-shrink-0;
-}
-.dash-text {
-  @apply flex flex-col min-w-0;
-}
-.dash-label {
-  @apply text-[10px] text-ink-3 font-bold tracking-wider uppercase;
-}
-.dash-value {
-  @apply text-xl font-bold text-navy-1 font-display leading-none mt-1;
-}
-</style>
