@@ -2,12 +2,10 @@
 import { computed, ref, watch } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import { useRequest, useForm } from 'alova/client';
-import TopBar from '@/components/layout/TopBar.vue';
-import BottomActionBar from '@/components/layout/BottomActionBar.vue';
-import AppInput from '@/components/ui/AppInput.vue';
-import OptionCard from '@/components/ui/OptionCard.vue';
+import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
+import TailorOptionCard from '@/components/tailor/TailorOptionCard.vue';
+import TailorAudiencePicker from '@/components/tailor/TailorAudiencePicker.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
-import TargetGenderPicker from '@/components/ui/TargetGenderPicker.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
@@ -83,9 +81,11 @@ onError(({ error }) => {
 </script>
 
 <template>
-  <TopBar title="New design" back-fallback="/tailor/listings" />
+  <TailorTopBar title="New design" to="/tailor/listings" />
 
-  <section class="px-5 py-5 grid gap-5 bg-white">
+  <!-- ═══ Form — the tui form pattern: 12/16 labels, 48px inputs,
+       24px field rhythm, 32px between groups, pinned publish bar. ═══ -->
+  <section class="px-5 py-6 space-y-6 pb-8">
     <PhotoUploader
       v-model="photos"
       :max="6"
@@ -95,27 +95,38 @@ onError(({ error }) => {
       @update:refs="(refs) => (photoRefs = refs)"
     />
 
-    <AppInput v-model="title" label="Design name" placeholder="e.g. Embroidered agbada in navy" />
+    <label class="block">
+      <span class="block text-xs leading-4 font-medium text-tui-body mb-2">Design name</span>
+      <span class="tui-input">
+        <input v-model="title" type="text" placeholder="e.g. Embroidered agbada in navy" />
+      </span>
+    </label>
 
-    <AppInput
-      v-model="price"
-      type="text"
-      inputmode="numeric"
-      label="Price (NGN)"
-      placeholder="45000"
-      :hint="isPremium ? 'Premium catalog, shown as “Itta Plus” to non-subscribers.' : undefined"
-    />
+    <label class="block">
+      <span class="block text-xs leading-4 font-medium text-tui-body mb-2">Price (NGN)</span>
+      <span class="tui-input">
+        <input v-model="price" type="text" inputmode="numeric" placeholder="45000" />
+      </span>
+      <span v-if="isPremium" class="tui-cap block mt-2">
+        Premium catalog — shown as “Itta Plus” to non-subscribers.
+      </span>
+    </label>
 
     <div>
-      <div class="text-xs font-bold text-ink-2 mb-2">Catalog</div>
-      <div v-if="!catalogs.length" class="text-sm text-ink-3 bg-warm rounded-card p-4">
-        You have no catalogs yet.
-        <RouterLink to="/tailor/listings/catalogs/new" class="text-navy-1 font-bold"
-          >Create one first →</RouterLink
-        >
+      <span class="block text-xs leading-4 font-medium text-tui-body mb-2">Catalog</span>
+      <div v-if="!catalogs.length" class="tui-panel-card">
+        <p class="tui-body">
+          You have no catalogs yet.
+          <RouterLink
+            to="/tailor/listings/catalogs/new"
+            class="font-semibold text-tui-accent whitespace-nowrap"
+          >
+            Create one first ›
+          </RouterLink>
+        </p>
       </div>
-      <div v-else class="grid gap-2">
-        <OptionCard
+      <div v-else class="space-y-2">
+        <TailorOptionCard
           v-for="c in catalogs"
           :key="c.id"
           :selected="catalogId === c.id"
@@ -126,18 +137,23 @@ onError(({ error }) => {
             {{ c.designCount }} design{{ c.designCount === 1 ? '' : 's' }} ·
             {{ c.visibility === 'public' ? 'Public' : 'Premium' }}
           </template>
-        </OptionCard>
+        </TailorOptionCard>
       </div>
     </div>
 
-    <TargetGenderPicker v-model="targetGender" label="Audience" />
+    <TailorAudiencePicker v-model="targetGender" label="Audience" />
   </section>
 
-  <BottomActionBar
-    label="Publish design"
-    variant="primary"
-    :disabled="!title.trim() || !catalogId"
-    :loading="saving"
-    @click="save"
-  />
+  <!-- ═══ Pinned publish bar ═══ -->
+  <div class="tui-action-bar">
+    <button
+      type="button"
+      class="tui-btn tui-btn-primary tui-btn-lg w-full"
+      :disabled="!title.trim() || !catalogId || saving"
+      @click="save"
+    >
+      <span v-if="saving" class="tui-spin" />
+      <template v-else>Publish design</template>
+    </button>
+  </div>
 </template>
