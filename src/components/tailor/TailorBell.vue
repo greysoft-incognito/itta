@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import { notificationsApi } from '@/services/api/notifications';
 import { useRequest } from '@/services/alova';
-import { useUiStore } from '@/stores/ui';
 
 // Tailor-skinned notifications bell — same unread wiring as the shared
 // NotificationsBell, rendered in the tui language (indigo count pill,
-// not the client's coral badge).
-const ui = useUiStore();
+// not the client's coral badge). Opens the tailor's native notifications
+// PAGE rather than the client-styled drawer.
+const router = useRouter();
 
 const { data: unreadRes } = useRequest(() => notificationsApi.unreadCount(), {
   immediate: true,
@@ -22,7 +23,7 @@ const unread = computed(() => unreadRes.value?.unread ?? 0);
     type="button"
     class="tui-icon-btn relative"
     aria-label="Notifications"
-    @click="ui.openNotifications()"
+    @click="router.push('/tailor/notifications')"
   >
     <TIcon name="bell" :size="22" />
     <span

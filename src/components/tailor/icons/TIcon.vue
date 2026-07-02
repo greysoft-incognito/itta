@@ -27,7 +27,10 @@ export type TIconName =
   | 'shield'
   | 'grid'
   | 'gear'
-  | 'map-pin';
+  | 'map-pin'
+  | 'chat'
+  | 'info'
+  | 'checks';
 
 interface Props {
   name: TIconName;
@@ -104,6 +107,9 @@ const GLYPHS: Record<TIconName, string[]> = {
     'M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z',
     'M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
   ],
+  chat: ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z'],
+  info: ['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z', 'M12 16v-4', 'M12 8h.01'],
+  checks: ['m2 12 5 5 7-9', 'M10 17h5l7-9'],
 };
 </script>
 
