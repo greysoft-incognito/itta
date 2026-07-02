@@ -6,25 +6,24 @@ import { useRequest } from '@/services/alova';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
-import HeroShell from '@/components/layout/HeroShell.vue';
+import HeroDecor from '@/components/layout/HeroDecor.vue';
+import NotificationsBell from '@/components/layout/NotificationsBell.vue';
 import HomeGamificationCard from '@/components/gamification/HomeGamificationCard.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
-import NavCountBadge from '@/components/ui/NavCountBadge.vue';
+import IconSearch from '@/components/icons/IconSearch.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
 import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
 import { ordersApi } from '@/services/api/orders';
 import { sewPostsApi } from '@/services/api/sew-posts';
-import { notificationsApi } from '@/services/api/notifications';
 import { tailorPayoutsApi } from '@/services/api/tailor-payouts';
 import { useAuthStore } from '@/stores/auth';
-import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
+import { designImageFor } from '@/utils/images';
 import type { Order, SewPost } from '@/types/domain';
 
 const router = useRouter();
 const auth = useAuthStore();
-const ui = useUiStore();
 
 // Bounded/incidental dashboard fetches (Pattern S): one bound `useRequest` each,
 // all firing in parallel on mount. The paginated lists are unwrapped via a
@@ -41,14 +40,10 @@ const { data: posts, loading: loadingPosts } = useRequest(() => sewPostsApi.prev
   immediate: true,
   initialData: [] as SewPost[],
 });
-const { data: unreadRes } = useRequest(() => notificationsApi.unreadCount(), {
-  immediate: true,
-});
 const { data: balance } = useRequest(() => tailorPayoutsApi.balance(), { immediate: true });
 
 const inbox = computed<TailorInboxItem[]>(() => inboxRes.value?.data ?? []);
 const jobs = computed<Order[]>(() => jobsRes.value?.data ?? []);
-const unread = computed(() => unreadRes.value?.unread ?? 0);
 
 const newRequests = computed(() => inbox.value.filter((i) => i.status === 'new'));
 const earningsAvailable = computed(() => balance.value?.available ?? 0);
@@ -56,91 +51,69 @@ const completedThisMonth = computed(() => 12);
 </script>
 
 <template>
-  <!-- Hero (sticky scroll-fade header via HeroShell) -->
-  <HeroShell :show-back="false" decor-tone="mixed">
-    <template #leading="{ dark }">
-      <AppLogo :tone="dark ? 'dark' : 'light'" :height="32" />
-    </template>
-    <template #action="{ dark }">
+  <!-- White top bar — same generation as the client HomeTopBar (the client
+       root tabs moved off the navy HeroShell to flat white). -->
+  <header
+    class="px-5 pb-1 flex items-center justify-between bg-white"
+    style="padding-top: max(0.75rem, env(safe-area-inset-top))"
+  >
+    <AppLogo tone="dark" :height="32" />
+    <div class="flex items-center gap-1.5">
       <RouterLink
         to="/search"
-        :class="[
-          'w-9 h-9 rounded-full grid place-items-center transition-colors',
-          dark ? 'bg-navy-1/10' : 'bg-white/10',
-        ]"
+        class="w-9 h-9 grid place-items-center text-navy-1 hover:text-gold-dark transition-colors"
         aria-label="Search"
       >
-        <svg
-          viewBox="0 0 24 24"
-          :class="['w-4 h-4 fill-none', dark ? 'stroke-navy-1' : 'stroke-white']"
-          stroke-width="2"
-          stroke-linecap="round"
-        >
-          <circle cx="11" cy="11" r="8" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-        </svg>
+        <IconSearch :size="22" />
       </RouterLink>
-      <button
-        type="button"
-        :class="[
-          'relative w-9 h-9 rounded-full grid place-items-center transition-colors',
-          dark ? 'bg-navy-1/10' : 'bg-white/10',
-        ]"
-        aria-label="Notifications"
-        @click="ui.openNotifications()"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          :class="['w-6 h-6 fill-none', dark ? 'stroke-navy-1' : 'stroke-white']"
-          stroke-width="2"
-          stroke-linecap="round"
-        >
-          <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 01-3.46 0" />
-        </svg>
-        <NavCountBadge :count="unread" tone="coral" />
-      </button>
+      <NotificationsBell />
       <RouterLink to="/tailor/profile" aria-label="Profile">
         <AppAvatar :name="auth.user?.name ?? 'Tailor'" size="sm" shape="circle" tone="gold" no-image />
       </RouterLink>
-    </template>
+    </div>
+  </header>
 
-    <div>
-      <div class="text-xs text-white/60">Welcome back,</div>
-      <div class="font-display text-2xl font-bold mt-0.5">
+  <!-- Hero body — white surface with gold doodles, matching the client
+       home + profile hero generation. -->
+  <section class="relative overflow-hidden bg-white px-5 pt-2 pb-5">
+    <HeroDecor tone="gold" />
+    <div class="relative z-10">
+      <div class="text-xs text-ink-3">Welcome back,</div>
+      <div class="font-display text-2xl font-bold text-ink-1 mt-0.5">
         {{ auth.user?.name?.split(' ')[0] ?? 'Tailor' }}
       </div>
-    </div>
 
-    <!-- Gamification moment (one tile, no carousel) -->
-    <div class="mt-4">
-      <HomeGamificationCard tone="dark" />
-    </div>
+      <!-- Gamification moment (one tile, no carousel) -->
+      <div class="mt-4">
+        <HomeGamificationCard />
+      </div>
 
-    <!-- Earnings strip -->
-    <div class="grid grid-cols-3 gap-2.5 mt-5">
-      <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
-        <div class="text-base font-bold font-display">{{ jobs.length }}</div>
-        <div class="text-[9px] text-white/40 font-semibold tracking-wider">ACTIVE</div>
-      </div>
-      <div class="bg-white/[0.07] border border-white/10 rounded-xl px-3 py-2.5 text-center">
-        <div class="text-base font-bold font-display">{{ completedThisMonth }}</div>
-        <div class="text-[9px] text-white/40 font-semibold tracking-wider">THIS MONTH</div>
-      </div>
-      <RouterLink
-        to="/tailor/payouts"
-        class="bg-gold/15 border border-gold/30 rounded-xl px-3 py-2.5 text-center hover:bg-gold/20 transition-colors"
-      >
-        <div class="text-base font-bold font-display text-gold">
-          {{ formatNaira(earningsAvailable, { compact: true }) }}
+      <!-- Earnings strip — warm stat card, same as the profile hero strip.
+           PAYABLE cell links through to payouts. -->
+      <div class="grid grid-cols-3 bg-warm/50 border border-line/40 rounded-xl p-3 mt-4">
+        <div class="text-center">
+          <div class="text-base font-bold text-ink-1 font-display">{{ jobs.length }}</div>
+          <div class="text-[8.5px] text-ink-3 font-semibold tracking-wider">ACTIVE</div>
         </div>
-        <div class="text-[9px] text-gold/70 font-semibold tracking-wider">PAYABLE</div>
-      </RouterLink>
+        <div class="text-center border-l border-line/40">
+          <div class="text-base font-bold text-ink-1 font-display">{{ completedThisMonth }}</div>
+          <div class="text-[8.5px] text-ink-3 font-semibold tracking-wider">THIS MONTH</div>
+        </div>
+        <RouterLink
+          to="/tailor/payouts"
+          class="block text-center border-l border-line/40 hover:opacity-80 transition-opacity"
+        >
+          <div class="text-base font-bold text-gold-dark font-display">
+            {{ formatNaira(earningsAvailable, { compact: true }) }}
+          </div>
+          <div class="text-[8.5px] text-gold-dark/70 font-semibold tracking-wider">PAYABLE</div>
+        </RouterLink>
+      </div>
     </div>
-  </HeroShell>
+  </section>
 
   <!-- Quick actions, full-bleed 2-col grid with shared hairlines -->
-  <div class="grid grid-cols-2 bg-white border-b border-line/50 divide-x divide-y divide-line/50">
+  <div class="grid grid-cols-2 bg-white border-y border-line/50 divide-x divide-y divide-line/50">
     <RouterLink
       to="/tailor/sew-posts"
       class="px-5 py-3.5 flex items-center gap-3 hover:bg-warm/40 transition-colors"
@@ -359,15 +332,25 @@ const completedThisMonth = computed(() => 12);
         @click="router.push(`/tailor/jobs/${j.id}`)"
       >
         <header class="flex items-center gap-3 mb-3">
-          <AppAvatar
-            :name="j.providerName"
-            :initials="j.tailorAvatarInitials"
-            size="md"
-            tone="navy"
-          />
+          <!-- Garment thumb (same idiom as the jobs list rows) — the row is
+               about the job, not the signed-in tailor's own avatar. -->
+          <div class="w-10 h-10 rounded-lg bg-warm overflow-hidden relative shrink-0">
+            <div
+              class="absolute inset-0"
+              style="background: linear-gradient(135deg, #faf5ee, #d4c8b0)"
+            />
+            <img
+              :src="designImageFor({ id: j.id })"
+              :alt="j.title"
+              loading="lazy"
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+          </div>
           <div class="min-w-0 flex-1">
             <div class="text-sm font-bold text-ink-1 truncate">{{ j.title }}</div>
-            <div class="text-[11px] text-ink-3 mt-0.5">{{ j.fashionId }} · {{ j.providerName }}</div>
+            <div class="text-[11px] text-ink-3 mt-0.5 tabular-nums">
+              {{ j.fashionId }} · started {{ formatTimeAgo(j.startedAt) }}
+            </div>
           </div>
           <span class="text-sm font-bold font-display text-navy-1">{{
             formatNaira(j.price, { compact: true })

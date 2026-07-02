@@ -54,6 +54,18 @@ const avgRating = computed(() => {
 });
 const pendingCount = computed(() => reviews.value.filter((r) => !r.providerReply).length);
 
+// Star-bucket distribution (5★ → 1★) — same histogram the client-facing
+// ProductReviewsSection shows, so the reputation picture matches.
+const buckets = computed(() => {
+  const out = [0, 0, 0, 0, 0];
+  for (const r of reviews.value) {
+    const k = Math.max(1, Math.min(5, Math.round(r.rating)));
+    out[5 - k] += 1;
+  }
+  return out; // out[0] = 5-star count, out[4] = 1-star
+});
+const maxBucket = computed(() => Math.max(1, ...buckets.value));
+
 function submitReply(review: Review) {
   const text = (replyDrafts.value[review.id] ?? '').trim();
   if (!text) return;
@@ -69,15 +81,33 @@ function submitReply(review: Review) {
     v-if="!loading && reviews.length"
     class="px-5 py-4 flex items-center gap-4 border-b border-line bg-white"
   >
-    <div class="font-display text-4xl font-bold text-navy-1">{{ avgRating.toFixed(1) }}</div>
-    <div>
-      <div class="mb-1">
-        <RatingStars :value="avgRating" size="md" :show-value="false" />
+    <div class="text-center shrink-0">
+      <div class="font-display text-4xl font-bold text-navy-1 leading-none">
+        {{ avgRating.toFixed(1) }}
       </div>
-      <div class="text-xs text-ink-3 font-semibold">
+      <RatingStars :value="avgRating" size="md" :show-value="false" class="justify-center mt-1" />
+      <div class="text-[10px] text-ink-3 mt-0.5">
         {{ reviews.length }} reviews<span v-if="pendingCount">
-          · {{ pendingCount }} awaiting reply</span
+          · {{ pendingCount }} to reply</span
         >
+      </div>
+    </div>
+    <!-- Star histogram, same 5★→1★ gold bars as the client product page -->
+    <div class="flex-1 grid gap-1">
+      <div v-for="(c, i) in buckets" :key="i" class="flex items-center gap-2">
+        <span class="text-[10px] text-ink-3 w-3 text-right tabular-nums">{{ 5 - i }}</span>
+        <svg viewBox="0 0 24 24" class="w-2.5 h-2.5 fill-gold shrink-0" aria-hidden="true">
+          <path
+            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"
+          />
+        </svg>
+        <div class="flex-1 h-1.5 rounded-full bg-warm overflow-hidden">
+          <div
+            class="h-full bg-gold transition-all duration-500"
+            :style="{ width: `${(c / maxBucket) * 100}%` }"
+          />
+        </div>
+        <span class="text-[10px] text-ink-3 w-6 text-right tabular-nums">{{ c }}</span>
       </div>
     </div>
   </section>
@@ -85,8 +115,14 @@ function submitReply(review: Review) {
   <section>
     <template v-if="loading">
       <div v-for="i in 3" :key="i" class="bg-white border-b border-line/50 px-5 py-3.5">
-        <AppSkeleton w="w-1/3" h="h-3" />
-        <AppSkeleton w="w-full" h="h-3" class="mt-2" />
+        <div class="flex items-center gap-2.5 mb-2">
+          <AppSkeleton w="w-8" h="h-8" rounded="full" />
+          <div class="flex-1">
+            <AppSkeleton w="w-1/3" h="h-3" />
+            <AppSkeleton w="w-1/4" h="h-2.5" class="mt-1" />
+          </div>
+        </div>
+        <AppSkeleton w="w-full" h="h-3" />
         <AppSkeleton w="w-2/3" h="h-3" class="mt-1.5" />
       </div>
     </template>

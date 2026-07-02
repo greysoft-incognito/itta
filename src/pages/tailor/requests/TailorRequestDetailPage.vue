@@ -124,7 +124,7 @@ function sendReply() {
       <header class="flex items-center gap-3 mb-3">
         <AppAvatar :initials="item.clientInitials" size="lg" tone="warm" />
         <div class="min-w-0 flex-1">
-          <div class="font-display text-lg text-ink-1 truncate">{{ item.clientName }}</div>
+          <div class="font-display text-lg font-bold text-ink-1 truncate">{{ item.clientName }}</div>
           <div class="text-[11px] text-ink-3">{{ formatTimeAgo(item.createdAt) }}</div>
         </div>
         <span

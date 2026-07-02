@@ -4,7 +4,9 @@
 defineOptions({ name: 'TailorProfileEditorPage' });
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import HeroShell from '@/components/layout/HeroShell.vue';
+import HeroDecor from '@/components/layout/HeroDecor.vue';
+import Icon from '@/components/icons/Icon.vue';
+import NotificationsBell from '@/components/layout/NotificationsBell.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppBadge from '@/components/ui/AppBadge.vue';
 import AccountSwitcher from '@/components/domain/AccountSwitcher.vue';
@@ -104,17 +106,32 @@ const visibilityAdvice = computed(() => {
 
 <template>
   <template v-if="me">
-    <HeroShell :show-back="false">
-      <template #action="{ dark }">
+    <!-- Sticky white header — same flat idiom as ClientProfileHero (which
+         replaced the navy HeroShell profile treatment): small avatar + bold
+         name share the row with the bell + settings gear. -->
+    <header
+      class="sticky top-0 z-40 bg-white px-5 pb-3 flex items-center justify-between gap-3"
+      style="padding-top: max(0.875rem, env(safe-area-inset-top))"
+    >
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
+        <AppAvatar :src="me.avatarUrl" :name="me.name" size="sm" tone="gold" />
+        <div class="min-w-0 flex-1 flex items-center gap-1.5">
+          <span class="text-[15px] font-bold text-ink-1 truncate">{{ me.name }}</span>
+          <VerifiedBadge :kyc="auth.kyc" :size="14" />
+          <AccountSwitcher tone="dark" :size="14" />
+          <AppBadge v-if="me.proSubscriber" tone="gold" filled>PRO</AppBadge>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <NotificationsBell tone="light" :size="22" />
         <RouterLink
           to="/settings"
-          class="w-9 h-9 grid place-items-center transition-colors"
+          class="w-9 h-9 grid place-items-center text-ink-1 transition-colors"
           aria-label="Settings"
         >
           <svg
             viewBox="0 0 24 24"
-            class="w-5 h-5 fill-none transition-colors"
-            :class="dark ? 'stroke-navy-1' : 'stroke-white'"
+            class="w-5 h-5 fill-none stroke-current"
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -125,59 +142,64 @@ const visibilityAdvice = computed(() => {
             />
           </svg>
         </RouterLink>
-      </template>
-
-      <div class="flex items-center gap-3.5">
-        <AppAvatar :src="me.avatarUrl" :name="me.name" size="lg" tone="gold" />
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="font-display text-xl truncate">{{ me.name }}</span>
-            <VerifiedBadge :kyc="auth.kyc" :size="18" />
-            <AccountSwitcher tone="light" :size="14" />
-            <AppBadge v-if="me.proSubscriber" tone="gold" filled class="ml-1">PRO</AppBadge>
-          </div>
-          <div class="text-[11px] text-white/55 flex items-center gap-1.5 mt-0.5">
-            <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-gold fill-none" stroke-width="2">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-            {{ me.location ?? 'Nigeria' }}
-          </div>
-          <div class="text-[10px] text-gold/80 font-bold tracking-wider mt-1">
-            {{ me.fashionId }}
-          </div>
-        </div>
-        <TierBadge v-if="game.tierDef" :tier="game.tierDef" size="md" />
       </div>
+    </header>
 
-      <!-- Followers / Following / Reliability strip -->
-      <div class="mt-4 grid grid-cols-3 bg-white/[0.06] border border-white/10 rounded-xl p-3">
-        <div class="text-center">
-          <div class="text-base font-bold font-display">{{ followerCount }}</div>
-          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWERS</div>
-        </div>
-        <div class="text-center border-l border-white/10">
-          <div class="text-base font-bold font-display">{{ followingCount }}</div>
-          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWING</div>
-        </div>
-        <div v-if="reliability" class="text-center border-l border-white/10">
-          <div
-            class="text-base font-bold font-display"
-            :class="{
-              'text-teal-light': reliability.tone === 'teal',
-              'text-gold': reliability.tone === 'gold',
-              'text-coral': reliability.tone === 'coral',
-            }"
-          >
-            {{ reliability.score }}<span class="text-xs text-white/55">%</span>
+    <!-- Hero body — white surface, gold doodles, meta row + stat strip,
+         mirroring ClientProfileHero. Third stat cell is tailor-specific
+         (ON-TIME reliability instead of POSTS). -->
+    <section class="relative overflow-hidden bg-white px-5 pt-1 pb-5">
+      <HeroDecor tone="gold" />
+      <div class="relative z-10 grid gap-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0 flex flex-col gap-1">
+            <div class="text-[11px] text-ink-3 flex items-center gap-1 min-w-0">
+              <svg
+                viewBox="0 0 24 24"
+                class="w-3 h-3 stroke-gold-dark fill-none shrink-0"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span class="truncate">{{ me.location ?? 'Nigeria' }}</span>
+            </div>
+            <span class="text-[10px] font-bold text-gold-dark tracking-[0.22em]">
+              {{ me.fashionId }}
+            </span>
           </div>
-          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">ON-TIME</div>
+          <TierBadge v-if="game.tierDef" :tier="game.tierDef" size="sm" />
+        </div>
+
+        <div class="grid grid-cols-3 bg-warm/50 border border-line/40 rounded-xl p-3">
+          <div class="text-center">
+            <div class="text-base font-bold text-ink-1 font-display">{{ followerCount }}</div>
+            <div class="text-[8.5px] text-ink-3 font-semibold tracking-wider">FOLLOWERS</div>
+          </div>
+          <div class="text-center border-l border-line/40">
+            <div class="text-base font-bold text-ink-1 font-display">{{ followingCount }}</div>
+            <div class="text-[8.5px] text-ink-3 font-semibold tracking-wider">FOLLOWING</div>
+          </div>
+          <div v-if="reliability" class="text-center border-l border-line/40">
+            <div
+              class="text-base font-bold font-display"
+              :class="{
+                'text-teal': reliability.tone === 'teal',
+                'text-gold-dark': reliability.tone === 'gold',
+                'text-coral': reliability.tone === 'coral',
+              }"
+            >
+              {{ reliability.score }}<span class="text-xs text-ink-3">%</span>
+            </div>
+            <div class="text-[8.5px] text-ink-3 font-semibold tracking-wider">ON-TIME</div>
+          </div>
         </div>
       </div>
-    </HeroShell>
+    </section>
 
     <!-- Earnings strip, full-bleed 3-col with shared hairlines, no card frames. -->
-    <section class="grid grid-cols-3 bg-white border-y border-line/50 divide-x divide-line/50 mt-4">
+    <section class="grid grid-cols-3 bg-white border-y border-line/50 divide-x divide-line/50 mt-2">
       <div class="px-3 py-4">
         <div class="text-[10px] text-ink-3 font-bold tracking-wider uppercase">Payable</div>
         <div class="font-display text-lg font-bold text-navy-1 mt-1 tabular-nums">
@@ -350,7 +372,10 @@ const visibilityAdvice = computed(() => {
           <div v-if="game.tierProgressInfo?.next" class="text-[11px] text-ink-3 mt-0.5">
             {{ game.tierProgressInfo.xpPct }}% to {{ game.tierProgressInfo.next.label }}
           </div>
-          <div v-else class="text-[11px] text-teal font-bold mt-0.5">Max tier ✦</div>
+          <div v-else class="text-[11px] text-teal font-bold mt-0.5 inline-flex items-center gap-1">
+            Max tier
+            <Icon name="sparkle" :size="11" aria-hidden="true" />
+          </div>
         </div>
         <CoinChip size="md" />
       </header>

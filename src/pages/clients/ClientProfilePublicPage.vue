@@ -115,14 +115,25 @@ const backFallback = computed(() => auth.dashboardPath());
         <button
           type="button"
           :class="[
-            'w-full py-3 rounded-btn text-sm font-bold transition-colors tap-press',
+            'w-full py-3 rounded-btn text-sm font-bold transition-colors tap-press inline-flex items-center justify-center gap-1.5',
             isFollowing
               ? 'bg-white text-navy-1 border-[1.5px] border-white'
               : 'bg-gold text-navy-1 hover:brightness-105',
           ]"
           @click="toggleFollow"
         >
-          {{ isFollowing ? 'Following ✓' : 'Follow' }}
+          <svg
+            v-if="isFollowing"
+            viewBox="0 0 24 24"
+            class="w-4 h-4 stroke-current fill-none"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          {{ isFollowing ? 'Following' : 'Follow' }}
         </button>
       </div>
       <div v-else class="mt-4 text-center text-[11px] text-white/55">

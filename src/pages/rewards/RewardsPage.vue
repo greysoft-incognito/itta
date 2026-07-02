@@ -93,12 +93,27 @@ function homePath(): string {
             {{ game.tierProgressInfo.xpPct }}% to
             <span class="font-bold text-gold">{{ game.tierProgressInfo.next.label }}</span>
           </div>
-          <div v-else class="text-xs font-bold text-teal-light mt-1">Max tier ✦</div>
+          <div v-else class="text-xs font-bold text-teal-light mt-1 inline-flex items-center gap-1">
+            Max tier
+            <Icon name="sparkle" :size="12" aria-hidden="true" />
+          </div>
           <div
             v-if="game.tierProgressInfo.blockingGate"
-            class="mt-2.5 text-[11px] font-semibold text-coral bg-coral/10 border border-coral/30 rounded-md px-2.5 py-1"
+            class="mt-2.5 text-[11px] font-semibold text-coral bg-coral/10 border border-coral/30 rounded-md px-2.5 py-1 inline-flex items-center gap-1.5"
           >
-            ⚠ Gate to next tier: {{ game.tierProgressInfo.blockingGate }}
+            <svg
+              viewBox="0 0 24 24"
+              class="w-3 h-3 stroke-current fill-none shrink-0"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"
+              />
+            </svg>
+            Gate to next tier: {{ game.tierProgressInfo.blockingGate }}
           </div>
         </div>
 

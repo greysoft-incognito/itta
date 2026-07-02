@@ -3,19 +3,16 @@ defineOptions({ name: 'TailorListingsPage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
-import TopBar from '@/components/layout/TopBar.vue';
-import AppBadge from '@/components/ui/AppBadge.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
-import AppTabs from '@/components/ui/AppTabs.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import CatalogCard from '@/components/domain/CatalogCard.vue';
+import DesignCard from '@/components/domain/DesignCard.vue';
+import DesignCardSkeleton from '@/components/skeletons/DesignCardSkeleton.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
-import { formatNaira } from '@/utils/format';
-import { designImageFor } from '@/utils/images';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -49,8 +46,15 @@ function goCreate(kind: 'catalog' | 'design') {
 </script>
 
 <template>
-  <TopBar title="My listings" :show-back="false">
-    <template #action>
+  <!-- Header + tab strip on one sticky white surface — same root-tab
+       anatomy as Home/Requests/Jobs/Profile. The navy "+" chip keeps the
+       create affordance in the header. -->
+  <div class="sticky top-0 z-30 bg-white border-b border-line/40">
+    <header
+      class="px-5 pb-2 flex items-center justify-between"
+      style="padding-top: max(0.875rem, env(safe-area-inset-top))"
+    >
+      <h1 class="text-lg font-bold text-ink-1">My listings</h1>
       <button
         type="button"
         class="itta-top-bar-btn bg-navy-1 text-white"
@@ -67,8 +71,27 @@ function goCreate(kind: 'catalog' | 'design') {
           <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
       </button>
-    </template>
-  </TopBar>
+    </header>
+
+    <nav aria-label="Listing kind" class="flex gap-5 px-5 pt-1 pb-2 overflow-x-auto no-scrollbar">
+      <button
+        v-for="t in [
+          { key: 'catalogs' as const, label: 'Catalogs', count: myCatalogs.length },
+          { key: 'designs' as const, label: 'Designs', count: myDesigns.length },
+        ]"
+        :key="t.key"
+        type="button"
+        :class="[
+          'shrink-0 whitespace-nowrap text-sm font-semibold transition-colors',
+          tab === t.key ? 'text-ink-1' : 'text-ink-3 hover:text-ink-2',
+        ]"
+        @click="tab = t.key"
+      >
+        {{ t.label }}
+        <span v-if="t.count" class="text-[10px] ml-1 opacity-70">{{ t.count }}</span>
+      </button>
+    </nav>
+  </div>
 
   <AppBottomSheet
     v-model="showCreate"
@@ -125,20 +148,22 @@ function goCreate(kind: 'catalog' | 'design') {
     </div>
   </AppBottomSheet>
 
-  <AppTabs
-    v-model="tab"
-    :tabs="[
-      { key: 'catalogs', label: 'Catalogs', badge: myCatalogs.length },
-      { key: 'designs', label: 'Designs', badge: myDesigns.length },
-    ]"
-  />
-
-  <section v-if="loading" class="px-5 py-4 bg-white grid grid-cols-2 gap-3">
-    <article v-for="i in 4" :key="`sk-${i}`">
-      <AppSkeleton w="w-full" h="aspect-[3/4]" rounded="md" />
-      <AppSkeleton w="w-3/4" h="h-3" class="mt-2" />
-      <AppSkeleton w="w-1/2" h="h-2.5" class="mt-1" />
+  <!-- Skeletons match the real geometry of the active tab: edge-to-edge
+       CatalogCard rows vs the 2-col design-card grid. -->
+  <section v-if="loading && tab === 'catalogs'" class="py-2 bg-white">
+    <article v-for="i in 3" :key="`skc-${i}`" class="px-5 py-3.5 border-b border-line/50">
+      <div class="flex items-center gap-3">
+        <AppSkeleton w="w-14" h="h-14" rounded="lg" />
+        <div class="flex-1">
+          <AppSkeleton w="w-1/2" h="h-3.5" />
+          <AppSkeleton w="w-1/3" h="h-2.5" class="mt-1.5" />
+        </div>
+        <AppSkeleton w="w-14" h="h-4" rounded="md" />
+      </div>
     </article>
+  </section>
+  <section v-else-if="loading" class="px-5 py-4 bg-white grid grid-cols-2 gap-3">
+    <DesignCardSkeleton v-for="i in 4" :key="`skd-${i}`" class="!w-full !h-auto aspect-[4/5]" />
   </section>
 
   <!-- Catalogs -->
@@ -176,41 +201,17 @@ function goCreate(kind: 'catalog' | 'design') {
         Add a design
       </AppButton>
     </AppEmptyState>
+    <!-- Same DesignCard the client grids use (search, profile recommended),
+         so a tailor's listings look exactly like what clients browse. -->
     <div v-else class="grid grid-cols-2 gap-3">
-      <article
+      <div
         v-for="d in myDesigns"
         :key="d.id"
-        class="bg-white rounded-card overflow-hidden cursor-pointer transition-transform active:scale-[0.99]"
+        class="cursor-pointer"
         @click="router.push(`/tailor/listings/designs/${d.id}/edit`)"
       >
-        <div class="h-[160px] relative overflow-hidden bg-warm">
-          <img
-            :src="designImageFor(d)"
-            :alt="d.title"
-            loading="lazy"
-            class="absolute inset-0 w-full h-full object-cover"
-          />
-          <div
-            class="absolute inset-0 mix-blend-multiply opacity-55"
-            :style="{ background: d.swatch }"
-          />
-          <AppBadge
-            v-if="d.isPremium"
-            tone="gold"
-            filled
-            class="absolute top-2 left-2 !text-[8px] z-10"
-          >
-            PREMIUM
-          </AppBadge>
-        </div>
-        <div class="px-3 py-2.5">
-          <div class="text-xs font-bold text-ink-1 truncate">{{ d.title }}</div>
-          <div class="text-[10px] text-ink-3 mt-0.5">{{ d.fashionId }}</div>
-          <div class="text-sm font-bold text-navy-1 mt-1.5">
-            {{ d.isPremium ? 'Itta Plus' : formatNaira(d.price) }}
-          </div>
-        </div>
-      </article>
+        <DesignCard :design="d" :show-heart="false" class="!w-full !h-auto aspect-[4/5]" />
+      </div>
     </div>
   </section>
 </template>

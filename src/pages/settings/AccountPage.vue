@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import BackButton from '@/components/layout/BackButton.vue';
+import TopBar from '@/components/layout/TopBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppToggle from '@/components/ui/AppToggle.vue';
@@ -168,13 +168,7 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <section
-    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
-  >
-    <BackButton fallback="/settings" />
-    <h1 class="text-base font-bold text-ink-1">Account &amp; security</h1>
-    <span class="w-9 h-9" />
-  </section>
+  <TopBar title="Account & security" back-fallback="/settings" />
 
   <section class="px-5 py-5 bg-white">
     <AppInput v-model="email" type="email" label="Email" autocomplete="email" />

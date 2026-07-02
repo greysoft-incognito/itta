@@ -5,7 +5,7 @@ import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import NotFoundState from '@/components/ui/NotFoundState.vue';
-import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
+import SewPostDetailSkeleton from '@/components/skeletons/SewPostDetailSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
@@ -19,9 +19,17 @@ import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { tailorEligibility } from '@/utils/discovery';
 import { isTierMet } from '@/services/api/kyc';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
+import DemoVisualPlaceholder from '@/components/domain/DemoVisualPlaceholder.vue';
 import { formatBudgetRange, formatNaira, formatTimeAgo } from '@/utils/format';
-import { stripDemoTags } from '@/utils/demo-visuals';
-import type { Bid } from '@/types/domain';
+import { buildDemoVisuals, parseDemoCount, stripDemoTags } from '@/utils/demo-visuals';
+import type { Bid, PostVisual } from '@/types/domain';
+
+function resolveDest(v: PostVisual): string {
+  // Tagged-style tap-throughs — same routing the client detail page uses.
+  if (v.kind === 'fabric' && v.fashionId) return `/marketplace?tag=${v.fashionId}`;
+  if (v.kind === 'design' && v.fashionId) return `/search?q=${v.fashionId}`;
+  return '#';
+}
 
 const route = useRoute();
 const auth = useAuthStore();
@@ -66,6 +74,25 @@ const { loading: submitting, send: doPlaceBid } = useRequest(
 );
 
 const myBid = computed(() => bids.value.find((b) => b.providerId === me.value?.id));
+
+// Server visuals ∪ demo placeholders from the post's `__demo:N` tag — same
+// merge the client detail page does, so both roles see identical media.
+const visuals = computed(() => [
+  ...(post.value?.visuals ?? []),
+  ...buildDemoVisuals(parseDemoCount(post.value?.tags)),
+]);
+
+// Reading progress for the "i / n" indicator pill; native scroll-snap, so
+// this just rounds scroll-position to slide width.
+const carouselScroller = ref<HTMLDivElement | null>(null);
+const carouselIndex = ref(0);
+function onCarouselScroll() {
+  const el = carouselScroller.value;
+  if (!el) return;
+  const w = el.clientWidth;
+  if (!w) return;
+  carouselIndex.value = Math.round(el.scrollLeft / w);
+}
 
 const eligibility = computed(() => {
   if (!post.value || !me.value) return { eligible: true };
@@ -118,10 +145,58 @@ void auth; // intentional, keeps store loaded for future user-context use
 </script>
 
 <template>
-  <DetailPageSkeleton v-if="loading" />
+  <SewPostDetailSkeleton v-if="loading" />
 
   <template v-else-if="post">
     <TopBar :title="post.fashionId" back-fallback="/tailor/sew-posts" />
+
+    <!-- Visuals lead, same full-bleed 4:5 snap carousel as the client
+         detail page: object-contain over a warm letterbox, tagged-style
+         label gradient, "i / n" indicator pill. -->
+    <section v-if="visuals.length" class="bg-warm">
+      <div class="relative aspect-[4/5] overflow-hidden">
+        <div
+          ref="carouselScroller"
+          class="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
+          @scroll.passive="onCarouselScroll"
+        >
+          <component
+            :is="v.kind !== 'upload' && v.fashionId ? 'RouterLink' : 'div'"
+            v-for="(v, i) in visuals"
+            :key="`${v.kind}-${i}`"
+            :to="v.kind !== 'upload' && v.fashionId ? resolveDest(v) : undefined"
+            class="relative shrink-0 w-full h-full snap-start snap-always grid place-items-center"
+          >
+            <DemoVisualPlaceholder v-if="v.isDemo" />
+            <img
+              v-else-if="v.src"
+              :src="v.src"
+              :alt="v.label ?? 'Sew request visual'"
+              loading="lazy"
+              class="max-w-full max-h-full w-auto h-auto object-contain"
+            />
+            <div
+              v-if="v.kind !== 'upload'"
+              class="absolute inset-x-0 bottom-0 px-4 py-3 text-white bg-gradient-to-b from-transparent to-navy-1/90 pointer-events-none"
+            >
+              <div class="text-[9px] font-bold tracking-wider uppercase text-gold">
+                Tagged · {{ v.kind }}
+              </div>
+              <div class="text-[12px] font-bold truncate">{{ v.label }}</div>
+              <div v-if="v.fashionId" class="text-[10px] text-white/70 truncate">
+                {{ v.fashionId }}
+              </div>
+            </div>
+          </component>
+        </div>
+        <div
+          v-if="visuals.length > 1"
+          class="absolute bottom-3 left-3 z-10 bg-white/40 backdrop-blur-md rounded-full px-3 py-1 text-[11px] font-bold text-navy-1 tabular-nums"
+        >
+          {{ carouselIndex + 1 }} / {{ visuals.length }}
+        </div>
+      </div>
+    </section>
 
     <!-- Post -->
     <section class="px-5 py-4 border-b border-line bg-white">

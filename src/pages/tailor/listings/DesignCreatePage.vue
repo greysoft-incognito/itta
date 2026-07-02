@@ -122,7 +122,10 @@ onError(({ error }) => {
           @select="catalogId = c.id"
         >
           <template #title>{{ c.name }}</template>
-          <template #sub>{{ c.designCount }} designs · {{ c.visibility }}</template>
+          <template #sub>
+            {{ c.designCount }} design{{ c.designCount === 1 ? '' : 's' }} ·
+            {{ c.visibility === 'public' ? 'Public' : 'Premium' }}
+          </template>
         </OptionCard>
       </div>
     </div>

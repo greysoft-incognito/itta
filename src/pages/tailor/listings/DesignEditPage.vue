@@ -48,6 +48,8 @@ const { data: catalogsRes } = useRequest(
   { immediate: !!auth.authUser },
 );
 const catalogs = computed(() => catalogsRes.value?.data ?? []);
+const selectedCatalog = computed(() => catalogs.value.find((c) => c.id === catalogId.value));
+const isPremium = computed(() => selectedCatalog.value?.visibility === 'premium');
 
 const {
   send: save,
@@ -78,11 +80,10 @@ function submit() {
 </script>
 
 <template>
-  <TopBar title="Edit design" back-fallback="/tailor/listings" />
-
   <DetailPageSkeleton v-if="loading" />
 
   <template v-else-if="design">
+    <TopBar title="Edit design" back-fallback="/tailor/listings" />
     <section class="px-5 py-5 grid gap-5 bg-white">
       <PhotoUploader
         v-model="photos"
@@ -101,6 +102,7 @@ function submit() {
         inputmode="numeric"
         label="Price (NGN)"
         placeholder="45000"
+        :hint="isPremium ? 'Premium catalog, shown as “Itta Plus” to non-subscribers.' : undefined"
       />
 
       <div>
@@ -113,7 +115,10 @@ function submit() {
             @select="catalogId = c.id"
           >
             <template #title>{{ c.name }}</template>
-            <template #sub>{{ c.designCount }} designs · {{ c.visibility }}</template>
+            <template #sub>
+              {{ c.designCount }} design{{ c.designCount === 1 ? '' : 's' }} ·
+              {{ c.visibility === 'public' ? 'Public' : 'Premium' }}
+            </template>
           </OptionCard>
         </div>
       </div>

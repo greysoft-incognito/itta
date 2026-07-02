@@ -5,7 +5,7 @@
 // the profile strip all stay in sync.
 import { computed, ref } from 'vue';
 import { useRequest } from '@/services/alova';
-import TopBar from '@/components/layout/TopBar.vue';
+import HeroShell from '@/components/layout/HeroShell.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppInput from '@/components/ui/AppInput.vue';
@@ -171,10 +171,10 @@ function statusTone(s: TailorWithdrawal['status']): string {
 </script>
 
 <template>
-  <TopBar title="Payouts" back-fallback="/tailor/profile" />
-
-  <!-- Available balance hero -->
-  <section class="itta-hero px-5 pt-6 pb-5 text-white">
+  <!-- Available balance hero — HeroShell so the header floats transparent
+       over the gradient and the doodles read as one component, same as
+       every other navy-hero page. -->
+  <HeroShell title="Payouts" back-fallback="/tailor/profile">
     <div class="text-[10px] font-bold text-white/55 tracking-wider uppercase">
       Available to withdraw
     </div>
@@ -193,7 +193,7 @@ function statusTone(s: TailorWithdrawal['status']): string {
     >
       Withdraw to bank
     </button>
-  </section>
+  </HeroShell>
 
   <!-- Bank account -->
   <section class="mt-4 bg-white">
@@ -246,7 +246,7 @@ function statusTone(s: TailorWithdrawal['status']): string {
         :key="`sk-${i}`"
         class="px-5 py-3.5 flex items-center gap-3 border-t border-line/50 first:border-t-0"
       >
-        <AppSkeleton w="w-9" h="h-9" rounded="full" />
+        <AppSkeleton w="w-9" h="h-9" rounded="md" />
         <div class="flex-1">
           <AppSkeleton w="w-1/2" h="h-3.5" />
           <AppSkeleton w="w-1/3" h="h-2.5" class="mt-1.5" />

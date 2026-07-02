@@ -26,6 +26,16 @@ defineEmits<{ select: [] }>();
       </div>
       <div class="text-[12px] text-ink-3"><slot name="sub" /></div>
     </div>
-    <span v-if="selected" class="text-teal" aria-hidden="true">✓</span>
+    <svg
+      v-if="selected"
+      viewBox="0 0 24 24"
+      class="w-4 h-4 stroke-teal fill-none shrink-0"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
   </button>
 </template>

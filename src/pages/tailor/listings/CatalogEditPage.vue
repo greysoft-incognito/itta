@@ -6,6 +6,7 @@ import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import NotFoundState from '@/components/ui/NotFoundState.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
+import AppBadge from '@/components/ui/AppBadge.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import OptionCard from '@/components/ui/OptionCard.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
@@ -61,11 +62,10 @@ function submit() {
 </script>
 
 <template>
-  <TopBar title="Edit catalog" back-fallback="/tailor/listings" />
-
   <DetailPageSkeleton v-if="loading" />
 
   <template v-else-if="res?.catalog">
+    <TopBar title="Edit catalog" back-fallback="/tailor/listings" />
     <section class="px-5 py-5 grid gap-5 bg-white">
       <PhotoUploader
         v-model="cover"
@@ -84,11 +84,16 @@ function submit() {
         <div class="grid gap-2">
           <OptionCard :selected="visibility === 'public'" @select="visibility = 'public'">
             <template #title>Public</template>
-            <template #sub>Anyone can see the designs</template>
+            <template #sub>Anyone can browse and request these designs.</template>
           </OptionCard>
           <OptionCard :selected="visibility === 'premium'" @select="visibility = 'premium'">
-            <template #title>Premium</template>
-            <template #sub>Only Itta Plus subscribers see full designs</template>
+            <template #title>
+              Premium
+              <AppBadge tone="gold" filled>ITTA PLUS</AppBadge>
+            </template>
+            <template #sub>
+              Only Itta Plus subscribers see full designs. Non-subscribers see blurred previews.
+            </template>
           </OptionCard>
         </div>
       </div>

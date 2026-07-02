@@ -5,6 +5,10 @@ import BackButton from '@/components/layout/BackButton.vue';
 import TailorCard from '@/components/domain/TailorCard.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
+import TailorCardSkeleton from '@/components/skeletons/TailorCardSkeleton.vue';
+import DesignCardSkeleton from '@/components/skeletons/DesignCardSkeleton.vue';
+import FabricCardSkeleton from '@/components/skeletons/FabricCardSkeleton.vue';
+import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
 import { tailorsApi } from '@/services/api/tailors';
 import { designsApi } from '@/services/api/designs';
 import { fabricsApi } from '@/services/api/fabrics';
@@ -125,10 +129,11 @@ const tabs = [
 <template>
   <!-- Header w/ search input -->
   <section
-    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3"
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pb-3"
+    style="padding-top: max(0.875rem, env(safe-area-inset-top))"
   >
     <div class="flex items-center gap-3 mb-3">
-      <BackButton fallback="/client" />
+      <BackButton :fallback="auth.dashboardPath()" />
       <h1 class="text-base font-bold text-ink-1 flex-1">Search</h1>
     </div>
     <div
@@ -165,7 +170,24 @@ const tabs = [
     Start typing to search across tailors, designs, fabrics, and sew posts.
   </div>
 
-  <div v-else-if="loading" class="text-center text-ink-3 text-sm py-12">Searching…</div>
+  <!-- Per-tab skeletons (skeletons-mandatory rule; replaces the old
+       plain "Searching…" text). Geometry matches each tab's real cards. -->
+  <template v-else-if="loading">
+    <section v-if="tab === 'posts'" class="px-5 py-4 grid gap-2.5 bg-white">
+      <SewPostCardSkeleton v-for="i in 3" :key="`sk-p-${i}`" />
+    </section>
+    <section v-else class="px-5 py-4 bg-white grid grid-cols-2 gap-3">
+      <template v-if="tab === 'tailors'">
+        <TailorCardSkeleton v-for="i in 4" :key="`sk-t-${i}`" class="!w-full" />
+      </template>
+      <template v-else-if="tab === 'designs'">
+        <DesignCardSkeleton v-for="i in 4" :key="`sk-d-${i}`" class="!w-full !h-[260px]" />
+      </template>
+      <template v-else>
+        <FabricCardSkeleton v-for="i in 4" :key="`sk-f-${i}`" />
+      </template>
+    </section>
+  </template>
 
   <template v-else>
     <!-- Tailors -->

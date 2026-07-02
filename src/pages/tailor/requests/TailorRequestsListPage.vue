@@ -2,18 +2,21 @@
 defineOptions({ name: 'TailorRequestsListPage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
-import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
 import Icon from '@/components/icons/Icon.vue';
+import IconSearch from '@/components/icons/IconSearch.vue';
+import IconX from '@/components/icons/IconX.vue';
 import { tailorInboxApi } from '@/services/api/tailor-inbox';
 import { useRequest } from '@/services/alova';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 
+type TabKey = 'all' | 'new' | 'replied' | 'accepted';
+
 const router = useRouter();
-const tab = ref<'all' | 'new' | 'replied' | 'accepted'>('all');
+const tab = ref<TabKey>('all');
+const search = ref('');
 
 const { data: res, loading } = useRequest(() => tailorInboxApi.list({ perPage: 50 }), {
   immediate: true,
@@ -21,9 +24,19 @@ const { data: res, loading } = useRequest(() => tailorInboxApi.list({ perPage: 5
 
 const items = computed(() => res.value?.data ?? []);
 
-const filtered = computed(() => {
+const byTab = computed(() => {
   if (tab.value === 'all') return items.value;
   return items.value.filter((i) => i.status === tab.value);
+});
+
+// Search matches the client's name, the visible Fashion ID, and the brief —
+// the things a tailor remembers about a request.
+const filtered = computed(() => {
+  const q = search.value.trim().toLowerCase();
+  if (!q) return byTab.value;
+  return byTab.value.filter((i) =>
+    [i.clientName, i.fashionId, i.designSummary].some((s) => s.toLowerCase().includes(q)),
+  );
 });
 
 function open(id: string) {
@@ -37,23 +50,105 @@ const counts = computed(() => ({
   accepted: items.value.filter((i) => i.status === 'accepted').length,
 }));
 
-const tabs = [
-  { key: 'all' as const, label: 'All' },
-  { key: 'new' as const, label: 'New' },
-  { key: 'replied' as const, label: 'Replied' },
-  { key: 'accepted' as const, label: 'Accepted' },
+// Stats strip: open-inbox counts left, the money still on the table right
+// (summed budgets of requests not yet accepted or declined).
+const pipeline = computed(() =>
+  items.value
+    .filter((i) => i.status === 'new' || i.status === 'replied')
+    .reduce((sum, i) => sum + i.budget, 0),
+);
+
+const TABS: { key: TabKey; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'new', label: 'New' },
+  { key: 'replied', label: 'Replied' },
+  { key: 'accepted', label: 'Accepted' },
 ];
 </script>
 
 <template>
-  <TopBar title="Requests inbox" :show-back="false" />
+  <!-- Header + search + tab strip on one sticky white surface — same
+       anatomy as the sibling Jobs tab (ported from client OrdersPage). -->
+  <div class="sticky top-0 z-30 bg-white">
+    <header
+      class="px-5 pb-2 flex items-center"
+      style="padding-top: max(0.875rem, env(safe-area-inset-top))"
+    >
+      <h1 class="text-lg font-bold text-ink-1">Requests</h1>
+    </header>
 
-  <AppTabs v-model="tab" :tabs="tabs.map((t) => ({ ...t, badge: counts[t.key] }))" />
+    <div class="px-5 pb-2">
+      <div
+        class="flex items-center gap-2 border border-line rounded-[14px] px-3.5 py-2 focus-within:border-gold transition-colors"
+      >
+        <input
+          v-model="search"
+          type="search"
+          placeholder="Search by client, ID, or brief…"
+          class="flex-1 min-w-0 bg-transparent text-xs text-ink-1 placeholder:text-ink-3 focus:outline-none"
+        />
+        <button
+          v-if="search"
+          type="button"
+          class="text-ink-3 hover:text-ink-1 shrink-0 transition-colors"
+          aria-label="Clear search"
+          @click="search = ''"
+        >
+          <IconX :size="14" />
+        </button>
+        <IconSearch v-else :size="14" class="text-ink-3 shrink-0" />
+      </div>
+    </div>
+
+    <nav
+      aria-label="Request status"
+      class="flex gap-5 px-5 pt-1 pb-2 overflow-x-auto no-scrollbar"
+    >
+      <button
+        v-for="t in TABS"
+        :key="t.key"
+        type="button"
+        :class="[
+          'shrink-0 whitespace-nowrap text-sm font-semibold transition-colors',
+          tab === t.key ? 'text-ink-1' : 'text-ink-3 hover:text-ink-2',
+        ]"
+        @click="tab = t.key"
+      >
+        {{ t.label }}
+        <span v-if="counts[t.key]" class="text-[10px] ml-1 opacity-70">{{ counts[t.key] }}</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Stats strip — inbox counts left, open pipeline value right. -->
+  <section
+    class="bg-white px-5 py-3 flex items-baseline justify-between gap-4 border-b border-line/40"
+  >
+    <div class="text-[12px] text-ink-3">
+      <span class="font-bold text-ink-1 tabular-nums">{{ counts.new }}</span>
+      <span class="ml-1">new</span>
+      <span class="mx-2">·</span>
+      <span class="font-bold text-ink-1 tabular-nums">{{ counts.replied }}</span>
+      <span class="ml-1">awaiting client</span>
+    </div>
+    <div class="text-[12px] text-ink-3">
+      <span>pipeline</span>
+      <span class="font-bold text-ink-1 tabular-nums ml-1">
+        {{ formatNaira(pipeline, { compact: true }) }}
+      </span>
+    </div>
+  </section>
 
   <section>
     <template v-if="loading">
       <SewPostCardSkeleton v-for="i in 3" :key="i" variant="flat" />
     </template>
+    <AppEmptyState
+      v-else-if="!filtered.length && search.trim()"
+      icon="search"
+      title="No matches"
+      :body="`Nothing in your ${tab === 'all' ? '' : tab + ' '}requests matches “${search.trim()}”. Try a shorter query or clear the search.`"
+    />
     <AppEmptyState
       v-else-if="!filtered.length"
       icon="inbox"

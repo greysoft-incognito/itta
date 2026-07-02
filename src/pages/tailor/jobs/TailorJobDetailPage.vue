@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useRequest } from '@/services/alova';
 import { useRoute, RouterLink } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
+import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import NotFoundState from '@/components/ui/NotFoundState.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
@@ -201,22 +202,32 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
     <section
       v-if="deadline && deadlineMeta"
       :class="[
-        'px-5 py-3 flex items-center gap-3 border-b',
+        'px-5 py-3.5 flex items-center gap-3 border-y',
         deadlineMeta.tone === 'teal' && 'bg-teal-light border-teal/25',
         deadlineMeta.tone === 'gold' && 'bg-gold-light border-gold/25',
         deadlineMeta.tone === 'coral' && 'bg-coral-light border-coral/25',
         deadlineMeta.tone === 'navy' && 'bg-warm border-line/50',
       ]"
     >
-      <svg
-        viewBox="0 0 24 24"
-        class="w-5 h-5 stroke-ink-2 fill-none flex-shrink-0"
-        stroke-width="2"
-        stroke-linecap="round"
+      <div
+        :class="[
+          'w-10 h-10 rounded-[14px] grid place-items-center flex-shrink-0',
+          deadlineMeta.tone === 'teal' && 'bg-teal text-white',
+          deadlineMeta.tone === 'gold' && 'bg-gold text-navy-1',
+          deadlineMeta.tone === 'coral' && 'bg-coral text-white',
+          deadlineMeta.tone === 'navy' && 'bg-navy-1 text-white',
+        ]"
       >
-        <circle cx="12" cy="12" r="10" />
-        <polyline points="12 6 12 12 16 14" />
-      </svg>
+        <svg
+          viewBox="0 0 24 24"
+          class="w-5 h-5 stroke-current fill-none"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+      </div>
       <div class="flex-1 min-w-0">
         <div class="text-sm font-bold text-ink-1">{{ deadlineMeta.label }}</div>
         <div class="text-[12px] text-ink-2 mt-0.5">
@@ -294,34 +305,37 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
       </button>
     </section>
 
-    <!-- Timeline -->
-    <section class="px-5 py-4 bg-white">
-      <h2 class="text-sm font-bold text-ink-1 mb-4">Timeline</h2>
+    <!-- Milestone timeline -->
+    <section class="px-5 py-6 pb-24 bg-white">
+      <h2 class="text-sm font-bold text-ink-1 mb-4">Milestones</h2>
       <MilestoneTracker :milestones="order.milestones" :current-stage="order.currentStage" />
     </section>
 
-    <!-- Open dispute (admin-mediated, replaces direct messaging) -->
-    <section class="px-5 pb-8 grid gap-2.5 bg-white">
-      <RouterLink
-        :to="`/tailor/jobs/${order.id}/dispute`"
-        class="itta-btn itta-btn-ghost text-xs text-coral border-coral hover:bg-coral/5"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-coral fill-none"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+    <!-- Sticky bottom action, same pill-bordered idiom as the client
+         order detail. Dispute is admin-mediated (no direct messaging). -->
+    <BottomActionBar v-if="order.status !== 'completed'">
+      <div class="flex items-center justify-center gap-2">
+        <RouterLink
+          :to="`/tailor/jobs/${order.id}/dispute`"
+          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-coral text-coral text-[13px] font-bold hover:bg-coral/5 transition-colors"
         >
-          <path
-            d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
-          />
-          <line x1="12" y1="9" x2="12" y2="13" />
-          <line x1="12" y1="17" x2="12.01" y2="17" />
-        </svg>
-        Open a dispute
-      </RouterLink>
-    </section>
+          <svg
+            viewBox="0 0 24 24"
+            class="w-3.5 h-3.5 stroke-coral fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+            />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          Open dispute
+        </RouterLink>
+      </div>
+    </BottomActionBar>
 
     <!-- Update milestone sheet -->
     <AppBottomSheet

@@ -171,16 +171,23 @@ const roleLabel = computed(() => {
         <div class="text-sm font-bold text-ink-1">{{ row.label }}</div>
         <div class="text-[11px] text-ink-3 mt-0.5">{{ row.sub }}</div>
       </div>
-      <span class="text-lg text-ink-3">›</span>
+      <svg
+        viewBox="0 0 24 24"
+        class="w-4 h-4 stroke-ink-3 fill-none shrink-0"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <polyline points="9 18 15 12 9 6" />
+      </svg>
     </RouterLink>
   </nav>
 
   <!-- Logout + footer -->
   <section class="mt-6 pb-10 flex flex-col items-center gap-4 bg-white">
     <RouterLink
-      type="button"
-      class="w-[80%] py-2.5 rounded-btn text-center text-white text-sm font-bold transition-opacity hover:opacity-90"
-      style="background-color: #f00633"
+      class="w-[80%] py-2.5 rounded-btn text-center bg-coral text-white text-sm font-bold hover:bg-coral/90 transition-colors"
       :to="{ name: 'logout' }"
     >
       Log out
