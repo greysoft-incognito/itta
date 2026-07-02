@@ -394,5 +394,5 @@ function chipFor(s: TailorWithdrawal['status']): { label: string; cls: string } 
     </button>
   </TailorSheet>
 
-  <KycGateModal v-model="showGate" :required="2" action="withdraw your earnings" />
+  <KycGateModal v-model="showGate" tone="tui" :required="2" action="withdraw your earnings" />
 </template>

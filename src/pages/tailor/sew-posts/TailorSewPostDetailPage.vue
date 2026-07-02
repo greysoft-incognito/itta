@@ -442,7 +442,7 @@ void auth; // intentional, keeps store loaded for future user-context use
       </button>
     </TailorSheet>
 
-    <KycGateModal v-model="showKycGate" :required="1" action="place a bid" />
+    <KycGateModal v-model="showKycGate" tone="tui" :required="1" action="place a bid" />
   </template>
 
   <!-- ═══ Not found ═══ -->

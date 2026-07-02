@@ -14,8 +14,14 @@ interface Props {
   required: KycTier;
   /** Plain-English summary of what they were trying to do. */
   action: string;
+  /**
+   * Visual tone. 'client' (default) keeps the original navy/gold skin;
+   * 'tui' renders the tailor-side indigo language. Additive — same
+   * pattern as AppAvatar/PhotoUploader.
+   */
+  tone?: 'client' | 'tui';
 }
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { tone: 'client' });
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
 
 const router = useRouter();
@@ -38,6 +44,35 @@ const body = computed(() => {
   }
   return 'This step is reserved for Pro Verified accounts. Add your BVN to complete Pro verification.';
 });
+
+// Tone → class/style map. The 'client' strings are the original skin, verbatim.
+const c = computed(() =>
+  props.tone === 'tui'
+    ? {
+        halo: 'absolute inset-0 rounded-full bg-tui-accent/10',
+        glow: 'radial-gradient(circle, rgba(79, 70, 229, 0.25), transparent 65%)',
+        shield: 'w-12 h-12 stroke-current text-tui-accent fill-none',
+        eyebrow: 'text-[10px] font-bold tracking-wider text-tui-accent-deep mb-1',
+        headline: 'font-display text-2xl font-bold text-tui-ink leading-tight',
+        body: 'text-sm text-tui-body mt-3 leading-relaxed',
+        pill: 'mt-4 inline-flex items-center gap-2 bg-tui-panel rounded-full px-3 py-1.5',
+        pillLabel: 'text-[10px] font-bold text-tui-mute tracking-wider',
+        pillValue: 'text-[11px] font-bold text-tui-ink',
+        cta: 'mt-6 w-full bg-tui-accent text-white rounded-full py-3 text-sm font-bold transition-transform active:scale-[0.99] hover:bg-tui-accent-deep',
+      }
+    : {
+        halo: 'absolute inset-0 rounded-full bg-gold-light',
+        glow: 'radial-gradient(circle, rgba(201, 168, 76, 0.35), transparent 65%)',
+        shield: 'w-12 h-12 stroke-gold-dark fill-none',
+        eyebrow: 'text-[10px] font-bold tracking-wider text-gold-dark mb-1',
+        headline: 'font-display text-2xl font-bold text-ink-1 leading-tight',
+        body: 'text-sm text-ink-2 mt-3 leading-relaxed',
+        pill: 'mt-4 inline-flex items-center gap-2 bg-warm rounded-full px-3 py-1.5',
+        pillLabel: 'text-[10px] font-bold text-ink-3 tracking-wider',
+        pillValue: 'text-[11px] font-bold text-ink-1',
+        cta: 'mt-6 w-full bg-navy-1 text-white rounded-full py-3 text-sm font-bold transition-transform active:scale-[0.99]',
+      },
+);
 </script>
 
 <template>
@@ -52,15 +87,12 @@ const body = computed(() => {
         >
           <!-- Hero badge -->
           <div class="relative mx-auto w-28 h-28 mb-5">
-            <div class="absolute inset-0 rounded-full bg-gold-light" />
-            <div
-              class="absolute inset-3 rounded-full"
-              style="background: radial-gradient(circle, rgba(201, 168, 76, 0.35), transparent 65%)"
-            />
+            <div :class="c.halo" />
+            <div class="absolute inset-3 rounded-full" :style="{ background: c.glow }" />
             <div class="absolute inset-0 grid place-items-center">
               <svg
                 viewBox="0 0 24 24"
-                class="w-12 h-12 stroke-gold-dark fill-none"
+                :class="c.shield"
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -71,26 +103,20 @@ const body = computed(() => {
             </div>
           </div>
 
-          <div class="text-[10px] font-bold tracking-wider text-gold-dark mb-1">
+          <div :class="c.eyebrow">
             {{ tierLabel(props.required as KycTier).toUpperCase() }} VERIFICATION
           </div>
-          <h2 class="font-display text-2xl font-bold text-ink-1 leading-tight">
+          <h2 :class="c.headline">
             {{ headline }}
           </h2>
-          <p class="text-sm text-ink-2 mt-3 leading-relaxed">{{ body }}</p>
+          <p :class="c.body">{{ body }}</p>
 
-          <div class="mt-4 inline-flex items-center gap-2 bg-warm rounded-full px-3 py-1.5">
-            <span class="text-[10px] font-bold text-ink-3 tracking-wider">YOU'RE AT</span>
-            <span class="text-[11px] font-bold text-ink-1">{{ tierLabel(currentTier) }}</span>
+          <div :class="c.pill">
+            <span :class="c.pillLabel">YOU'RE AT</span>
+            <span :class="c.pillValue">{{ tierLabel(currentTier) }}</span>
           </div>
 
-          <button
-            type="button"
-            class="mt-6 w-full bg-navy-1 text-white rounded-full py-3 text-sm font-bold transition-transform active:scale-[0.99]"
-            @click="goVerify"
-          >
-            Verify now
-          </button>
+          <button type="button" :class="c.cta" @click="goVerify">Verify now</button>
         </div>
 
         <button
