@@ -7,6 +7,7 @@ import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import TailorBell from '@/components/tailor/TailorBell.vue';
 import TailorBidCard from '@/components/tailor/TailorBidCard.vue';
+import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
 import TailorMilestoneBar from '@/components/tailor/TailorMilestoneBar.vue';
 import TIcon, { type TIconName } from '@/components/tailor/icons/TIcon.vue';
 import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
@@ -83,18 +84,7 @@ const QUICK_ACTIONS: { label: string; to: string; icon: TIconName }[] = [
           stroke-dasharray="6 8"
         />
       </svg>
-      <svg class="absolute bottom-0 inset-x-0 h-3 w-full text-tui-accent/15" aria-hidden="true">
-        <defs>
-          <pattern id="tui-home-ticks" width="40" height="12" patternUnits="userSpaceOnUse">
-            <path
-              d="M0 12V0M8 12V6M16 12V6M24 12V6M32 12V6"
-              stroke="currentColor"
-              stroke-width="1.5"
-            />
-          </pattern>
-        </defs>
-        <rect width="100%" height="12" fill="url(#tui-home-ticks)" />
-      </svg>
+      <TailorHeroTicks />
     </div>
 
     <div class="relative z-10 px-5 pb-8" style="padding-top: max(12px, env(safe-area-inset-top))">

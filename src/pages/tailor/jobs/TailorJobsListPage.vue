@@ -8,6 +8,7 @@ import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
+import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
 import TailorMilestoneBar from '@/components/tailor/TailorMilestoneBar.vue';
 import { ordersApi } from '@/services/api/orders';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
@@ -134,6 +135,7 @@ const EMPTY: Record<
       style="background: radial-gradient(circle, rgba(79, 70, 229, 0.06), transparent 70%)"
       aria-hidden="true"
     />
+    <TailorHeroTicks />
     <div class="relative z-10 px-5 pb-4" style="padding-top: max(12px, env(safe-area-inset-top))">
       <p class="tui-eyebrow">Workbench</p>
       <h1 class="tui-display mt-1">My jobs</h1>

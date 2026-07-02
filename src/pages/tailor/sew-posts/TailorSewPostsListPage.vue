@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
+import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
 import TailorBidCard from '@/components/tailor/TailorBidCard.vue';
 import { sewPostsApi, type SewPostFilters } from '@/services/api/sew-posts';
 import { usePagination } from '@/services/alova';
@@ -65,6 +66,7 @@ const FILTERS: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
       style="background: radial-gradient(circle, rgba(79, 70, 229, 0.06), transparent 70%)"
       aria-hidden="true"
     />
+    <TailorHeroTicks />
     <div class="relative z-10 px-5 pb-4" style="padding-top: max(8px, env(safe-area-inset-top))">
       <RouterLink to="/tailor" class="tui-icon-btn -ml-2" aria-label="Back to home">
         <TIcon name="arrow-left" :size="22" />

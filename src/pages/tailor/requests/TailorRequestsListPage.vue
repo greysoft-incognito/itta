@@ -4,6 +4,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
+import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
 import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
 import { useRequest } from '@/services/alova';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
@@ -86,6 +87,7 @@ const FABRIC_LABEL: Record<TailorInboxItem['fabricHandling'], string> = {
       style="background: radial-gradient(circle, rgba(79, 70, 229, 0.06), transparent 70%)"
       aria-hidden="true"
     />
+    <TailorHeroTicks />
     <div class="relative z-10 px-5 pb-4" style="padding-top: max(12px, env(safe-area-inset-top))">
       <p class="tui-eyebrow">Tailor inbox</p>
       <h1 class="tui-display mt-1">Requests</h1>
