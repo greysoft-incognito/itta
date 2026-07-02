@@ -141,7 +141,7 @@ function submitReply(review: Review) {
       class="bg-white border-b border-line/50 px-5 py-3.5"
     >
       <header class="flex items-center gap-2.5 mb-2">
-        <AppAvatar :initials="r.clientInitials" size="sm" shape="circle" tone="warm" no-image />
+        <AppAvatar :initials="r.clientInitials" size="sm" shape="circle" tone="warm" />
         <div class="min-w-0 flex-1">
           <div class="text-sm font-bold text-ink-1 truncate">{{ r.clientName }}</div>
           <div class="flex items-center gap-1 mt-0.5">

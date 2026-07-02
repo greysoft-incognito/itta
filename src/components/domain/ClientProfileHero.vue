@@ -43,7 +43,6 @@ withDefaults(defineProps<Props>(), {
   >
     <div v-if="user" class="flex items-center gap-2.5 min-w-0 flex-1">
       <AppAvatar
-        :id="user.id"
         :src="user.avatarUrl"
         :name="user.name"
         size="sm"

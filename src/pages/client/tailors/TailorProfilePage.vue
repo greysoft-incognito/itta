@@ -202,7 +202,6 @@ function stars(n: number) {
 
       <div class="mb-3">
         <AppAvatar
-          :id="tailor.id"
           :name="tailor.name"
           size="xl"
           tone="gold"

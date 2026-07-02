@@ -129,7 +129,6 @@ function goToSearch() {
     @keydown.enter="createNew"
   >
     <AppAvatar
-      :id="auth.user?.id"
       :name="auth.user?.name"
       :src="auth.user?.avatarUrl"
       size="md"

@@ -202,7 +202,6 @@ void auth; // intentional, keeps store loaded for future user-context use
     <section class="px-5 py-4 border-b border-line bg-white">
       <header class="flex items-center gap-3 mb-3">
         <AppAvatar
-          :id="post.clientId"
           :src="post.clientAvatarUrl"
           :name="post.clientName"
           size="md"

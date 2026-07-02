@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { avatarImage } from '@/utils/images';
+import { initialsOf } from '@/utils/format';
 import type { Tailor } from '@/types/domain';
 
 interface Props {
@@ -18,7 +18,9 @@ interface Props {
   >;
 }
 const props = defineProps<Props>();
-const imageSrc = computed(() => props.tailor.avatarUrl || avatarImage(props.tailor.id));
+// API avatar only — no url means an initials tile, never a stock portrait.
+const imageSrc = computed(() => props.tailor.avatarUrl || null);
+const initials = computed(() => initialsOf(props.tailor.name).toUpperCase());
 const specStr = computed(() => props.tailor.specialisms.slice(0, 3).join(' · '));
 const oftenLate = computed(
   () => props.tailor.reliabilityScore != null && props.tailor.reliabilityScore < 60,
@@ -31,11 +33,18 @@ const oftenLate = computed(
   >
     <div class="h-[120px] relative overflow-hidden bg-warm">
       <img
+        v-if="imageSrc"
         :src="imageSrc"
         :alt="tailor.name"
         loading="lazy"
         class="absolute inset-0 w-full h-full object-cover"
       />
+      <div
+        v-else
+        class="absolute inset-0 grid place-items-center font-display font-bold text-2xl text-navy-3"
+      >
+        {{ initials }}
+      </div>
     </div>
     <div class="px-3 py-2.5">
       <div class="flex items-center gap-1.5">

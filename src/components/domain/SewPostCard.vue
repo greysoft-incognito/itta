@@ -66,7 +66,6 @@ const quoteBody = computed(() => {
         @click.stop
       >
         <AppAvatar
-          :id="post.clientId"
           :src="post.clientAvatarUrl"
           :name="post.clientName"
           size="sm"
@@ -131,7 +130,6 @@ const quoteBody = computed(() => {
     class="flow-root bg-white border border-line rounded-2xl p-2.5 cursor-pointer"
   >
     <AppAvatar
-      :id="post.clientId"
       :src="post.clientAvatarUrl"
       :name="post.clientName"
       size="md"
@@ -191,7 +189,6 @@ const quoteBody = computed(() => {
         @click.stop
       >
         <AppAvatar
-          :id="post.clientId"
           :src="post.clientAvatarUrl"
           :name="post.clientName"
           size="sm"

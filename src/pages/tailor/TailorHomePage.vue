@@ -68,7 +68,13 @@ const completedThisMonth = computed(() => 12);
       </RouterLink>
       <NotificationsBell />
       <RouterLink to="/tailor/profile" aria-label="Profile">
-        <AppAvatar :name="auth.user?.name ?? 'Tailor'" size="sm" shape="circle" tone="gold" no-image />
+        <AppAvatar
+          :src="auth.user?.avatarUrl"
+          :name="auth.user?.name ?? 'Tailor'"
+          size="sm"
+          shape="circle"
+          tone="gold"
+        />
       </RouterLink>
     </div>
   </header>

@@ -337,7 +337,6 @@ function onActionTriggered(action: SewPostAction) {
           class="flex items-center gap-3 min-w-0 flex-1 hover:opacity-90"
         >
           <AppAvatar
-            :id="post.clientId"
             :src="post.clientAvatarUrl"
             :name="post.clientName"
             size="sm"

@@ -100,7 +100,7 @@ void error;
 
     <!-- Tailor row -->
     <section class="px-5 py-4 border-b border-line flex items-center gap-3 bg-white">
-      <AppAvatar :id="order.providerId" :name="order.providerName" size="md" tone="navy" />
+      <AppAvatar :src="order.tailorAvatar ?? undefined" :name="order.providerName" size="md" tone="navy" />
       <div class="min-w-0 flex-1">
         <div class="text-sm font-bold text-ink-1 truncate">{{ order.providerName }}</div>
         <div class="text-[11px] text-ink-3">{{ order.title }} · {{ order.fashionId }}</div>

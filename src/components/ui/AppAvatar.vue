@@ -1,28 +1,22 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { initialsOf } from '@/utils/format';
-import { avatarImage } from '@/utils/images';
 
 interface Props {
-  /** Stable seed for the auto-generated avatar (usually the entity id) */
-  id?: string;
   name?: string;
-  /** Explicit image url, takes precedence over auto-generated */
+  /** API-provided avatar url. No url (or a broken one) → initials. */
   src?: string;
   initials?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   shape?: 'circle' | 'square';
   tone?: 'navy' | 'gold' | 'warm';
   online?: boolean;
-  /** Skip the auto-image and just render initials */
-  noImage?: boolean;
 }
 const props = withDefaults(defineProps<Props>(), {
   size: 'md',
   shape: 'square',
   tone: 'warm',
   online: false,
-  noImage: false,
 });
 
 const sizeClass: Record<NonNullable<Props['size']>, string> = {
@@ -42,12 +36,7 @@ const initialsText = computed(() =>
   (props.initials || (props.name ? initialsOf(props.name) : '?')).toUpperCase(),
 );
 
-const resolvedSrc = computed(() => {
-  if (props.noImage) return null;
-  if (props.src) return props.src;
-  const seed = props.id || props.name;
-  return seed ? avatarImage(seed) : null;
-});
+const resolvedSrc = computed(() => props.src || null);
 
 const failed = ref(false);
 watch(resolvedSrc, () => {
