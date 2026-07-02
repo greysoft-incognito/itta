@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
-import TopBar from '@/components/layout/TopBar.vue';
-import BottomActionBar from '@/components/layout/BottomActionBar.vue';
-import NotFoundState from '@/components/ui/NotFoundState.vue';
-import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
-import AppInput from '@/components/ui/AppInput.vue';
-import OptionCard from '@/components/ui/OptionCard.vue';
+import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
+import TailorOptionCard from '@/components/tailor/TailorOptionCard.vue';
+import TailorAudiencePicker from '@/components/tailor/TailorAudiencePicker.vue';
+import TIcon from '@/components/tailor/icons/TIcon.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
-import TargetGenderPicker from '@/components/ui/TargetGenderPicker.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
@@ -80,11 +77,29 @@ function submit() {
 </script>
 
 <template>
-  <DetailPageSkeleton v-if="loading" />
+  <!-- ═══ Loading — form-shaped skeleton ═══ -->
+  <template v-if="loading">
+    <TailorTopBar title="Edit design" to="/tailor/listings" />
+    <div class="px-5 py-6 space-y-6">
+      <div class="flex gap-3">
+        <div v-for="i in 3" :key="i" class="tui-skeleton w-20 h-20 rounded-xl" />
+      </div>
+      <div v-for="i in 2" :key="`f-${i}`">
+        <div class="tui-skeleton h-3 w-24" />
+        <div class="tui-skeleton h-12 w-full mt-2 rounded-xl" />
+      </div>
+      <div>
+        <div class="tui-skeleton h-3 w-24" />
+        <div class="tui-skeleton h-16 w-full mt-2 rounded-2xl" />
+        <div class="tui-skeleton h-16 w-full mt-2 rounded-2xl" />
+      </div>
+    </div>
+  </template>
 
   <template v-else-if="design">
-    <TopBar title="Edit design" back-fallback="/tailor/listings" />
-    <section class="px-5 py-5 grid gap-5 bg-white">
+    <TailorTopBar title="Edit design" to="/tailor/listings" />
+
+    <section class="px-5 py-6 space-y-6 pb-8">
       <PhotoUploader
         v-model="photos"
         :initial-refs="initialPhotos"
@@ -95,20 +110,27 @@ function submit() {
         @update:refs="(refs) => (photoRefs = refs)"
       />
 
-      <AppInput v-model="title" label="Design name" placeholder="e.g. Embroidered agbada in navy" />
-      <AppInput
-        v-model="price"
-        type="text"
-        inputmode="numeric"
-        label="Price (NGN)"
-        placeholder="45000"
-        :hint="isPremium ? 'Premium catalog, shown as “Itta Plus” to non-subscribers.' : undefined"
-      />
+      <label class="block">
+        <span class="block text-xs leading-4 font-medium text-tui-body mb-2">Design name</span>
+        <span class="tui-input">
+          <input v-model="title" type="text" placeholder="e.g. Embroidered agbada in navy" />
+        </span>
+      </label>
+
+      <label class="block">
+        <span class="block text-xs leading-4 font-medium text-tui-body mb-2">Price (NGN)</span>
+        <span class="tui-input">
+          <input v-model="price" type="text" inputmode="numeric" placeholder="45000" />
+        </span>
+        <span v-if="isPremium" class="tui-cap block mt-2">
+          Premium catalog — shown as “Itta Plus” to non-subscribers.
+        </span>
+      </label>
 
       <div>
-        <div class="text-xs font-bold text-ink-2 mb-2">Catalog</div>
-        <div class="grid gap-2">
-          <OptionCard
+        <span class="block text-xs leading-4 font-medium text-tui-body mb-2">Catalog</span>
+        <div class="space-y-2">
+          <TailorOptionCard
             v-for="c in catalogs"
             :key="c.id"
             :selected="catalogId === c.id"
@@ -119,27 +141,39 @@ function submit() {
               {{ c.designCount }} design{{ c.designCount === 1 ? '' : 's' }} ·
               {{ c.visibility === 'public' ? 'Public' : 'Premium' }}
             </template>
-          </OptionCard>
+          </TailorOptionCard>
         </div>
       </div>
 
-      <TargetGenderPicker v-model="targetGender" label="Audience" />
+      <TailorAudiencePicker v-model="targetGender" label="Audience" />
     </section>
 
-    <BottomActionBar
-      label="Save changes"
-      variant="primary"
-      :disabled="!title.trim()"
-      :loading="saving"
-      @click="submit"
-    />
+    <!-- ═══ Pinned save bar ═══ -->
+    <div class="tui-action-bar">
+      <button
+        type="button"
+        class="tui-btn tui-btn-primary tui-btn-lg w-full"
+        :disabled="!title.trim() || saving"
+        @click="submit"
+      >
+        <span v-if="saving" class="tui-spin" />
+        <template v-else>Save changes</template>
+      </button>
+    </div>
   </template>
 
-  <NotFoundState
-    v-else
-    icon="design"
-    title="Design not found"
-    body="It may have been removed, or the link is old."
-    :primary="{ label: 'Back to listings', to: '/tailor/listings' }"
-  />
+  <!-- ═══ Not found ═══ -->
+  <template v-else>
+    <TailorTopBar title="Edit design" to="/tailor/listings" />
+    <div class="flex flex-col items-center text-center px-5 py-16">
+      <div class="w-16 h-16 rounded-[20px] bg-tui-panel grid place-items-center text-tui-mute">
+        <TIcon name="hanger" :size="28" />
+      </div>
+      <h2 class="tui-h2 mt-4">Design not found</h2>
+      <p class="tui-body mt-1 max-w-[280px]">It may have been removed, or the link is old.</p>
+      <RouterLink to="/tailor/listings" class="tui-btn tui-btn-secondary tui-btn-md mt-4">
+        Back to listings
+      </RouterLink>
+    </div>
+  </template>
 </template>
