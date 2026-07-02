@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import TopBar from '@/components/layout/TopBar.vue';
-import BottomActionBar from '@/components/layout/BottomActionBar.vue';
-import AppBadge from '@/components/ui/AppBadge.vue';
-import AppInput from '@/components/ui/AppInput.vue';
-import OptionCard from '@/components/ui/OptionCard.vue';
+import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
+import TailorOptionCard from '@/components/tailor/TailorOptionCard.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { useRequest } from '@/services/alova';
 import { catalogsApi } from '@/services/api/catalogs';
@@ -51,27 +48,32 @@ function save() {
 </script>
 
 <template>
-  <TopBar title="New catalog" back-fallback="/tailor/listings" />
+  <TailorTopBar title="New catalog" to="/tailor/listings" />
 
-  <section class="px-5 py-5 grid gap-5 bg-white">
-    <AppInput v-model="name" label="Catalog name" placeholder="e.g. Royal agbada collection" />
+  <!-- ═══ Form — DS §3.9 form-page pattern ═══ -->
+  <section class="px-5 py-6 space-y-6 pb-8">
+    <label class="block">
+      <span class="block text-xs leading-4 font-medium text-tui-body mb-2">Catalog name</span>
+      <span class="tui-input">
+        <input v-model="name" type="text" placeholder="e.g. Royal agbada collection" />
+      </span>
+    </label>
 
     <div>
-      <div class="text-xs font-bold text-ink-2 mb-2">Visibility</div>
-      <div class="grid gap-2">
-        <OptionCard :selected="visibility === 'public'" @select="visibility = 'public'">
+      <span class="block text-xs leading-4 font-medium text-tui-body mb-2">Visibility</span>
+      <div class="space-y-2">
+        <TailorOptionCard :selected="visibility === 'public'" @select="visibility = 'public'">
           <template #title>Public</template>
           <template #sub>Anyone can browse and request these designs.</template>
-        </OptionCard>
-        <OptionCard :selected="visibility === 'premium'" @select="visibility = 'premium'">
+        </TailorOptionCard>
+        <TailorOptionCard :selected="visibility === 'premium'" @select="visibility = 'premium'">
           <template #title>
-            Premium
-            <AppBadge tone="gold" filled>ITTA PLUS</AppBadge>
+            Premium <span class="tui-chip tui-chip-accent ml-1 align-middle">Itta Plus</span>
           </template>
           <template #sub>
             Only Itta Plus subscribers see full designs. Non-subscribers see blurred previews.
           </template>
-        </OptionCard>
+        </TailorOptionCard>
       </div>
     </div>
 
@@ -85,11 +87,16 @@ function save() {
     />
   </section>
 
-  <BottomActionBar
-    label="Create catalog"
-    variant="primary"
-    :disabled="!name.trim()"
-    :loading="loading"
-    @click="save"
-  />
+  <!-- ═══ Pinned create bar ═══ -->
+  <div class="tui-action-bar">
+    <button
+      type="button"
+      class="tui-btn tui-btn-primary tui-btn-lg w-full"
+      :disabled="!name.trim() || loading"
+      @click="save"
+    >
+      <span v-if="loading" class="tui-spin" />
+      <template v-else>Create catalog</template>
+    </button>
+  </div>
 </template>
