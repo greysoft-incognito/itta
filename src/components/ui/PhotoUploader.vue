@@ -141,9 +141,9 @@ const c = computed(() =>
         addTile:
           'rounded-[12px] border-2 border-dashed border-tui-line bg-white grid place-items-center hover:border-tui-accent hover:bg-tui-accent/5 transition-colors',
         addIcon: 'w-5 h-5 stroke-current text-tui-mute fill-none mx-auto',
-        addText: 'text-[10px] text-tui-mute mt-1',
-        error: 'text-[10px] text-tui-err mt-1.5',
-        hint: 'text-[10px] text-tui-mute mt-1.5',
+        addText: 'text-xs leading-4 text-tui-mute mt-1',
+        error: 'text-xs leading-4 text-tui-err mt-2',
+        hint: 'text-xs leading-4 text-tui-mute mt-2',
       }
     : {
         label: 'text-xs font-bold text-ink-2 mb-2 flex items-center justify-between',

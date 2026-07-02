@@ -52,12 +52,12 @@ const c = computed(() =>
         halo: 'absolute inset-0 rounded-full bg-tui-accent/10',
         glow: 'radial-gradient(circle, rgba(79, 70, 229, 0.25), transparent 65%)',
         shield: 'w-12 h-12 stroke-current text-tui-accent fill-none',
-        eyebrow: 'text-[10px] font-bold tracking-wider text-tui-accent-deep mb-1',
+        eyebrow: 'text-xs leading-4 font-medium tracking-wider text-tui-accent-deep mb-1',
         headline: 'font-display text-2xl font-bold text-tui-ink leading-tight',
         body: 'text-sm text-tui-body mt-3 leading-relaxed',
         pill: 'mt-4 inline-flex items-center gap-2 bg-tui-panel rounded-full px-3 py-1.5',
-        pillLabel: 'text-[10px] font-bold text-tui-mute tracking-wider',
-        pillValue: 'text-[11px] font-bold text-tui-ink',
+        pillLabel: 'text-xs leading-4 font-medium text-tui-mute tracking-wider',
+        pillValue: 'text-xs leading-4 font-semibold text-tui-ink',
         cta: 'mt-6 w-full bg-tui-accent text-white rounded-full py-3 text-sm font-bold transition-transform active:scale-[0.99] hover:bg-tui-accent-deep',
       }
     : {
