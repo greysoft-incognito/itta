@@ -7,7 +7,7 @@ import TailorSheet from '@/components/tailor/TailorSheet.vue';
 import TailorMilestoneTimeline from '@/components/tailor/TailorMilestoneTimeline.vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
-import ExtensionRequestSheet from '@/components/domain/ExtensionRequestSheet.vue';
+import TailorExtensionSheet from '@/components/tailor/TailorExtensionSheet.vue';
 import { ordersApi } from '@/services/api/orders';
 import { extensionsApi } from '@/services/api/extensions';
 import { useUiStore } from '@/stores/ui';
@@ -393,7 +393,7 @@ const daysLeftText = computed(() => {
       </button>
     </TailorSheet>
 
-    <ExtensionRequestSheet
+    <TailorExtensionSheet
       v-if="deadline"
       v-model="showExtension"
       :current-promised-date="deadline.promisedDate"
