@@ -5,11 +5,9 @@
 // the profile strip all stay in sync.
 import { computed, ref } from 'vue';
 import { useRequest } from '@/services/alova';
-import HeroShell from '@/components/layout/HeroShell.vue';
-import AppButton from '@/components/ui/AppButton.vue';
-import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
-import AppInput from '@/components/ui/AppInput.vue';
-import AppSkeleton from '@/components/ui/AppSkeleton.vue';
+import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
+import TailorSheet from '@/components/tailor/TailorSheet.vue';
+import TIcon from '@/components/tailor/icons/TIcon.vue';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { tailorPayoutsApi } from '@/services/api/tailor-payouts';
 import type { SetPayoutAccountInput, TailorWithdrawal } from '@/services/api/tailor-payouts';
@@ -163,73 +161,81 @@ async function confirmWithdraw() {
   }
 }
 
-function statusTone(s: TailorWithdrawal['status']): string {
-  if (s === 'paid') return 'bg-teal-light text-teal';
-  if (s === 'failed') return 'bg-coral-light text-coral';
-  return 'bg-gold-light text-gold-dark';
+// Ledger chips: paid = money landed (ok), failed = err, the rest
+// (pending/processing) = amber awaiting states.
+const STATUS_CHIP: Record<string, { label: string; cls: string }> = {
+  paid: { label: 'Paid', cls: 'tui-chip-ok' },
+  failed: { label: 'Failed', cls: 'tui-chip-err' },
+};
+function chipFor(s: TailorWithdrawal['status']): { label: string; cls: string } {
+  return STATUS_CHIP[s] ?? { label: s.charAt(0).toUpperCase() + s.slice(1), cls: 'tui-chip-warn' };
 }
 </script>
 
 <template>
-  <!-- Available balance hero — HeroShell so the header floats transparent
-       over the gradient and the doodles read as one component, same as
-       every other navy-hero page. -->
-  <HeroShell title="Payouts" back-fallback="/tailor/profile">
-    <div class="text-[10px] font-bold text-white/55 tracking-wider uppercase">
-      Available to withdraw
-    </div>
-    <div class="font-display text-4xl font-bold mt-1 tabular-nums">
-      {{ formatNaira(available) }}
-    </div>
-    <div class="text-[11px] text-white/55 mt-2 tabular-nums">
-      Lifetime earnings {{ formatNaira(lifetime, { compact: true }) }} · Clearing
-      {{ formatNaira(pendingClearance, { compact: true }) }}
-    </div>
-    <button
-      type="button"
-      class="mt-5 w-full bg-gold text-navy-1 rounded-full py-3 text-sm font-bold transition-transform active:scale-[0.99] disabled:opacity-60"
-      :disabled="available <= 0"
-      @click="startWithdraw"
-    >
-      Withdraw to bank
-    </button>
-  </HeroShell>
+  <TailorTopBar title="Payouts" to="/tailor/profile" />
 
-  <!-- Bank account -->
-  <section class="mt-4 bg-white">
-    <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">PAYOUT METHOD</h2>
-    <div class="bg-white border-y border-line/50 px-5 py-3.5 flex items-center gap-3">
-      <span class="w-10 h-10 rounded-[14px] bg-teal-light grid place-items-center flex-shrink-0">
-        <svg
-          viewBox="0 0 24 24"
-          class="w-5 h-5 stroke-teal fill-none"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <line x1="3" y1="21" x2="21" y2="21" />
-          <line x1="5" y1="9" x2="5" y2="21" />
-          <line x1="19" y1="9" x2="19" y2="21" />
-          <polygon points="12 2 2 9 22 9 12 2" />
-          <line x1="9" y1="13" x2="9" y2="17" />
-          <line x1="15" y1="13" x2="15" y2="17" />
-        </svg>
+  <!-- ═══ Obsidian balance hero — THE money moment (DS §3.2) ═══ -->
+  <section class="px-5 pt-4">
+    <div class="tui-obsidian relative overflow-hidden p-6">
+      <svg class="absolute top-3 inset-x-0 w-full h-1 text-white/10" aria-hidden="true" fill="none">
+        <line x1="0" y1="2" x2="100%" y2="2" stroke="currentColor" stroke-dasharray="4 6" />
+      </svg>
+      <div class="tui-eyebrow">Available to withdraw</div>
+      <div class="text-2xl leading-8 font-bold tabular-nums mt-2">{{ formatNaira(available) }}</div>
+
+      <div class="mt-5 pt-4 border-t border-white/10 grid grid-cols-2 gap-4">
+        <div>
+          <div class="tui-cap">Lifetime earned</div>
+          <div class="text-sm leading-5 font-semibold tabular-nums mt-0.5">
+            {{ formatNaira(lifetime, { compact: true }) }}
+          </div>
+        </div>
+        <div>
+          <div class="tui-cap">Clearing</div>
+          <div class="text-sm leading-5 font-semibold tabular-nums mt-0.5">
+            {{ formatNaira(pendingClearance, { compact: true }) }}
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="mt-6 w-full h-12 rounded-xl bg-white text-tui-ink text-base font-semibold transition-transform active:scale-[0.99] disabled:bg-white/15 disabled:text-white/40"
+        :disabled="available <= 0"
+        @click="startWithdraw"
+      >
+        Withdraw to bank
+      </button>
+    </div>
+  </section>
+
+  <!-- ═══ Payout method ═══ -->
+  <section class="px-5 mt-8">
+    <h2 class="tui-h2">Payout method</h2>
+    <div class="tui-card flex items-center gap-3 mt-3">
+      <span
+        class="w-10 h-10 rounded-xl bg-tui-accent/5 grid place-items-center text-tui-accent shrink-0"
+      >
+        <TIcon name="wallet" :size="20" />
       </span>
       <div class="min-w-0 flex-1">
         <template v-if="hasAccount">
-          <div class="text-sm font-bold text-ink-1 truncate">{{ account?.accountName }}</div>
-          <div class="text-[11px] text-ink-3 tabular-nums">
+          <div class="text-sm leading-5 font-semibold text-tui-ink truncate">
+            {{ account?.accountName }}
+          </div>
+          <div class="tui-cap tabular-nums">
             {{ accountBankName }} · {{ account?.accountNumberMasked }}
           </div>
         </template>
         <template v-else>
-          <div class="text-sm font-bold text-ink-1">No payout account</div>
-          <div class="text-[11px] text-ink-3">Add a bank account to receive your earnings.</div>
+          <div class="text-sm leading-5 font-semibold text-tui-ink">No payout account</div>
+          <div class="tui-cap">Add a bank account to receive your earnings.</div>
         </template>
       </div>
       <button
         type="button"
-        class="text-xs font-bold bg-gold text-navy-1 px-3 py-1.5 rounded-lg hover:bg-gold/90 transition-colors flex-shrink-0"
+        class="tui-btn tui-btn-ghost tui-btn-sm shrink-0"
         @click="openAccountSheet"
       >
         {{ hasAccount ? 'Update' : 'Add' }}
@@ -237,158 +243,156 @@ function statusTone(s: TailorWithdrawal['status']): string {
     </div>
   </section>
 
-  <!-- Recent withdrawals -->
-  <section class="mt-6 pb-10 bg-white">
-    <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">WITHDRAWALS</h2>
-    <div v-if="loadingWithdrawals && !withdrawals.length" class="bg-white border-y border-line/50">
+  <!-- ═══ Withdrawals ledger ═══ -->
+  <section class="mt-8 pb-10">
+    <h2 class="tui-h2 px-5 pb-3">Withdrawals</h2>
+    <div v-if="loadingWithdrawals && !withdrawals.length">
       <div
         v-for="i in 3"
         :key="`sk-${i}`"
-        class="px-5 py-3.5 flex items-center gap-3 border-t border-line/50 first:border-t-0"
+        class="px-5 py-4 flex items-center gap-3 border-b border-tui-line"
       >
-        <AppSkeleton w="w-9" h="h-9" rounded="md" />
-        <div class="flex-1">
-          <AppSkeleton w="w-1/2" h="h-3.5" />
-          <AppSkeleton w="w-1/3" h="h-2.5" class="mt-1.5" />
+        <div class="flex-1 space-y-2">
+          <div class="tui-skeleton h-4 w-24" />
+          <div class="tui-skeleton h-3 w-40" />
         </div>
-        <AppSkeleton w="w-16" h="h-4" />
+        <div class="tui-skeleton h-5 w-16 rounded-full" />
       </div>
     </div>
-    <div v-else-if="!withdrawals.length" class="px-5 py-6 text-center text-[12px] text-ink-3">
-      No withdrawals yet. Your first request will appear here.
+    <div v-else-if="!withdrawals.length" class="flex flex-col items-center text-center px-5 py-10">
+      <div class="w-12 h-12 rounded-2xl bg-tui-panel grid place-items-center text-tui-mute">
+        <TIcon name="wallet" :size="22" />
+      </div>
+      <p class="tui-body mt-3 max-w-[260px]">
+        No withdrawals yet. Your first request will appear here.
+      </p>
     </div>
-    <div v-else class="bg-white border-y border-line/50">
+    <div v-else>
       <article
         v-for="w in withdrawals"
         :key="w.id"
-        class="px-5 py-3.5 flex items-center gap-3 border-t border-line/50 first:border-t-0"
+        class="px-5 py-4 flex items-center gap-3 border-b border-tui-line"
       >
-        <span class="w-9 h-9 rounded-[12px] bg-teal-light grid place-items-center flex-shrink-0">
-          <svg
-            viewBox="0 0 24 24"
-            class="w-4 h-4 stroke-teal fill-none"
-            stroke-width="2.5"
-            stroke-linecap="round"
-          >
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-        </span>
         <div class="flex-1 min-w-0">
-          <div class="text-sm font-bold text-ink-1 tabular-nums">{{ formatNaira(w.amount) }}</div>
-          <div class="text-[11px] text-ink-3 mt-0.5">
+          <div class="text-sm leading-5 font-bold text-tui-ink tabular-nums">
+            {{ formatNaira(w.amount) }}
+          </div>
+          <div class="tui-cap tabular-nums">
             {{ w.bankSummary }} · {{ formatTimeAgo(w.requestedAt) }}
           </div>
         </div>
-        <span
-          :class="[
-            'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider',
-            statusTone(w.status),
-          ]"
-        >
-          {{ w.status.toUpperCase() }}
+        <span :class="['tui-chip shrink-0', chipFor(w.status).cls]">
+          {{ chipFor(w.status).label }}
         </span>
       </article>
     </div>
   </section>
 
-  <!-- Payout account sheet -->
-  <AppBottomSheet
+  <!-- ═══ Payout account sheet ═══ -->
+  <TailorSheet
     v-model="showAccountSheet"
     title="Payout account"
     sub="Where we send your earnings. Must match your bank records."
   >
-    <div class="grid gap-3">
+    <div class="space-y-4">
       <label class="block">
-        <span class="block text-xs font-bold text-ink-2 mb-1.5">Bank</span>
-        <select
-          v-model="accBankCode"
-          class="w-full h-12 px-4 bg-white border-[1.5px] border-line rounded-btn text-base text-ink-1 font-medium focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
-        >
-          <option value="" disabled>
-            {{ banks.length ? 'Select your bank' : 'Loading banks…' }}
-          </option>
-          <option v-for="b in banks" :key="b.code" :value="b.code">{{ b.name }}</option>
-        </select>
+        <span class="block text-xs leading-4 font-medium text-tui-body mb-2">Bank</span>
+        <span class="tui-input">
+          <select v-model="accBankCode">
+            <option value="" disabled>
+              {{ banks.length ? 'Select your bank' : 'Loading banks…' }}
+            </option>
+            <option v-for="b in banks" :key="b.code" :value="b.code">{{ b.name }}</option>
+          </select>
+        </span>
       </label>
-      <AppInput
-        v-model="accNumber"
-        type="text"
-        inputmode="numeric"
-        label="Account number"
-        placeholder="10-digit NUBAN"
-      />
-      <AppInput
-        v-model="accName"
-        type="text"
-        label="Account name"
-        placeholder="As it appears on your bank account"
-      />
-      <p class="text-[11px] text-ink-3 leading-relaxed">
-        Double-check these details — payouts to a wrong account can't be reversed.
+      <label class="block">
+        <span class="block text-xs leading-4 font-medium text-tui-body mb-2">Account number</span>
+        <span class="tui-input">
+          <input v-model="accNumber" type="text" inputmode="numeric" placeholder="10-digit NUBAN" />
+        </span>
+      </label>
+      <label class="block">
+        <span class="block text-xs leading-4 font-medium text-tui-body mb-2">Account name</span>
+        <span class="tui-input">
+          <input v-model="accName" type="text" placeholder="As it appears on your bank account" />
+        </span>
+      </label>
+      <p class="tui-cap">
+        Double-check these details — payouts to a wrong account can’t be reversed.
       </p>
     </div>
-    <AppButton
-      variant="primary"
-      class="mt-4"
-      :loading="savingAccount"
-      :disabled="!accBankCode || !accNumber.trim() || !accName.trim()"
+    <button
+      type="button"
+      class="tui-btn tui-btn-primary tui-btn-lg w-full mt-6"
+      :disabled="!accBankCode || !accNumber.trim() || !accName.trim() || savingAccount"
       @click="confirmAccount"
     >
-      Save account
-    </AppButton>
-  </AppBottomSheet>
+      <span v-if="savingAccount" class="tui-spin" />
+      <template v-else>Save account</template>
+    </button>
+  </TailorSheet>
 
-  <!-- Withdraw amount sheet -->
-  <AppBottomSheet
+  <!-- ═══ Withdraw amount sheet ═══ -->
+  <TailorSheet
     v-model="showSheet"
     title="Withdraw to bank"
     :sub="`Available ${formatNaira(available)}`"
   >
-    <div class="grid gap-3">
-      <AppInput
-        v-model="amount"
-        type="text"
-        inputmode="numeric"
-        label="Amount (NGN)"
-        :placeholder="`Up to ${formatNaira(available, { compact: true })}`"
-      />
-      <div
-        class="bg-warm/40 border border-line/50 rounded-card px-3 py-2.5 text-[12px] text-ink-2 leading-relaxed"
-      >
-        <div class="font-bold text-ink-1">{{ account?.accountName }}</div>
-        <div class="tabular-nums">{{ accountBankName }} · {{ account?.accountNumberMasked }}</div>
+    <div class="space-y-4">
+      <label class="block">
+        <span class="block text-xs leading-4 font-medium text-tui-body mb-2">Amount (NGN)</span>
+        <span class="tui-input">
+          <input
+            v-model="amount"
+            type="text"
+            inputmode="numeric"
+            :placeholder="`Up to ${formatNaira(available, { compact: true })}`"
+          />
+        </span>
+      </label>
+      <div class="tui-panel-card !py-3">
+        <div class="text-sm leading-5 font-semibold text-tui-ink">{{ account?.accountName }}</div>
+        <div class="tui-cap tabular-nums">
+          {{ accountBankName }} · {{ account?.accountNumberMasked }}
+        </div>
       </div>
-      <div v-if="previewFee > 0" class="flex items-center justify-between text-[12px]">
-        <span class="text-ink-3">Processing fee</span>
-        <span class="font-bold text-ink-1 tabular-nums">−{{ formatNaira(previewFee) }}</span>
+      <div v-if="previewFee > 0" class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="tui-cap">Processing fee</span>
+          <span class="text-sm leading-5 font-semibold text-tui-ink tabular-nums"
+            >−{{ formatNaira(previewFee) }}</span
+          >
+        </div>
+        <div class="flex items-center justify-between border-t border-tui-line pt-2">
+          <span class="tui-cap">You’ll receive</span>
+          <span class="text-sm leading-5 font-bold text-tui-ink tabular-nums">{{
+            formatNaira(previewNet)
+          }}</span>
+        </div>
       </div>
-      <div
-        v-if="previewFee > 0"
-        class="flex items-center justify-between text-[12px] border-t border-line/50 pt-2"
-      >
-        <span class="text-ink-3">You'll receive</span>
-        <span class="font-bold text-ink-1 tabular-nums">{{ formatNaira(previewNet) }}</span>
-      </div>
-      <p class="text-[11px] text-ink-3 leading-relaxed">
+      <p class="tui-cap">
         Funds arrive in {{ policy.clearingDays }} business days.
         <template v-if="policy.feeBps > 0">
           A {{ (policy.feeBps / 100).toFixed(policy.feeBps % 100 ? 2 : 0) }}% processing fee applies
           above {{ formatNaira(policy.feeThreshold) }}.
         </template>
         <template v-else>No withdrawal fee.</template>
-        <template v-if="policy.minAmount > 0"> Minimum {{ formatNaira(policy.minAmount) }}.</template>
+        <template v-if="policy.minAmount > 0">
+          Minimum {{ formatNaira(policy.minAmount) }}.</template
+        >
       </p>
     </div>
-    <AppButton
-      variant="primary"
-      class="mt-4"
-      :loading="submitting"
-      :disabled="!amount.trim()"
+    <button
+      type="button"
+      class="tui-btn tui-btn-primary tui-btn-lg w-full mt-6"
+      :disabled="!amount.trim() || submitting"
       @click="confirmWithdraw"
     >
-      Confirm withdrawal
-    </AppButton>
-  </AppBottomSheet>
+      <span v-if="submitting" class="tui-spin" />
+      <template v-else>Confirm withdrawal</template>
+    </button>
+  </TailorSheet>
 
   <KycGateModal v-model="showGate" :required="2" action="withdraw your earnings" />
 </template>

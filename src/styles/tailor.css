@@ -354,6 +354,17 @@
 .tui-input input::placeholder {
   color: var(--tui-mute);
 }
+.tui-input select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 16px; /* iOS zoom floor */
+  line-height: 24px;
+  color: var(--tui-ink);
+}
 
 /* ─── App chrome: nested-page top bar ───────────────────────────────────── */
 
