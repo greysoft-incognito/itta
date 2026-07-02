@@ -147,35 +147,65 @@ function homePath(): string {
       </div>
     </section>
 
-    <!-- Spend + Invite shortcuts -->
-    <section class="px-5 pt-4 grid grid-cols-2 gap-2 bg-white">
+    <!-- Spend + Invite shortcuts. Vibrant colour-tinted tiles that
+         sit inside the hero's fade so they extend the warm palette
+         instead of flatlining into white. Each tile gets its own
+         gradient wash + bolder icon chip; the whole card is a big
+         tap target with the primary CTA copy up top. -->
+    <section class="reward-shortcuts px-5 pt-4 grid grid-cols-2 gap-2.5 bg-white">
       <RouterLink
         to="/rewards/store"
-        class="bg-white border border-line rounded-card p-3.5 flex items-center gap-3 hover:border-gold transition-colors"
+        class="reward-shortcut reward-shortcut--gold group"
       >
-        <span
-          class="w-10 h-10 rounded-[14px] bg-gold-light grid place-items-center flex-shrink-0 text-gold-dark"
-        >
-          <Icon name="shopping-bag" :size="20" />
+        <span class="reward-shortcut-icon">
+          <Icon name="shopping-bag" :size="22" />
         </span>
-        <div class="min-w-0">
-          <div class="text-sm font-bold text-ink-1">Coin store</div>
-          <div class="text-[11px] text-ink-3">Boosts · cosmetics · perks</div>
+        <div class="min-w-0 relative z-10">
+          <div class="text-[14px] font-bold text-navy-1 leading-tight">Coin store</div>
+          <div class="text-[11px] text-gold-dark/85 mt-0.5 leading-snug">
+            Boosts · perks
+          </div>
         </div>
+        <svg
+          viewBox="0 0 24 24"
+          class="reward-shortcut-arrow"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
       </RouterLink>
       <RouterLink
         to="/rewards/invite"
-        class="bg-white border border-line rounded-card p-3.5 flex items-center gap-3 hover:border-gold transition-colors"
+        class="reward-shortcut reward-shortcut--coral group"
       >
-        <span
-          class="w-10 h-10 rounded-[14px] bg-coral-light grid place-items-center flex-shrink-0 text-coral"
-        >
-          <Icon name="party" :size="20" />
+        <span class="reward-shortcut-icon">
+          <Icon name="party" :size="22" />
         </span>
-        <div class="min-w-0">
-          <div class="text-sm font-bold text-ink-1">Invite a friend</div>
-          <div class="text-[11px] text-ink-3">Both of you earn coins</div>
+        <div class="min-w-0 relative z-10">
+          <div class="text-[14px] font-bold text-navy-1 leading-tight">
+            Invite a friend
+          </div>
+          <div class="text-[11px] text-coral/90 mt-0.5 leading-snug">
+            Both earn coins
+          </div>
         </div>
+        <svg
+          viewBox="0 0 24 24"
+          class="reward-shortcut-arrow"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
       </RouterLink>
     </section>
 
@@ -283,5 +313,91 @@ function homePath(): string {
   );
   pointer-events: none;
   filter: blur(2px);
+}
+
+/* Vibrant shortcut tiles that sit inside the hero's fade zone.
+   Each tile is a colour-tinted card with a diagonal gradient, a
+   bold icon chip, and a right-side chevron. The two colour tones
+   (gold + coral) extend the warm palette the hero teases so the
+   fade lands on something rich, not on a pair of hairline boxes. */
+.reward-shortcut {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 20px;
+  overflow: hidden;
+  transition:
+    transform 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+.reward-shortcut:active {
+  transform: scale(0.98);
+}
+.reward-shortcut-icon {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: white;
+  background: currentColor;
+  box-shadow: 0 6px 14px -6px rgba(15, 14, 12, 0.35);
+}
+.reward-shortcut-icon > * {
+  color: white;
+}
+.reward-shortcut-arrow {
+  position: absolute;
+  right: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  opacity: 0.5;
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
+}
+.reward-shortcut:hover .reward-shortcut-arrow,
+.reward-shortcut:focus-visible .reward-shortcut-arrow {
+  transform: translate(3px, -50%);
+  opacity: 0.9;
+}
+
+/* Gold tile — coin store. Warm cream-to-gold gradient with a
+   subtle upper-left highlight. Border is gold-tinted so the whole
+   card reads as a warm chip, not a white card with an accent. */
+.reward-shortcut--gold {
+  background:
+    radial-gradient(
+      ellipse at 88% 120%,
+      rgba(201, 168, 76, 0.28),
+      rgba(201, 168, 76, 0) 60%
+    ),
+    linear-gradient(135deg, #fff6e0 0%, #fceec6 65%, #f6dfa6 100%);
+  border: 1px solid rgba(201, 168, 76, 0.45);
+  color: #a07c1c; /* gold-dark — drives the icon chip background */
+}
+.reward-shortcut--gold .reward-shortcut-arrow {
+  color: #a07c1c;
+}
+
+/* Coral tile — invite. Same recipe as gold but warm-red end. */
+.reward-shortcut--coral {
+  background:
+    radial-gradient(
+      ellipse at 88% 120%,
+      rgba(230, 100, 74, 0.24),
+      rgba(230, 100, 74, 0) 60%
+    ),
+    linear-gradient(135deg, #ffe7dd 0%, #ffcdbc 65%, #ffb39a 100%);
+  border: 1px solid rgba(224, 100, 74, 0.4);
+  color: #c94c33; /* deeper coral for the icon chip */
+}
+.reward-shortcut--coral .reward-shortcut-arrow {
+  color: #c94c33;
 }
 </style>
