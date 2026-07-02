@@ -1,0 +1,325 @@
+/* ════════════════════════════════════════════════════════════════════════
+   ITTA TAILOR — "The Atelier Console"
+   Tailor-side design language. Plain CSS on purpose: this file is a second
+   entry next to index.css and does not run through @tailwind directives,
+   so no @layer/@apply here. Tokens mirror the `tui` namespace in
+   tailwind.config.ts — see .claude/DESIGN_SYSTEM.md for the full system.
+   ════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --tui-accent: #4f46e5;
+  --tui-accent-deep: #3730a3;
+  --tui-slate: #64748b;
+  --tui-bg: #ffffff;
+  --tui-panel: #f8fafc;
+  --tui-line: #e2e8f0;
+  --tui-ink: #0f172a;
+  --tui-body: #475569;
+  --tui-mute: #94a3b8;
+  --tui-ok: #059669;
+  --tui-warn: #d97706;
+  --tui-err: #dc2626;
+}
+
+/* ─── Type scale (4px baseline; never shrink line-heights on mobile) ────── */
+
+.tui-display {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--tui-ink);
+}
+.tui-h1 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--tui-ink);
+}
+.tui-h2 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--tui-ink);
+}
+.tui-sub {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--tui-ink);
+}
+.tui-body-lg {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  color: var(--tui-body);
+}
+.tui-body {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--tui-body);
+}
+.tui-cap {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--tui-mute);
+}
+.tui-eyebrow {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-mute);
+}
+
+/* ─── Buttons ───────────────────────────────────────────────────────────── */
+
+.tui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    border-color 150ms ease-out,
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+}
+.tui-btn:active {
+  transform: scale(0.98);
+}
+.tui-btn:disabled {
+  background: var(--tui-line);
+  border-color: transparent;
+  color: var(--tui-mute);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.tui-btn-lg {
+  height: 48px;
+  padding: 0 24px;
+  font-size: 16px;
+  line-height: 22px;
+}
+.tui-btn-md {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.tui-btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.tui-btn-primary {
+  background: var(--tui-accent);
+  color: #ffffff;
+}
+.tui-btn-primary:hover:not(:disabled),
+.tui-btn-primary:active:not(:disabled) {
+  background: var(--tui-accent-deep);
+}
+.tui-btn-secondary {
+  background: var(--tui-bg);
+  border-color: rgba(100, 116, 139, 0.4);
+  color: var(--tui-slate);
+}
+.tui-btn-secondary:hover:not(:disabled) {
+  background: var(--tui-panel);
+}
+.tui-btn-ghost {
+  background: transparent;
+  color: var(--tui-accent);
+}
+.tui-btn-ghost:hover:not(:disabled) {
+  background: rgba(79, 70, 229, 0.08);
+}
+.tui-btn-danger {
+  background: var(--tui-err);
+  color: #ffffff;
+}
+.tui-btn-danger:hover:not(:disabled) {
+  opacity: 0.9;
+}
+.tui-btn-danger-soft {
+  background: transparent;
+  border-color: rgba(220, 38, 38, 0.3);
+  color: var(--tui-err);
+}
+.tui-btn-danger-soft:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.tui-icon-btn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--tui-body);
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+.tui-icon-btn:hover {
+  background: var(--tui-panel);
+}
+
+/* ─── Cards & panels ────────────────────────────────────────────────────── */
+
+.tui-card {
+  background: var(--tui-bg);
+  border: 1px solid var(--tui-line);
+  border-radius: 16px;
+  padding: 16px;
+}
+.tui-panel-card {
+  background: var(--tui-panel);
+  border-radius: 16px;
+  padding: 16px;
+}
+/* Obsidian panel — money moments ONLY (balance heroes). Max one per screen. */
+.tui-obsidian {
+  background: var(--tui-ink);
+  border-radius: 20px;
+  color: #ffffff;
+}
+
+/* ─── Chips (status = meaning, never decoration) ────────────────────────── */
+
+.tui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.tui-chip-accent {
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--tui-accent-deep);
+}
+.tui-chip-ok {
+  background: rgba(5, 150, 105, 0.1);
+  color: var(--tui-ok);
+}
+.tui-chip-warn {
+  background: rgba(217, 119, 6, 0.1);
+  color: var(--tui-warn);
+}
+.tui-chip-err {
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--tui-err);
+}
+.tui-chip-neutral {
+  background: var(--tui-panel);
+  color: var(--tui-body);
+}
+
+/* ─── App chrome: bottom nav ────────────────────────────────────────────── */
+
+.tui-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: space-around;
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--tui-line);
+  padding-top: 8px;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+.tui-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 56px;
+  color: var(--tui-slate);
+  transition: color 150ms ease-out;
+}
+.tui-tab-pill {
+  width: 48px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  transition: background-color 200ms ease-out;
+}
+.tui-tab .tui-tab-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.tui-tab.on {
+  color: var(--tui-accent);
+}
+.tui-tab.on .tui-tab-pill {
+  background: rgba(79, 70, 229, 0.1);
+}
+
+/* ─── App chrome: nested-page top bar ───────────────────────────────────── */
+
+.tui-top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--tui-line);
+  padding-top: env(safe-area-inset-top);
+}
+
+/* ─── Skeletons ─────────────────────────────────────────────────────────── */
+
+.tui-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--tui-panel);
+  border-radius: 8px;
+}
+.tui-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(226, 232, 240, 0.6), transparent);
+  animation: tuiShimmer 1.4s ease-in-out infinite;
+}
+@keyframes tuiShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ─── Motion hygiene ────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .tui-btn:active {
+    transform: none;
+  }
+  .tui-skeleton::after {
+    animation: none;
+  }
+}

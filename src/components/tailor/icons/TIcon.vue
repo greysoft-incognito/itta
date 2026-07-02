@@ -1,0 +1,86 @@
+<script setup lang="ts">
+// The one tailor-side icon family (DESIGN_SYSTEM.md §3.6): Lucide-geometry
+// inline SVG, 24 viewBox, stroke 1.75 (2 when active/emphasized), round
+// caps/joins, fill none. Every glyph is path data only — circles are drawn
+// as arc commands — so the template stays a single <path> loop. Add new
+// glyphs here; never introduce a second icon family on tailor surfaces.
+
+export type TIconName =
+  | 'home'
+  | 'inbox'
+  | 'scissors'
+  | 'hanger'
+  | 'user'
+  | 'arrow-left'
+  | 'bell'
+  | 'search'
+  | 'wallet'
+  | 'plus'
+  | 'chevron-right'
+  | 'star';
+
+interface Props {
+  name: TIconName;
+  size?: number;
+  strokeWidth?: number;
+}
+
+withDefaults(defineProps<Props>(), { size: 24, strokeWidth: 1.75 });
+
+const GLYPHS: Record<TIconName, string[]> = {
+  home: [
+    'M3 10.75 12 3.5l9 7.25',
+    'M5.25 9.5V19.5a1.5 1.5 0 0 0 1.5 1.5h10.5a1.5 1.5 0 0 0 1.5-1.5V9.5',
+    'M9.75 21v-5a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1v5',
+  ],
+  inbox: [
+    'M22 12.5h-5.5l-1.75 3h-5.5l-1.75-3H2',
+    'M5.3 5.2 2 12.5V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.5L18.7 5.2A2 2 0 0 0 16.9 4H7.1a2 2 0 0 0-1.8 1.2Z',
+  ],
+  scissors: [
+    'M8.5 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+    'M8.5 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+    'M20 4 8.12 15.88',
+    'M14.47 14.48 20 20',
+    'M8.12 8.12 12 12',
+  ],
+  hanger: [
+    'M12 8.5V7a2 2 0 1 1 2-2',
+    'm12 8.5 8.2 5.35a1.55 1.55 0 0 1-.85 2.85H4.65a1.55 1.55 0 0 1-.85-2.85L12 8.5Z',
+  ],
+  user: [
+    'M15.75 7.75a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z',
+    'M5.25 20.25c.7-3.3 3.4-5.5 6.75-5.5s6.05 2.2 6.75 5.5',
+  ],
+  'arrow-left': ['M19 12H5', 'm11 18-6-6 6-6'],
+  bell: [
+    'M18 8.5a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 14.5 18 8.5Z',
+    'M10.25 20a2 2 0 0 0 3.5 0',
+  ],
+  search: ['M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z', 'm21 21-4.35-4.35'],
+  wallet: [
+    'M21 12V7H5a2 2 0 0 1 0-4h14v4',
+    'M3 5v14a2 2 0 0 0 2 2h16v-5',
+    'M18 12a2 2 0 0 0 0 4h4v-4Z',
+  ],
+  plus: ['M12 5v14', 'M5 12h14'],
+  'chevron-right': ['m9 6 6 6-6 6'],
+  star: ['m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8L12 3Z'],
+};
+</script>
+
+<template>
+  <svg
+    :width="size"
+    :height="size"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    :stroke-width="strokeWidth"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path v-for="(d, i) in GLYPHS[name]" :key="i" :d="d" />
+  </svg>
+</template>

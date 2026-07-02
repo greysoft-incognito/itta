@@ -1,0 +1,56 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { RouterLink, useRoute } from 'vue-router';
+import TIcon, { type TIconName } from '@/components/tailor/icons/TIcon.vue';
+
+// Tailor-owned bottom nav — the tailor shell runs entirely on the tui
+// design language (DESIGN_SYSTEM.md §3.4), never the shared itta-* chrome.
+// Tabs are fixed here: the tailor app has exactly these five roots.
+const TABS: { label: string; to: string; icon: TIconName }[] = [
+  { label: 'Home', to: '/tailor', icon: 'home' },
+  { label: 'Requests', to: '/tailor/requests', icon: 'inbox' },
+  { label: 'Jobs', to: '/tailor/jobs', icon: 'scissors' },
+  { label: 'Listings', to: '/tailor/listings', icon: 'hanger' },
+  { label: 'Profile', to: '/tailor/profile', icon: 'user' },
+];
+
+const route = useRoute();
+
+// Longest-prefix match wins; the '/tailor' root only matches exactly,
+// otherwise it would light up on every nested tailor route.
+const activeTo = computed<string | null>(() => {
+  let best: string | null = null;
+  let bestLen = -1;
+  for (const t of TABS) {
+    let len = -1;
+    if (route.path === t.to) len = t.to.length;
+    else if (t.to !== '/tailor' && route.path.startsWith(t.to + '/')) len = t.to.length;
+    if (len > bestLen) {
+      best = t.to;
+      bestLen = len;
+    }
+  }
+  return best;
+});
+</script>
+
+<template>
+  <!-- Teleport to body so a transformed ancestor (drawer push wrappers)
+       can't become the containing block for this fixed nav — same
+       rationale as the shared BottomNav. -->
+  <Teleport to="body">
+    <nav class="tui-nav" aria-label="Tailor navigation">
+      <RouterLink
+        v-for="t in TABS"
+        :key="t.to"
+        :to="t.to"
+        :class="['tui-tab', activeTo === t.to && 'on']"
+      >
+        <span class="tui-tab-pill">
+          <TIcon :name="t.icon" :size="22" :stroke-width="activeTo === t.to ? 2 : 1.75" />
+        </span>
+        <span class="tui-tab-label">{{ t.label }}</span>
+      </RouterLink>
+    </nav>
+  </Teleport>
+</template>

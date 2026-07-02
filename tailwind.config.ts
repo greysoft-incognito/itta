@@ -39,6 +39,23 @@ export default {
         },
         // Soft warm accent used by chips, search bar backdrop, tile bgs, etc.
         warm: '#F4F1EA',
+        // ── Tailor-side design language ("Atelier Console") ──────────────
+        // The tailor role runs on its own indigo/slate system, fully
+        // separate from the client navy/gold. Only tui-* tokens are allowed
+        // inside src/pages/tailor and src/components/tailor.
+        // See .claude/DESIGN_SYSTEM.md.
+        tui: {
+          accent: { DEFAULT: '#4F46E5', deep: '#3730A3' }, // interaction (~10%)
+          slate: '#64748B', // secondary/outlined actions
+          panel: '#F8FAFC', // card & section backgrounds
+          line: '#E2E8F0', // dividers & borders
+          ink: '#0F172A', // titles & headings
+          body: '#475569', // body text & subtitles
+          mute: '#94A3B8', // captions & placeholders
+          ok: '#059669', // verified / paid only
+          warn: '#D97706', // pending only
+          err: '#DC2626', // failed / cancelled only
+        },
         ink: {
           1: '#0A0F1A',
           2: '#3A4A5C',

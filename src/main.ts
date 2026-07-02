@@ -8,6 +8,8 @@ import { useUiStore } from '@/stores/ui';
 
 import 'remixicon/fonts/remixicon.css';
 import './styles/index.css';
+// Tailor-side design language — plain CSS second entry, see the file header.
+import './styles/tailor.css';
 
 const app = createApp(App);
 const pinia = createPinia();

@@ -1,34 +1,34 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
-import BottomNav, { type NavItem } from '@/components/layout/BottomNav.vue';
+import TailorBottomNav from '@/components/tailor/TailorBottomNav.vue';
 
-const items: NavItem[] = [
-  { label: 'Home', to: '/tailor', icon: 'home' },
-  { label: 'Requests', to: '/tailor/requests', icon: 'inbox' },
-  { label: 'Jobs', to: '/tailor/jobs', icon: 'jobs' },
-  { label: 'Listings', to: '/tailor/listings', icon: 'listings' },
-  { label: 'Profile', to: '/tailor/profile', icon: 'profile' },
-];
-
+// The tailor shell runs on the "Atelier Console" language (tui-* tokens),
+// separate from the shared itta-* chrome — see .claude/DESIGN_SYSTEM.md.
+//
 // Bottom nav shows on root tab pages only. Nested pages reclaim the bottom
-// for a contextual <BottomActionBar>. Path-equality match.
-// pb-[88px] is unconditional, both nav and action bar are ~the same height
-// and either may occupy the bottom; the padding keeps content from sliding
-// under whichever one is rendered.
+// edge for a contextual action bar. The bottom padding is unconditional:
+// either bar may occupy the bottom and both are ~the same height, so the
+// padding keeps content from sliding under whichever one is rendered.
+const ROOTS = [
+  '/tailor',
+  '/tailor/requests',
+  '/tailor/jobs',
+  '/tailor/listings',
+  '/tailor/profile',
+];
 const route = useRoute();
-const isRoot = computed(() => items.some((i) => i.to === route.path));
+const isRoot = computed(() => ROOTS.includes(route.path));
 </script>
 
 <template>
-  <div class="min-h-screen pb-[88px]">
-    <!-- Cache every visited URL — see ClientLayout for rationale. Fade
-         transition only for root-tab navigation. -->
-    <RouterView v-slot="{ Component, route }">
+  <div class="min-h-screen bg-white pb-[calc(80px+env(safe-area-inset-bottom))]">
+    <!-- Cache every visited URL — see ClientLayout for rationale. -->
+    <RouterView v-slot="{ Component, route: r }">
       <KeepAlive :max="20">
-        <component :is="Component" :key="route.fullPath" />
+        <component :is="Component" :key="r.fullPath" />
       </KeepAlive>
     </RouterView>
-    <BottomNav v-if="isRoot" :items="items" />
+    <TailorBottomNav v-if="isRoot" />
   </div>
 </template>
