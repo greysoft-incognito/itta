@@ -3,12 +3,8 @@ defineOptions({ name: 'TailorRequestsListPage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
-import AppEmptyState from '@/components/ui/AppEmptyState.vue';
-import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
-import Icon from '@/components/icons/Icon.vue';
-import IconSearch from '@/components/icons/IconSearch.vue';
-import IconX from '@/components/icons/IconX.vue';
-import { tailorInboxApi } from '@/services/api/tailor-inbox';
+import TIcon from '@/components/tailor/icons/TIcon.vue';
+import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
 import { useRequest } from '@/services/alova';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 
@@ -50,8 +46,8 @@ const counts = computed(() => ({
   accepted: items.value.filter((i) => i.status === 'accepted').length,
 }));
 
-// Stats strip: open-inbox counts left, the money still on the table right
-// (summed budgets of requests not yet accepted or declined).
+// Money still on the table — summed budgets of requests that could still
+// convert. Rendered as the hero's live support line.
 const pipeline = computed(() =>
   items.value
     .filter((i) => i.status === 'new' || i.status === 'replied')
@@ -64,140 +60,161 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'replied', label: 'Replied' },
   { key: 'accepted', label: 'Accepted' },
 ];
+
+// Status is a trust cue: accent = needs YOUR move, amber = waiting on the
+// client, emerald = converted, red = closed. (DS: status colors carry
+// meaning, never decoration.)
+const STATUS_CHIP: Record<TailorInboxItem['status'], { label: string; cls: string }> = {
+  new: { label: 'New', cls: 'tui-chip-accent' },
+  replied: { label: 'Awaiting client', cls: 'tui-chip-warn' },
+  accepted: { label: 'Accepted', cls: 'tui-chip-ok' },
+  declined: { label: 'Declined', cls: 'tui-chip-err' },
+};
+
+const FABRIC_LABEL: Record<TailorInboxItem['fabricHandling'], string> = {
+  'market-purchase': 'Market fabric',
+  'own-fabric': 'Client’s fabric',
+  'tailor-sources': 'You source',
+};
 </script>
 
 <template>
-  <!-- Header + search + tab strip on one sticky white surface — same
-       anatomy as the sibling Jobs tab (ported from client OrdersPage). -->
-  <div class="sticky top-0 z-30 bg-white">
-    <header
-      class="px-5 pb-2 flex items-center"
-      style="padding-top: max(0.875rem, env(safe-area-inset-top))"
-    >
-      <h1 class="text-lg font-bold text-ink-1">Requests</h1>
-    </header>
-
-    <div class="px-5 pb-2">
-      <div
-        class="flex items-center gap-2 border border-line rounded-[14px] px-3.5 py-2 focus-within:border-gold transition-colors"
-      >
-        <input
-          v-model="search"
-          type="search"
-          placeholder="Search by client, ID, or brief…"
-          class="flex-1 min-w-0 bg-transparent text-xs text-ink-1 placeholder:text-ink-3 focus:outline-none"
-        />
-        <button
-          v-if="search"
-          type="button"
-          class="text-ink-3 hover:text-ink-1 shrink-0 transition-colors"
-          aria-label="Clear search"
-          @click="search = ''"
-        >
-          <IconX :size="14" />
-        </button>
-        <IconSearch v-else :size="14" class="text-ink-3 shrink-0" />
-      </div>
+  <!-- ═══ Studio header — title + live pipeline line ═══ -->
+  <section class="relative overflow-hidden bg-white">
+    <div
+      class="absolute -top-20 -right-20 w-56 h-56 rounded-full pointer-events-none"
+      style="background: radial-gradient(circle, rgba(79, 70, 229, 0.06), transparent 70%)"
+      aria-hidden="true"
+    />
+    <div class="relative z-10 px-5 pb-4" style="padding-top: max(12px, env(safe-area-inset-top))">
+      <p class="tui-eyebrow">Tailor inbox</p>
+      <h1 class="tui-display mt-1">Requests</h1>
+      <div v-if="loading && !items.length" class="tui-skeleton h-4 w-48 mt-2" />
+      <p v-else class="tui-body mt-2">
+        <template v-if="items.length">
+          <span class="font-semibold text-tui-ink tabular-nums">{{ counts.new }}</span>
+          to answer ·
+          <span class="font-semibold text-tui-ink tabular-nums">{{
+            formatNaira(pipeline, { compact: true })
+          }}</span>
+          open pipeline
+        </template>
+        <template v-else>Direct requests from clients land here.</template>
+      </p>
     </div>
+  </section>
 
-    <nav
-      aria-label="Request status"
-      class="flex gap-5 px-5 pt-1 pb-2 overflow-x-auto no-scrollbar"
-    >
+  <!-- ═══ Sticky triage toolbar: search + segmented status filter ═══ -->
+  <div
+    class="tui-toolbar px-5 pb-3 space-y-3"
+    style="padding-top: max(8px, env(safe-area-inset-top))"
+  >
+    <label class="tui-input">
+      <TIcon name="search" :size="18" class="text-tui-mute shrink-0" />
+      <input v-model="search" type="search" placeholder="Search client, ID, or brief" />
+      <button
+        v-if="search"
+        type="button"
+        class="text-tui-mute hover:text-tui-ink shrink-0 transition-colors"
+        aria-label="Clear search"
+        @click="search = ''"
+      >
+        <TIcon name="x" :size="16" />
+      </button>
+    </label>
+    <nav class="tui-seg" aria-label="Request status">
       <button
         v-for="t in TABS"
         :key="t.key"
         type="button"
-        :class="[
-          'shrink-0 whitespace-nowrap text-sm font-semibold transition-colors',
-          tab === t.key ? 'text-ink-1' : 'text-ink-3 hover:text-ink-2',
-        ]"
+        :class="['tui-seg-btn', tab === t.key && 'on']"
         @click="tab = t.key"
       >
         {{ t.label }}
-        <span v-if="counts[t.key]" class="text-[10px] ml-1 opacity-70">{{ counts[t.key] }}</span>
+        <span v-if="counts[t.key]" class="tabular-nums opacity-60">{{ counts[t.key] }}</span>
       </button>
     </nav>
   </div>
 
-  <!-- Stats strip — inbox counts left, open pipeline value right. -->
-  <section
-    class="bg-white px-5 py-3 flex items-baseline justify-between gap-4 border-b border-line/40"
-  >
-    <div class="text-[12px] text-ink-3">
-      <span class="font-bold text-ink-1 tabular-nums">{{ counts.new }}</span>
-      <span class="ml-1">new</span>
-      <span class="mx-2">·</span>
-      <span class="font-bold text-ink-1 tabular-nums">{{ counts.replied }}</span>
-      <span class="ml-1">awaiting client</span>
-    </div>
-    <div class="text-[12px] text-ink-3">
-      <span>pipeline</span>
-      <span class="font-bold text-ink-1 tabular-nums ml-1">
-        {{ formatNaira(pipeline, { compact: true }) }}
-      </span>
-    </div>
-  </section>
-
+  <!-- ═══ Inbox rows ═══ -->
   <section>
-    <template v-if="loading">
-      <SewPostCardSkeleton v-for="i in 3" :key="i" variant="flat" />
+    <template v-if="loading && !items.length">
+      <div v-for="i in 4" :key="`sk-${i}`" class="px-5 py-4 border-b border-tui-line">
+        <div class="flex items-center gap-3">
+          <div class="tui-skeleton w-11 h-11 rounded-full" />
+          <div class="flex-1 space-y-2">
+            <div class="tui-skeleton h-3 w-1/3" />
+            <div class="tui-skeleton h-3 w-1/4" />
+          </div>
+          <div class="tui-skeleton h-4 w-16" />
+        </div>
+        <div class="tui-skeleton h-3 w-full mt-4" />
+        <div class="tui-skeleton h-3 w-2/3 mt-2" />
+      </div>
     </template>
-    <AppEmptyState
-      v-else-if="!filtered.length && search.trim()"
-      icon="search"
-      title="No matches"
-      :body="`Nothing in your ${tab === 'all' ? '' : tab + ' '}requests matches “${search.trim()}”. Try a shorter query or clear the search.`"
-    />
-    <AppEmptyState
-      v-else-if="!filtered.length"
-      icon="inbox"
-      :title="tab === 'new' ? 'Inbox is empty' : `No ${tab} requests`"
-      body="Direct requests from Clients land here. Public sew posts are under Browse posts."
-    />
+
+    <div v-else-if="!filtered.length" class="flex flex-col items-center text-center px-5 py-12">
+      <div class="w-16 h-16 rounded-[20px] bg-tui-panel grid place-items-center text-tui-mute">
+        <TIcon :name="search.trim() ? 'search' : 'inbox'" :size="28" />
+      </div>
+      <h2 class="tui-h2 mt-4">
+        {{ search.trim() ? 'No matches' : tab === 'all' ? 'Inbox is empty' : `No ${tab} requests` }}
+      </h2>
+      <p class="tui-body mt-1 max-w-[280px]">
+        {{
+          search.trim()
+            ? `Nothing here matches “${search.trim()}”. Try a shorter query or clear the search.`
+            : 'Direct requests from clients land here. Public sew posts live on the bid board.'
+        }}
+      </p>
+      <button
+        v-if="search.trim()"
+        type="button"
+        class="tui-btn tui-btn-ghost tui-btn-md mt-2"
+        @click="search = ''"
+      >
+        Clear search
+      </button>
+    </div>
+
     <article
       v-for="r in filtered"
       :key="r.id"
-      class="block bg-white border-b border-line/50 px-5 py-3.5 cursor-pointer hover:bg-warm/40 transition-colors"
+      class="px-5 py-4 border-b border-tui-line cursor-pointer hover:bg-tui-panel transition-colors"
       @click="open(r.id)"
     >
-      <header class="flex items-center gap-3 mb-2.5">
-        <AppAvatar :initials="r.clientInitials" size="md" tone="warm" />
+      <header class="flex items-center gap-3">
+        <AppAvatar :initials="r.clientInitials" size="md" shape="circle" tone="tui" />
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5">
-            <span class="text-sm font-bold text-ink-1 truncate">{{ r.clientName }}</span>
-            <span
-              v-if="r.status === 'new'"
-              class="text-[9px] font-bold bg-coral text-white px-2 py-0.5 rounded-md tracking-wider"
-              >NEW</span
-            >
-            <span
-              v-else-if="r.status === 'accepted'"
-              class="text-[9px] font-bold bg-teal text-white px-2 py-0.5 rounded-md tracking-wider"
-              >ACCEPTED</span
-            >
+          <div class="text-sm leading-5 font-semibold text-tui-ink truncate">
+            {{ r.clientName }}
           </div>
-          <div class="text-[11px] text-ink-3 mt-0.5">
+          <div class="tui-cap tabular-nums">
             {{ formatTimeAgo(r.createdAt) }} · {{ r.fashionId }}
           </div>
         </div>
-        <span class="text-base font-bold font-display text-navy-1">{{
-          formatNaira(r.budget, { compact: true })
-        }}</span>
+        <div class="flex flex-col items-end gap-1 shrink-0">
+          <span class="text-sm leading-5 font-bold text-tui-ink tabular-nums">{{
+            formatNaira(r.budget, { compact: true })
+          }}</span>
+          <span :class="['tui-chip', STATUS_CHIP[r.status].cls]">{{
+            STATUS_CHIP[r.status].label
+          }}</span>
+        </div>
       </header>
-      <p class="text-[13px] text-ink-2 leading-relaxed line-clamp-2 mb-2">{{ r.designSummary }}</p>
-      <div class="flex items-center gap-3 text-[11px] text-ink-3">
-        <span class="inline-flex items-center gap-1.5">
-          <Icon name="shopping-bag" :size="12" />
-          {{ r.fabricHandling.replace(/-/g, ' ') }}
+      <p class="tui-body mt-2 line-clamp-2">{{ r.designSummary }}</p>
+      <div class="flex items-center gap-4 mt-3">
+        <span class="tui-cap inline-flex items-center gap-1">
+          <TIcon name="bag" :size="14" />
+          {{ FABRIC_LABEL[r.fabricHandling] }}
         </span>
-        <span class="inline-flex items-center gap-1.5">
-          <Icon name="bolt" :size="12" />
+        <span class="tui-cap inline-flex items-center gap-1 tabular-nums">
+          <TIcon name="clock" :size="14" />
           {{ r.desiredDeliveryDays }} days
         </span>
-        <span class="inline-flex items-center gap-1.5">
-          <Icon name="tape" :size="12" />
-          {{ r.measurementCompletion }}%
+        <span class="tui-cap inline-flex items-center gap-1 tabular-nums">
+          <TIcon name="ruler" :size="14" />
+          {{ r.measurementCompletion }}% measured
         </span>
       </div>
     </article>

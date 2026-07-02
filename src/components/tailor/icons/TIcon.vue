@@ -19,7 +19,10 @@ export type TIconName =
   | 'chevron-right'
   | 'star'
   | 'megaphone'
-  | 'bag';
+  | 'bag'
+  | 'clock'
+  | 'ruler'
+  | 'x';
 
 interface Props {
   name: TIconName;
@@ -70,6 +73,14 @@ const GLYPHS: Record<TIconName, string[]> = {
   star: ['m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8L12 3Z'],
   megaphone: ['m3 11 18-5v12L3 14v-3Z', 'M11.6 16.8a3 3 0 1 1-5.8-1.6'],
   bag: ['M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z', 'M3 6h18', 'M16 10a4 4 0 0 1-8 0'],
+  clock: ['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z', 'M12 7v5l3 2'],
+  ruler: [
+    'M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z',
+    'm14.5 12.5 2-2',
+    'm11.5 9.5 2-2',
+    'm8.5 15.5 2-2',
+  ],
+  x: ['M18 6 6 18', 'm6 6 12 12'],
 };
 </script>
 
