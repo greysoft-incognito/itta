@@ -1,15 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { RouterLink, useRoute } from 'vue-router';
 import { useRequest } from '@/services/alova';
-import TopBar from '@/components/layout/TopBar.vue';
-import BottomActionBar from '@/components/layout/BottomActionBar.vue';
-import NotFoundState from '@/components/ui/NotFoundState.vue';
-import SewPostDetailSkeleton from '@/components/skeletons/SewPostDetailSkeleton.vue';
+import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
+import TailorSheet from '@/components/tailor/TailorSheet.vue';
+import TIcon from '@/components/tailor/icons/TIcon.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
-import AppButton from '@/components/ui/AppButton.vue';
-import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
-import AppInput from '@/components/ui/AppInput.vue';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { bidsApi } from '@/services/api/bids';
 import { tailorsApi } from '@/services/api/tailors';
@@ -74,6 +70,7 @@ const { loading: submitting, send: doPlaceBid } = useRequest(
 );
 
 const myBid = computed(() => bids.value.find((b) => b.providerId === me.value?.id));
+const otherBids = computed(() => bids.value.filter((b) => b.providerId !== me.value?.id));
 
 // Server visuals ∪ demo placeholders from the post's `__demo:N` tag — same
 // merge the client detail page does, so both roles see identical media.
@@ -102,9 +99,29 @@ const eligibility = computed(() => {
 const budgetLabel = computed(() => {
   if (!post.value) return '';
   return post.value.budget.kind === 'open'
-    ? 'Open, name your price'
+    ? 'Your call'
     : formatBudgetRange(post.value.budget.amount, undefined);
 });
+
+// Requirement chips from the client's bid gates — informational, neutral.
+const gateChips = computed<string[]>(() => {
+  const g = post.value?.bidGates;
+  if (!g) return [];
+  const chips: string[] = [];
+  if (g.minRating != null) chips.push(`${g.minRating}★+ rating`);
+  if (g.minReliability != null) chips.push(`${g.minReliability}+ reliability`);
+  if (g.minCompletedJobs != null) chips.push(`${g.minCompletedJobs}+ jobs done`);
+  if (g.proOnly) chips.push('Pro only');
+  if (g.specialismMatchRequired) chips.push('Specialism match');
+  return chips;
+});
+
+const BID_STATUS_CHIP: Record<Bid['status'], { label: string; cls: string }> = {
+  pending: { label: 'Awaiting client', cls: 'tui-chip-warn' },
+  shortlisted: { label: 'Shortlisted', cls: 'tui-chip-accent' },
+  accepted: { label: 'Accepted', cls: 'tui-chip-ok' },
+  declined: { label: 'Declined', cls: 'tui-chip-err' },
+};
 
 function openBidSheet() {
   if (!isTierMet(auth.kyc, 1)) {
@@ -145,15 +162,45 @@ void auth; // intentional, keeps store loaded for future user-context use
 </script>
 
 <template>
-  <SewPostDetailSkeleton v-if="loading" />
+  <!-- ═══ Loading — geometry-matched skeleton ═══ -->
+  <template v-if="loading">
+    <TailorTopBar title="" to="/tailor/sew-posts" />
+    <div class="tui-skeleton aspect-[4/5] w-full !rounded-none" />
+    <div class="px-5 py-5">
+      <div class="flex items-center gap-3">
+        <div class="tui-skeleton w-11 h-11 rounded-full" />
+        <div class="flex-1 space-y-2">
+          <div class="tui-skeleton h-3 w-1/3" />
+          <div class="tui-skeleton h-3 w-1/4" />
+        </div>
+      </div>
+      <div class="tui-skeleton h-3 w-full mt-5" />
+      <div class="tui-skeleton h-3 w-full mt-2" />
+      <div class="tui-skeleton h-3 w-2/3 mt-2" />
+      <div class="tui-skeleton h-20 w-full mt-5 rounded-2xl" />
+    </div>
+  </template>
 
   <template v-else-if="post">
-    <TopBar :title="post.fashionId" back-fallback="/tailor/sew-posts" />
+    <TailorTopBar :title="String(post.fashionId)" to="/tailor/sew-posts">
+      <template #actions>
+        <span
+          :class="[
+            'tui-chip tabular-nums',
+            post.budget.kind === 'open' ? 'tui-chip-accent' : 'tui-chip-neutral',
+          ]"
+        >
+          {{
+            post.budget.kind === 'open'
+              ? 'Open bid'
+              : formatNaira(post.budget.amount ?? 0, { compact: true })
+          }}
+        </span>
+      </template>
+    </TailorTopBar>
 
-    <!-- Visuals lead, same full-bleed 4:5 snap carousel as the client
-         detail page: object-contain over a warm letterbox, tagged-style
-         label gradient, "i / n" indicator pill. -->
-    <section v-if="visuals.length" class="bg-warm">
+    <!-- ═══ Visuals — full-bleed 4:5 snap carousel, tui letterbox ═══ -->
+    <section v-if="visuals.length" class="bg-tui-panel">
       <div class="relative aspect-[4/5] overflow-hidden">
         <div
           ref="carouselScroller"
@@ -177,13 +224,11 @@ void auth; // intentional, keeps store loaded for future user-context use
             />
             <div
               v-if="v.kind !== 'upload'"
-              class="absolute inset-x-0 bottom-0 px-4 py-3 text-white bg-gradient-to-b from-transparent to-navy-1/90 pointer-events-none"
+              class="absolute inset-x-0 bottom-0 px-4 py-3 text-white bg-gradient-to-b from-transparent to-tui-ink/90 pointer-events-none"
             >
-              <div class="text-[9px] font-bold tracking-wider uppercase text-gold">
-                Tagged · {{ v.kind }}
-              </div>
-              <div class="text-[12px] font-bold truncate">{{ v.label }}</div>
-              <div v-if="v.fashionId" class="text-[10px] text-white/70 truncate">
+              <div class="tui-eyebrow !text-white/60">Tagged · {{ v.kind }}</div>
+              <div class="text-sm leading-5 font-semibold truncate">{{ v.label }}</div>
+              <div v-if="v.fashionId" class="text-xs leading-4 text-white/70 truncate tabular-nums">
                 {{ v.fashionId }}
               </div>
             </div>
@@ -191,130 +236,106 @@ void auth; // intentional, keeps store loaded for future user-context use
         </div>
         <div
           v-if="visuals.length > 1"
-          class="absolute bottom-3 left-3 z-10 bg-white/40 backdrop-blur-md rounded-full px-3 py-1 text-[11px] font-bold text-navy-1 tabular-nums"
+          class="absolute bottom-3 left-3 z-10 bg-white/70 backdrop-blur-md rounded-full px-3 py-1 text-xs leading-4 font-semibold text-tui-ink tabular-nums"
         >
           {{ carouselIndex + 1 }} / {{ visuals.length }}
         </div>
       </div>
     </section>
 
-    <!-- Post -->
-    <section class="px-5 py-4 border-b border-line bg-white">
-      <header class="flex items-center gap-3 mb-3">
+    <!-- ═══ The ask ═══ -->
+    <section class="px-5 pt-5">
+      <header class="flex items-center gap-3">
         <AppAvatar
           :src="post.clientAvatarUrl"
           :name="post.clientName"
           size="md"
-          tone="warm"
+          shape="circle"
+          tone="tui"
         />
         <div class="min-w-0 flex-1">
-          <div class="text-sm font-bold text-ink-1 truncate">{{ post.clientName }}</div>
-          <div class="text-[11px] text-ink-3">{{ formatTimeAgo(post.createdAt) }}</div>
+          <div class="text-sm leading-5 font-semibold text-tui-ink truncate">
+            {{ post.clientName }}
+          </div>
+          <div class="tui-cap truncate">
+            {{ formatTimeAgo(post.createdAt)
+            }}<template v-if="post.location"> · {{ post.location }}</template>
+          </div>
         </div>
-        <span
-          :class="[
-            'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider uppercase',
-            post.budget.kind === 'open'
-              ? 'bg-teal-light text-teal'
-              : 'bg-gold-light text-gold-dark',
-          ]"
-        >
-          {{
-            post.budget.kind === 'open'
-              ? 'OPEN BID'
-              : formatNaira(post.budget.amount ?? 0, { compact: true })
-          }}
-        </span>
       </header>
-      <p class="text-[15px] text-ink-1 leading-relaxed mb-3">{{ post.body }}</p>
-      <div class="flex flex-wrap gap-1.5 mb-3">
-        <span
-          v-for="t in stripDemoTags(post.tags)"
-          :key="t"
-          class="text-[10px] font-semibold bg-warm text-ink-2 px-2.5 py-1 rounded-md"
-          >{{ t }}</span
-        >
-      </div>
-      <div v-if="post.bidGates" class="flex flex-wrap gap-1.5 mb-3">
-        <span
-          v-if="post.bidGates.minRating != null"
-          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2.5 py-1 rounded-md"
-        >
-          {{ post.bidGates.minRating }}★+
-        </span>
-        <span
-          v-if="post.bidGates.minReliability != null"
-          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2.5 py-1 rounded-md"
-        >
-          {{ post.bidGates.minReliability }}+ reliable
-        </span>
-        <span
-          v-if="post.bidGates.minCompletedJobs != null"
-          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2.5 py-1 rounded-md"
-        >
-          {{ post.bidGates.minCompletedJobs }}+ jobs
-        </span>
-        <span
-          v-if="post.bidGates.proOnly"
-          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2.5 py-1 rounded-md"
-        >
-          PRO only
-        </span>
-        <span
-          v-if="post.bidGates.specialismMatchRequired"
-          class="text-[10px] font-bold bg-gold-light text-gold-dark px-2.5 py-1 rounded-md"
-        >
-          Specialism match
+
+      <p class="tui-body-lg mt-4" style="color: var(--tui-ink)">{{ post.body }}</p>
+
+      <div v-if="stripDemoTags(post.tags).length" class="flex flex-wrap gap-2 mt-4">
+        <span v-for="t in stripDemoTags(post.tags)" :key="t" class="tui-chip tui-chip-neutral">
+          {{ t }}
         </span>
       </div>
-      <dl class="grid grid-cols-2 gap-3 text-[12px]">
-        <div>
-          <dt class="text-ink-3 font-semibold">Budget</dt>
-          <dd class="text-ink-1 font-bold mt-0.5">{{ budgetLabel }}</dd>
-        </div>
-        <div v-if="post.desiredDeliveryDays">
-          <dt class="text-ink-3 font-semibold">Timeline</dt>
-          <dd class="text-ink-1 font-bold mt-0.5">{{ post.desiredDeliveryDays }} days</dd>
-        </div>
-        <div v-if="post.location">
-          <dt class="text-ink-3 font-semibold">Location</dt>
-          <dd class="text-ink-1 font-bold mt-0.5">{{ post.location }}</dd>
-        </div>
-        <div>
-          <dt class="text-ink-3 font-semibold">Current bids</dt>
-          <dd class="text-ink-1 font-bold mt-0.5">{{ bids.length }}</dd>
-        </div>
-      </dl>
     </section>
 
-    <!-- My existing bid, flat gold-tinted strip -->
-    <section v-if="myBid" class="px-5 py-4 bg-gold-light/60 border-y border-gold/25">
-      <h2 class="text-[10px] font-bold text-gold-dark tracking-wider mb-2">YOUR BID</h2>
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-2xl font-bold font-display text-navy-1">{{
-          formatNaira(myBid.amount)
-        }}</span>
-        <span class="text-[10px] text-gold-dark font-semibold uppercase">
-          {{ myBid.status }}
-        </span>
+    <!-- ═══ The terms — budget + timeline panel, meta caption ═══ -->
+    <section class="px-5 mt-6">
+      <div class="tui-panel-card grid grid-cols-2 divide-x divide-tui-line !p-0">
+        <div class="p-4">
+          <div class="tui-eyebrow">Budget</div>
+          <div class="tui-h2 tabular-nums mt-1">{{ budgetLabel }}</div>
+        </div>
+        <div class="p-4">
+          <div class="tui-eyebrow">Timeline</div>
+          <div class="tui-h2 tabular-nums mt-1">
+            {{ post.desiredDeliveryDays ? `${post.desiredDeliveryDays} days` : '—' }}
+          </div>
+        </div>
       </div>
-      <div class="text-[11px] text-ink-3 mb-2">in {{ myBid.estimatedDays }} days</div>
-      <p class="text-[12px] text-ink-2 leading-relaxed">{{ myBid.message }}</p>
+      <div class="tui-cap mt-3 tabular-nums">
+        {{ bids.length }} bid{{ bids.length === 1 ? '' : 's' }} so far
+      </div>
     </section>
 
-    <!-- Other bids preview, flat rows -->
-    <section v-if="bids.length > (myBid ? 1 : 0)" class="pt-4">
-      <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">
-        OTHER BIDS ({{ bids.length - (myBid ? 1 : 0) }})
-      </h2>
+    <!-- ═══ Client's requirements to bid ═══ -->
+    <section v-if="gateChips.length" class="px-5 mt-6">
+      <h2 class="tui-eyebrow">Client requires</h2>
+      <div class="flex flex-wrap gap-2 mt-2">
+        <span v-for="c in gateChips" :key="c" class="tui-chip tui-chip-neutral">
+          <TIcon name="check" :size="12" />
+          {{ c }}
+        </span>
+      </div>
+    </section>
+
+    <!-- ═══ Your bid ═══ -->
+    <section v-if="myBid" class="px-5 mt-6">
+      <div class="tui-panel-card">
+        <div class="flex items-center justify-between">
+          <span class="tui-eyebrow">Your bid</span>
+          <span :class="['tui-chip', BID_STATUS_CHIP[myBid.status].cls]">
+            {{ BID_STATUS_CHIP[myBid.status].label }}
+          </span>
+        </div>
+        <div class="flex items-baseline gap-2 mt-2">
+          <span class="tui-h1 tabular-nums">{{ formatNaira(myBid.amount) }}</span>
+          <span class="tui-cap tabular-nums">in {{ myBid.estimatedDays }} days</span>
+        </div>
+        <p class="tui-body mt-2">{{ myBid.message }}</p>
+      </div>
+    </section>
+
+    <!-- ═══ Competition ═══ -->
+    <section v-if="otherBids.length" class="mt-8 pb-6">
+      <div class="flex items-baseline justify-between px-5 pb-3">
+        <h2 class="tui-h2">
+          Other bids
+          <span class="tui-chip tui-chip-neutral ml-1 tabular-nums">{{ otherBids.length }}</span>
+        </h2>
+      </div>
       <ul>
         <li
-          v-for="b in bids.filter((x) => x.providerId !== me?.id)"
+          v-for="b in otherBids"
           :key="b.id"
-          class="bg-white border-b border-line/50 px-5 py-3 flex items-center gap-3"
+          class="px-5 py-3 border-b border-tui-line flex items-center gap-3"
         >
           <div
-            class="w-9 h-9 rounded-[12px] grid place-items-center font-bold text-xs text-navy-3"
+            class="w-9 h-9 rounded-full grid place-items-center font-semibold text-xs text-tui-ink/70 shrink-0"
             :style="{ background: b.providerAvatarSwatch }"
           >
             {{
@@ -326,86 +347,118 @@ void auth; // intentional, keeps store loaded for future user-context use
             }}
           </div>
           <div class="flex-1 min-w-0">
-            <div class="text-sm font-bold text-ink-1 truncate">{{ b.providerName }}</div>
-            <div class="text-[10px] text-ink-3">
+            <div class="text-sm leading-5 font-semibold text-tui-ink truncate">
+              {{ b.providerName }}
+            </div>
+            <div class="tui-cap tabular-nums">
               ★ {{ b.providerRating.toFixed(1) }} · {{ b.estimatedDays }}d
             </div>
           </div>
-          <span class="text-sm font-bold font-display text-navy-1">{{
+          <span class="text-sm leading-5 font-bold text-tui-ink tabular-nums">{{
             formatNaira(b.amount, { compact: true })
           }}</span>
         </li>
       </ul>
     </section>
+    <div v-else class="pb-6" />
 
-    <!-- Ineligibility notice, full-bleed coral strip -->
-    <section
-      v-if="!myBid && !eligibility.eligible"
-      class="px-5 py-3 bg-coral-light border-y border-coral/25 text-[12px] text-ink-1 leading-snug"
-    >
-      <div class="font-bold text-coral mb-0.5">You can't bid on this post.</div>
-      <div>{{ eligibility.reason }}</div>
+    <!-- ═══ Ineligibility notice ═══ -->
+    <section v-if="!myBid && !eligibility.eligible" class="px-5 pb-6">
+      <div class="rounded-2xl bg-tui-err/5 p-4 flex gap-3">
+        <TIcon name="shield" :size="18" class="text-tui-err shrink-0 mt-0.5" />
+        <div class="min-w-0">
+          <div class="text-sm leading-5 font-semibold text-tui-err">
+            You can’t bid on this post.
+          </div>
+          <p class="tui-body mt-1">{{ eligibility.reason }}</p>
+        </div>
+      </div>
     </section>
 
-    <BottomActionBar
-      v-if="!myBid"
-      label="Place a bid"
-      variant="primary"
-      :disabled="!eligibility.eligible"
-      @click="openBidSheet"
-    />
-    <BottomActionBar v-else label="Update bid" variant="ghost" @click="openBidSheet" />
+    <!-- ═══ Pinned bid bar ═══ -->
+    <div class="tui-action-bar">
+      <button
+        v-if="!myBid"
+        type="button"
+        class="tui-btn tui-btn-primary tui-btn-lg w-full"
+        :disabled="!eligibility.eligible"
+        @click="openBidSheet"
+      >
+        Place a bid
+      </button>
+      <button
+        v-else
+        type="button"
+        class="tui-btn tui-btn-secondary tui-btn-lg w-full"
+        @click="openBidSheet"
+      >
+        Update bid
+      </button>
+    </div>
 
-    <!-- Bid composer sheet -->
-    <AppBottomSheet
+    <!-- ═══ Bid composer sheet ═══ -->
+    <TailorSheet
       v-model="showBidSheet"
       title="Place your bid"
-      sub="Be specific, Clients compare bids side-by-side"
+      sub="Be specific — clients compare bids side-by-side"
     >
-      <div class="grid gap-3">
-        <AppInput
-          v-model="bidAmount"
-          type="text"
-          inputmode="numeric"
-          label="Your price (NGN)"
-          placeholder="40000"
-        />
-        <AppInput
-          v-model="bidDays"
-          type="text"
-          inputmode="numeric"
-          label="Delivery in (days)"
-          placeholder="14"
-        />
+      <div class="grid grid-cols-2 gap-3">
         <label class="block">
-          <span class="block text-xs font-bold text-ink-2 mb-1.5">Message to the Client</span>
-          <textarea
-            v-model="bidMessage"
-            rows="3"
-            placeholder="e.g. I specialise in this style. Can include 2 fittings."
-            class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
-          />
+          <span class="block text-xs leading-4 font-medium text-tui-body mb-2">
+            Your price (NGN)
+          </span>
+          <span class="tui-input">
+            <input v-model="bidAmount" type="text" inputmode="numeric" placeholder="40000" />
+          </span>
+        </label>
+        <label class="block">
+          <span class="block text-xs leading-4 font-medium text-tui-body mb-2">
+            Delivery (days)
+          </span>
+          <span class="tui-input">
+            <input v-model="bidDays" type="text" inputmode="numeric" placeholder="14" />
+          </span>
         </label>
       </div>
-      <AppButton
-        variant="primary"
-        class="mt-4"
-        :loading="submitting"
-        :disabled="!bidAmount || !bidDays || !bidMessage.trim()"
+      <label class="block mt-4">
+        <span class="block text-xs leading-4 font-medium text-tui-body mb-2">
+          Message to the client
+        </span>
+        <textarea
+          v-model="bidMessage"
+          rows="3"
+          placeholder="e.g. I specialise in this style. Can include 2 fittings."
+          class="tui-textarea"
+        />
+      </label>
+      <button
+        type="button"
+        class="tui-btn tui-btn-primary tui-btn-lg w-full mt-6"
+        :disabled="!bidAmount || !bidDays || !bidMessage.trim() || submitting"
         @click="placeBid"
       >
-        {{ myBid ? 'Update bid' : 'Submit bid' }}
-      </AppButton>
-    </AppBottomSheet>
+        <span v-if="submitting" class="tui-spin" />
+        <template v-else>{{ myBid ? 'Update bid' : 'Submit bid' }}</template>
+      </button>
+    </TailorSheet>
 
     <KycGateModal v-model="showKycGate" :required="1" action="place a bid" />
   </template>
 
-  <NotFoundState
-    v-else
-    icon="posts"
-    title="Post not found"
-    body="The Client may have taken this post down, or the link is old."
-    :primary="{ label: 'Browse posts', to: '/tailor/sew-posts' }"
-  />
+  <!-- ═══ Not found ═══ -->
+  <template v-else>
+    <TailorTopBar title="Post" to="/tailor/sew-posts" />
+    <div class="flex flex-col items-center text-center px-5 py-16">
+      <div class="w-16 h-16 rounded-[20px] bg-tui-panel grid place-items-center text-tui-mute">
+        <TIcon name="megaphone" :size="28" />
+      </div>
+      <h2 class="tui-h2 mt-4">Post not found</h2>
+      <p class="tui-body mt-1 max-w-[280px]">
+        The client may have taken this post down, or the link is old.
+      </p>
+      <RouterLink to="/tailor/sew-posts" class="tui-btn tui-btn-secondary tui-btn-md mt-4">
+        Browse posts
+      </RouterLink>
+    </div>
+  </template>
 </template>
