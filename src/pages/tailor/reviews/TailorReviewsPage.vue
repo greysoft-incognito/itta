@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import TopBar from '@/components/layout/TopBar.vue';
+import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
+import TailorStars from '@/components/tailor/TailorStars.vue';
+import TIcon from '@/components/tailor/icons/TIcon.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
-import AppEmptyState from '@/components/ui/AppEmptyState.vue';
-import AppSkeleton from '@/components/ui/AppSkeleton.vue';
-import RatingStars from '@/components/product/RatingStars.vue';
 import { tailorsApi } from '@/services/api/tailors';
 import { useRequest } from '@/services/alova';
 import { useAuthStore } from '@/stores/auth';
@@ -29,6 +28,7 @@ const { data: reviews, loading } = useRequest(() => tailorsApi.reviews(myTailorI
 
 const {
   send: sendReply,
+  loading: posting,
   onSuccess: onReplySuccess,
   onError: onReplyError,
 } = useRequest((reviewId: string, reply: string) => tailorsApi.replyToReview(reviewId, reply), {
@@ -68,100 +68,90 @@ const maxBucket = computed(() => Math.max(1, ...buckets.value));
 
 function submitReply(review: Review) {
   const text = (replyDrafts.value[review.id] ?? '').trim();
-  if (!text) return;
+  if (!text || posting.value) return;
   void sendReply(review.id, text);
 }
 </script>
 
 <template>
-  <TopBar title="Reviews" back-fallback="/tailor" />
+  <TailorTopBar title="Reviews" to="/tailor" />
 
-  <!-- Summary -->
-  <section
-    v-if="!loading && reviews.length"
-    class="px-5 py-4 flex items-center gap-4 border-b border-line bg-white"
-  >
+  <!-- ═══ Reputation summary ═══ -->
+  <section v-if="!loading && reviews.length" class="px-5 py-6 flex items-center gap-6">
     <div class="text-center shrink-0">
-      <div class="font-display text-4xl font-bold text-navy-1 leading-none">
-        {{ avgRating.toFixed(1) }}
-      </div>
-      <RatingStars :value="avgRating" size="md" :show-value="false" class="justify-center mt-1" />
-      <div class="text-[10px] text-ink-3 mt-0.5">
-        {{ reviews.length }} reviews<span v-if="pendingCount">
+      <div class="tui-display tabular-nums">{{ avgRating.toFixed(1) }}</div>
+      <TailorStars :value="avgRating" :size="14" class="mt-1" />
+      <div class="tui-cap mt-1 tabular-nums">
+        {{ reviews.length }} review{{ reviews.length === 1 ? '' : 's' }}
+        <span v-if="pendingCount" class="text-tui-accent font-semibold">
           · {{ pendingCount }} to reply</span
         >
       </div>
     </div>
-    <!-- Star histogram, same 5★→1★ gold bars as the client product page -->
-    <div class="flex-1 grid gap-1">
+    <!-- 5★ → 1★ histogram, indigo on panel tracks -->
+    <div class="flex-1 grid gap-1.5">
       <div v-for="(c, i) in buckets" :key="i" class="flex items-center gap-2">
-        <span class="text-[10px] text-ink-3 w-3 text-right tabular-nums">{{ 5 - i }}</span>
-        <svg viewBox="0 0 24 24" class="w-2.5 h-2.5 fill-gold shrink-0" aria-hidden="true">
-          <path
-            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"
-          />
-        </svg>
-        <div class="flex-1 h-1.5 rounded-full bg-warm overflow-hidden">
+        <span class="tui-cap w-3 text-right tabular-nums">{{ 5 - i }}</span>
+        <div class="flex-1 h-1.5 rounded-full bg-tui-panel overflow-hidden">
           <div
-            class="h-full bg-gold transition-all duration-500"
+            class="h-full rounded-full bg-tui-accent transition-all duration-500"
             :style="{ width: `${(c / maxBucket) * 100}%` }"
           />
         </div>
-        <span class="text-[10px] text-ink-3 w-6 text-right tabular-nums">{{ c }}</span>
+        <span class="tui-cap w-6 text-right tabular-nums">{{ c }}</span>
       </div>
     </div>
   </section>
 
-  <section>
+  <!-- ═══ Reviews ═══ -->
+  <section class="pb-8">
     <template v-if="loading">
-      <div v-for="i in 3" :key="i" class="bg-white border-b border-line/50 px-5 py-3.5">
-        <div class="flex items-center gap-2.5 mb-2">
-          <AppSkeleton w="w-8" h="h-8" rounded="full" />
-          <div class="flex-1">
-            <AppSkeleton w="w-1/3" h="h-3" />
-            <AppSkeleton w="w-1/4" h="h-2.5" class="mt-1" />
+      <div v-for="i in 3" :key="i" class="px-5 py-4 border-b border-tui-line">
+        <div class="flex items-center gap-3">
+          <div class="tui-skeleton w-9 h-9 rounded-full" />
+          <div class="flex-1 space-y-2">
+            <div class="tui-skeleton h-3 w-1/3" />
+            <div class="tui-skeleton h-3 w-1/4" />
           </div>
         </div>
-        <AppSkeleton w="w-full" h="h-3" />
-        <AppSkeleton w="w-2/3" h="h-3" class="mt-1.5" />
+        <div class="tui-skeleton h-3 w-full mt-4" />
+        <div class="tui-skeleton h-3 w-2/3 mt-2" />
       </div>
     </template>
 
-    <AppEmptyState
-      v-else-if="!reviews.length"
-      icon="notifications"
-      title="No reviews yet"
-      body="Once you complete orders, customers can leave reviews here. Replies build trust with future Clients."
-    />
+    <div v-else-if="!reviews.length" class="flex flex-col items-center text-center px-5 py-16">
+      <div class="w-16 h-16 rounded-[20px] bg-tui-panel grid place-items-center text-tui-mute">
+        <TIcon name="star" :size="28" />
+      </div>
+      <h2 class="tui-h2 mt-4">No reviews yet</h2>
+      <p class="tui-body mt-1 max-w-[280px]">
+        Once you complete orders, customers can leave reviews here. Replies build trust with future
+        clients.
+      </p>
+    </div>
 
-    <article
-      v-for="r in reviews"
-      v-else
-      :key="r.id"
-      class="bg-white border-b border-line/50 px-5 py-3.5"
-    >
-      <header class="flex items-center gap-2.5 mb-2">
-        <AppAvatar :initials="r.clientInitials" size="sm" shape="circle" tone="warm" />
+    <article v-for="r in reviews" v-else :key="r.id" class="px-5 py-4 border-b border-tui-line">
+      <header class="flex items-center gap-3">
+        <AppAvatar :initials="r.clientInitials" size="sm" shape="circle" tone="tui" />
         <div class="min-w-0 flex-1">
-          <div class="text-sm font-bold text-ink-1 truncate">{{ r.clientName }}</div>
-          <div class="flex items-center gap-1 mt-0.5">
-            <RatingStars :value="r.rating" size="sm" :show-value="false" />
-            <span class="text-[10px] text-ink-3 ml-1">{{ formatTimeAgo(r.createdAt) }}</span>
+          <div class="text-sm leading-5 font-semibold text-tui-ink truncate">
+            {{ r.clientName }}
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <TailorStars :value="r.rating" :size="12" />
+            <span class="tui-cap">{{ formatTimeAgo(r.createdAt) }}</span>
           </div>
         </div>
-        <span
-          v-if="r.garmentTag"
-          class="text-[10px] font-semibold bg-warm text-ink-2 px-2.5 py-1 rounded-md"
-        >
+        <span v-if="r.garmentTag" class="tui-chip tui-chip-neutral shrink-0">
           {{ r.garmentTag }}
         </span>
       </header>
-      <p class="text-[13px] text-ink-2 leading-relaxed">{{ r.body }}</p>
+      <p class="tui-body mt-3">{{ r.body }}</p>
 
-      <!-- Existing reply -->
-      <div v-if="r.providerReply" class="mt-2.5 pl-3 border-l-2 border-gold">
-        <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-0.5">YOUR REPLY</div>
-        <p class="text-[12px] text-ink-2 leading-relaxed">{{ r.providerReply }}</p>
+      <!-- Existing reply — same quote idiom as S4/S8 -->
+      <div v-if="r.providerReply" class="tui-panel-card !py-3 mt-3">
+        <div class="tui-eyebrow">Your reply</div>
+        <p class="tui-body mt-1">{{ r.providerReply }}</p>
       </div>
 
       <!-- Reply composer -->
@@ -169,30 +159,33 @@ function submitReply(review: Review) {
         <button
           v-if="replyingId !== r.id"
           type="button"
-          class="mt-2.5 text-[12px] font-bold text-navy-1"
+          class="tui-btn tui-btn-ghost tui-btn-sm mt-2 -ml-3"
           @click="replyingId = r.id"
         >
-          Reply →
+          Reply
+          <TIcon name="chevron-right" :size="14" />
         </button>
-        <div v-else class="mt-2.5">
+        <div v-else class="mt-3">
           <textarea
             v-model="replyDrafts[r.id]"
             rows="2"
             placeholder="Thank the customer or address their feedback…"
-            class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+            class="tui-textarea"
           />
-          <div class="flex gap-2 mt-2">
+          <div class="flex gap-2 mt-3">
             <button
               type="button"
-              class="flex-1 text-xs font-bold bg-navy-1 text-white rounded-lg py-2.5 hover:bg-navy-2 transition-colors disabled:opacity-50"
-              :disabled="!(replyDrafts[r.id] ?? '').trim()"
+              class="tui-btn tui-btn-primary tui-btn-md flex-1"
+              :disabled="!(replyDrafts[r.id] ?? '').trim() || posting"
               @click="submitReply(r)"
             >
-              Post reply
+              <span v-if="posting" class="tui-spin" />
+              <template v-else>Post reply</template>
             </button>
             <button
               type="button"
-              class="px-4 text-xs font-bold text-ink-3 hover:text-ink-1 transition-colors"
+              class="tui-btn tui-btn-ghost tui-btn-md"
+              :disabled="posting"
               @click="replyingId = null"
             >
               Cancel
