@@ -36,23 +36,23 @@ const px = computed(() => (props.size === 'md' ? 16 : 12));
       >
         <defs>
           <linearGradient :id="`half-${i}`" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="50%" stop-color="#C9A84C" />
-            <stop offset="50%" stop-color="#E8E0D0" />
+            <stop offset="50%" stop-color="#4F46E5" />
+            <stop offset="50%" stop-color="#E2E8F0" />
           </linearGradient>
         </defs>
         <path
           d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"
-          :fill="fill === 1 ? '#C9A84C' : fill === 0.5 ? `url(#half-${i})` : '#E8E0D0'"
+          :fill="fill === 1 ? '#4F46E5' : fill === 0.5 ? `url(#half-${i})` : '#E2E8F0'"
         />
       </svg>
     </span>
     <span
       v-if="showValue"
-      :class="['font-bold text-ink-1 tabular-nums', size === 'md' ? 'text-sm' : 'text-[11px]']"
+      :class="['font-bold text-cui-ink tabular-nums', size === 'md' ? 'text-sm' : 'text-xs']"
     >
       {{ value.toFixed(1) }}
     </span>
-    <span v-if="count != null" :class="['text-ink-3', size === 'md' ? 'text-xs' : 'text-[10.5px]']">
+    <span v-if="count != null" :class="['text-cui-mute', 'text-xs']">
       ({{ count }})
     </span>
   </span>

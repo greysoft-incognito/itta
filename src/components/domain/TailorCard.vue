@@ -29,9 +29,9 @@ const oftenLate = computed(
 
 <template>
   <article
-    class="w-[140px] flex-shrink-0 bg-white border border-line rounded-card overflow-hidden cursor-pointer transition-all hover:border-gold hover:-translate-y-0.5"
+    class="w-[140px] flex-shrink-0 bg-white border border-cui-line rounded-card overflow-hidden cursor-pointer transition-all hover:border-cui-accent hover:-translate-y-0.5"
   >
-    <div class="h-[120px] relative overflow-hidden bg-warm">
+    <div class="h-[120px] relative overflow-hidden bg-cui-panel">
       <img
         v-if="imageSrc"
         :src="imageSrc"
@@ -41,7 +41,7 @@ const oftenLate = computed(
       />
       <div
         v-else
-        class="absolute inset-0 grid place-items-center font-display font-bold text-2xl text-navy-3"
+        class="absolute inset-0 grid place-items-center font-display font-bold text-2xl text-cui-slate"
       >
         {{ initials }}
       </div>
@@ -50,26 +50,26 @@ const oftenLate = computed(
       <div class="flex items-center gap-1.5">
         <span
           v-if="tailor.online"
-          class="w-1.5 h-1.5 rounded-full bg-[#4DE87A] shrink-0"
+          class="w-1.5 h-1.5 rounded-full bg-cui-ok shrink-0"
           aria-label="Online"
         />
-        <span class="text-xs font-bold text-ink-1 truncate">{{ tailor.name }}</span>
+        <span class="text-xs font-bold text-cui-ink truncate">{{ tailor.name }}</span>
       </div>
-      <div class="text-[9.5px] text-ink-3 leading-tight truncate mt-0.5">{{ specStr }}</div>
+      <div class="text-xs text-cui-mute leading-4 truncate mt-0.5">{{ specStr }}</div>
       <div class="flex items-center gap-1.5 mt-1.5">
-        <span class="text-[10px] font-bold text-gold whitespace-nowrap">
+        <span class="text-xs font-semibold text-cui-accent whitespace-nowrap">
           ★ {{ tailor.rating.toFixed(1) }}
-          <span class="font-normal text-ink-3">({{ tailor.reviewCount }})</span>
+          <span class="font-normal text-cui-mute">({{ tailor.reviewCount }})</span>
         </span>
         <span
           v-if="tailor.proSubscriber"
-          class="ml-auto text-[8px] font-bold text-navy-1 bg-gold/30 px-1.5 py-0.5 rounded tracking-wider"
+          class="ml-auto text-xs font-medium text-cui-accent-deep bg-cui-accent/10 px-1.5 py-0.5 rounded tracking-wide"
           >PRO</span
         >
       </div>
       <div
         v-if="oftenLate"
-        class="mt-1.5 text-[9px] font-normal text-coral inline-flex items-center gap-1"
+        class="mt-1.5 text-xs font-normal text-cui-warn inline-flex items-center gap-1"
       >
         <span>⚠</span><span>Often late</span>
       </div>
