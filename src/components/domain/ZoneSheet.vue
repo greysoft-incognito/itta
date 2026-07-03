@@ -89,17 +89,17 @@ function onKeydown(e: KeyboardEvent) {
   >
     <template v-if="meta">
       <!-- Guide -->
-      <div class="bg-gold-light rounded-[14px] p-3.5 mb-4 flex gap-2.5 items-start">
+      <div class="bg-cui-accent/10 rounded-[14px] p-3.5 mb-4 flex gap-2.5 items-start">
         <svg
           viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-gold-dark fill-none flex-shrink-0 mt-0.5"
+          class="w-4 h-4 stroke-cui-accent-deep fill-none flex-shrink-0 mt-0.5"
           stroke-width="2"
         >
           <circle cx="12" cy="12" r="10" />
           <line x1="12" y1="16" x2="12" y2="12" />
           <line x1="12" y1="8" x2="12.01" y2="8" />
         </svg>
-        <p class="text-xs text-navy-1 leading-relaxed">{{ meta.guide }}</p>
+        <p class="text-xs text-cui-ink leading-relaxed">{{ meta.guide }}</p>
       </div>
 
       <!-- Number input. Field on the left, ↑ ↓ stacked on the right
@@ -113,16 +113,16 @@ function onKeydown(e: KeyboardEvent) {
           inputmode="decimal"
           step="0.1"
           placeholder="0.0"
-          class="w-full h-14 bg-white border-[1.5px] border-line rounded-[14px] pl-4 pr-20 text-2xl font-bold text-navy-1 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+          class="w-full h-14 bg-white border border-cui-line rounded-[14px] pl-4 pr-20 text-2xl font-bold text-cui-ink focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
           @keydown="onKeydown"
         />
-        <span class="absolute right-14 top-1/2 -translate-y-1/2 text-sm font-bold text-ink-3">
+        <span class="absolute right-14 top-1/2 -translate-y-1/2 text-sm font-bold text-cui-mute">
           {{ unit }}
         </span>
         <div class="absolute right-2 top-1/2 -translate-y-1/2 flex flex-col">
           <button
             type="button"
-            class="w-8 h-5 grid place-items-center text-navy-1 hover:text-ink-1 transition-colors active:scale-90"
+            class="w-8 h-5 grid place-items-center text-cui-ink hover:text-cui-accent transition-colors active:scale-90"
             :aria-label="`Increase by ${STEP} ${unit}`"
             @click="nudge(STEP)"
           >
@@ -132,7 +132,7 @@ function onKeydown(e: KeyboardEvent) {
           </button>
           <button
             type="button"
-            class="w-8 h-5 grid place-items-center text-navy-1 hover:text-ink-1 transition-colors active:scale-90"
+            class="w-8 h-5 grid place-items-center text-cui-ink hover:text-cui-accent transition-colors active:scale-90"
             :aria-label="`Decrease by ${STEP} ${unit}`"
             @click="nudge(-STEP)"
           >
@@ -142,11 +142,11 @@ function onKeydown(e: KeyboardEvent) {
           </button>
         </div>
       </div>
-      <div class="flex justify-between text-[11px] mb-3">
-        <span class="text-ink-3">Typical range</span>
-        <span class="text-ink-2 font-semibold">{{ rangeLabel }}</span>
+      <div class="flex justify-between text-xs mb-3">
+        <span class="text-cui-mute">Typical range</span>
+        <span class="text-cui-body font-semibold">{{ rangeLabel }}</span>
       </div>
-      <p v-if="error" class="text-[11px] text-coral font-semibold mb-3">{{ error }}</p>
+      <p v-if="error" class="text-xs text-cui-err font-medium mb-3">{{ error }}</p>
 
       <AppButton variant="primary" @click="attemptSave">
         <svg

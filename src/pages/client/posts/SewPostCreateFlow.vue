@@ -310,17 +310,17 @@ const budgetLabel = computed(() =>
     >
       <button
         type="button"
-        class="w-9 h-9 rounded-full grid place-items-center text-ink-1 hover:bg-warm/60 transition-colors"
+        class="w-9 h-9 rounded-full grid place-items-center text-cui-ink hover:bg-cui-panel transition-colors"
         aria-label="Close"
         @click="close"
       >
         <IconX :size="18" />
       </button>
-      <h1 class="text-base font-bold text-ink-1">New sew request</h1>
+      <h1 class="text-base font-bold text-cui-ink">New sew request</h1>
       <button
         v-if="step > 1"
         type="button"
-        class="w-9 h-9 rounded-full grid place-items-center text-ink-1 hover:bg-warm/60 transition-colors"
+        class="w-9 h-9 rounded-full grid place-items-center text-cui-ink hover:bg-cui-panel transition-colors"
         aria-label="Previous step"
         @click="back"
       >
@@ -339,40 +339,40 @@ const budgetLabel = computed(() =>
 
   <FullScreenStep :current="step" :total="total" :label="`STEP ${step} OF ${total}`">
     <template #title>
-      <h1 v-if="step === 1" class="font-display text-2xl text-ink-1 mb-3.5">
+      <h1 v-if="step === 1" class="font-display text-2xl text-cui-ink mb-3.5">
         What do you want sewn?
       </h1>
-      <h1 v-else-if="step === 2" class="font-display text-2xl text-ink-1 mb-3.5">
+      <h1 v-else-if="step === 2" class="font-display text-2xl text-cui-ink mb-3.5">
         Budget &amp; timeline
       </h1>
-      <h1 v-else-if="step === 3" class="font-display text-2xl text-ink-1 mb-3.5">Add visuals</h1>
-      <h1 v-else-if="step === 4" class="font-display text-2xl text-ink-1 mb-3.5">Who can bid?</h1>
-      <h1 v-else class="font-display text-2xl text-ink-1 mb-3.5">Review &amp; post</h1>
+      <h1 v-else-if="step === 3" class="font-display text-2xl text-cui-ink mb-3.5">Add visuals</h1>
+      <h1 v-else-if="step === 4" class="font-display text-2xl text-cui-ink mb-3.5">Who can bid?</h1>
+      <h1 v-else class="font-display text-2xl text-cui-ink mb-3.5">Review &amp; post</h1>
     </template>
 
     <!-- Step 1 -->
     <div v-if="step === 1" class="grid gap-4">
       <label class="block">
-        <span class="block text-xs font-bold text-ink-2 mb-1.5">
+        <span class="block text-xs font-medium text-cui-body mb-1.5">
           Describe it (at least 20 characters)
         </span>
         <textarea
           v-model="body"
           rows="5"
           placeholder="e.g. Modern agbada with embroidery for a wedding in 3 weeks. I have aso-oke fabric ready."
-          class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+          class="w-full bg-white border border-cui-line rounded-btn px-4 py-3 text-sm text-cui-ink placeholder:text-cui-mute focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
         />
-        <span class="text-[11px] text-ink-3 mt-1 block">{{ body.length }} chars</span>
+        <span class="text-xs text-cui-mute mt-1 block">{{ body.length }} chars</span>
       </label>
       <div>
-        <span class="block text-xs font-bold text-ink-2 mb-1.5">Tags ({{ tags.length }}/6)</span>
+        <span class="block text-xs font-medium text-cui-body mb-1.5">Tags ({{ tags.length }}/6)</span>
         <div
-          class="bg-white border-[1.5px] border-line rounded-btn px-3 py-2 flex flex-wrap gap-1.5 focus-within:border-gold transition-colors"
+          class="bg-white border border-cui-line rounded-btn px-3 py-2 flex flex-wrap gap-1.5 focus-within:border-cui-accent transition-colors"
         >
           <span
             v-for="t in tags"
             :key="t"
-            class="text-[11px] font-semibold bg-navy-1 text-white px-2.5 py-1 rounded-md flex items-center gap-1"
+            class="text-xs font-medium bg-cui-accent text-white px-2.5 py-1 rounded-md flex items-center gap-1"
           >
             {{ t }}
             <button type="button" class="opacity-70 hover:opacity-100" @click="removeTag(t)">
@@ -393,7 +393,7 @@ const budgetLabel = computed(() =>
             :key="t"
             type="button"
             :disabled="tags.includes(t) || tags.length >= 6"
-            class="text-[11px] font-semibold border border-line bg-white px-2.5 py-1 rounded-md hover:border-gold disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            class="text-xs font-medium border border-cui-line bg-white px-2.5 py-1 rounded-md hover:border-cui-accent disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             @click="addTag(t)"
           >
             + {{ t }}
@@ -407,15 +407,15 @@ const budgetLabel = computed(() =>
     <!-- Step 2 -->
     <div v-if="step === 2" class="grid gap-4">
       <div>
-        <div class="text-xs font-bold text-ink-2 mb-2">Budget</div>
+        <div class="text-xs font-medium text-cui-body mb-2">Budget</div>
         <div class="flex gap-2.5 mb-3">
           <button
             type="button"
             :class="[
-              'flex-1 py-3 rounded-btn text-sm font-bold border-[1.5px] transition-colors',
+              'flex-1 py-3 rounded-btn text-sm font-bold border transition-colors',
               budgetKind === 'fixed'
-                ? 'bg-navy-1 text-white border-navy-1'
-                : 'bg-white text-ink-2 border-line',
+                ? 'bg-cui-accent text-white border-cui-accent'
+                : 'bg-white text-cui-body border-cui-line',
             ]"
             @click="budgetKind = 'fixed'"
           >
@@ -424,10 +424,10 @@ const budgetLabel = computed(() =>
           <button
             type="button"
             :class="[
-              'flex-1 py-3 rounded-btn text-sm font-bold border-[1.5px] transition-colors',
+              'flex-1 py-3 rounded-btn text-sm font-bold border transition-colors',
               budgetKind === 'open'
-                ? 'bg-navy-1 text-white border-navy-1'
-                : 'bg-white text-ink-2 border-line',
+                ? 'bg-cui-accent text-white border-cui-accent'
+                : 'bg-white text-cui-body border-cui-line',
             ]"
             @click="budgetKind = 'open'"
           >
@@ -455,15 +455,15 @@ const budgetLabel = computed(() =>
 
     <!-- Step 3, visuals (uploads + tag-by-fashion-id + demo fallback). -->
     <div v-if="step === 3" class="grid gap-5">
-      <p class="text-[12px] text-ink-3 leading-snug">
-        Every sew request needs at least <strong class="text-ink-1">{{ MIN_VISUALS }} visuals</strong>
+      <p class="text-xs text-cui-mute leading-snug">
+        Every sew request needs at least <strong class="text-cui-ink">{{ MIN_VISUALS }} visuals</strong>
         so tailors can quote with confidence. Upload photos, tag a public style by
-        <strong class="text-ink-1">Fashion ID</strong>, or use demo placeholders while uploads are
+        <strong class="text-cui-ink">Fashion ID</strong>, or use demo placeholders while uploads are
         being fixed. Max {{ MAX_VISUALS }} total.
       </p>
       <div
         v-if="visualsRemaining > 0"
-        class="bg-warm/60 border border-line rounded-btn px-3 py-2 text-[11px] font-bold text-ink-2"
+        class="bg-cui-panel border border-cui-line rounded-btn px-3 py-2 text-xs font-semibold text-cui-body"
       >
         Add {{ visualsRemaining }} more — currently {{ totalVisuals }} / {{ MIN_VISUALS }}.
       </div>
@@ -480,7 +480,7 @@ const budgetLabel = computed(() =>
 
       <!-- Tag a style by Fashion ID -->
       <div>
-        <span class="block text-xs font-bold text-ink-2 mb-1.5">
+        <span class="block text-xs font-medium text-cui-body mb-1.5">
           Tag a style by Fashion ID ({{ taggedStyles.length }}/3)
         </span>
         <div class="flex gap-2">
@@ -488,22 +488,22 @@ const budgetLabel = computed(() =>
             v-model="styleIdInput"
             type="text"
             placeholder="ITT-D-4829"
-            class="flex-1 bg-white border-[1.5px] border-line rounded-btn px-3.5 py-2.5 text-sm font-bold tracking-wide uppercase placeholder:text-ink-3 placeholder:normal-case placeholder:font-normal placeholder:tracking-normal focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+            class="flex-1 bg-white border border-cui-line rounded-btn px-3.5 py-2.5 text-sm font-bold tracking-wide uppercase placeholder:text-cui-mute placeholder:normal-case placeholder:font-normal placeholder:tracking-normal focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
             @keydown.enter.prevent="attachStyle"
           />
           <button
             type="button"
-            class="px-4 py-2.5 rounded-btn text-sm font-bold bg-navy-1 text-white hover:bg-navy-2 transition-colors disabled:opacity-40"
+            class="px-4 py-2.5 rounded-btn text-sm font-bold bg-cui-accent text-white hover:bg-cui-accent-deep transition-colors disabled:opacity-40"
             :disabled="!styleIdInput || taggedStyles.length >= 3"
             @click="attachStyle"
           >
             Attach
           </button>
         </div>
-        <p v-if="styleIdError" class="text-[11px] text-coral font-semibold mt-1">
+        <p v-if="styleIdError" class="text-xs text-cui-err font-medium mt-1">
           {{ styleIdError }}
         </p>
-        <p v-else class="text-[11px] text-ink-3 mt-1">
+        <p v-else class="text-xs text-cui-mute mt-1">
           Find Fashion IDs on any public design or fabric card.
         </p>
 
@@ -512,7 +512,7 @@ const budgetLabel = computed(() =>
           <div
             v-for="s in taggedStyles"
             :key="s.fashionId"
-            class="relative aspect-square rounded-[12px] overflow-hidden bg-warm border border-line"
+            class="relative aspect-square rounded-[12px] overflow-hidden bg-cui-panel border border-cui-line"
           >
             <img
               v-if="s.imageUrl"
@@ -526,16 +526,16 @@ const budgetLabel = computed(() =>
             />
             <button
               type="button"
-              class="absolute top-1 right-1 w-6 h-6 rounded-full bg-navy-1/80 text-white grid place-items-center text-xs hover:bg-coral transition-colors"
+              class="absolute top-1 right-1 w-6 h-6 rounded-full bg-cui-ink/80 text-white grid place-items-center text-xs hover:bg-cui-err transition-colors"
               aria-label="Remove"
               @click="removeStyle(s.fashionId)"
             >
               ×
             </button>
             <div
-              class="absolute inset-x-0 bottom-0 px-1.5 py-1 text-white bg-gradient-to-b from-transparent to-navy-1/85"
+              class="absolute inset-x-0 bottom-0 px-1.5 py-1 text-white bg-gradient-to-b from-transparent to-cui-ink/85"
             >
-              <div class="text-[8px] font-bold uppercase tracking-wider text-gold">
+              <div class="text-[10px] leading-4 font-medium uppercase tracking-wide text-white/80">
                 {{ s.kind }}
               </div>
               <div class="text-[10px] font-bold truncate">{{ s.label }}</div>
@@ -547,25 +547,25 @@ const budgetLabel = computed(() =>
       <!-- Demo placeholder opt-in. Local-only stub: the count selected
            here is recorded against the new post id on success so the
            post renders N SVG placeholders wherever it's surfaced. -->
-      <div class="bg-warm/40 border border-line rounded-card p-4">
+      <div class="bg-cui-panel border border-cui-line rounded-card p-4">
         <label class="flex items-start gap-3 cursor-pointer">
           <input
             v-model="useDemoFallback"
             type="checkbox"
-            class="accent-gold w-4 h-4 mt-0.5 shrink-0"
+            class="accent-cui-accent w-4 h-4 mt-0.5 shrink-0"
           />
           <div class="flex-1 min-w-0">
-            <div class="text-sm font-bold text-ink-1">Use demo visuals</div>
-            <p class="text-[11px] text-ink-3 mt-0.5 leading-snug">
+            <div class="text-sm font-bold text-cui-ink">Use demo visuals</div>
+            <p class="text-xs text-cui-mute mt-0.5 leading-snug">
               Attach SVG placeholders to your post while real uploads are being fixed. Useful for
               testing the flow when you don't have photos handy.
             </p>
           </div>
         </label>
 
-        <div v-if="useDemoFallback" class="mt-3 pt-3 border-t border-line/60">
-          <div class="text-[11px] font-bold text-ink-2 mb-2">
-            How many placeholders? <span class="text-ink-3 font-medium">({{ demoCount }})</span>
+        <div v-if="useDemoFallback" class="mt-3 pt-3 border-t border-cui-line">
+          <div class="text-xs font-semibold text-cui-body mb-2">
+            How many placeholders? <span class="text-cui-mute font-medium">({{ demoCount }})</span>
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button
@@ -575,8 +575,8 @@ const budgetLabel = computed(() =>
               :class="[
                 'w-9 h-9 rounded-lg text-xs font-bold border transition-colors',
                 demoCount === n
-                  ? 'bg-navy-1 text-white border-navy-1'
-                  : 'bg-white text-ink-2 border-line hover:border-gold',
+                  ? 'bg-cui-accent text-white border-cui-accent'
+                  : 'bg-white text-cui-body border-cui-line hover:border-cui-accent',
               ]"
               @click="demoCount = n"
             >
@@ -589,7 +589,7 @@ const budgetLabel = computed(() =>
       <!-- Inline validation hint. -->
       <p
         v-if="!hasVisuals"
-        class="text-[12px] text-coral font-semibold leading-snug -mt-1"
+        class="text-xs text-cui-err font-medium leading-snug -mt-1"
       >
         Add at least {{ MIN_VISUALS }} visuals: any mix of uploads, tagged styles, or the demo
         placeholders above.
@@ -598,16 +598,16 @@ const budgetLabel = computed(() =>
 
     <!-- Step 4, Who can bid? -->
     <div v-if="step === 4" class="grid gap-4">
-      <p class="text-[12px] text-ink-3 leading-snug">
+      <p class="text-xs text-cui-mute leading-snug">
         Set who can bid. Leave everything off and anyone can. Clients usually start loose and add a
         gate or two only if they keep getting bad bids.
       </p>
 
       <!-- Min rating -->
-      <div class="bg-white border-[1.5px] border-line rounded-card p-4">
+      <div class="bg-white border border-cui-line rounded-card p-4">
         <div class="flex items-baseline justify-between mb-1">
-          <span class="text-sm font-bold text-ink-1">Min star rating</span>
-          <span class="text-[10px] text-ink-3">
+          <span class="text-sm font-bold text-cui-ink">Min star rating</span>
+          <span class="text-xs text-cui-mute">
             <template v-if="gateMinRating != null">{{ gateMinRating.toFixed(1) }}★+</template>
             <template v-else>Off</template>
           </span>
@@ -618,16 +618,16 @@ const budgetLabel = computed(() =>
           max="5"
           step="0.5"
           :value="gateMinRating ?? 0"
-          class="w-full accent-gold"
+          class="w-full accent-cui-accent"
           @input="gateMinRating = Number(($event.target as HTMLInputElement).value) || null"
         />
       </div>
 
       <!-- Min reliability -->
-      <div class="bg-white border-[1.5px] border-line rounded-card p-4">
+      <div class="bg-white border border-cui-line rounded-card p-4">
         <div class="flex items-baseline justify-between mb-1">
-          <span class="text-sm font-bold text-ink-1">Min reliability</span>
-          <span class="text-[10px] text-ink-3">
+          <span class="text-sm font-bold text-cui-ink">Min reliability</span>
+          <span class="text-xs text-cui-mute">
             <template v-if="gateMinReliability != null">{{ gateMinReliability }}/100</template>
             <template v-else>Off</template>
           </span>
@@ -638,7 +638,7 @@ const budgetLabel = computed(() =>
           max="100"
           step="5"
           :value="gateMinReliability ?? 0"
-          class="w-full accent-gold"
+          class="w-full accent-cui-accent"
           @input="gateMinReliability = Number(($event.target as HTMLInputElement).value) || null"
         />
       </div>
@@ -655,22 +655,22 @@ const budgetLabel = computed(() =>
 
       <!-- Toggles -->
       <label
-        class="flex items-center gap-3 bg-white border-[1.5px] border-line rounded-card px-4 py-3 cursor-pointer"
+        class="flex items-center gap-3 bg-white border border-cui-line rounded-card px-4 py-3 cursor-pointer"
       >
-        <input v-model="gateProOnly" type="checkbox" class="accent-gold w-4 h-4" />
+        <input v-model="gateProOnly" type="checkbox" class="accent-cui-accent w-4 h-4" />
         <div class="flex-1">
-          <div class="text-sm font-bold text-ink-1">Itta Pro only</div>
-          <div class="text-[11px] text-ink-3">Only verified subscribers can bid.</div>
+          <div class="text-sm font-bold text-cui-ink">Itta Pro only</div>
+          <div class="text-xs text-cui-mute">Only verified subscribers can bid.</div>
         </div>
       </label>
 
       <label
-        class="flex items-center gap-3 bg-white border-[1.5px] border-line rounded-card px-4 py-3 cursor-pointer"
+        class="flex items-center gap-3 bg-white border border-cui-line rounded-card px-4 py-3 cursor-pointer"
       >
-        <input v-model="gateSpecialism" type="checkbox" class="accent-gold w-4 h-4" />
+        <input v-model="gateSpecialism" type="checkbox" class="accent-cui-accent w-4 h-4" />
         <div class="flex-1">
-          <div class="text-sm font-bold text-ink-1">Specialism match required</div>
-          <div class="text-[11px] text-ink-3">
+          <div class="text-sm font-bold text-cui-ink">Specialism match required</div>
+          <div class="text-xs text-cui-mute">
             Tailor must list at least one of your tags ({{ tags.join(', ') || 'none yet' }}) as a
             specialism.
           </div>
@@ -681,42 +681,42 @@ const budgetLabel = computed(() =>
     <!-- Step 5 review -->
     <div v-if="step === 5" class="grid gap-3">
       <div class="itta-card p-4">
-        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">DESCRIPTION</div>
-        <div class="text-sm text-ink-1 leading-relaxed">{{ body || ', ' }}</div>
+        <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">DESCRIPTION</div>
+        <div class="text-sm text-cui-ink leading-relaxed">{{ body || ', ' }}</div>
       </div>
       <div class="itta-card p-4">
-        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">TAGS</div>
+        <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">TAGS</div>
         <div v-if="tags.length" class="flex flex-wrap gap-1.5">
           <span
             v-for="t in tags"
             :key="t"
-            class="text-[11px] font-semibold bg-warm text-ink-2 px-2.5 py-1 rounded-md"
+            class="text-xs font-medium bg-cui-panel text-cui-body px-2.5 py-1 rounded-md"
             >{{ t }}</span
           >
         </div>
-        <div v-else class="text-sm text-ink-3">No tags</div>
+        <div v-else class="text-sm text-cui-mute">No tags</div>
       </div>
       <div class="itta-card p-4">
-        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">BUDGET &amp; TIMELINE</div>
-        <div class="text-sm text-ink-1">
+        <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">BUDGET &amp; TIMELINE</div>
+        <div class="text-sm text-cui-ink">
           {{ budgetLabel }}<span v-if="deliveryDays"> · in {{ deliveryDays }} days</span>
         </div>
-        <div v-if="location" class="text-[11px] text-ink-3 mt-1">{{ location }}</div>
+        <div v-if="location" class="text-xs text-cui-mute mt-1">{{ location }}</div>
       </div>
       <div v-if="images.length || taggedStyles.length" class="itta-card p-4">
-        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">VISUALS</div>
+        <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">VISUALS</div>
         <div class="grid grid-cols-4 gap-1.5">
           <div
             v-for="(src, i) in images"
             :key="`img-${i}`"
-            class="relative aspect-square rounded-[10px] overflow-hidden bg-warm"
+            class="relative aspect-square rounded-[10px] overflow-hidden bg-cui-panel"
           >
             <img :src="src" alt="" class="absolute inset-0 w-full h-full object-cover" />
           </div>
           <div
             v-for="s in taggedStyles"
             :key="`tag-${s.fashionId}`"
-            class="relative aspect-square rounded-[10px] overflow-hidden bg-warm"
+            class="relative aspect-square rounded-[10px] overflow-hidden bg-cui-panel"
           >
             <img
               v-if="s.imageUrl"
@@ -729,14 +729,14 @@ const budgetLabel = computed(() =>
               :style="{ background: s.swatch }"
             />
             <span
-              class="absolute top-1 left-1 text-[7px] font-bold tracking-wider bg-navy-1/80 text-white px-1 py-0.5 rounded uppercase"
+              class="absolute top-1 left-1 text-[10px] leading-4 font-medium tracking-wide bg-cui-ink/80 text-white px-1 py-0.5 rounded uppercase"
             >
               {{ s.kind }}
             </span>
           </div>
         </div>
       </div>
-      <div class="text-[11px] text-ink-3 px-1">
+      <div class="text-xs text-cui-mute px-1">
         Anyone on Itta will see this. Tailors will bid and you'll pick.
       </div>
     </div>
