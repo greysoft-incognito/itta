@@ -8,7 +8,7 @@ import { createAlova, Method, type AlovaDefaultCacheAdapter, type AlovaGenerics 
 import { RequestException } from '@/Exceptions/RequestException';
 import type { ComputedRef, Ref, WatchSource } from 'vue';
 import { ValidationException } from '@/Exceptions/ValidationException';
-import { getApiUrl } from '@/utils/system';
+import { env } from '@/utils/system';
 import { createClientTokenAuthentication } from 'alova/client';
 import { clearToken, getActiveProfileId, getToken, setToken } from './token';
 
@@ -17,7 +17,7 @@ export interface ApiResponse<T> {
   message?: string;
 }
 
-const baseURL = getApiUrl();
+const baseURL = env('VITE_API_URL', 'http://localhost:3000/');
 
 let unauthorizedHandler: (() => void) | null = null;
 

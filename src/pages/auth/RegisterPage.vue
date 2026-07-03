@@ -96,9 +96,7 @@ const strengthLabel = computed(() => {
 
         <div class="relative z-10 text-center">
           <div class="text-[10px] font-bold tracking-[0.22em] text-gold">STEP 2 OF 2</div>
-          <h1 class="font-display text-4xl font-bold mt-2 leading-[1.05]">
-            Create your account.
-          </h1>
+          <h1 class="font-display text-4xl font-bold mt-2 leading-[1.05]">Create your account.</h1>
         </div>
 
         <!-- Selected role chip, confirms what they picked + lets them switch. -->

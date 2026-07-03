@@ -6,7 +6,7 @@ import { type ApiErrorPayload } from '../Exceptions/api-error';
 import type { ComputedRef, Ref, WatchSource } from 'vue';
 import { ValidationException } from '@/Exceptions/ValidationException';
 import { RequestException } from '@/Exceptions/RequestException';
-import { getApiUrl } from '@/utils/system';
+import { env } from '@/utils/system';
 import { createClientTokenAuthentication } from 'alova/client';
 import { clearToken, getActiveProfileId, getToken, setToken } from './token';
 
@@ -44,7 +44,8 @@ export interface PageParams {
   perPage?: number;
 }
 
-const baseURL = getApiUrl();
+const baseURL = env('VITE_API_URL', 'http://localhost:3000/');
+console.log(baseURL);
 
 let unauthorizedHandler: (() => void) | null = () => {
   clearToken();
