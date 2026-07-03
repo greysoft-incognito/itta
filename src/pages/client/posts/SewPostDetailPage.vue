@@ -305,11 +305,11 @@ function onActionTriggered(action: SewPostAction) {
       style="padding-top: max(0.75rem, env(safe-area-inset-top))"
     >
       <BackButton fallback="/client/posts" />
-      <h1 class="text-base font-bold text-ink-1">Sew request</h1>
+      <h1 class="text-base font-bold text-cui-ink">Sew request</h1>
       <button
         v-if="isOwner"
         type="button"
-        class="w-9 h-9 grid place-items-center text-navy-1 hover:text-gold-dark transition-colors -mr-1.5"
+        class="w-9 h-9 grid place-items-center text-cui-ink hover:text-cui-accent transition-colors -mr-1.5"
         aria-label="Request actions"
         @click="openActionsSheet"
       >
@@ -330,7 +330,7 @@ function onActionTriggered(action: SewPostAction) {
          + name + meta + budget chip (and follow for non-owners). Lets
          the tailor read "who's asking and how much" in one glance
          before the visuals load. -->
-    <section class="px-5 py-3 bg-white border-b border-line/40">
+    <section class="px-5 py-3 bg-white border-b border-cui-line">
       <header class="flex items-center gap-3">
         <RouterLink
           :to="`/clients/${post.clientId}`"
@@ -343,8 +343,8 @@ function onActionTriggered(action: SewPostAction) {
             tone="warm"
           />
           <div class="min-w-0">
-            <div class="text-[13px] font-bold text-ink-1 truncate">{{ post.clientName }}</div>
-            <div class="text-[10px] text-ink-3">
+            <div class="text-sm font-bold text-cui-ink truncate">{{ post.clientName }}</div>
+            <div class="text-xs text-cui-mute">
               {{ formatTimeAgo(post.createdAt) }} · {{ post.fashionId }}
             </div>
           </div>
@@ -353,10 +353,10 @@ function onActionTriggered(action: SewPostAction) {
           v-if="!isOwner"
           type="button"
           :class="[
-            'text-[11px] font-bold px-2.5 py-1 rounded-btn border-[1.5px] transition-colors tap-press shrink-0',
+            'text-xs font-semibold px-2.5 py-1 rounded-btn border transition-colors tap-press shrink-0',
             isFollowing
-              ? 'bg-white text-navy-1 border-navy-1'
-              : 'bg-navy-1 text-white border-navy-1 hover:bg-navy-2',
+              ? 'bg-white text-cui-accent border-cui-accent'
+              : 'bg-cui-accent text-white border-cui-accent hover:bg-cui-accent-deep',
           ]"
           @click="toggleFollow"
         >
@@ -368,10 +368,10 @@ function onActionTriggered(action: SewPostAction) {
     <!-- Carousel: the brief. Native scroll-snap. Container holds a
          consistent 4:5 portrait frame (fashion default) but images
          render with `object-contain` so nothing is cropped — the
-         warm background fills any letterbox padding around non-4:5
+         panel background fills any letterbox padding around non-4:5
          shots. Tagged-style cards keep their label gradient +
          Fashion-ID link so taps resolve to the source style. -->
-    <section v-if="visuals.length" class="bg-warm">
+    <section v-if="visuals.length" class="bg-cui-panel">
       <div class="relative aspect-[4/5] overflow-hidden">
         <div
           ref="carouselScroller"
@@ -395,13 +395,13 @@ function onActionTriggered(action: SewPostAction) {
             />
             <div
               v-if="v.kind !== 'upload'"
-              class="absolute inset-x-0 bottom-0 px-4 py-3 text-white bg-gradient-to-b from-transparent to-navy-1/90 pointer-events-none"
+              class="absolute inset-x-0 bottom-0 px-4 py-3 text-white bg-gradient-to-b from-transparent to-cui-ink/90 pointer-events-none"
             >
-              <div class="text-[9px] font-bold tracking-wider uppercase text-gold">
+              <div class="text-xs font-medium tracking-wide uppercase text-white/80">
                 Tagged · {{ v.kind }}
               </div>
-              <div class="text-[12px] font-bold truncate">{{ v.label }}</div>
-              <div v-if="v.fashionId" class="text-[10px] text-white/70 truncate">
+              <div class="text-xs font-bold truncate">{{ v.label }}</div>
+              <div v-if="v.fashionId" class="text-xs text-white/70 truncate">
                 {{ v.fashionId }}
               </div>
             </div>
@@ -410,7 +410,7 @@ function onActionTriggered(action: SewPostAction) {
         <!-- Indicator pill. Mirrors ProductCarousel's idiom. -->
         <div
           v-if="visuals.length > 1"
-          class="absolute bottom-3 left-3 z-10 bg-white/40 backdrop-blur-md rounded-full px-3 py-1 text-[11px] font-bold text-navy-1 tabular-nums"
+          class="absolute bottom-3 left-3 z-10 bg-white/40 backdrop-blur-md rounded-full px-3 py-1 text-xs font-semibold text-cui-ink tabular-nums"
         >
           {{ carouselIndex + 1 }} / {{ visuals.length }}
         </div>
@@ -419,40 +419,40 @@ function onActionTriggered(action: SewPostAction) {
 
     <!-- Brief body: description + tags + meta grid. Sits below the
          carousel so the visuals lead. -->
-    <section class="px-5 py-4 bg-white border-b border-line">
-      <p class="text-[15px] text-ink-1 leading-relaxed mb-3">{{ post.body }}</p>
+    <section class="px-5 py-4 bg-white border-b border-cui-line">
+      <p class="text-[15px] text-cui-ink leading-relaxed mb-3">{{ post.body }}</p>
       <div v-if="displayTags.length" class="flex flex-wrap gap-1.5 mb-3">
         <span
           v-for="t in displayTags"
           :key="t"
-          class="text-[10px] font-semibold bg-warm text-ink-2 px-2.5 py-1 rounded-md"
+          class="text-xs font-medium bg-cui-panel text-cui-body px-2.5 py-1 rounded-md"
         >
           {{ t }}
         </span>
       </div>
-      <dl class="grid grid-cols-2 gap-3 text-[12px]">
+      <dl class="grid grid-cols-2 gap-3 text-xs">
         <div>
-          <dt class="text-ink-3 font-semibold">Budget</dt>
-          <dd class="text-ink-1 font-bold mt-0.5">{{ budgetLabel }}</dd>
+          <dt class="text-cui-mute font-medium">Budget</dt>
+          <dd class="text-cui-ink font-bold mt-0.5">{{ budgetLabel }}</dd>
         </div>
         <div v-if="post.desiredDeliveryDays">
-          <dt class="text-ink-3 font-semibold">Timeline</dt>
-          <dd class="text-ink-1 font-bold mt-0.5">{{ post.desiredDeliveryDays }} days</dd>
+          <dt class="text-cui-mute font-medium">Timeline</dt>
+          <dd class="text-cui-ink font-bold mt-0.5">{{ post.desiredDeliveryDays }} days</dd>
         </div>
         <div v-if="post.location">
-          <dt class="text-ink-3 font-semibold">Location</dt>
-          <dd class="text-ink-1 font-bold mt-0.5">{{ post.location }}</dd>
+          <dt class="text-cui-mute font-medium">Location</dt>
+          <dd class="text-cui-ink font-bold mt-0.5">{{ post.location }}</dd>
         </div>
         <div>
-          <dt class="text-ink-3 font-semibold">Bids</dt>
-          <dd class="text-ink-1 font-bold mt-0.5">{{ post.bidCount }}</dd>
+          <dt class="text-cui-mute font-medium">Bids</dt>
+          <dd class="text-cui-ink font-bold mt-0.5">{{ post.bidCount }}</dd>
         </div>
       </dl>
     </section>
 
     <!-- ── Owner view: bids list with manage actions ── -->
     <section v-if="isOwner" class="px-5 py-4">
-      <h2 class="text-sm font-bold text-ink-1 mb-3">
+      <h2 class="text-sm font-bold text-cui-ink mb-3">
         {{ bids.length }} bid{{ bids.length === 1 ? '' : 's' }} received
       </h2>
       <AppEmptyState
@@ -467,19 +467,19 @@ function onActionTriggered(action: SewPostAction) {
           v-for="b in sortedBids"
           :key="b.id"
           :class="[
-            'bg-white border-[1.5px] rounded-card p-4 transition-colors',
+            'bg-white border rounded-card p-4 transition-colors',
             b.status === 'accepted'
-              ? 'border-teal bg-teal-light/40'
+              ? 'border-cui-ok bg-cui-ok/5'
               : b.status === 'declined'
-                ? 'border-line opacity-50'
+                ? 'border-cui-line opacity-50'
                 : b.status === 'shortlisted'
-                  ? 'border-gold'
-                  : 'border-line',
+                  ? 'border-cui-accent'
+                  : 'border-cui-line',
           ]"
         >
           <header class="flex items-center gap-2.5 mb-2">
             <div
-              class="w-10 h-10 rounded-[14px] grid place-items-center font-bold text-navy-3 font-display text-base"
+              class="w-10 h-10 rounded-[14px] grid place-items-center font-bold text-cui-slate font-display text-base"
               :style="{ background: b.providerAvatarSwatch }"
             >
               {{
@@ -491,55 +491,55 @@ function onActionTriggered(action: SewPostAction) {
               }}
             </div>
             <div class="min-w-0 flex-1">
-              <div class="text-sm font-bold text-ink-1 flex items-center gap-1.5">
+              <div class="text-sm font-bold text-cui-ink flex items-center gap-1.5">
                 <span class="truncate">{{ b.providerName }}</span>
                 <span
                   v-if="b.providerProSubscriber"
-                  class="text-[8px] font-bold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider flex-shrink-0"
+                  class="text-xs font-medium bg-cui-accent/10 text-cui-accent-deep px-1.5 py-0.5 rounded-md tracking-wide flex-shrink-0"
                 >
                   PRO
                 </span>
               </div>
-              <div class="text-[11px] text-ink-3">
+              <div class="text-xs text-cui-mute">
                 ★ {{ b.providerRating.toFixed(1) }} · {{ formatTimeAgo(b.createdAt) }}
               </div>
             </div>
             <span
               v-if="b.status === 'shortlisted'"
-              class="text-[9px] font-bold bg-gold-light text-gold-dark px-2 py-0.5 rounded-md tracking-wider"
+              class="text-xs font-medium bg-cui-accent/10 text-cui-accent-deep px-2 py-0.5 rounded-md tracking-wide"
               >SHORTLISTED</span
             >
             <span
               v-else-if="b.status === 'accepted'"
-              class="text-[9px] font-bold bg-teal text-white px-2 py-0.5 rounded-md tracking-wider"
+              class="text-xs font-medium bg-cui-ok text-white px-2 py-0.5 rounded-md tracking-wide"
               >ACCEPTED</span
             >
           </header>
           <div class="flex items-end justify-between mb-2.5">
             <div>
-              <div class="text-2xl font-bold font-display text-navy-1">
+              <div class="text-2xl font-bold font-display text-cui-ink">
                 {{ formatNaira(b.amount) }}
               </div>
-              <div class="text-[11px] text-ink-3 mt-0.5">in {{ b.estimatedDays }} days</div>
+              <div class="text-xs text-cui-mute mt-0.5">in {{ b.estimatedDays }} days</div>
             </div>
           </div>
-          <p class="text-[13px] text-ink-2 leading-relaxed mb-3">{{ b.message }}</p>
+          <p class="text-sm text-cui-body leading-relaxed mb-3">{{ b.message }}</p>
           <div v-if="b.status === 'pending' || b.status === 'shortlisted'" class="flex gap-2">
             <button
               v-if="b.status !== 'shortlisted'"
               type="button"
-              class="flex-1 text-xs font-bold border border-line rounded-lg py-2.5 hover:bg-warm transition-colors"
+              class="flex-1 text-xs font-bold border border-cui-line rounded-lg py-2.5 hover:bg-cui-panel transition-colors"
               @click="shortlist(b.id)"
             >
               Shortlist
             </button>
             <span
               v-else
-              class="flex-1 text-xs font-bold border border-gold bg-gold-light text-gold-dark rounded-lg py-2.5 inline-flex items-center justify-center gap-1.5"
+              class="flex-1 text-xs font-bold border border-cui-accent/30 bg-cui-accent/10 text-cui-accent-deep rounded-lg py-2.5 inline-flex items-center justify-center gap-1.5"
             >
               <svg
                 viewBox="0 0 24 24"
-                class="w-3.5 h-3.5 stroke-gold-dark fill-none"
+                class="w-3.5 h-3.5 stroke-cui-accent-deep fill-none"
                 stroke-width="2.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -550,7 +550,7 @@ function onActionTriggered(action: SewPostAction) {
             </span>
             <button
               type="button"
-              class="flex-1 text-xs font-bold bg-navy-1 text-white rounded-lg py-2.5 hover:bg-navy-2 transition-colors"
+              class="flex-1 text-xs font-bold bg-cui-accent text-white rounded-lg py-2.5 hover:bg-cui-accent-deep transition-colors"
               @click="startAccept(b)"
             >
               Accept &amp; start
@@ -566,10 +566,10 @@ function onActionTriggered(action: SewPostAction) {
 
     <!-- ── Read-only inspiration view (non-owner) ── -->
     <section v-else class="px-5 py-5">
-      <div class="bg-warm border border-line rounded-card px-4 py-4 text-center">
+      <div class="bg-cui-panel border border-cui-line rounded-card px-4 py-4 text-center">
         <svg
           viewBox="0 0 24 24"
-          class="w-8 h-8 stroke-gold mx-auto mb-2 fill-none"
+          class="w-8 h-8 stroke-cui-accent mx-auto mb-2 fill-none"
           stroke-width="1.7"
           stroke-linecap="round"
           stroke-linejoin="round"
@@ -578,21 +578,21 @@ function onActionTriggered(action: SewPostAction) {
             d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"
           />
         </svg>
-        <div class="text-sm font-bold text-ink-1">Trending style</div>
-        <div class="text-[12px] text-ink-3 mt-1 leading-snug">
+        <div class="text-sm font-bold text-cui-ink">Trending style</div>
+        <div class="text-xs text-cui-mute mt-1 leading-snug">
           You're viewing {{ post.clientName.split(' ')[0] }}'s public post for inspiration.
           {{ post.bidCount }} tailor{{ post.bidCount === 1 ? ' is' : 's are' }} already bidding.
         </div>
         <div class="mt-3 flex gap-2 justify-center">
           <RouterLink
             :to="`/clients/${post.clientId}`"
-            class="text-xs font-bold border border-line rounded-btn px-3 py-1.5 bg-white hover:border-gold transition-colors"
+            class="text-xs font-bold border border-cui-line rounded-btn px-3 py-1.5 bg-white hover:border-cui-accent transition-colors"
           >
             View profile
           </RouterLink>
           <RouterLink
             to="/client/posts/new"
-            class="text-xs font-bold bg-navy-1 text-white rounded-btn px-3 py-1.5 hover:bg-navy-2 transition-colors"
+            class="text-xs font-bold bg-cui-accent text-white rounded-btn px-3 py-1.5 hover:bg-cui-accent-deep transition-colors"
           >
             Post a similar style
           </RouterLink>
@@ -607,7 +607,7 @@ function onActionTriggered(action: SewPostAction) {
          the home-rail empty-state pattern). -->
     <section
       v-if="loadingRelated || relatedRequests.length"
-      class="bg-white pt-4 pb-2 border-t border-line/40"
+      class="bg-white pt-4 pb-2 border-t border-cui-line"
     >
       <div class="itta-section">
         <h2 class="itta-section-title">Related requests</h2>
@@ -618,7 +618,7 @@ function onActionTriggered(action: SewPostAction) {
           <article
             v-for="i in 4"
             :key="`rrsk-${i}`"
-            class="w-[150px] flex-shrink-0 bg-warm/50 rounded-card h-[200px]"
+            class="w-[150px] flex-shrink-0 bg-cui-panel rounded-card h-[200px]"
           />
         </template>
         <RouterLink
@@ -626,9 +626,9 @@ function onActionTriggered(action: SewPostAction) {
           v-for="r in relatedRequests"
           :key="r.id"
           :to="`/client/posts/${r.id}`"
-          class="w-[150px] flex-shrink-0 bg-white border border-line rounded-card overflow-hidden hover:border-gold transition-colors block"
+          class="w-[150px] flex-shrink-0 bg-white border border-cui-line rounded-card overflow-hidden hover:border-cui-accent transition-colors block"
         >
-          <div class="aspect-square bg-warm relative">
+          <div class="aspect-square bg-cui-panel relative">
             <img
               v-if="r.visuals?.[0]?.src"
               :src="r.visuals[0].src"
@@ -638,15 +638,15 @@ function onActionTriggered(action: SewPostAction) {
             />
           </div>
           <div class="px-3 py-2.5">
-            <div class="text-[10px] font-bold text-gold-dark mb-1">
+            <div class="text-xs font-semibold text-cui-accent-deep mb-1">
               {{
                 r.budget.kind === 'open'
                   ? 'Open bid'
                   : formatNaira(r.budget.amount ?? 0, { compact: true })
               }}
             </div>
-            <p class="text-[11px] text-ink-2 leading-tight line-clamp-2">{{ r.body }}</p>
-            <div class="text-[10px] text-ink-3 mt-1.5">
+            <p class="text-xs text-cui-body leading-4 line-clamp-2">{{ r.body }}</p>
+            <div class="text-xs text-cui-mute mt-1.5">
               {{ r.bidCount }} bid{{ r.bidCount === 1 ? '' : 's' }}
             </div>
           </div>
