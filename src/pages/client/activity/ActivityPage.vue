@@ -30,10 +30,10 @@ const { sentinel } = useInfiniteScroll(() => {
 
 <template>
   <section
-    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-cui-line px-5 py-3 flex items-center justify-between"
   >
     <BackButton fallback="/client" />
-    <h1 class="text-base font-bold text-ink-1">Activity</h1>
+    <h1 class="text-base font-bold text-cui-ink">Activity</h1>
     <span class="w-9 h-9" />
   </section>
 
@@ -42,7 +42,7 @@ const { sentinel } = useInfiniteScroll(() => {
       <div
         v-for="i in 5"
         :key="i"
-        class="flex items-start gap-3 px-4 py-3 bg-white border border-line rounded-card"
+        class="flex items-start gap-3 px-4 py-3 bg-white border border-cui-line rounded-card"
       >
         <AppSkeleton w="w-9" h="h-9" rounded="md" />
         <div class="flex-1">
@@ -58,7 +58,7 @@ const { sentinel } = useInfiniteScroll(() => {
       body="As your orders progress and bids come in, you'll see a running timeline here."
     />
     <ActivityRow v-for="e in events" v-else :key="e.id" :event="e" />
-    <div v-if="fetching && events.length" class="py-4 text-center text-xs text-ink-3">
+    <div v-if="fetching && events.length" class="py-4 text-center text-xs text-cui-mute">
       Loading more…
     </div>
     <div ref="sentinel" class="h-px" />

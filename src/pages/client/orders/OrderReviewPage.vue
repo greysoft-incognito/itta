@@ -91,25 +91,25 @@ void error;
 
   <template v-else-if="order">
     <section
-      class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+      class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-cui-line px-5 py-3 flex items-center justify-between"
     >
       <BackButton :fallback="`/client/orders/${order.id}`" />
-      <h1 class="text-base font-bold text-ink-1">Write a review</h1>
+      <h1 class="text-base font-bold text-cui-ink">Write a review</h1>
       <span class="w-9 h-9" />
     </section>
 
     <!-- Tailor row -->
-    <section class="px-5 py-4 border-b border-line flex items-center gap-3 bg-white">
+    <section class="px-5 py-4 border-b border-cui-line flex items-center gap-3 bg-white">
       <AppAvatar :src="order.tailorAvatar ?? undefined" :name="order.providerName" size="md" tone="navy" />
       <div class="min-w-0 flex-1">
-        <div class="text-sm font-bold text-ink-1 truncate">{{ order.providerName }}</div>
-        <div class="text-[11px] text-ink-3">{{ order.title }} · {{ order.fashionId }}</div>
+        <div class="text-sm font-bold text-cui-ink truncate">{{ order.providerName }}</div>
+        <div class="text-xs text-cui-mute">{{ order.title }} · {{ order.fashionId }}</div>
       </div>
     </section>
 
     <!-- Star picker -->
     <section class="px-5 py-6 text-center bg-white">
-      <h2 class="text-sm font-bold text-ink-1 mb-3">How was it?</h2>
+      <h2 class="text-sm font-bold text-cui-ink mb-3">How was it?</h2>
       <div class="inline-flex items-center gap-1.5" @mouseleave="hoverRating = 0">
         <button
           v-for="n in 5"
@@ -122,8 +122,8 @@ void error;
         >
           <svg
             viewBox="0 0 24 24"
-            class="w-9 h-9 stroke-gold transition-colors"
-            :class="(hoverRating || rating) >= n ? 'fill-gold' : 'fill-none'"
+            class="w-9 h-9 stroke-cui-accent transition-colors"
+            :class="(hoverRating || rating) >= n ? 'fill-cui-accent' : 'fill-none'"
             stroke-width="1.8"
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -134,7 +134,7 @@ void error;
           </svg>
         </button>
       </div>
-      <p class="text-[11px] text-ink-3 mt-2">
+      <p class="text-xs text-cui-mute mt-2">
         {{
           rating === 0
             ? 'Tap a star'
@@ -146,14 +146,14 @@ void error;
     <!-- Body -->
     <section class="px-5 pb-4 grid gap-4 bg-white">
       <label class="block">
-        <span class="block text-xs font-bold text-ink-2 mb-1.5">Tell other Clients about it</span>
+        <span class="block text-xs font-medium text-cui-body mb-1.5">Tell other Clients about it</span>
         <textarea
           v-model="body"
           rows="5"
           placeholder="What was the fit like? How was communication? Would you book again?"
-          class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+          class="w-full bg-white border border-cui-line rounded-btn px-4 py-3 text-sm text-cui-ink placeholder:text-cui-mute focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
         />
-        <span class="text-[11px] text-ink-3 mt-1 block">{{ body.length }} chars · min 10</span>
+        <span class="text-xs text-cui-mute mt-1 block">{{ body.length }} chars · min 10</span>
       </label>
 
       <PhotoUploader

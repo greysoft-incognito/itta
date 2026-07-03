@@ -71,19 +71,19 @@ function defaultLabel(stage: MilestoneStage): string {
       <div
         :class="[
           'w-2.5 h-2.5 rounded-full mx-auto mb-1 relative z-10',
-          s.done && 'bg-teal',
-          s.current && 'bg-gold shadow-[0_0_0_4px_rgba(201,168,76,0.2)]',
-          !s.done && !s.current && 'bg-line',
+          s.done && 'bg-cui-ok',
+          s.current && 'bg-cui-accent shadow-[0_0_0_4px_rgba(79,70,229,0.2)]',
+          !s.done && !s.current && 'bg-cui-line',
         ]"
       />
       <div
         v-if="i < stages.length - 1"
         :class="[
           'absolute top-[4px] left-1/2 right-[-50%] h-0.5 z-0',
-          s.done ? 'bg-teal' : 'bg-line',
+          s.done ? 'bg-cui-ok' : 'bg-cui-line',
         ]"
       />
-      <div class="text-[8px] text-ink-3 font-semibold">{{ s.label }}</div>
+      <div class="text-[10px] leading-4 text-cui-mute font-medium">{{ s.label }}</div>
     </div>
   </div>
 
@@ -92,14 +92,14 @@ function defaultLabel(stage: MilestoneStage): string {
     <li v-for="(s, i) in stages" :key="s.stage" class="relative pl-10 pb-6 last:pb-0">
       <span
         v-if="i < stages.length - 1"
-        :class="['absolute left-[15px] top-7 bottom-0 w-px', s.done ? 'bg-teal' : 'bg-line']"
+        :class="['absolute left-[15px] top-7 bottom-0 w-px', s.done ? 'bg-cui-ok' : 'bg-cui-line']"
       />
       <span
         :class="[
           'absolute left-0 top-1 w-8 h-8 rounded-full grid place-items-center text-white text-xs font-bold',
-          s.done && 'bg-teal',
-          s.current && 'bg-gold text-navy-1 shadow-[0_0_0_6px_rgba(201,168,76,0.18)]',
-          !s.done && !s.current && 'bg-line text-ink-3',
+          s.done && 'bg-cui-ok',
+          s.current && 'bg-cui-accent text-white shadow-[0_0_0_6px_rgba(79,70,229,0.18)]',
+          !s.done && !s.current && 'bg-cui-line text-cui-mute',
         ]"
       >
         <svg
@@ -114,10 +114,10 @@ function defaultLabel(stage: MilestoneStage): string {
         </svg>
         <template v-else>{{ i + 1 }}</template>
       </span>
-      <div class="font-bold text-sm" :class="s.pending ? 'text-ink-3' : 'text-ink-1'">
+      <div class="font-bold text-sm" :class="s.pending ? 'text-cui-mute' : 'text-cui-ink'">
         {{ s.label }}
       </div>
-      <div v-if="s.reachedAt" class="text-[11px] text-ink-3 mt-0.5">
+      <div v-if="s.reachedAt" class="text-xs text-cui-mute mt-0.5">
         {{
           new Date(s.reachedAt).toLocaleDateString('en-NG', {
             month: 'short',
@@ -127,13 +127,13 @@ function defaultLabel(stage: MilestoneStage): string {
           })
         }}
       </div>
-      <p v-if="s.note" class="text-xs text-ink-2 mt-1.5 leading-relaxed">{{ s.note }}</p>
+      <p v-if="s.note" class="text-xs text-cui-body mt-1.5 leading-relaxed">{{ s.note }}</p>
       <div v-if="s.photos?.length" class="flex gap-1.5 mt-2">
         <button
           v-for="(p, pi) in s.photos"
           :key="pi"
           type="button"
-          class="w-14 h-14 rounded-lg bg-warm overflow-hidden cursor-zoom-in"
+          class="w-14 h-14 rounded-lg bg-cui-panel overflow-hidden cursor-zoom-in"
           aria-label="Open photo"
           @click="openViewer(s.photos!, pi)"
         >
