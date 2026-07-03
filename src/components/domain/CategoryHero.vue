@@ -6,7 +6,7 @@
 //
 // Visually mirrors the AliExpress category-tab pattern: bold hero image,
 // big serif headline, then a row of pill-shaped category chips ("All"
-// active = black filled, others = warm filled).
+// active = ink filled, others = panel filled).
 import { computed } from 'vue';
 import { landscapeImage } from '@/utils/images';
 import type { MarketKind } from '@/types/domain';
@@ -22,7 +22,7 @@ interface Props {
   subs?: string[];
   /** Active sub-category (or `''` for "All"). */
   modelValue: string;
-  /** Optional pill tint per kind — defaults to coral/gold blend. */
+  /** Optional overlay tint per kind. */
   kind?: MarketKind;
 }
 const props = withDefaults(defineProps<Props>(), {
@@ -33,16 +33,17 @@ const emit = defineEmits<{ 'update:modelValue': [v: string] }>();
 
 const heroImage = computed(() => landscapeImage(`cat-hero-${props.tabKey}`));
 
-// Per-kind colour wash so each section has its own personality, but the
-// pill row stays neutral so the active selection reads at a glance.
+// One ink→indigo brand wash for every kind — the per-kind colour variety
+// was retired with the itta reskin (palette-only). The kind branches stay
+// so a per-kind depth tweak remains a one-line change.
 const overlayStyle = computed(() => {
   if (props.kind === 'fabric') {
-    return 'linear-gradient(120deg, rgba(13,27,42,0.78) 10%, rgba(45,90,90,0.55) 100%)';
+    return 'linear-gradient(120deg, rgba(15,23,42,0.78) 10%, rgba(55,48,163,0.5) 100%)';
   }
   if (props.kind === 'accessory') {
-    return 'linear-gradient(120deg, rgba(13,27,42,0.78) 10%, rgba(232,93,74,0.55) 100%)';
+    return 'linear-gradient(120deg, rgba(15,23,42,0.78) 10%, rgba(55,48,163,0.5) 100%)';
   }
-  return 'linear-gradient(120deg, rgba(13,27,42,0.78) 10%, rgba(201,168,76,0.55) 100%)';
+  return 'linear-gradient(120deg, rgba(15,23,42,0.78) 10%, rgba(79,70,229,0.5) 100%)';
 });
 
 const subList = computed(() => ['', ...props.subs]);
@@ -65,7 +66,7 @@ const labelFor = (s: string) => (s === '' ? 'All' : s.charAt(0).toUpperCase() + 
       <div class="absolute inset-0 p-4 flex flex-col justify-end text-white">
         <span
           v-if="caption"
-          class="text-[10px] font-bold tracking-[0.22em] uppercase text-gold mb-1"
+          class="text-xs font-medium tracking-[0.22em] uppercase text-white/80 mb-1"
         >
           {{ caption }}
         </span>
@@ -75,8 +76,8 @@ const labelFor = (s: string) => (s === '' ? 'All' : s.charAt(0).toUpperCase() + 
       </div>
     </div>
 
-    <!-- Filled sub-category pills. Active is solid navy/black, inactive is
-         solid warm-tinted. No borders anywhere; the tonal contrast is the
+    <!-- Filled sub-category pills. Active is solid ink, inactive is
+         solid panel-tinted. No borders anywhere; the tonal contrast is the
          only thing differentiating selected from rest. When the tab has
          no sub-pills, render an equivalent-height spacer instead so the
          product grid always sits with the same breathing room under the
@@ -88,10 +89,10 @@ const labelFor = (s: string) => (s === '' ? 'All' : s.charAt(0).toUpperCase() + 
           :key="s || 'all'"
           type="button"
           :class="[
-            'shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-[12px] font-semibold transition-colors',
+            'shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold transition-colors',
             modelValue === s
-              ? 'bg-navy-1 text-white'
-              : 'bg-warm text-ink-2 hover:bg-warm/70',
+              ? 'bg-cui-ink text-white'
+              : 'bg-cui-panel text-cui-body hover:bg-cui-line/60',
           ]"
           @click="emit('update:modelValue', s)"
         >

@@ -102,7 +102,7 @@ const kindLabel = computed(() => {
   <section class="page-section">
     <h2
       v-if="title"
-      class="px-5 py-3 text-[13px] font-medium text-ink-3 text-center tracking-wide"
+      class="px-5 py-3 text-sm font-medium text-cui-mute text-center tracking-wide"
     >
       {{ title }}
     </h2>
@@ -148,13 +148,13 @@ const kindLabel = computed(() => {
     <!-- Terminal states. Light typography only, no boxes. -->
     <div
       v-if="!loadingInitial && !items.length"
-      class="text-center text-[12px] text-ink-3 px-5 py-10"
+      class="text-center text-xs text-cui-mute px-5 py-10"
     >
       Nothing here yet in {{ kindLabel }}.
     </div>
     <div
       v-else-if="!hasMore && items.length"
-      class="text-center text-[11px] text-ink-3 py-6"
+      class="text-center text-xs text-cui-mute py-6"
     >
       You've reached the end
     </div>

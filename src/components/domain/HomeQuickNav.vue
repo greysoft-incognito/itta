@@ -40,7 +40,7 @@ withDefaults(defineProps<Props>(), {
         <span class="home-nav-label">Rewards</span>
       </RouterLink>
       <RouterLink to="/rentals" class="home-nav-tile" aria-label="Rentals">
-        <span class="home-nav-icon bg-teal-light text-teal relative">
+        <span class="home-nav-icon bg-cui-accent/10 text-cui-accent relative">
           <!-- Calendar / date-window glyph — matches the rental concept
                (a booked window). Stroke 1.7 to read clearly inside the
                coloured tile at this small size.
@@ -76,7 +76,7 @@ withDefaults(defineProps<Props>(), {
         <span class="home-nav-label">Shortlist</span>
       </RouterLink>
       <RouterLink to="/client/wishlist" class="home-nav-tile" aria-label="Wishlist">
-        <span class="home-nav-icon bg-coral-light text-coral relative">
+        <span class="home-nav-icon bg-cui-accent/10 text-cui-accent relative">
           <IconHeart :size="20" />
           <NavCountBadge :count="wishlistCount" tone="coral" />
         </span>

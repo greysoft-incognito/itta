@@ -79,8 +79,8 @@ function dismiss(id: string, e: Event) {
           </button>
         </div>
         <div class="px-0.5 pt-1.5">
-          <div class="text-[11px] font-bold text-ink-1 truncate">{{ d.title }}</div>
-          <div class="text-[11px] font-bold text-navy-1 mt-0.5 tabular-nums">
+          <div class="text-xs font-semibold text-cui-ink truncate">{{ d.title }}</div>
+          <div class="text-xs font-bold text-cui-ink mt-0.5 tabular-nums">
             {{ formatNaira(d.price, { compact: true }) }}
           </div>
         </div>

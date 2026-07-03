@@ -26,18 +26,18 @@ const emit = defineEmits<{
       <!-- Search composer. Self-contained magnifier button on the right; the
            rest of the composer is a wide pill that taps through to /search. -->
       <div
-        class="mx-5 border border-line rounded-[14px] pl-3.5 pr-0.5 py-0.5 flex items-center gap-1.5 cursor-pointer transition-colors hover:border-gold"
+        class="mx-5 border border-cui-line rounded-[14px] pl-3.5 pr-0.5 py-0.5 flex items-center gap-1.5 cursor-pointer transition-colors hover:border-cui-accent"
         @click="emit('search')"
       >
-        <span class="text-xs text-ink-3 flex-1 truncate"
+        <span class="text-xs text-cui-mute flex-1 truncate"
           >Search tailors, designs, fabrics…</span
         >
         <span
-          class="text-[9px] font-bold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
+          class="text-xs font-medium text-cui-accent-deep bg-cui-accent/10 px-2 py-0.5 rounded-md tracking-wide"
           >FASHION ID</span
         >
         <span
-          class="w-8 h-8 rounded-[10px] bg-navy-1 text-white grid place-items-center shrink-0"
+          class="w-8 h-8 rounded-[10px] bg-cui-accent text-white grid place-items-center shrink-0"
         >
           <IconSearch :size="14" />
         </span>
@@ -52,7 +52,7 @@ const emit = defineEmits<{
           type="button"
           :class="[
             'shrink-0 whitespace-nowrap text-sm font-semibold transition-colors',
-            activeTab === t.key ? 'text-ink-1' : 'text-ink-3 hover:text-ink-2',
+            activeTab === t.key ? 'text-cui-ink' : 'text-cui-mute hover:text-cui-body',
           ]"
           @click="emit('select-tab', t.key)"
         >

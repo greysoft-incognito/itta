@@ -27,7 +27,7 @@ const { count: cartCount } = storeToRefs(cart);
     <div class="flex items-center gap-1.5">
       <RouterLink
         to="/cart"
-        class="relative w-9 h-9 grid place-items-center text-navy-1 hover:text-gold-dark transition-colors"
+        class="relative w-9 h-9 grid place-items-center text-cui-ink hover:text-cui-accent transition-colors"
         aria-label="Cart"
       >
         <IconBag :size="24" />
