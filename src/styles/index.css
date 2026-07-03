@@ -425,9 +425,10 @@
   }
 
   body {
-    @apply text-ink-1 font-sans;
-    /* Soft grey root/body backdrop. Layouts sit on top in bg-white. */
-    background-color: #f5f5f7;
+    @apply text-cui-ink font-sans;
+    /* Soft grey root/body backdrop (cui-panel). Layouts sit on top in
+       bg-white; the section gutters reveal this grey. */
+    background-color: #f8fafc;
   }
 
   /* hide scrollbars on horizontal scroll rails */
@@ -473,8 +474,8 @@
     background: linear-gradient(
       to right,
       transparent 0%,
-      rgba(224, 221, 213, 0.5) 18%,
-      rgba(224, 221, 213, 0.5) 82%,
+      rgba(226, 232, 240, 0.7) 18%,
+      rgba(226, 232, 240, 0.7) 82%,
       transparent 100%
     );
     pointer-events: none;
@@ -496,36 +497,46 @@
 
   /* ---------- Card / surface ---------- */
   .itta-card {
-    @apply bg-white border border-line rounded-card shadow-card;
+    @apply bg-white border border-cui-line rounded-card shadow-card;
   }
 
   /* ---------- Chip ---------- */
+  /* Caption scale (12/16 Medium) — status colors come from the call site
+     and must stay semantic (ok/warn/err), never decorative. */
   .itta-chip {
-    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-chip text-xs font-bold tracking-wide;
+    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-chip text-xs font-medium;
   }
 
   /* ---------- Top bar ---------- */
   .itta-top-bar {
-    @apply sticky top-0 z-50 flex items-center justify-between px-5 pt-3.5 pb-3 bg-white/95 backdrop-blur-md border-b border-line;
+    @apply sticky top-0 z-50 flex items-center justify-between px-5 py-3 bg-white/95 backdrop-blur-md border-b border-cui-line;
   }
   .itta-top-bar-btn {
-    @apply w-9 h-9 rounded-full grid place-items-center transition-colors;
+    @apply w-9 h-9 rounded-full grid place-items-center transition-colors text-cui-body hover:bg-cui-panel;
   }
 
   /* ---------- Bottom nav ---------- */
   .itta-bottom-nav {
-    @apply fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-line/60 pt-1.5 pb-[max(8px,env(safe-area-inset-bottom))] flex justify-around;
+    @apply fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-cui-line pt-2 pb-[max(8px,env(safe-area-inset-bottom))] flex justify-around;
   }
   .itta-bottom-tab {
-    @apply flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl transition-colors text-ink-3;
+    @apply flex flex-col items-center gap-1 py-1 px-3 transition-colors text-cui-slate;
+  }
+  /* Soft indigo pill behind the active icon — mirrors the tailor nav so
+     both shells read as one product. */
+  .itta-tab-pill {
+    @apply w-12 h-7 grid place-items-center rounded-chip transition-colors;
   }
   .itta-bottom-tab.on {
-    @apply text-navy-1;
+    @apply text-cui-accent;
+  }
+  .itta-bottom-tab.on .itta-tab-pill {
+    @apply bg-cui-accent/10;
   }
 
   /* ---------- Bottom sheet ---------- */
   .itta-sheet-backdrop {
-    @apply fixed inset-0 bg-navy-1/55 opacity-0 pointer-events-none transition-opacity duration-300 z-[60];
+    @apply fixed inset-0 bg-cui-ink/55 opacity-0 pointer-events-none transition-opacity duration-300 z-[60];
   }
   .itta-sheet-backdrop.open {
     @apply opacity-100 pointer-events-auto;
@@ -537,32 +548,33 @@
     @apply translate-y-0;
   }
   .itta-sheet-handle {
-    @apply w-9 h-1 bg-navy-1/15 rounded-sm mx-auto mt-1.5 mb-3.5;
+    @apply w-9 h-1 bg-cui-line rounded-chip mx-auto mt-1.5 mb-3.5;
   }
 
   /* ---------- Button ---------- */
   .itta-btn {
-    @apply w-full inline-flex items-center justify-center gap-2 px-4 py-4 rounded-btn text-base font-bold transition-transform active:scale-[0.99];
+    @apply w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-btn text-base font-semibold transition-transform active:scale-[0.99];
   }
   .itta-btn-primary {
-    @apply bg-navy-1 text-white;
+    @apply bg-cui-accent text-white hover:bg-cui-accent-deep active:bg-cui-accent-deep;
   }
+  /* Former gold CTA — now the system's outlined secondary action. */
   .itta-btn-gold {
-    @apply bg-gold text-navy-1;
+    @apply bg-white border border-cui-slate/40 text-cui-slate hover:bg-cui-panel;
   }
   .itta-btn-ghost {
-    @apply bg-warm text-navy-1;
+    @apply bg-cui-panel text-cui-ink;
   }
 
   /* ---------- Section heading ---------- */
   .itta-section {
-    @apply flex items-center justify-between px-5 pt-4 pb-2.5;
+    @apply flex items-center justify-between px-5 pt-4 pb-3;
   }
   .itta-section-title {
-    @apply text-sm font-bold text-ink-1;
+    @apply text-sm font-semibold text-cui-ink;
   }
   .itta-section-link {
-    @apply text-xs font-bold text-navy-4 cursor-pointer;
+    @apply text-xs font-medium text-cui-accent cursor-pointer;
   }
 
   /* ---------- Home quick-nav tile (icon + label) ---------- */
@@ -573,7 +585,8 @@
     @apply w-12 h-12 rounded-2xl grid place-items-center;
   }
   .home-nav-label {
-    @apply text-[10px] font-bold text-ink-2;
+    /* Caption floor: 12/16 Medium — never below the type scale. */
+    @apply text-xs font-medium text-cui-body;
   }
 
   /* ---------- Hero (navy gradient) ---------- */
