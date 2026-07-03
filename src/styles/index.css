@@ -589,11 +589,12 @@
     @apply text-xs font-medium text-cui-body;
   }
 
-  /* ---------- Hero (navy gradient) ---------- */
-  /* Decorative motifs now come from the <HeroDecor /> component, not pseudo-elements. */
+  /* ---------- Hero (dark ink gradient) ---------- */
+  /* Palette-only stops: ink #0F172A with an indigo (#3730A3) cast low down.
+     Decorative motifs come from the <HeroDecor /> component, not pseudo-elements. */
   .itta-hero {
     @apply relative overflow-hidden;
-    background: linear-gradient(155deg, #0d1b2a 0%, #1b2d45 55%, #2e4057 130%);
+    background: linear-gradient(155deg, #0f172a 0%, #0f172a 55%, #3730a3 165%);
   }
 
 }

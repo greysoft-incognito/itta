@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// HeroShell, a navy-gradient hero block + a *transparent* sticky action bar
+// HeroShell, a dark ink-gradient hero block + a *transparent* sticky action bar
 // that floats over it. The hero extends UP behind the action bar (via negative
 // margin) so the hero's doodles + gradient read as one continuous component.
 //
@@ -10,7 +10,7 @@
 //     readable against the white backdrop.
 //   • Solid + slight blur kicks in around 0.85 to match the original "snap" feel.
 //
-// Use this anywhere a page has:   TopBar + navy-gradient section.
+// Use this anywhere a page has:   TopBar + dark hero section.
 import { computed, ref } from 'vue';
 import BackButton from './BackButton.vue';
 import HeroDecor from './HeroDecor.vue';
@@ -29,7 +29,8 @@ interface Props {
 withDefaults(defineProps<Props>(), {
   title: '',
   backFallback: '/',
-  gradient: 'linear-gradient(155deg, #0d1b2a 0%, #1b2d45 55%, #2e4057 130%)',
+  // Palette-only stops: ink #0F172A with an indigo (#3730A3) cast low down.
+  gradient: 'linear-gradient(155deg, #0f172a 0%, #0f172a 55%, #3730a3 165%)',
   decorTone: 'gold',
   showBack: true,
   hideDecor: false,
@@ -42,7 +43,7 @@ const headerStyle = computed(() => ({
   backdropFilter: progress.value > 0.6 ? 'blur(10px)' : 'none',
   WebkitBackdropFilter: progress.value > 0.6 ? 'blur(10px)' : 'none',
   paddingTop: 'max(0.875rem, env(safe-area-inset-top))',
-  boxShadow: progress.value > 0.9 ? '0 1px 0 rgba(13,27,42,0.06)' : 'none',
+  boxShadow: progress.value > 0.9 ? '0 1px 0 rgba(15,23,42,0.06)' : 'none',
 }));
 </script>
 
@@ -52,7 +53,7 @@ const headerStyle = computed(() => ({
   <header
     :class="[
       'sticky top-0 z-40 px-5 pb-3 flex items-center justify-between transition-colors duration-150',
-      dark ? 'text-navy-1' : 'text-white',
+      dark ? 'text-cui-ink' : 'text-white',
     ]"
     :style="headerStyle"
   >

@@ -22,7 +22,14 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
 <template>
   <main
     class="fixed inset-0 z-[150] overflow-hidden text-white"
-    style="background: radial-gradient(circle at 20% 20%, #1b2d45 0%, #0d1b2a 60%, #07111d 100%)"
+    style="
+      background: radial-gradient(
+        circle at 20% 20%,
+        rgba(55, 48, 163, 0.55) 0%,
+        #0f172a 60%,
+        #0f172a 100%
+      );
+    "
   >
     <!-- Soft floating bokeh, pure CSS so we don't ship illustrations. -->
     <div class="bokeh bokeh-1" />
@@ -35,21 +42,21 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
            at every viewport. -->
       <svg
         viewBox="0 0 240 320"
-        class="w-44 md:w-52 lg:w-56 drop-shadow-[0_24px_60px_rgba(201,168,76,0.22)]"
+        class="w-44 md:w-52 lg:w-56 drop-shadow-[0_24px_60px_rgba(79,70,229,0.28)]"
         aria-hidden="true"
       >
         <defs>
           <linearGradient id="phoneBody" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#1b2d45" />
-            <stop offset="100%" stop-color="#0d1b2a" />
+            <stop offset="0%" stop-color="#3730a3" />
+            <stop offset="100%" stop-color="#0f172a" />
           </linearGradient>
           <linearGradient id="phoneScreen" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#f7f3ec" />
-            <stop offset="100%" stop-color="#e9e2d0" />
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="100%" stop-color="#e2e8f0" />
           </linearGradient>
           <linearGradient id="shimmer" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stop-color="rgba(255,255,255,0)" />
-            <stop offset="50%" stop-color="rgba(201,168,76,0.55)" />
+            <stop offset="50%" stop-color="rgba(79,70,229,0.4)" />
             <stop offset="100%" stop-color="rgba(255,255,255,0)" />
           </linearGradient>
         </defs>
@@ -64,23 +71,23 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
             rx="26"
             ry="26"
             fill="url(#phoneBody)"
-            stroke="#c9a84c"
+            stroke="#4f46e5"
             stroke-width="2"
           />
           <!-- Speaker notch -->
-          <rect x="98" y="36" width="44" height="6" rx="3" fill="#0d1b2a" />
+          <rect x="98" y="36" width="44" height="6" rx="3" fill="#0f172a" />
           <!-- Inner screen -->
           <rect x="52" y="56" width="136" height="216" rx="14" fill="url(#phoneScreen)" />
 
           <!-- Sketch of the home rails: a few stacked lines -->
-          <rect x="62" y="68" width="60" height="6" rx="2" fill="#c9a84c" opacity="0.65" />
-          <rect x="62" y="80" width="116" height="40" rx="6" fill="#0d1b2a" opacity="0.12" />
-          <rect x="62" y="128" width="48" height="6" rx="2" fill="#0d1b2a" opacity="0.45" />
-          <rect x="62" y="140" width="34" height="44" rx="6" fill="#0d1b2a" opacity="0.16" />
-          <rect x="102" y="140" width="34" height="44" rx="6" fill="#0d1b2a" opacity="0.16" />
-          <rect x="142" y="140" width="34" height="44" rx="6" fill="#0d1b2a" opacity="0.16" />
-          <rect x="62" y="194" width="60" height="6" rx="2" fill="#0d1b2a" opacity="0.45" />
-          <rect x="62" y="206" width="116" height="56" rx="6" fill="#0d1b2a" opacity="0.10" />
+          <rect x="62" y="68" width="60" height="6" rx="2" fill="#4f46e5" opacity="0.65" />
+          <rect x="62" y="80" width="116" height="40" rx="6" fill="#0f172a" opacity="0.12" />
+          <rect x="62" y="128" width="48" height="6" rx="2" fill="#0f172a" opacity="0.45" />
+          <rect x="62" y="140" width="34" height="44" rx="6" fill="#0f172a" opacity="0.16" />
+          <rect x="102" y="140" width="34" height="44" rx="6" fill="#0f172a" opacity="0.16" />
+          <rect x="142" y="140" width="34" height="44" rx="6" fill="#0f172a" opacity="0.16" />
+          <rect x="62" y="194" width="60" height="6" rx="2" fill="#0f172a" opacity="0.45" />
+          <rect x="62" y="206" width="116" height="56" rx="6" fill="#0f172a" opacity="0.10" />
 
           <!-- Shimmer sweep — drives the "in progress" feel -->
           <rect
@@ -94,7 +101,7 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
           />
 
           <!-- Home bar -->
-          <rect x="106" y="282" width="28" height="3" rx="1.5" fill="#0d1b2a" opacity="0.45" />
+          <rect x="106" y="282" width="28" height="3" rx="1.5" fill="#0f172a" opacity="0.45" />
         </g>
 
         <!-- Tape-measure ribbon ticking around the phone -->
@@ -104,7 +111,7 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
           cy="160"
           r="118"
           fill="none"
-          stroke="#c9a84c"
+          stroke="#4f46e5"
           stroke-width="1"
           stroke-dasharray="2 8"
           opacity="0.55"
@@ -113,10 +120,10 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
 
       <!-- Coming soon pill, pulses to mirror the splash dots -->
       <span
-        class="mt-9 inline-flex items-center gap-2 bg-gold/15 border border-gold/30 px-3.5 py-1.5 rounded-full"
+        class="mt-9 inline-flex items-center gap-2 bg-cui-accent/15 border border-cui-accent/30 px-3.5 py-1.5 rounded-full"
       >
         <span class="pulse-dot" />
-        <span class="text-[10px] font-bold tracking-[0.24em] text-gold uppercase">
+        <span class="text-xs font-medium tracking-[0.24em] text-white/90 uppercase">
           Coming soon
         </span>
       </span>
@@ -129,19 +136,19 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
       <p class="mt-3 text-center text-sm md:text-base text-white/70 leading-relaxed max-w-sm">
         Itta's desktop experience is still being tailored. Open us on your phone for the full thing,
         or resize this window narrower than
-        <span class="font-bold text-gold">768px</span> to preview.
+        <span class="font-bold text-white">768px</span> to preview.
       </p>
 
       <!-- Live width indicator gives instant feedback while the user resizes -->
       <div
-        class="mt-7 inline-flex items-center gap-3 text-[11px] text-white/55 font-bold tracking-wider"
+        class="mt-7 inline-flex items-center gap-3 text-xs text-white/55 font-medium tracking-wider"
       >
         <span>VIEWPORT</span>
         <span class="font-display text-base text-white tabular-nums">{{ width }}px</span>
-        <span v-if="distanceToMobile > 0" class="text-gold">
+        <span v-if="distanceToMobile > 0" class="text-white/80">
           ← shrink {{ distanceToMobile }}px
         </span>
-        <span v-else class="text-teal-light">✓ MOBILE</span>
+        <span v-else class="text-white">✓ MOBILE</span>
       </div>
 
       <!-- QR placeholder + footer logo -->
@@ -199,19 +206,19 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
   width: 7px;
   height: 7px;
   border-radius: 9999px;
-  background: #c9a84c;
-  box-shadow: 0 0 0 0 rgba(201, 168, 76, 0.55);
+  background: #4f46e5;
+  box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.55);
   animation: pulseDot 1.4s ease-out infinite;
 }
 @keyframes pulseDot {
   0% {
-    box-shadow: 0 0 0 0 rgba(201, 168, 76, 0.55);
+    box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.55);
   }
   70% {
-    box-shadow: 0 0 0 10px rgba(201, 168, 76, 0);
+    box-shadow: 0 0 0 10px rgba(79, 70, 229, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(201, 168, 76, 0);
+    box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
   }
 }
 
@@ -227,14 +234,14 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
   height: 360px;
   top: -120px;
   left: -120px;
-  background: #c9a84c;
+  background: #4f46e5;
 }
 .bokeh-2 {
   width: 420px;
   height: 420px;
   bottom: -160px;
   right: -140px;
-  background: #1b6e6e;
+  background: #3730a3;
   animation-delay: -6s;
 }
 .bokeh-3 {
@@ -242,7 +249,7 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
   height: 280px;
   top: 40%;
   left: 70%;
-  background: #e85d4a;
+  background: #64748b;
   opacity: 0.18;
   animation-delay: -12s;
 }

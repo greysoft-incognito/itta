@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// First-paint splash. Renders a fullscreen navy backdrop with the brand logo
+// First-paint splash. Renders a fullscreen ink backdrop with the brand logo
 // centred + a thin pulsing dot bar below. Fades out after ~2.5s (the common
 // modern app-launch sweet spot — long enough to register the brand mark,
 // short enough not to drag). Gated by App.vue using a sessionStorage flag
@@ -28,7 +28,7 @@ onMounted(() => {
       class="fixed inset-0 z-[200] grid place-items-center transition-opacity"
       :class="fading ? 'opacity-0' : 'opacity-100'"
       :style="{
-        background: 'linear-gradient(155deg, #0d1b2a 0%, #1b2d45 55%, #2e4057 130%)',
+        background: 'linear-gradient(155deg, #0f172a 0%, #0f172a 55%, #3730a3 165%)',
         transitionDuration: `${FADE_MS}ms`,
       }"
       aria-hidden="true"
@@ -81,7 +81,7 @@ onMounted(() => {
   50% {
     opacity: 1;
     transform: scale(1.1);
-    background: #c9a84c;
+    background: #ffffff;
   }
 }
 </style>

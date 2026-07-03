@@ -12,11 +12,11 @@ defineProps<Props>();
     <div
       v-for="i in total"
       :key="i"
-      :class="['flex-1 h-[3px] rounded-sm', i <= current ? 'bg-navy-1' : 'bg-line']"
+      :class="['flex-1 h-[3px] rounded-sm', i <= current ? 'bg-cui-accent' : 'bg-cui-line']"
     />
   </div>
   <div class="px-5 pt-5">
-    <div v-if="label" class="text-[10px] font-bold text-gold tracking-wider mb-1.5">
+    <div v-if="label" class="text-xs font-medium text-cui-accent tracking-wider mb-1.5">
       {{ label }}
     </div>
     <slot name="title" />

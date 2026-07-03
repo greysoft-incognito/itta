@@ -1,7 +1,9 @@
 <script setup lang="ts">
-// Decorative fashion line-art motifs for navy/gradient hero headers.
+// Decorative fashion line-art motifs for dark (ink-gradient) hero headers.
 // Replaces the old translucent "bubble" circles. Purely decorative:
 // absolutely positioned, non-interactive, low opacity.
+// Tone names are the caller-facing API (unchanged): 'gold' paints white
+// line-art; 'mixed' alternates white with soft indigo.
 interface Props {
   tone?: 'gold' | 'mixed';
 }
@@ -12,7 +14,7 @@ withDefaults(defineProps<Props>(), { tone: 'gold' });
   <div class="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
     <!-- top-right: scissors -->
     <svg
-      class="absolute -top-3 -right-2 w-28 h-28 text-gold"
+      class="absolute -top-3 -right-2 w-28 h-28 text-white"
       viewBox="0 0 64 64"
       fill="none"
       stroke="currentColor"
@@ -31,7 +33,7 @@ withDefaults(defineProps<Props>(), { tone: 'gold' });
     <!-- left-middle: needle + thread -->
     <svg
       class="absolute top-1/3 -left-4 w-32 h-32"
-      :class="tone === 'mixed' ? 'text-navy-5' : 'text-gold'"
+      :class="tone === 'mixed' ? 'text-cui-accent' : 'text-white'"
       viewBox="0 0 64 64"
       fill="none"
       stroke="currentColor"
@@ -47,7 +49,7 @@ withDefaults(defineProps<Props>(), { tone: 'gold' });
 
     <!-- bottom-left: spool of thread -->
     <svg
-      class="absolute -bottom-4 left-8 w-24 h-24 text-gold"
+      class="absolute -bottom-4 left-8 w-24 h-24 text-white"
       viewBox="0 0 64 64"
       fill="none"
       stroke="currentColor"
@@ -64,7 +66,7 @@ withDefaults(defineProps<Props>(), { tone: 'gold' });
     <!-- bottom-right: buttons -->
     <svg
       class="absolute bottom-2 right-6 w-20 h-20"
-      :class="tone === 'mixed' ? 'text-navy-5' : 'text-gold'"
+      :class="tone === 'mixed' ? 'text-cui-accent' : 'text-white'"
       viewBox="0 0 64 64"
       fill="none"
       stroke="currentColor"

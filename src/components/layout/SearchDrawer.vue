@@ -109,19 +109,21 @@ const DISCOVER: DiscoverTile[] = [
   { label: 'Rentals', meta: 'Wear it once', icon: 'rental' },
 ];
 
-// Soft pastel washes per tile so the grid reads varied at a glance —
-// each pair (bg + fg) is keyed off the icon so labels remain stable.
+// One soft-indigo wash for every tile — the per-tile pastel variety was
+// retired with the itta reskin (single accent family, no invented colors).
+// The keyed map stays so per-icon tuning remains a one-line change.
+const TILE_WASH = { bg: 'rgba(79, 70, 229, 0.08)', fg: '#3730A3' };
 const TILE_PALETTE: Record<DiscoverTile['icon'], { bg: string; fg: string }> = {
-  tailors: { bg: '#FFF2D6', fg: '#8A6B1F' },
-  fabric: { bg: '#E0EEFF', fg: '#1F4F8A' },
-  agbada: { bg: '#FFE9D6', fg: '#A2521A' },
-  gown: { bg: '#F8E1EE', fg: '#9B2D6B' },
-  suit: { bg: '#E1E6F2', fg: '#2C3A5C' },
-  iro: { bg: '#E6F3E6', fg: '#2F6B3A' },
-  kaftan: { bg: '#FFF1EA', fg: '#A04F2A' },
-  'aso-oke': { bg: '#F4E6FA', fg: '#5C2A82' },
-  accessory: { bg: '#FFEFE0', fg: '#8A4A1F' },
-  rental: { bg: '#E0F4F1', fg: '#1F6B5A' },
+  tailors: TILE_WASH,
+  fabric: TILE_WASH,
+  agbada: TILE_WASH,
+  gown: TILE_WASH,
+  suit: TILE_WASH,
+  iro: TILE_WASH,
+  kaftan: TILE_WASH,
+  'aso-oke': TILE_WASH,
+  accessory: TILE_WASH,
+  rental: TILE_WASH,
 };
 
 // Lock the underlying page from scrolling while the drawer is open —
@@ -168,7 +170,7 @@ const showHistory = computed(() => history.value.length > 0);
       >
         <button
           type="button"
-          class="w-9 h-9 grid place-items-center text-ink-2 hover:text-navy-1 transition-colors shrink-0"
+          class="w-9 h-9 grid place-items-center text-cui-body hover:text-cui-ink transition-colors shrink-0"
           aria-label="Back"
           @click="close"
         >
@@ -186,13 +188,13 @@ const showHistory = computed(() => history.value.length > 0);
           </svg>
         </button>
         <form
-          class="flex-1 flex items-center gap-2 border border-line rounded-full pl-3.5 pr-1 py-1 focus-within:border-gold transition-colors"
+          class="flex-1 flex items-center gap-2 border border-cui-line rounded-full pl-3.5 pr-1 py-1 focus-within:border-cui-accent transition-colors"
           @submit.prevent="submit"
         >
           <!-- Camera placeholder. Image-search isn't wired yet; keeping
                the affordance preserves the reference layout and gives us
                a clear hook for the feature later. -->
-          <span class="w-5 h-5 grid place-items-center text-ink-3 shrink-0" aria-hidden="true">
+          <span class="w-5 h-5 grid place-items-center text-cui-mute shrink-0" aria-hidden="true">
             <svg
               viewBox="0 0 24 24"
               class="w-4 h-4"
@@ -206,19 +208,19 @@ const showHistory = computed(() => history.value.length > 0);
               <circle cx="12" cy="13" r="4" />
             </svg>
           </span>
-          <span class="text-ink-3" aria-hidden="true">|</span>
+          <span class="text-cui-line" aria-hidden="true">|</span>
           <input
             ref="inputEl"
             v-model="query"
             type="search"
             placeholder="Search tailors, fabrics, designs…"
-            class="flex-1 min-w-0 bg-transparent text-sm text-ink-1 placeholder:text-ink-3 focus:outline-none py-1.5"
+            class="flex-1 min-w-0 bg-transparent text-sm text-cui-ink placeholder:text-cui-mute focus:outline-none py-1.5"
             enterkeyhint="search"
             autocomplete="off"
           />
           <button
             type="submit"
-            class="w-9 h-9 rounded-full bg-navy-1 text-white grid place-items-center shrink-0 transition-opacity disabled:opacity-50"
+            class="w-9 h-9 rounded-full bg-cui-accent text-white grid place-items-center shrink-0 transition-opacity disabled:opacity-50"
             aria-label="Search"
             :disabled="!query.trim()"
           >
@@ -233,10 +235,10 @@ const showHistory = computed(() => history.value.length > 0);
              doesn't see a hollow section title. -->
         <section v-if="showHistory" class="px-5 pt-4">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-ink-1">Search history</h2>
+            <h2 class="text-sm font-bold text-cui-ink">Search history</h2>
             <button
               type="button"
-              class="w-7 h-7 grid place-items-center text-ink-3 hover:text-coral transition-colors"
+              class="w-7 h-7 grid place-items-center text-cui-mute hover:text-cui-err transition-colors"
               aria-label="Clear search history"
               @click="clearHistory"
             >
@@ -261,7 +263,7 @@ const showHistory = computed(() => history.value.length > 0);
               v-for="term in history"
               :key="term"
               type="button"
-              class="text-[12px] text-ink-1 bg-[#eef0f3] hover:bg-[#e4e7ec] rounded-full px-3 py-1.5 transition-colors"
+              class="text-xs text-cui-body bg-cui-panel hover:bg-cui-line/60 rounded-full px-3 py-1.5 transition-colors"
               @click="pickHistory(term)"
             >
               {{ term }}
@@ -272,13 +274,13 @@ const showHistory = computed(() => history.value.length > 0);
         <!-- Discover more. Two-column grid of platform-relevant entry
              points; tapping any tile submits its label as the search. -->
         <section class="px-5 pt-6">
-          <h2 class="text-sm font-bold text-ink-1">Discover more</h2>
+          <h2 class="text-sm font-bold text-cui-ink">Discover more</h2>
           <div class="grid grid-cols-2 gap-2.5 mt-3">
             <button
               v-for="tile in DISCOVER"
               :key="tile.label"
               type="button"
-              class="flex items-center gap-3 bg-[#eef0f3] hover:bg-[#e4e7ec] rounded-2xl p-2.5 text-left transition-colors"
+              class="flex items-center gap-3 bg-cui-panel hover:bg-cui-line/60 rounded-2xl p-2.5 text-left transition-colors"
               @click="pickDiscover(tile.label)"
             >
               <span
@@ -286,18 +288,18 @@ const showHistory = computed(() => history.value.length > 0);
                 :style="{ background: paletteFor(tile.icon).bg }"
               >
                 <span
-                  class="text-[11px] font-bold tracking-wider"
+                  class="text-xs font-bold tracking-wider"
                   :style="{ color: paletteFor(tile.icon).fg }"
                   >{{ tile.label.slice(0, 2).toUpperCase() }}</span
                 >
               </span>
               <span class="min-w-0 flex-1">
-                <span class="block text-[13px] font-bold text-ink-1 leading-tight truncate">{{
+                <span class="block text-sm font-semibold text-cui-ink leading-tight truncate">{{
                   tile.label
                 }}</span>
                 <span
                   v-if="tile.meta"
-                  class="block text-[11px] font-normal text-ink-3 mt-0.5 truncate"
+                  class="block text-xs font-normal text-cui-mute mt-0.5 truncate"
                   >{{ tile.meta }}</span
                 >
               </span>

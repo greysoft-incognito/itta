@@ -9,9 +9,9 @@ import { useUiStore } from '@/stores/ui';
 interface Props {
   size?: number;
   /**
-   * Visual tone for the bell stroke. `light` paints navy (default — for white
-   * surfaces); `dark` paints white (for hero/navy surfaces). Lets the same
-   * component sit inside HeroShell's transparent-over-navy header.
+   * Visual tone for the bell stroke. `light` paints ink (default — for white
+   * surfaces); `dark` paints white (for dark hero surfaces). Lets the same
+   * component sit inside HeroShell's transparent-over-hero header.
    */
   tone?: 'light' | 'dark';
 }
@@ -39,8 +39,8 @@ function open() {
     :class="[
       'relative w-9 h-9 grid place-items-center transition-colors',
       tone === 'dark'
-        ? 'text-white hover:text-gold'
-        : 'text-navy-1 hover:text-gold-dark',
+        ? 'text-white hover:text-white/70'
+        : 'text-cui-ink hover:text-cui-accent',
     ]"
     aria-label="Notifications"
     @click="open"
