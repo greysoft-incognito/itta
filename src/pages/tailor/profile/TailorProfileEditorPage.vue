@@ -165,20 +165,23 @@ const QUEUES = computed<
       </div>
 
       <div class="relative z-10 px-5 pb-6" style="padding-top: max(12px, env(safe-area-inset-top))">
-        <!-- Utility row -->
-        <div class="flex items-center justify-end gap-1">
-          <TailorBell />
-          <RouterLink to="/settings" class="tui-icon-btn" aria-label="Settings">
-            <TIcon name="gear" :size="22" />
-          </RouterLink>
+        <!-- Header row: page title left, utility icons right -->
+        <div class="flex items-center justify-between gap-3">
+          <h1 class="tui-display">Profile</h1>
+          <div class="flex items-center gap-1 shrink-0">
+            <TailorBell />
+            <RouterLink to="/settings" class="tui-icon-btn" aria-label="Settings">
+              <TIcon name="gear" :size="22" />
+            </RouterLink>
+          </div>
         </div>
 
         <!-- Identity -->
-        <div class="flex items-center gap-4 mt-2">
+        <div class="flex items-center gap-4 mt-6">
           <AppAvatar :src="me.avatarUrl" :name="me.name" size="lg" shape="circle" tone="tui" />
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 min-w-0">
-              <h1 class="tui-h1 truncate">{{ me.name }}</h1>
+              <h2 class="tui-h1 truncate">{{ me.name }}</h2>
               <VerifiedBadge :kyc="auth.kyc" :size="16" />
               <AccountSwitcher tone="dark" :size="14" />
               <span v-if="me.proSubscriber" class="tui-chip tui-chip-accent shrink-0">Pro</span>
