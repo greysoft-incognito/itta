@@ -23,7 +23,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
     </header>
 
     <!-- Hero carousel: square. -->
-    <section class="bg-warm">
+    <section class="bg-cui-panel">
       <div class="aspect-square">
         <AppSkeleton w="w-full" h="h-full" />
       </div>
@@ -40,7 +40,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
     </section>
 
     <!-- Variants picker. -->
-    <section class="px-5 py-3 border-t border-line grid gap-2">
+    <section class="px-5 py-3 border-t border-cui-line grid gap-2">
       <AppSkeleton w="w-12" h="h-3" />
       <div class="flex gap-2">
         <AppSkeleton v-for="i in 4" :key="`v-${i}`" w="w-10" h="h-10" rounded="full" />
@@ -48,7 +48,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
     </section>
 
     <!-- Tailor card. -->
-    <section class="px-5 py-4 border-t border-line flex items-center gap-3">
+    <section class="px-5 py-4 border-t border-cui-line flex items-center gap-3">
       <AppSkeleton w="w-11" h="h-11" rounded="lg" />
       <div class="flex-1 min-w-0">
         <AppSkeleton w="w-1/2" h="h-3.5" />
@@ -58,7 +58,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
     </section>
 
     <!-- About paragraph. -->
-    <section class="px-5 py-5 border-t border-line grid gap-2">
+    <section class="px-5 py-5 border-t border-cui-line grid gap-2">
       <AppSkeleton w="w-32" h="h-3" />
       <AppSkeleton w="w-full" h="h-3" class="mt-2" />
       <AppSkeleton w="w-11/12" h="h-3" />
@@ -67,7 +67,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 
     <!-- Reviews placeholder. Single-row summary; full list lands when
          the section component mounts with real data. -->
-    <section class="px-5 py-5 border-t border-line grid gap-2.5">
+    <section class="px-5 py-5 border-t border-cui-line grid gap-2.5">
       <AppSkeleton w="w-28" h="h-3" />
       <div class="flex items-center gap-2 mt-2">
         <AppSkeleton w="w-12" h="h-6" />
@@ -76,7 +76,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
     </section>
 
     <!-- Related designs rail. -->
-    <section class="pt-4 pb-6 border-t border-line">
+    <section class="pt-4 pb-6 border-t border-cui-line">
       <div class="flex items-center justify-between px-5 mb-3">
         <AppSkeleton w="w-36" h="h-4" />
         <AppSkeleton w="w-14" h="h-3" />

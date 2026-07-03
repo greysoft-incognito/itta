@@ -9,19 +9,21 @@ const props = withDefaults(defineProps<Props>(), {
   size: 'sm',
   filled: false,
 });
+// Tone names are the caller-facing API (unchanged); the paint maps to the
+// itta system: gold→accent, teal→ok, coral→err, navy→ink, warm→panel.
 const toneClass: Record<NonNullable<Props['tone']>, string> = {
-  gold: 'bg-gold-light text-gold-dark',
-  teal: 'bg-teal-light text-teal',
-  coral: 'bg-coral-light text-coral',
-  navy: 'bg-navy-1 text-white',
-  warm: 'bg-warm text-ink-2',
+  gold: 'bg-cui-accent/10 text-cui-accent-deep',
+  teal: 'bg-cui-ok/10 text-cui-ok',
+  coral: 'bg-cui-err/10 text-cui-err',
+  navy: 'bg-cui-ink text-white',
+  warm: 'bg-cui-panel text-cui-body',
 };
 const filledClass: Record<NonNullable<Props['tone']>, string> = {
-  gold: 'bg-gold text-navy-1',
-  teal: 'bg-teal text-white',
-  coral: 'bg-coral text-white',
-  navy: 'bg-navy-1 text-white',
-  warm: 'bg-ink-2 text-white',
+  gold: 'bg-cui-accent text-white',
+  teal: 'bg-cui-ok text-white',
+  coral: 'bg-cui-err text-white',
+  navy: 'bg-cui-ink text-white',
+  warm: 'bg-cui-slate text-white',
 };
 </script>
 
@@ -30,7 +32,7 @@ const filledClass: Record<NonNullable<Props['tone']>, string> = {
     :class="[
       'itta-chip',
       filled ? filledClass[props.tone] : toneClass[props.tone],
-      size === 'md' ? 'px-3.5 py-2 text-[11px]' : 'px-2.5 py-1 text-[10px]',
+      size === 'md' ? 'px-3 py-1.5 text-sm' : 'px-2.5 py-1 text-xs',
     ]"
   >
     <slot />

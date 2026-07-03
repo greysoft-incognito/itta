@@ -15,21 +15,21 @@ defineEmits<{ select: [] }>();
     type="button"
     :class="[
       'flex items-center justify-between px-4 py-3 rounded-card border text-left transition-colors',
-      selected ? 'border-navy-1 bg-navy-1/[0.03]' : 'border-line/50 hover:bg-warm/40',
+      selected ? 'border-cui-accent bg-cui-accent/5' : 'border-cui-line hover:bg-cui-panel',
     ]"
     :aria-pressed="selected"
     @click="$emit('select')"
   >
     <div class="min-w-0">
-      <div class="text-sm font-bold text-ink-1 flex items-center gap-1.5">
+      <div class="text-sm font-bold text-cui-ink flex items-center gap-1.5">
         <slot name="title" />
       </div>
-      <div class="text-[12px] text-ink-3"><slot name="sub" /></div>
+      <div class="text-xs text-cui-mute"><slot name="sub" /></div>
     </div>
     <svg
       v-if="selected"
       viewBox="0 0 24 24"
-      class="w-4 h-4 stroke-teal fill-none shrink-0"
+      class="w-4 h-4 stroke-cui-accent fill-none shrink-0"
       stroke-width="2.5"
       stroke-linecap="round"
       stroke-linejoin="round"

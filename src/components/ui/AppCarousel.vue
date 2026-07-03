@@ -87,7 +87,7 @@ onBeforeUnmount(stop);
         :key="i"
         :class="[
           'h-1.5 rounded-full transition-all duration-300',
-          i === idx ? 'w-4 bg-gold' : 'w-1.5 bg-white/35',
+          i === idx ? 'w-4 bg-white' : 'w-1.5 bg-white/35',
         ]"
         :aria-label="`Slide ${i + 1}`"
         @click="jumpTo(i)"

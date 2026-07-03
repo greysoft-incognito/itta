@@ -144,7 +144,7 @@ const slides = computed(() => (props.images.length ? props.images : ['']));
             type="button"
             :class="[
               'h-1.5 rounded-full transition-all duration-200',
-              i === idx ? 'w-5 bg-gold' : 'w-1.5 bg-white/40',
+              i === idx ? 'w-5 bg-white' : 'w-1.5 bg-white/40',
             ]"
             :aria-label="`Image ${i + 1}`"
             @click="jumpTo(i)"

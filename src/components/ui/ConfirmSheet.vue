@@ -22,7 +22,7 @@ interface Props {
   body?: string;
   confirmLabel?: string;
   cancelLabel?: string;
-  /** `danger` paints the confirm button coral; `default` paints it navy. */
+  /** `danger` paints the confirm button error-red; `default` paints it accent-indigo. */
   variant?: 'danger' | 'default';
   loading?: boolean;
 }
@@ -57,12 +57,12 @@ function onConfirm() {
     :title="title"
     @update:model-value="onCancel"
   >
-    <p v-if="body" class="text-sm text-ink-2 leading-relaxed">{{ body }}</p>
+    <p v-if="body" class="text-sm text-cui-body leading-relaxed">{{ body }}</p>
 
     <div class="mt-5 flex gap-2.5">
       <button
         type="button"
-        class="flex-1 py-3 rounded-full border border-line text-sm font-bold text-ink-2 hover:border-ink-2 hover:text-ink-1 transition-colors disabled:opacity-50"
+        class="flex-1 py-3 rounded-full border border-cui-line text-sm font-semibold text-cui-body hover:border-cui-slate hover:text-cui-ink transition-colors disabled:opacity-50"
         :disabled="loading"
         @click="onCancel"
       >
@@ -71,10 +71,10 @@ function onConfirm() {
       <button
         type="button"
         :class="[
-          'flex-1 py-3 rounded-full text-sm font-bold text-white transition-colors disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2',
+          'flex-1 py-3 rounded-full text-sm font-semibold text-white transition-colors disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2',
           variant === 'danger'
-            ? 'bg-coral hover:bg-coral/90'
-            : 'bg-navy-1 hover:bg-navy-2',
+            ? 'bg-cui-err hover:bg-cui-err/90'
+            : 'bg-cui-accent hover:bg-cui-accent-deep',
         ]"
         :disabled="loading"
         @click="onConfirm"

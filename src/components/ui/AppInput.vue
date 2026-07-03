@@ -25,7 +25,7 @@ function onInput(e: Event) {
 
 <template>
   <label class="block">
-    <span v-if="label" class="block text-xs font-bold text-ink-2 mb-1.5">{{ label }}</span>
+    <span v-if="label" class="block text-xs font-medium text-cui-body mb-1.5">{{ label }}</span>
     <input
       :value="modelValue"
       :type="type"
@@ -34,11 +34,11 @@ function onInput(e: Event) {
       :autocomplete="autocomplete"
       :required="required"
       :disabled="disabled"
-      class="w-full h-12 px-4 bg-white border-[1.5px] border-line rounded-btn text-base text-ink-1 font-medium placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20 disabled:opacity-60 disabled:bg-warm"
-      :class="error && 'border-coral focus:border-coral focus:ring-coral/20'"
+      class="w-full h-12 px-4 bg-white border border-cui-line rounded-btn text-base text-cui-ink font-medium placeholder:text-cui-mute focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20 disabled:opacity-60 disabled:bg-cui-panel"
+      :class="error && 'border-cui-err focus:border-cui-err focus:ring-cui-err/20'"
       @input="onInput"
     />
-    <span v-if="error" class="block mt-1 text-[11px] text-coral font-semibold">{{ error }}</span>
-    <span v-else-if="hint" class="block mt-1 text-[11px] text-ink-3">{{ hint }}</span>
+    <span v-if="error" class="block mt-1 text-xs font-medium text-cui-err">{{ error }}</span>
+    <span v-else-if="hint" class="block mt-1 text-xs text-cui-mute">{{ hint }}</span>
   </label>
 </template>

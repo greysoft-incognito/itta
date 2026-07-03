@@ -26,10 +26,10 @@ const padClass: Record<NonNullable<Props['pad']>, string> = {
 
 <template>
   <div :class="['flex flex-col items-center text-center px-6', padClass[props.pad]]">
-    <div class="w-24 h-24 rounded-full bg-warm grid place-items-center mb-4">
+    <div class="w-24 h-24 rounded-full bg-cui-panel grid place-items-center mb-4">
       <svg
         viewBox="0 0 48 48"
-        class="w-12 h-12 fill-none stroke-navy-3"
+        class="w-12 h-12 fill-none stroke-cui-mute"
         stroke-width="1.5"
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -79,8 +79,8 @@ const padClass: Record<NonNullable<Props['pad']>, string> = {
         </template>
       </svg>
     </div>
-    <h3 class="font-display text-lg text-ink-1 font-bold">{{ title }}</h3>
-    <p v-if="body" class="text-sm text-ink-3 mt-1.5 max-w-xs leading-relaxed">{{ body }}</p>
+    <h3 class="font-display text-lg text-cui-ink font-bold">{{ title }}</h3>
+    <p v-if="body" class="text-sm text-cui-body mt-1.5 max-w-xs leading-relaxed">{{ body }}</p>
     <div v-if="$slots.default" class="mt-4">
       <slot />
     </div>

@@ -26,11 +26,12 @@ const roundedClass: Record<NonNullable<Props['rounded']>, string> = {
 
 <style scoped>
 .itta-skeleton {
+  /* System greys: line #E2E8F0 → panel #F8FAFC sweep. */
   background: linear-gradient(
     90deg,
-    rgba(224, 221, 213, 0.6) 0%,
-    rgba(244, 241, 234, 0.9) 50%,
-    rgba(224, 221, 213, 0.6) 100%
+    rgba(226, 232, 240, 0.7) 0%,
+    rgba(248, 250, 252, 0.9) 50%,
+    rgba(226, 232, 240, 0.7) 100%
   );
   background-size: 468px 100%;
   animation: shimmer 1.4s ease-in-out infinite;

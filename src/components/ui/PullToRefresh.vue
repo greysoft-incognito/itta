@@ -79,12 +79,12 @@ onMounted(() => {
    classic rotating-fade effect. Authored at 80px native; wrapped in a 32px
    container + scale(0.4) so the strip stays compact without re-doing the
    geometry math. `currentColor` lets us drive the bar colour from the
-   parent (navy-1 here). */
+   parent (ink #0F172A here). */
 .ptr-spinner-wrap {
   position: relative;
   width: 32px;
   height: 32px;
-  color: #0d1b2a;
+  color: #0f172a;
 }
 .lds-spinner,
 .lds-spinner div,
