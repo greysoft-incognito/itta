@@ -17,6 +17,12 @@ import { tailorPayoutsApi } from '@/services/api/tailor-payouts';
 import { useAuthStore } from '@/stores/auth';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { designImageFor } from '@/utils/images';
+import {
+  isDemoEmail,
+  DEMO_TAILOR_BALANCE_AVAILABLE,
+  DEMO_TAILOR_JOBS,
+  DEMO_TAILOR_REQUESTS,
+} from '@/utils/demo-account';
 import type { Order, SewPost } from '@/types/domain';
 
 const router = useRouter();
@@ -39,10 +45,17 @@ const { data: posts, loading: loadingPosts } = useRequest(() => sewPostsApi.prev
 });
 const { data: balance } = useRequest(() => tailorPayoutsApi.balance(), { immediate: true });
 
+// DEMO-ONLY: seed figures + lists for the screenshot account.
+const isDemo = computed(() => isDemoEmail(auth.authUser?.email));
+
 const inbox = computed<TailorInboxItem[]>(() => inboxRes.value?.data ?? []);
-const jobs = computed<Order[]>(() => jobsRes.value?.data ?? []);
-const newRequests = computed(() => inbox.value.filter((i) => i.status === 'new'));
-const earningsAvailable = computed(() => balance.value?.available ?? 0);
+const jobs = computed<Order[]>(() => (isDemo.value ? DEMO_TAILOR_JOBS : (jobsRes.value?.data ?? [])));
+const newRequests = computed(() =>
+  isDemo.value ? DEMO_TAILOR_REQUESTS : inbox.value.filter((i) => i.status === 'new'),
+);
+const earningsAvailable = computed(() =>
+  isDemo.value ? DEMO_TAILOR_BALANCE_AVAILABLE : (balance.value?.available ?? 0),
+);
 
 // Console greeting — time-aware, with the studio date as an eyebrow.
 const hour = new Date().getHours();

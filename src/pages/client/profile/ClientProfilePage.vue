@@ -27,9 +27,18 @@ import { useMeasurementsStore } from '@/stores/measurements';
 import { useGamificationStore } from '@/stores/gamification';
 import { useCountUp } from '@/composables/useCountUp';
 import { completionPercent } from '@/utils/measurements';
+import {
+  isDemoEmail,
+  DEMO_CLIENT,
+  DEMO_CLIENT_ORDERS,
+  DEMO_CLIENT_POSTS,
+} from '@/utils/demo-account';
 import type { ActivityEvent, Client, Order, SewPost } from '@/types/domain';
 
 const auth = useAuthStore();
+
+// DEMO-ONLY: seed figures for the screenshot account.
+const isDemo = computed(() => isDemoEmail(auth.authUser?.email));
 const wishlist = useWishlistStore();
 const measurements = useMeasurementsStore();
 const game = useGamificationStore();
@@ -39,11 +48,12 @@ const { data: myRentals } = useRequest(() => rentalsApi.mine(), {
   immediate: true,
   initialData: [],
 });
-const activeRentalsCount = computed(
-  () =>
-    (myRentals.value ?? []).filter(
-      (r) => !['returned', 'completed', 'cancelled'].includes(r.status),
-    ).length,
+const activeRentalsCount = computed(() =>
+  isDemo.value
+    ? DEMO_CLIENT.activeRentals
+    : (myRentals.value ?? []).filter(
+        (r) => !['returned', 'completed', 'cancelled'].includes(r.status),
+      ).length,
 );
 
 const myOrders = ref<Order[]>([]);
@@ -52,6 +62,12 @@ const recentActivity = ref<ActivityEvent[]>([]);
 
 onMounted(async () => {
   await measurements.load();
+  // DEMO-ONLY: seed orders + posts (counts only) and skip the live fetch.
+  if (isDemo.value) {
+    myOrders.value = DEMO_CLIENT_ORDERS;
+    myPosts.value = DEMO_CLIENT_POSTS;
+    return;
+  }
   const [allOrders, posts, activity] = await Promise.all([
     ordersApi.list(),
     auth.user
@@ -88,13 +104,24 @@ const recommended = computed(() => {
 });
 const loadingRecommended = computed(() => loadingTrending.value && !recommended.value.length);
 
-const shortlistedCount = computed(() => shortlistedBids.value.length);
-const defaultProfile = computed(() => measurements.defaultProfile);
-const measurementPct = computed(() =>
-  defaultProfile.value ? completionPercent(defaultProfile.value) : 0,
+const shortlistedCount = computed(() =>
+  isDemo.value ? DEMO_CLIENT.shortlistedCount : shortlistedBids.value.length,
 );
+const defaultProfile = computed(() => measurements.defaultProfile);
+const measurementPct = computed(() => {
+  if (isDemo.value) return DEMO_CLIENT.measurementPct;
+  return defaultProfile.value ? completionPercent(defaultProfile.value) : 0;
+});
 const followerCount = computed(() => auth.user?.followerCount ?? 0);
-const followingCount = computed(() => wishlist.followingCount);
+const followingCount = computed(() =>
+  isDemo.value ? DEMO_CLIENT.followingCount : wishlist.followingCount,
+);
+const wishlistCount = computed(() =>
+  isDemo.value ? DEMO_CLIENT.wishlistCount : wishlist.totalCount,
+);
+const claimableCount = computed(() =>
+  isDemo.value ? DEMO_CLIENT.claimable : game.claimableCount,
+);
 
 // Per-stage order counters for the AliExpress-style status strip. Sew orders
 // don't have an awaiting-payment status — payment is up-front via Paystack at
@@ -112,15 +139,25 @@ const completedCount = computed(
 // Gating banners. Both check the active account's state — KYC is per-profile,
 // plusSubscriber lives on the Client shape. Skip rendering when the answer
 // to the nudge has already happened.
-const needsKycNudge = computed(() => (auth.kyc?.tier ?? 0) === 0);
-const needsPlusUpsell = computed(() => !(auth.user as Client | null)?.plusSubscriber);
+// Suppressed for the demo account so the screenshot reads as a polished,
+// fully-verified profile rather than showing verification nudges.
+const needsKycNudge = computed(() => !isDemo.value && (auth.kyc?.tier ?? 0) === 0);
+const needsPlusUpsell = computed(
+  () => !isDemo.value && !(auth.user as Client | null)?.plusSubscriber,
+);
 
 // Animated counters for the rewards card mini-stats. Each tween smoothly
 // ticks the displayed number whenever the underlying value changes (claim a
 // quest → coins counter ticks up; new day open → streak counter ticks up).
-const coinsDisplay = useCountUp(() => game.coins ?? 0, 700);
-const streakDisplay = useCountUp(() => game.profile?.streak.current ?? 0, 500);
-const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
+const coinsDisplay = useCountUp(() => (isDemo.value ? DEMO_CLIENT.coins : (game.coins ?? 0)), 700);
+const streakDisplay = useCountUp(
+  () => (isDemo.value ? DEMO_CLIENT.streak : (game.profile?.streak.current ?? 0)),
+  500,
+);
+const claimableDisplay = useCountUp(
+  () => (isDemo.value ? DEMO_CLIENT.claimable : (game.claimableCount ?? 0)),
+  400,
+);
 </script>
 
 <template>
@@ -141,7 +178,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
   />
 
   <ClientProfileQuickNav
-    :wishlist-count="wishlist.totalCount"
+    :wishlist-count="wishlistCount"
     :post-count="myPosts.length"
     :measurement-pct="measurementPct"
   />
@@ -159,7 +196,7 @@ const claimableDisplay = useCountUp(() => game.claimableCount ?? 0, 400);
     :coins-display="coinsDisplay"
     :streak-display="streakDisplay"
     :claimable-display="claimableDisplay"
-    :claimable-count="game.claimableCount"
+    :claimable-count="claimableCount"
   />
 
   <ClientProfileServices />
