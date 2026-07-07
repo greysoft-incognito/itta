@@ -382,6 +382,8 @@ export const DEMO_TAILOR_CATALOGS: Catalog[] = [
     name: 'Aso-ebi Collection',
     visibility: 'premium',
     designCount: 5,
+    viewCount: 2540,
+    bookmarkCount: 182,
     previewSwatches: [
       'linear-gradient(135deg, #6d28d9, #4f46e5)',
       'linear-gradient(135deg, #b45309, #7c2d12)',
@@ -395,6 +397,8 @@ export const DEMO_TAILOR_CATALOGS: Catalog[] = [
     name: 'Owambe Classics',
     visibility: 'public',
     designCount: 4,
+    viewCount: 1730,
+    bookmarkCount: 95,
     previewSwatches: [
       'linear-gradient(135deg, #be185d, #831843)',
       'linear-gradient(135deg, #b45309, #92400e)',
@@ -408,6 +412,8 @@ export const DEMO_TAILOR_CATALOGS: Catalog[] = [
     name: 'Everyday Senator',
     visibility: 'public',
     designCount: 3,
+    viewCount: 980,
+    bookmarkCount: 47,
     previewSwatches: [
       'linear-gradient(135deg, #334155, #0f172a)',
       'linear-gradient(135deg, #57534e, #292524)',
@@ -433,6 +439,11 @@ function design(
     price,
     swatch,
     isPremium,
+    // Deterministic engagement stats (index-seeded — no randomness so
+    // screenshots stay stable across reloads).
+    viewCount: 140 + i * 87,
+    bookmarkCount: 6 + ((i * 5) % 34),
+    soldCount: 2 + ((i * 3) % 11),
   };
 }
 

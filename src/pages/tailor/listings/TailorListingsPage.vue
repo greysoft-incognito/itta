@@ -12,10 +12,15 @@ import TailorDesignTile from '@/components/tailor/TailorDesignTile.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
+import { useTailorListingsLocal, type ListingKind } from '@/stores/tailor-listings-local';
 import { isDemoEmail, DEMO_TAILOR_CATALOGS, DEMO_TAILOR_DESIGNS } from '@/utils/demo-account';
+import type { Catalog, Design } from '@/types/domain';
 
 const router = useRouter();
 const auth = useAuthStore();
+const ui = useUiStore();
+const local = useTailorListingsLocal();
 const tab = ref<'catalogs' | 'designs'>('catalogs');
 const showCreate = ref(false);
 
@@ -38,19 +43,76 @@ const { data: catalogsRes, loading: loadingCatalogs } = useRequest(
 // the seeded lists.
 const isDemo = computed(() => isDemoEmail(auth.authUser?.email));
 
-const myDesigns = computed(() =>
+const allDesigns = computed(() =>
   isDemo.value ? DEMO_TAILOR_DESIGNS : (designsRes.value?.data ?? []),
 );
-const myCatalogs = computed(() =>
+const allCatalogs = computed(() =>
   isDemo.value ? DEMO_TAILOR_CATALOGS : (catalogsRes.value?.data ?? []),
 );
 const loading = computed(() => !isDemo.value && (loadingDesigns.value || loadingCatalogs.value));
+
+// Archive/delete are frontend-local (no backend endpoints yet — see
+// stores/tailor-listings-local). Live lists drive every count; archived
+// items keep a dimmed group at the bottom of their tab so nothing is
+// trapped out of reach.
+const myCatalogs = computed(() =>
+  allCatalogs.value.filter(
+    (c) => !local.isDeleted('catalog', c.id) && !local.isArchived('catalog', c.id),
+  ),
+);
+const archivedCatalogs = computed(() =>
+  allCatalogs.value.filter(
+    (c) => !local.isDeleted('catalog', c.id) && local.isArchived('catalog', c.id),
+  ),
+);
+const myDesigns = computed(() =>
+  allDesigns.value.filter(
+    (d) => !local.isDeleted('design', d.id) && !local.isArchived('design', d.id),
+  ),
+);
+const archivedDesigns = computed(() =>
+  allDesigns.value.filter(
+    (d) => !local.isDeleted('design', d.id) && local.isArchived('design', d.id),
+  ),
+);
 
 function goCreate(kind: 'catalog' | 'design') {
   showCreate.value = false;
   void router.push(
     kind === 'catalog' ? '/tailor/listings/catalogs/new' : '/tailor/listings/designs/new',
   );
+}
+
+// Tap-through is the read path; management actions live in each card's ⋯ menu.
+function openCatalog(c: Catalog) {
+  void router.push(`/tailor/listings/catalogs/${c.id}`);
+}
+function openDesign(d: Design) {
+  void router.push(`/tailor/listings/designs/${d.id}`);
+}
+function editItem(kind: ListingKind, id: string) {
+  void router.push(
+    kind === 'catalog'
+      ? `/tailor/listings/catalogs/${id}/edit`
+      : `/tailor/listings/designs/${id}/edit`,
+  );
+}
+function archiveItem(kind: ListingKind, id: string) {
+  local.archive(kind, id);
+  ui.toast(kind === 'catalog' ? 'Catalog archived' : 'Design archived', 'success');
+}
+function unarchiveItem(kind: ListingKind, id: string) {
+  local.unarchive(kind, id);
+  ui.toast(kind === 'catalog' ? 'Catalog restored' : 'Design restored', 'success');
+}
+
+const pendingDelete = ref<{ kind: ListingKind; id: string; name: string } | null>(null);
+function confirmDelete() {
+  const p = pendingDelete.value;
+  if (!p) return;
+  local.remove(p.kind, p.id);
+  pendingDelete.value = null;
+  ui.toast(p.kind === 'catalog' ? 'Catalog deleted' : 'Design deleted', 'success');
 }
 
 const TABS = [
@@ -137,7 +199,10 @@ const TABS = [
 
   <!-- ═══ Catalogs ═══ -->
   <section v-else-if="tab === 'catalogs'" class="px-5 pt-4 pb-8">
-    <div v-if="!myCatalogs.length" class="flex flex-col items-center text-center py-12">
+    <div
+      v-if="!myCatalogs.length && !archivedCatalogs.length"
+      class="flex flex-col items-center text-center py-12"
+    >
       <div class="w-16 h-16 rounded-[20px] bg-tui-panel grid place-items-center text-tui-mute">
         <TIcon name="grid" :size="28" />
       </div>
@@ -151,19 +216,43 @@ const TABS = [
         Create a catalog
       </button>
     </div>
-    <div v-else class="space-y-3">
-      <TailorCatalogCard
-        v-for="c in myCatalogs"
-        :key="c.id"
-        :catalog="c"
-        @click="router.push(`/tailor/listings/catalogs/${c.id}/edit`)"
-      />
-    </div>
+    <template v-else>
+      <div class="space-y-3">
+        <TailorCatalogCard
+          v-for="c in myCatalogs"
+          :key="c.id"
+          :catalog="c"
+          @click="openCatalog(c)"
+          @edit="editItem('catalog', c.id)"
+          @archive="archiveItem('catalog', c.id)"
+          @delete="pendingDelete = { kind: 'catalog', id: c.id, name: c.name }"
+        />
+      </div>
+      <template v-if="archivedCatalogs.length">
+        <p class="tui-eyebrow pt-6 pb-3">Archived</p>
+        <div class="space-y-3">
+          <TailorCatalogCard
+            v-for="c in archivedCatalogs"
+            :key="c.id"
+            :catalog="c"
+            archived
+            class="opacity-60"
+            @click="openCatalog(c)"
+            @edit="editItem('catalog', c.id)"
+            @unarchive="unarchiveItem('catalog', c.id)"
+            @delete="pendingDelete = { kind: 'catalog', id: c.id, name: c.name }"
+          />
+        </div>
+      </template>
+    </template>
   </section>
 
   <!-- ═══ Designs ═══ -->
   <section v-else class="px-5 pt-4 pb-8">
-    <div v-if="!myDesigns.length" class="flex flex-col items-center text-center py-12">
+    <div
+      v-if="!myDesigns.length && !archivedDesigns.length"
+      class="flex flex-col items-center text-center py-12"
+    >
       <div class="w-16 h-16 rounded-[20px] bg-tui-panel grid place-items-center text-tui-mute">
         <TIcon name="hanger" :size="28" />
       </div>
@@ -179,14 +268,25 @@ const TABS = [
         Add a design
       </button>
     </div>
-    <div v-else class="grid grid-cols-2 gap-4">
-      <TailorDesignTile
-        v-for="d in myDesigns"
-        :key="d.id"
-        :design="d"
-        @click="router.push(`/tailor/listings/designs/${d.id}/edit`)"
-      />
-    </div>
+    <template v-else>
+      <!-- Tiles are action-free: design management (edit/archive/delete)
+           lives on the design detail page's ⋯ menu. -->
+      <div class="grid grid-cols-2 gap-4">
+        <TailorDesignTile v-for="d in myDesigns" :key="d.id" :design="d" @click="openDesign(d)" />
+      </div>
+      <template v-if="archivedDesigns.length">
+        <p class="tui-eyebrow pt-6 pb-3">Archived</p>
+        <div class="grid grid-cols-2 gap-4">
+          <TailorDesignTile
+            v-for="d in archivedDesigns"
+            :key="d.id"
+            :design="d"
+            class="opacity-60"
+            @click="openDesign(d)"
+          />
+        </div>
+      </template>
+    </template>
   </section>
 
   <!-- ═══ Create sheet ═══ -->
@@ -223,6 +323,27 @@ const TABS = [
           <span class="tui-cap block">Add a piece to one of your catalogs</span>
         </span>
         <TIcon name="chevron-right" :size="16" class="text-tui-mute shrink-0" />
+      </button>
+    </div>
+  </TailorSheet>
+
+  <!-- ═══ Delete confirm ═══ -->
+  <TailorSheet
+    :model-value="!!pendingDelete"
+    :title="`Delete ${pendingDelete?.name ?? ''}?`"
+    sub="This permanently removes it from your shop window."
+    @update:model-value="pendingDelete = null"
+  >
+    <div class="flex gap-3">
+      <button
+        type="button"
+        class="tui-btn tui-btn-secondary tui-btn-lg flex-1"
+        @click="pendingDelete = null"
+      >
+        Cancel
+      </button>
+      <button type="button" class="tui-btn tui-btn-danger tui-btn-lg flex-1" @click="confirmDelete">
+        Delete
       </button>
     </div>
   </TailorSheet>

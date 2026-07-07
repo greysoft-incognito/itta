@@ -5,7 +5,10 @@ import { formatNaira } from '@/utils/format';
 import type { Design } from '@/types/domain';
 
 // Grid tile for the tailor's own designs — image-led (the work sells
-// itself), title + price below, premium flag as an accent chip overlay.
+// itself), title + price below, premium flag in the caption row (never
+// over the imagery). Deliberately action-free: tapping the tile is the
+// read path (design detail), and ALL management actions (edit / archive /
+// delete) live in the detail page's ⋯ menu.
 interface Props {
   design: Design;
 }
@@ -26,13 +29,13 @@ const src = computed(
         loading="lazy"
         class="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
       />
-      <span v-if="design.isPremium" class="tui-chip tui-chip-accent absolute top-2 left-2">
-        Premium
-      </span>
     </div>
     <figcaption class="mt-2">
       <div class="text-sm leading-5 font-semibold text-tui-ink truncate">{{ design.title }}</div>
-      <div class="tui-cap tabular-nums">{{ formatNaira(design.price) }}</div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="tui-cap tabular-nums">{{ formatNaira(design.price) }}</span>
+        <span v-if="design.isPremium" class="tui-chip tui-chip-accent shrink-0">Premium</span>
+      </div>
     </figcaption>
   </figure>
 </template>

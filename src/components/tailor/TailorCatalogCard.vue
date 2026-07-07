@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { designImage } from '@/utils/images';
+import TailorListingMenu from '@/components/tailor/TailorListingMenu.vue';
 import type { Catalog } from '@/types/domain';
 
 // Mosaic listing card for the tailor's own catalogs — a 3×3 collage grid:
@@ -8,10 +9,16 @@ import type { Catalog } from '@/types/domain';
 // two right columns of the top row, and four square previews fill the
 // remaining 2×2. Premium catalogs keep the honest blur/fade gate on the
 // later previews (it communicates gated content without hiding the card).
+// The ⋯ menu carries the management actions; tapping the card itself is
+// the read path (catalog detail).
 interface Props {
   catalog: Catalog;
+  /** Renders the menu's Unarchive state (archived section of the list). */
+  archived?: boolean;
 }
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { archived: false });
+
+defineEmits<{ edit: []; archive: []; unarchive: []; delete: [] }>();
 
 // previewSwatches may be uploaded image URLs (the cover + previews the
 // tailor set) or legacy gradient CSS strings; only the former are images.
@@ -57,24 +64,37 @@ const moreCount = computed(() => Math.max(0, props.catalog.designCount - 4));
         />
       </div>
 
-      <!-- Title block — merged top row of the two right columns -->
-      <div class="col-span-2 min-w-0 flex flex-col justify-center">
-        <div class="text-sm leading-5 font-semibold text-tui-ink truncate">
-          {{ catalog.name }}
+      <!-- Title block — merged top row of the two right columns. The ⋯
+           button optically centers on the TITLE LINE (not the two-line
+           block): items-start + a -6px pull so the 32px button's midpoint
+           meets the 20px title line's midpoint. -->
+      <div class="col-span-2 min-w-0 flex items-start gap-1">
+        <div class="min-w-0 flex-1">
+          <div class="text-sm leading-5 font-semibold text-tui-ink truncate">
+            {{ catalog.name }}
+          </div>
+          <div class="flex items-center gap-2 mt-1">
+            <span
+              :class="[
+                'tui-chip',
+                catalog.visibility === 'premium' ? 'tui-chip-accent' : 'tui-chip-neutral',
+              ]"
+            >
+              {{ catalog.visibility === 'premium' ? 'Premium' : 'Public' }}
+            </span>
+            <span class="tui-cap tabular-nums">
+              {{ catalog.designCount }} design{{ catalog.designCount === 1 ? '' : 's' }}
+            </span>
+          </div>
         </div>
-        <div class="flex items-center gap-2 mt-1">
-          <span
-            :class="[
-              'tui-chip',
-              catalog.visibility === 'premium' ? 'tui-chip-accent' : 'tui-chip-neutral',
-            ]"
-          >
-            {{ catalog.visibility === 'premium' ? 'Premium' : 'Public' }}
-          </span>
-          <span class="tui-cap tabular-nums">
-            {{ catalog.designCount }} design{{ catalog.designCount === 1 ? '' : 's' }}
-          </span>
-        </div>
+        <TailorListingMenu
+          class="shrink-0 -mt-1.5"
+          :archived="archived"
+          @edit="$emit('edit')"
+          @archive="$emit('archive')"
+          @unarchive="$emit('unarchive')"
+          @delete="$emit('delete')"
+        />
       </div>
 
       <!-- 2×2 square previews -->

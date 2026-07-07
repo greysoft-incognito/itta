@@ -53,6 +53,13 @@ export function formatTimeAgo(iso: string): string {
   return new Date(iso).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' });
 }
 
+/** Compact engagement count for stat rows: 986 → "986", 12400 → "12.4k". */
+export function formatCount(n: number): string {
+  return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
+    .format(Number(n ?? 0))
+    .toLowerCase();
+}
+
 export function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return '?';
