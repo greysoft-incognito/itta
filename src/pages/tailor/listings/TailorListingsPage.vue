@@ -11,6 +11,7 @@ import TailorDesignTile from '@/components/tailor/TailorDesignTile.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
+import { isDemoEmail, DEMO_TAILOR_CATALOGS, DEMO_TAILOR_DESIGNS } from '@/utils/demo-account';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -31,9 +32,18 @@ const { data: catalogsRes, loading: loadingCatalogs } = useRequest(
   { immediate: !!auth.authUser },
 );
 
-const myDesigns = computed(() => designsRes.value?.data ?? []);
-const myCatalogs = computed(() => catalogsRes.value?.data ?? []);
-const loading = computed(() => loadingDesigns.value || loadingCatalogs.value);
+// DEMO-ONLY: seed the shop window for the screenshot account (see
+// utils/demo-account). Loading is forced false so skeletons never cover
+// the seeded lists.
+const isDemo = computed(() => isDemoEmail(auth.authUser?.email));
+
+const myDesigns = computed(() =>
+  isDemo.value ? DEMO_TAILOR_DESIGNS : (designsRes.value?.data ?? []),
+);
+const myCatalogs = computed(() =>
+  isDemo.value ? DEMO_TAILOR_CATALOGS : (catalogsRes.value?.data ?? []),
+);
+const loading = computed(() => !isDemo.value && (loadingDesigns.value || loadingCatalogs.value));
 
 function goCreate(kind: 'catalog' | 'design') {
   showCreate.value = false;

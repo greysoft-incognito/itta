@@ -11,6 +11,8 @@ import TIcon from '@/components/tailor/icons/TIcon.vue';
 import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
 import TailorMilestoneBar from '@/components/tailor/TailorMilestoneBar.vue';
 import { ordersApi } from '@/services/api/orders';
+import { useAuthStore } from '@/stores/auth';
+import { isDemoEmail, DEMO_TAILOR_ORDERS } from '@/utils/demo-account';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { designImageFor } from '@/utils/images';
@@ -25,7 +27,11 @@ const { data: res, loading } = useRequest(() => ordersApi.list({ perPage: 50 }),
   immediate: true,
 });
 
-const orders = computed(() => res.value?.data ?? []);
+// DEMO-ONLY: seed the order book for the screenshot account (see utils/demo-account).
+const auth = useAuthStore();
+const isDemo = computed(() => isDemoEmail(auth.authUser?.email));
+
+const orders = computed(() => (isDemo.value ? DEMO_TAILOR_ORDERS : (res.value?.data ?? [])));
 
 const counts = computed(() => ({
   active: orders.value.filter((o) => o.status === 'active').length,

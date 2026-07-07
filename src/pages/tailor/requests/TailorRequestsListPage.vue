@@ -7,6 +7,8 @@ import TIcon from '@/components/tailor/icons/TIcon.vue';
 import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
 import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
 import { useRequest } from '@/services/alova';
+import { useAuthStore } from '@/stores/auth';
+import { isDemoEmail, DEMO_TAILOR_INBOX } from '@/utils/demo-account';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 
 type TabKey = 'all' | 'new' | 'replied' | 'accepted';
@@ -19,7 +21,11 @@ const { data: res, loading } = useRequest(() => tailorInboxApi.list({ perPage: 5
   immediate: true,
 });
 
-const items = computed(() => res.value?.data ?? []);
+// DEMO-ONLY: seed the inbox for the screenshot account (see utils/demo-account).
+const auth = useAuthStore();
+const isDemo = computed(() => isDemoEmail(auth.authUser?.email));
+
+const items = computed(() => (isDemo.value ? DEMO_TAILOR_INBOX : (res.value?.data ?? [])));
 
 const byTab = computed(() => {
   if (tab.value === 'all') return items.value;

@@ -8,12 +8,15 @@
 // email, so real users never touch any of it.
 //
 // To remove the demo entirely: delete this file and its call sites
-// (session.ts, TailorHomePage.vue, HomePage.vue, ClientProfilePage.vue).
+// (session.ts, TailorHomePage.vue, HomePage.vue, ClientProfilePage.vue,
+// TailorRequestsListPage.vue, TailorJobsListPage.vue, TailorListingsPage.vue).
 // Mirrors the throwaway pattern of utils/demo-visuals.ts.
 // ─────────────────────────────────────────────────────────────────────────
 
 import type {
+  Catalog,
   Client,
+  Design,
   FashionId,
   Milestone,
   Order,
@@ -53,13 +56,55 @@ const FEMALE_TAILOR_AVATARS = [tailorAvatar2, tailorAvatar4];
 // Common Nigerian feminine first names. Combined with the -at/-atu ending
 // (Aminat, Sekinat, Rukayat, Saratu…), which is reliably feminine.
 const FEMALE_FIRST_NAMES = new Set([
-  'amina', 'aminat', 'aisha', 'aishah', 'fatima', 'fatimah', 'zainab', 'hauwa',
-  'halima', 'maryam', 'mariam', 'hadiza', 'rukayya', 'rukayat', 'habibat',
-  'khadija', 'khadijah', 'zulaihat', 'rabiat', 'bilkisu', 'jamila', 'saratu',
-  'hafsat', 'hafsatu', 'ramatu', 'maimuna', 'nafisat', 'sherifat', 'basirat',
-  'sekinat', 'safiya', 'zahra', 'laila', 'rahma', 'balkisu', 'kaltum',
-  'ngozi', 'chioma', 'adaeze', 'amaka', 'ifeoma', 'nneka', 'folake', 'yetunde',
-  'funke', 'bukola', 'blessing', 'grace', 'joy',
+  'amina',
+  'aminat',
+  'aisha',
+  'aishah',
+  'fatima',
+  'fatimah',
+  'zainab',
+  'hauwa',
+  'halima',
+  'maryam',
+  'mariam',
+  'hadiza',
+  'rukayya',
+  'rukayat',
+  'habibat',
+  'khadija',
+  'khadijah',
+  'zulaihat',
+  'rabiat',
+  'bilkisu',
+  'jamila',
+  'saratu',
+  'hafsat',
+  'hafsatu',
+  'ramatu',
+  'maimuna',
+  'nafisat',
+  'sherifat',
+  'basirat',
+  'sekinat',
+  'safiya',
+  'zahra',
+  'laila',
+  'rahma',
+  'balkisu',
+  'kaltum',
+  'ngozi',
+  'chioma',
+  'adaeze',
+  'amaka',
+  'ifeoma',
+  'nneka',
+  'folake',
+  'yetunde',
+  'funke',
+  'bukola',
+  'blessing',
+  'grace',
+  'joy',
 ]);
 
 function isFemaleName(name?: string): boolean {
@@ -162,6 +207,30 @@ export const DEMO_TAILOR_JOBS: Order[] = [
   job(5, 'Beaded wedding gown', 210000, 'request-accepted', 1),
 ];
 
+// Finished work for the jobs page's Completed tab. Also feeds the hero's
+// "earned" line (sum = ₦707,000). Ids offset by 20 to avoid clashing with
+// the active demo-job ids above.
+function doneJob(i: number, title: string, price: number, startedDaysAgo: number): Order {
+  return {
+    ...job(i + 20, title, price, 'review-rating', startedDaysAgo),
+    status: 'completed',
+    reviewed: true,
+  };
+}
+
+const DEMO_TAILOR_COMPLETED: Order[] = [
+  doneJob(1, 'Aso-ebi group order (4 pcs)', 240000, 15),
+  doneJob(2, 'White wedding suit', 150000, 24),
+  doneJob(3, 'Corporate shift dresses (2)', 90000, 32),
+  doneJob(4, 'Lace iro and buba', 76000, 41),
+  doneJob(5, 'Velvet boubou', 68000, 55),
+  doneJob(6, 'Isiagu ceremonial top', 45000, 70),
+  doneJob(7, 'Adire lounge set', 38000, 88),
+];
+
+/** Full order book for the tailor jobs page (active + completed tabs). */
+export const DEMO_TAILOR_ORDERS: Order[] = [...DEMO_TAILOR_JOBS, ...DEMO_TAILOR_COMPLETED];
+
 /** New requests for the tailor inbox (count = 3, cards render the first 2). */
 export const DEMO_TAILOR_REQUESTS: TailorInboxItem[] = [
   {
@@ -211,6 +280,253 @@ export const DEMO_TAILOR_REQUESTS: TailorInboxItem[] = [
   },
 ];
 
+// Non-new inbox items so every tab on the requests page has content. The
+// three NEW requests above stay the single source for the home rail, so the
+// "new" counts always agree between the dashboard and the requests page.
+const DEMO_TAILOR_INBOX_EXTRA: TailorInboxItem[] = [
+  {
+    id: 'demo-inbox-4',
+    fashionId: 'ITT-P-704' as FashionId,
+    clientId: 'demo-c4',
+    clientName: 'Chiamaka Eze',
+    clientInitials: 'CE',
+    designSummary: 'Corset-back ankara ballgown for a traditional wedding after-party.',
+    fabricHandling: 'market-purchase',
+    budget: 55000,
+    desiredDeliveryDays: 21,
+    measurementProfileLabel: 'My measurements',
+    measurementCompletion: 100,
+    status: 'replied',
+    replyMessage: 'Lovely brief — can you share a photo of the corset shape you have in mind?',
+    createdAt: iso(2),
+  },
+  {
+    id: 'demo-inbox-5',
+    fashionId: 'ITT-P-705' as FashionId,
+    clientId: 'demo-c5',
+    clientName: 'Ibrahim Musa',
+    clientInitials: 'IM',
+    designSummary: 'Plain white kaftan with a stiff collar, plus matching cap.',
+    fabricHandling: 'tailor-sources',
+    budget: 72000,
+    desiredDeliveryDays: 12,
+    measurementProfileLabel: 'My measurements',
+    measurementCompletion: 95,
+    status: 'replied',
+    replyMessage: 'I source a lovely Swiss voile for this — confirming the collar height with you.',
+    createdAt: iso(3.5),
+  },
+  {
+    id: 'demo-inbox-6',
+    fashionId: 'ITT-P-706' as FashionId,
+    clientId: 'demo-c6',
+    clientName: 'Adaeze Nwosu',
+    clientInitials: 'AN',
+    designSummary: 'Emerald agbada set with tonal embroidery for a chieftaincy ceremony.',
+    fabricHandling: 'own-fabric',
+    budget: 85000,
+    desiredDeliveryDays: 14,
+    measurementProfileLabel: 'My measurements',
+    measurementCompletion: 100,
+    status: 'accepted',
+    orderId: 'demo-job-1',
+    createdAt: iso(6),
+  },
+  {
+    id: 'demo-inbox-7',
+    fashionId: 'ITT-P-707' as FashionId,
+    clientId: 'demo-c7',
+    clientName: 'Folake Adeyemi',
+    clientInitials: 'FA',
+    designSummary: 'Ankara midi dress with puff sleeves for an office party.',
+    fabricHandling: 'market-purchase',
+    budget: 42000,
+    desiredDeliveryDays: 10,
+    measurementProfileLabel: 'My measurements',
+    measurementCompletion: 100,
+    status: 'accepted',
+    orderId: 'demo-job-2',
+    createdAt: iso(8),
+  },
+  {
+    id: 'demo-inbox-8',
+    fashionId: 'ITT-P-708' as FashionId,
+    clientId: 'demo-c8',
+    clientName: 'Emeka Obi',
+    clientInitials: 'EO',
+    designSummary: 'Full leather biker jacket with quilted shoulder panels.',
+    fabricHandling: 'tailor-sources',
+    budget: 25000,
+    desiredDeliveryDays: 5,
+    measurementProfileLabel: 'My measurements',
+    measurementCompletion: 60,
+    status: 'declined',
+    createdAt: iso(11),
+  },
+];
+
+/** Full inbox for the tailor requests page (all four status tabs populated). */
+export const DEMO_TAILOR_INBOX: TailorInboxItem[] = [
+  ...DEMO_TAILOR_REQUESTS,
+  ...DEMO_TAILOR_INBOX_EXTRA,
+];
+
+// ── Tailor listings (shop window: 3 catalogs, 12 designs — counts add up) ──
+const DEMO_PROVIDER = { providerId: 'demo-tailor', providerName: DEMO_NAME };
+
+export const DEMO_TAILOR_CATALOGS: Catalog[] = [
+  {
+    id: 'demo-cat-1',
+    fashionId: 'ITT-C-101' as FashionId,
+    providerId: DEMO_PROVIDER.providerId,
+    name: 'Aso-ebi Collection',
+    visibility: 'premium',
+    designCount: 5,
+    previewSwatches: [
+      'linear-gradient(135deg, #6d28d9, #4f46e5)',
+      'linear-gradient(135deg, #b45309, #7c2d12)',
+      'linear-gradient(135deg, #0f766e, #134e4a)',
+    ],
+  },
+  {
+    id: 'demo-cat-2',
+    fashionId: 'ITT-C-102' as FashionId,
+    providerId: DEMO_PROVIDER.providerId,
+    name: 'Owambe Classics',
+    visibility: 'public',
+    designCount: 4,
+    previewSwatches: [
+      'linear-gradient(135deg, #be185d, #831843)',
+      'linear-gradient(135deg, #b45309, #92400e)',
+      'linear-gradient(135deg, #1d4ed8, #1e3a8a)',
+    ],
+  },
+  {
+    id: 'demo-cat-3',
+    fashionId: 'ITT-C-103' as FashionId,
+    providerId: DEMO_PROVIDER.providerId,
+    name: 'Everyday Senator',
+    visibility: 'public',
+    designCount: 3,
+    previewSwatches: [
+      'linear-gradient(135deg, #334155, #0f172a)',
+      'linear-gradient(135deg, #57534e, #292524)',
+      'linear-gradient(135deg, #365314, #1a2e05)',
+    ],
+  },
+];
+
+function design(
+  i: number,
+  catalogId: string,
+  title: string,
+  price: number,
+  swatch: string,
+  isPremium = false,
+): Design {
+  return {
+    id: `demo-des-${i}`,
+    fashionId: `ITT-D-20${i}` as FashionId,
+    catalogId,
+    ...DEMO_PROVIDER,
+    title,
+    price,
+    swatch,
+    isPremium,
+  };
+}
+
+/** 12 designs, split 5/4/3 across the catalogs so every count agrees. */
+export const DEMO_TAILOR_DESIGNS: Design[] = [
+  design(
+    1,
+    'demo-cat-1',
+    'Royal aso-oke agbada',
+    95000,
+    'linear-gradient(135deg, #6d28d9, #4f46e5)',
+    true,
+  ),
+  design(
+    2,
+    'demo-cat-1',
+    'Coral bead lace gown',
+    88000,
+    'linear-gradient(135deg, #be185d, #9d174d)',
+    true,
+  ),
+  design(
+    3,
+    'demo-cat-1',
+    'Gele & wrapper set',
+    64000,
+    'linear-gradient(135deg, #b45309, #7c2d12)',
+    true,
+  ),
+  design(
+    4,
+    'demo-cat-1',
+    'Groom aso-ebi kaftan',
+    78000,
+    'linear-gradient(135deg, #0f766e, #134e4a)',
+  ),
+  design(
+    5,
+    'demo-cat-1',
+    'Cape-sleeve mermaid gown',
+    92000,
+    'linear-gradient(135deg, #7e22ce, #581c87)',
+  ),
+  design(
+    6,
+    'demo-cat-2',
+    'Off-shoulder owambe dress',
+    58000,
+    'linear-gradient(135deg, #db2777, #be185d)',
+  ),
+  design(
+    7,
+    'demo-cat-2',
+    'Velvet boubou deluxe',
+    66000,
+    'linear-gradient(135deg, #9f1239, #4c0519)',
+  ),
+  design(
+    8,
+    'demo-cat-2',
+    'Ankara peplum two-piece',
+    47000,
+    'linear-gradient(135deg, #ea580c, #9a3412)',
+  ),
+  design(
+    9,
+    'demo-cat-2',
+    'Isiagu party edition',
+    52000,
+    'linear-gradient(135deg, #b91c1c, #7f1d1d)',
+  ),
+  design(
+    10,
+    'demo-cat-3',
+    'Classic navy senator',
+    38000,
+    'linear-gradient(135deg, #1e3a8a, #172554)',
+  ),
+  design(
+    11,
+    'demo-cat-3',
+    'Charcoal senator slim-cut',
+    40000,
+    'linear-gradient(135deg, #334155, #0f172a)',
+  ),
+  design(
+    12,
+    'demo-cat-3',
+    'Stone-grey weekend senator',
+    35000,
+    'linear-gradient(135deg, #57534e, #292524)',
+  ),
+];
+
 // ── Client order counts (drives the status strip: 3 active, 2 to-review,
 //    0 disputed, 12 completed). These aren't rendered as cards, only counted. ─
 function clientOrder(id: string, status: Order['status'], reviewed: boolean): Order {
@@ -239,7 +555,6 @@ export const DEMO_CLIENT_ORDERS: Order[] = [
 ];
 
 /** Stub client posts — only the count is read on the profile page. */
-export const DEMO_CLIENT_POSTS = Array.from(
-  { length: DEMO_CLIENT.postCount },
-  (_, i) => ({ id: `demo-post-${i}` }),
-) as unknown as SewPost[];
+export const DEMO_CLIENT_POSTS = Array.from({ length: DEMO_CLIENT.postCount }, (_, i) => ({
+  id: `demo-post-${i}`,
+})) as unknown as SewPost[];
