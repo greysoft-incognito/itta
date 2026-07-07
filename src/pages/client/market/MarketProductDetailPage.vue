@@ -213,7 +213,7 @@ function confirmShip() {
     <!-- Sticky header, back left, search + share right. Fades to solid white. -->
     <header
       class="sticky top-0 inset-x-0 z-30 px-5 pb-2 flex items-center justify-between gap-2 transition-colors duration-150"
-      :class="dark ? 'text-navy-1' : 'text-white'"
+      :class="dark ? 'text-cui-ink' : 'text-white'"
       :style="headerStyle"
     >
       <BackButton :tone="dark ? 'light' : 'chip'" fallback="/marketplace" />
@@ -223,8 +223,8 @@ function confirmShip() {
           :class="[
             'w-9 h-9 rounded-full grid place-items-center transition-colors',
             dark
-              ? 'bg-warm hover:bg-gold-light text-navy-1'
-              : 'bg-white/85 backdrop-blur-md shadow-card hover:bg-white text-navy-1',
+              ? 'bg-cui-panel hover:bg-cui-line/60 text-cui-ink'
+              : 'bg-white/85 backdrop-blur-md shadow-card hover:bg-white text-cui-ink',
           ]"
           aria-label="Search"
         >
@@ -253,48 +253,48 @@ function confirmShip() {
     <section class="px-5 pt-5 pb-4 bg-white">
       <div class="flex flex-wrap items-center gap-1.5 mb-2">
         <span
-          class="text-[9px] font-bold tracking-wider uppercase bg-navy-1 text-white px-2 py-0.5 rounded-md"
+          class="text-[10px] leading-4 font-medium tracking-wide uppercase bg-cui-ink text-white px-2 py-0.5 rounded-md"
         >
           {{ kindLabel }}
         </span>
         <span
-          class="text-[9px] font-bold tracking-wider uppercase bg-warm text-ink-2 px-2 py-0.5 rounded-md"
+          class="text-[10px] leading-4 font-medium tracking-wide uppercase bg-cui-panel text-cui-body px-2 py-0.5 rounded-md"
         >
           {{ product.category }}
         </span>
       </div>
-      <h2 class="text-[15px] font-medium text-ink-1 leading-snug">
+      <h2 class="text-[15px] font-medium text-cui-ink leading-snug">
         {{ product.name }}
       </h2>
-      <div class="mt-1.5 text-[11px] text-ink-3 flex items-center gap-1.5">
+      <div class="mt-1.5 text-xs text-cui-mute flex items-center gap-1.5">
         <button
           type="button"
-          class="inline-flex items-center gap-1 font-bold text-navy-4 hover:text-navy-1 tabular-nums"
+          class="inline-flex items-center gap-1 font-semibold text-cui-accent hover:text-cui-accent-deep tabular-nums"
           @click="copyId"
         >
           {{ product.fashionId }}
-          <IconCopy :size="11" class="text-navy-4" />
+          <IconCopy :size="11" class="text-cui-accent" />
         </button>
         <span v-if="product.soldCount">
-          · <span class="font-bold text-ink-1">{{ product.soldCount.toLocaleString() }}</span> sold
+          · <span class="font-bold text-cui-ink">{{ product.soldCount.toLocaleString() }}</span> sold
         </span>
       </div>
       <div class="mt-3 flex items-baseline gap-1.5">
-        <span class="text-xl font-bold text-navy-1 tabular-nums">
+        <span class="text-xl font-bold text-cui-ink tabular-nums">
           {{ formatNaira(product.price) }}
         </span>
-        <span v-if="product.kind === 'fabric' && product.unit" class="text-[11px] text-ink-3">
+        <span v-if="product.kind === 'fabric' && product.unit" class="text-xs text-cui-mute">
           per {{ product.unit }}
         </span>
       </div>
-      <div class="mt-1 text-[12px] text-ink-3">
-        by <span class="font-bold text-ink-1">{{ product.sellerName }}</span
+      <div class="mt-1 text-xs text-cui-mute">
+        by <span class="font-bold text-cui-ink">{{ product.sellerName }}</span
         ><template v-if="product.sellerLocation"> · {{ product.sellerLocation }}</template>
       </div>
     </section>
 
     <!-- Color / material variants -->
-    <section v-if="product.variants?.length" class="px-5 py-3 border-t border-line bg-white">
+    <section v-if="product.variants?.length" class="px-5 py-3 border-t border-cui-line bg-white">
       <VariantPicker
         v-model="chosenVariant"
         :variants="product.variants"
@@ -303,10 +303,10 @@ function confirmShip() {
     </section>
 
     <!-- Size (ready-made) -->
-    <section v-if="needsSize" class="px-5 py-4 border-t border-line bg-white">
+    <section v-if="needsSize" class="px-5 py-4 border-t border-cui-line bg-white">
       <div class="flex items-center justify-between mb-2.5">
-        <span class="text-xs font-bold text-ink-2">
-          Size <span class="text-ink-3 font-medium">· {{ chosenSize ?? 'Pick one' }}</span>
+        <span class="text-xs font-medium text-cui-body">
+          Size <span class="text-cui-mute font-medium">· {{ chosenSize ?? 'Pick one' }}</span>
         </span>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -315,10 +315,10 @@ function confirmShip() {
           :key="s"
           type="button"
           :class="[
-            'min-w-[44px] px-3 py-2 rounded-btn text-sm font-bold border-[1.5px] transition-colors tap-press',
+            'min-w-[44px] px-3 py-2 rounded-btn text-sm font-bold border transition-colors tap-press',
             chosenSize === s
-              ? 'bg-navy-1 text-white border-navy-1'
-              : 'bg-white text-ink-2 border-line hover:border-gold',
+              ? 'bg-cui-accent text-white border-cui-accent'
+              : 'bg-white text-cui-body border-cui-line hover:border-cui-accent',
           ]"
           @click="chosenSize = s"
         >
@@ -328,23 +328,23 @@ function confirmShip() {
     </section>
 
     <!-- Quantity + total -->
-    <section class="px-5 py-4 border-t border-line bg-white">
+    <section class="px-5 py-4 border-t border-cui-line bg-white">
       <div class="flex items-center justify-between mb-3">
-        <div class="text-xs font-bold text-ink-2 capitalize">Quantity ({{ quantityLabel }})</div>
+        <div class="text-xs font-medium text-cui-body capitalize">Quantity ({{ quantityLabel }})</div>
         <div class="flex items-center gap-3">
           <button
             type="button"
-            class="w-9 h-9 rounded-full bg-warm grid place-items-center"
+            class="w-9 h-9 rounded-full bg-cui-panel grid place-items-center"
             @click="dec"
           >
-            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-navy-1 fill-none" stroke-width="2.5">
+            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-cui-ink fill-none" stroke-width="2.5">
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
           </button>
           <span class="font-bold text-lg w-6 text-center tabular-nums">{{ quantity }}</span>
           <button
             type="button"
-            class="w-9 h-9 rounded-full bg-navy-1 grid place-items-center"
+            class="w-9 h-9 rounded-full bg-cui-accent grid place-items-center"
             @click="inc"
           >
             <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-white fill-none" stroke-width="2.5">
@@ -354,17 +354,17 @@ function confirmShip() {
           </button>
         </div>
       </div>
-      <div class="flex items-center justify-between p-4 bg-warm rounded-card">
-        <span class="text-xs font-bold text-ink-2">TOTAL</span>
-        <span class="text-xl font-bold text-navy-1 tabular-nums">{{ formatNaira(total) }}</span>
+      <div class="flex items-center justify-between p-4 bg-cui-panel rounded-card">
+        <span class="text-xs font-medium text-cui-body">TOTAL</span>
+        <span class="text-xl font-bold text-cui-ink tabular-nums">{{ formatNaira(total) }}</span>
       </div>
     </section>
 
     <!-- About -->
-    <section class="px-5 py-5 border-t border-line bg-white">
-      <h3 class="text-xs font-bold text-ink-3 tracking-wider mb-2">ABOUT</h3>
-      <p class="text-sm text-ink-2 leading-relaxed">
-        From <strong class="text-ink-1">{{ product.sellerName }}</strong
+    <section class="px-5 py-5 border-t border-cui-line bg-white">
+      <h3 class="text-xs font-medium text-cui-mute tracking-wide mb-2">ABOUT</h3>
+      <p class="text-sm text-cui-body leading-relaxed">
+        From <strong class="text-cui-ink">{{ product.sellerName }}</strong
         ><template v-if="product.sellerLocation"> in {{ product.sellerLocation }}</template
         >.
         <template v-if="product.kind === 'fabric'"
@@ -391,7 +391,7 @@ function confirmShip() {
       <div class="flex items-center gap-2.5 justify-center w-full">
         <button
           type="button"
-          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border-[1.5px] border-line text-sm font-bold text-ink-1 transition-colors hover:border-navy-1 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border-[1.5px] border-cui-line text-sm font-bold text-cui-ink transition-colors hover:border-cui-accent disabled:opacity-50 disabled:cursor-not-allowed"
           :disabled="!canBuy"
           @click="addToCart"
         >
@@ -411,7 +411,7 @@ function confirmShip() {
         </button>
         <button
           type="button"
-          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border-[1.5px] border-navy-1 bg-navy-1 text-white text-sm font-bold transition-colors hover:bg-navy-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border-[1.5px] border-cui-accent bg-cui-accent text-white text-sm font-bold transition-colors hover:bg-cui-accent-deep disabled:opacity-50 disabled:cursor-not-allowed"
           :disabled="!canBuy"
           @click="buy"
         >
@@ -432,17 +432,17 @@ function confirmShip() {
           :key="f.id"
           type="button"
           :class="[
-            'flex items-center gap-3 p-3 rounded-card border-[1.5px] transition-colors text-left',
+            'flex items-center gap-3 p-3 rounded-card border transition-colors text-left',
             chosenTailorId === f.id
-              ? 'border-navy-1 bg-navy-1/[0.03]'
-              : 'border-line hover:border-gold',
+              ? 'border-cui-accent bg-cui-accent/5'
+              : 'border-cui-line hover:border-cui-accent',
           ]"
           @click="chosenTailorId = f.id"
         >
           <AppAvatar :src="f.avatarUrl" :name="f.name" size="sm" tone="warm" />
           <div class="flex-1 min-w-0">
-            <div class="text-sm font-bold text-ink-1 truncate">{{ f.name }}</div>
-            <div class="text-[11px] text-ink-3 truncate">{{ f.location }}</div>
+            <div class="text-sm font-bold text-cui-ink truncate">{{ f.name }}</div>
+            <div class="text-xs text-cui-mute truncate">{{ f.location }}</div>
           </div>
         </button>
       </div>

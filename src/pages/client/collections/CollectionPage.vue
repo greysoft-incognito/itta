@@ -43,10 +43,10 @@ const {
 // "Tag tone" colour for the hero chip. Mirrors HomeHeroCarousel.
 const tagToneClass = (tone: Collection['tagTone']) =>
   tone === 'coral'
-    ? 'bg-coral/90 text-white'
+    ? 'bg-cui-ink/85 text-white'
     : tone === 'teal'
-      ? 'bg-teal/90 text-white'
-      : 'bg-gold/90 text-navy-1';
+      ? 'bg-white/90 text-cui-ink'
+      : 'bg-cui-accent/90 text-white';
 
 // Live countdown caption when collection.expiresAt is set. Re-ticks every
 // second; "Ends in 12h 34m" until under an hour, then "Ends in 34m 12s".
@@ -222,7 +222,7 @@ watch(slug, () => {
     <!-- Hero block. Edge-to-edge image (or gradient), bottom-aligned text
          overlay. Mirrors HomeHeroCarousel's no-image fallback layout. -->
     <section
-      class="relative w-full aspect-[16/10] overflow-hidden bg-warm"
+      class="relative w-full aspect-[16/10] overflow-hidden bg-cui-panel"
       :style="!collection.heroImageUrl && collection.heroBg ? { background: collection.heroBg } : undefined"
     >
       <img
@@ -233,7 +233,7 @@ watch(slug, () => {
       />
       <!-- Bottom gradient + content -->
       <div
-        class="absolute inset-0 flex flex-col justify-end px-5 pb-5 text-white bg-gradient-to-b from-transparent from-[40%] to-navy-1/85"
+        class="absolute inset-0 flex flex-col justify-end px-5 pb-5 text-white bg-gradient-to-b from-transparent from-[40%] to-cui-ink/85"
       >
         <span
           v-if="collection.tagLabel"
@@ -255,7 +255,7 @@ watch(slug, () => {
         </p>
         <p
           v-if="countdown"
-          class="mt-2 text-[11px] font-semibold text-coral tracking-wide"
+          class="mt-2 text-xs font-medium text-white/90 tracking-wide"
         >
           {{ countdown }}
         </p>
@@ -264,7 +264,7 @@ watch(slug, () => {
 
     <!-- Curated items grid. 2 columns; tap → entity's detail page. -->
     <section id="collection-items" class="px-5 pt-5 bg-white">
-      <h2 class="text-sm font-bold text-ink-1 mb-3">
+      <h2 class="text-sm font-bold text-cui-ink mb-3">
         {{ collection.feed ? collection.title : 'In this collection' }}
       </h2>
 
@@ -275,7 +275,7 @@ watch(slug, () => {
         <article
           v-for="i in 6"
           :key="`coll-sk-${i}`"
-          class="bg-white border border-line rounded-[18px] overflow-hidden"
+          class="bg-white border border-cui-line rounded-[18px] overflow-hidden"
         >
           <AppSkeleton w="w-full" h="aspect-square" />
           <div class="px-3 py-2.5">
@@ -285,7 +285,7 @@ watch(slug, () => {
         </article>
       </div>
 
-      <div v-else-if="displayItems.length === 0" class="text-xs text-ink-3 py-6 text-center">
+      <div v-else-if="displayItems.length === 0" class="text-xs text-cui-mute py-6 text-center">
         Curation refreshing — check back soon.
       </div>
 
@@ -293,10 +293,10 @@ watch(slug, () => {
         <article
           v-for="item in displayItems"
           :key="item.id"
-          class="bg-white border border-line rounded-[18px] overflow-hidden cursor-pointer transition-all hover:border-gold hover:-translate-y-0.5"
+          class="bg-white border border-cui-line rounded-[18px] overflow-hidden cursor-pointer transition-all hover:border-cui-accent hover:-translate-y-0.5"
           @click="openItem(item)"
         >
-          <div class="relative aspect-square bg-warm overflow-hidden">
+          <div class="relative aspect-square bg-cui-panel overflow-hidden">
             <img
               v-if="item.preview?.imageUrl"
               :src="item.preview.imageUrl"
@@ -311,10 +311,10 @@ watch(slug, () => {
             />
           </div>
           <div class="px-3 py-2.5">
-            <div class="text-xs font-bold text-ink-1 truncate">
+            <div class="text-xs font-bold text-cui-ink truncate">
               {{ item.preview?.title ?? 'Untitled' }}
             </div>
-            <div v-if="item.preview?.price != null" class="text-xs font-bold text-navy-1 mt-1">
+            <div v-if="item.preview?.price != null" class="text-xs font-bold text-cui-ink mt-1">
               {{ formatNaira(item.preview.price, { compact: true }) }}
             </div>
           </div>
@@ -327,15 +327,15 @@ watch(slug, () => {
       v-if="relatedCollections.length"
       class="px-5 pt-6 bg-white"
     >
-      <h2 class="text-sm font-bold text-ink-1 mb-3">More collections</h2>
+      <h2 class="text-sm font-bold text-cui-ink mb-3">More collections</h2>
       <div class="flex gap-2.5 overflow-x-auto no-scrollbar -mx-5 px-5 pb-1">
         <RouterLink
           v-for="rel in relatedCollections"
           :key="rel.slug"
           :to="`/c/${rel.slug}`"
-          class="shrink-0 w-[160px] rounded-[16px] overflow-hidden border border-line hover:border-gold transition-colors"
+          class="shrink-0 w-[160px] rounded-[16px] overflow-hidden border border-cui-line hover:border-cui-accent transition-colors"
         >
-          <div class="relative aspect-[3/2] bg-warm">
+          <div class="relative aspect-[3/2] bg-cui-panel">
             <img
               v-if="rel.heroImageUrl"
               :src="rel.heroImageUrl"
@@ -350,8 +350,8 @@ watch(slug, () => {
             />
           </div>
           <div class="px-3 py-2">
-            <div class="text-xs font-bold text-ink-1 truncate">{{ rel.title }}</div>
-            <div v-if="rel.subtitle" class="text-[10px] text-ink-3 truncate mt-0.5">
+            <div class="text-xs font-bold text-cui-ink truncate">{{ rel.title }}</div>
+            <div v-if="rel.subtitle" class="text-xs text-cui-mute truncate mt-0.5">
               {{ rel.subtitle }}
             </div>
           </div>
@@ -383,13 +383,13 @@ watch(slug, () => {
   <!-- Not-found branch: slug doesn't exist locally and the backend 404'd. -->
   <main v-else class="min-h-screen grid place-items-center bg-white px-6">
     <div class="text-center max-w-xs">
-      <div class="text-base font-bold text-ink-1">Collection not found</div>
-      <p class="text-xs text-ink-3 mt-2">
+      <div class="text-base font-bold text-cui-ink">Collection not found</div>
+      <p class="text-xs text-cui-mute mt-2">
         This curation may have ended or the link is mistyped.
       </p>
       <button
         type="button"
-        class="mt-5 inline-flex px-5 py-2.5 rounded-full border border-line text-xs font-semibold text-ink-1 hover:border-ink-2"
+        class="mt-5 inline-flex px-5 py-2.5 rounded-full border border-cui-line text-xs font-semibold text-cui-ink hover:border-cui-accent"
         @click="router.replace('/client')"
       >
         Back home
