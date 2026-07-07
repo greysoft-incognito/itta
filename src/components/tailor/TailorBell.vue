@@ -26,9 +26,11 @@ const unread = computed(() => unreadRes.value?.unread ?? 0);
     @click="router.push('/tailor/notifications')"
   >
     <TIcon name="bell" :size="22" />
+    <!-- Count pill runs below the 12px type floor on purpose — it's a
+         glanceable glyph, not reading text, and 16px read as a sticker. -->
     <span
       v-if="unread > 0"
-      class="absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-tui-accent text-white text-xs leading-4 font-semibold text-center tabular-nums"
+      class="absolute top-1 right-1 min-w-[14px] h-3.5 px-1 rounded-full bg-tui-accent text-white text-[10px] leading-[14px] font-semibold text-center tabular-nums"
     >
       {{ unread > 99 ? '99+' : unread }}
     </span>
