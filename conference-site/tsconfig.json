@@ -13,7 +13,8 @@
     "noEmit": true,
     "jsx": "preserve",
     "skipLibCheck": true,
-    "baseUrl": ".",
+    // No baseUrl — deprecated, and `paths` entries resolve relative to this
+    // file since TS 4.1 anyway (the runtime alias lives in vite.config.js).
     "paths": {
       "@/*": ["./src/*"]
     }
