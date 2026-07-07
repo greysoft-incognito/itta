@@ -1,14 +1,13 @@
 <script setup lang="ts">
 // Tailor-facing design detail — the read path for "My listings" designs
-// (tap-through from the grid tile). Carousel over the design imagery,
-// price + premium standing, engagement stats (views / bookmarks / sold),
-// and the catalog it files under. Management actions live in the ⋯ menu;
-// Edit keeps its own page.
+// (tap-through from the grid tile). Focused on the clicked design ONLY:
+// full-bleed hero carousel that takes the header (back + ⋯ float on it),
+// then title + price, engagement stats, and the description. Management
+// actions live in the ⋯ menu; Edit keeps its own page.
 defineOptions({ name: 'TailorDesignDetailPage' });
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
-import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
 import TailorListingMenu from '@/components/tailor/TailorListingMenu.vue';
 import TailorImageCarousel, {
   type CarouselSlide,
@@ -19,7 +18,7 @@ import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useTailorListingsLocal } from '@/stores/tailor-listings-local';
-import { isDemoEmail, DEMO_TAILOR_CATALOGS, DEMO_TAILOR_DESIGNS } from '@/utils/demo-account';
+import { isDemoEmail, DEMO_TAILOR_DESIGNS } from '@/utils/demo-account';
 import { designImage } from '@/utils/images';
 import { formatCount, formatNaira } from '@/utils/format';
 
@@ -44,14 +43,6 @@ const design = computed(() =>
 );
 const loading = computed(() => !isDemo && loadingDesign.value);
 
-// Catalog name resolves from the demo shop window; real accounts fall back
-// to a generic label (GET /designs/:id doesn't embed the catalog).
-const catalogName = computed(() => {
-  const cid = design.value?.catalogId;
-  if (!cid) return null;
-  return DEMO_TAILOR_CATALOGS.find((c) => c.id === cid)?.name ?? null;
-});
-
 // Carousel slides — the uploaded gallery when present; otherwise three
 // seeded fallbacks so the carousel is browsable for legacy/demo designs.
 const slides = computed<CarouselSlide[]>(() => {
@@ -66,7 +57,23 @@ const slides = computed<CarouselSlide[]>(() => {
   ];
 });
 
+// Generic fallback so the description section always reads populated
+// until the backend carries real copy.
+const description = computed(
+  () =>
+    design.value?.description ??
+    'Made to measure in your choice of fabric. Finished seams throughout, lined where it matters, and delivered ready to wear — with a fit adjustment window after delivery.',
+);
+
 const archived = computed(() => local.isArchived('design', id.value));
+
+// Back matches the shell rule: pop history when it exists, listings as
+// the deep-link fallback.
+function goBack() {
+  const back = (window.history.state as Record<string, unknown> | null)?.back;
+  if (typeof back === 'string' && back) router.back();
+  else void router.push('/tailor/listings');
+}
 
 // ─── Management actions ─────────────────────────────────────────────
 const showDeleteConfirm = ref(false);
@@ -91,25 +98,49 @@ function confirmDelete() {
 </script>
 
 <template>
-  <TailorTopBar :title="design?.title ?? 'Design'" to="/tailor/listings">
-    <template #actions>
+  <!-- ═══ Hero: full-bleed carousel that IS the header — the floating
+       back + ⋯ actions sit on the imagery. ═══ -->
+  <div class="relative">
+    <div
+      class="absolute inset-x-0 z-20 px-4 flex items-center justify-between pointer-events-none"
+      style="top: max(12px, env(safe-area-inset-top))"
+    >
+      <button
+        type="button"
+        class="w-10 h-10 rounded-full bg-tui-ink/50 text-white backdrop-blur-sm grid place-items-center pointer-events-auto"
+        aria-label="Back"
+        @click="goBack"
+      >
+        <TIcon name="arrow-left" :size="20" />
+      </button>
       <TailorListingMenu
         v-if="design"
+        class="pointer-events-auto"
+        variant="overlay"
         :archived="archived"
         @edit="editDesign"
         @archive="archiveDesign"
         @unarchive="unarchiveDesign"
         @delete="showDeleteConfirm = true"
       />
-    </template>
-  </TailorTopBar>
+    </div>
 
-  <!-- Loading — mirror the final geometry -->
+    <TailorImageCarousel
+      v-if="design"
+      :slides="slides"
+      :alt="design.title"
+      rounded="rounded-none"
+    />
+    <div v-else-if="loading" class="tui-skeleton aspect-[4/5] !rounded-none" />
+  </div>
+
+  <!-- Loading body -->
   <div v-if="loading" class="px-5 pt-4 pb-8">
-    <div class="tui-skeleton aspect-[4/5] rounded-2xl" />
-    <div class="tui-skeleton h-5 w-2/3 mt-4" />
+    <div class="tui-skeleton h-5 w-2/3" />
     <div class="tui-skeleton h-5 w-1/3 mt-2" />
     <div class="tui-skeleton h-16 w-full mt-4 rounded-2xl" />
+    <div class="tui-skeleton h-3 w-full mt-6" />
+    <div class="tui-skeleton h-3 w-2/3 mt-2" />
   </div>
 
   <div v-else-if="!design" class="flex flex-col items-center text-center px-5 py-16">
@@ -128,10 +159,6 @@ function confirmDelete() {
   </div>
 
   <template v-else>
-    <div class="px-5 pt-4">
-      <TailorImageCarousel :slides="slides" :alt="design.title" />
-    </div>
-
     <!-- Identity row -->
     <header class="px-5 pt-4 flex items-center gap-2 flex-wrap">
       <h1 class="tui-h1 min-w-0 flex-1 truncate">{{ design.title }}</h1>
@@ -185,27 +212,11 @@ function confirmDelete() {
       </div>
     </div>
 
-    <!-- Catalog it files under -->
-    <div v-if="design.catalogId" class="px-5 pt-4 pb-8">
-      <button
-        type="button"
-        class="tui-card w-full flex items-center gap-3 text-left hover:bg-tui-panel transition-colors"
-        @click="router.push(`/tailor/listings/catalogs/${design.catalogId}`)"
-      >
-        <span
-          class="w-10 h-10 rounded-xl bg-tui-accent/5 grid place-items-center text-tui-accent shrink-0"
-        >
-          <TIcon name="grid" :size="20" />
-        </span>
-        <span class="min-w-0 flex-1">
-          <span class="tui-cap block">In catalog</span>
-          <span class="block text-sm leading-5 font-semibold text-tui-ink truncate">
-            {{ catalogName ?? 'View catalog' }}
-          </span>
-        </span>
-        <TIcon name="chevron-right" :size="16" class="text-tui-mute shrink-0" />
-      </button>
-    </div>
+    <!-- Description -->
+    <section class="px-5 pt-6 pb-8">
+      <h2 class="tui-h2">Description</h2>
+      <p class="tui-body mt-2">{{ description }}</p>
+    </section>
   </template>
 
   <!-- Delete confirm -->

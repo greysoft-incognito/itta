@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-// Swipe carousel for tailor detail pages: scroll-snap track, position
-// counter chip, dot indicators. Slides may carry a gradient tint for
-// legacy swatch entries (same treatment as TailorCatalogCard previews).
+// Swipe carousel for tailor detail pages: scroll-snap track + a position
+// counter chip (bottom-left). Slides may carry a gradient tint for legacy
+// swatch entries (same treatment as TailorCatalogCard previews).
 export interface CarouselSlide {
   src: string;
   /** Legacy gradient swatch laid over the fallback image (multiply). */
@@ -15,8 +15,10 @@ interface Props {
   alt?: string;
   /** Aspect utility class for each slide. */
   aspect?: string;
+  /** Corner utility — 'rounded-none' for full-bleed heroes. */
+  rounded?: string;
 }
-withDefaults(defineProps<Props>(), { alt: '', aspect: 'aspect-[4/5]' });
+withDefaults(defineProps<Props>(), { alt: '', aspect: 'aspect-[4/5]', rounded: 'rounded-2xl' });
 
 const track = ref<HTMLElement | null>(null);
 const active = ref(0);
@@ -35,7 +37,7 @@ function onScroll() {
   <div class="relative">
     <div
       ref="track"
-      class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar rounded-2xl"
+      :class="['flex overflow-x-auto snap-x snap-mandatory no-scrollbar', rounded]"
       @scroll.passive="onScroll"
     >
       <div
@@ -59,24 +61,9 @@ function onScroll() {
 
     <span
       v-if="slides.length > 1"
-      class="absolute top-3 right-3 text-xs leading-4 font-semibold text-white bg-tui-ink/60 backdrop-blur-sm px-2.5 py-1 rounded-full tabular-nums"
+      class="absolute bottom-3 left-3 text-xs leading-4 font-semibold text-white bg-tui-ink/60 backdrop-blur-sm px-2.5 py-1 rounded-full tabular-nums"
     >
       {{ active + 1 }}/{{ slides.length }}
     </span>
-
-    <div
-      v-if="slides.length > 1"
-      class="absolute bottom-3 inset-x-0 flex justify-center gap-1.5 pointer-events-none"
-      aria-hidden="true"
-    >
-      <span
-        v-for="(s, i) in slides"
-        :key="`dot-${i}`"
-        :class="[
-          'h-1.5 rounded-full transition-all duration-200',
-          i === active ? 'w-4 bg-white' : 'w-1.5 bg-white/60',
-        ]"
-      />
-    </div>
   </div>
 </template>

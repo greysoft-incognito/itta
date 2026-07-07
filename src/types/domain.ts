@@ -235,6 +235,8 @@ export interface Catalog {
   /** Owning tailor's handle (detail endpoints) — links to /tailors/@:username. */
   tailorUsername?: string;
   name: string;
+  /** Long-form blurb shown on the catalog detail page. */
+  description?: string;
   visibility: CatalogVisibility;
   designCount: number;
   /** Owner-dashboard engagement stats. The backend doesn't expose these yet
@@ -267,6 +269,8 @@ export interface Design {
   tailorUsername?: string;
   providerName: string;
   title: string;
+  /** Long-form blurb shown on the design detail page. */
+  description?: string;
   price: number;
   rating?: number;
   reviewCount?: number;

@@ -1,30 +1,26 @@
 <script setup lang="ts">
 // Tailor-facing catalog detail — the read path for "My listings" catalogs
-// (tap-through from the mosaic card). Carousel over the catalog imagery,
-// engagement stats (views / bookmarks / designs), then the designs inside
-// the catalog split premium vs public. Management actions live in the ⋯
-// menu; Edit keeps its own page.
+// (tap-through from the mosaic card). Focused on the clicked catalog ONLY:
+// full-bleed hero carousel that takes the header (back + ⋯ float on it),
+// then title, engagement stats, and the description. Management actions
+// live in the ⋯ menu; Edit keeps its own page.
 defineOptions({ name: 'TailorCatalogDetailPage' });
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
-import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
 import TailorListingMenu from '@/components/tailor/TailorListingMenu.vue';
 import TailorImageCarousel, {
   type CarouselSlide,
 } from '@/components/tailor/TailorImageCarousel.vue';
-import TailorDesignTile from '@/components/tailor/TailorDesignTile.vue';
 import TailorSheet from '@/components/tailor/TailorSheet.vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import { catalogsApi } from '@/services/api/catalogs';
-import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useTailorListingsLocal } from '@/stores/tailor-listings-local';
-import { isDemoEmail, DEMO_TAILOR_CATALOGS, DEMO_TAILOR_DESIGNS } from '@/utils/demo-account';
+import { isDemoEmail, DEMO_TAILOR_CATALOGS } from '@/utils/demo-account';
 import { designImage } from '@/utils/images';
 import { formatCount } from '@/utils/format';
-import type { Design } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
@@ -42,23 +38,13 @@ const { data: detailRes, loading: loadingCatalog } = useRequest(
   () => catalogsApi.detail(id.value),
   { immediate: !isDemo },
 );
-const { data: designsRes, loading: loadingDesigns } = useRequest(
-  () => designsApi.inCatalog(id.value, { perPage: 50 }),
-  { immediate: !isDemo },
-);
 
 const catalog = computed(() =>
   isDemo
     ? (DEMO_TAILOR_CATALOGS.find((c) => c.id === id.value) ?? null)
     : (detailRes.value?.catalog ?? null),
 );
-const designs = computed<Design[]>(() => {
-  const list = isDemo
-    ? DEMO_TAILOR_DESIGNS.filter((d) => d.catalogId === id.value)
-    : (designsRes.value?.data ?? []);
-  return list.filter((d) => !local.isDeleted('design', d.id) && !local.isArchived('design', d.id));
-});
-const loading = computed(() => !isDemo && (loadingCatalog.value || loadingDesigns.value));
+const loading = computed(() => !isDemo && loadingCatalog.value);
 
 // Carousel slides — uploaded media when present, otherwise the same
 // cover + 4 previews the mosaic card shows (legacy gradient swatches
@@ -81,13 +67,25 @@ const slides = computed<CarouselSlide[]>(() => {
   return [cover, ...previews];
 });
 
-const premiumDesigns = computed(() => designs.value.filter((d) => d.isPremium));
-const publicDesigns = computed(() => designs.value.filter((d) => !d.isPremium));
+// Generic fallback so the description section always reads populated
+// until the backend carries real copy.
+const description = computed(
+  () =>
+    catalog.value?.description ??
+    'Made-to-measure pieces from this studio. Every order starts from your saved measurements, with finished seams throughout and a fit adjustment window after delivery.',
+);
 
 const archived = computed(() => local.isArchived('catalog', id.value));
 
-// ─── Management actions (catalog only — design actions live on the
-//     design detail page) ───────────────────────────────────────────
+// Back matches the shell rule: pop history when it exists, listings as
+// the deep-link fallback.
+function goBack() {
+  const back = (window.history.state as Record<string, unknown> | null)?.back;
+  if (typeof back === 'string' && back) router.back();
+  else void router.push('/tailor/listings');
+}
+
+// ─── Management actions ─────────────────────────────────────────────
 const showDeleteConfirm = ref(false);
 
 function editCatalog() {
@@ -107,34 +105,51 @@ function confirmDelete() {
   ui.toast('Catalog deleted', 'success');
   router.back();
 }
-
-function openDesign(d: Design) {
-  void router.push(`/tailor/listings/designs/${d.id}`);
-}
 </script>
 
 <template>
-  <TailorTopBar :title="catalog?.name ?? 'Catalog'" to="/tailor/listings">
-    <template #actions>
+  <!-- ═══ Hero: full-bleed carousel that IS the header — the floating
+       back + ⋯ actions sit on the imagery. ═══ -->
+  <div class="relative">
+    <div
+      class="absolute inset-x-0 z-20 px-4 flex items-center justify-between pointer-events-none"
+      style="top: max(12px, env(safe-area-inset-top))"
+    >
+      <button
+        type="button"
+        class="w-10 h-10 rounded-full bg-tui-ink/50 text-white backdrop-blur-sm grid place-items-center pointer-events-auto"
+        aria-label="Back"
+        @click="goBack"
+      >
+        <TIcon name="arrow-left" :size="20" />
+      </button>
       <TailorListingMenu
         v-if="catalog"
+        class="pointer-events-auto"
+        variant="overlay"
         :archived="archived"
         @edit="editCatalog"
         @archive="archiveCatalog"
         @unarchive="unarchiveCatalog"
         @delete="showDeleteConfirm = true"
       />
-    </template>
-  </TailorTopBar>
-
-  <!-- Loading — mirror the final geometry -->
-  <div v-if="loading" class="px-5 pt-4 pb-8">
-    <div class="tui-skeleton aspect-[4/5] rounded-2xl" />
-    <div class="tui-skeleton h-5 w-1/2 mt-4" />
-    <div class="tui-skeleton h-16 w-full mt-4 rounded-2xl" />
-    <div class="grid grid-cols-2 gap-4 mt-6">
-      <div v-for="i in 2" :key="i" class="tui-skeleton aspect-[4/5] rounded-2xl" />
     </div>
+
+    <TailorImageCarousel
+      v-if="catalog"
+      :slides="slides"
+      :alt="catalog.name"
+      rounded="rounded-none"
+    />
+    <div v-else-if="loading" class="tui-skeleton aspect-[4/5] !rounded-none" />
+  </div>
+
+  <!-- Loading body -->
+  <div v-if="loading" class="px-5 pt-4 pb-8">
+    <div class="tui-skeleton h-5 w-1/2" />
+    <div class="tui-skeleton h-16 w-full mt-4 rounded-2xl" />
+    <div class="tui-skeleton h-3 w-full mt-6" />
+    <div class="tui-skeleton h-3 w-2/3 mt-2" />
   </div>
 
   <div v-else-if="!catalog" class="flex flex-col items-center text-center px-5 py-16">
@@ -153,10 +168,6 @@ function openDesign(d: Design) {
   </div>
 
   <template v-else>
-    <div class="px-5 pt-4">
-      <TailorImageCarousel :slides="slides" :alt="catalog.name" />
-    </div>
-
     <!-- Identity row -->
     <header class="px-5 pt-4 flex items-center gap-2 flex-wrap">
       <h1 class="tui-h1 min-w-0 flex-1 truncate">{{ catalog.name }}</h1>
@@ -205,56 +216,10 @@ function openDesign(d: Design) {
       </div>
     </div>
 
-    <!-- Designs, premium vs public -->
+    <!-- Description -->
     <section class="px-5 pt-6 pb-8">
-      <div v-if="!designs.length" class="flex flex-col items-center text-center py-10">
-        <div class="w-16 h-16 rounded-[20px] bg-tui-panel grid place-items-center text-tui-mute">
-          <TIcon name="hanger" :size="28" />
-        </div>
-        <h2 class="tui-h2 mt-4">No designs in this catalog</h2>
-        <p class="tui-body mt-1 max-w-[260px]">Add a design and file it under this catalog.</p>
-        <button
-          type="button"
-          class="tui-btn tui-btn-primary tui-btn-md mt-4"
-          @click="router.push('/tailor/listings/designs/new')"
-        >
-          Add a design
-        </button>
-      </div>
-
-      <template v-else>
-        <template v-if="premiumDesigns.length">
-          <div class="flex items-baseline justify-between pb-3">
-            <h2 class="tui-h2">Premium designs</h2>
-            <span class="tui-cap tabular-nums">{{ premiumDesigns.length }}</span>
-          </div>
-          <div class="grid grid-cols-2 gap-4">
-            <TailorDesignTile
-              v-for="d in premiumDesigns"
-              :key="d.id"
-              :design="d"
-              @click="openDesign(d)"
-            />
-          </div>
-        </template>
-
-        <template v-if="publicDesigns.length">
-          <div
-            :class="['flex items-baseline justify-between pb-3', premiumDesigns.length && 'pt-6']"
-          >
-            <h2 class="tui-h2">Public designs</h2>
-            <span class="tui-cap tabular-nums">{{ publicDesigns.length }}</span>
-          </div>
-          <div class="grid grid-cols-2 gap-4">
-            <TailorDesignTile
-              v-for="d in publicDesigns"
-              :key="d.id"
-              :design="d"
-              @click="openDesign(d)"
-            />
-          </div>
-        </template>
-      </template>
+      <h2 class="tui-h2">Description</h2>
+      <p class="tui-body mt-2">{{ description }}</p>
     </section>
   </template>
 

@@ -380,6 +380,8 @@ export const DEMO_TAILOR_CATALOGS: Catalog[] = [
     fashionId: 'ITT-C-101' as FashionId,
     providerId: DEMO_PROVIDER.providerId,
     name: 'Aso-ebi Collection',
+    description:
+      'A curated aso-ebi collection for weddings and owambe weekends — coordinated lace, ankara, and aso-oke looks cut to flatter every member of the train. Each piece is finished with hand-set beading, lined bodices, and a fit guarantee.',
     visibility: 'premium',
     designCount: 5,
     viewCount: 2540,
@@ -395,6 +397,8 @@ export const DEMO_TAILOR_CATALOGS: Catalog[] = [
     fashionId: 'ITT-C-102' as FashionId,
     providerId: DEMO_PROVIDER.providerId,
     name: 'Owambe Classics',
+    description:
+      'Statement pieces for the party circuit: bold ankara silhouettes, velvet boubous, and lace two-pieces that photograph beautifully. Made to measure with quick turnarounds for event deadlines.',
     visibility: 'public',
     designCount: 4,
     viewCount: 1730,
@@ -410,6 +414,8 @@ export const DEMO_TAILOR_CATALOGS: Catalog[] = [
     fashionId: 'ITT-C-103' as FashionId,
     providerId: DEMO_PROVIDER.providerId,
     name: 'Everyday Senator',
+    description:
+      'Clean, understated senator sets for work and weekends — breathable wool blends, sharp collars, and a slim modern cut. Available in classic navy, charcoal, and stone.',
     visibility: 'public',
     designCount: 3,
     viewCount: 980,
@@ -436,6 +442,7 @@ function design(
     catalogId,
     ...DEMO_PROVIDER,
     title,
+    description: `${title} — made to measure in your choice of fabric. Finished seams throughout, lined where it matters, and delivered ready to wear. Every order starts from your saved measurements, with a free fit adjustment within 7 days of delivery.`,
     price,
     swatch,
     isPremium,
