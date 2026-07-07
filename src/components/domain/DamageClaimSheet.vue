@@ -94,10 +94,10 @@ function submit() {
     <div class="grid gap-4">
       <!-- Amount -->
       <label class="block">
-        <span class="block text-[11px] font-bold text-ink-2 mb-1.5">Claim amount</span>
+        <span class="block text-xs font-medium text-cui-body mb-1.5">Claim amount</span>
         <div class="relative">
           <span
-            class="absolute left-3 top-1/2 -translate-y-1/2 text-[12px] font-bold text-ink-3"
+            class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-cui-mute"
           >
             ₦
           </span>
@@ -107,39 +107,39 @@ function submit() {
             inputmode="numeric"
             :max="deposit"
             min="0"
-            class="w-full border border-line rounded-btn pl-7 pr-3 py-2.5 text-sm tabular-nums focus:border-gold focus:outline-none"
+            class="w-full border border-cui-line rounded-btn pl-7 pr-3 py-2.5 text-sm text-cui-ink tabular-nums focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
             :placeholder="String(deposit)"
           />
         </div>
-        <p v-if="amountError" class="text-[11px] text-coral font-semibold mt-1.5">
+        <p v-if="amountError" class="text-xs text-cui-err font-medium mt-1.5">
           {{ amountError }}
         </p>
-        <p v-else class="text-[10px] text-ink-3 mt-1.5">
+        <p v-else class="text-xs text-cui-mute mt-1.5">
           Claimable up to the held deposit. Higher claims need a dispute.
         </p>
       </label>
 
       <!-- Reason -->
       <label class="block">
-        <span class="block text-[11px] font-bold text-ink-2 mb-1.5">What was damaged?</span>
+        <span class="block text-xs font-medium text-cui-body mb-1.5">What was damaged?</span>
         <textarea
           v-model="reason"
           rows="3"
-          class="w-full border border-line rounded-btn px-3 py-2 text-sm focus:border-gold focus:outline-none leading-relaxed"
+          class="w-full border border-cui-line rounded-btn px-3 py-2 text-sm text-cui-ink focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20 leading-relaxed"
           placeholder="Describe the damage — stain on the left sleeve, missing strap, lipstick smear on the collar, etc."
         />
-        <p class="text-[10px] text-ink-3 mt-1">Minimum 12 characters.</p>
+        <p class="text-xs text-cui-mute mt-1">Minimum 12 characters.</p>
       </label>
 
       <!-- Photos -->
       <div>
-        <span class="block text-[11px] font-bold text-ink-2 mb-1.5">Evidence photos</span>
+        <span class="block text-xs font-medium text-cui-body mb-1.5">Evidence photos</span>
         <PhotoUploader
           v-model="photoUrls"
           kind="dispute"
           :max="6"
         />
-        <p class="text-[10px] text-ink-3 mt-1">At least 1 photo required.</p>
+        <p class="text-xs text-cui-mute mt-1">At least 1 photo required.</p>
       </div>
 
       <!-- Acknowledge -->
@@ -149,10 +149,10 @@ function submit() {
       >
         <span
           :class="[
-            'shrink-0 mt-0.5 w-5 h-5 rounded-md border-[1.5px] grid place-items-center transition-colors',
+            'shrink-0 mt-0.5 w-5 h-5 rounded-md border grid place-items-center transition-colors',
             acknowledged
-              ? 'bg-navy-1 border-navy-1 text-white'
-              : 'bg-white border-line',
+              ? 'bg-cui-accent border-cui-accent text-white'
+              : 'bg-white border-cui-line',
           ]"
         >
           <svg
@@ -166,7 +166,7 @@ function submit() {
             <polyline points="5 12 10 17 19 8" />
           </svg>
         </span>
-        <span class="text-[12px] text-ink-1 leading-snug">
+        <span class="text-xs text-cui-ink leading-snug">
           I confirm the damage and evidence above are accurate. False claims may
           result in account suspension.
         </span>
@@ -175,7 +175,7 @@ function submit() {
       <!-- Submit -->
       <button
         type="button"
-        class="w-full py-3 rounded-full text-sm font-bold text-white bg-coral hover:bg-coral/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+        class="w-full py-3 rounded-full text-sm font-bold text-white bg-cui-err hover:bg-cui-err/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
         :disabled="!canSubmit"
         @click="submit"
       >

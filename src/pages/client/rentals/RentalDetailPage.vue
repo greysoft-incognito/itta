@@ -26,8 +26,8 @@ function openBookingFlow() {
 </script>
 
 <template>
-  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">
-    <div class="w-7 h-7 rounded-full border-2 border-line border-t-navy-1 animate-spin" />
+  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-cui-mute">
+    <div class="w-7 h-7 rounded-full border-2 border-cui-line border-t-cui-accent animate-spin" />
   </main>
 
   <NotFoundState
@@ -42,7 +42,7 @@ function openBookingFlow() {
     <!-- Sticky header. Nested page: keep the back arrow. -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-5 py-3 flex items-center">
       <BackButton fallback="/rentals" />
-      <h1 class="flex-1 text-center text-base font-bold text-ink-1 truncate px-2">
+      <h1 class="flex-1 text-center text-base font-bold text-cui-ink truncate px-2">
         {{ item.name }}
       </h1>
       <span class="w-9 h-9" />
@@ -50,7 +50,7 @@ function openBookingFlow() {
 
     <!-- Hero image. -->
     <section class="bg-white px-5 pt-3">
-      <div class="aspect-[4/5] rounded-[14px] overflow-hidden bg-warm relative">
+      <div class="aspect-[4/5] rounded-[14px] overflow-hidden bg-cui-panel relative">
         <img
           v-if="item.imageUrl"
           :src="item.imageUrl"
@@ -66,8 +66,8 @@ function openBookingFlow() {
 
     <!-- Info block: name + seller + pricing + min/max + description. -->
     <section class="bg-white px-5 pt-4 pb-5">
-      <h2 class="font-display text-2xl text-ink-1 leading-tight">{{ item.name }}</h2>
-      <div class="text-[12px] text-ink-3 mt-1">
+      <h2 class="font-display text-2xl text-cui-ink leading-tight">{{ item.name }}</h2>
+      <div class="text-xs text-cui-mute mt-1">
         <span>{{ item.sellerName }}</span>
         <span v-if="item.sellerLocation"> · {{ item.sellerLocation }}</span>
         <span v-if="item.rating">
@@ -75,44 +75,44 @@ function openBookingFlow() {
         </span>
       </div>
 
-      <div class="grid grid-cols-2 gap-3 mt-4 text-[12px]">
-        <div class="bg-warm/40 rounded-card p-3">
-          <div class="text-[10px] font-bold text-ink-3 tracking-wider">PRICE</div>
-          <div class="text-base font-bold text-ink-1 mt-0.5 tabular-nums">
-            {{ formatNaira(item.pricePerDay) }}<span class="text-[11px] text-ink-3"> / day</span>
+      <div class="grid grid-cols-2 gap-3 mt-4 text-xs">
+        <div class="bg-cui-panel rounded-card p-3">
+          <div class="text-xs font-medium text-cui-mute tracking-wide">PRICE</div>
+          <div class="text-base font-bold text-cui-ink mt-0.5 tabular-nums">
+            {{ formatNaira(item.pricePerDay) }}<span class="text-xs text-cui-mute"> / day</span>
           </div>
         </div>
-        <div class="bg-warm/40 rounded-card p-3">
-          <div class="text-[10px] font-bold text-ink-3 tracking-wider">DEPOSIT</div>
-          <div class="text-base font-bold text-ink-1 mt-0.5 tabular-nums">
+        <div class="bg-cui-panel rounded-card p-3">
+          <div class="text-xs font-medium text-cui-mute tracking-wide">DEPOSIT</div>
+          <div class="text-base font-bold text-cui-ink mt-0.5 tabular-nums">
             {{ formatNaira(item.deposit) }}
           </div>
-          <div class="text-[10px] text-ink-3 leading-tight mt-0.5">Refundable on clean return.</div>
+          <div class="text-xs text-cui-mute leading-4 mt-0.5">Refundable on clean return.</div>
         </div>
-        <div class="bg-warm/40 rounded-card p-3">
-          <div class="text-[10px] font-bold text-ink-3 tracking-wider">MIN RENTAL</div>
-          <div class="text-base font-bold text-ink-1 mt-0.5">
+        <div class="bg-cui-panel rounded-card p-3">
+          <div class="text-xs font-medium text-cui-mute tracking-wide">MIN RENTAL</div>
+          <div class="text-base font-bold text-cui-ink mt-0.5">
             {{ item.minDays }} day{{ item.minDays === 1 ? '' : 's' }}
           </div>
         </div>
-        <div class="bg-warm/40 rounded-card p-3">
-          <div class="text-[10px] font-bold text-ink-3 tracking-wider">MAX RENTAL</div>
-          <div class="text-base font-bold text-ink-1 mt-0.5">
+        <div class="bg-cui-panel rounded-card p-3">
+          <div class="text-xs font-medium text-cui-mute tracking-wide">MAX RENTAL</div>
+          <div class="text-base font-bold text-cui-ink mt-0.5">
             {{ item.maxDays }} day{{ item.maxDays === 1 ? '' : 's' }}
           </div>
         </div>
       </div>
 
-      <p class="text-[13px] text-ink-2 leading-relaxed mt-5">{{ item.description }}</p>
+      <p class="text-sm text-cui-body leading-relaxed mt-5">{{ item.description }}</p>
 
       <!-- Booked-window hints so the renter can avoid clashes. -->
       <div v-if="item.bookedWindows?.length" class="mt-5">
-        <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">ALREADY BOOKED</div>
+        <div class="text-xs font-medium text-cui-mute tracking-wide mb-2">ALREADY BOOKED</div>
         <div class="flex flex-wrap gap-1.5">
           <span
             v-for="(w, i) in item.bookedWindows"
             :key="`bw-${i}`"
-            class="text-[11px] font-semibold bg-coral-light text-coral px-2.5 py-1 rounded-md"
+            class="text-xs font-medium bg-cui-panel text-cui-body px-2.5 py-1 rounded-md"
           >
             {{ w.startDate }} → {{ w.endDate }}
           </span>
