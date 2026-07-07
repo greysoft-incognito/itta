@@ -3,9 +3,11 @@ import { computed } from 'vue';
 import { designImage } from '@/utils/images';
 import type { Catalog } from '@/types/domain';
 
-// Tui listing card for the tailor's own catalogs. Keeps the premium
-// blur/fade preview treatment (it honestly communicates gated content)
-// but drops the client chrome for tui-card + semantic chips.
+// Mosaic listing card for the tailor's own catalogs — a 3×3 collage grid:
+// the cover fills the first column full-height, the title block spans the
+// two right columns of the top row, and four square previews fill the
+// remaining 2×2. Premium catalogs keep the honest blur/fade gate on the
+// later previews (it communicates gated content without hiding the card).
 interface Props {
   catalog: Catalog;
 }
@@ -25,12 +27,23 @@ function previewAt(i: number): string {
     ? swatches.value[i]!
     : designImage(`cat-${props.catalog.id}-${i}`);
 }
+
+// Premium gate: the first square stays clear, later ones blur/fade harder.
+function gateStyle(i: number): Record<string, string> {
+  if (props.catalog.visibility !== 'premium' || i <= 1) return {};
+  return { filter: `blur(${(i - 1) * 2}px)`, opacity: String(0.7 - (i - 2) * 0.15) };
+}
+
+// Designs beyond the four visible squares (the cover is the catalog's
+// face, not a countable preview).
+const moreCount = computed(() => Math.max(0, props.catalog.designCount - 4));
 </script>
 
 <template>
   <article class="tui-card cursor-pointer hover:bg-tui-panel transition-colors">
-    <header class="flex items-center gap-3">
-      <div class="w-14 h-14 rounded-xl relative overflow-hidden shrink-0 bg-tui-panel">
+    <div class="grid grid-cols-3 gap-2">
+      <!-- Cover — the full first column, all three rows -->
+      <div class="row-span-3 relative rounded-xl overflow-hidden bg-tui-panel">
         <img
           :src="coverImage"
           :alt="catalog.name"
@@ -38,51 +51,57 @@ function previewAt(i: number): string {
           class="absolute inset-0 w-full h-full object-cover"
         />
         <div
-          v-if="!isImage(swatches[0])"
+          v-if="swatches[0] && !isImage(swatches[0])"
           class="absolute inset-0 mix-blend-multiply opacity-60"
-          :style="{ background: swatches[0] || 'var(--tui-panel)' }"
+          :style="{ background: swatches[0] }"
         />
       </div>
-      <div class="min-w-0 flex-1">
+
+      <!-- Title block — merged top row of the two right columns -->
+      <div class="col-span-2 min-w-0 flex flex-col justify-center">
         <div class="text-sm leading-5 font-semibold text-tui-ink truncate">
           {{ catalog.name }}
         </div>
-        <div class="tui-cap tabular-nums">
-          {{ catalog.designCount }} design{{ catalog.designCount === 1 ? '' : 's' }}
+        <div class="flex items-center gap-2 mt-1">
+          <span
+            :class="[
+              'tui-chip',
+              catalog.visibility === 'premium' ? 'tui-chip-accent' : 'tui-chip-neutral',
+            ]"
+          >
+            {{ catalog.visibility === 'premium' ? 'Premium' : 'Public' }}
+          </span>
+          <span class="tui-cap tabular-nums">
+            {{ catalog.designCount }} design{{ catalog.designCount === 1 ? '' : 's' }}
+          </span>
         </div>
       </div>
-      <span
-        :class="[
-          'tui-chip shrink-0',
-          catalog.visibility === 'premium' ? 'tui-chip-accent' : 'tui-chip-neutral',
-        ]"
-      >
-        {{ catalog.visibility === 'premium' ? 'Premium' : 'Public' }}
-      </span>
-    </header>
-    <div class="flex gap-2 mt-3">
+
+      <!-- 2×2 square previews -->
       <div
-        v-for="(swatch, i) in swatches.slice(0, 3)"
+        v-for="i in 4"
         :key="i"
-        class="flex-1 h-16 rounded-lg relative overflow-hidden bg-tui-panel"
-        :style="{
-          opacity: catalog.visibility === 'premium' && i > 0 ? (i === 1 ? 0.5 : 0.3) : 1,
-        }"
+        class="aspect-square relative rounded-lg overflow-hidden bg-tui-panel"
       >
         <img
           :src="previewAt(i)"
           alt=""
           loading="lazy"
           class="absolute inset-0 w-full h-full object-cover"
-          :style="{
-            filter: catalog.visibility === 'premium' && i > 0 ? `blur(${i * 2}px)` : 'none',
-          }"
+          :style="gateStyle(i)"
         />
         <div
-          v-if="!isImage(swatch)"
+          v-if="swatches[i] && !isImage(swatches[i])"
           class="absolute inset-0 mix-blend-multiply opacity-50"
-          :style="{ background: swatch }"
+          :style="{ background: swatches[i] }"
         />
+        <!-- Overflow count on the last square -->
+        <div
+          v-if="i === 4 && moreCount"
+          class="absolute inset-0 grid place-items-center bg-tui-ink/45"
+        >
+          <span class="text-sm leading-5 font-bold text-white tabular-nums">+{{ moreCount }}</span>
+        </div>
       </div>
     </div>
   </article>

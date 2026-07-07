@@ -117,16 +117,13 @@ const TABS = [
   <!-- ═══ Skeletons match the active tab's real geometry ═══ -->
   <section v-if="loading && tab === 'catalogs'" class="px-5 pt-4 pb-8 space-y-3">
     <div v-for="i in 3" :key="`skc-${i}`" class="tui-card">
-      <div class="flex items-center gap-3">
-        <div class="tui-skeleton w-14 h-14 rounded-xl" />
-        <div class="flex-1 space-y-2">
-          <div class="tui-skeleton h-3 w-1/2" />
+      <div class="grid grid-cols-3 gap-2">
+        <div class="tui-skeleton row-span-3 rounded-xl" />
+        <div class="col-span-2 flex flex-col justify-center gap-2">
+          <div class="tui-skeleton h-3 w-2/3" />
           <div class="tui-skeleton h-3 w-1/3" />
         </div>
-        <div class="tui-skeleton h-5 w-16 rounded-full" />
-      </div>
-      <div class="flex gap-2 mt-3">
-        <div v-for="p in 3" :key="p" class="tui-skeleton flex-1 h-16 rounded-lg" />
+        <div v-for="p in 4" :key="p" class="tui-skeleton aspect-square rounded-lg" />
       </div>
     </div>
   </section>
