@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
+import TailorPushedBack from '@/components/tailor/TailorPushedBack.vue';
 import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
 import { useRequest } from '@/services/alova';
 import { useAuthStore } from '@/stores/auth';
@@ -95,6 +96,7 @@ const FABRIC_LABEL: Record<TailorInboxItem['fabricHandling'], string> = {
     />
     <TailorHeroTicks />
     <div class="relative z-10 px-5 pb-4" style="padding-top: max(12px, env(safe-area-inset-top))">
+      <TailorPushedBack class="mb-1" />
       <p class="tui-eyebrow">Tailor inbox</p>
       <h1 class="tui-display mt-1">Requests</h1>
       <div v-if="loading && !items.length" class="tui-skeleton h-4 w-48 mt-2" />

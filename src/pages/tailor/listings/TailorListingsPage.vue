@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
+import TailorPushedBack from '@/components/tailor/TailorPushedBack.vue';
 import TailorSheet from '@/components/tailor/TailorSheet.vue';
 import TailorCatalogCard from '@/components/tailor/TailorCatalogCard.vue';
 import TailorDesignTile from '@/components/tailor/TailorDesignTile.vue';
@@ -68,6 +69,7 @@ const TABS = [
     />
     <TailorHeroTicks />
     <div class="relative z-10 px-5 pb-4" style="padding-top: max(12px, env(safe-area-inset-top))">
+      <TailorPushedBack class="mb-1" />
       <p class="tui-eyebrow">Shop window</p>
       <div class="flex items-center justify-between gap-3 mt-1">
         <h1 class="tui-display">My listings</h1>

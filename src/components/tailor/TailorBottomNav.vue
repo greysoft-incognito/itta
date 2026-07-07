@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import TIcon, { type TIconName } from '@/components/tailor/icons/TIcon.vue';
+import { markTabNav } from '@/components/tailor/tailorShell';
 
 // Tailor-owned bottom nav — the tailor shell runs entirely on the tui
 // design language (DESIGN_SYSTEM.md §3.4), never the shared itta-* chrome.
@@ -32,6 +33,13 @@ const activeTo = computed<string | null>(() => {
   }
   return best;
 });
+
+// Flag tab taps for the layout's parent/pushed classifier. Re-tapping the
+// current tab aborts as a duplicate navigation, so don't mark those — a
+// lingering flag would misclassify the NEXT navigation.
+function onTab(to: string) {
+  if (to !== route.path) markTabNav();
+}
 </script>
 
 <template>
@@ -45,6 +53,7 @@ const activeTo = computed<string | null>(() => {
         :key="t.to"
         :to="t.to"
         :class="['tui-tab', activeTo === t.to && 'on']"
+        @click="onTab(t.to)"
       >
         <span class="tui-tab-pill">
           <TIcon :name="t.icon" :size="22" :stroke-width="activeTo === t.to ? 2 : 1.75" />

@@ -9,6 +9,7 @@ import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
+import TailorPushedBack from '@/components/tailor/TailorPushedBack.vue';
 import TailorMilestoneBar from '@/components/tailor/TailorMilestoneBar.vue';
 import { ordersApi } from '@/services/api/orders';
 import { useAuthStore } from '@/stores/auth';
@@ -143,6 +144,7 @@ const EMPTY: Record<
     />
     <TailorHeroTicks />
     <div class="relative z-10 px-5 pb-4" style="padding-top: max(12px, env(safe-area-inset-top))">
+      <TailorPushedBack class="mb-1" />
       <p class="tui-eyebrow">Workbench</p>
       <h1 class="tui-display mt-1">My jobs</h1>
       <div v-if="loading && !orders.length" class="tui-skeleton h-4 w-48 mt-2" />

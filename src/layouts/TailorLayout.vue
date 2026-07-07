@@ -1,15 +1,20 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 import TailorBottomNav from '@/components/tailor/TailorBottomNav.vue';
+import { parentPushed, consumeTabNav, isPushableBack } from '@/components/tailor/tailorShell';
 
 // The tailor shell runs on the "Atelier Console" language (tui-* tokens),
 // separate from the shared itta-* chrome — see .claude/DESIGN_SYSTEM.md.
 //
-// Bottom nav shows on root tab pages only. Nested pages reclaim the bottom
-// edge for a contextual action bar. The bottom padding is unconditional:
-// either bar may occupy the bottom and both are ~the same height, so the
-// padding keeps content from sliding under whichever one is rendered.
+// Bottom nav shows on root tab pages only — and only when the visit is in
+// "parent" mode. A root page reached from an in-page control elsewhere
+// ("pushed" mode) hides the nav and shows a back button instead, so the
+// user can return to the page they came from. Nested pages reclaim the
+// bottom edge for a contextual action bar. The bottom padding is
+// unconditional: either bar may occupy the bottom and both are ~the same
+// height, so the padding keeps content from sliding under whichever one
+// is rendered.
 const ROOTS = [
   '/tailor',
   '/tailor/requests',
@@ -18,7 +23,36 @@ const ROOTS = [
   '/tailor/profile',
 ];
 const route = useRoute();
-const isRoot = computed(() => ROOTS.includes(route.path));
+
+// Classify every arrival at a root path as parent vs pushed:
+//  - a bottom-nav tap (one-shot flag from TailorBottomNav) → parent;
+//  - an entry we stamped before (refresh, back/forward) → its stamped mode;
+//  - otherwise pushed exactly when there is a real page to go back to.
+// The mode is stamped onto history.state so the entry keeps it for later
+// traversals.
+watch(
+  () => route.fullPath,
+  () => {
+    const viaTab = consumeTabNav();
+    if (!ROOTS.includes(route.path)) {
+      parentPushed.value = false;
+      return;
+    }
+    const st = (window.history.state ?? {}) as Record<string, unknown>;
+    const pushed = viaTab
+      ? false
+      : typeof st.tuiPushed === 'boolean'
+        ? st.tuiPushed
+        : isPushableBack(st.back);
+    parentPushed.value = pushed;
+    if (st.tuiPushed !== pushed) {
+      window.history.replaceState({ ...st, tuiPushed: pushed }, '');
+    }
+  },
+  { immediate: true },
+);
+
+const showNav = computed(() => ROOTS.includes(route.path) && !parentPushed.value);
 </script>
 
 <template>
@@ -29,6 +63,6 @@ const isRoot = computed(() => ROOTS.includes(route.path));
         <component :is="Component" :key="r.fullPath" />
       </KeepAlive>
     </RouterView>
-    <TailorBottomNav v-if="isRoot" />
+    <TailorBottomNav v-if="showNav" />
   </div>
 </template>

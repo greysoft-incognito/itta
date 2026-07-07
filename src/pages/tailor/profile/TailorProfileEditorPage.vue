@@ -6,6 +6,7 @@ defineOptions({ name: 'TailorProfileEditorPage' });
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import TailorBell from '@/components/tailor/TailorBell.vue';
+import TailorPushedBack from '@/components/tailor/TailorPushedBack.vue';
 import TIcon, { type TIconName } from '@/components/tailor/icons/TIcon.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AccountSwitcher from '@/components/domain/AccountSwitcher.vue';
@@ -167,7 +168,10 @@ const QUEUES = computed<
       <div class="relative z-10 px-5 pb-6" style="padding-top: max(12px, env(safe-area-inset-top))">
         <!-- Header row: page title left, utility icons right -->
         <div class="flex items-center justify-between gap-3">
-          <h1 class="tui-display">Profile</h1>
+          <div class="flex items-center gap-1 min-w-0">
+            <TailorPushedBack />
+            <h1 class="tui-display">Profile</h1>
+          </div>
           <div class="flex items-center gap-1 shrink-0">
             <TailorBell />
             <RouterLink to="/settings" class="tui-icon-btn" aria-label="Settings">

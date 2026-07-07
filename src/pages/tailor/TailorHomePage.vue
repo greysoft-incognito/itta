@@ -6,6 +6,7 @@ import { useRequest } from '@/services/alova';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import TailorBell from '@/components/tailor/TailorBell.vue';
+import TailorPushedBack from '@/components/tailor/TailorPushedBack.vue';
 import TailorBidCard from '@/components/tailor/TailorBidCard.vue';
 import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
 import TailorMilestoneBar from '@/components/tailor/TailorMilestoneBar.vue';
@@ -49,7 +50,9 @@ const { data: balance } = useRequest(() => tailorPayoutsApi.balance(), { immedia
 const isDemo = computed(() => isDemoEmail(auth.authUser?.email));
 
 const inbox = computed<TailorInboxItem[]>(() => inboxRes.value?.data ?? []);
-const jobs = computed<Order[]>(() => (isDemo.value ? DEMO_TAILOR_JOBS : (jobsRes.value?.data ?? [])));
+const jobs = computed<Order[]>(() =>
+  isDemo.value ? DEMO_TAILOR_JOBS : (jobsRes.value?.data ?? []),
+);
 const newRequests = computed(() =>
   isDemo.value ? DEMO_TAILOR_REQUESTS : inbox.value.filter((i) => i.status === 'new'),
 );
@@ -103,7 +106,10 @@ const QUICK_ACTIONS: { label: string; to: string; icon: TIconName }[] = [
     <div class="relative z-10 px-5 pb-8" style="padding-top: max(12px, env(safe-area-inset-top))">
       <!-- Utility row -->
       <div class="flex items-center justify-between">
-        <AppLogo tone="dark" :height="28" />
+        <div class="flex items-center gap-1">
+          <TailorPushedBack />
+          <AppLogo tone="dark" :height="28" />
+        </div>
         <div class="flex items-center gap-1">
           <RouterLink to="/search" class="tui-icon-btn" aria-label="Search">
             <TIcon name="search" :size="22" />
