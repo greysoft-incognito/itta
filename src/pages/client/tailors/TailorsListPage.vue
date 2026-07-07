@@ -42,10 +42,10 @@ function open(id: string) {
 
 <template>
   <section
-    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-cui-line px-5 py-3 flex items-center justify-between"
   >
     <BackButton fallback="/" />
-    <h1 class="text-base font-bold text-ink-1">Tailors</h1>
+    <h1 class="text-base font-bold text-cui-ink">Tailors</h1>
     <span class="w-9 h-9" />
   </section>
 
@@ -74,7 +74,7 @@ function open(id: string) {
       />
     </div>
 
-    <div v-if="fetching && tailors.length" class="py-4 text-center text-xs text-ink-3">
+    <div v-if="fetching && tailors.length" class="py-4 text-center text-xs text-cui-mute">
       Loading more…
     </div>
     <div ref="sentinel" class="h-px" />
