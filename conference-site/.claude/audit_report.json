@@ -1,0 +1,14 @@
+{
+  "pass": 9,
+  "done": [
+    "Scaffold + landing + admin + type tokens + token cleanup + social meta + focus rings + layout primitive (p1-8)",
+    "Rewrote SETUP.md §1 storageBucket note (unused by app; .firebasestorage.app vs .appspot.com)",
+    "Verified CSV BOM is real U+FEFF (ef bb bf)",
+    "Functional verification: preview serves / (meta ok), /admin (SPA 200), /og-image.png (200 image/png)",
+    "Definition-of-Done review vs CLAUDE.md, all criteria met",
+    "npm run build green (61 modules)"
+  ],
+  "remaining": [],
+  "status": "COMPLETE, meets CLAUDE.md Definition of Done. Only human steps remain: Firebase credentials + Firestore rules (documented in SETUP.md).",
+  "coverage": "All design-surface regions swept (passes 1-9). No open findings."
+}

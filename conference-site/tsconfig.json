@@ -1,0 +1,23 @@
+{
+  // Self-contained tsconfig for this sub-project. Its main job (beyond the
+  // @ path alias for editors) is to STOP Vite's tsconfig resolver from
+  // climbing up into the parent itta app's tsconfig references, the parent
+  // extends "@tsconfig/node22", which isn't installed here. No `extends` and
+  // no `references` on purpose, so resolution halts at this file.
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "jsx": "preserve",
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src/**/*", "vite.config.js"],
+  "exclude": ["node_modules", "dist"]
+}
