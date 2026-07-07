@@ -27,7 +27,11 @@ const route = useRoute();
 // Classify every arrival at a root path as parent vs pushed:
 //  - a bottom-nav tap (one-shot flag from TailorBottomNav) → parent;
 //  - an entry we stamped before (refresh, back/forward) → its stamped mode;
-//  - otherwise pushed exactly when there is a real page to go back to.
+//  - otherwise pushed exactly when the entry was PUSHED here (in-page
+//    control) and there is a real page to go back to. Replaced entries
+//    (state.replaced) never count: login/logout redirects and
+//    end-of-flow replaces inherit a stale `back` from the entry they
+//    overwrote, which is not a page the user just came from.
 // The mode is stamped onto history.state so the entry keeps it for later
 // traversals.
 watch(
@@ -43,7 +47,7 @@ watch(
       ? false
       : typeof st.tuiPushed === 'boolean'
         ? st.tuiPushed
-        : isPushableBack(st.back);
+        : !st.replaced && isPushableBack(st.back);
     parentPushed.value = pushed;
     if (st.tuiPushed !== pushed) {
       window.history.replaceState({ ...st, tuiPushed: pushed }, '');
