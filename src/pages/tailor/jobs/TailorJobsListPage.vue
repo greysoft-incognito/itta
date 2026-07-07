@@ -144,9 +144,10 @@ const EMPTY: Record<
     />
     <TailorHeroTicks />
     <div class="relative z-10 px-5 pb-4" style="padding-top: max(12px, env(safe-area-inset-top))">
-      <TailorPushedBack class="mb-1" />
-      <p class="tui-eyebrow">Workbench</p>
-      <h1 class="tui-display mt-1">My jobs</h1>
+      <div class="flex items-center gap-1">
+        <TailorPushedBack />
+        <h1 class="tui-display">My jobs</h1>
+      </div>
       <div v-if="loading && !orders.length" class="tui-skeleton h-4 w-48 mt-2" />
       <p v-else class="tui-body mt-2">
         <template v-if="orders.length">

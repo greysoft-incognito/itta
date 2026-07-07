@@ -96,9 +96,10 @@ const FABRIC_LABEL: Record<TailorInboxItem['fabricHandling'], string> = {
     />
     <TailorHeroTicks />
     <div class="relative z-10 px-5 pb-4" style="padding-top: max(12px, env(safe-area-inset-top))">
-      <TailorPushedBack class="mb-1" />
-      <p class="tui-eyebrow">Tailor inbox</p>
-      <h1 class="tui-display mt-1">Requests</h1>
+      <div class="flex items-center gap-1">
+        <TailorPushedBack />
+        <h1 class="tui-display">Requests</h1>
+      </div>
       <div v-if="loading && !items.length" class="tui-skeleton h-4 w-48 mt-2" />
       <p v-else class="tui-body mt-2">
         <template v-if="items.length">

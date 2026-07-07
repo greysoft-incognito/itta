@@ -60,14 +60,9 @@ const earningsAvailable = computed(() =>
   isDemo.value ? DEMO_TAILOR_BALANCE_AVAILABLE : (balance.value?.available ?? 0),
 );
 
-// Console greeting — time-aware, with the studio date as an eyebrow.
+// Console greeting — time-aware.
 const hour = new Date().getHours();
 const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-const today = new Intl.DateTimeFormat('en', {
-  weekday: 'long',
-  month: 'short',
-  day: 'numeric',
-}).format(new Date());
 const firstName = computed(() => auth.user?.name?.split(' ')[0] ?? 'Tailor');
 
 // Quick actions — one indigo icon system ("one spool of thread"), no
@@ -128,8 +123,7 @@ const QUICK_ACTIONS: { label: string; to: string; icon: TIconName }[] = [
       </div>
 
       <!-- Greeting -->
-      <p class="tui-eyebrow mt-6">{{ today }}</p>
-      <h1 class="tui-display mt-1">{{ greeting }}, {{ firstName }}.</h1>
+      <h1 class="tui-display mt-6">{{ greeting }}, {{ firstName }}.</h1>
 
       <!-- Obsidian panel — THE money moment (one per screen, DS §3.2) -->
       <RouterLink

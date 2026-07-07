@@ -69,10 +69,11 @@ const TABS = [
     />
     <TailorHeroTicks />
     <div class="relative z-10 px-5 pb-4" style="padding-top: max(12px, env(safe-area-inset-top))">
-      <TailorPushedBack class="mb-1" />
-      <p class="tui-eyebrow">Shop window</p>
-      <div class="flex items-center justify-between gap-3 mt-1">
-        <h1 class="tui-display">My listings</h1>
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-1 min-w-0">
+          <TailorPushedBack />
+          <h1 class="tui-display">My listings</h1>
+        </div>
         <button
           type="button"
           class="tui-btn tui-btn-primary tui-btn-md shrink-0"
