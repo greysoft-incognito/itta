@@ -106,7 +106,7 @@ async function save() {
     <div
       :class="[
         'overflow-hidden cropper-frame',
-        tone === 'tui' ? 'bg-tui-panel rounded-2xl' : 'bg-warm/50 rounded-card',
+        tone === 'tui' ? 'bg-tui-panel rounded-2xl' : 'bg-cui-panel rounded-card',
       ]"
     >
       <Cropper
@@ -126,7 +126,7 @@ async function save() {
         v-else
         :class="[
           'aspect-square grid place-items-center text-sm',
-          tone === 'tui' ? 'text-tui-mute' : 'text-ink-3',
+          tone === 'tui' ? 'text-tui-mute' : 'text-cui-mute',
         ]"
       >
         No image
@@ -136,8 +136,8 @@ async function save() {
     <p
       v-if="error"
       :class="[
-        'mt-3 text-[12px] rounded-md px-3 py-2',
-        tone === 'tui' ? 'text-tui-err bg-tui-err/5' : 'text-coral bg-coral-light/60',
+        'mt-3 text-xs rounded-md px-3 py-2',
+        tone === 'tui' ? 'text-tui-err bg-tui-err/5' : 'text-cui-err bg-cui-err/5',
       ]"
     >
       {{ error }}
@@ -165,7 +165,7 @@ async function save() {
     <div v-else class="flex items-center gap-2 mt-4">
       <button
         type="button"
-        class="px-4 py-2.5 rounded-btn text-xs font-bold text-ink-2 hover:bg-warm/40 transition-colors"
+        class="px-4 py-2.5 rounded-btn text-xs font-semibold text-cui-body hover:bg-cui-panel transition-colors"
         :disabled="saving"
         @click="close"
       >

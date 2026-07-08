@@ -77,7 +77,7 @@ async function loginAsDemo(account: {
 </script>
 
 <template>
-  <main class="min-h-screen bg-white md:bg-warm/50 md:grid md:place-items-center md:py-10">
+  <main class="min-h-screen bg-white md:bg-cui-panel md:grid md:place-items-center md:py-10">
     <!-- Mobile: full-bleed column. Desktop (md+): centered card on a warm
          backdrop so the auth surface doesn't read as a giant empty rectangle
          when an admin lands here on their way to /admin. -->
@@ -101,7 +101,7 @@ async function loginAsDemo(account: {
         </div>
 
         <div class="relative z-10 text-center">
-          <div class="text-[10px] font-bold tracking-[0.22em] text-gold">WELCOME BACK</div>
+          <div class="text-xs font-medium tracking-[0.22em] text-white/80">WELCOME BACK</div>
           <h1 class="font-display text-4xl font-bold mt-2 leading-[1.05]">Log in to Itta.</h1>
           <p class="text-sm text-white/70 mt-3 max-w-xs mx-auto leading-relaxed">
             Pick up where you left off, your tailors, orders, and measurements are waiting.
@@ -146,14 +146,14 @@ async function loginAsDemo(account: {
          signature blue). On click we toast — real OAuth lands later. -->
       <div class="px-5 pb-6">
         <div class="flex items-center gap-3 mb-4">
-          <div class="flex-1 h-px bg-line" />
-          <span class="text-[10px] text-ink-3 font-bold tracking-[0.2em]">OR CONTINUE WITH</span>
-          <div class="flex-1 h-px bg-line" />
+          <div class="flex-1 h-px bg-cui-line" />
+          <span class="text-[10px] text-cui-mute font-bold tracking-[0.2em]">OR CONTINUE WITH</span>
+          <div class="flex-1 h-px bg-cui-line" />
         </div>
         <div class="grid grid-cols-3 gap-2">
           <button
             type="button"
-            class="flex items-center justify-center gap-2 py-2.5 rounded-btn border border-line bg-white text-sm font-semibold text-ink-1 hover:bg-warm/40 transition-colors"
+            class="flex items-center justify-center gap-2 py-2.5 rounded-btn border border-cui-line bg-white text-sm font-semibold text-cui-ink hover:bg-cui-panel transition-colors"
             @click="socialLogin('google')"
           >
             <!-- Google "G" mark, multicolour per brand guidelines. -->
@@ -208,11 +208,11 @@ async function loginAsDemo(account: {
 
       <!-- Footer -->
       <div
-        class="mt-auto bg-white border-t border-line/50 py-5 text-center"
+        class="mt-auto bg-white border-t border-cui-line py-5 text-center"
         style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom))"
       >
-        <span class="text-xs text-ink-3">No account yet?</span>
-        <RouterLink to="/auth/role" class="text-xs text-navy-1 font-bold ml-1.5">
+        <span class="text-xs text-cui-mute">No account yet?</span>
+        <RouterLink to="/auth/role" class="text-xs text-cui-accent font-bold ml-1.5">
           Create one →
         </RouterLink>
       </div>

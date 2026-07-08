@@ -19,17 +19,17 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-  <!-- KYC verify nudge. Shown until the user moves off tier 0. Coral so it
-       reads as "needs attention" without being alarming. -->
+  <!-- KYC verify nudge. Shown until the user moves off tier 0. Warn-amber
+       (pending semantic) so it reads as "needs attention" without alarm. -->
   <RouterLink
     v-if="needsKycNudge"
     to="/settings/verification"
-    class="px-5 py-3.5 bg-coral-light/40 border-b border-line/50 hover:bg-coral-light transition-colors flex items-center gap-3"
+    class="px-5 py-3.5 bg-cui-warn/5 border-b border-cui-line hover:bg-cui-warn/10 transition-colors flex items-center gap-3"
   >
-    <span class="w-9 h-9 rounded-[12px] bg-coral-light grid place-items-center flex-shrink-0">
+    <span class="w-9 h-9 rounded-[12px] bg-cui-warn/10 grid place-items-center flex-shrink-0">
       <svg
         viewBox="0 0 24 24"
-        class="w-4 h-4 stroke-coral fill-none"
+        class="w-4 h-4 stroke-cui-warn fill-none"
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -38,32 +38,32 @@ withDefaults(defineProps<Props>(), {
       </svg>
     </span>
     <div class="flex-1 min-w-0">
-      <div class="text-sm font-bold text-ink-1">Verify your identity</div>
-      <div class="text-[11px] text-ink-3 mt-0.5">
+      <div class="text-sm font-bold text-cui-ink">Verify your identity</div>
+      <div class="text-xs text-cui-mute mt-0.5">
         Unlock payouts, premium designs, and Pro listings.
       </div>
     </div>
-    <span class="text-[10px] font-bold text-coral">›</span>
+    <span class="text-xs font-bold text-cui-warn">›</span>
   </RouterLink>
 
-  <!-- Itta Plus upsell. Gold so it reads as a perk, not a warning. -->
+  <!-- Itta Plus upsell. Accent so it reads as a perk, not a warning. -->
   <RouterLink
     v-if="needsPlusUpsell"
     to="/settings/subscription"
-    class="px-5 py-3.5 bg-gold-light/30 border-b border-line/50 hover:bg-gold-light/60 transition-colors flex items-center gap-3"
+    class="px-5 py-3.5 bg-cui-accent/5 border-b border-cui-line hover:bg-cui-accent/10 transition-colors flex items-center gap-3"
   >
-    <span class="w-9 h-9 rounded-[12px] bg-gold-light grid place-items-center flex-shrink-0">
-      <svg viewBox="0 0 24 24" class="w-4 h-4 fill-gold-dark" aria-hidden="true">
+    <span class="w-9 h-9 rounded-[12px] bg-cui-accent/10 grid place-items-center flex-shrink-0">
+      <svg viewBox="0 0 24 24" class="w-4 h-4 fill-cui-accent" aria-hidden="true">
         <polygon points="12 2 15 9 22 10 17 15 18 22 12 19 6 22 7 15 2 10 9 9 12 2" />
       </svg>
     </span>
     <div class="flex-1 min-w-0">
-      <div class="text-sm font-bold text-ink-1">Try Itta Plus</div>
-      <div class="text-[11px] text-ink-3 mt-0.5">
+      <div class="text-sm font-bold text-cui-ink">Try Itta Plus</div>
+      <div class="text-xs text-cui-mute mt-0.5">
         Premium designs, priority tailors, lower fees.
       </div>
     </div>
-    <span class="text-[10px] font-bold text-gold-dark">›</span>
+    <span class="text-xs font-bold text-cui-accent">›</span>
   </RouterLink>
 
   <!-- My rentals quick-link. Only shows when the user has at least one
@@ -72,10 +72,10 @@ withDefaults(defineProps<Props>(), {
   <RouterLink
     v-if="rentalsActiveCount > 0"
     to="/client/rentals"
-    class="px-5 py-3.5 bg-warm/40 border-b border-line/50 hover:bg-warm transition-colors flex items-center gap-3"
+    class="px-5 py-3.5 bg-cui-panel border-b border-cui-line hover:bg-cui-line/40 transition-colors flex items-center gap-3"
   >
     <span
-      class="w-9 h-9 rounded-[12px] bg-gold-light grid place-items-center flex-shrink-0 text-gold-dark"
+      class="w-9 h-9 rounded-[12px] bg-cui-accent/10 grid place-items-center flex-shrink-0 text-cui-accent"
     >
       <svg
         viewBox="0 0 24 24"
@@ -92,36 +92,36 @@ withDefaults(defineProps<Props>(), {
       </svg>
     </span>
     <div class="flex-1 min-w-0">
-      <div class="text-sm font-bold text-ink-1">My rentals</div>
-      <div class="text-[11px] text-ink-3 mt-0.5">
+      <div class="text-sm font-bold text-cui-ink">My rentals</div>
+      <div class="text-xs text-cui-mute mt-0.5">
         {{ rentalsActiveCount }} active booking{{ rentalsActiveCount === 1 ? '' : 's' }}
       </div>
     </div>
-    <span class="text-[10px] font-bold bg-gold text-navy-1 px-2 py-0.5 rounded-md tabular-nums">
+    <span class="text-xs font-medium bg-cui-accent text-white px-2 py-0.5 rounded-md tabular-nums">
       {{ rentalsActiveCount }}
     </span>
   </RouterLink>
 
-  <!-- Shortlisted bids, edge-to-edge strip with a subtle gold-tint left edge. -->
+  <!-- Shortlisted bids, edge-to-edge strip with a subtle accent tint. -->
   <RouterLink
     v-if="shortlistedCount > 0"
     to="/client/shortlist"
-    class="px-5 py-3.5 bg-gold-light/40 border-b border-line/50 hover:bg-gold-light transition-colors flex items-center gap-3"
+    class="px-5 py-3.5 bg-cui-accent/5 border-b border-cui-line hover:bg-cui-accent/10 transition-colors flex items-center gap-3"
   >
-    <span class="w-9 h-9 rounded-[12px] bg-gold-light grid place-items-center flex-shrink-0">
-      <svg viewBox="0 0 24 24" class="w-4 h-4 fill-gold-dark" aria-hidden="true">
+    <span class="w-9 h-9 rounded-[12px] bg-cui-accent/10 grid place-items-center flex-shrink-0">
+      <svg viewBox="0 0 24 24" class="w-4 h-4 fill-cui-accent" aria-hidden="true">
         <path
           d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"
         />
       </svg>
     </span>
     <div class="flex-1 min-w-0">
-      <div class="text-sm font-bold text-ink-1">Shortlisted bids</div>
-      <div class="text-[11px] text-ink-3 mt-0.5">
+      <div class="text-sm font-bold text-cui-ink">Shortlisted bids</div>
+      <div class="text-xs text-cui-mute mt-0.5">
         {{ shortlistedCount }} tailor{{ shortlistedCount === 1 ? '' : 's' }} you're chatting with
       </div>
     </div>
-    <span class="text-[10px] font-bold bg-gold text-navy-1 px-2 py-0.5 rounded-md tabular-nums">
+    <span class="text-xs font-medium bg-cui-accent text-white px-2 py-0.5 rounded-md tabular-nums">
       {{ shortlistedCount }}
     </span>
   </RouterLink>

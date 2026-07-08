@@ -23,8 +23,8 @@ withDefaults(defineProps<Props>(), {
        time), so the strip starts at "In progress". -->
   <section class="px-5 pt-5 pb-1 bg-white">
     <div class="flex items-center justify-between mb-2.5">
-      <h2 class="text-sm font-bold text-ink-1">My orders</h2>
-      <RouterLink to="/client/orders" class="text-[11px] font-bold text-ink-3 hover:text-gold-dark">
+      <h2 class="text-sm font-bold text-cui-ink">My orders</h2>
+      <RouterLink to="/client/orders" class="text-xs font-medium text-cui-accent hover:text-cui-accent-deep">
         View all ›
       </RouterLink>
     </div>
@@ -59,7 +59,7 @@ withDefaults(defineProps<Props>(), {
             <path d="M21 11.5a8.5 8.5 0 11-4-7.2" />
             <polyline points="22 4 12 14.01 9 11.01" />
           </svg>
-          <span v-if="completedCount" class="order-status-badge bg-teal">{{ completedCount }}</span>
+          <span v-if="completedCount" class="order-status-badge bg-cui-ok">{{ completedCount }}</span>
         </span>
         <span class="order-status-label">Delivered</span>
       </RouterLink>
@@ -76,7 +76,7 @@ withDefaults(defineProps<Props>(), {
               points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
             />
           </svg>
-          <span v-if="toReviewCount" class="order-status-badge bg-gold-dark text-navy-1">{{
+          <span v-if="toReviewCount" class="order-status-badge bg-cui-warn">{{
             toReviewCount
           }}</span>
         </span>
@@ -107,15 +107,15 @@ withDefaults(defineProps<Props>(), {
 
 <style scoped>
 .order-status {
-  @apply flex flex-col items-center gap-1 px-1 py-1.5 text-ink-1 hover:text-gold-dark transition-colors;
+  @apply flex flex-col items-center gap-1 px-1 py-1.5 text-cui-ink hover:text-cui-accent transition-colors;
 }
 .order-status-icon {
-  @apply w-9 h-9 grid place-items-center relative text-ink-1;
+  @apply w-9 h-9 grid place-items-center relative text-cui-ink;
 }
 .order-status-label {
-  @apply text-[10.5px] font-semibold text-ink-2 leading-tight text-center;
+  @apply text-xs font-medium text-cui-body leading-4 text-center;
 }
 .order-status-badge {
-  @apply absolute -top-0.5 -right-1 min-w-[16px] h-[16px] px-1 grid place-items-center text-[9px] font-bold text-white bg-coral rounded-full border-2 border-white tabular-nums;
+  @apply absolute -top-0.5 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center text-[10px] leading-4 font-medium text-white bg-cui-err rounded-full border-2 border-white tabular-nums;
 }
 </style>

@@ -26,13 +26,13 @@ const sizeClass: Record<NonNullable<Props['size']>, string> = {
   lg: 'w-16 h-16 text-lg',
   xl: 'w-[72px] h-[72px] text-2xl',
 };
+// Tone names are the caller-facing API (unchanged); the paint maps to the
+// itta system: navy→ink, gold→accent, warm→panel. `tui` is the tailor-side
+// name for the soft-indigo tint — same system, tailor namespace.
 const toneClass: Record<NonNullable<Props['tone']>, string> = {
-  navy: 'bg-navy-1 text-gold',
-  gold: 'bg-gold text-navy-1',
-  warm: 'bg-warm text-navy-3',
-  // Tailor-side ("Atelier Console") tone — indigo tint on slate initials.
-  // Additive so tailor surfaces get an on-language avatar without forking
-  // the image-fallback logic; never use on client surfaces.
+  navy: 'bg-cui-ink text-white',
+  gold: 'bg-cui-accent text-white',
+  warm: 'bg-cui-panel text-cui-slate',
   tui: 'bg-tui-accent/10 text-tui-accent-deep',
 };
 
@@ -72,7 +72,7 @@ function onError() {
     <span v-else>{{ initialsText }}</span>
     <span
       v-if="online"
-      class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#4DE87A] border-2 border-white z-10"
+      class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-cui-ok border-2 border-white z-10"
     />
   </div>
 </template>

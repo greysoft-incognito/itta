@@ -101,11 +101,11 @@ function goToSearch() {
     class="sticky top-0 z-30 bg-white flex items-center justify-between px-5 pb-2.5"
     style="padding-top: max(0.75rem, env(safe-area-inset-top))"
   >
-    <h1 class="text-lg font-bold text-ink-1">Sew requests</h1>
+    <h1 class="text-lg font-bold text-cui-ink">Sew requests</h1>
     <div class="flex items-center gap-1">
       <button
         type="button"
-        class="w-9 h-9 grid place-items-center text-navy-1 hover:text-gold-dark transition-colors"
+        class="w-9 h-9 grid place-items-center text-cui-ink hover:text-cui-accent transition-colors"
         aria-label="Search"
         @click="goToSearch"
       >
@@ -138,7 +138,7 @@ function goToSearch() {
       <Transition name="composer-rise" mode="out-in">
         <span
           :key="currentPlaceholder"
-          class="absolute inset-0 flex items-center text-sm text-ink-3"
+          class="absolute inset-0 flex items-center text-sm text-cui-mute"
         >
           {{ currentPlaceholder }}
         </span>
@@ -152,12 +152,12 @@ function goToSearch() {
        the real cards so the layout doesn't pop.
        Hairline divider at the bottom marks the boundary between the
        curated head and the post feed proper. -->
-  <section class="bg-white pt-2.5 pb-4 border-b border-line/60">
+  <section class="bg-white pt-2.5 pb-4 border-b border-cui-line">
     <div class="flex items-center justify-between px-5 mb-2.5">
-      <h2 class="text-sm font-bold text-ink-1">Top picks</h2>
+      <h2 class="text-sm font-bold text-cui-ink">Top picks</h2>
       <button
         type="button"
-        class="text-[11px] font-bold text-navy-1/70 hover:text-navy-1 transition-colors"
+        class="text-xs font-medium text-cui-accent hover:text-cui-accent-deep transition-colors"
         @click="router.push('/c/trending-designs')"
       >
         See all ›
@@ -187,8 +187,8 @@ function goToSearch() {
             class="absolute inset-0 w-full h-full object-cover"
           />
         </div>
-        <div class="text-[11px] font-bold text-ink-1 truncate mt-1.5">{{ d.title }}</div>
-        <div class="text-[11px] text-ink-3 truncate">{{ d.providerName }}</div>
+        <div class="text-xs font-semibold text-cui-ink truncate mt-1.5">{{ d.title }}</div>
+        <div class="text-xs text-cui-mute truncate">{{ d.providerName }}</div>
       </article>
     </div>
   </section>
@@ -205,7 +205,7 @@ function goToSearch() {
       title="No requests yet"
       body="Be the first to post, tailors are watching this feed."
     >
-      <button class="text-sm font-bold text-navy-1" @click="createNew">Create a post →</button>
+      <button class="text-sm font-bold text-cui-accent" @click="createNew">Create a post →</button>
     </AppEmptyState>
     <template v-else>
       <SewPostCard
@@ -216,7 +216,7 @@ function goToSearch() {
         @click="openPost(p.id)"
       />
     </template>
-    <div v-if="fetching && posts.length" class="py-4 text-center text-xs text-ink-3">
+    <div v-if="fetching && posts.length" class="py-4 text-center text-xs text-cui-mute">
       Loading more…
     </div>
     <div ref="sentinel" class="h-px" />

@@ -20,7 +20,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
     </header>
 
     <!-- Poster strip: avatar + name + meta + Follow placeholder. -->
-    <section class="px-5 py-3 border-b border-line/40 flex items-center gap-3">
+    <section class="px-5 py-3 border-b border-cui-line/40 flex items-center gap-3">
       <AppSkeleton w="w-9" h="h-9" rounded="lg" />
       <div class="flex-1 min-w-0">
         <AppSkeleton w="w-1/2" h="h-3.5" />
@@ -30,14 +30,14 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
     </section>
 
     <!-- Carousel: 4:5 frame. -->
-    <section class="bg-warm">
+    <section class="bg-cui-panel">
       <div class="aspect-[4/5]">
         <AppSkeleton w="w-full" h="h-full" />
       </div>
     </section>
 
     <!-- Body + tags + 2-col meta. -->
-    <section class="px-5 py-4 border-b border-line grid gap-2.5">
+    <section class="px-5 py-4 border-b border-cui-line grid gap-2.5">
       <AppSkeleton w="w-full" h="h-3.5" />
       <AppSkeleton w="w-11/12" h="h-3.5" />
       <AppSkeleton w="w-3/4" h="h-3.5" />
@@ -69,7 +69,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
     <!-- Bids section header + 2 row placeholders. -->
     <section class="px-5 py-4 grid gap-2.5">
       <AppSkeleton w="w-32" h="h-4" class="mb-1" />
-      <div v-for="i in 2" :key="`b-${i}`" class="rounded-card border border-line p-4 grid gap-2">
+      <div v-for="i in 2" :key="`b-${i}`" class="rounded-card border border-cui-line p-4 grid gap-2">
         <div class="flex items-center gap-3">
           <AppSkeleton w="w-9" h="h-9" rounded="full" />
           <div class="flex-1 min-w-0">
@@ -83,7 +83,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
     </section>
 
     <!-- Related requests rail placeholder. -->
-    <section class="pt-4 pb-2 border-t border-line/40">
+    <section class="pt-4 pb-2 border-t border-cui-line/40">
       <div class="flex items-center justify-between px-5 mb-3">
         <AppSkeleton w="w-28" h="h-4" />
         <AppSkeleton w="w-14" h="h-3" />
@@ -92,7 +92,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
         <article
           v-for="i in 4"
           :key="`r-${i}`"
-          class="w-[150px] flex-shrink-0 rounded-card border border-line overflow-hidden"
+          class="w-[150px] flex-shrink-0 rounded-card border border-cui-line overflow-hidden"
         >
           <AppSkeleton w="w-full" h="aspect-square" />
           <div class="px-3 py-2.5 grid gap-1.5">

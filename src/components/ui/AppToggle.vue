@@ -19,7 +19,7 @@ function toggle() {
     :aria-checked="modelValue"
     :class="[
       'relative w-11 h-6 rounded-full transition-colors flex-shrink-0',
-      modelValue ? 'bg-teal' : 'bg-line',
+      modelValue ? 'bg-cui-accent' : 'bg-cui-line',
       disabled && 'opacity-50 pointer-events-none',
     ]"
     @click="toggle"

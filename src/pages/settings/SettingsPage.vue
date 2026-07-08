@@ -96,26 +96,26 @@ const roleLabel = computed(() => {
   <TopBar title="Settings" :back-fallback="auth.dashboardPath()" />
 
   <!-- User strip -->
-  <section v-if="auth.user" class="px-5 py-4 flex items-center gap-3 border-b border-line bg-white">
+  <section v-if="auth.user" class="px-5 py-4 flex items-center gap-3 border-b border-cui-line bg-white">
     <AppAvatar :name="auth.user.name" :src="auth.user.avatarUrl" size="md" tone="navy" />
     <div class="min-w-0 flex-1">
-      <div class="text-sm font-bold text-ink-1 truncate">{{ auth.user.name }}</div>
-      <div class="text-[11px] text-ink-3 truncate">{{ auth.user.email }} · {{ roleLabel }}</div>
+      <div class="text-sm font-bold text-cui-ink truncate">{{ auth.user.name }}</div>
+      <div class="text-[11px] text-cui-mute truncate">{{ auth.user.email }} · {{ roleLabel }}</div>
     </div>
   </section>
 
   <!-- Rows, full-bleed list, shared hairlines, no card frames. -->
-  <nav class="bg-white border-b border-line/50">
+  <nav class="bg-white border-b border-cui-line">
     <RouterLink
       v-for="row in rows"
       :key="row.to"
       :to="row.to"
-      class="px-5 py-3.5 flex items-center gap-3 border-t border-line/50 hover:bg-warm/40 transition-colors"
+      class="px-5 py-3.5 flex items-center gap-3 border-t border-cui-line hover:bg-cui-panel transition-colors"
     >
-      <span class="w-9 h-9 rounded-[12px] bg-warm grid place-items-center flex-shrink-0">
+      <span class="w-9 h-9 rounded-[12px] bg-cui-panel grid place-items-center flex-shrink-0">
         <svg
           viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-navy-1 fill-none"
+          class="w-4 h-4 stroke-cui-body fill-none"
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
@@ -168,12 +168,12 @@ const roleLabel = computed(() => {
         </svg>
       </span>
       <div class="flex-1 min-w-0">
-        <div class="text-sm font-bold text-ink-1">{{ row.label }}</div>
-        <div class="text-[11px] text-ink-3 mt-0.5">{{ row.sub }}</div>
+        <div class="text-sm font-bold text-cui-ink">{{ row.label }}</div>
+        <div class="text-[11px] text-cui-mute mt-0.5">{{ row.sub }}</div>
       </div>
       <svg
         viewBox="0 0 24 24"
-        class="w-4 h-4 stroke-ink-3 fill-none shrink-0"
+        class="w-4 h-4 stroke-cui-mute fill-none shrink-0"
         stroke-width="2.5"
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -187,16 +187,16 @@ const roleLabel = computed(() => {
   <!-- Logout + footer -->
   <section class="mt-6 pb-10 flex flex-col items-center gap-4 bg-white">
     <RouterLink
-      class="w-[80%] py-2.5 rounded-btn text-center bg-coral text-white text-sm font-bold hover:bg-coral/90 transition-colors"
+      class="w-[80%] py-2.5 rounded-btn text-center bg-cui-err text-white text-sm font-bold hover:bg-cui-err/90 transition-colors"
       :to="{ name: 'logout' }"
     >
       Log out
     </RouterLink>
     <AppLogo tone="dark" :height="28" />
-    <div class="text-[10px] text-ink-3 text-center leading-relaxed">
+    <div class="text-[10px] text-cui-mute text-center leading-relaxed">
       <div>{{ APP_VERSION }}</div>
       <div class="mt-0.5">2025–2026 Itta.com</div>
-      <div class="text-[9px] text-ink-3/80 mt-0.5">All rights reserved</div>
+      <div class="text-[9px] text-cui-mute/80 mt-0.5">All rights reserved</div>
     </div>
   </section>
 </template>

@@ -225,25 +225,25 @@ function partyMeta(m: DisputeMessage) {
   if (m.party === 'admin') {
     return {
       align: 'center' as const,
-      bubble: 'bg-gold-light text-ink-1 border-gold/30',
+      bubble: 'bg-cui-accent/10 text-cui-ink border-cui-accent/30',
       label: 'ITTA MODERATION',
-      labelTone: 'text-gold-dark',
+      labelTone: 'text-cui-accent-deep',
     };
   }
   const isMe = m.authorId === auth.user?.id;
   if (m.party === 'client') {
     return {
       align: (isMe ? 'right' : 'left') as 'right' | 'left',
-      bubble: isMe ? 'bg-navy-1 text-white' : 'bg-warm text-ink-1',
+      bubble: isMe ? 'bg-cui-accent text-white' : 'bg-cui-panel text-cui-ink',
       label: m.authorName,
-      labelTone: 'text-ink-3',
+      labelTone: 'text-cui-mute',
     };
   }
   return {
     align: (isMe ? 'right' : 'left') as 'right' | 'left',
-    bubble: isMe ? 'bg-navy-1 text-white' : 'bg-warm text-ink-1',
+    bubble: isMe ? 'bg-cui-accent text-white' : 'bg-cui-panel text-cui-ink',
     label: m.authorName,
-    labelTone: 'text-ink-3',
+    labelTone: 'text-cui-mute',
   };
 }
 
@@ -298,15 +298,15 @@ function goBack() {
   <!-- Open-dispute form (no dispute yet) -->
   <template v-else-if="!dispute">
     <section class="px-5 pt-5 pb-3 bg-white">
-      <h2 class="font-display text-2xl text-ink-1">Open a dispute</h2>
-      <p class="text-[12px] text-ink-2 mt-1 leading-relaxed">
+      <h2 class="font-display text-2xl text-cui-ink">Open a dispute</h2>
+      <p class="text-xs text-cui-body mt-1 leading-relaxed">
         Direct messages with {{ otherPartyName }} aren't available on Itta. A moderator will review
         your case and mediate any back-and-forth here.
       </p>
     </section>
 
     <!-- Order summary -->
-    <section class="bg-white border-y border-line/50 px-5 py-3 flex items-center gap-3">
+    <section class="bg-white border-y border-cui-line px-5 py-3 flex items-center gap-3">
       <AppAvatar
         :name="counterparty.name"
         :src="counterparty.src"
@@ -315,8 +315,8 @@ function goBack() {
         tone="navy"
       />
       <div class="min-w-0 flex-1">
-        <div class="text-sm font-bold text-ink-1 truncate">{{ order.title }}</div>
-        <div class="text-[11px] text-ink-3 mt-0.5">
+        <div class="text-sm font-bold text-cui-ink truncate">{{ order.title }}</div>
+        <div class="text-xs text-cui-mute mt-0.5">
           {{ order.fashionId }} · {{ formatNaira(order.price) }}
         </div>
       </div>
@@ -324,23 +324,23 @@ function goBack() {
 
     <!-- Category select -->
     <section class="mt-5 bg-white">
-      <h3 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">CATEGORY</h3>
-      <div class="bg-white border-y border-line/50">
+      <h3 class="px-5 text-xs font-medium text-cui-mute tracking-wide mb-2">CATEGORY</h3>
+      <div class="bg-white border-y border-cui-line">
         <button
           v-for="cat in categoryOptions"
           :key="cat"
           type="button"
-          class="w-full flex items-center justify-between px-5 py-3 border-t border-line/50 first:border-t-0 hover:bg-warm/40 transition-colors text-left"
+          class="w-full flex items-center justify-between px-5 py-3 border-t border-cui-line first:border-t-0 hover:bg-cui-panel transition-colors text-left"
           @click="category = cat"
         >
-          <span class="text-sm text-ink-1">{{ DISPUTE_CATEGORY_LABELS[cat] }}</span>
+          <span class="text-sm text-cui-ink">{{ DISPUTE_CATEGORY_LABELS[cat] }}</span>
           <span
             :class="[
               'w-4 h-4 rounded-full border-2 grid place-items-center',
-              category === cat ? 'border-navy-1' : 'border-line',
+              category === cat ? 'border-cui-accent' : 'border-cui-line',
             ]"
           >
-            <span v-if="category === cat" class="w-2 h-2 rounded-full bg-navy-1" />
+            <span v-if="category === cat" class="w-2 h-2 rounded-full bg-cui-accent" />
           </span>
         </button>
       </div>
@@ -349,14 +349,14 @@ function goBack() {
     <!-- Description -->
     <section class="mt-5 px-5 bg-white">
       <label class="block">
-        <span class="block text-[10px] font-bold text-ink-3 tracking-wider mb-2"
+        <span class="block text-xs font-medium text-cui-mute tracking-wide mb-2"
           >WHAT HAPPENED</span
         >
         <textarea
           v-model="openingBody"
           rows="5"
           placeholder="Describe the issue clearly. The moderator will use this + your photos to determine next steps."
-          class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+          class="w-full bg-white border border-cui-line rounded-btn px-4 py-3 text-sm text-cui-ink placeholder:text-cui-mute focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
         />
       </label>
     </section>
@@ -374,7 +374,7 @@ function goBack() {
     </section>
 
     <section
-      class="px-5 mt-5 py-3 bg-warm/40 border-y border-line/50 text-[11px] text-ink-2 leading-relaxed"
+      class="px-5 mt-5 py-3 bg-cui-panel border-y border-cui-line text-xs text-cui-body leading-relaxed"
     >
       The other party will see this dispute but cannot reply privately. Any back-and-forth runs
       through the moderator. False or abusive disputes may lead to account action.
@@ -390,7 +390,7 @@ function goBack() {
       >
         Open dispute
       </AppButton>
-      <button type="button" class="w-full mt-2 text-xs font-bold text-ink-3 py-2" @click="goBack">
+      <button type="button" class="w-full mt-2 text-xs font-bold text-cui-mute py-2" @click="goBack">
         Cancel
       </button>
     </section>
@@ -399,31 +399,31 @@ function goBack() {
   <!-- Active dispute thread -->
   <template v-else>
     <!-- Status header -->
-    <section class="bg-white border-y border-line/50 px-5 py-3 flex items-center gap-3">
+    <section class="bg-white border-y border-cui-line px-5 py-3 flex items-center gap-3">
       <div class="flex-1 min-w-0">
-        <div class="text-[10px] font-bold text-ink-3 tracking-wider">
+        <div class="text-xs font-medium text-cui-mute tracking-wide">
           {{ DISPUTE_CATEGORY_LABELS[dispute.category].toUpperCase() }}
         </div>
-        <div class="text-sm font-bold text-ink-1 mt-0.5 truncate">{{ order.title }}</div>
+        <div class="text-sm font-bold text-cui-ink mt-0.5 truncate">{{ order.title }}</div>
       </div>
       <span
         v-if="statusMeta"
         :class="[
-          'text-[9px] font-bold px-2 py-1 rounded-md tracking-wider',
-          statusMeta.tone === 'gold' && 'bg-gold-light text-gold-dark',
-          statusMeta.tone === 'teal' && 'bg-teal-light text-teal',
-          statusMeta.tone === 'coral' && 'bg-coral-light text-coral',
-          statusMeta.tone === 'navy' && 'bg-warm text-ink-2',
+          'text-[10px] leading-4 font-medium px-2 py-1 rounded-md tracking-wide',
+          statusMeta.tone === 'gold' && 'bg-cui-warn/10 text-cui-warn',
+          statusMeta.tone === 'teal' && 'bg-cui-ok/10 text-cui-ok',
+          statusMeta.tone === 'coral' && 'bg-cui-err/10 text-cui-err',
+          statusMeta.tone === 'navy' && 'bg-cui-panel text-cui-body',
         ]"
         >{{ statusMeta.label.toUpperCase() }}</span
       >
     </section>
 
     <!-- Resolution banner -->
-    <section v-if="dispute.resolution" class="bg-teal-light border-b border-teal/25 px-5 py-3">
-      <div class="text-[10px] font-bold text-teal tracking-wider mb-1">RESOLUTION</div>
-      <div class="text-[13px] text-ink-1 leading-relaxed">{{ dispute.resolution }}</div>
-      <div v-if="dispute.refundAmount" class="text-[12px] text-ink-2 mt-1">
+    <section v-if="dispute.resolution" class="bg-cui-ok/10 border-b border-cui-ok/25 px-5 py-3">
+      <div class="text-xs font-medium text-cui-ok tracking-wide mb-1">RESOLUTION</div>
+      <div class="text-sm text-cui-ink leading-relaxed">{{ dispute.resolution }}</div>
+      <div v-if="dispute.refundAmount" class="text-xs text-cui-body mt-1">
         Refund issued:
         <span class="font-bold tabular-nums">{{ formatNaira(dispute.refundAmount) }}</span>
       </div>
@@ -444,7 +444,7 @@ function goBack() {
             <div
               v-if="idx === 0 || dispute.messages[idx - 1]?.party !== m.party"
               :class="[
-                'text-[10px] font-bold tracking-wider mb-1',
+                'text-[10px] leading-4 font-medium tracking-wide mb-1',
                 partyMeta(m).labelTone,
                 partyMeta(m).align === 'right' && 'text-right',
               ]"
@@ -453,7 +453,7 @@ function goBack() {
             </div>
             <div
               :class="[
-                'rounded-[18px] px-3.5 py-2.5 text-[13px] leading-relaxed border',
+                'rounded-[18px] px-3.5 py-2.5 text-sm leading-relaxed border',
                 partyMeta(m).bubble,
                 partyMeta(m).bubble.includes('border-') ? '' : 'border-transparent',
               ]"
@@ -480,7 +480,7 @@ function goBack() {
             </div>
             <div
               :class="[
-                'text-[10px] text-ink-3 mt-1',
+                'text-[10px] leading-4 text-cui-mute mt-1',
                 partyMeta(m).align === 'right' && 'text-right',
                 partyMeta(m).align === 'center' && 'text-center',
               ]"
@@ -495,7 +495,7 @@ function goBack() {
     <!-- Composer -->
     <section
       v-if="!isClosed"
-      class="sticky bottom-0 bg-white border-t border-line/50 px-3 py-2"
+      class="sticky bottom-0 bg-white border-t border-cui-line px-3 py-2"
       style="padding-bottom: calc(0.5rem + env(safe-area-inset-bottom))"
     >
       <PhotoUploader
@@ -510,13 +510,13 @@ function goBack() {
       <div class="flex items-end gap-2">
         <button
           type="button"
-          class="w-9 h-9 rounded-full bg-warm grid place-items-center flex-shrink-0 hover:bg-gold-light transition-colors"
+          class="w-9 h-9 rounded-full bg-cui-panel grid place-items-center flex-shrink-0 hover:bg-cui-line/60 transition-colors"
           aria-label="Attach photos"
           @click="showPhotoUploader = !showPhotoUploader"
         >
           <svg
             viewBox="0 0 24 24"
-            class="w-4 h-4 stroke-ink-2 fill-none"
+            class="w-4 h-4 stroke-cui-body fill-none"
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -530,11 +530,11 @@ function goBack() {
           v-model="replyBody"
           rows="1"
           placeholder="Reply to the moderator…"
-          class="flex-1 resize-none bg-warm/60 border border-line/50 rounded-[18px] px-3.5 py-2 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[2px] focus:ring-gold/20 max-h-32"
+          class="flex-1 resize-none bg-cui-panel border border-cui-line rounded-[18px] px-3.5 py-2 text-sm text-cui-ink placeholder:text-cui-mute focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20 max-h-32"
         />
         <button
           type="button"
-          class="w-9 h-9 rounded-full bg-navy-1 text-white grid place-items-center flex-shrink-0 transition-opacity disabled:opacity-40"
+          class="w-9 h-9 rounded-full bg-cui-accent text-white grid place-items-center flex-shrink-0 transition-opacity disabled:opacity-40"
           aria-label="Send"
           :disabled="!replyBody.trim() || posting"
           @click="postReply"
@@ -552,7 +552,7 @@ function goBack() {
         </button>
       </div>
     </section>
-    <section v-else class="px-5 py-4 text-center text-[12px] text-ink-3">
+    <section v-else class="px-5 py-4 text-center text-xs text-cui-mute">
       This dispute is closed. Open a new one if a different issue arises.
     </section>
 
@@ -562,14 +562,14 @@ function goBack() {
     <section v-if="!isClosed && dispute" class="px-5 pb-6 pt-2 flex gap-2 justify-end">
       <button
         type="button"
-        class="text-[11px] font-bold text-ink-3 underline-offset-2 hover:underline"
+        class="text-xs font-semibold text-cui-mute underline-offset-2 hover:underline"
         @click="devResolve('no-action')"
       >
         Demo: resolve no-action
       </button>
       <button
         type="button"
-        class="text-[11px] font-bold text-coral underline-offset-2 hover:underline"
+        class="text-xs font-semibold text-cui-err underline-offset-2 hover:underline"
         @click="devResolve('refund')"
       >
         Demo: resolve refund

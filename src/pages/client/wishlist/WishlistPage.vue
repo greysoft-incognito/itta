@@ -77,10 +77,10 @@ const tabs = [
 
 <template>
   <section
-    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-cui-line px-5 py-3 flex items-center justify-between"
   >
     <BackButton fallback="/client/profile" />
-    <h1 class="text-base font-bold text-ink-1">Wishlist</h1>
+    <h1 class="text-base font-bold text-cui-ink">Wishlist</h1>
     <span class="w-9 h-9" />
   </section>
 
@@ -133,10 +133,10 @@ const tabs = [
       <article
         v-for="f in savedFabrics"
         :key="f.id"
-        class="bg-white border border-line rounded-[18px] overflow-hidden cursor-pointer hover:border-gold transition-colors"
+        class="bg-white border border-cui-line rounded-[18px] overflow-hidden cursor-pointer hover:border-cui-accent transition-colors"
         @click="openFabric(f.listingId)"
       >
-        <div class="h-[110px] relative overflow-hidden bg-warm">
+        <div class="h-[110px] relative overflow-hidden bg-cui-panel">
           <img
             :src="squareImage(`fabric-${f.id}`)"
             :alt="f.name"
@@ -149,8 +149,8 @@ const tabs = [
           />
         </div>
         <div class="px-3 py-2.5">
-          <div class="text-xs font-bold text-ink-1 truncate">{{ f.name }}</div>
-          <div class="text-[11px] font-bold text-navy-1 mt-0.5">
+          <div class="text-xs font-bold text-cui-ink truncate">{{ f.name }}</div>
+          <div class="text-xs font-semibold text-cui-ink mt-0.5">
             {{ formatNaira(f.pricePerUnit) }}
           </div>
         </div>

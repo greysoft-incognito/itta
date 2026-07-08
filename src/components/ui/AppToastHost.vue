@@ -7,10 +7,12 @@ const ui = useUiStore();
 const toasts = computed(() => ui.toasts);
 
 const toneClass: Record<string, string> = {
-  info: 'bg-navy-1 text-white',
-  success: 'bg-teal text-white',
-  warning: 'bg-gold text-navy-1',
-  error: 'bg-coral text-white',
+  info: 'bg-cui-ink text-white',
+  success: 'bg-cui-ok text-white',
+  warning: 'bg-cui-warn text-white',
+  error: 'bg-cui-err text-white',
+  // Coin gold is the gamification currency identity — restyled with the
+  // gamification overlays pass, not the base palette.
   coin: 'bg-gradient-to-r from-gold to-gold-dark text-navy-1',
 };
 
@@ -49,7 +51,7 @@ const iconFor: Record<string, string> = {
             <circle v-if="t.type === 'info' || !t.type" cx="12" cy="12" r="10" />
             <path :d="iconFor[t.type ?? 'info']" />
           </svg>
-          <span class="text-sm font-bold flex-1">{{ t.message }}</span>
+          <span class="text-sm font-semibold flex-1">{{ t.message }}</span>
         </div>
       </TransitionGroup>
     </div>

@@ -70,17 +70,17 @@ function confirm() {
     @update:model-value="emit('update:modelValue', $event)"
   >
     <div class="px-1 grid gap-5 pb-2">
-      <div class="bg-warm border border-line rounded-card p-3.5">
-        <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-1">PROMISED</div>
-        <div class="text-sm font-bold text-ink-1">
+      <div class="bg-cui-panel border border-cui-line rounded-card p-3.5">
+        <div class="text-xs font-medium text-cui-mute tracking-wide mb-1">PROMISED</div>
+        <div class="text-sm font-bold text-cui-ink">
           {{ providerName }} promises by {{ promisedFmt }}
         </div>
       </div>
 
       <div>
         <div class="flex items-baseline justify-between mb-2">
-          <span class="text-xs font-bold text-ink-2">Hard-stop</span>
-          <span class="text-[10px] text-ink-3"
+          <span class="text-xs font-medium text-cui-body">Hard-stop</span>
+          <span class="text-xs text-cui-mute"
             >{{ buffer }} day{{ buffer === 1 ? '' : 's' }} buffer</span
           >
         </div>
@@ -90,20 +90,20 @@ function confirm() {
           :min="minBuffer"
           :max="maxBuffer"
           step="1"
-          class="w-full accent-gold"
+          class="w-full accent-cui-accent"
         />
-        <div class="flex justify-between text-[10px] text-ink-3 mt-1">
+        <div class="flex justify-between text-xs text-cui-mute mt-1">
           <span>{{ minBuffer }}d</span>
           <span>{{ maxBuffer }}d</span>
         </div>
       </div>
 
       <div
-        class="bg-gradient-to-br from-gold/15 to-gold-light border border-gold/30 rounded-card p-3.5"
+        class="bg-cui-accent/5 border border-cui-accent/30 rounded-card p-3.5"
       >
-        <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-1">YOUR HARD-STOP</div>
-        <div class="font-display text-xl font-bold text-navy-1">{{ hardStopFmt }}</div>
-        <p class="text-[11px] text-ink-2 mt-1.5 leading-snug">
+        <div class="text-xs font-medium text-cui-accent-deep tracking-wide mb-1">YOUR HARD-STOP</div>
+        <div class="font-display text-xl font-bold text-cui-ink">{{ hardStopFmt }}</div>
+        <p class="text-xs text-cui-body mt-1.5 leading-snug">
           Delivery after this counts as breach, it hurts {{ providerName }}'s reliability score and
           you can dispute. They can ask to extend before then.
         </p>

@@ -159,11 +159,14 @@ async function back(nextPath?: string) {
   }
 }
 
+// Tone names come from the API payload; paint maps to the itta system
+// (same mapping as NotificationsDrawer): gold→accent, teal→ok, coral→err,
+// navy→ink.
 const toneClass: Record<NonNullable<Notification['iconTone']>, string> = {
-  gold: 'bg-gold-light text-gold-dark',
-  teal: 'bg-teal-light text-teal',
-  coral: 'bg-coral-light text-coral',
-  navy: 'bg-navy-1 text-gold',
+  gold: 'bg-cui-accent/10 text-cui-accent-deep',
+  teal: 'bg-cui-ok/10 text-cui-ok',
+  coral: 'bg-cui-err/10 text-cui-err',
+  navy: 'bg-cui-ink text-white',
 };
 
 const iconFor = (kind: Notification['kind']): string => {
@@ -246,7 +249,7 @@ const NotifIcon = defineComponent({
         >
           <button
             type="button"
-            class="w-9 h-9 grid place-items-center text-ink-2 hover:text-navy-1 transition-colors"
+            class="w-9 h-9 grid place-items-center text-cui-body hover:text-cui-ink transition-colors"
             aria-label="Back"
             @click="back()"
           >
@@ -263,12 +266,12 @@ const NotifIcon = defineComponent({
               <polyline points="15 18 9 12 15 6" />
             </svg>
           </button>
-          <h1 class="text-base font-bold text-ink-1 truncate max-w-[55%]">
+          <h1 class="text-base font-bold text-cui-ink truncate max-w-[55%]">
             {{ topic.title }}
           </h1>
           <button
             type="button"
-            class="w-9 h-9 rounded-full grid place-items-center transition-colors text-ink-2 hover:text-navy-1 hover:bg-warm disabled:opacity-30 disabled:cursor-not-allowed"
+            class="w-9 h-9 rounded-full grid place-items-center transition-colors text-cui-body hover:text-cui-ink hover:bg-cui-panel disabled:opacity-30 disabled:cursor-not-allowed"
             :disabled="!unreadCount"
             aria-label="Mark group as read"
             title="Mark all in this group as read"
@@ -293,7 +296,7 @@ const NotifIcon = defineComponent({
         <div ref="scrollBodyEl" class="flex-1 min-h-0 overflow-y-auto">
           <PullToRefresh :on-refresh="reload" :scroll-el="scrollBodyEl">
             <section v-if="loading && !items.length" class="page-section">
-              <ul class="divide-y divide-line">
+              <ul class="divide-y divide-cui-line">
                 <li v-for="i in 5" :key="`sk-${i}`" class="px-5 py-3.5">
                   <div class="flex gap-3">
                     <AppSkeleton w="w-10" h="h-10" rounded="lg" />
@@ -309,7 +312,7 @@ const NotifIcon = defineComponent({
 
             <div
               v-else-if="!groupItems.length"
-              class="text-center text-ink-3 text-sm py-12 px-6"
+              class="text-center text-cui-mute text-sm py-12 px-6"
             >
               Nothing in this group anymore. It may have aged out of your feed.
             </div>
@@ -320,7 +323,7 @@ const NotifIcon = defineComponent({
                   v-for="n in groupItems"
                   :key="n.id"
                   :class="[
-                    'px-5 py-3.5 cursor-pointer hover:bg-warm/40 transition-colors',
+                    'px-5 py-3.5 cursor-pointer hover:bg-cui-panel transition-colors',
                     n.read ? 'opacity-80' : '',
                   ]"
                   @click="openItem(n)"
@@ -335,20 +338,20 @@ const NotifIcon = defineComponent({
                       <NotifIcon :kind="iconFor(n.kind)" />
                       <span
                         v-if="!n.read"
-                        class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-coral border border-white"
+                        class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-cui-err border border-white"
                       />
                     </span>
                     <div class="flex-1 min-w-0">
                       <p
                         :class="[
-                          'text-[12px] leading-relaxed',
-                          n.read ? 'text-ink-3' : 'text-ink-2 font-semibold',
+                          'text-xs leading-relaxed',
+                          n.read ? 'text-cui-mute' : 'text-cui-body font-semibold',
                         ]"
                       >
                         {{ n.body }}
                       </p>
                     </div>
-                    <span class="shrink-0 text-[10px] text-ink-3 whitespace-nowrap pt-0.5">
+                    <span class="shrink-0 text-[10px] leading-4 text-cui-mute whitespace-nowrap pt-0.5">
                       {{ formatTimeAgo(n.createdAt) }}
                     </span>
                   </article>
@@ -356,7 +359,7 @@ const NotifIcon = defineComponent({
               </ul>
             </section>
 
-            <div v-if="fetching && items.length" class="py-4 text-center text-xs text-ink-3">
+            <div v-if="fetching && items.length" class="py-4 text-center text-xs text-cui-mute">
               Loading more…
             </div>
             <div ref="sentinel" class="h-px" />

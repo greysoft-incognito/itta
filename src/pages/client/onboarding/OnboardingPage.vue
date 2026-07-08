@@ -40,18 +40,18 @@ async function skipForNow() {
       <div
         v-for="i in total"
         :key="i"
-        :class="['flex-1 h-[3px] rounded-sm', i <= step ? 'bg-navy-1' : 'bg-line']"
+        :class="['flex-1 h-[3px] rounded-sm', i <= step ? 'bg-cui-accent' : 'bg-cui-line']"
       />
     </div>
 
     <!-- Step 1: welcome -->
     <section v-if="step === 1" class="px-5 pt-10 pb-6 flex-1">
-      <div class="text-[10px] font-bold text-gold tracking-wider mb-1.5">WELCOME TO ITTA</div>
-      <h1 class="font-display text-3xl text-ink-1 leading-tight flex items-center gap-2">
+      <div class="text-xs font-medium text-cui-accent tracking-wide mb-1.5">WELCOME TO ITTA</div>
+      <h1 class="font-display text-3xl text-cui-ink leading-tight flex items-center gap-2">
         <span>Hi {{ (auth.user?.name ?? 'there').split(' ')[0] }}</span>
-        <Icon name="wave" :size="28" class="text-gold" />
+        <Icon name="wave" :size="28" class="text-cui-accent" />
       </h1>
-      <p class="text-sm text-ink-2 mt-3 leading-relaxed">
+      <p class="text-sm text-cui-body mt-3 leading-relaxed">
         Itta connects you with bespoke tailors across Nigeria. To make every sew request feel
         effortless, we'll save your measurements once, then attach them to every order
         automatically.
@@ -59,10 +59,10 @@ async function skipForNow() {
 
       <div class="grid gap-3 mt-8">
         <article class="itta-card p-4 flex items-start gap-3">
-          <div class="w-10 h-10 rounded-[14px] bg-gold-light grid place-items-center flex-shrink-0">
+          <div class="w-10 h-10 rounded-[14px] bg-cui-accent/10 grid place-items-center flex-shrink-0">
             <svg
               viewBox="0 0 24 24"
-              class="w-5 h-5 stroke-gold-dark fill-none"
+              class="w-5 h-5 stroke-cui-accent fill-none"
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -74,18 +74,18 @@ async function skipForNow() {
             </svg>
           </div>
           <div>
-            <div class="text-sm font-bold text-ink-1">Measure once. Sew anywhere.</div>
-            <p class="text-[12px] text-ink-3 mt-0.5 leading-relaxed">
+            <div class="text-sm font-bold text-cui-ink">Measure once. Sew anywhere.</div>
+            <p class="text-[12px] text-cui-mute mt-0.5 leading-relaxed">
               Save your body, bust, waist, hip, sleeve, inseam, and it auto-attaches to every
               tailor you book.
             </p>
           </div>
         </article>
         <article class="itta-card p-4 flex items-start gap-3">
-          <div class="w-10 h-10 rounded-[14px] bg-teal-light grid place-items-center flex-shrink-0">
+          <div class="w-10 h-10 rounded-[14px] bg-cui-ok/10 grid place-items-center flex-shrink-0">
             <svg
               viewBox="0 0 24 24"
-              class="w-5 h-5 stroke-teal fill-none"
+              class="w-5 h-5 stroke-cui-ok fill-none"
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -95,8 +95,8 @@ async function skipForNow() {
             </svg>
           </div>
           <div>
-            <div class="text-sm font-bold text-ink-1">Track every stitch.</div>
-            <p class="text-[12px] text-ink-3 mt-0.5 leading-relaxed">
+            <div class="text-sm font-bold text-cui-ink">Track every stitch.</div>
+            <p class="text-[12px] text-cui-mute mt-0.5 leading-relaxed">
               7 milestones from accepted to delivered. Photos from the tailor at each stage.
             </p>
           </div>
@@ -106,33 +106,33 @@ async function skipForNow() {
 
     <!-- Step 2: explain measurement system -->
     <section v-else-if="step === 2" class="px-5 pt-10 pb-6 flex-1">
-      <div class="text-[10px] font-bold text-gold tracking-wider mb-1.5">YOUR BODY, DIGITISED</div>
-      <h1 class="font-display text-3xl text-ink-1 leading-tight">Tap to measure</h1>
-      <p class="text-sm text-ink-2 mt-3 leading-relaxed">
+      <div class="text-xs font-medium text-cui-accent tracking-wide mb-1.5">YOUR BODY, DIGITISED</div>
+      <h1 class="font-display text-3xl text-cui-ink leading-tight">Tap to measure</h1>
+      <p class="text-sm text-cui-body mt-3 leading-relaxed">
         On the next screen you'll see a mannequin. Tap any zone, shoulder, bust, waist, hip, sleeve,
         inseam, to enter the value. We accept either centimetres or inches.
       </p>
 
-      <div class="mt-8 bg-warm rounded-card p-5 text-center">
-        <div class="grid place-items-center mb-3 text-gold-dark">
+      <div class="mt-8 bg-cui-panel rounded-card p-5 text-center">
+        <div class="grid place-items-center mb-3 text-cui-accent">
           <Icon name="ruler-corner" :size="56" />
         </div>
-        <div class="text-sm font-bold text-ink-1">Don't have a tape measure handy?</div>
-        <p class="text-[12px] text-ink-3 mt-1.5 leading-relaxed">
+        <div class="text-sm font-bold text-cui-ink">Don't have a tape measure handy?</div>
+        <p class="text-[12px] text-cui-mute mt-1.5 leading-relaxed">
           That's fine, save what you know, fill in the rest later. Tailors can ask you for missing
           pieces if needed.
         </p>
       </div>
 
       <label class="block mt-6">
-        <span class="block text-xs font-bold text-ink-2 mb-1.5">Name this profile</span>
+        <span class="block text-xs font-bold text-cui-body mb-1.5">Name this profile</span>
         <input
           v-model="profileLabel"
           type="text"
-          class="w-full h-12 px-4 bg-white border-[1.5px] border-line rounded-btn text-base text-ink-1 font-medium focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+          class="w-full h-12 px-4 bg-white border-[1.5px] border-cui-line rounded-btn text-base text-cui-ink font-medium focus:border-cui-accent focus:outline-none focus:ring-[3px] focus:ring-cui-accent/20"
           placeholder="Current"
         />
-        <span class="text-[11px] text-ink-3 mt-1 block">
+        <span class="text-[11px] text-cui-mute mt-1 block">
           You can save multiple, e.g. "Current", "Formal wear", "After workouts"
         </span>
       </label>
@@ -140,30 +140,30 @@ async function skipForNow() {
 
     <!-- Step 3: ready -->
     <section v-else class="px-5 pt-10 pb-6 flex-1">
-      <div class="text-[10px] font-bold text-gold tracking-wider mb-1.5">YOU'RE READY</div>
-      <h1 class="font-display text-3xl text-ink-1 leading-tight">Let's set your measurements</h1>
-      <p class="text-sm text-ink-2 mt-3 leading-relaxed">
+      <div class="text-xs font-medium text-cui-accent tracking-wide mb-1.5">YOU'RE READY</div>
+      <h1 class="font-display text-3xl text-cui-ink leading-tight">Let's set your measurements</h1>
+      <p class="text-sm text-cui-body mt-3 leading-relaxed">
         About to drop you into the mannequin. Tap any zone, fill in your number, save. The progress
         bar at the bottom shows how far you've got.
       </p>
 
       <div class="mt-8 grid gap-2.5">
-        <div class="flex items-center gap-3 bg-gold-light rounded-card px-4 py-3">
-          <Icon name="bolt" :size="24" class="text-gold-dark" />
-          <div class="flex-1 text-[12px] text-gold-dark">
-            <strong class="text-navy-1">2 to 3 minutes</strong> for all six zones.
+        <div class="flex items-center gap-3 bg-cui-accent/10 rounded-card px-4 py-3">
+          <Icon name="bolt" :size="24" class="text-cui-accent" />
+          <div class="flex-1 text-xs text-cui-body">
+            <strong class="text-cui-ink">2 to 3 minutes</strong> for all six zones.
           </div>
         </div>
-        <div class="flex items-center gap-3 bg-teal-light rounded-card px-4 py-3">
-          <Icon name="refresh" :size="24" class="text-teal" />
-          <div class="flex-1 text-[12px] text-teal">
-            You can <strong class="text-navy-1">edit anytime</strong> from your profile.
+        <div class="flex items-center gap-3 bg-cui-ok/10 rounded-card px-4 py-3">
+          <Icon name="refresh" :size="24" class="text-cui-ok" />
+          <div class="flex-1 text-[12px] text-cui-ok">
+            You can <strong class="text-cui-ink">edit anytime</strong> from your profile.
           </div>
         </div>
-        <div class="flex items-center gap-3 bg-coral-light rounded-card px-4 py-3">
-          <Icon name="lock" :size="24" class="text-coral" />
-          <div class="flex-1 text-[12px] text-coral">
-            Only <strong class="text-navy-1">your booked tailor</strong> sees your measurements.
+        <div class="flex items-center gap-3 bg-cui-panel rounded-card px-4 py-3">
+          <Icon name="lock" :size="24" class="text-cui-accent" />
+          <div class="flex-1 text-xs text-cui-body">
+            Only <strong class="text-cui-ink">your booked tailor</strong> sees your measurements.
           </div>
         </div>
       </div>
@@ -177,7 +177,7 @@ async function skipForNow() {
       </AppButton>
       <button
         type="button"
-        class="block w-full text-center text-sm font-bold text-ink-3 mt-3 py-2"
+        class="block w-full text-center text-sm font-bold text-cui-mute mt-3 py-2"
         @click="skipForNow"
       >
         Skip for now

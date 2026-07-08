@@ -11,7 +11,7 @@ withDefaults(defineProps<Props>(), { variant: 'boxed' });
 </script>
 
 <template>
-  <article v-if="variant === 'flat'" class="bg-white px-5 py-3.5 border-b border-line/50">
+  <article v-if="variant === 'flat'" class="bg-white px-5 py-3.5 border-b border-cui-line/50">
     <header class="flex items-center gap-2.5 mb-2.5">
       <AppSkeleton w="w-8" h="h-8" rounded="full" />
       <div class="flex-1">
@@ -31,7 +31,7 @@ withDefaults(defineProps<Props>(), { variant: 'boxed' });
 
   <article
     v-else-if="variant === 'quote'"
-    class="bg-white border border-line rounded-[20px] p-4"
+    class="bg-white border border-cui-line rounded-[20px] p-4"
   >
     <div class="flex gap-3">
       <AppSkeleton w="w-11" h="h-11" rounded="full" />
@@ -57,7 +57,7 @@ withDefaults(defineProps<Props>(), { variant: 'boxed' });
     </div>
   </article>
 
-  <article v-else class="bg-white border border-line rounded-card p-4 shadow-card">
+  <article v-else class="bg-white border border-cui-line rounded-card p-4 shadow-card">
     <header class="flex items-center gap-2.5 mb-2.5">
       <AppSkeleton w="w-9" h="h-9" rounded="md" />
       <div class="flex-1">

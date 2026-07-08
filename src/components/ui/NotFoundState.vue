@@ -68,10 +68,10 @@ function goBack() {
 <template>
   <main class="min-h-[70vh] grid place-items-center px-6 bg-white">
     <div class="max-w-xs w-full text-center">
-      <div class="w-24 h-24 mx-auto rounded-full bg-warm grid place-items-center mb-5">
+      <div class="w-24 h-24 mx-auto rounded-full bg-cui-panel grid place-items-center mb-5">
         <svg
           viewBox="0 0 48 48"
-          class="w-12 h-12 fill-none stroke-navy-3"
+          class="w-12 h-12 fill-none stroke-cui-mute"
           stroke-width="1.5"
           stroke-linecap="round"
           stroke-linejoin="round"
@@ -117,12 +117,12 @@ function goBack() {
           </template>
         </svg>
       </div>
-      <h1 class="text-base font-bold text-ink-1">{{ title }}</h1>
-      <p class="text-[13px] text-ink-3 leading-relaxed mt-2">{{ body }}</p>
+      <h1 class="text-base font-bold text-cui-ink">{{ title }}</h1>
+      <p class="text-sm text-cui-body leading-relaxed mt-2">{{ body }}</p>
       <div class="flex flex-col gap-2 mt-6">
         <button
           type="button"
-          class="w-full bg-navy-1 text-white text-sm font-bold rounded-btn px-5 py-3 hover:bg-navy-2 transition-colors"
+          class="w-full bg-cui-accent text-white text-sm font-semibold rounded-btn px-5 py-3 hover:bg-cui-accent-deep transition-colors"
           @click="goPrimary"
         >
           {{ primaryAction.label }}
@@ -130,7 +130,7 @@ function goBack() {
         <button
           v-if="!hideBack"
           type="button"
-          class="w-full text-sm font-bold text-ink-2 hover:text-ink-1 transition-colors py-2"
+          class="w-full text-sm font-semibold text-cui-body hover:text-cui-ink transition-colors py-2"
           @click="goBack"
         >
           Go back

@@ -10,8 +10,8 @@ interface Props {
    */
   fallback?: string;
   /**
-   * `light` — stroke navy for normal white surfaces.
-   * `dark`  — stroke white for navy heroes.
+   * `light` — stroke ink for normal white surfaces.
+   * `dark`  — stroke white for dark (ink) heroes.
    * `chip`  — legacy alias for `light`; kept for compatibility with
    *           callers that overlaid an image hero. The chip background
    *           and shadow are gone everywhere; only the stroke colour
@@ -39,7 +39,7 @@ function back() {
     type="button"
     aria-label="Back"
     class="w-9 h-9 grid place-items-center transition-colors -ml-1.5"
-    :class="tone === 'dark' ? 'text-white hover:text-gold' : 'text-navy-1 hover:text-ink-2'"
+    :class="tone === 'dark' ? 'text-white hover:text-white/70' : 'text-cui-ink hover:text-cui-body'"
     @click="back"
   >
     <svg

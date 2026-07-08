@@ -30,7 +30,7 @@ const message = computed<string | null>(() => {
 </script>
 
 <template>
-  <p v-if="message" role="alert" class="mt-1 text-xs font-semibold text-coral">
+  <p v-if="message" role="alert" class="mt-1 text-xs font-medium text-cui-err">
     {{ message }}
   </p>
 </template>

@@ -174,8 +174,8 @@ async function confirmDelete() {
     <AppInput v-model="email" type="email" label="Email" autocomplete="email" />
   </section>
 
-  <section class="px-5 py-4 border-y border-line/50 bg-white">
-    <div class="text-xs font-bold text-ink-2 mb-3">Change password</div>
+  <section class="px-5 py-4 border-y border-cui-line bg-white">
+    <div class="text-xs font-bold text-cui-body mb-3">Change password</div>
     <div class="grid gap-3">
       <AppInput
         v-model="currentPassword"
@@ -192,10 +192,10 @@ async function confirmDelete() {
     </div>
   </section>
 
-  <section class="px-5 py-4 border-b border-line/50 flex items-center justify-between bg-white">
+  <section class="px-5 py-4 border-b border-cui-line flex items-center justify-between bg-white">
     <div class="pr-4">
-      <div class="text-sm font-bold text-ink-1">Two-factor authentication</div>
-      <div class="text-[12px] text-ink-3 mt-0.5 leading-relaxed">
+      <div class="text-sm font-bold text-cui-ink">Two-factor authentication</div>
+      <div class="text-[12px] text-cui-mute mt-0.5 leading-relaxed">
         Require a code from your phone when signing in on a new device.
       </div>
     </div>
@@ -207,7 +207,7 @@ async function confirmDelete() {
 
     <button
       type="button"
-      class="w-full text-center text-sm font-bold text-coral py-3"
+      class="w-full text-center text-sm font-bold text-cui-err py-3"
       @click="showDelete = true"
     >
       Delete account
@@ -215,7 +215,7 @@ async function confirmDelete() {
   </section>
 
   <AppBottomSheet v-model="showDelete" title="Delete your account?" sub="This can't be undone">
-    <p class="text-sm text-ink-2 leading-relaxed mb-4">
+    <p class="text-sm text-cui-body leading-relaxed mb-4">
       Your profile, measurements, orders and saved items will be permanently removed after a 30-day
       grace period. Sign back in within 30 days to cancel.
     </p>
@@ -226,7 +226,7 @@ async function confirmDelete() {
         label="Confirm your password"
         placeholder="••••••••"
       />
-      <button type="button" class="itta-btn bg-coral text-white" @click="confirmDelete">
+      <button type="button" class="itta-btn bg-cui-err text-white" @click="confirmDelete">
         Yes, delete my account
       </button>
       <button type="button" class="itta-btn itta-btn-ghost" @click="showDelete = false">
@@ -237,13 +237,13 @@ async function confirmDelete() {
 
   <!-- Two-factor enrollment: scan/enter the key, then confirm with a code. -->
   <AppBottomSheet v-model="show2faSetup" title="Set up two-factor" sub="Use an authenticator app">
-    <p class="text-sm text-ink-2 leading-relaxed mb-3">
+    <p class="text-sm text-cui-body leading-relaxed mb-3">
       Add this key to your authenticator app (Google Authenticator, Authy, 1Password), then enter
       the 6-digit code it shows.
     </p>
     <div
       v-if="setup"
-      class="bg-warm border border-line rounded-lg px-3 py-2.5 mb-4 break-all font-mono text-[13px] text-ink-1"
+      class="bg-cui-panel border border-cui-line rounded-lg px-3 py-2.5 mb-4 break-all font-mono text-[13px] text-cui-ink"
     >
       {{ setup.secret }}
     </div>
@@ -251,7 +251,7 @@ async function confirmDelete() {
       <AppInput v-model="twofaCode" label="6-digit code" inputmode="numeric" placeholder="123456" />
       <button
         type="button"
-        class="itta-btn bg-navy-1 text-white"
+        class="itta-btn bg-cui-accent text-white"
         :disabled="twofaBusy"
         @click="confirmEnable2fa"
       >
@@ -273,7 +273,7 @@ async function confirmDelete() {
       <AppInput v-model="disablePassword" type="password" label="Password" placeholder="••••••••" />
       <button
         type="button"
-        class="itta-btn bg-coral text-white"
+        class="itta-btn bg-cui-err text-white"
         :disabled="twofaBusy"
         @click="confirmDisable2fa"
       >

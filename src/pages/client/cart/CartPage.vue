@@ -90,10 +90,10 @@ async function startCheckout(addressId: string) {
   <!-- Sticky header. Nested page → keep the back arrow. -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-5 py-3 flex items-center">
     <BackButton fallback="/marketplace" />
-    <h1 class="flex-1 text-center text-base font-bold text-ink-1">Cart</h1>
+    <h1 class="flex-1 text-center text-base font-bold text-cui-ink">Cart</h1>
     <span
       v-if="cart.count > 0"
-      class="text-[10px] font-bold text-ink-3 tabular-nums"
+      class="text-xs font-medium text-cui-mute tabular-nums"
     >
       {{ cart.count }} item{{ cart.count === 1 ? '' : 's' }}
     </span>
@@ -109,7 +109,7 @@ async function startCheckout(addressId: string) {
     >
       <RouterLink
         to="/marketplace"
-        class="text-sm font-bold text-navy-1 underline hover:text-gold-dark"
+        class="text-sm font-bold text-cui-accent underline hover:text-cui-accent-deep"
       >
         Browse marketplace →
       </RouterLink>
@@ -127,7 +127,7 @@ async function startCheckout(addressId: string) {
         >
           <button
             type="button"
-            class="w-16 h-16 rounded-lg overflow-hidden bg-warm shrink-0 relative cursor-pointer"
+            class="w-16 h-16 rounded-lg overflow-hidden bg-cui-panel shrink-0 relative cursor-pointer"
             aria-label="Open product"
             @click="openLine(line)"
           >
@@ -144,32 +144,32 @@ async function startCheckout(addressId: string) {
           </button>
 
           <div class="flex-1 min-w-0">
-            <div class="text-sm font-bold text-ink-1 truncate" :title="line.snapshot.name">
+            <div class="text-sm font-bold text-cui-ink truncate" :title="line.snapshot.name">
               {{ line.snapshot.name }}
             </div>
-            <div class="text-[11px] text-ink-3 truncate mt-px">
+            <div class="text-xs text-cui-mute truncate mt-px">
               {{ line.snapshot.sellerName }}
             </div>
-            <div class="text-[11px] text-ink-3 mt-px">
+            <div class="text-xs text-cui-mute mt-px">
               {{ formatNaira(line.snapshot.price) }}<span v-if="line.snapshot.unit"> / {{ line.snapshot.unit }}</span>
             </div>
 
             <!-- Qty stepper + line total + remove -->
             <div class="flex items-center justify-between mt-2 gap-2">
-              <div class="inline-flex items-center border border-line rounded-full">
+              <div class="inline-flex items-center border border-cui-line rounded-full">
                 <button
                   type="button"
-                  class="w-8 h-8 grid place-items-center text-ink-1 disabled:opacity-40"
+                  class="w-8 h-8 grid place-items-center text-cui-ink disabled:opacity-40"
                   :disabled="line.qty <= 1"
                   aria-label="Decrease quantity"
                   @click="dec(line)"
                 >
                   −
                 </button>
-                <span class="px-2 text-sm font-bold text-ink-1 tabular-nums">{{ line.qty }}</span>
+                <span class="px-2 text-sm font-bold text-cui-ink tabular-nums">{{ line.qty }}</span>
                 <button
                   type="button"
-                  class="w-8 h-8 grid place-items-center text-ink-1 disabled:opacity-40"
+                  class="w-8 h-8 grid place-items-center text-cui-ink disabled:opacity-40"
                   :disabled="line.qty >= 99"
                   aria-label="Increase quantity"
                   @click="inc(line)"
@@ -177,13 +177,13 @@ async function startCheckout(addressId: string) {
                   +
                 </button>
               </div>
-              <span class="text-sm font-bold text-ink-1 tabular-nums">
+              <span class="text-sm font-bold text-cui-ink tabular-nums">
                 {{ lineSubtotal(line) }}
               </span>
             </div>
             <button
               type="button"
-              class="text-[11px] font-bold text-coral hover:underline mt-1.5"
+              class="text-xs font-semibold text-cui-err hover:underline mt-1.5"
               @click="remove(line)"
             >
               Remove
@@ -197,11 +197,11 @@ async function startCheckout(addressId: string) {
          per-line "ship to tailor" choice isn't sensible inline. -->
     <section
       v-if="fabricLines.length"
-      class="bg-coral-light/40 px-5 py-3 mt-2 flex items-start gap-3"
+      class="bg-cui-warn/10 px-5 py-3 mt-2 flex items-start gap-3"
     >
       <svg
         viewBox="0 0 24 24"
-        class="w-5 h-5 stroke-coral fill-none flex-shrink-0 mt-0.5"
+        class="w-5 h-5 stroke-cui-warn fill-none flex-shrink-0 mt-0.5"
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -211,7 +211,7 @@ async function startCheckout(addressId: string) {
         <line x1="12" y1="8" x2="12" y2="12" />
         <line x1="12" y1="16" x2="12.01" y2="16" />
       </svg>
-      <div class="text-[12px] text-ink-2 leading-snug">
+      <div class="text-xs text-cui-body leading-snug">
         {{ fabricLines.length }} fabric item{{ fabricLines.length === 1 ? '' : 's' }} need to
         ship to a tailor. Open the product page to choose your tailor and pay separately —
         these won't be included in the bulk checkout below.
@@ -221,14 +221,14 @@ async function startCheckout(addressId: string) {
     <!-- Subtotal strip. Sits above the action bar so the user sees what
          they're about to pay before tapping checkout. -->
     <section class="bg-white px-5 py-4 mt-2">
-      <dl class="grid gap-1.5 text-[13px]">
-        <div class="flex justify-between text-ink-2">
+      <dl class="grid gap-1.5 text-sm">
+        <div class="flex justify-between text-cui-body">
           <dt>
-            Subtotal <span class="text-[11px] text-ink-3">({{ checkoutable.length }} item{{ checkoutable.length === 1 ? '' : 's' }})</span>
+            Subtotal <span class="text-xs text-cui-mute">({{ checkoutable.length }} item{{ checkoutable.length === 1 ? '' : 's' }})</span>
           </dt>
           <dd class="font-semibold tabular-nums">{{ formatNaira(checkoutableSubtotal) }}</dd>
         </div>
-        <div class="text-[11px] text-ink-3 leading-snug">
+        <div class="text-xs text-cui-mute leading-snug">
           Shipping and any discounts will apply at checkout.
         </div>
       </dl>
@@ -237,7 +237,7 @@ async function startCheckout(addressId: string) {
     <BottomActionBar>
       <button
         type="button"
-        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-navy-1 text-white text-sm font-bold transition-colors hover:bg-navy-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-cui-accent text-white text-sm font-bold transition-colors hover:bg-cui-accent-deep disabled:opacity-50 disabled:cursor-not-allowed"
         :disabled="!checkoutable.length || busy"
         @click="openCheckout"
       >

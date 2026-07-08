@@ -26,7 +26,7 @@ const measurementsMissing = () =>
        stage strip above is the dedicated entry point for that surface. -->
   <div class="px-5 pt-4 pb-5 grid grid-cols-4 gap-2 bg-white">
     <RouterLink to="/purchases" class="home-nav-tile" aria-label="Marketplace purchases">
-      <span class="home-nav-icon bg-warm text-navy-1 relative">
+      <span class="home-nav-icon bg-cui-accent/10 text-cui-accent relative">
         <svg
           viewBox="0 0 24 24"
           class="w-5 h-5 stroke-current fill-none"
@@ -42,14 +42,14 @@ const measurementsMissing = () =>
       <span class="home-nav-label">Purchases</span>
     </RouterLink>
     <RouterLink to="/client/wishlist" class="home-nav-tile" aria-label="Wishlist">
-      <span class="home-nav-icon bg-coral-light text-coral relative">
+      <span class="home-nav-icon bg-cui-accent/10 text-cui-accent relative">
         <IconHeart :size="20" />
         <NavCountBadge :count="wishlistCount" tone="coral" />
       </span>
       <span class="home-nav-label">Wishlist</span>
     </RouterLink>
     <RouterLink to="/client/my-requests" class="home-nav-tile" aria-label="Your sew requests">
-      <span class="home-nav-icon bg-teal-light text-teal relative">
+      <span class="home-nav-icon bg-cui-accent/10 text-cui-accent relative">
         <IconMessage :size="20" />
         <NavCountBadge :count="postCount" tone="navy" />
       </span>
@@ -60,7 +60,7 @@ const measurementsMissing = () =>
       class="home-nav-tile"
       aria-label="Measurements"
     >
-      <span class="home-nav-icon bg-gold-light/60 text-navy-1 relative">
+      <span class="home-nav-icon bg-cui-accent/10 text-cui-accent relative">
         <IconRuler :size="20" />
         <NavCountBadge :count="measurementsMissing()" tone="gold" />
       </span>

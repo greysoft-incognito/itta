@@ -150,7 +150,7 @@ const statusLabel = computed((): string => {
     <HeroShell
       :title="order.fashionId"
       back-fallback="/client/orders"
-      gradient="linear-gradient(160deg, #0d1b2a, #1b2d45)"
+      gradient="linear-gradient(160deg, #0f172a 30%, #3730a3 160%)"
     >
       <div class="flex items-center gap-3 mb-4">
         <AppAvatar
@@ -174,7 +174,7 @@ const statusLabel = computed((): string => {
         </div>
         <div class="text-right">
           <div class="text-[10px] text-white/40 font-semibold tracking-wider">TOTAL</div>
-          <div class="text-xl font-bold font-display text-gold">
+          <div class="text-xl font-bold font-display text-white">
             {{ formatNaira(order.price) }}
           </div>
         </div>
@@ -186,19 +186,19 @@ const statusLabel = computed((): string => {
       v-if="deadline && deadlineMeta"
       :class="[
         'px-5 py-3.5 flex items-center gap-3 border-y',
-        deadlineMeta.tone === 'teal' && 'bg-teal-light border-teal/25',
-        deadlineMeta.tone === 'gold' && 'bg-gold-light border-gold/25',
-        deadlineMeta.tone === 'coral' && 'bg-coral-light border-coral/25',
-        deadlineMeta.tone === 'navy' && 'bg-warm border-line/50',
+        deadlineMeta.tone === 'teal' && 'bg-cui-ok/10 border-cui-ok/25',
+        deadlineMeta.tone === 'gold' && 'bg-cui-warn/10 border-cui-warn/25',
+        deadlineMeta.tone === 'coral' && 'bg-cui-err/10 border-cui-err/25',
+        deadlineMeta.tone === 'navy' && 'bg-cui-panel border-cui-line',
       ]"
     >
       <div
         :class="[
           'w-10 h-10 rounded-[14px] grid place-items-center flex-shrink-0',
-          deadlineMeta.tone === 'teal' && 'bg-teal text-white',
-          deadlineMeta.tone === 'gold' && 'bg-gold text-navy-1',
-          deadlineMeta.tone === 'coral' && 'bg-coral text-white',
-          deadlineMeta.tone === 'navy' && 'bg-navy-1 text-white',
+          deadlineMeta.tone === 'teal' && 'bg-cui-ok text-white',
+          deadlineMeta.tone === 'gold' && 'bg-cui-warn text-white',
+          deadlineMeta.tone === 'coral' && 'bg-cui-err text-white',
+          deadlineMeta.tone === 'navy' && 'bg-cui-ink text-white',
         ]"
       >
         <svg
@@ -212,8 +212,8 @@ const statusLabel = computed((): string => {
         </svg>
       </div>
       <div class="flex-1 min-w-0">
-        <div class="text-sm font-bold text-ink-1">{{ deadlineMeta.label }}</div>
-        <div class="text-[12px] text-ink-2 mt-0.5">
+        <div class="text-sm font-bold text-cui-ink">{{ deadlineMeta.label }}</div>
+        <div class="text-xs text-cui-body mt-0.5">
           <template v-if="deadline.state === 'on-track' || deadline.state === 'due-soon'">
             Final deadline in {{ Math.max(0, deadline.daysLeft) }} day{{
               deadline.daysLeft === 1 ? '' : 's'
@@ -243,12 +243,12 @@ const statusLabel = computed((): string => {
       </div>
     </section>
 
-    <!-- Pending extension request, Client approves or denies (flat gold strip) -->
-    <section v-if="pendingExtension" class="px-5 py-4 bg-gold-light/60 border-b border-gold/25">
-      <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-1">
+    <!-- Pending extension request, Client approves or denies (flat warn strip) -->
+    <section v-if="pendingExtension" class="px-5 py-4 bg-cui-warn/10 border-b border-cui-warn/25">
+      <div class="text-xs font-medium text-cui-warn tracking-wide mb-1">
         EXTENSION REQUESTED
       </div>
-      <div class="text-sm text-ink-1 leading-snug">
+      <div class="text-sm text-cui-ink leading-snug">
         <span class="font-bold">{{ order.providerName }}</span> needs until
         <span class="font-bold">{{ fmtDate(pendingExtension.toPromisedDate) }}</span>
         ({{
@@ -263,10 +263,10 @@ const statusLabel = computed((): string => {
         }}
         extra days).
       </div>
-      <div v-if="pendingExtension.reason" class="text-[12px] text-ink-2 mt-1.5 italic">
+      <div v-if="pendingExtension.reason" class="text-xs text-cui-body mt-1.5 italic">
         "{{ pendingExtension.reason }}"
       </div>
-      <div v-if="extensionOvershoots" class="text-[11px] text-coral mt-2 leading-snug">
+      <div v-if="extensionOvershoots" class="text-xs text-cui-warn mt-2 leading-snug">
         This pushes past the hard-stop. Approving with "push hard-stop" shifts the cutoff too.
       </div>
       <div class="grid gap-2 mt-3">
@@ -289,7 +289,7 @@ const statusLabel = computed((): string => {
         </button>
         <button
           type="button"
-          class="itta-btn itta-btn-ghost text-xs border-coral text-coral hover:bg-coral/5"
+          class="itta-btn itta-btn-ghost text-xs border border-cui-err/40 !bg-white text-cui-err hover:!bg-cui-err/5"
           :disabled="acting"
           @click="denyExtension"
         >
@@ -300,7 +300,7 @@ const statusLabel = computed((): string => {
 
     <!-- Milestone timeline -->
     <section class="px-5 py-6 bg-white">
-      <h2 class="text-sm font-bold text-ink-1 mb-4">Milestones</h2>
+      <h2 class="text-sm font-bold text-cui-ink mb-4">Milestones</h2>
       <MilestoneTracker :milestones="order.milestones" :current-stage="order.currentStage" />
     </section>
 
@@ -311,12 +311,12 @@ const statusLabel = computed((): string => {
         <button
           v-if="order.status !== 'completed'"
           type="button"
-          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-coral text-coral text-[13px] font-bold hover:bg-coral/5 transition-colors"
+          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-cui-err/40 text-cui-err text-sm font-semibold hover:bg-cui-err/5 transition-colors"
           @click="goDispute"
         >
           <svg
             viewBox="0 0 24 24"
-            class="w-3.5 h-3.5 stroke-coral fill-none"
+            class="w-3.5 h-3.5 stroke-cui-err fill-none"
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -332,7 +332,7 @@ const statusLabel = computed((): string => {
         <button
           v-if="showReviewCta"
           type="button"
-          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-gold text-gold-dark text-[13px] font-bold hover:bg-gold hover:text-navy-1 transition-colors"
+          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-cui-accent text-cui-accent text-sm font-semibold hover:bg-cui-accent hover:text-white transition-colors"
           @click="goReview"
         >
           <IconStar :size="14" />
@@ -341,7 +341,7 @@ const statusLabel = computed((): string => {
         <button
           v-else-if="order.status !== 'completed'"
           type="button"
-          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-navy-1 text-navy-1 text-[13px] font-bold hover:bg-navy-1 hover:text-white transition-colors"
+          class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full border-[1.5px] border-cui-ink text-cui-ink text-sm font-semibold hover:bg-cui-ink hover:text-white transition-colors"
           @click="confirmReceived"
         >
           <IconCheck :size="14" />
@@ -351,7 +351,7 @@ const statusLabel = computed((): string => {
     </BottomActionBar>
   </template>
 
-  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3 px-6 text-center">
+  <main v-else class="min-h-[60vh] grid place-items-center text-cui-mute px-6 text-center">
     <div>
       <p>This order doesn't exist or was removed.</p>
     </div>

@@ -207,7 +207,7 @@ const claimableDisplay = useCountUp(
       <h2 class="itta-section-title">Recent activity</h2>
       <RouterLink to="/client/activity" class="itta-section-link">View all ›</RouterLink>
     </div>
-    <div class="border-t border-line/50">
+    <div class="border-t border-cui-line">
       <ActivityRow v-for="e in recentActivity" :key="e.id" :event="e" />
     </div>
   </section>

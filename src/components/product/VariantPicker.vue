@@ -20,9 +20,9 @@ function pick(id: string) {
 <template>
   <div v-if="variants.length">
     <div class="flex items-center justify-between mb-2.5">
-      <span class="text-xs font-bold text-ink-2">
+      <span class="text-xs font-bold text-cui-body">
         {{ label }}
-        <span class="text-ink-3 font-medium">
+        <span class="text-cui-mute font-medium">
           · {{ variants.find((v) => v.id === modelValue)?.label ?? 'Pick one' }}
         </span>
       </span>
@@ -37,8 +37,8 @@ function pick(id: string) {
         :class="[
           'relative w-11 h-11 rounded-[10px] grid place-items-center transition-all tap-press',
           modelValue === v.id
-            ? 'ring-2 ring-navy-1 ring-offset-2 ring-offset-white'
-            : 'ring-1 ring-line hover:ring-gold',
+            ? 'ring-2 ring-cui-accent ring-offset-2 ring-offset-white'
+            : 'ring-1 ring-cui-line hover:ring-cui-accent',
         ]"
         @click="pick(v.id)"
       >

@@ -15,11 +15,12 @@ const deadline = computed(() => orderDeadline(props.order));
 const deadlinePill = computed(() => {
   const d = deadline.value;
   const { label, tone } = deadlineStateLabel(d.state);
+  // Deadline states are true status signals: ok / pending / overdue.
   const toneClass: Record<string, string> = {
-    teal: 'bg-teal-light text-teal',
-    gold: 'bg-gold-light text-gold-dark',
-    coral: 'bg-coral-light text-coral',
-    navy: 'bg-warm text-ink-2',
+    teal: 'bg-cui-ok/10 text-cui-ok',
+    gold: 'bg-cui-warn/10 text-cui-warn',
+    coral: 'bg-cui-err/10 text-cui-err',
+    navy: 'bg-cui-panel text-cui-body',
   };
   // Add a day count for live (undelivered) states
   let text = label;
@@ -35,9 +36,9 @@ const statusTone = computed(() => {
   switch (props.order.currentStage) {
     case 'delivered':
     case 'review-rating':
-      return 'bg-teal-light text-teal';
+      return 'bg-cui-ok/10 text-cui-ok';
     default:
-      return 'bg-gold-light text-gold-dark';
+      return 'bg-cui-warn/10 text-cui-warn';
   }
 });
 const statusLabel = computed((): string => {
@@ -69,7 +70,7 @@ const etaText = computed(() => {
 
 <template>
   <article
-    class="block bg-white px-5 py-3.5 border-b border-line/50 cursor-pointer hover:bg-warm/40 transition-colors"
+    class="block bg-white px-5 py-3.5 border-b border-cui-line cursor-pointer hover:bg-cui-panel transition-colors"
   >
     <header class="flex items-start gap-3 mb-3">
       <AppAvatar
@@ -79,25 +80,25 @@ const etaText = computed(() => {
         tone="navy"
       />
       <div class="min-w-0 flex-1">
-        <div class="text-[13px] font-bold text-ink-1 truncate">{{ order.providerName }}</div>
-        <div class="text-[10px] text-ink-3 mt-0.5 truncate">
+        <div class="text-sm font-bold text-cui-ink truncate">{{ order.providerName }}</div>
+        <div class="text-xs text-cui-mute mt-0.5 truncate">
           {{ order.fashionId }} · {{ order.title }}
         </div>
       </div>
       <div class="flex flex-col items-end gap-1 flex-shrink-0">
         <span
           :class="[
-            'text-[9px] font-bold px-2.5 py-0.5 rounded-2xl tracking-wider',
+            'text-xs font-medium px-2.5 py-0.5 rounded-2xl tracking-wide',
             statusTone,
           ]"
         >
           {{ statusLabel }}
         </span>
-        <span class="text-sm font-bold text-ink-1 font-display leading-none">{{
+        <span class="text-sm font-bold text-cui-ink font-display leading-none">{{
           formatNaira(order.price)
         }}</span>
-        <span class="text-[10px] text-ink-3 flex items-center gap-1 leading-none">
-          <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-ink-3 fill-none" stroke-width="2">
+        <span class="text-xs text-cui-mute flex items-center gap-1 leading-none">
+          <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-cui-mute fill-none" stroke-width="2">
             <circle cx="12" cy="12" r="10" />
             <polyline points="12 6 12 12 16 14" />
           </svg>

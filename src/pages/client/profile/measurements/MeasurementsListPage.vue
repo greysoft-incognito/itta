@@ -49,7 +49,7 @@ async function createProfile() {
   <TopBar title="Measurement profiles" back-fallback="/client/profile">
     <template #action>
       <button
-        class="itta-top-bar-btn bg-navy-1 text-white"
+        class="itta-top-bar-btn !bg-cui-accent !text-white"
         aria-label="New profile"
         @click="showCreate = true"
       >
@@ -67,7 +67,7 @@ async function createProfile() {
   </TopBar>
 
   <section class="px-5 pt-3 pb-2 bg-white">
-    <p class="text-sm text-ink-2 leading-relaxed">
+    <p class="text-sm text-cui-body leading-relaxed">
       Save more than one profile, for example one for everyday wear and another for formal /
       shapewear fittings. Your default profile is auto-attached to every sew request.
     </p>
@@ -77,7 +77,7 @@ async function createProfile() {
     <div
       v-for="i in 2"
       :key="`sk-${i}`"
-      class="px-5 py-4 border-b border-line/40"
+      class="px-5 py-4 border-b border-cui-line"
     >
       <AppSkeleton w="w-1/3" h="h-4" />
       <AppSkeleton w="w-full" h="h-1" class="mt-3" />
@@ -91,7 +91,7 @@ async function createProfile() {
     title="No measurement profiles yet"
     body="Save your body once, we attach it to every sew request you send."
   >
-    <button class="text-sm font-bold text-navy-1" @click="showCreate = true">
+    <button class="text-sm font-bold text-cui-accent" @click="showCreate = true">
       Create your first profile →
     </button>
   </AppEmptyState>
@@ -119,13 +119,13 @@ async function createProfile() {
       autocomplete="off"
     />
     <div class="mt-4">
-      <span class="block text-xs font-bold text-ink-2 mb-1.5">Measurement unit</span>
-      <div class="flex bg-warm rounded-btn p-1">
+      <span class="block text-xs font-medium text-cui-body mb-1.5">Measurement unit</span>
+      <div class="flex bg-cui-panel rounded-btn p-1">
         <button
           type="button"
           :class="[
             'flex-1 py-2.5 rounded-lg text-sm font-bold transition-colors',
-            newUnit === 'cm' ? 'bg-white text-navy-1 shadow-sm' : 'text-ink-3',
+            newUnit === 'cm' ? 'bg-white text-cui-accent shadow-sm' : 'text-cui-mute',
           ]"
           @click="newUnit = 'cm'"
         >
@@ -135,14 +135,14 @@ async function createProfile() {
           type="button"
           :class="[
             'flex-1 py-2.5 rounded-lg text-sm font-bold transition-colors',
-            newUnit === 'in' ? 'bg-white text-navy-1 shadow-sm' : 'text-ink-3',
+            newUnit === 'in' ? 'bg-white text-cui-accent shadow-sm' : 'text-cui-mute',
           ]"
           @click="newUnit = 'in'"
         >
           Inches (in)
         </button>
       </div>
-      <p class="text-[11px] text-ink-3 mt-1.5">
+      <p class="text-xs text-cui-mute mt-1.5">
         You can switch units later, values convert automatically.
       </p>
     </div>

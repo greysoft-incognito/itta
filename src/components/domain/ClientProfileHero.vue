@@ -49,7 +49,7 @@ withDefaults(defineProps<Props>(), {
         tone="gold"
       />
       <div class="min-w-0 flex-1 flex items-center gap-1.5">
-        <span class="text-[15px] font-bold text-ink-1 truncate">
+        <span class="text-[15px] font-bold text-cui-ink truncate">
           {{ user.name }}
         </span>
         <VerifiedBadge :kyc="kyc" :size="14" />
@@ -60,7 +60,7 @@ withDefaults(defineProps<Props>(), {
       <NotificationsBell tone="light" :size="22" />
       <RouterLink
         to="/settings"
-        class="w-9 h-9 grid place-items-center text-ink-1 transition-colors"
+        class="w-9 h-9 grid place-items-center text-cui-ink hover:text-cui-accent transition-colors"
         aria-label="Settings"
       >
         <svg
@@ -79,22 +79,23 @@ withDefaults(defineProps<Props>(), {
     </div>
   </header>
 
-  <!-- Hero body. No navy gradient — just a white surface with the
-       doodles lightly overlaid (text-gold @ 0.16 opacity, still
-       reads on white). Holds the Fashion ID + tier badge row and
-       the followers / following / posts stats strip. -->
+  <!-- Hero body. No gradient — just a white surface with the doodles
+       lightly overlaid. `mixed` tone renders the motifs in soft indigo
+       (the `gold` tone now paints white line-art for dark heroes,
+       which would be invisible on this white surface). Holds the
+       Fashion ID + tier badge row and the stats strip. -->
   <section class="relative overflow-hidden bg-white px-5 pt-1 pb-5">
-    <HeroDecor tone="gold" />
+    <HeroDecor tone="mixed" />
     <div class="relative z-10 grid gap-4">
       <div class="flex items-center justify-between gap-3">
         <!-- Meta row: location + fashion ID stacked, tier badge on
              the right. Location moved here from beside the name so
              the header row stays a single visual unit. -->
         <div class="min-w-0 flex flex-col gap-1">
-          <div class="text-[11px] text-ink-3 flex items-center gap-1 min-w-0">
+          <div class="text-xs text-cui-mute flex items-center gap-1 min-w-0">
             <svg
               viewBox="0 0 24 24"
-              class="w-3 h-3 stroke-gold-dark fill-none shrink-0"
+              class="w-3 h-3 stroke-cui-mute fill-none shrink-0"
               stroke-width="2"
               aria-hidden="true"
             >
@@ -105,7 +106,7 @@ withDefaults(defineProps<Props>(), {
           </div>
           <span
             v-if="user?.fashionId"
-            class="text-[10px] font-bold text-gold-dark tracking-[0.22em]"
+            class="text-xs font-medium text-cui-accent-deep tracking-[0.22em]"
           >
             {{ user.fashionId }}
           </span>
@@ -113,21 +114,21 @@ withDefaults(defineProps<Props>(), {
         <TierBadge v-if="tierDef" :tier="tierDef" size="sm" />
       </div>
 
-      <!-- Stats strip. Soft warm card instead of the previous
+      <!-- Stats strip. Soft panel card instead of the previous
            white/[0.06] glass — the surface behind is now white so
            the glass treatment had nothing to read against. -->
-      <div class="grid grid-cols-3 bg-warm/50 border border-line/40 rounded-xl p-3">
+      <div class="grid grid-cols-3 bg-cui-panel border border-cui-line rounded-xl p-3">
         <div class="text-center">
-          <div class="text-base font-bold text-ink-1 font-display">{{ followerCount }}</div>
-          <div class="text-[8.5px] text-ink-3 font-semibold tracking-wider">FOLLOWERS</div>
+          <div class="text-base font-bold text-cui-ink font-display">{{ followerCount }}</div>
+          <div class="text-[10px] leading-4 text-cui-mute font-medium tracking-wide">FOLLOWERS</div>
         </div>
-        <div class="text-center border-l border-line/40">
-          <div class="text-base font-bold text-ink-1 font-display">{{ followingCount }}</div>
-          <div class="text-[8.5px] text-ink-3 font-semibold tracking-wider">FOLLOWING</div>
+        <div class="text-center border-l border-cui-line">
+          <div class="text-base font-bold text-cui-ink font-display">{{ followingCount }}</div>
+          <div class="text-[10px] leading-4 text-cui-mute font-medium tracking-wide">FOLLOWING</div>
         </div>
-        <div class="text-center border-l border-line/40">
-          <div class="text-base font-bold text-ink-1 font-display">{{ postCount }}</div>
-          <div class="text-[8.5px] text-ink-3 font-semibold tracking-wider">POSTS</div>
+        <div class="text-center border-l border-cui-line">
+          <div class="text-base font-bold text-cui-ink font-display">{{ postCount }}</div>
+          <div class="text-[10px] leading-4 text-cui-mute font-medium tracking-wide">POSTS</div>
         </div>
       </div>
     </div>

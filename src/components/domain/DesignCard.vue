@@ -17,7 +17,7 @@ const imageSrc = computed(() => designImageFor(props.design));
 
 <template>
   <article
-    class="w-[200px] h-[250px] flex-shrink-0 rounded-[18px] overflow-hidden relative cursor-pointer transition-transform hover:scale-[1.02] bg-warm"
+    class="w-[200px] h-[250px] flex-shrink-0 rounded-[18px] overflow-hidden relative cursor-pointer transition-transform hover:scale-[1.02] bg-cui-panel"
   >
     <!-- Image background, no tint overlay so the photo reads at full quality -->
     <img
@@ -29,11 +29,11 @@ const imageSrc = computed(() => designImageFor(props.design));
 
     <button
       v-if="design.isPremium"
-      class="absolute top-3 left-3 bg-navy-1/75 px-2 py-1 rounded-md flex items-center gap-1 text-[8px] font-bold text-gold z-10"
+      class="absolute top-3 left-3 bg-cui-ink/75 px-2 py-0.5 rounded-md flex items-center gap-1 text-xs font-medium text-white z-10"
       type="button"
       @click.stop
     >
-      <svg viewBox="0 0 24 24" class="w-2.5 h-2.5 stroke-gold fill-none" stroke-width="2">
+      <svg viewBox="0 0 24 24" class="w-2.5 h-2.5 stroke-white fill-none" stroke-width="2">
         <rect x="3" y="11" width="18" height="11" rx="2" />
         <path d="M7 11V7a5 5 0 0110 0v4" />
       </svg>
@@ -42,14 +42,14 @@ const imageSrc = computed(() => designImageFor(props.design));
     <button
       v-if="showHeart"
       type="button"
-      class="absolute top-3 right-3 w-[30px] h-[30px] rounded-full bg-white/20 backdrop-blur grid place-items-center transition-colors hover:bg-coral/80 z-10"
+      class="absolute top-3 right-3 w-[30px] h-[30px] rounded-full bg-white/20 backdrop-blur grid place-items-center transition-colors hover:bg-cui-ink/40 z-10"
       :aria-label="design.bookmarked ? 'Remove from wishlist' : 'Add to wishlist'"
       @click.stop="$emit('toggleBookmark', design.id)"
     >
       <svg
         viewBox="0 0 24 24"
         class="w-3.5 h-3.5 stroke-white fill-none"
-        :class="design.bookmarked && 'fill-coral stroke-coral'"
+        :class="design.bookmarked && 'fill-cui-accent stroke-cui-accent'"
         stroke-width="2"
       >
         <path
@@ -62,26 +62,26 @@ const imageSrc = computed(() => designImageFor(props.design));
          the image; title truncates with ellipsis on a single line so a
          long name doesn't force the overlay to grow. -->
     <div
-      class="absolute inset-x-0 bottom-0 pt-6 px-3.5 pb-3 z-10 bg-gradient-to-b from-[#0a0f1a]/0 via-[#0a0f1a]/40 to-[#0a0f1a]/[0.88]"
+      class="absolute inset-x-0 bottom-0 pt-6 px-3.5 pb-3 z-10 bg-gradient-to-b from-[#0f172a]/0 via-[#0f172a]/40 to-[#0f172a]/[0.88]"
     >
       <h3
-        class="font-display text-[14px] font-bold text-white leading-tight truncate"
+        class="font-display text-sm font-bold text-white leading-tight truncate"
         style="text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5)"
         :title="design.title"
       >
         {{ design.title }}
       </h3>
-      <div class="text-[10px] text-white/80 mt-0.5 truncate">
+      <div class="text-xs text-white/80 mt-0.5 truncate">
         by {{ design.providerName }}<span v-if="design.rating"> · ★ {{ design.rating.toFixed(1) }}</span>
       </div>
       <div class="flex items-center justify-between mt-1.5 gap-2">
         <span class="text-[13px] font-bold font-display text-white truncate">
           <template v-if="design.isPremium">
-            <span class="text-gold">Itta Plus</span>
+            <span class="text-white">Itta Plus</span>
           </template>
           <template v-else>{{ formatNaira(design.price) }}</template>
         </span>
-        <span class="text-[8px] font-bold text-white/70 bg-black/30 px-2 py-0.5 rounded-md tracking-wider shrink-0">
+        <span class="text-xs font-medium text-white/70 bg-cui-ink/40 px-2 py-0.5 rounded-md tracking-wide shrink-0">
           {{ design.fashionId }}
         </span>
       </div>

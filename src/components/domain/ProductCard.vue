@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Reusable marketplace product card. Renders a square image then a tight
 // text column underneath: sold | ★ rating, then a price row where the
-// discount (if any) sits in a coral pill next to the price, ellipsed to
-// the card width. Structure mirrors the AliExpress card the user pinned.
+// discount (if any) sits in a soft-indigo pill next to the price, ellipsed
+// to the card width. Structure mirrors the AliExpress card the user pinned.
 //
 // Sold count and rating both hide when their field is missing so a sparse
 // product doesn't carry an empty placeholder line. The discount itself is
@@ -41,7 +41,7 @@ function open() {
 <template>
   <article class="cursor-pointer break-inside-avoid feed-item" @click="open">
     <!-- Clean image, no overlays. Discount lives on the price row only. -->
-    <div class="aspect-square rounded-[6px] bg-warm overflow-hidden">
+    <div class="aspect-square rounded-[6px] bg-cui-panel overflow-hidden">
       <img
         :src="marketImageFor(product)"
         :alt="product.name"
@@ -55,7 +55,7 @@ function open() {
          Sold + rating only render when their field exists; the row is
          skipped entirely when both are missing. -->
     <div class="px-0.5 pt-1">
-      <div class="text-[13px] text-ink-1 leading-snug truncate" :title="product.name">
+      <div class="text-sm text-cui-ink leading-snug truncate" :title="product.name">
         {{ product.name }}
       </div>
 
@@ -66,14 +66,14 @@ function open() {
            fields are tied under a single toggle. -->
       <div
         v-if="product.rating && product.showSocialProof !== false"
-        class="text-[12px] font-normal text-ink-3 flex items-center gap-1.5 leading-tight"
+        class="text-xs font-normal text-cui-mute flex items-center gap-1.5 leading-tight"
       >
         <span v-if="product.soldCount" class="tabular-nums">{{ product.soldCount }} sold</span>
         <span v-if="product.soldCount" class="opacity-50">|</span>
         <RatingStars :value="product.rating" :count="product.reviewCount" size="sm" />
       </div>
 
-      <div v-if="urgency" class="text-[12px] font-medium text-coral leading-tight">
+      <div v-if="urgency" class="text-xs font-medium text-cui-warn leading-tight">
         {{ urgency }}
       </div>
 
@@ -85,14 +85,14 @@ function open() {
            20px-tall numeric. -->
       <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
         <span class="inline-flex items-baseline gap-[2px] shrink-0">
-          <span class="text-[13px] font-bold text-ink-1 leading-none">{{ priceParts.symbol }}</span>
-          <span class="text-[20px] font-bold text-ink-1 tabular-nums leading-none">
+          <span class="text-[13px] font-bold text-cui-ink leading-none">{{ priceParts.symbol }}</span>
+          <span class="text-[20px] font-bold text-cui-ink tabular-nums leading-none">
             {{ priceParts.amount }}
           </span>
         </span>
         <span
           v-if="discount"
-          class="text-[12px] font-normal leading-none bg-sale-light text-sale px-2.5 py-1 rounded-full tabular-nums truncate min-w-0"
+          class="text-xs font-normal leading-none bg-cui-accent/10 text-cui-accent-deep px-2.5 py-1 rounded-full tabular-nums truncate min-w-0"
           :title="`Discount: ${formatNaira(savings)}`"
         >
           Disc.: {{ formatNaira(savings) }}

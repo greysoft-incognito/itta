@@ -1,5 +1,23 @@
 import type { Config } from 'tailwindcss';
 
+// ── The itta design system palette (CLAUDE.md — values are law) ──────────
+// One indigo/slate system for the whole product. Exposed under two
+// namespaces: `tui-*` (tailor side, established first) and `cui-*`
+// (client side, adopted during the Client reskin). Same hex values —
+// the namespaces only mark which shell a file belongs to.
+const itta = {
+  accent: { DEFAULT: '#4F46E5', deep: '#3730A3' }, // interaction (~10%)
+  slate: '#64748B', // secondary/outlined actions
+  panel: '#F8FAFC', // card & section backgrounds
+  line: '#E2E8F0', // dividers & borders
+  ink: '#0F172A', // titles & headings
+  body: '#475569', // body text & subtitles
+  mute: '#94A3B8', // captions & placeholders
+  ok: '#059669', // verified / paid only
+  warn: '#D97706', // pending only
+  err: '#DC2626', // failed / cancelled only
+};
+
 export default {
   content: ['./index.html', './src/**/*.{vue,ts,tsx}'],
   theme: {
@@ -39,23 +57,13 @@ export default {
         },
         // Soft warm accent used by chips, search bar backdrop, tile bgs, etc.
         warm: '#F4F1EA',
-        // ── Tailor-side design language ("Atelier Console") ──────────────
-        // The tailor role runs on its own indigo/slate system, fully
-        // separate from the client navy/gold. Only tui-* tokens are allowed
-        // inside src/pages/tailor and src/components/tailor.
-        // See .claude/DESIGN_SYSTEM.md.
-        tui: {
-          accent: { DEFAULT: '#4F46E5', deep: '#3730A3' }, // interaction (~10%)
-          slate: '#64748B', // secondary/outlined actions
-          panel: '#F8FAFC', // card & section backgrounds
-          line: '#E2E8F0', // dividers & borders
-          ink: '#0F172A', // titles & headings
-          body: '#475569', // body text & subtitles
-          mute: '#94A3B8', // captions & placeholders
-          ok: '#059669', // verified / paid only
-          warn: '#D97706', // pending only
-          err: '#DC2626', // failed / cancelled only
-        },
+        // ── The shared itta system (see const above) ─────────────────────
+        // tui-* stays the only namespace inside src/pages/tailor and
+        // src/components/tailor; cui-* is the Client-side namespace used
+        // by the Client reskin. navy/gold/warm/ink/line below are the
+        // LEGACY client tokens — they drain away as surfaces are reskinned.
+        tui: itta,
+        cui: itta,
         ink: {
           1: '#0A0F1A',
           2: '#3A4A5C',
@@ -72,15 +80,18 @@ export default {
         sans: ['"TT Norms Pro"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
       },
       borderRadius: {
-        card: '20px',
-        btn: '16px',
+        // Unified with the tailor-side system: card 16 / btn 12 / sheet 20.
+        card: '16px',
+        btn: '12px',
         chip: '999px',
-        sheet: '24px',
+        sheet: '20px',
       },
       boxShadow: {
-        card: '0 8px 32px rgba(13,27,42,0.10)',
-        lift: '0 16px 48px rgba(13,27,42,0.18)',
-        nav: '0 -4px 24px rgba(13,27,42,0.06)',
+        // Ink-tinted (#0F172A) elevation; cards lean on borders, shadows
+        // stay soft and shallow.
+        card: '0 1px 2px rgba(15,23,42,0.06)',
+        lift: '0 8px 24px rgba(15,23,42,0.12)',
+        nav: '0 -4px 24px rgba(15,23,42,0.06)',
       },
       screens: {
         xs: '375px',

@@ -113,15 +113,17 @@ onUnmounted(() => {
 });
 watch(() => props.slides.length, start);
 
+// Tone names are the caller-facing API (unchanged); the paint maps to the
+// itta system — editorial tags, so no status colors: accent / ink / white.
 const tagToneClass: Record<HeroSlide['tagTone'], string> = {
-  gold: 'bg-gold/90 text-navy-1',
-  coral: 'bg-coral/90 text-white',
-  teal: 'bg-teal/90 text-white',
+  gold: 'bg-cui-accent/90 text-white',
+  coral: 'bg-cui-ink/85 text-white',
+  teal: 'bg-white/90 text-cui-ink',
 };
 </script>
 
 <template>
-  <div :class="['relative overflow-hidden bg-warm w-full', aspectClass]">
+  <div :class="['relative overflow-hidden bg-cui-panel w-full', aspectClass]">
     <div
       ref="scroller"
       class="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
@@ -155,12 +157,12 @@ const tagToneClass: Record<HeroSlide['tagTone'], string> = {
             :style="{ background: slide.bg }"
           />
           <div
-            class="absolute inset-0 flex flex-col justify-end px-5 pb-5 text-white bg-gradient-to-b from-transparent from-[20%] to-navy-1/85"
+            class="absolute inset-0 flex flex-col justify-end px-5 pb-5 text-white bg-gradient-to-b from-transparent from-[20%] to-cui-ink/85"
           >
             <span
               :class="[
                 tagToneClass[slide.tagTone],
-                'text-[9px] font-bold px-2.5 py-1 rounded-md tracking-wider w-fit mb-2',
+                'text-xs font-semibold px-2.5 py-1 rounded-md tracking-wide w-fit mb-2',
               ]"
             >
               {{ slide.tag }}
@@ -169,7 +171,7 @@ const tagToneClass: Record<HeroSlide['tagTone'], string> = {
               class="font-display text-xl font-bold leading-tight mb-1 whitespace-pre-line"
               style="text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3)"
             >{{ slide.title }}</div>
-            <div class="text-[11px] text-white/80 font-medium">{{ slide.sub }}</div>
+            <div class="text-xs text-white/80 font-medium">{{ slide.sub }}</div>
           </div>
         </template>
       </RouterLink>
@@ -184,7 +186,7 @@ const tagToneClass: Record<HeroSlide['tagTone'], string> = {
         type="button"
         :class="[
           'h-1.5 rounded-full transition-all duration-300',
-          i === realIdx ? 'w-4 bg-gold' : 'w-1.5 bg-white/40',
+          i === realIdx ? 'w-4 bg-white' : 'w-1.5 bg-white/40',
         ]"
         :aria-label="`Slide ${i + 1}`"
         @click.stop.prevent="jumpTo(i)"

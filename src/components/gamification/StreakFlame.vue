@@ -28,7 +28,7 @@ const colors = computed(() => PALETTE[intensity.value]);
 
 <template>
   <div
-    :class="['inline-flex items-center gap-1.5', tone === 'dark' ? 'text-white' : 'text-navy-1']"
+    :class="['inline-flex items-center gap-1.5', tone === 'dark' ? 'text-white' : 'text-cui-ink']"
   >
     <svg viewBox="0 0 24 32" width="18" height="24" class="flame-flicker" aria-hidden="true">
       <path
@@ -42,7 +42,7 @@ const colors = computed(() => PALETTE[intensity.value]);
     </svg>
     <div class="flex items-baseline gap-1 leading-none">
       <span class="text-base font-bold tabular-nums">{{ days }}</span>
-      <span :class="['text-[9.5px] font-bold', tone === 'dark' ? 'text-white/60' : 'text-ink-3']">
+      <span :class="['text-[10px] leading-4 font-medium', tone === 'dark' ? 'text-white/60' : 'text-cui-mute']">
         ×{{ multiplier }}<span v-if="freezes > 0"> · {{ freezes }}❄</span>
       </span>
     </div>

@@ -26,10 +26,10 @@ interface Props {
   /** Media spec to enforce (aspect, min dimensions, output quality). Defaults to 'design'. */
   kind?: MediaKind;
   /**
-   * Visual tone. 'client' (default) keeps the original navy/gold/warm skin;
-   * 'tui' renders the tailor-side indigo/slate language. Additive so the
-   * upload/crop logic stays single-source — same pattern as AppAvatar's
-   * tui tone.
+   * Visual tone. Both render the shared itta indigo/slate system —
+   * 'client' (default) uses cui-* tokens, 'tui' the tailor namespace.
+   * Kept as two branches so the upload/crop logic stays single-source —
+   * same pattern as AppAvatar's tui tone.
    */
   tone?: 'client' | 'tui';
 }
@@ -126,7 +126,7 @@ function openPicker() {
 
 const tileAspect = computed(() => ({ aspectRatio: String(spec.value.aspect) }));
 
-// Tone → class map. The 'client' strings are the original skin, verbatim.
+// Tone → class map. Same system in both namespaces.
 const c = computed(() =>
   props.tone === 'tui'
     ? {
@@ -146,19 +146,20 @@ const c = computed(() =>
         hint: 'text-xs leading-4 text-tui-mute mt-2',
       }
     : {
-        label: 'text-xs font-bold text-ink-2 mb-2 flex items-center justify-between',
-        counter: 'text-ink-3 font-semibold',
-        tile: 'relative rounded-[12px] overflow-hidden bg-warm',
+        label: 'text-xs leading-4 font-medium text-cui-body mb-2 flex items-center justify-between',
+        counter: 'text-cui-mute font-medium tabular-nums',
+        tile: 'relative rounded-[12px] overflow-hidden bg-cui-panel',
         remove:
-          'absolute top-1 right-1 w-6 h-6 rounded-full bg-navy-1/80 text-white grid place-items-center text-xs hover:bg-coral transition-colors',
-        uploadingTile: 'rounded-[12px] bg-warm grid place-items-center',
-        spinner: 'w-5 h-5 rounded-full border-2 border-gold border-t-transparent animate-spin',
+          'absolute top-1 right-1 w-6 h-6 rounded-full bg-cui-ink/80 text-white grid place-items-center text-xs hover:bg-cui-err transition-colors',
+        uploadingTile: 'rounded-[12px] bg-cui-panel grid place-items-center',
+        spinner:
+          'w-5 h-5 rounded-full border-2 border-cui-accent border-t-transparent animate-spin',
         addTile:
-          'rounded-[12px] border-2 border-dashed border-line bg-white grid place-items-center hover:border-gold hover:bg-gold-light/30 transition-colors',
-        addIcon: 'w-5 h-5 stroke-ink-3 fill-none mx-auto',
-        addText: 'text-[10px] text-ink-3 mt-1',
-        error: 'text-[10px] text-coral mt-1.5',
-        hint: 'text-[10px] text-ink-3 mt-1.5',
+          'rounded-[12px] border-2 border-dashed border-cui-line bg-white grid place-items-center hover:border-cui-accent hover:bg-cui-accent/5 transition-colors',
+        addIcon: 'w-5 h-5 stroke-current text-cui-mute fill-none mx-auto',
+        addText: 'text-xs leading-4 text-cui-mute mt-1',
+        error: 'text-xs leading-4 text-cui-err mt-2',
+        hint: 'text-xs leading-4 text-cui-mute mt-2',
       },
 );
 </script>

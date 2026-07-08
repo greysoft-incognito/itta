@@ -113,28 +113,28 @@ const designOptions: Array<{
     kind: 'catalog',
     title: 'Pick from a catalog',
     sub: "Choose from this tailor's designs",
-    tone: 'bg-gold-light',
+    tone: 'bg-cui-accent/10',
     icon: 'grid',
   },
   {
     kind: 'fashion-id',
     title: 'Paste a Fashion ID',
     sub: 'e.g. ITT-D-4829',
-    tone: 'bg-teal-light',
+    tone: 'bg-cui-accent/10',
     icon: 'tag',
   },
   {
     kind: 'upload',
     title: 'Upload reference photos',
     sub: 'Pictures of the style you want',
-    tone: 'bg-coral-light',
+    tone: 'bg-cui-accent/10',
     icon: 'camera',
   },
   {
     kind: 'description',
     title: 'Describe in words',
     sub: "Tell the tailor what you're imagining",
-    tone: 'bg-warm',
+    tone: 'bg-cui-panel',
     icon: 'edit',
   },
 ];
@@ -150,21 +150,21 @@ const fabricOptions: Array<{
     kind: 'market-purchase',
     title: 'Buy from marketplace',
     sub: 'Browse fabrics and ship directly to tailor',
-    tone: 'bg-teal-light',
+    tone: 'bg-cui-accent/10',
     icon: 'cart',
   },
   {
     kind: 'own-fabric',
     title: 'I have my own fabric',
     sub: 'Ship your fabric to the tailor yourself',
-    tone: 'bg-gold-light',
+    tone: 'bg-cui-accent/10',
     icon: 'gift',
   },
   {
     kind: 'tailor-sources',
     title: 'Tailor sources fabric',
     sub: 'Let the tailor select and buy',
-    tone: 'bg-coral-light',
+    tone: 'bg-cui-accent/10',
     icon: 'tape',
   },
 ];
@@ -266,10 +266,10 @@ function submit() {
 <template>
   <TopBar title="New sew request" back-fallback="/client" :show-back="false">
     <template #action>
-      <button class="itta-top-bar-btn bg-warm" aria-label="Back" @click="back">
+      <button class="itta-top-bar-btn bg-cui-panel" aria-label="Back" @click="back">
         <svg
           viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-navy-1 fill-none"
+          class="w-4 h-4 stroke-cui-ink fill-none"
           stroke-width="2.5"
           stroke-linecap="round"
         >
@@ -281,14 +281,14 @@ function submit() {
 
   <FullScreenStep :current="step" :total="total" :label="`STEP ${step} OF ${total}`">
     <template #title>
-      <h1 v-if="step === 1" class="font-display text-2xl text-ink-1 mb-3.5">What should we sew?</h1>
-      <h1 v-else-if="step === 2" class="font-display text-2xl text-ink-1 mb-3.5">
+      <h1 v-if="step === 1" class="font-display text-2xl text-cui-ink mb-3.5">What should we sew?</h1>
+      <h1 v-else-if="step === 2" class="font-display text-2xl text-cui-ink mb-3.5">
         How will fabric be handled?
       </h1>
-      <h1 v-else-if="step === 3" class="font-display text-2xl text-ink-1 mb-3.5">
+      <h1 v-else-if="step === 3" class="font-display text-2xl text-cui-ink mb-3.5">
         Budget &amp; timeline
       </h1>
-      <h1 v-else class="font-display text-2xl text-ink-1 mb-3.5">Review &amp; send</h1>
+      <h1 v-else class="font-display text-2xl text-cui-ink mb-3.5">Review &amp; send</h1>
     </template>
 
     <!-- Step 1 -->
@@ -300,8 +300,8 @@ function submit() {
         :class="[
           'bg-white border-[1.5px] rounded-card p-4 flex items-center gap-3.5 text-left transition-colors',
           designKind === opt.kind
-            ? 'border-navy-1 bg-navy-1/[0.03]'
-            : 'border-line hover:border-gold',
+            ? 'border-cui-accent bg-cui-accent/5'
+            : 'border-cui-line hover:border-cui-accent',
         ]"
         @click="designKind = opt.kind"
       >
@@ -339,13 +339,13 @@ function submit() {
           </svg>
         </div>
         <div class="flex-1 min-w-0">
-          <div class="text-sm font-bold text-ink-1">{{ opt.title }}</div>
-          <div class="text-[11px] text-ink-3 mt-0.5">{{ opt.sub }}</div>
+          <div class="text-sm font-bold text-cui-ink">{{ opt.title }}</div>
+          <div class="text-xs text-cui-mute mt-0.5">{{ opt.sub }}</div>
         </div>
         <span
           :class="[
             'w-5 h-5 rounded-full border-2 grid place-items-center flex-shrink-0',
-            designKind === opt.kind ? 'bg-navy-1 border-navy-1' : 'border-line',
+            designKind === opt.kind ? 'bg-cui-accent border-cui-accent' : 'border-cui-line',
           ]"
         >
           <svg
@@ -378,24 +378,24 @@ function submit() {
     <!-- Step 2 -->
     <div v-if="step === 2" class="grid gap-2.5">
       <!-- Measurement profile attachment -->
-      <div v-if="attachedProfile" class="bg-gold-light rounded-[14px] px-3.5 py-3">
+      <div v-if="attachedProfile" class="bg-cui-accent/10 rounded-[14px] px-3.5 py-3">
         <div class="flex items-center gap-2.5">
           <svg
             viewBox="0 0 24 24"
-            class="w-4 h-4 stroke-gold-dark fill-none flex-shrink-0"
+            class="w-4 h-4 stroke-cui-accent-deep fill-none flex-shrink-0"
             stroke-width="2"
           >
             <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
             <circle cx="12" cy="7" r="4" />
           </svg>
-          <span class="text-[11px] text-gold-dark font-semibold flex-1 min-w-0 truncate">
+          <span class="text-xs text-cui-accent-deep font-medium flex-1 min-w-0 truncate">
             Measurement attached · {{ attachedProfile.label }}
-            <span v-if="attachedComplete < 100" class="text-coral">({{ attachedComplete }}%)</span>
+            <span v-if="attachedComplete < 100" class="text-cui-warn">({{ attachedComplete }}%)</span>
             <span v-else>✓</span>
           </span>
           <button
             type="button"
-            class="text-[11px] text-navy-1 font-bold hover:text-gold-dark"
+            class="text-xs text-cui-accent font-semibold hover:text-cui-accent-deep"
             @click="showProfileSwitcher = true"
           >
             Switch
@@ -403,7 +403,7 @@ function submit() {
         </div>
         <div
           v-if="attachedComplete < 100"
-          class="text-[10px] text-gold-dark/80 mt-1.5 leading-relaxed"
+          class="text-xs text-cui-accent-deep/80 mt-1.5 leading-relaxed"
         >
           This profile is partial, the tailor will see the missing fields.
           <RouterLink
@@ -418,11 +418,11 @@ function submit() {
       <RouterLink
         v-else
         to="/client/profile/measurements"
-        class="bg-coral-light border border-coral/30 rounded-[14px] px-3.5 py-3 flex items-center gap-2.5"
+        class="bg-cui-warn/10 border border-cui-warn/30 rounded-[14px] px-3.5 py-3 flex items-center gap-2.5"
       >
         <svg
           viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-coral fill-none flex-shrink-0"
+          class="w-4 h-4 stroke-cui-warn fill-none flex-shrink-0"
           stroke-width="2"
         >
           <path
@@ -431,10 +431,10 @@ function submit() {
           <line x1="12" y1="9" x2="12" y2="13" />
           <line x1="12" y1="17" x2="12.01" y2="17" />
         </svg>
-        <span class="text-[11px] text-coral font-semibold flex-1">
+        <span class="text-xs text-cui-warn font-medium flex-1">
           No measurement profile yet, set one up first
         </span>
-        <span class="text-coral text-lg">›</span>
+        <span class="text-cui-warn text-lg">›</span>
       </RouterLink>
       <button
         v-for="opt in fabricOptions"
@@ -443,8 +443,8 @@ function submit() {
         :class="[
           'bg-white border-[1.5px] rounded-card p-4 flex items-center gap-3.5 text-left transition-colors',
           fabricHandling === opt.kind
-            ? 'border-navy-1 bg-navy-1/[0.03]'
-            : 'border-line hover:border-gold',
+            ? 'border-cui-accent bg-cui-accent/5'
+            : 'border-cui-line hover:border-cui-accent',
         ]"
         @click="fabricHandling = opt.kind"
       >
@@ -474,15 +474,15 @@ function submit() {
           </svg>
         </div>
         <div class="flex-1 min-w-0">
-          <div class="text-sm font-bold text-ink-1">{{ opt.title }}</div>
-          <div class="text-[11px] text-ink-3 mt-0.5">
+          <div class="text-sm font-bold text-cui-ink">{{ opt.title }}</div>
+          <div class="text-xs text-cui-mute mt-0.5">
             {{ opt.sub.replace('the tailor', providerName) }}
           </div>
         </div>
         <span
           :class="[
             'w-5 h-5 rounded-full border-2 grid place-items-center flex-shrink-0',
-            fabricHandling === opt.kind ? 'bg-navy-1 border-navy-1' : 'border-line',
+            fabricHandling === opt.kind ? 'bg-cui-accent border-cui-accent' : 'border-cui-line',
           ]"
         >
           <svg
@@ -501,15 +501,15 @@ function submit() {
     <!-- Step 3 -->
     <div v-if="step === 3" class="grid gap-4">
       <div>
-        <div class="text-xs font-bold text-ink-2 mb-2">Budget</div>
+        <div class="text-xs font-medium text-cui-body mb-2">Budget</div>
         <div class="flex gap-2.5">
           <button
             type="button"
             :class="[
               'flex-1 py-3 rounded-btn text-sm font-bold border-[1.5px] transition-colors',
               budgetKind === 'fixed'
-                ? 'bg-navy-1 text-white border-navy-1'
-                : 'bg-white text-ink-2 border-line',
+                ? 'bg-cui-accent text-white border-cui-accent'
+                : 'bg-white text-cui-body border-cui-line',
             ]"
             @click="budgetKind = 'fixed'"
           >
@@ -520,8 +520,8 @@ function submit() {
             :class="[
               'flex-1 py-3 rounded-btn text-sm font-bold border-[1.5px] transition-colors',
               budgetKind === 'open'
-                ? 'bg-navy-1 text-white border-navy-1'
-                : 'bg-white text-ink-2 border-line',
+                ? 'bg-cui-accent text-white border-cui-accent'
+                : 'bg-white text-cui-body border-cui-line',
             ]"
             @click="budgetKind = 'open'"
           >
@@ -540,12 +540,12 @@ function submit() {
       </div>
       <AppInput v-model="deliveryDate" type="date" label="Desired delivery date" />
       <label class="block">
-        <span class="block text-xs font-bold text-ink-2 mb-1.5">Notes (optional)</span>
+        <span class="block text-xs font-medium text-cui-body mb-1.5">Notes (optional)</span>
         <textarea
           v-model="notes"
           rows="4"
           placeholder="Any details the tailor should know, fit preferences, fabric weight, deadlines…"
-          class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+          class="w-full bg-white border border-cui-line rounded-btn px-4 py-3 text-sm text-cui-ink placeholder:text-cui-mute focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
         />
       </label>
     </div>
@@ -553,15 +553,15 @@ function submit() {
     <!-- Step 4, Review -->
     <div v-if="step === 4" class="grid gap-3">
       <div class="itta-card p-4">
-        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">TO</div>
-        <div class="text-sm font-bold text-ink-1">{{ providerName }}</div>
-        <div v-if="tailor" class="text-[11px] text-ink-3">
+        <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">TO</div>
+        <div class="text-sm font-bold text-cui-ink">{{ providerName }}</div>
+        <div v-if="tailor" class="text-xs text-cui-mute">
           {{ tailor.location }} · {{ tailor.specialisms.join(' · ') }}
         </div>
       </div>
       <div class="itta-card p-4">
-        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">DESIGN</div>
-        <div class="text-sm text-ink-1">
+        <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">DESIGN</div>
+        <div class="text-sm text-cui-ink">
           <template v-if="designKind === 'catalog'"
             >Pick from {{ providerName }}'s catalog (will choose during chat)</template
           >
@@ -577,30 +577,30 @@ function submit() {
         </div>
       </div>
       <div class="itta-card p-4">
-        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">FABRIC</div>
-        <div class="text-sm text-ink-1 capitalize">
+        <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">FABRIC</div>
+        <div class="text-sm text-cui-ink capitalize">
           {{ fabricHandling?.replace(/-/g, ' ') }}
         </div>
       </div>
       <div class="itta-card p-4">
-        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">MEASUREMENTS</div>
-        <div v-if="attachedProfile" class="text-sm text-ink-1">
+        <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">MEASUREMENTS</div>
+        <div v-if="attachedProfile" class="text-sm text-cui-ink">
           {{ attachedProfile.label }} ·
-          <span :class="attachedComplete >= 100 ? 'text-teal' : 'text-coral'">
+          <span :class="attachedComplete >= 100 ? 'text-cui-ok' : 'text-cui-warn'">
             {{ attachedComplete }}% complete
           </span>
         </div>
-        <div v-else class="text-sm text-coral">No profile attached, set one up before sending.</div>
+        <div v-else class="text-sm text-cui-err">No profile attached, set one up before sending.</div>
       </div>
       <div class="itta-card p-4">
-        <div class="text-[10px] font-bold text-gold tracking-wider mb-2">BUDGET &amp; TIMELINE</div>
-        <div class="text-sm text-ink-1">
+        <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">BUDGET &amp; TIMELINE</div>
+        <div class="text-sm text-cui-ink">
           {{ budgetKind === 'open' ? 'Open to quote' : formatNaira(Number(budgetAmount) || 0) }}
           <span v-if="deliveryDate"> · by {{ deliveryDate }}</span>
         </div>
-        <div v-if="notes" class="text-xs text-ink-2 mt-2 leading-relaxed">{{ notes }}</div>
+        <div v-if="notes" class="text-xs text-cui-body mt-2 leading-relaxed">{{ notes }}</div>
       </div>
-      <div class="text-[11px] text-ink-3 px-1">
+      <div class="text-xs text-cui-mute px-1">
         Your measurement profile is sent automatically. The tailor sees this exactly as shown.
       </div>
     </div>
@@ -612,7 +612,7 @@ function submit() {
     title="Attach a measurement profile"
     sub="Pick which profile the tailor should sew to"
   >
-    <div v-if="measurements.profiles.length === 0" class="text-center text-ink-3 text-sm py-4">
+    <div v-if="measurements.profiles.length === 0" class="text-center text-cui-mute text-sm py-4">
       No profiles saved yet.
     </div>
     <div v-else class="grid gap-2">
@@ -623,21 +623,21 @@ function submit() {
         :class="[
           'w-full text-left bg-white border-[1.5px] rounded-card p-3.5 flex items-center gap-3 transition-colors',
           measurementProfileId === p.id
-            ? 'border-navy-1 bg-navy-1/[0.03]'
-            : 'border-line hover:border-gold',
+            ? 'border-cui-accent bg-cui-accent/5'
+            : 'border-cui-line hover:border-cui-accent',
         ]"
         @click="pickProfile(p.id)"
       >
         <div class="flex-1 min-w-0">
-          <div class="text-sm font-bold text-ink-1 flex items-center gap-1.5">
+          <div class="text-sm font-bold text-cui-ink flex items-center gap-1.5">
             {{ p.label }}
             <span
               v-if="p.isDefault"
-              class="text-[8.5px] font-bold tracking-wider px-1.5 py-0.5 rounded bg-gold-light text-gold-dark"
+              class="text-xs font-medium tracking-wide px-1.5 py-0.5 rounded bg-cui-accent/10 text-cui-accent-deep"
               >DEFAULT</span
             >
           </div>
-          <div class="text-[11px] text-ink-3 mt-0.5">
+          <div class="text-xs text-cui-mute mt-0.5">
             {{ Object.values(p.values).filter((v) => v != null).length }} of 6 measured ·
             {{ p.unitPreference }}
           </div>
@@ -645,7 +645,7 @@ function submit() {
         <span
           :class="[
             'w-5 h-5 rounded-full border-2 grid place-items-center flex-shrink-0',
-            measurementProfileId === p.id ? 'bg-navy-1 border-navy-1' : 'border-line',
+            measurementProfileId === p.id ? 'bg-cui-accent border-cui-accent' : 'border-cui-line',
           ]"
         >
           <svg
@@ -662,7 +662,7 @@ function submit() {
     </div>
     <RouterLink
       to="/client/profile/measurements"
-      class="block mt-3 text-center text-sm font-bold text-navy-1 py-2"
+      class="block mt-3 text-center text-sm font-bold text-cui-accent py-2"
       @click="showProfileSwitcher = false"
     >
       + Create a new profile

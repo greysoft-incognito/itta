@@ -19,11 +19,11 @@ const label = computed(() => (props.count > props.cap ? `${props.cap}+` : `${pro
   <span
     v-if="visible"
     :class="[
-      'absolute top-0 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-bold grid place-items-center border border-white shadow-sm tabular-nums',
-      tone === 'coral' && 'bg-[#ff2a2a] text-white',
-      tone === 'gold' && 'bg-gold text-navy-1',
-      tone === 'teal' && 'bg-teal text-white',
-      tone === 'navy' && 'bg-navy-1 text-white',
+      'absolute top-0 -right-1.5 min-w-5 h-5 px-1 rounded-full text-xs font-medium grid place-items-center border border-white shadow-sm tabular-nums',
+      tone === 'coral' && 'bg-cui-err text-white',
+      tone === 'gold' && 'bg-cui-accent text-white',
+      tone === 'teal' && 'bg-cui-ok text-white',
+      tone === 'navy' && 'bg-cui-ink text-white',
     ]"
     >{{ label }}</span
   >

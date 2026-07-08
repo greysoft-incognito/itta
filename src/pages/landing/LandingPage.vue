@@ -104,7 +104,7 @@ onMounted(() => {
       <button
         v-if="!isLast"
         type="button"
-        class="text-xs font-bold text-ink-3 hover:text-ink-1 transition-colors"
+        class="text-xs font-bold text-cui-mute hover:text-cui-ink transition-colors"
         @click="skip"
       >
         Skip
@@ -128,12 +128,12 @@ onMounted(() => {
         <div
           :class="[
             'relative w-full max-w-md aspect-square grid place-items-center mt-2 mb-6 rounded-[40px] overflow-hidden',
-            s.tone === 'gold' && 'bg-gold-light',
-            s.tone === 'teal' && 'bg-teal-light',
-            s.tone === 'coral' && 'bg-coral-light',
+            s.tone === 'gold' && 'bg-cui-accent/10',
+            s.tone === 'teal' && 'bg-cui-panel',
+            s.tone === 'coral' && 'bg-cui-accent/5',
           ]"
         >
-          <HeroDecor :tone="s.tone === 'gold' ? 'gold' : 'mixed'" class="opacity-30" />
+          <HeroDecor tone="mixed" class="opacity-30" />
 
           <!-- Slide 1, measurements -->
           <svg
@@ -326,19 +326,19 @@ onMounted(() => {
           <div
             :class="[
               'text-[10px] font-bold tracking-[0.2em] mb-2',
-              s.tone === 'gold' && 'text-gold-dark',
-              s.tone === 'teal' && 'text-teal',
-              s.tone === 'coral' && 'text-coral',
+              s.tone === 'gold' && 'text-cui-accent-deep',
+              s.tone === 'teal' && 'text-cui-slate',
+              s.tone === 'coral' && 'text-cui-accent',
             ]"
           >
             {{ s.eyebrow }}
           </div>
           <h1
-            class="font-display text-3xl font-bold text-ink-1 leading-[1.1] whitespace-pre-line"
+            class="font-display text-3xl font-bold text-cui-ink leading-[1.1] whitespace-pre-line"
           >
             {{ s.title }}
           </h1>
-          <p class="text-sm text-ink-2 mt-4 leading-relaxed">{{ s.body }}</p>
+          <p class="text-sm text-cui-body mt-4 leading-relaxed">{{ s.body }}</p>
         </div>
       </section>
     </div>
@@ -354,14 +354,14 @@ onMounted(() => {
           :key="i"
           :class="[
             'h-1.5 rounded-full transition-all duration-300',
-            i === index ? 'w-7 bg-navy-1' : 'w-1.5 bg-line',
+            i === index ? 'w-7 bg-cui-accent' : 'w-1.5 bg-cui-line',
           ]"
         />
       </div>
 
       <button
         type="button"
-        class="w-full max-w-md bg-navy-1 text-white rounded-btn py-3.5 text-base font-bold transition-transform active:scale-[0.99]"
+        class="w-full max-w-md bg-cui-accent text-white rounded-btn py-3.5 text-base font-bold transition-transform active:scale-[0.99] hover:bg-cui-accent-deep"
         @click="next"
       >
         {{ nextLabel }}
@@ -369,7 +369,7 @@ onMounted(() => {
 
       <button
         type="button"
-        class="text-xs font-bold text-ink-3 hover:text-ink-1 -mt-2"
+        class="text-xs font-bold text-cui-mute hover:text-cui-ink -mt-2"
         @click="finish"
       >
         I already have an account

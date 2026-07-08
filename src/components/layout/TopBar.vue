@@ -23,14 +23,14 @@ withDefaults(defineProps<Props>(), {
       transparent
         ? 'relative bg-transparent border-0'
         : tone === 'dark'
-          ? 'sticky top-0 z-50 bg-navy-1/95 backdrop-blur-md border-b border-white/10'
-          : 'sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line',
+          ? 'sticky top-0 z-50 bg-cui-ink/95 backdrop-blur-md border-b border-white/10'
+          : 'sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-cui-line',
     ]"
     style="padding-top: max(0.875rem, env(safe-area-inset-top))"
   >
     <BackButton v-if="showBack" :fallback="backFallback" :tone="tone" />
     <span v-else class="w-9 h-9" />
-    <h1 :class="['text-base font-bold', tone === 'dark' ? 'text-white' : 'text-ink-1']">
+    <h1 :class="['text-base font-bold', tone === 'dark' ? 'text-white' : 'text-cui-ink']">
       {{ title }}
     </h1>
     <div class="flex items-center gap-2">

@@ -62,7 +62,7 @@ function openRow(r: Row) {
   <TopBar title="Shortlisted" back-fallback="/client/profile" />
 
   <section class="px-5 pt-3 pb-2 bg-white">
-    <p class="text-sm text-ink-2 leading-relaxed">
+    <p class="text-sm text-cui-body leading-relaxed">
       Tailors you're considering. Tap any to review the bid in context and decide.
     </p>
   </section>
@@ -71,12 +71,12 @@ function openRow(r: Row) {
     <article
       v-for="r in rows"
       :key="r.bid.id"
-      class="bg-white border-b border-line/50 px-5 py-3.5 cursor-pointer hover:bg-warm/40 transition-colors"
+      class="bg-white border-b border-cui-line px-5 py-3.5 cursor-pointer hover:bg-cui-panel transition-colors"
       @click="openRow(r)"
     >
       <header class="flex items-start gap-2.5 mb-2.5">
         <div
-          class="w-10 h-10 rounded-[14px] grid place-items-center font-bold text-navy-3 font-display text-base flex-shrink-0"
+          class="w-10 h-10 rounded-[14px] grid place-items-center font-bold text-cui-slate font-display text-base flex-shrink-0"
           :style="{ background: r.bid.providerAvatarSwatch }"
         >
           {{
@@ -89,41 +89,41 @@ function openRow(r: Row) {
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span class="text-sm font-bold text-ink-1 truncate">{{ r.bid.providerName }}</span>
+            <span class="text-sm font-bold text-cui-ink truncate">{{ r.bid.providerName }}</span>
             <span
               v-if="r.bid.providerProSubscriber"
-              class="text-[8px] font-bold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider flex-shrink-0"
+              class="text-xs font-medium bg-cui-accent/10 text-cui-accent-deep px-1.5 py-0.5 rounded-md tracking-wide flex-shrink-0"
               >PRO</span
             >
           </div>
-          <div class="text-[11px] text-ink-3 mt-0.5 truncate">
+          <div class="text-xs text-cui-mute mt-0.5 truncate">
             ★ {{ r.bid.providerRating.toFixed(1) }} · {{ formatTimeAgo(r.bid.createdAt) }}
           </div>
         </div>
         <span
-          class="text-[9px] font-bold bg-gold-light text-gold-dark px-2 py-0.5 rounded-md tracking-wider flex-shrink-0"
+          class="text-xs font-medium bg-cui-accent/10 text-cui-accent-deep px-2 py-0.5 rounded-md tracking-wide flex-shrink-0"
           >SHORTLISTED</span
         >
       </header>
 
       <div class="flex items-end justify-between gap-3 mb-2.5">
         <div class="min-w-0">
-          <div class="text-xl font-bold font-display text-navy-1 tabular-nums">
+          <div class="text-xl font-bold font-display text-cui-ink tabular-nums">
             {{ formatNaira(r.bid.amount) }}
           </div>
-          <div class="text-[11px] text-ink-3 mt-0.5">in {{ r.bid.estimatedDays }} days</div>
+          <div class="text-xs text-cui-mute mt-0.5">in {{ r.bid.estimatedDays }} days</div>
         </div>
-        <span class="text-[11px] font-bold text-navy-1 flex-shrink-0">Review ›</span>
+        <span class="text-xs font-semibold text-cui-accent flex-shrink-0">Review ›</span>
       </div>
 
-      <p class="text-[12.5px] text-ink-2 leading-relaxed line-clamp-2 break-words">
+      <p class="text-sm text-cui-body leading-relaxed line-clamp-2 break-words">
         {{ r.bid.message }}
       </p>
 
       <button
         v-if="r.post"
         type="button"
-        class="mt-3 pt-2.5 border-t border-line/50 w-full text-left text-[11px] text-ink-3 flex items-center gap-1.5 min-w-0 hover:text-navy-1 transition-colors"
+        class="mt-3 pt-2.5 border-t border-cui-line w-full text-left text-xs text-cui-mute flex items-center gap-1.5 min-w-0 hover:text-cui-ink transition-colors"
         @click.stop="openPost(r.post.id)"
       >
         <svg

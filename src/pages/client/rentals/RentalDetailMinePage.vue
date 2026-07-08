@@ -59,52 +59,52 @@ const days = computed(() =>
 const statusMeta: Record<RentalStatus, { label: string; tone: string; body: string }> = {
   pending_payment: {
     label: 'Pending payment',
-    tone: 'bg-coral-light text-coral',
+    tone: 'bg-cui-warn/10 text-cui-warn',
     body: 'Pay to confirm. Until then the window is held but not committed.',
   },
   confirmed: {
     label: 'Confirmed',
-    tone: 'bg-gold-light text-gold-dark',
+    tone: 'bg-cui-warn/10 text-cui-warn',
     body: 'Payment received. Pick up the item on your start date.',
   },
   collected: {
     label: 'In use',
-    tone: 'bg-teal-light text-teal',
+    tone: 'bg-cui-ok/10 text-cui-ok',
     body: "You've collected. Return on or before the end date to clear your deposit.",
   },
   returned: {
     label: 'Returned',
-    tone: 'bg-warm text-ink-2',
+    tone: 'bg-cui-panel text-cui-body',
     body: 'Returned. The vendor will inspect and resolve your deposit shortly.',
   },
   inspecting: {
     label: 'Inspecting',
-    tone: 'bg-gold-light text-gold-dark',
+    tone: 'bg-cui-warn/10 text-cui-warn',
     body: "Vendor is inspecting the item. You'll hear back within 48 hours.",
   },
   completed: {
     label: 'Completed',
-    tone: 'bg-teal-light text-teal',
+    tone: 'bg-cui-ok/10 text-cui-ok',
     body: 'All done — see the deposit summary below.',
   },
   damage_claimed: {
     label: 'Damage claim',
-    tone: 'bg-coral-light text-coral',
+    tone: 'bg-cui-err/10 text-cui-err',
     body: 'The vendor has filed a damage claim. Review and accept or dispute below.',
   },
   disputed: {
     label: 'Disputed',
-    tone: 'bg-coral text-white',
+    tone: 'bg-cui-err/10 text-cui-err',
     body: 'You disputed the claim — Itta is reviewing.',
   },
   overdue: {
     label: 'Overdue',
-    tone: 'bg-coral text-white',
+    tone: 'bg-cui-err text-white',
     body: 'Past the end date. Return ASAP — the vendor can open a damage claim after 48h.',
   },
   cancelled: {
     label: 'Cancelled',
-    tone: 'bg-warm text-ink-3',
+    tone: 'bg-cui-panel text-cui-mute',
     body: 'This booking was cancelled.',
   },
 };
@@ -180,16 +180,16 @@ const depositRefunded = computed(() => {
 </script>
 
 <template>
-  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">
-    <div class="w-7 h-7 rounded-full border-2 border-line border-t-navy-1 animate-spin" />
+  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-cui-mute">
+    <div class="w-7 h-7 rounded-full border-2 border-cui-line border-t-cui-accent animate-spin" />
   </main>
 
   <main
     v-else-if="!rental"
-    class="min-h-[60vh] grid place-items-center text-ink-3 px-6 text-center"
+    class="min-h-[60vh] grid place-items-center text-cui-mute px-6 text-center"
   >
     Rental not found.
-    <RouterLink to="/client/rentals" class="text-navy-1 font-bold underline mt-2">
+    <RouterLink to="/client/rentals" class="text-cui-accent font-bold underline mt-2">
       Back to my rentals
     </RouterLink>
   </main>
@@ -197,7 +197,7 @@ const depositRefunded = computed(() => {
   <template v-else>
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-5 py-3 flex items-center">
       <BackButton fallback="/client/rentals" />
-      <h1 class="flex-1 text-center text-base font-bold text-ink-1 truncate px-2">
+      <h1 class="flex-1 text-center text-base font-bold text-cui-ink truncate px-2">
         {{ rental.itemSnapshot.name }}
       </h1>
       <span class="w-9 h-9" />
@@ -205,7 +205,7 @@ const depositRefunded = computed(() => {
 
     <!-- Item hero (snapshot — survives if the source listing changes). -->
     <section class="bg-white px-5 pt-3">
-      <div class="aspect-[4/5] rounded-[14px] overflow-hidden bg-warm relative">
+      <div class="aspect-[4/5] rounded-[14px] overflow-hidden bg-cui-panel relative">
         <img
           v-if="rental.itemSnapshot.imageUrl"
           :src="rental.itemSnapshot.imageUrl"
@@ -218,7 +218,7 @@ const depositRefunded = computed(() => {
         />
         <span
           :class="[
-            'absolute top-3 left-3 text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider',
+            'absolute top-3 left-3 text-[10px] leading-4 font-medium px-2 py-0.5 rounded-md tracking-wide',
             statusMeta[rental.status].tone,
           ]"
         >
@@ -229,24 +229,24 @@ const depositRefunded = computed(() => {
 
     <!-- Window + Fee math -->
     <section class="bg-white px-5 pt-4 pb-5">
-      <div class="text-[11px] text-ink-3">Booking · {{ rental.fashionId }}</div>
-      <h2 class="font-display text-xl text-ink-1 mt-1 leading-tight">
+      <div class="text-xs text-cui-mute">Booking · {{ rental.fashionId }}</div>
+      <h2 class="font-display text-xl text-cui-ink mt-1 leading-tight">
         {{ rental.itemSnapshot.name }}
       </h2>
 
       <div class="grid grid-cols-2 gap-3 mt-4">
-        <div class="bg-warm/40 rounded-card p-3">
-          <div class="text-[10px] font-bold text-ink-3 tracking-wider">START</div>
-          <div class="text-sm font-bold text-ink-1 mt-0.5">{{ rental.startDate }}</div>
+        <div class="bg-cui-panel rounded-card p-3">
+          <div class="text-xs font-medium text-cui-mute tracking-wide">START</div>
+          <div class="text-sm font-bold text-cui-ink mt-0.5">{{ rental.startDate }}</div>
         </div>
-        <div class="bg-warm/40 rounded-card p-3">
-          <div class="text-[10px] font-bold text-ink-3 tracking-wider">END</div>
-          <div class="text-sm font-bold text-ink-1 mt-0.5">{{ rental.endDate }}</div>
+        <div class="bg-cui-panel rounded-card p-3">
+          <div class="text-xs font-medium text-cui-mute tracking-wide">END</div>
+          <div class="text-sm font-bold text-cui-ink mt-0.5">{{ rental.endDate }}</div>
         </div>
       </div>
 
-      <div class="mt-4 grid gap-1.5 text-[13px]">
-        <div class="flex justify-between text-ink-2">
+      <div class="mt-4 grid gap-1.5 text-sm">
+        <div class="flex justify-between text-cui-body">
           <span
             >{{ formatNaira(rental.itemSnapshot.pricePerDay) }} × {{ days }} day{{
               days === 1 ? '' : 's'
@@ -254,23 +254,23 @@ const depositRefunded = computed(() => {
           >
           <span class="font-semibold tabular-nums">{{ formatNaira(rental.rentalFee) }}</span>
         </div>
-        <div class="flex justify-between text-ink-2">
+        <div class="flex justify-between text-cui-body">
           <span>Refundable deposit</span>
           <span class="font-semibold tabular-nums">{{ formatNaira(rental.deposit) }}</span>
         </div>
-        <div class="flex justify-between pt-1.5 mt-1 border-t border-line/60">
-          <span class="font-bold text-ink-1">Total</span>
-          <span class="font-bold text-ink-1 tabular-nums">{{ formatNaira(rental.total) }}</span>
+        <div class="flex justify-between pt-1.5 mt-1 border-t border-cui-line">
+          <span class="font-bold text-cui-ink">Total</span>
+          <span class="font-bold text-cui-ink tabular-nums">{{ formatNaira(rental.total) }}</span>
         </div>
       </div>
 
-      <p class="text-[12px] text-ink-3 leading-snug mt-4">
+      <p class="text-xs text-cui-mute leading-snug mt-4">
         {{ statusMeta[rental.status].body }}
       </p>
-      <div v-if="rental.collectedAt" class="text-[11px] text-ink-3 mt-2">
+      <div v-if="rental.collectedAt" class="text-xs text-cui-mute mt-2">
         Collected {{ formatTimeAgo(rental.collectedAt) }}.
       </div>
-      <div v-if="rental.returnedAt" class="text-[11px] text-ink-3 mt-1">
+      <div v-if="rental.returnedAt" class="text-xs text-cui-mute mt-1">
         Returned {{ formatTimeAgo(rental.returnedAt) }}.
       </div>
     </section>
@@ -281,14 +281,14 @@ const depositRefunded = computed(() => {
       v-if="rental.status === 'damage_claimed' && rental.damageClaim"
       class="bg-white px-5 pb-5"
     >
-      <div class="border-[1.5px] border-coral-light bg-coral-light/30 rounded-card p-4">
+      <div class="border border-cui-err/30 bg-cui-err/5 rounded-card p-4">
         <div class="flex items-center justify-between mb-2">
-          <h3 class="text-sm font-bold text-ink-1">Damage claim</h3>
-          <span class="text-base font-bold text-coral tabular-nums">
+          <h3 class="text-sm font-bold text-cui-ink">Damage claim</h3>
+          <span class="text-base font-bold text-cui-err tabular-nums">
             {{ formatNaira(rental.damageClaim.amount) }}
           </span>
         </div>
-        <p class="text-[12px] text-ink-2 leading-relaxed">{{ rental.damageClaim.reason }}</p>
+        <p class="text-xs text-cui-body leading-relaxed">{{ rental.damageClaim.reason }}</p>
 
         <div
           v-if="rental.damageClaim.photoUrls.length"
@@ -300,11 +300,11 @@ const depositRefunded = computed(() => {
             :src="url"
             :alt="`Damage photo ${i + 1}`"
             loading="lazy"
-            class="w-20 h-20 rounded-lg object-cover bg-warm shrink-0"
+            class="w-20 h-20 rounded-lg object-cover bg-cui-panel shrink-0"
           />
         </div>
 
-        <p class="text-[10px] text-ink-3 mt-3">
+        <p class="text-xs text-cui-mute mt-3">
           Filed {{ formatTimeAgo(rental.damageClaim.openedAt) }}. If accepted, this amount is
           deducted from your deposit; {{ formatNaira(rental.deposit - rental.damageClaim.amount) }}
           comes back to you.
@@ -314,22 +314,22 @@ const depositRefunded = computed(() => {
 
     <!-- Completed-state resolution copy -->
     <section v-else-if="rental.status === 'completed'" class="bg-white px-5 pb-5">
-      <div class="border border-line/60 bg-warm/30 rounded-card p-4">
-        <div class="text-sm font-bold text-ink-1">
+      <div class="border border-cui-line bg-cui-panel rounded-card p-4">
+        <div class="text-sm font-bold text-cui-ink">
           <template v-if="rental.damageClaim"> Resolved with damage retained </template>
           <template v-else> Deposit refunded in full </template>
         </div>
-        <div class="grid gap-1.5 text-[12px] mt-2.5">
-          <div class="flex justify-between text-ink-2">
+        <div class="grid gap-1.5 text-xs mt-2.5">
+          <div class="flex justify-between text-cui-body">
             <span>Deposit held</span>
             <span class="tabular-nums">{{ formatNaira(rental.deposit) }}</span>
           </div>
-          <div v-if="rental.damageClaim" class="flex justify-between text-coral">
+          <div v-if="rental.damageClaim" class="flex justify-between text-cui-err">
             <span>Retained for damage</span>
             <span class="tabular-nums">− {{ formatNaira(rental.damageClaim.amount) }}</span>
           </div>
           <div
-            class="flex justify-between pt-1.5 mt-0.5 border-t border-line/60 font-bold text-ink-1"
+            class="flex justify-between pt-1.5 mt-0.5 border-t border-cui-line font-bold text-cui-ink"
           >
             <span>Refunded to you</span>
             <span class="tabular-nums">{{ formatNaira(depositRefunded) }}</span>
@@ -345,14 +345,14 @@ const depositRefunded = computed(() => {
     >
       <RouterLink
         :to="`/disputes/${rental.disputeId}`"
-        class="block border border-coral/60 bg-coral-light/30 rounded-card p-4 hover:border-coral transition-colors"
+        class="block border border-cui-err/40 bg-cui-err/5 rounded-card p-4 hover:border-cui-err transition-colors"
       >
         <div class="flex items-center justify-between">
           <div class="min-w-0">
-            <div class="text-sm font-bold text-ink-1">Open dispute</div>
-            <p class="text-[12px] text-ink-3 mt-0.5">Itta is reviewing. Tap to view thread.</p>
+            <div class="text-sm font-bold text-cui-ink">Open dispute</div>
+            <p class="text-xs text-cui-mute mt-0.5">Itta is reviewing. Tap to view thread.</p>
           </div>
-          <span class="text-navy-1 text-lg">›</span>
+          <span class="text-cui-ink text-lg">›</span>
         </div>
       </RouterLink>
     </section>
@@ -363,7 +363,7 @@ const depositRefunded = computed(() => {
       <div class="flex items-center gap-2.5 w-full">
         <button
           type="button"
-          class="flex-1 py-2.5 rounded-full border-[1.5px] border-line text-sm font-bold text-coral hover:border-coral transition-colors"
+          class="flex-1 py-2.5 rounded-full border-[1.5px] border-cui-line text-sm font-bold text-cui-err hover:border-cui-err/60 transition-colors"
           @click="cancel"
         >
           Cancel
@@ -371,7 +371,7 @@ const depositRefunded = computed(() => {
         <button
           type="button"
           :disabled="paying"
-          class="flex-1 py-2.5 rounded-full bg-gold text-navy-1 text-sm font-bold transition-colors hover:bg-gold/90 disabled:opacity-60"
+          class="flex-1 py-2.5 rounded-full bg-cui-accent text-white text-sm font-bold transition-colors hover:bg-cui-accent-deep disabled:opacity-60"
           @click="pay"
         >
           {{ paying ? 'Processing…' : `Pay ${formatNaira(rental.total)}` }}
@@ -396,14 +396,14 @@ const depositRefunded = computed(() => {
       <div class="flex items-center gap-2.5 w-full">
         <button
           type="button"
-          class="flex-1 py-2.5 rounded-full border-[1.5px] border-coral text-coral text-sm font-bold hover:bg-coral-light/30 transition-colors"
+          class="flex-1 py-2.5 rounded-full border-[1.5px] border-cui-err/40 text-cui-err text-sm font-bold hover:bg-cui-err/5 transition-colors"
           @click="showDisputeSheet = true"
         >
           Dispute
         </button>
         <button
           type="button"
-          class="flex-1 py-2.5 rounded-full bg-navy-1 text-white text-sm font-bold transition-colors hover:bg-navy-2"
+          class="flex-1 py-2.5 rounded-full bg-cui-ink text-white text-sm font-bold transition-colors hover:bg-cui-ink/90"
           @click="showAcceptConfirm = true"
         >
           Accept claim

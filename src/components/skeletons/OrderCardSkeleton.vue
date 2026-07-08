@@ -3,7 +3,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 </script>
 
 <template>
-  <article class="bg-white px-5 py-3.5 border-b border-line/50">
+  <article class="bg-white px-5 py-3.5 border-b border-cui-line/50">
     <header class="flex items-start gap-3 mb-3">
       <AppSkeleton w="w-11" h="h-11" rounded="lg" />
       <div class="flex-1">

@@ -42,40 +42,40 @@ function confirm() {
     @update:model-value="emit('update:modelValue', $event)"
   >
     <div v-if="item" class="grid gap-3 pb-2">
-      <div class="flex items-center gap-4 bg-warm border border-line rounded-card p-4">
-        <span class="w-10 h-10 grid place-items-center text-gold-dark shrink-0">
+      <div class="flex items-center gap-4 bg-cui-panel border border-cui-line rounded-card p-4">
+        <span class="w-10 h-10 grid place-items-center text-cui-accent shrink-0">
           <Icon :name="item.icon" :size="28" />
         </span>
         <div class="flex-1 min-w-0">
-          <div class="text-[10px] font-bold text-ink-3 tracking-wider">COST</div>
-          <div class="text-2xl font-bold text-navy-1 font-display">
+          <div class="text-xs font-medium text-cui-mute tracking-wide">COST</div>
+          <div class="text-2xl font-bold text-cui-ink font-display">
             {{ item.price }}
-            <span class="text-base text-gold-dark ml-0.5">coins</span>
+            <span class="text-base text-cui-accent-deep ml-0.5">coins</span>
           </div>
         </div>
       </div>
 
-      <div class="bg-white border border-line rounded-card p-3.5 grid gap-1.5 text-[12px]">
-        <div class="flex justify-between text-ink-2">
+      <div class="bg-white border border-cui-line rounded-card p-3.5 grid gap-1.5 text-xs">
+        <div class="flex justify-between text-cui-body">
           <span>Current balance</span>
-          <span class="font-bold text-ink-1 tabular-nums">{{ game.coins }} c</span>
+          <span class="font-bold text-cui-ink tabular-nums">{{ game.coins }} c</span>
         </div>
-        <div class="flex justify-between text-ink-2">
+        <div class="flex justify-between text-cui-body">
           <span>After purchase</span>
-          <span :class="['font-bold tabular-nums', canAfford ? 'text-teal' : 'text-coral']">
+          <span :class="['font-bold tabular-nums', canAfford ? 'text-cui-ok' : 'text-cui-err']">
             {{ canAfford ? balanceAfter : 'Not enough' }} {{ canAfford ? 'c' : '' }}
           </span>
         </div>
       </div>
 
-      <div v-if="owned" class="text-[12px] text-ink-3 text-center">You already own this.</div>
+      <div v-if="owned" class="text-xs text-cui-mute text-center">You already own this.</div>
 
       <AppButton variant="gold" :disabled="!canAfford || owned" @click="confirm">
         {{ owned ? 'Owned' : canAfford ? `Spend ${item.price} coins` : 'Not enough coins' }}
       </AppButton>
       <button
         type="button"
-        class="text-xs font-bold text-ink-3 py-2 hover:text-ink-2"
+        class="text-xs font-bold text-cui-mute py-2 hover:text-cui-body"
         @click="close"
       >
         Cancel

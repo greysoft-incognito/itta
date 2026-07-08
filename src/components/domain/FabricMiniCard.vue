@@ -19,7 +19,7 @@ const imageSrc = computed(
   <article
     class="w-[110px] flex-shrink-0 cursor-pointer transition-transform hover:-translate-y-0.5"
   >
-    <div class="w-[110px] h-[110px] rounded-md relative overflow-hidden mb-2 bg-warm">
+    <div class="w-[110px] h-[110px] rounded-md relative overflow-hidden mb-2 bg-cui-panel">
       <img
         :src="imageSrc"
         :alt="fabric.name"
@@ -27,8 +27,8 @@ const imageSrc = computed(
         class="absolute inset-0 w-full h-full object-cover"
       />
     </div>
-    <div class="text-[11px] font-bold text-ink-1 truncate">{{ fabric.name }}</div>
-    <div class="text-[10px] font-bold text-ink-1">
+    <div class="text-xs font-semibold text-cui-ink truncate">{{ fabric.name }}</div>
+    <div class="text-xs font-bold text-cui-ink">
       {{ formatNaira(fabric.pricePerUnit, { compact: true }) }}/{{
         fabric.unit === '5 yards' ? '5 yd' : fabric.unit.slice(0, 2)
       }}

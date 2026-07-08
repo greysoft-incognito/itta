@@ -179,11 +179,13 @@ function openRow(row: DrawerRow) {
   open(row.latest);
 }
 
+// Tone names come from the API payload (unchanged); the paint maps to the
+// itta system: gold→accent, teal→ok, coral→err, navy→ink.
 const toneClass: Record<NonNullable<Notification['iconTone']>, string> = {
-  gold: 'bg-gold-light text-gold-dark',
-  teal: 'bg-teal-light text-teal',
-  coral: 'bg-coral-light text-coral',
-  navy: 'bg-navy-1 text-gold',
+  gold: 'bg-cui-accent/10 text-cui-accent-deep',
+  teal: 'bg-cui-ok/10 text-cui-ok',
+  coral: 'bg-cui-err/10 text-cui-err',
+  navy: 'bg-cui-ink text-white',
 };
 
 const iconFor = (kind: Notification['kind']): string => {
@@ -276,7 +278,7 @@ const NotifIcon = defineComponent({
   <Transition name="notif-drawer">
     <aside
       v-if="notificationsOpen"
-      class="fixed inset-0 z-[90] bg-[#f5f5f7]"
+      class="fixed inset-0 z-[90] bg-cui-panel"
       role="dialog"
       aria-label="Notifications"
     >
@@ -293,7 +295,7 @@ const NotifIcon = defineComponent({
       >
         <button
           type="button"
-          class="w-9 h-9 grid place-items-center text-ink-2 hover:text-navy-1 transition-colors"
+          class="w-9 h-9 grid place-items-center text-cui-body hover:text-cui-ink transition-colors"
           aria-label="Back"
           @click="close"
         >
@@ -310,10 +312,10 @@ const NotifIcon = defineComponent({
             <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
-        <h1 class="text-base font-bold text-ink-1">Notifications</h1>
+        <h1 class="text-base font-bold text-cui-ink">Notifications</h1>
         <button
           type="button"
-          class="w-9 h-9 rounded-full grid place-items-center transition-colors text-ink-2 hover:text-navy-1 hover:bg-warm disabled:opacity-30 disabled:cursor-not-allowed"
+          class="w-9 h-9 rounded-full grid place-items-center transition-colors text-cui-body hover:text-cui-ink hover:bg-cui-panel disabled:opacity-30 disabled:cursor-not-allowed"
           :disabled="!unreadCount"
           aria-label="Mark all as read"
           title="Mark all as read"
@@ -348,7 +350,7 @@ const NotifIcon = defineComponent({
       <div ref="scrollBodyEl" class="flex-1 min-h-0 overflow-y-auto">
         <PullToRefresh :on-refresh="reload" :scroll-el="scrollBodyEl">
           <section v-if="loading && !items.length" class="page-section">
-            <ul class="divide-y divide-line">
+            <ul class="divide-y divide-cui-line">
               <li v-for="i in 5" :key="`sk-${i}`" class="px-5 py-3.5">
                 <div class="flex gap-3">
                   <AppSkeleton w="w-10" h="h-10" rounded="lg" />
@@ -362,7 +364,7 @@ const NotifIcon = defineComponent({
             </ul>
           </section>
 
-          <div v-else-if="!items.length" class="text-center text-ink-3 text-sm py-12 px-6">
+          <div v-else-if="!items.length" class="text-center text-cui-mute text-sm py-12 px-6">
             No notifications yet. We'll let you know when there's news on your orders, bids,
             or posts.
           </div>
@@ -370,7 +372,7 @@ const NotifIcon = defineComponent({
           <template v-else>
             <section class="page-section">
               <template v-for="g in groups" :key="g.key">
-                <div class="text-[10px] font-bold text-ink-3 tracking-wider px-5 pt-4 pb-1">
+                <div class="text-xs font-medium text-cui-mute tracking-wider px-5 pt-4 pb-1">
                   {{ g.label }}
                 </div>
                 <ul class="fade-divide-y">
@@ -378,7 +380,7 @@ const NotifIcon = defineComponent({
                     v-for="row in g.rows"
                     :key="row.topic"
                     :class="[
-                      'px-5 py-3.5 cursor-pointer hover:bg-warm/40 transition-colors',
+                      'px-5 py-3.5 cursor-pointer hover:bg-cui-panel transition-colors',
                       row.unreadCount === 0 ? 'opacity-80' : '',
                     ]"
                     @click="openRow(row)"
@@ -396,13 +398,13 @@ const NotifIcon = defineComponent({
                              the date + count chip stack. -->
                         <span
                           v-if="row.unreadCount > 0"
-                          class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-coral border border-white"
+                          class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-cui-err border border-white"
                         />
                       </span>
                       <div class="flex-1 min-w-0">
                         <span
                           :class="[
-                            'block text-sm text-ink-1 truncate',
+                            'block text-sm text-cui-ink truncate',
                             row.unreadCount > 0 ? 'font-bold' : 'font-semibold',
                           ]"
                         >
@@ -410,25 +412,25 @@ const NotifIcon = defineComponent({
                         </span>
                         <p
                           :class="[
-                            'text-[12px] leading-relaxed mt-0.5 line-clamp-2',
-                            row.unreadCount > 0 ? 'text-ink-2' : 'text-ink-3',
+                            'text-xs leading-relaxed mt-0.5 line-clamp-2',
+                            row.unreadCount > 0 ? 'text-cui-body' : 'text-cui-mute',
                           ]"
                         >
                           {{ row.latest.body }}
                         </p>
-                        <div v-if="row.count > 1" class="text-[10px] text-ink-3/80 mt-1.5">
+                        <div v-if="row.count > 1" class="text-xs text-cui-mute mt-1.5">
                           View all {{ row.count }} ›
                         </div>
                       </div>
                       <!-- Right gutter: timestamp above, count chip
                            below. Both right-aligned vertically. -->
                       <div class="shrink-0 flex flex-col items-end gap-1 pt-0.5">
-                        <span class="text-[10px] text-ink-3 whitespace-nowrap">
+                        <span class="text-xs text-cui-mute whitespace-nowrap">
                           {{ formatTimeAgo(row.latest.createdAt) }}
                         </span>
                         <span
                           v-if="row.count > 1"
-                          class="text-[9.5px] font-bold text-white bg-sale rounded-full px-1.5 leading-[16px] min-w-[18px] text-center tabular-nums"
+                          class="text-xs font-medium text-white bg-cui-err rounded-full px-1.5 leading-4 min-w-5 text-center tabular-nums"
                         >
                           {{ row.count > 20 ? '20+' : row.count }}
                         </span>
@@ -439,7 +441,7 @@ const NotifIcon = defineComponent({
               </template>
             </section>
 
-            <div v-if="fetching && items.length" class="py-4 text-center text-xs text-ink-3">
+            <div v-if="fetching && items.length" class="py-4 text-center text-xs text-cui-mute">
               Loading more…
             </div>
             <div ref="sentinel" class="h-px" />

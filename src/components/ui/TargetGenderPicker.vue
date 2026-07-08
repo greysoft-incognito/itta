@@ -26,18 +26,18 @@ const OPTIONS: { value: TargetGender; label: string }[] = [
 
 <template>
   <div>
-    <span class="block text-xs font-bold text-ink-2 mb-1.5">{{ label }}</span>
-    <p v-if="hint" class="text-[11px] text-ink-3 mb-2 leading-relaxed">{{ hint }}</p>
+    <span class="block text-xs font-medium text-cui-body mb-1.5">{{ label }}</span>
+    <p v-if="hint" class="text-xs text-cui-mute mb-2 leading-relaxed">{{ hint }}</p>
     <div class="grid grid-cols-3 gap-2">
       <button
         v-for="opt in OPTIONS"
         :key="opt.value"
         type="button"
         :class="[
-          'py-2.5 rounded-btn border text-xs font-bold transition-colors',
+          'py-2.5 rounded-btn border text-xs font-semibold transition-colors',
           modelValue === opt.value
-            ? 'border-gold bg-gold-light text-gold-dark'
-            : 'border-line/50 text-ink-2 hover:bg-warm/40',
+            ? 'border-cui-accent bg-cui-accent/10 text-cui-accent-deep'
+            : 'border-cui-line text-cui-body hover:bg-cui-panel',
         ]"
         @click="$emit('update:modelValue', opt.value)"
       >

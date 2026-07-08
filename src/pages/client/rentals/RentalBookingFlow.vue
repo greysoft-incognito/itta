@@ -157,19 +157,19 @@ function close() {
     >
       <button
         type="button"
-        class="w-9 h-9 rounded-full grid place-items-center text-ink-1 hover:bg-warm/60 transition-colors"
+        class="w-9 h-9 rounded-full grid place-items-center text-cui-ink hover:bg-cui-panel transition-colors"
         aria-label="Close"
         @click="close"
       >
         <IconX :size="18" />
       </button>
-      <h1 class="text-[11px] font-bold tracking-wider text-ink-3 uppercase">
+      <h1 class="text-xs font-medium tracking-wide text-cui-mute uppercase">
         Step {{ step }} of {{ total }}
       </h1>
       <button
         v-if="step > 1"
         type="button"
-        class="w-9 h-9 rounded-full grid place-items-center text-ink-1 hover:bg-warm/60 transition-colors"
+        class="w-9 h-9 rounded-full grid place-items-center text-cui-ink hover:bg-cui-panel transition-colors"
         aria-label="Previous step"
         @click="back"
       >
@@ -188,9 +188,9 @@ function close() {
 
     <!-- Item-not-found guard. The detail page handles its own; here we
          just provide a soft exit. -->
-    <main v-if="!item" class="min-h-[60vh] grid place-items-center text-ink-3 px-6 text-center">
+    <main v-if="!item" class="min-h-[60vh] grid place-items-center text-cui-mute px-6 text-center">
       Item not found.
-      <RouterLink to="/rentals" class="text-navy-1 font-bold underline mt-2">
+      <RouterLink to="/rentals" class="text-cui-accent font-bold underline mt-2">
         Back to rentals
       </RouterLink>
     </main>
@@ -200,78 +200,78 @@ function close() {
       <main class="px-5 pt-2 pb-28">
         <!-- ── Step 1: Dates ─────────────────────────────────────── -->
         <section v-if="step === 1" class="grid gap-4">
-          <h2 class="font-display text-2xl text-ink-1 leading-tight">Pick your dates</h2>
-          <p class="text-[12px] text-ink-3 leading-snug">
+          <h2 class="font-display text-2xl text-cui-ink leading-tight">Pick your dates</h2>
+          <p class="text-xs text-cui-mute leading-snug">
             {{ item.name }} · {{ formatNaira(item.pricePerDay) }} per day. Minimum
             {{ item.minDays }}, maximum {{ item.maxDays }} day{{ item.maxDays === 1 ? '' : 's' }}.
           </p>
 
           <div class="grid grid-cols-2 gap-3">
             <label class="block">
-              <span class="block text-[11px] font-bold text-ink-2 mb-1.5">Start date</span>
+              <span class="block text-xs font-medium text-cui-body mb-1.5">Start date</span>
               <input
                 v-model="startDate"
                 type="date"
                 :min="todayIso"
-                class="w-full border border-line rounded-btn px-3.5 py-2.5 text-sm focus:border-gold focus:outline-none"
+                class="w-full border border-cui-line rounded-btn px-3.5 py-2.5 text-sm text-cui-ink focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
               />
             </label>
             <label class="block">
-              <span class="block text-[11px] font-bold text-ink-2 mb-1.5">End date</span>
+              <span class="block text-xs font-medium text-cui-body mb-1.5">End date</span>
               <input
                 v-model="endDate"
                 type="date"
                 :min="startDate || todayIso"
-                class="w-full border border-line rounded-btn px-3.5 py-2.5 text-sm focus:border-gold focus:outline-none"
+                class="w-full border border-cui-line rounded-btn px-3.5 py-2.5 text-sm text-cui-ink focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
               />
             </label>
           </div>
 
           <!-- Live fee math. -->
-          <div class="bg-warm/40 rounded-card p-3.5 text-[12px] grid gap-1.5">
-            <div class="flex justify-between text-ink-2">
+          <div class="bg-cui-panel rounded-card p-3.5 text-xs grid gap-1.5">
+            <div class="flex justify-between text-cui-body">
               <span>Days</span>
               <span class="font-semibold tabular-nums">{{ days || '—' }}</span>
             </div>
-            <div class="flex justify-between text-ink-2">
+            <div class="flex justify-between text-cui-body">
               <span>Rental fee</span>
               <span class="font-semibold tabular-nums">{{ formatNaira(rentalFee) }}</span>
             </div>
-            <div class="flex justify-between text-ink-2">
+            <div class="flex justify-between text-cui-body">
               <span>Deposit (refundable)</span>
               <span class="font-semibold tabular-nums">{{ formatNaira(item.deposit) }}</span>
             </div>
-            <div class="flex justify-between pt-1.5 mt-1 border-t border-line/60">
-              <span class="font-bold text-ink-1">Total to pay now</span>
-              <span class="font-bold text-ink-1 tabular-nums">{{ formatNaira(grandTotal) }}</span>
+            <div class="flex justify-between pt-1.5 mt-1 border-t border-cui-line">
+              <span class="font-bold text-cui-ink">Total to pay now</span>
+              <span class="font-bold text-cui-ink tabular-nums">{{ formatNaira(grandTotal) }}</span>
             </div>
           </div>
 
           <!-- Booked-window warnings -->
-          <div v-if="item.bookedWindows?.length" class="text-[11px] text-ink-3">
+          <div v-if="item.bookedWindows?.length" class="text-xs text-cui-mute">
             <div class="font-bold tracking-wider mb-1.5 uppercase">Already booked</div>
             <div class="flex flex-wrap gap-1.5">
               <span
                 v-for="(w, i) in item.bookedWindows"
                 :key="`bw-${i}`"
-                class="bg-coral-light text-coral px-2 py-0.5 rounded-md font-semibold"
+                class="bg-cui-panel text-cui-body px-2 py-0.5 rounded-md font-medium"
               >
                 {{ w.startDate }} → {{ w.endDate }}
               </span>
             </div>
           </div>
 
-          <p v-if="dateError" class="text-[12px] font-semibold text-coral leading-snug">
+          <p v-if="dateError" class="text-xs font-medium text-cui-err leading-snug">
             {{ dateError }}
           </p>
         </section>
 
         <!-- ── Step 2: Review ────────────────────────────────────── -->
         <section v-else-if="step === 2" class="grid gap-4">
-          <h2 class="font-display text-2xl text-ink-1 leading-tight">Review your booking</h2>
+          <h2 class="font-display text-2xl text-cui-ink leading-tight">Review your booking</h2>
 
-          <article class="flex items-start gap-3 bg-warm/30 border border-line/60 rounded-card p-3">
-            <div class="w-20 h-24 rounded-[10px] overflow-hidden bg-warm shrink-0 relative">
+          <article class="flex items-start gap-3 bg-cui-panel border border-cui-line rounded-card p-3">
+            <div class="w-20 h-24 rounded-[10px] overflow-hidden bg-cui-line/40 shrink-0 relative">
               <img
                 v-if="item.imageUrl"
                 :src="item.imageUrl"
@@ -284,28 +284,28 @@ function close() {
               />
             </div>
             <div class="min-w-0 flex-1">
-              <div class="text-sm font-bold text-ink-1 truncate">{{ item.name }}</div>
-              <div class="text-[11px] text-ink-3 mt-0.5">{{ item.sellerName }}</div>
-              <div class="text-[11px] text-ink-3 mt-1">
+              <div class="text-sm font-bold text-cui-ink truncate">{{ item.name }}</div>
+              <div class="text-xs text-cui-mute mt-0.5">{{ item.sellerName }}</div>
+              <div class="text-xs text-cui-mute mt-1">
                 {{ startDate }} → {{ endDate }} · {{ days }} day{{ days === 1 ? '' : 's' }}
               </div>
             </div>
           </article>
 
-          <div class="bg-white border border-line/60 rounded-card p-3.5 text-[13px] grid gap-2">
-            <div class="flex justify-between text-ink-2">
+          <div class="bg-white border border-cui-line rounded-card p-3.5 text-sm grid gap-2">
+            <div class="flex justify-between text-cui-body">
               <span>Rental fee · {{ days }} × {{ formatNaira(item.pricePerDay) }}</span>
               <span class="font-semibold tabular-nums">{{ formatNaira(rentalFee) }}</span>
             </div>
-            <div class="flex justify-between text-ink-2">
+            <div class="flex justify-between text-cui-body">
               <span>Refundable deposit</span>
               <span class="font-semibold tabular-nums">{{ formatNaira(item.deposit) }}</span>
             </div>
-            <div class="flex justify-between pt-2 mt-1 border-t border-line/60">
-              <span class="font-bold text-ink-1">Total today</span>
-              <span class="font-bold text-ink-1 tabular-nums">{{ formatNaira(grandTotal) }}</span>
+            <div class="flex justify-between pt-2 mt-1 border-t border-cui-line">
+              <span class="font-bold text-cui-ink">Total today</span>
+              <span class="font-bold text-cui-ink tabular-nums">{{ formatNaira(grandTotal) }}</span>
             </div>
-            <p class="text-[11px] text-ink-3 leading-snug mt-1">
+            <p class="text-xs text-cui-mute leading-snug mt-1">
               The deposit is held — not spent. It returns to you within 48 hours of a clean return.
               If the item comes back damaged, the vendor opens a claim (you can accept or dispute).
             </p>
@@ -314,8 +314,8 @@ function close() {
 
         <!-- ── Step 3: Terms ─────────────────────────────────────── -->
         <section v-else-if="step === 3" class="grid gap-4">
-          <h2 class="font-display text-2xl text-ink-1 leading-tight">Rental terms</h2>
-          <p class="text-[12px] text-ink-3 leading-snug">
+          <h2 class="font-display text-2xl text-cui-ink leading-tight">Rental terms</h2>
+          <p class="text-xs text-cui-mute leading-snug">
             Take a moment. These are the rules for this rental — tick the three boxes below to
             continue.
           </p>
@@ -325,31 +325,31 @@ function close() {
             :terms="terms"
             :deposit="item.deposit"
           />
-          <p v-else class="text-[12px] text-ink-3">Loading terms…</p>
+          <p v-else class="text-xs text-cui-mute">Loading terms…</p>
         </section>
 
         <!-- ── Step 4: Confirm ───────────────────────────────────── -->
         <section v-else class="grid gap-4">
-          <h2 class="font-display text-2xl text-ink-1 leading-tight">Confirm & pay</h2>
-          <p class="text-[13px] text-ink-2 leading-relaxed">
+          <h2 class="font-display text-2xl text-cui-ink leading-tight">Confirm & pay</h2>
+          <p class="text-sm text-cui-body leading-relaxed">
             You're booking <strong>{{ item.name }}</strong> from <strong>{{ startDate }}</strong> to
             <strong>{{ endDate }}</strong> ({{ days }} day{{ days === 1 ? '' : 's' }}).
           </p>
-          <div class="bg-white border border-line/60 rounded-card p-3.5 text-[13px] grid gap-2">
-            <div class="flex justify-between text-ink-2">
+          <div class="bg-white border border-cui-line rounded-card p-3.5 text-sm grid gap-2">
+            <div class="flex justify-between text-cui-body">
               <span>Rental fee</span>
               <span class="font-semibold tabular-nums">{{ formatNaira(rentalFee) }}</span>
             </div>
-            <div class="flex justify-between text-ink-2">
+            <div class="flex justify-between text-cui-body">
               <span>Refundable deposit</span>
               <span class="font-semibold tabular-nums">{{ formatNaira(item.deposit) }}</span>
             </div>
-            <div class="flex justify-between pt-2 mt-1 border-t border-line/60 text-base">
-              <span class="font-bold text-ink-1">Total</span>
-              <span class="font-bold text-ink-1 tabular-nums">{{ formatNaira(grandTotal) }}</span>
+            <div class="flex justify-between pt-2 mt-1 border-t border-cui-line text-base">
+              <span class="font-bold text-cui-ink">Total</span>
+              <span class="font-bold text-cui-ink tabular-nums">{{ formatNaira(grandTotal) }}</span>
             </div>
           </div>
-          <p class="text-[11px] text-ink-3 leading-snug">
+          <p class="text-xs text-cui-mute leading-snug">
             Terms accepted · version {{ terms?.version }}.
           </p>
         </section>

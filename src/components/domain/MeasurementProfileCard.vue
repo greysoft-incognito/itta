@@ -25,15 +25,15 @@ const total = ZONES.length;
 
 <template>
   <article
-    class="px-5 py-4 border-b border-line/40 cursor-pointer hover:bg-warm/40 transition-colors"
+    class="px-5 py-4 border-b border-cui-line cursor-pointer hover:bg-cui-panel transition-colors"
     @click="$emit('open', profile.id)"
   >
     <header class="flex items-center justify-between gap-3 mb-2">
       <div class="flex items-center gap-2 min-w-0">
-        <h3 class="text-sm font-bold text-ink-1 truncate">{{ profile.label }}</h3>
+        <h3 class="text-sm font-bold text-cui-ink truncate">{{ profile.label }}</h3>
         <span
           v-if="profile.isDefault"
-          class="text-[9px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-gold-light text-gold-dark shrink-0"
+          class="text-xs font-medium tracking-wide px-2 py-0.5 rounded-md bg-cui-accent/10 text-cui-accent-deep shrink-0"
         >
           DEFAULT
         </span>
@@ -41,28 +41,28 @@ const total = ZONES.length;
       <button
         v-if="!profile.isDefault"
         type="button"
-        class="text-[11px] font-semibold text-navy-1/70 hover:text-navy-1 shrink-0 transition-colors"
+        class="text-xs font-semibold text-cui-accent hover:text-cui-accent-deep shrink-0 transition-colors"
         @click.stop="$emit('makeDefault', profile.id)"
       >
         Set as default
       </button>
     </header>
 
-    <!-- Thin progress bar. Gold while in-progress, teal at 100%. -->
-    <div class="h-1 bg-line rounded-full overflow-hidden">
+    <!-- Thin progress bar. Accent while in-progress, ok-green at 100%. -->
+    <div class="h-1 bg-cui-line rounded-full overflow-hidden">
       <div
         class="h-full transition-[width] duration-500"
-        :class="pct >= 100 ? 'bg-teal' : 'bg-gold'"
+        :class="pct >= 100 ? 'bg-cui-ok' : 'bg-cui-accent'"
         :style="{ width: `${pct}%` }"
       />
     </div>
 
-    <div class="flex items-baseline justify-between text-[11px] mt-2">
-      <span class="text-ink-3">
-        <span class="font-bold text-ink-1 tabular-nums">{{ filled }}</span> of
+    <div class="flex items-baseline justify-between text-xs mt-2">
+      <span class="text-cui-mute">
+        <span class="font-bold text-cui-ink tabular-nums">{{ filled }}</span> of
         <span class="tabular-nums">{{ total }}</span> measured · {{ profile.unitPreference }}
       </span>
-      <span class="text-ink-3">Updated {{ formatTimeAgo(profile.updatedAt) }}</span>
+      <span class="text-cui-mute">Updated {{ formatTimeAgo(profile.updatedAt) }}</span>
     </div>
   </article>
 </template>

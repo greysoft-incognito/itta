@@ -67,7 +67,7 @@ const backFallback = computed(() => auth.dashboardPath());
     <HeroShell
       title="Profile"
       :back-fallback="backFallback"
-      gradient="linear-gradient(160deg, #0d1b2a, #1b2d45 55%, #2e4057)"
+      gradient="linear-gradient(160deg, #0f172a 30%, #3730a3 160%)"
     >
       <div class="flex items-center gap-4">
         <AppAvatar
@@ -79,14 +79,14 @@ const backFallback = computed(() => auth.dashboardPath());
         />
         <div class="min-w-0 flex-1">
           <h1 class="font-display text-2xl font-bold truncate">{{ client.name }}</h1>
-          <div class="text-[11px] text-white/55 mt-0.5 flex items-center gap-1.5">
-            <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-gold fill-none" stroke-width="2">
+          <div class="text-xs text-white/55 mt-0.5 flex items-center gap-1.5">
+            <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-white/70 fill-none" stroke-width="2">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
               <circle cx="12" cy="10" r="3" />
             </svg>
             {{ client.location ?? 'Nigeria' }}
           </div>
-          <div class="text-[10px] text-gold/80 font-bold tracking-wider mt-1">
+          <div class="text-xs text-white/80 font-medium tracking-[0.22em] mt-1">
             {{ client.fashionId }}
           </div>
         </div>
@@ -96,17 +96,17 @@ const backFallback = computed(() => auth.dashboardPath());
       <div class="mt-5 grid grid-cols-3 bg-white/[0.06] border border-white/10 rounded-xl p-3.5">
         <div class="text-center">
           <div class="text-lg font-bold font-display">{{ followerCount }}</div>
-          <div class="text-[9px] text-white/50 font-semibold tracking-wider">FOLLOWERS</div>
+          <div class="text-[10px] leading-4 text-white/50 font-medium tracking-wide">FOLLOWERS</div>
         </div>
         <div class="text-center border-l border-white/10">
           <div class="text-lg font-bold font-display">{{ posts.length }}</div>
-          <div class="text-[9px] text-white/50 font-semibold tracking-wider">POSTS</div>
+          <div class="text-[10px] leading-4 text-white/50 font-medium tracking-wide">POSTS</div>
         </div>
         <div class="text-center border-l border-white/10">
           <div class="text-lg font-bold font-display">
             {{ isSelf ? wishlist.followingCount : '—' }}
           </div>
-          <div class="text-[9px] text-white/50 font-semibold tracking-wider">FOLLOWING</div>
+          <div class="text-[10px] leading-4 text-white/50 font-medium tracking-wide">FOLLOWING</div>
         </div>
       </div>
 
@@ -117,8 +117,8 @@ const backFallback = computed(() => auth.dashboardPath());
           :class="[
             'w-full py-3 rounded-btn text-sm font-bold transition-colors tap-press inline-flex items-center justify-center gap-1.5',
             isFollowing
-              ? 'bg-white text-navy-1 border-[1.5px] border-white'
-              : 'bg-gold text-navy-1 hover:brightness-105',
+              ? 'bg-white/15 text-white border-[1.5px] border-white/70'
+              : 'bg-white text-cui-ink hover:bg-white/90',
           ]"
           @click="toggleFollow"
         >
@@ -136,14 +136,14 @@ const backFallback = computed(() => auth.dashboardPath());
           {{ isFollowing ? 'Following' : 'Follow' }}
         </button>
       </div>
-      <div v-else class="mt-4 text-center text-[11px] text-white/55">
+      <div v-else class="mt-4 text-center text-xs text-white/55">
         This is your public profile.
       </div>
     </HeroShell>
 
     <!-- Public posts -->
     <section class="px-5 py-5 bg-white">
-      <h2 class="text-sm font-bold text-ink-1 mb-3">Public posts</h2>
+      <h2 class="text-sm font-bold text-cui-ink mb-3">Public posts</h2>
       <div v-if="posts.length" class="grid gap-2.5">
         <SewPostCard
           v-for="p in posts"

@@ -95,9 +95,9 @@ const loading = computed(() => loadingTailoring.value || loadingShop.value);
 
 // ─── Normalisation ─────────────────────────────────────────────────────
 // Each source maps to the same OrderRow shape so the list rendering is
-// kind-agnostic. Status tones are tuned per-kind so e.g. "in use" reads
-// teal (active+positive) for rentals while "fulfilling" reads gold
-// (active+pending) for shop purchases — same visual language, distinct
+// kind-agnostic. Status tones are semantic: ok-green (positive/settled),
+// warn-amber (active/pending), err-red (disputed/overdue/refunded),
+// neutral panel (terminal states) — same visual language, distinct
 // signals.
 
 // Active-milestone label lookup. The card only surfaces the current
@@ -122,39 +122,39 @@ const KIND_LABELS: Record<Kind, string> = {
 };
 
 const KIND_TONES: Record<Kind, string> = {
-  tailoring: 'text-gold-dark',
-  shop: 'text-navy-1',
-  rental: 'text-teal',
+  tailoring: 'text-cui-slate',
+  shop: 'text-cui-slate',
+  rental: 'text-cui-slate',
 };
 
 const TAILORING_TONES: Record<Order['status'], { label: string; tone: string }> = {
-  active: { label: 'in progress', tone: 'bg-gold-light text-gold-dark' },
-  completed: { label: 'completed', tone: 'bg-teal-light text-teal' },
-  disputed: { label: 'disputed', tone: 'bg-coral-light text-coral' },
-  cancelled: { label: 'cancelled', tone: 'bg-warm text-ink-3' },
+  active: { label: 'in progress', tone: 'bg-cui-warn/10 text-cui-warn' },
+  completed: { label: 'completed', tone: 'bg-cui-ok/10 text-cui-ok' },
+  disputed: { label: 'disputed', tone: 'bg-cui-err/10 text-cui-err' },
+  cancelled: { label: 'cancelled', tone: 'bg-cui-panel text-cui-mute' },
 };
 
 const SHOP_TONES: Record<MarketplaceOrder['status'], { label: string; tone: string }> = {
-  pending_payment: { label: 'pending payment', tone: 'bg-warm text-ink-2' },
-  paid: { label: 'paid', tone: 'bg-teal-light text-teal' },
-  fulfilling: { label: 'fulfilling', tone: 'bg-gold-light text-gold-dark' },
-  shipped: { label: 'shipped', tone: 'bg-gold-light text-gold-dark' },
-  delivered: { label: 'delivered', tone: 'bg-teal-light text-teal' },
-  cancelled: { label: 'cancelled', tone: 'bg-warm text-ink-3' },
-  refunded: { label: 'refunded', tone: 'bg-coral-light text-coral' },
+  pending_payment: { label: 'pending payment', tone: 'bg-cui-panel text-cui-body' },
+  paid: { label: 'paid', tone: 'bg-cui-ok/10 text-cui-ok' },
+  fulfilling: { label: 'fulfilling', tone: 'bg-cui-warn/10 text-cui-warn' },
+  shipped: { label: 'shipped', tone: 'bg-cui-warn/10 text-cui-warn' },
+  delivered: { label: 'delivered', tone: 'bg-cui-ok/10 text-cui-ok' },
+  cancelled: { label: 'cancelled', tone: 'bg-cui-panel text-cui-mute' },
+  refunded: { label: 'refunded', tone: 'bg-cui-err/10 text-cui-err' },
 };
 
 const RENTAL_TONES: Record<Rental['status'], { label: string; tone: string }> = {
-  pending_payment: { label: 'pending payment', tone: 'bg-warm text-ink-2' },
-  confirmed: { label: 'confirmed', tone: 'bg-gold-light text-gold-dark' },
-  collected: { label: 'in use', tone: 'bg-teal-light text-teal' },
-  returned: { label: 'returned', tone: 'bg-warm text-ink-2' },
-  inspecting: { label: 'inspecting', tone: 'bg-gold-light text-gold-dark' },
-  completed: { label: 'completed', tone: 'bg-teal-light text-teal' },
-  damage_claimed: { label: 'damage claim', tone: 'bg-coral-light text-coral' },
-  disputed: { label: 'disputed', tone: 'bg-coral-light text-coral' },
-  overdue: { label: 'overdue', tone: 'bg-coral text-white' },
-  cancelled: { label: 'cancelled', tone: 'bg-warm text-ink-3' },
+  pending_payment: { label: 'pending payment', tone: 'bg-cui-panel text-cui-body' },
+  confirmed: { label: 'confirmed', tone: 'bg-cui-warn/10 text-cui-warn' },
+  collected: { label: 'in use', tone: 'bg-cui-ok/10 text-cui-ok' },
+  returned: { label: 'returned', tone: 'bg-cui-panel text-cui-body' },
+  inspecting: { label: 'inspecting', tone: 'bg-cui-warn/10 text-cui-warn' },
+  completed: { label: 'completed', tone: 'bg-cui-ok/10 text-cui-ok' },
+  damage_claimed: { label: 'damage claim', tone: 'bg-cui-err/10 text-cui-err' },
+  disputed: { label: 'disputed', tone: 'bg-cui-err/10 text-cui-err' },
+  overdue: { label: 'overdue', tone: 'bg-cui-err text-white' },
+  cancelled: { label: 'cancelled', tone: 'bg-cui-panel text-cui-mute' },
 };
 
 const TAILORING_ACTIVE = new Set<Order['status']>(['active', 'disputed']);
@@ -307,8 +307,8 @@ const shopRows = computed<OrderRow[]>(() => {
     title: summariseShopLines(o),
     subtitle: `${o.lines.length} item${o.lines.length === 1 ? '' : 's'}`,
     imageUrl: shopThumb(o),
-    swatch: 'linear-gradient(135deg, #f5f5f7, #e0e0e8)',
-    status: SHOP_TONES[o.status] ?? { label: o.status, tone: 'bg-warm text-ink-2' },
+    swatch: 'linear-gradient(135deg, #f8fafc, #e2e8f0)',
+    status: SHOP_TONES[o.status] ?? { label: o.status, tone: 'bg-cui-panel text-cui-body' },
     price: o.total,
     createdAt: o.createdAt ?? new Date().toISOString(),
     isActive: SHOP_ACTIVE.has(o.status),
@@ -328,7 +328,7 @@ const rentalRows = computed<OrderRow[]>(() => {
       subtitle: `${days} day${days === 1 ? '' : 's'} · ${r.startDate} → ${r.endDate}`,
       imageUrl: r.itemSnapshot.imageUrl,
       swatch: r.itemSnapshot.swatch,
-      status: RENTAL_TONES[r.status] ?? { label: r.status, tone: 'bg-warm text-ink-2' },
+      status: RENTAL_TONES[r.status] ?? { label: r.status, tone: 'bg-cui-panel text-cui-body' },
       price: r.total,
       createdAt: r.createdAt,
       isActive: RENTAL_ACTIVE.has(r.status),
@@ -443,7 +443,7 @@ const TABS: { key: TabKey; label: string }[] = [
       style="padding-top: max(0.75rem, env(safe-area-inset-top))"
     >
       <BackButton fallback="/client" />
-      <h1 class="text-lg font-bold text-ink-1">My orders</h1>
+      <h1 class="text-lg font-bold text-cui-ink">My orders</h1>
     </header>
 
     <!-- Search — matches against title (item name), subtitle (seller /
@@ -453,24 +453,24 @@ const TABS: { key: TabKey; label: string }[] = [
          while the input has text. -->
     <div class="px-5 pb-2">
       <div
-        class="flex items-center gap-2 border border-line rounded-[14px] px-3.5 py-2 focus-within:border-gold transition-colors"
+        class="flex items-center gap-2 border border-cui-line rounded-[14px] px-3.5 py-2 focus-within:border-cui-accent transition-colors"
       >
         <input
           v-model="search"
           type="search"
           placeholder="Search by ID or name…"
-          class="flex-1 min-w-0 bg-transparent text-xs text-ink-1 placeholder:text-ink-3 focus:outline-none"
+          class="flex-1 min-w-0 bg-transparent text-xs text-cui-ink placeholder:text-cui-mute focus:outline-none"
         />
         <button
           v-if="search"
           type="button"
-          class="text-ink-3 hover:text-ink-1 shrink-0 transition-colors"
+          class="text-cui-mute hover:text-cui-ink shrink-0 transition-colors"
           aria-label="Clear search"
           @click="search = ''"
         >
           <IconX :size="14" />
         </button>
-        <IconSearch v-else :size="14" class="text-ink-3 shrink-0" />
+        <IconSearch v-else :size="14" class="text-cui-mute shrink-0" />
       </div>
     </div>
 
@@ -481,7 +481,7 @@ const TABS: { key: TabKey; label: string }[] = [
         type="button"
         :class="[
           'shrink-0 whitespace-nowrap text-sm font-semibold transition-colors',
-          tab === t.key ? 'text-ink-1' : 'text-ink-3 hover:text-ink-2',
+          tab === t.key ? 'text-cui-ink' : 'text-cui-mute hover:text-cui-body',
         ]"
         @click="tab = t.key"
       >
@@ -500,10 +500,10 @@ const TABS: { key: TabKey; label: string }[] = [
          obvious (so the user isn't confused by an unexpectedly
          short list) and one tap clears it. -->
     <div v-if="stageFilter" class="px-5 pb-2 flex items-center gap-2">
-      <span class="text-[11px] text-ink-3">Showing</span>
+      <span class="text-xs text-cui-mute">Showing</span>
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-navy-1 text-white text-[11px] font-bold"
+        class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-cui-accent text-white text-xs font-medium"
         @click="clearStageFilter"
       >
         {{ STAGE_LABELS_UI[stageFilter] }}
@@ -517,18 +517,18 @@ const TABS: { key: TabKey; label: string }[] = [
   <!-- Stats strip. Compact, no banner. Counts reflect the active tab so
        switching from All → Tailoring updates them in lockstep. -->
   <section
-    class="bg-white px-5 py-3 flex items-baseline justify-between gap-4 border-b border-line/40"
+    class="bg-white px-5 py-3 flex items-baseline justify-between gap-4 border-b border-cui-line"
   >
-    <div class="text-[12px] text-ink-3">
-      <span class="font-bold text-ink-1 tabular-nums">{{ stats.active }}</span>
+    <div class="text-xs text-cui-mute">
+      <span class="font-bold text-cui-ink tabular-nums">{{ stats.active }}</span>
       <span class="ml-1">active</span>
       <span class="mx-2">·</span>
-      <span class="font-bold text-ink-1 tabular-nums">{{ stats.completed }}</span>
+      <span class="font-bold text-cui-ink tabular-nums">{{ stats.completed }}</span>
       <span class="ml-1">completed</span>
     </div>
-    <div class="text-[12px] text-ink-3">
+    <div class="text-xs text-cui-mute">
       <span>spent</span>
-      <span class="font-bold text-ink-1 tabular-nums ml-1">
+      <span class="font-bold text-cui-ink tabular-nums ml-1">
         {{ formatNaira(stats.total, { compact: true }) }}
       </span>
     </div>
@@ -540,7 +540,7 @@ const TABS: { key: TabKey; label: string }[] = [
     <div
       v-for="i in 4"
       :key="`sk-${i}`"
-      class="flex items-center gap-3 px-5 py-3 border-b border-line/30"
+      class="flex items-center gap-3 px-5 py-3 border-b border-cui-line/60"
     >
       <AppSkeleton w="w-14" h="h-14" rounded="lg" />
       <div class="flex-1 min-w-0">
@@ -586,15 +586,15 @@ const TABS: { key: TabKey; label: string }[] = [
 
   <template v-else>
     <section v-if="active.length" class="bg-white">
-      <h2 class="px-5 pt-4 pb-2 text-xs font-bold text-ink-3">Active</h2>
+      <h2 class="px-5 pt-4 pb-2 text-xs font-medium text-cui-mute">Active</h2>
       <RouterLink
         v-for="r in active"
         :key="r.id"
         :to="r.href"
-        class="block px-5 py-3 hover:bg-warm/40 transition-colors border-b border-line/30"
+        class="block px-5 py-3 hover:bg-cui-panel transition-colors border-b border-cui-line/60"
       >
         <div class="flex items-center gap-3">
-          <div class="w-14 h-14 rounded-lg bg-warm overflow-hidden relative shrink-0">
+          <div class="w-14 h-14 rounded-lg bg-cui-panel overflow-hidden relative shrink-0">
             <div class="absolute inset-0" :style="{ background: r.swatch }" />
             <img
               v-if="r.imageUrl"
@@ -605,14 +605,14 @@ const TABS: { key: TabKey; label: string }[] = [
             />
           </div>
           <div class="flex-1 min-w-0">
-            <div class="text-sm font-bold text-ink-1 truncate">{{ r.title }}</div>
-            <div class="text-[11px] text-ink-3 truncate mt-0.5">
+            <div class="text-sm font-bold text-cui-ink truncate">{{ r.title }}</div>
+            <div class="text-xs text-cui-mute truncate mt-0.5">
               <span :class="['font-bold tracking-wider mr-1', KIND_TONES[r.kind]]">
                 {{ KIND_LABELS[r.kind] }}
               </span>
-              <span class="text-ink-3">· {{ r.subtitle }}</span>
+              <span class="text-cui-mute">· {{ r.subtitle }}</span>
             </div>
-            <div class="text-[10px] text-ink-3 mt-1 tabular-nums">
+            <div class="text-xs text-cui-mute mt-1 tabular-nums">
               <span class="font-semibold tracking-wide">{{ r.displayId }}</span>
               <span class="mx-1">·</span>
               <span>{{ formatTimeAgo(r.createdAt) }}</span>
@@ -621,13 +621,13 @@ const TABS: { key: TabKey; label: string }[] = [
           <div class="flex flex-col items-end gap-1 shrink-0">
             <span
               :class="[
-                'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider uppercase',
+                'text-[10px] leading-4 font-medium px-2 py-0.5 rounded-md tracking-wide uppercase',
                 r.status.tone,
               ]"
             >
               {{ r.status.label }}
             </span>
-            <span class="text-[12px] font-bold text-ink-1 tabular-nums">
+            <span class="text-xs font-bold text-cui-ink tabular-nums">
               {{ formatNaira(r.price) }}
             </span>
           </div>
@@ -637,24 +637,24 @@ const TABS: { key: TabKey; label: string }[] = [
              the row only needs to say "where are we?" in one line. -->
         <div
           v-if="r.kind === 'tailoring' && r.currentStage"
-          class="mt-2 flex items-center gap-1.5 text-[11px]"
+          class="mt-2 flex items-center gap-1.5 text-xs"
         >
-          <span class="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
-          <span class="font-semibold text-ink-2">{{ stageLabel(r.currentStage) }}</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-cui-accent shrink-0" />
+          <span class="font-semibold text-cui-body">{{ stageLabel(r.currentStage) }}</span>
         </div>
       </RouterLink>
     </section>
 
     <section v-if="completed.length" class="bg-white">
-      <h2 class="px-5 pt-4 pb-2 text-xs font-bold text-ink-3">Completed</h2>
+      <h2 class="px-5 pt-4 pb-2 text-xs font-medium text-cui-mute">Completed</h2>
       <RouterLink
         v-for="r in completed"
         :key="r.id"
         :to="r.href"
-        class="block px-5 py-3 hover:bg-warm/40 transition-colors border-b border-line/30"
+        class="block px-5 py-3 hover:bg-cui-panel transition-colors border-b border-cui-line/60"
       >
         <div class="flex items-center gap-3">
-          <div class="w-14 h-14 rounded-lg bg-warm overflow-hidden relative shrink-0">
+          <div class="w-14 h-14 rounded-lg bg-cui-panel overflow-hidden relative shrink-0">
             <div class="absolute inset-0" :style="{ background: r.swatch }" />
             <img
               v-if="r.imageUrl"
@@ -665,14 +665,14 @@ const TABS: { key: TabKey; label: string }[] = [
             />
           </div>
           <div class="flex-1 min-w-0">
-            <div class="text-sm font-bold text-ink-1 truncate">{{ r.title }}</div>
-            <div class="text-[11px] text-ink-3 truncate mt-0.5">
+            <div class="text-sm font-bold text-cui-ink truncate">{{ r.title }}</div>
+            <div class="text-xs text-cui-mute truncate mt-0.5">
               <span :class="['font-bold tracking-wider mr-1', KIND_TONES[r.kind]]">
                 {{ KIND_LABELS[r.kind] }}
               </span>
-              <span class="text-ink-3">· {{ r.subtitle }}</span>
+              <span class="text-cui-mute">· {{ r.subtitle }}</span>
             </div>
-            <div class="text-[10px] text-ink-3 mt-1 tabular-nums">
+            <div class="text-xs text-cui-mute mt-1 tabular-nums">
               <span class="font-semibold tracking-wide">{{ r.displayId }}</span>
               <span class="mx-1">·</span>
               <span>{{ formatTimeAgo(r.createdAt) }}</span>
@@ -681,13 +681,13 @@ const TABS: { key: TabKey; label: string }[] = [
           <div class="flex flex-col items-end gap-1 shrink-0">
             <span
               :class="[
-                'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider uppercase',
+                'text-[10px] leading-4 font-medium px-2 py-0.5 rounded-md tracking-wide uppercase',
                 r.status.tone,
               ]"
             >
               {{ r.status.label }}
             </span>
-            <span class="text-[12px] font-bold text-ink-1 tabular-nums">
+            <span class="text-xs font-bold text-cui-ink tabular-nums">
               {{ formatNaira(r.price) }}
             </span>
           </div>

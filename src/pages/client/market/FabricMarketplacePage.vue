@@ -159,12 +159,12 @@ function openProduct(id: string) {
          SearchDrawer so the entry experience matches home + feeds. -->
     <button
       type="button"
-      class="flex-1 border border-line rounded-[14px] pl-3.5 pr-0.5 py-0.5 flex items-center gap-1.5 hover:border-gold transition-colors text-left"
+      class="flex-1 border border-cui-line rounded-[14px] pl-3.5 pr-0.5 py-0.5 flex items-center gap-1.5 hover:border-cui-accent transition-colors text-left"
       @click="ui.openSearch()"
     >
-      <span class="text-xs text-ink-3 flex-1 truncate">Search outfits, fabrics, sellers…</span>
+      <span class="text-xs text-cui-mute flex-1 truncate">Search outfits, fabrics, sellers…</span>
       <span
-        class="w-8 h-8 rounded-[10px] bg-navy-1 text-white grid place-items-center shrink-0"
+        class="w-8 h-8 rounded-[10px] bg-cui-accent text-white grid place-items-center shrink-0"
       >
         <IconSearch :size="14" />
       </span>
@@ -174,7 +174,7 @@ function openProduct(id: string) {
          or in the marketplace. -->
     <RouterLink
       to="/cart"
-      class="relative w-9 h-9 grid place-items-center text-navy-1 hover:text-gold-dark transition-colors shrink-0"
+      class="relative w-9 h-9 grid place-items-center text-cui-ink hover:text-cui-accent transition-colors shrink-0"
       aria-label="Cart"
     >
       <IconBag :size="24" />
@@ -187,7 +187,7 @@ function openProduct(id: string) {
        sliding up to reveal the next every 3.5s. Fixed-height slot +
        overflow:hidden + .marquee-rise-* Vue Transition produces a clean
        slot-machine rise. -->
-  <div class="bg-[#1E90FF] text-white text-[12px] font-medium overflow-hidden">
+  <div class="bg-cui-accent text-white text-xs font-medium overflow-hidden">
     <div class="relative h-8">
       <Transition name="marquee-rise" mode="out-in">
         <div
@@ -205,7 +205,7 @@ function openProduct(id: string) {
        header (top-[60px] ≈ header height). Right pane scrolls naturally
        and stacks: New arrivals → Sub-categories → Product grid. -->
   <div class="flex bg-white">
-    <!-- Left: fixed category sidebar. Soft warm shade distinguishes it
+    <!-- Left: fixed category sidebar. Soft panel shade distinguishes it
          from the right panel (no border — borders are off-limits per
          the surface palette rule). Active item's bg-white visually
          bleeds into the right panel since both surfaces are pure
@@ -216,7 +216,7 @@ function openProduct(id: string) {
          `transform: translateZ(0)` + `will-change: transform` and enables
          smooth-scroll on the inner overflow. -->
     <aside
-      class="marketplace-sidebar w-[88px] shrink-0 sticky top-[60px] self-start max-h-[calc(100vh-60px)] overflow-y-auto bg-warm/40"
+      class="marketplace-sidebar w-[88px] shrink-0 sticky top-[60px] self-start max-h-[calc(100vh-60px)] overflow-y-auto bg-cui-panel"
     >
       <button
         v-for="c in mainCats"
@@ -225,8 +225,8 @@ function openProduct(id: string) {
         :class="[
           'w-full py-5 px-2 flex flex-col items-center justify-center text-center text-[11px] leading-tight transition-colors',
           kind === c.key
-            ? 'bg-white text-navy-1 font-bold'
-            : 'text-ink-2 font-medium hover:bg-white/50',
+            ? 'bg-white text-cui-accent font-bold'
+            : 'text-cui-body font-medium hover:bg-white/50',
         ]"
         @click="kind = c.key"
       >
@@ -241,7 +241,7 @@ function openProduct(id: string) {
            doesn't leave an orphan heading behind when a filter empties
            the rail. Skeletons hold the slot during initial fetch. -->
       <section v-if="loading || newArrivals.length" class="px-3 pt-4">
-        <h3 class="text-[13px] font-bold text-ink-1 mb-2.5">New arrivals</h3>
+        <h3 class="text-sm font-bold text-cui-ink mb-2.5">New arrivals</h3>
         <div class="flex gap-2 overflow-x-auto no-scrollbar -mx-3 px-3 pb-1">
           <template v-if="loading && !newArrivals.length">
             <article v-for="i in 5" :key="`na-sk-${i}`" class="shrink-0 w-[96px]">
@@ -256,7 +256,7 @@ function openProduct(id: string) {
               class="shrink-0 w-[100px] cursor-pointer"
               @click="openProduct(p.id)"
             >
-              <div class="aspect-[3/4] rounded-[6px] overflow-hidden bg-warm">
+              <div class="aspect-[3/4] rounded-[6px] overflow-hidden bg-cui-panel">
                 <img
                   :src="marketImageFor(p)"
                   :alt="p.name"
@@ -265,12 +265,12 @@ function openProduct(id: string) {
                 />
               </div>
               <div
-                class="text-[11px] text-ink-1 leading-tight truncate mt-1"
+                class="text-xs text-cui-ink leading-4 truncate mt-1"
                 :title="p.name"
               >
                 {{ p.name }}
               </div>
-              <div class="text-[11px] font-bold text-sale tabular-nums mt-px">
+              <div class="text-xs font-bold text-cui-ink tabular-nums mt-px">
                 {{ formatNaira(p.price) }}
               </div>
             </article>
@@ -283,7 +283,7 @@ function openProduct(id: string) {
            Generic clothing-tag icon for every sub-cat for now —
            bespoke PNGs (transparent background) drop in later. -->
       <section v-if="subCats.length" class="px-3 pt-4">
-        <h3 class="text-[13px] font-bold text-ink-1 mb-2.5">Browse</h3>
+        <h3 class="text-sm font-bold text-cui-ink mb-2.5">Browse</h3>
         <div class="grid grid-cols-3 gap-x-2 gap-y-3">
           <button
             v-for="sc in visibleSubCats"
@@ -295,7 +295,7 @@ function openProduct(id: string) {
             <span
               :class="[
                 'w-14 h-14 grid place-items-center transition-colors',
-                category === sc ? 'text-navy-1' : 'text-ink-2',
+                category === sc ? 'text-cui-accent' : 'text-cui-body',
               ]"
             >
               <!-- Placeholder garment-tag icon. Swap for designed PNGs
@@ -314,8 +314,8 @@ function openProduct(id: string) {
             </span>
             <span
               :class="[
-                'text-[11px] text-center capitalize truncate w-full leading-tight px-0.5',
-                category === sc ? 'font-bold text-navy-1' : 'font-medium text-ink-1',
+                'text-xs text-center capitalize truncate w-full leading-4 px-0.5',
+                category === sc ? 'font-bold text-cui-accent' : 'font-medium text-cui-ink',
               ]"
             >
               {{ sc }}
@@ -327,7 +327,7 @@ function openProduct(id: string) {
             class="flex flex-col items-center gap-1.5 py-2 transition-transform active:scale-[0.97]"
             @click="showAllSubcats = !showAllSubcats"
           >
-            <span class="w-14 h-14 rounded-full bg-warm/70 grid place-items-center text-ink-2">
+            <span class="w-14 h-14 rounded-full bg-cui-panel grid place-items-center text-cui-body">
               <svg
                 viewBox="0 0 24 24"
                 class="w-6 h-6"
@@ -348,7 +348,7 @@ function openProduct(id: string) {
                 </template>
               </svg>
             </span>
-            <span class="text-[11px] font-bold text-ink-1 leading-tight">
+            <span class="text-xs font-bold text-cui-ink leading-4">
               {{ showAllSubcats ? 'Show less' : 'View all' }}
             </span>
           </button>
@@ -358,7 +358,7 @@ function openProduct(id: string) {
       <!-- Product grid — 2 flex columns with parity distribution (sidebar
            steals enough width that 3 columns would feel cramped). -->
       <section class="pt-4">
-        <h3 class="px-3 text-[13px] font-bold text-ink-1 mb-2.5 capitalize">
+        <h3 class="px-3 text-sm font-bold text-cui-ink mb-2.5 capitalize">
           {{ category === 'all' ? 'All products' : `In ${category}` }}
         </h3>
         <AppEmptyState

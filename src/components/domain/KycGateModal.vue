@@ -15,9 +15,9 @@ interface Props {
   /** Plain-English summary of what they were trying to do. */
   action: string;
   /**
-   * Visual tone. 'client' (default) keeps the original navy/gold skin;
-   * 'tui' renders the tailor-side indigo language. Additive — same
-   * pattern as AppAvatar/PhotoUploader.
+   * Visual tone. Both render the shared itta indigo system now —
+   * 'client' paints cui-* tokens, 'tui' paints tui-* (same values).
+   * Prop kept so callers stay untouched.
    */
   tone?: 'client' | 'tui';
 }
@@ -45,7 +45,8 @@ const body = computed(() => {
   return 'This step is reserved for Pro Verified accounts. Add your BVN to complete Pro verification.';
 });
 
-// Tone → class/style map. The 'client' strings are the original skin, verbatim.
+// Tone → class/style map. Both branches paint the same itta system via
+// their side's token namespace.
 const c = computed(() =>
   props.tone === 'tui'
     ? {
@@ -61,16 +62,16 @@ const c = computed(() =>
         cta: 'mt-6 w-full bg-tui-accent text-white rounded-full py-3 text-sm font-bold transition-transform active:scale-[0.99] hover:bg-tui-accent-deep',
       }
     : {
-        halo: 'absolute inset-0 rounded-full bg-gold-light',
-        glow: 'radial-gradient(circle, rgba(201, 168, 76, 0.35), transparent 65%)',
-        shield: 'w-12 h-12 stroke-gold-dark fill-none',
-        eyebrow: 'text-[10px] font-bold tracking-wider text-gold-dark mb-1',
-        headline: 'font-display text-2xl font-bold text-ink-1 leading-tight',
-        body: 'text-sm text-ink-2 mt-3 leading-relaxed',
-        pill: 'mt-4 inline-flex items-center gap-2 bg-warm rounded-full px-3 py-1.5',
-        pillLabel: 'text-[10px] font-bold text-ink-3 tracking-wider',
-        pillValue: 'text-[11px] font-bold text-ink-1',
-        cta: 'mt-6 w-full bg-navy-1 text-white rounded-full py-3 text-sm font-bold transition-transform active:scale-[0.99]',
+        halo: 'absolute inset-0 rounded-full bg-cui-accent/10',
+        glow: 'radial-gradient(circle, rgba(79, 70, 229, 0.25), transparent 65%)',
+        shield: 'w-12 h-12 stroke-current text-cui-accent fill-none',
+        eyebrow: 'text-xs leading-4 font-medium tracking-wider text-cui-accent-deep mb-1',
+        headline: 'font-display text-2xl font-bold text-cui-ink leading-tight',
+        body: 'text-sm text-cui-body mt-3 leading-relaxed',
+        pill: 'mt-4 inline-flex items-center gap-2 bg-cui-panel rounded-full px-3 py-1.5',
+        pillLabel: 'text-xs leading-4 font-medium text-cui-mute tracking-wider',
+        pillValue: 'text-xs leading-4 font-semibold text-cui-ink',
+        cta: 'mt-6 w-full bg-cui-accent text-white rounded-full py-3 text-sm font-bold transition-transform active:scale-[0.99] hover:bg-cui-accent-deep',
       },
 );
 </script>
@@ -78,7 +79,7 @@ const c = computed(() =>
 <template>
   <Teleport v-if="props.modelValue" to="body">
     <div
-      class="fixed inset-0 z-[85] bg-navy-1/70 backdrop-blur-sm grid place-items-center px-6 kyc-veil"
+      class="fixed inset-0 z-[85] bg-cui-ink/70 backdrop-blur-sm grid place-items-center px-6 kyc-veil"
       @click.self="close"
     >
       <div class="w-full max-w-xs flex flex-col items-center kyc-card">

@@ -33,11 +33,13 @@ async function open() {
   void router.push(target);
 }
 
+// Tone names come from the API payload (unchanged); the paint maps to the
+// itta system: gold→accent, teal→ok, coral→err, navy→ink.
 const toneClass: Record<NonNullable<ActivityEvent['iconTone']>, string> = {
-  gold: 'bg-gold-light text-gold-dark',
-  teal: 'bg-teal-light text-teal',
-  coral: 'bg-coral-light text-coral',
-  navy: 'bg-navy-1 text-gold',
+  gold: 'bg-cui-accent/10 text-cui-accent-deep',
+  teal: 'bg-cui-ok/10 text-cui-ok',
+  coral: 'bg-cui-err/10 text-cui-err',
+  navy: 'bg-cui-ink text-white',
 };
 
 function iconPath(kind: ActivityEvent['kind']): string {
@@ -66,8 +68,8 @@ function iconPath(kind: ActivityEvent['kind']): string {
     :is="href ? 'button' : 'div'"
     type="button"
     :class="[
-      'w-full text-left flex items-start gap-3 px-5 py-3 bg-white border-b border-line/50 transition-colors',
-      href && 'hover:bg-warm/40 cursor-pointer',
+      'w-full text-left flex items-start gap-3 px-5 py-3 bg-white border-b border-cui-line transition-colors',
+      href && 'hover:bg-cui-panel cursor-pointer',
     ]"
     @click="href && open()"
   >
@@ -88,11 +90,11 @@ function iconPath(kind: ActivityEvent['kind']): string {
       </svg>
     </span>
     <div class="flex-1 min-w-0">
-      <div class="text-sm font-bold text-ink-1 leading-snug">{{ event.title }}</div>
-      <p v-if="event.body" class="text-[12px] text-ink-3 mt-0.5 leading-relaxed">
+      <div class="text-sm font-bold text-cui-ink leading-snug">{{ event.title }}</div>
+      <p v-if="event.body" class="text-xs text-cui-body mt-0.5 leading-relaxed">
         {{ event.body }}
       </p>
-      <div class="text-[10px] text-ink-3 mt-1">{{ formatTimeAgo(event.createdAt) }}</div>
+      <div class="text-xs text-cui-mute mt-1">{{ formatTimeAgo(event.createdAt) }}</div>
     </div>
   </component>
 </template>

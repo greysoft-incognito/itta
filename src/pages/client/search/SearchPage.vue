@@ -129,17 +129,17 @@ const tabs = [
 <template>
   <!-- Header w/ search input -->
   <section
-    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pb-3"
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-cui-line px-5 pb-3"
     style="padding-top: max(0.875rem, env(safe-area-inset-top))"
   >
     <div class="flex items-center gap-3 mb-3">
       <BackButton :fallback="auth.dashboardPath()" />
-      <h1 class="text-base font-bold text-ink-1 flex-1">Search</h1>
+      <h1 class="text-base font-bold text-cui-ink flex-1">Search</h1>
     </div>
     <div
-      class="bg-white border-[1.5px] border-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 focus-within:border-gold transition-colors"
+      class="bg-white border border-cui-line rounded-[14px] px-3.5 py-2.5 flex items-center gap-2.5 focus-within:border-cui-accent transition-colors"
     >
-      <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-ink-3 fill-none" stroke-width="2">
+      <svg viewBox="0 0 24 24" class="w-4 h-4 stroke-cui-mute fill-none" stroke-width="2">
         <circle cx="11" cy="11" r="8" />
         <line x1="21" y1="21" x2="16.65" y2="16.65" />
       </svg>
@@ -147,12 +147,12 @@ const tabs = [
         v-model="query"
         type="search"
         placeholder="Search or paste a Fashion ID…"
-        class="flex-1 bg-transparent text-sm text-ink-1 placeholder:text-ink-3 focus:outline-none"
+        class="flex-1 bg-transparent text-sm text-cui-ink placeholder:text-cui-mute focus:outline-none"
         autofocus
       />
       <span
         v-if="isFashionId(query)"
-        class="text-[9px] font-bold text-gold bg-gold/15 px-2 py-0.5 rounded-md tracking-wider"
+        class="text-xs font-medium text-cui-accent-deep bg-cui-accent/10 px-2 py-0.5 rounded-md tracking-wide"
       >
         FASHION ID
       </span>
@@ -166,7 +166,7 @@ const tabs = [
     :tabs="tabs.map((t) => ({ ...t, badge: counts[t.key] }))"
   />
 
-  <div v-if="!query.trim()" class="text-center text-ink-3 text-sm py-16 px-6">
+  <div v-if="!query.trim()" class="text-center text-cui-mute text-sm py-16 px-6">
     Start typing to search across tailors, designs, fabrics, and sew posts.
   </div>
 
@@ -192,7 +192,7 @@ const tabs = [
   <template v-else>
     <!-- Tailors -->
     <section v-if="tab === 'tailors'" class="px-5 py-4 bg-white">
-      <div v-if="!tailors.length" class="text-center text-ink-3 text-sm py-8">
+      <div v-if="!tailors.length" class="text-center text-cui-mute text-sm py-8">
         No tailors match.
       </div>
       <div v-else class="grid grid-cols-2 gap-3">
@@ -208,7 +208,7 @@ const tabs = [
 
     <!-- Designs -->
     <section v-if="tab === 'designs'" class="px-5 py-4 bg-white">
-      <div v-if="!designs.length" class="text-center text-ink-3 text-sm py-8">
+      <div v-if="!designs.length" class="text-center text-cui-mute text-sm py-8">
         No designs match.
       </div>
       <div v-else class="grid grid-cols-2 gap-3">
@@ -220,20 +220,20 @@ const tabs = [
 
     <!-- Fabrics -->
     <section v-if="tab === 'fabrics'" class="px-5 py-4 bg-white">
-      <div v-if="!fabrics.length" class="text-center text-ink-3 text-sm py-8">
+      <div v-if="!fabrics.length" class="text-center text-cui-mute text-sm py-8">
         No fabrics match.
       </div>
       <div v-else class="grid grid-cols-2 gap-2.5">
         <article
           v-for="f in fabrics"
           :key="f.id"
-          class="bg-white border border-line rounded-[18px] overflow-hidden cursor-pointer hover:border-gold transition-colors"
+          class="bg-white border border-cui-line rounded-[18px] overflow-hidden cursor-pointer hover:border-cui-accent transition-colors"
           @click="goToFabric(f.listingId)"
         >
           <div class="h-[100px]" :style="{ background: f.swatch }" />
           <div class="px-3 py-2">
-            <div class="text-xs font-bold text-ink-1 truncate">{{ f.name }}</div>
-            <div class="text-[11px] font-bold text-navy-1 mt-0.5">
+            <div class="text-xs font-bold text-cui-ink truncate">{{ f.name }}</div>
+            <div class="text-xs font-semibold text-cui-ink mt-0.5">
               {{ formatNaira(f.pricePerUnit) }}
             </div>
           </div>
@@ -243,15 +243,15 @@ const tabs = [
 
     <!-- Posts -->
     <section v-if="tab === 'posts'" class="px-5 py-4 grid gap-2.5 bg-white">
-      <div v-if="!posts.length" class="text-center text-ink-3 text-sm py-8">No posts match.</div>
+      <div v-if="!posts.length" class="text-center text-cui-mute text-sm py-8">No posts match.</div>
       <article
         v-for="p in posts"
         :key="p.id"
-        class="bg-white border border-line rounded-card p-3.5 cursor-pointer hover:border-gold transition-colors"
+        class="bg-white border border-cui-line rounded-card p-3.5 cursor-pointer hover:border-cui-accent transition-colors"
         @click="goToPost(p.id)"
       >
-        <div class="text-sm font-bold text-ink-1 truncate">{{ p.clientName }}</div>
-        <p class="text-[12px] text-ink-2 leading-relaxed mt-1 line-clamp-2">{{ p.body }}</p>
+        <div class="text-sm font-bold text-cui-ink truncate">{{ p.clientName }}</div>
+        <p class="text-xs text-cui-body leading-relaxed mt-1 line-clamp-2">{{ p.body }}</p>
       </article>
     </section>
   </template>

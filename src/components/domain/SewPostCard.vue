@@ -57,7 +57,7 @@ const quoteBody = computed(() => {
        quiet divider, not a hard line. -->
   <article
     v-if="variant === 'flat'"
-    class="bg-white px-5 py-3.5 border-b border-line/50 cursor-pointer hover:bg-warm/40 transition-colors"
+    class="bg-white px-5 py-3.5 border-b border-cui-line cursor-pointer hover:bg-cui-panel transition-colors"
   >
     <header class="flex items-center gap-2.5 mb-2">
       <RouterLink
@@ -72,29 +72,29 @@ const quoteBody = computed(() => {
           tone="warm"
         />
         <div class="min-w-0">
-          <div class="text-xs font-bold text-ink-1 truncate">{{ post.clientName }}</div>
-          <div class="text-[10px] text-ink-3 flex items-center gap-1.5">
+          <div class="text-xs font-bold text-cui-ink truncate">{{ post.clientName }}</div>
+          <div class="text-xs text-cui-mute flex items-center gap-1.5">
             <span>{{ formatTimeAgo(post.createdAt) }}</span>
-            <span class="text-ink-3/40">·</span>
+            <span class="text-cui-mute/40">·</span>
             <span>{{ post.bidCount }} bid{{ post.bidCount === 1 ? '' : 's' }}</span>
           </div>
         </div>
       </RouterLink>
       <span
         :class="[
-          'text-[8.5px] font-bold px-2.5 py-1 rounded-lg tracking-wider',
-          isOpen ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
+          'text-xs font-medium px-2.5 py-1 rounded-lg tracking-wide',
+          isOpen ? 'bg-cui-accent/10 text-cui-accent-deep' : 'bg-cui-panel text-cui-body',
         ]"
       >
         {{ budgetText }}
       </span>
     </header>
-    <p class="text-[13px] text-ink-2 leading-relaxed mb-2.5">{{ post.body }}</p>
+    <p class="text-sm text-cui-body leading-relaxed mb-2.5">{{ post.body }}</p>
     <div v-if="visibleVisuals.length" class="grid grid-cols-3 gap-1.5">
       <div
         v-for="(v, i) in visibleVisuals"
         :key="`${v.kind}-${i}`"
-        class="relative aspect-square rounded-[14px] overflow-hidden bg-warm"
+        class="relative aspect-square rounded-[14px] overflow-hidden bg-cui-panel"
       >
         <DemoVisualPlaceholder v-if="v.isDemo" />
         <img
@@ -111,7 +111,7 @@ const quoteBody = computed(() => {
         />
         <span
           v-if="i === visibleVisuals.length - 1 && extraCount > 0"
-          class="absolute inset-0 bg-navy-1/30 backdrop-blur-md text-white font-bold grid place-items-center text-sm"
+          class="absolute inset-0 bg-cui-ink/30 backdrop-blur-md text-white font-bold grid place-items-center text-sm"
         >
           +{{ extraCount }}
         </span>
@@ -127,7 +127,7 @@ const quoteBody = computed(() => {
        `clear-both` so they always start on a new row below the float. -->
   <article
     v-else-if="variant === 'quote'"
-    class="flow-root bg-white border border-line rounded-2xl p-2.5 cursor-pointer"
+    class="flow-root bg-white border border-cui-line rounded-2xl p-2.5 cursor-pointer"
   >
     <AppAvatar
       :src="post.clientAvatarUrl"
@@ -136,19 +136,19 @@ const quoteBody = computed(() => {
       tone="warm"
       class="float-left mr-3 !rounded-lg"
     />
-    <div class="text-[13px] font-bold text-ink-1">
-      {{ post.clientName }}<span class="text-[10px] text-ink-3 font-normal ml-1.5">
+    <div class="text-sm font-bold text-cui-ink">
+      {{ post.clientName }}<span class="text-xs text-cui-mute font-normal ml-1.5">
         · {{ formatTimeAgo(post.createdAt) }} · {{ post.bidCount }} bid{{
           post.bidCount === 1 ? '' : 's'
         }}</span>
     </div>
-    <p class="text-[14px] text-ink-1 leading-relaxed mt-1.5">{{ quoteBody }}</p>
+    <p class="text-sm text-cui-ink leading-relaxed mt-1.5">{{ quoteBody }}</p>
 
     <div v-if="visibleVisuals.length" class="grid grid-cols-3 gap-1.5 mt-3 clear-both">
       <div
         v-for="(v, i) in visibleVisuals"
         :key="`${v.kind}-${i}`"
-        class="relative aspect-square rounded-[10px] overflow-hidden bg-warm"
+        class="relative aspect-square rounded-[10px] overflow-hidden bg-cui-panel"
       >
         <DemoVisualPlaceholder v-if="v.isDemo" />
         <img
@@ -165,7 +165,7 @@ const quoteBody = computed(() => {
         />
         <span
           v-if="i === visibleVisuals.length - 1 && extraCount > 0"
-          class="absolute inset-0 bg-navy-1/30 backdrop-blur-md text-white font-bold grid place-items-center text-sm"
+          class="absolute inset-0 bg-cui-ink/30 backdrop-blur-md text-white font-bold grid place-items-center text-sm"
         >
           +{{ extraCount }}
         </span>
@@ -177,7 +177,7 @@ const quoteBody = computed(() => {
   <article
     v-else
     :class="[
-      'bg-white border border-line rounded-[18px] shadow-card cursor-pointer transition-colors hover:border-navy-4',
+      'bg-white border border-cui-line rounded-[18px] shadow-card cursor-pointer transition-colors hover:border-cui-accent',
       variant === 'full' ? 'p-4' : 'p-3.5',
     ]"
   >
@@ -195,25 +195,25 @@ const quoteBody = computed(() => {
           tone="warm"
         />
         <div class="min-w-0">
-          <div class="text-xs font-bold text-ink-1 truncate">{{ post.clientName }}</div>
-          <div class="text-[10px] text-ink-3">{{ formatTimeAgo(post.createdAt) }}</div>
+          <div class="text-xs font-bold text-cui-ink truncate">{{ post.clientName }}</div>
+          <div class="text-xs text-cui-mute">{{ formatTimeAgo(post.createdAt) }}</div>
         </div>
       </RouterLink>
       <span
         :class="[
-          'ml-auto text-[8.5px] font-bold px-2.5 py-1 rounded-lg tracking-wider',
-          isOpen ? 'bg-teal-light text-teal' : 'bg-gold-light text-gold-dark',
+          'ml-auto text-xs font-medium px-2.5 py-1 rounded-lg tracking-wide',
+          isOpen ? 'bg-cui-accent/10 text-cui-accent-deep' : 'bg-cui-panel text-cui-body',
         ]"
       >
         {{ budgetText }}
       </span>
     </header>
-    <p class="text-[13px] text-ink-2 leading-relaxed mb-2.5">{{ post.body }}</p>
+    <p class="text-sm text-cui-body leading-relaxed mb-2.5">{{ post.body }}</p>
     <div v-if="variant === 'full' && displayTags.length" class="flex flex-wrap gap-1.5 mb-2.5">
       <span
         v-for="tag in displayTags"
         :key="tag"
-        class="text-[9px] font-semibold bg-warm text-ink-2 px-2.5 py-1 rounded-md"
+        class="text-xs font-medium bg-cui-panel text-cui-body px-2.5 py-1 rounded-md"
       >
         {{ tag }}
       </span>
@@ -224,7 +224,7 @@ const quoteBody = computed(() => {
       <div
         v-for="(v, i) in visibleVisuals"
         :key="`${v.kind}-${i}`"
-        class="relative aspect-square rounded-[12px] overflow-hidden bg-warm"
+        class="relative aspect-square rounded-[12px] overflow-hidden bg-cui-panel"
       >
         <DemoVisualPlaceholder v-if="v.isDemo" />
         <img
@@ -241,29 +241,29 @@ const quoteBody = computed(() => {
         />
         <span
           v-if="v.kind !== 'upload' && !v.isDemo"
-          class="absolute top-1 left-1 text-[8px] font-bold tracking-wider bg-navy-1/80 text-white px-1.5 py-0.5 rounded-md uppercase"
+          class="absolute top-1 left-1 text-xs font-medium tracking-wide bg-cui-ink/80 text-white px-1.5 py-0.5 rounded-md uppercase"
         >
           {{ v.kind }}
         </span>
         <span
           v-if="i === visibleVisuals.length - 1 && extraCount > 0"
-          class="absolute inset-0 bg-navy-1/30 backdrop-blur-md text-white font-bold grid place-items-center text-sm"
+          class="absolute inset-0 bg-cui-ink/30 backdrop-blur-md text-white font-bold grid place-items-center text-sm"
         >
           +{{ extraCount }}
         </span>
       </div>
     </div>
 
-    <footer class="flex items-center justify-between pt-2.5 border-t border-line">
-      <span class="text-[11px] text-ink-3 font-medium flex items-center gap-1">
-        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-ink-3 fill-none" stroke-width="2">
+    <footer class="flex items-center justify-between pt-2.5 border-t border-cui-line">
+      <span class="text-xs text-cui-mute font-medium flex items-center gap-1">
+        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-cui-mute fill-none" stroke-width="2">
           <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
           <circle cx="9" cy="7" r="4" />
         </svg>
         {{ post.bidCount }} bid{{ post.bidCount === 1 ? '' : 's' }}
       </span>
       <span
-        class="text-[11px] font-bold text-navy-1 bg-gold-light border border-gold/30 px-3 py-1.5 rounded-lg hover:bg-gold hover:border-gold transition-colors"
+        class="text-xs font-semibold text-cui-accent-deep bg-cui-accent/10 border border-cui-accent/30 px-3 py-1.5 rounded-lg hover:bg-cui-accent/20 hover:border-cui-accent transition-colors"
       >
         View post ›
       </span>

@@ -180,7 +180,7 @@ function stars(n: number) {
     <HeroShell
       title="Tailor"
       back-fallback="/client"
-      gradient="linear-gradient(160deg, #0d1b2a, #1b2d45)"
+      gradient="linear-gradient(160deg, #0f172a 30%, #3730a3 160%)"
     >
       <template #action>
         <button class="w-9 h-9 rounded-full bg-white/10 grid place-items-center" aria-label="Share">
@@ -216,27 +216,27 @@ function stars(n: number) {
       </h1>
       <div
         v-if="typeLabel"
-        class="relative z-10 inline-block mt-1.5 text-[9px] font-bold tracking-wider uppercase bg-gold/20 text-gold px-2 py-0.5 rounded-md"
+        class="relative z-10 inline-block mt-1.5 text-[10px] leading-4 font-medium tracking-wide uppercase bg-white/15 text-white px-2 py-0.5 rounded-md"
       >
         {{ typeLabel }}
       </div>
       <div class="relative z-10 text-xs text-white/50 mt-1 flex items-center gap-1.5">
-        <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-gold fill-none" stroke-width="2">
+        <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-white/70 fill-none" stroke-width="2">
           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
           <circle cx="12" cy="10" r="3" />
         </svg>
         {{ tailor.location }}
       </div>
-      <div class="relative z-10 text-[11px] text-gold font-semibold mt-1.5">
+      <div class="relative z-10 text-xs text-white/80 font-medium mt-1.5">
         {{ specStr }}<span v-if="tailor.proSubscriber"> · PRO</span>
       </div>
       <div v-if="reliability" class="relative z-10 mt-2">
         <span
           :class="[
-            'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-md tracking-wide',
-            reliability.tone === 'teal' && 'bg-teal text-white',
-            reliability.tone === 'gold' && 'bg-gold text-navy-1',
-            reliability.tone === 'coral' && 'bg-coral text-white',
+            'inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md tracking-wide',
+            reliability.tone === 'teal' && 'bg-cui-ok text-white',
+            reliability.tone === 'gold' && 'bg-cui-warn text-white',
+            reliability.tone === 'coral' && 'bg-cui-err text-white',
           ]"
         >
           <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-current fill-none" stroke-width="2.5">
@@ -250,23 +250,23 @@ function stars(n: number) {
       <div class="relative z-10 mt-4 grid grid-cols-5 bg-white/[0.06] rounded-t-2xl p-3">
         <div class="text-center">
           <div class="text-base font-bold font-display">{{ tailor.followerCount ?? 0 }}</div>
-          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">FOLLOWERS</div>
+          <div class="text-[10px] leading-4 text-white/45 font-medium tracking-wide">FOLLOWERS</div>
         </div>
         <div class="text-center border-l border-white/10">
           <div class="text-base font-bold font-display">{{ tailor.reviewCount }}</div>
-          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">REVIEWS</div>
+          <div class="text-[10px] leading-4 text-white/45 font-medium tracking-wide">REVIEWS</div>
         </div>
         <div class="text-center border-l border-white/10">
           <div class="text-base font-bold font-display">{{ effRating.toFixed(1) }}</div>
-          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">RATING</div>
+          <div class="text-[10px] leading-4 text-white/45 font-medium tracking-wide">RATING</div>
         </div>
         <div class="text-center border-l border-white/10">
           <div class="text-base font-bold font-display">{{ tailor.completedJobs }}</div>
-          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">COMPLETED</div>
+          <div class="text-[10px] leading-4 text-white/45 font-medium tracking-wide">COMPLETED</div>
         </div>
         <div class="text-center border-l border-white/10">
           <div class="text-base font-bold font-display">{{ tailor.avgTurnaroundDays }}d</div>
-          <div class="text-[8.5px] text-white/45 font-semibold tracking-wider">AVG TIME</div>
+          <div class="text-[10px] leading-4 text-white/45 font-medium tracking-wide">AVG TIME</div>
         </div>
       </div>
 
@@ -276,8 +276,8 @@ function stars(n: number) {
           :class="[
             'w-full py-2.5 rounded-btn text-sm font-bold transition-colors tap-press inline-flex items-center justify-center gap-1.5',
             isFollowing
-              ? 'bg-white text-navy-1 border-[1.5px] border-white'
-              : 'bg-gold text-navy-1 hover:brightness-105',
+              ? 'bg-white/15 text-white border-[1.5px] border-white/70'
+              : 'bg-white text-cui-ink hover:bg-white/90',
           ]"
           @click="toggleFollow"
         >
@@ -297,7 +297,7 @@ function stars(n: number) {
         <div class="flex items-center justify-center gap-4 mt-2.5">
           <button
             type="button"
-            class="text-[11px] font-bold text-white/55 hover:text-white tap-press"
+            class="text-xs font-medium text-white/55 hover:text-white tap-press"
             @click="reportOpen = true"
           >
             Report
@@ -306,7 +306,7 @@ function stars(n: number) {
           <button
             type="button"
             :disabled="blocking"
-            class="text-[11px] font-bold text-white/55 hover:text-white tap-press disabled:opacity-50"
+            class="text-xs font-medium text-white/55 hover:text-white tap-press disabled:opacity-50"
             @click="toggleBlock"
           >
             {{ blocked ? 'Unblock' : 'Block' }}
@@ -333,14 +333,14 @@ function stars(n: number) {
         <h2 class="itta-section-title">Recent work</h2>
         <span class="itta-section-link">{{ portfolio.length }} pieces</span>
       </div>
-      <div v-if="!portfolio.length" class="text-center text-ink-3 text-sm py-10">
+      <div v-if="!portfolio.length" class="text-center text-cui-mute text-sm py-10">
         No portfolio yet.
       </div>
       <div v-else class="grid grid-cols-2 gap-2.5 px-5">
         <article
           v-for="p in portfolio"
           :key="p.id"
-          class="aspect-square rounded-[14px] relative overflow-hidden cursor-pointer hover:scale-[1.02] transition-transform bg-warm"
+          class="aspect-square rounded-[14px] relative overflow-hidden cursor-pointer hover:scale-[1.02] transition-transform bg-cui-panel"
         >
           <img
             :src="squareImage(`portfolio-${p.id}`)"
@@ -354,7 +354,7 @@ function stars(n: number) {
           />
           <div
             v-if="p.garmentTag"
-            class="absolute bottom-2 left-2 text-[9px] font-bold text-white bg-navy-1/60 backdrop-blur px-2 py-0.5 rounded-md uppercase tracking-wider z-10"
+            class="absolute bottom-2 left-2 text-[10px] leading-4 font-medium text-white bg-cui-ink/60 backdrop-blur px-2 py-0.5 rounded-md uppercase tracking-wide z-10"
           >
             {{ p.garmentTag }}
           </div>
@@ -370,7 +370,7 @@ function stars(n: number) {
       </div>
       <div
         v-if="(tailor.catalogs ?? []).length === 0"
-        class="text-center text-ink-3 text-sm py-10"
+        class="text-center text-cui-mute text-sm py-10"
       >
         No catalogs yet.
       </div>
@@ -386,18 +386,18 @@ function stars(n: number) {
 
     <!-- Tab content: Reviews -->
     <section v-if="tab === 'reviews'" class="pb-32 px-5 bg-white">
-      <div class="flex items-center gap-4 py-5 border-b border-line mb-3">
-        <div class="font-display text-5xl font-bold text-navy-1">
+      <div class="flex items-center gap-4 py-5 border-b border-cui-line mb-3">
+        <div class="font-display text-5xl font-bold text-cui-ink">
           {{ tailor.rating.toFixed(1) }}
         </div>
         <div>
-          <div class="flex gap-0.5 text-gold mb-1">
+          <div class="flex gap-0.5 text-cui-accent mb-1">
             <svg
               v-for="(filled, i) in stars(tailor.rating)"
               :key="i"
               viewBox="0 0 24 24"
-              class="w-4 h-4 stroke-gold"
-              :class="filled ? 'fill-gold' : 'fill-none'"
+              class="w-4 h-4 stroke-cui-accent"
+              :class="filled ? 'fill-cui-accent' : 'fill-none'"
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -407,52 +407,52 @@ function stars(n: number) {
               />
             </svg>
           </div>
-          <div class="text-xs text-ink-3 font-semibold">
+          <div class="text-xs text-cui-mute font-medium">
             {{ tailor.reviewCount }} reviews from real Clients
           </div>
         </div>
       </div>
 
-      <div v-if="!reviews.length" class="text-center text-ink-3 text-sm py-10">No reviews yet.</div>
+      <div v-if="!reviews.length" class="text-center text-cui-mute text-sm py-10">No reviews yet.</div>
       <ul v-else class="grid gap-3">
-        <li v-for="r in reviews" :key="r.id" class="bg-white border border-line rounded-card p-4">
+        <li v-for="r in reviews" :key="r.id" class="bg-white border border-cui-line rounded-card p-4">
           <header class="flex items-center gap-2.5 mb-2">
             <div
-              class="w-9 h-9 rounded-full bg-warm grid place-items-center text-xs font-bold text-navy-3"
+              class="w-9 h-9 rounded-full bg-cui-panel grid place-items-center text-xs font-bold text-cui-slate"
             >
               {{ r.clientInitials }}
             </div>
             <div class="min-w-0 flex-1">
-              <div class="text-sm font-bold text-ink-1 truncate">{{ r.clientName }}</div>
+              <div class="text-sm font-bold text-cui-ink truncate">{{ r.clientName }}</div>
               <div class="flex items-center gap-1 mt-0.5">
                 <svg
                   v-for="(filled, i) in stars(r.rating)"
                   :key="i"
                   viewBox="0 0 24 24"
-                  class="w-3 h-3 stroke-gold"
-                  :class="filled ? 'fill-gold' : 'fill-none'"
+                  class="w-3 h-3 stroke-cui-accent"
+                  :class="filled ? 'fill-cui-accent' : 'fill-none'"
                   stroke-width="2"
                 >
                   <polygon
                     points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
                   />
                 </svg>
-                <span class="text-[10px] text-ink-3 ml-1">{{ formatTimeAgo(r.createdAt) }}</span>
+                <span class="text-xs text-cui-mute ml-1">{{ formatTimeAgo(r.createdAt) }}</span>
               </div>
             </div>
             <span
               v-if="r.garmentTag"
-              class="text-[10px] font-semibold bg-warm text-ink-2 px-2 py-0.5 rounded-md"
+              class="text-xs font-medium bg-cui-panel text-cui-body px-2 py-0.5 rounded-md"
             >
               {{ r.garmentTag }}
             </span>
           </header>
-          <p class="text-[13px] text-ink-2 leading-relaxed">{{ r.body }}</p>
-          <div v-if="r.providerReply" class="mt-2.5 pl-3 border-l-2 border-gold">
-            <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-0.5">
+          <p class="text-sm text-cui-body leading-relaxed">{{ r.body }}</p>
+          <div v-if="r.providerReply" class="mt-2.5 pl-3 border-l-2 border-cui-accent">
+            <div class="text-xs font-medium text-cui-accent-deep tracking-wide mb-0.5">
               TAILOR REPLIED
             </div>
-            <p class="text-[12px] text-ink-2 leading-relaxed">{{ r.providerReply }}</p>
+            <p class="text-xs text-cui-body leading-relaxed">{{ r.providerReply }}</p>
           </div>
         </li>
       </ul>

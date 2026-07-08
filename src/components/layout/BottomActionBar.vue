@@ -63,15 +63,17 @@ onDeactivated(() => {
   isActive.value = false;
 });
 
+// Variant names are the caller-facing API (unchanged); the paint maps to
+// the itta system: gold (default CTA) → accent, primary → ink, ghost → line.
 const variantClass = computed(() => {
   switch (props.variant) {
     case 'primary':
-      return 'border-navy-1 text-navy-1 hover:bg-navy-1 hover:text-white';
+      return 'border-cui-ink text-cui-ink hover:bg-cui-ink hover:text-white';
     case 'gold':
-      return 'border-gold text-gold-dark hover:bg-gold hover:text-navy-1';
+      return 'border-cui-accent text-cui-accent hover:bg-cui-accent hover:text-white';
     case 'ghost':
     default:
-      return 'border-line text-ink-2 hover:border-ink-2 hover:text-ink-1';
+      return 'border-cui-line text-cui-body hover:border-cui-slate hover:text-cui-ink';
   }
 });
 </script>
@@ -84,7 +86,7 @@ const variantClass = computed(() => {
          hangs around on whatever surface the user navigated to next. -->
     <div
       v-if="isActive"
-      class="fixed left-0 right-0 bottom-0 z-50 bg-white border-t border-line/50 px-5 pt-3 flex justify-center"
+      class="fixed left-0 right-0 bottom-0 z-50 bg-white border-t border-cui-line px-5 pt-3 flex justify-center"
       style="padding-bottom: max(0.875rem, env(safe-area-inset-bottom))"
     >
       <slot>

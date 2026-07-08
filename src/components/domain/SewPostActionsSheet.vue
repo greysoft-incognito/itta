@@ -74,7 +74,7 @@ const destructiveWarning = computed(() => {
     <div class="grid gap-2 pb-2">
       <div
         v-if="destructiveWarning"
-        class="bg-coral/10 border border-coral/30 rounded-btn px-4 py-3 text-[12px] text-coral leading-relaxed"
+        class="bg-cui-err/5 border border-cui-err/30 rounded-btn px-4 py-3 text-xs text-cui-err leading-relaxed"
       >
         {{ destructiveWarning }}
       </div>
@@ -82,10 +82,10 @@ const destructiveWarning = computed(() => {
       <button
         v-if="visibleActions.includes('view-order')"
         type="button"
-        class="flex items-center gap-3 px-4 py-3.5 rounded-btn bg-warm/50 hover:bg-warm transition-colors text-left"
+        class="flex items-center gap-3 px-4 py-3.5 rounded-btn bg-cui-panel hover:bg-cui-line/60 transition-colors text-left"
         @click="trigger('view-order')"
       >
-        <span class="w-9 h-9 rounded-full bg-navy-1 text-gold grid place-items-center shrink-0">
+        <span class="w-9 h-9 rounded-full bg-cui-ink text-white grid place-items-center shrink-0">
           <svg
             viewBox="0 0 24 24"
             class="w-4 h-4 fill-none stroke-current"
@@ -99,8 +99,8 @@ const destructiveWarning = computed(() => {
           </svg>
         </span>
         <span class="flex-1 min-w-0">
-          <span class="block text-sm font-bold text-ink-1">View order</span>
-          <span class="block text-[11px] text-ink-3 mt-0.5">
+          <span class="block text-sm font-bold text-cui-ink">View order</span>
+          <span class="block text-xs text-cui-mute mt-0.5">
             This request has been awarded. Track the order from here.
           </span>
         </span>
@@ -109,10 +109,10 @@ const destructiveWarning = computed(() => {
       <button
         v-if="visibleActions.includes('close')"
         type="button"
-        class="flex items-center gap-3 px-4 py-3.5 rounded-btn bg-warm/50 hover:bg-warm transition-colors text-left"
+        class="flex items-center gap-3 px-4 py-3.5 rounded-btn bg-cui-panel hover:bg-cui-line/60 transition-colors text-left"
         @click="trigger('close')"
       >
-        <span class="w-9 h-9 rounded-full bg-navy-1 text-gold grid place-items-center shrink-0">
+        <span class="w-9 h-9 rounded-full bg-cui-ink text-white grid place-items-center shrink-0">
           <svg
             viewBox="0 0 24 24"
             class="w-4 h-4 fill-none stroke-current"
@@ -126,8 +126,8 @@ const destructiveWarning = computed(() => {
           </svg>
         </span>
         <span class="flex-1 min-w-0">
-          <span class="block text-sm font-bold text-ink-1">Close to bids</span>
-          <span class="block text-[11px] text-ink-3 mt-0.5">
+          <span class="block text-sm font-bold text-cui-ink">Close to bids</span>
+          <span class="block text-xs text-cui-mute mt-0.5">
             Stop accepting new bids. The post stays visible.
           </span>
         </span>
@@ -136,10 +136,10 @@ const destructiveWarning = computed(() => {
       <button
         v-if="visibleActions.includes('reopen')"
         type="button"
-        class="flex items-center gap-3 px-4 py-3.5 rounded-btn bg-warm/50 hover:bg-warm transition-colors text-left"
+        class="flex items-center gap-3 px-4 py-3.5 rounded-btn bg-cui-panel hover:bg-cui-line/60 transition-colors text-left"
         @click="trigger('reopen')"
       >
-        <span class="w-9 h-9 rounded-full bg-teal text-white grid place-items-center shrink-0">
+        <span class="w-9 h-9 rounded-full bg-cui-ok text-white grid place-items-center shrink-0">
           <svg
             viewBox="0 0 24 24"
             class="w-4 h-4 fill-none stroke-current"
@@ -153,8 +153,8 @@ const destructiveWarning = computed(() => {
           </svg>
         </span>
         <span class="flex-1 min-w-0">
-          <span class="block text-sm font-bold text-ink-1">Reopen for bids</span>
-          <span class="block text-[11px] text-ink-3 mt-0.5">
+          <span class="block text-sm font-bold text-cui-ink">Reopen for bids</span>
+          <span class="block text-xs text-cui-mute mt-0.5">
             Tailors can bid again.
           </span>
         </span>
@@ -163,10 +163,10 @@ const destructiveWarning = computed(() => {
       <button
         v-if="visibleActions.includes('delete')"
         type="button"
-        class="flex items-center gap-3 px-4 py-3.5 rounded-btn hover:bg-coral/5 transition-colors text-left"
+        class="flex items-center gap-3 px-4 py-3.5 rounded-btn hover:bg-cui-err/5 transition-colors text-left"
         @click="trigger('delete')"
       >
-        <span class="w-9 h-9 rounded-full bg-coral/10 text-coral grid place-items-center shrink-0">
+        <span class="w-9 h-9 rounded-full bg-cui-err/10 text-cui-err grid place-items-center shrink-0">
           <svg
             viewBox="0 0 24 24"
             class="w-4 h-4 fill-none stroke-current"
@@ -181,8 +181,8 @@ const destructiveWarning = computed(() => {
           </svg>
         </span>
         <span class="flex-1 min-w-0">
-          <span class="block text-sm font-bold text-coral">Delete request</span>
-          <span class="block text-[11px] text-ink-3 mt-0.5">
+          <span class="block text-sm font-bold text-cui-err">Delete request</span>
+          <span class="block text-xs text-cui-mute mt-0.5">
             Removes the post for good. Can't be undone.
           </span>
         </span>

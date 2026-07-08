@@ -17,7 +17,7 @@ import { RouterLink } from 'vue-router';
 import { formatNairaParts } from '@/utils/format';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 
-// White circular chip with a blue chevron — the small `›` glyph that sits
+// White circular chip with an indigo chevron — the small `›` glyph that sits
 // at the end of each headline. Same render in all three slots, so it's
 // expressed once as a functional component and dropped into the template
 // wherever it belongs (which differs per headline — see the worry-free
@@ -27,7 +27,7 @@ const ChipArrow = () =>
     'span',
     {
       class: 'shrink-0 w-6 h-6 rounded-full bg-white grid place-items-center chip-arrow-pulse',
-      style: 'color: #2070ff',
+      style: 'color: #4f46e5',
     },
     [
       h(
@@ -170,7 +170,7 @@ const saleEndsLabel = computed(() => {
   <RouterLink
     :to="to"
     class="block section-gap relative overflow-hidden text-white"
-    style="background: #2070ff"
+    style="background: #4f46e5"
   >
     <!-- Headline / countdown / side decoration. -->
     <div class="relative px-5 pt-2.5 pb-2.5">
@@ -184,27 +184,27 @@ const saleEndsLabel = computed(() => {
       >
         <!-- Back tag — depth layer. -->
         <div
-          class="absolute right-1 top-3 w-[62px] h-[84px] rounded-[14px] bg-gold-dark/80 rotate-[12deg] shadow-md"
+          class="absolute right-1 top-3 w-[62px] h-[84px] rounded-[14px] bg-cui-accent-deep/80 rotate-[12deg] shadow-md"
         />
 
-        <!-- Front tag. -->
+        <!-- Front tag — white ticket, indigo mark. -->
         <div
           class="absolute right-3 top-0 w-[68px] h-[92px] rounded-[16px] shadow-xl -rotate-[5deg] flex flex-col items-center pt-2.5"
-          style="background: linear-gradient(150deg, #f0c860 0%, #d4a634 100%)"
+          style="background: linear-gradient(150deg, #ffffff 0%, #e2e8f0 100%)"
         >
           <!-- Hole-punch dot at the top. -->
-          <div class="w-[6px] h-[6px] rounded-full bg-white/40" />
+          <div class="w-[6px] h-[6px] rounded-full bg-cui-ink/15" />
           <!-- Subtle highlight line across the top. -->
-          <div class="absolute top-2.5 inset-x-3 h-px bg-white/25 rounded-full" />
+          <div class="absolute top-2.5 inset-x-3 h-px bg-cui-ink/10 rounded-full" />
           <!-- Mini caption + lightning bolt. -->
-          <div class="text-[8.5px] font-bold tracking-[0.18em] mt-2" style="color: #ea0834">
+          <div class="text-xs font-medium tracking-[0.18em] mt-2" style="color: #4f46e5">
             FLASH
           </div>
           <svg
             class="mt-1.5 w-8 h-10"
             viewBox="0 0 24 24"
             fill="currentColor"
-            style="color: #ea0834"
+            style="color: #4f46e5"
             aria-hidden="true"
           >
             <path d="M13 2L4.5 13.5h6L9 22l9-12.5h-6L13 2z" />
@@ -219,22 +219,21 @@ const saleEndsLabel = computed(() => {
       </div>
 
       <!-- Countdown caption: absolute end-time + live remaining ticker.
-           Two-part layout puts the "when" on the left and a coral pulse
+           Two-part layout puts the "when" on the left and a white pulse
            chip with the live time on the right of the same line. -->
       <div class="relative z-10 flex items-center gap-2">
-        <span class="text-[11px] font-semibold text-white/95">
+        <span class="text-xs font-semibold text-white/95">
           Sale ends · {{ saleEndsLabel }}
         </span>
         <span
           v-if="!isEnded"
-          class="text-[9px] font-bold tracking-[0.12em] uppercase px-1.5 py-0.5 rounded-md tabular-nums flash-pulse"
-          style="background: rgba(255, 255, 255, 0.18); color: #ffe89a"
+          class="text-xs font-medium tracking-[0.12em] uppercase px-1.5 py-0.5 rounded-md tabular-nums flash-pulse bg-white/[0.18] text-white"
         >
           {{ remainingLabel }}
         </span>
         <span
           v-else
-          class="text-[9px] font-bold tracking-[0.12em] uppercase px-1.5 py-0.5 rounded-md bg-white/15 text-white/70"
+          class="text-xs font-medium tracking-[0.12em] uppercase px-1.5 py-0.5 rounded-md bg-white/15 text-white/70"
         >
           Ended
         </span>
@@ -268,7 +267,7 @@ const saleEndsLabel = computed(() => {
             </template>
             <template v-else>
               <span class="font-display text-[34px] font-bold leading-none">
-                Style<span class="italic text-gold ml-0.5">Day</span>
+                Style<span class="italic text-white/80 ml-0.5">Day</span>
               </span>
               <ChipArrow />
             </template>
@@ -306,7 +305,7 @@ const saleEndsLabel = computed(() => {
           :key="p.id"
           class="shrink-0 w-[44%] bg-white rounded-lg flex items-center gap-1.5 p-1 min-w-0"
         >
-          <div class="w-12 h-12 rounded-lg bg-warm overflow-hidden shrink-0">
+          <div class="w-12 h-12 rounded-lg bg-cui-panel overflow-hidden shrink-0">
             <img
               :src="p.imageUrl"
               :alt="p.name"
@@ -315,19 +314,13 @@ const saleEndsLabel = computed(() => {
             />
           </div>
           <div class="flex-1 min-w-0">
-            <!-- Title uses a warm saddle-brown so it doesn't read as flat black
-                 on the blue → white surface — matches the reference's tone. -->
-            <div
-              class="text-[12px] font-bold truncate"
-              style="color: #8b5a2b"
-              :title="p.name"
-            >
+            <!-- Body-slate title so it doesn't read as flat black on the
+                 indigo → white surface. -->
+            <div class="text-xs font-bold truncate text-cui-body" :title="p.name">
               {{ p.name }}
             </div>
-            <!-- `sale-hot` (vivid pink-leaning red) reserved for flash-sale
-                 banners — catchier than the standard `sale` token used on
-                 small product-card pills, fits the banner's energy. -->
-            <div class="text-[13px] font-bold mt-0.5 tabular-nums truncate text-sale-hot">
+            <!-- Deep-indigo price — the banner's sale emphasis, on-system. -->
+            <div class="text-[13px] font-bold mt-0.5 tabular-nums truncate text-cui-accent-deep">
               <span class="text-[10px] font-bold">{{ formatNairaParts(p.price).symbol }}</span>
               {{ formatNairaParts(p.price).amount }}
             </div>

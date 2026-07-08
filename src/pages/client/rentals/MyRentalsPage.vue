@@ -28,27 +28,30 @@ const active = computed(() => myRentals.value.filter((r) => !FINAL_STATUSES.incl
 const history = computed(() => myRentals.value.filter((r) => FINAL_STATUSES.includes(r.status)));
 const visible = computed(() => (tab.value === 'active' ? active.value : history.value));
 
+// Semantic tones, aligned with the unified /orders list: warn = active/
+// pending attention, ok = positive/settled, err = disputed/overdue,
+// neutral panel = terminal or awaiting-user states.
 const statusMeta: Record<RentalStatus, { label: string; tone: string }> = {
-  pending_payment: { label: 'Pending payment', tone: 'bg-coral-light text-coral' },
-  confirmed: { label: 'Confirmed', tone: 'bg-gold-light text-gold-dark' },
-  collected: { label: 'In use', tone: 'bg-teal-light text-teal' },
-  returned: { label: 'Returned', tone: 'bg-warm text-ink-2' },
-  inspecting: { label: 'Inspecting', tone: 'bg-gold-light text-gold-dark' },
-  completed: { label: 'Completed', tone: 'bg-teal-light text-teal' },
-  damage_claimed: { label: 'Damage claim', tone: 'bg-coral-light text-coral' },
-  disputed: { label: 'Disputed', tone: 'bg-coral text-white' },
-  overdue: { label: 'Overdue', tone: 'bg-coral text-white' },
-  cancelled: { label: 'Cancelled', tone: 'bg-warm text-ink-3' },
+  pending_payment: { label: 'Pending payment', tone: 'bg-cui-panel text-cui-body' },
+  confirmed: { label: 'Confirmed', tone: 'bg-cui-warn/10 text-cui-warn' },
+  collected: { label: 'In use', tone: 'bg-cui-ok/10 text-cui-ok' },
+  returned: { label: 'Returned', tone: 'bg-cui-panel text-cui-body' },
+  inspecting: { label: 'Inspecting', tone: 'bg-cui-warn/10 text-cui-warn' },
+  completed: { label: 'Completed', tone: 'bg-cui-ok/10 text-cui-ok' },
+  damage_claimed: { label: 'Damage claim', tone: 'bg-cui-err/10 text-cui-err' },
+  disputed: { label: 'Disputed', tone: 'bg-cui-err/10 text-cui-err' },
+  overdue: { label: 'Overdue', tone: 'bg-cui-err text-white' },
+  cancelled: { label: 'Cancelled', tone: 'bg-cui-panel text-cui-mute' },
 };
 </script>
 
 <template>
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-5 py-3 flex items-center">
     <BackButton fallback="/client" />
-    <h1 class="flex-1 text-center text-base font-bold text-ink-1">My rentals</h1>
+    <h1 class="flex-1 text-center text-base font-bold text-cui-ink">My rentals</h1>
     <RouterLink
       to="/rentals"
-      class="w-9 h-9 grid place-items-center text-navy-1"
+      class="w-9 h-9 grid place-items-center text-cui-ink"
       aria-label="Browse rentals"
     >
       <svg
@@ -70,8 +73,10 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string }> = {
     <button
       type="button"
       :class="[
-        'flex-1 py-2 rounded-btn text-xs font-bold transition-colors border-[1.5px]',
-        tab === 'active' ? 'bg-navy-1 text-white border-navy-1' : 'bg-white text-ink-2 border-line',
+        'flex-1 py-2 rounded-btn text-xs font-bold transition-colors border',
+        tab === 'active'
+          ? 'bg-cui-accent text-white border-cui-accent'
+          : 'bg-white text-cui-body border-cui-line',
       ]"
       @click="tab = 'active'"
     >
@@ -80,10 +85,10 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string }> = {
     <button
       type="button"
       :class="[
-        'flex-1 py-2 rounded-btn text-xs font-bold transition-colors border-[1.5px]',
+        'flex-1 py-2 rounded-btn text-xs font-bold transition-colors border',
         tab === 'history'
-          ? 'bg-navy-1 text-white border-navy-1'
-          : 'bg-white text-ink-2 border-line',
+          ? 'bg-cui-accent text-white border-cui-accent'
+          : 'bg-white text-cui-body border-cui-line',
       ]"
       @click="tab = 'history'"
     >
@@ -106,10 +111,10 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string }> = {
       <li
         v-for="r in visible"
         :key="r.id"
-        class="px-5 py-3.5 flex items-center gap-3 cursor-pointer hover:bg-warm/40 transition-colors"
+        class="px-5 py-3.5 flex items-center gap-3 cursor-pointer hover:bg-cui-panel transition-colors"
         @click="router.push(`/client/rentals/${r.id}`)"
       >
-        <div class="w-14 h-14 rounded-lg overflow-hidden bg-warm shrink-0 relative">
+        <div class="w-14 h-14 rounded-lg overflow-hidden bg-cui-panel shrink-0 relative">
           <img
             v-if="r.itemSnapshot.imageUrl"
             :src="r.itemSnapshot.imageUrl"
@@ -122,24 +127,24 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string }> = {
           />
         </div>
         <div class="flex-1 min-w-0">
-          <div class="text-sm font-bold text-ink-1 truncate">{{ r.itemSnapshot.name }}</div>
-          <div class="text-[11px] text-ink-3 mt-0.5">
+          <div class="text-sm font-bold text-cui-ink truncate">{{ r.itemSnapshot.name }}</div>
+          <div class="text-xs text-cui-mute mt-0.5">
             {{ r.startDate }} → {{ r.endDate }} · {{ daysBetween(r.startDate, r.endDate) }} day{{
               daysBetween(r.startDate, r.endDate) === 1 ? '' : 's'
             }}
           </div>
-          <div class="text-[10px] text-ink-3 mt-0.5">Booked {{ formatTimeAgo(r.createdAt) }}</div>
+          <div class="text-xs text-cui-mute mt-0.5">Booked {{ formatTimeAgo(r.createdAt) }}</div>
         </div>
         <div class="flex flex-col items-end gap-1 shrink-0">
           <span
             :class="[
-              'text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider',
+              'text-[10px] leading-4 font-medium px-2 py-0.5 rounded-md tracking-wide',
               statusMeta[r.status].tone,
             ]"
           >
             {{ statusMeta[r.status].label.toUpperCase() }}
           </span>
-          <span class="text-[11px] font-bold text-ink-1 tabular-nums">
+          <span class="text-xs font-bold text-cui-ink tabular-nums">
             {{ formatNaira(r.total) }}
           </span>
         </div>

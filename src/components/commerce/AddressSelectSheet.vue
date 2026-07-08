@@ -96,7 +96,7 @@ function confirm(): void {
     sub="Where should this order be delivered?"
     @update:model-value="emit('update:modelValue', $event)"
   >
-    <div v-if="loading" class="text-ink-3 text-sm py-4">Loading addresses…</div>
+    <div v-if="loading" class="text-cui-mute text-sm py-4">Loading addresses…</div>
 
     <template v-else>
       <!-- Saved addresses -->
@@ -106,25 +106,25 @@ function confirm(): void {
           :key="a.id"
           type="button"
           :class="[
-            'p-3 rounded-card border-[1.5px] text-left transition-colors',
+            'p-3 rounded-card border text-left transition-colors',
             selectedId === a.id
-              ? 'border-navy-1 bg-navy-1/[0.03]'
-              : 'border-line hover:border-gold',
+              ? 'border-cui-accent bg-cui-accent/5'
+              : 'border-cui-line hover:border-cui-accent',
           ]"
           @click="selectedId = a.id"
         >
-          <div class="text-sm font-bold text-ink-1">
+          <div class="text-sm font-bold text-cui-ink">
             {{ a.label || a.recipientName || 'Address' }}
-            <span v-if="a.isDefault" class="text-[10px] font-bold text-teal ml-1">DEFAULT</span>
+            <span v-if="a.isDefault" class="text-[10px] leading-4 font-medium text-cui-accent-deep bg-cui-accent/10 px-1.5 rounded ml-1">DEFAULT</span>
           </div>
-          <div class="text-[12px] text-ink-2 mt-0.5">
+          <div class="text-xs text-cui-body mt-0.5">
             {{ a.line1 }}, {{ a.city }}, {{ a.state }}
           </div>
         </button>
 
         <button
           type="button"
-          class="text-sm font-bold text-navy-1 py-2 text-left"
+          class="text-sm font-bold text-cui-accent py-2 text-left"
           @click="adding = true"
         >
           + Add a new address

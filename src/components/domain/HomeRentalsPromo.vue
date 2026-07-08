@@ -5,11 +5,11 @@ import { RouterLink } from 'vue-router';
 <template>
   <RouterLink
     to="/rentals"
-    class="block section-gap mx-5 rounded-card overflow-hidden relative bg-gradient-to-br from-[#faf3e6] via-[#efd8b3] to-[#c89a5d]"
+    class="block section-gap mx-5 rounded-card overflow-hidden relative border border-cui-line bg-gradient-to-br from-[#F8FAFC] via-[#F8FAFC] to-[#E2E8F0]"
   >
     <div class="relative z-10 flex items-center gap-3 px-4 py-4">
       <div
-        class="w-12 h-12 rounded-[14px] bg-white/70 grid place-items-center flex-shrink-0 text-gold-dark"
+        class="w-12 h-12 rounded-[14px] bg-cui-accent/10 grid place-items-center flex-shrink-0 text-cui-accent"
       >
         <svg
           viewBox="0 0 24 24"
@@ -24,12 +24,12 @@ import { RouterLink } from 'vue-router';
         </svg>
       </div>
       <div class="flex-1 min-w-0">
-        <div class="text-[10px] font-bold text-gold-dark tracking-wider">RENTALS</div>
-        <div class="text-sm font-bold text-navy-1 mt-0.5">Wear it once, pay once</div>
-        <div class="text-[10px] text-navy-1/70 mt-0.5">Dresses, suits, jewellery · deposit refunded</div>
+        <div class="text-xs font-medium text-cui-accent-deep tracking-wider">RENTALS</div>
+        <div class="text-sm font-bold text-cui-ink mt-0.5">Wear it once, pay once</div>
+        <div class="text-xs text-cui-body mt-0.5">Dresses, suits, jewellery · deposit refunded</div>
       </div>
       <span
-        class="w-8 h-8 rounded-full bg-navy-1 text-white grid place-items-center text-base flex-shrink-0"
+        class="w-8 h-8 rounded-full bg-cui-accent text-white grid place-items-center text-base flex-shrink-0"
       >
         ›
       </span>

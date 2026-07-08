@@ -62,8 +62,8 @@ const trackStroke = computed(() =>
     <div v-if="showInfo && tier" class="min-w-0">
       <div
         :class="[
-          'text-[9.5px] font-bold tracking-wider',
-          tone === 'dark' ? 'text-white/55' : 'text-ink-3',
+          'text-[10px] leading-4 font-medium tracking-wide',
+          tone === 'dark' ? 'text-white/55' : 'text-cui-mute',
         ]"
       >
         TIER
@@ -71,27 +71,30 @@ const trackStroke = computed(() =>
       <div
         :class="[
           'text-base font-bold leading-tight',
-          tone === 'dark' ? 'text-white' : 'text-navy-1',
+          tone === 'dark' ? 'text-white' : 'text-cui-ink',
         ]"
       >
         {{ tier.label }}
       </div>
       <div
         v-if="next"
-        :class="['text-[10.5px] mt-0.5', tone === 'dark' ? 'text-white/55' : 'text-ink-3']"
+        :class="['text-[10px] leading-4 mt-0.5', tone === 'dark' ? 'text-white/55' : 'text-cui-mute']"
       >
-        {{ xpPct }}% to <span class="font-bold text-gold">{{ next.label }}</span>
+        {{ xpPct }}% to
+        <span :class="['font-bold', tone === 'dark' ? 'text-white' : 'text-cui-accent-deep']">{{
+          next.label
+        }}</span>
       </div>
       <div
         v-else
         :class="[
-          'text-[10.5px] font-bold mt-0.5',
-          tone === 'dark' ? 'text-teal-light' : 'text-teal',
+          'text-[10px] leading-4 font-bold mt-0.5',
+          tone === 'dark' ? 'text-white/90' : 'text-cui-ok',
         ]"
       >
         Max tier
       </div>
-      <div v-if="blockingGate" class="text-[10px] font-semibold text-coral mt-0.5">
+      <div v-if="blockingGate" class="text-[10px] leading-4 font-medium text-cui-warn mt-0.5">
         ⚠ {{ blockingGate }}
       </div>
     </div>
