@@ -170,7 +170,7 @@ function viewTailor() {
     <!-- Sticky header, back left, search + share right. Fades to solid white. -->
     <header
       class="sticky top-0 inset-x-0 z-30 px-5 pb-2 flex items-center justify-between gap-2 transition-colors duration-150"
-      :class="dark ? 'text-navy-1' : 'text-white'"
+      :class="dark ? 'text-cui-ink' : 'text-white'"
       :style="headerStyle"
     >
       <BackButton :tone="dark ? 'light' : 'chip'" fallback="/client" />
@@ -180,8 +180,8 @@ function viewTailor() {
           :class="[
             'w-9 h-9 rounded-full grid place-items-center transition-colors',
             dark
-              ? 'bg-warm hover:bg-gold-light text-navy-1'
-              : 'bg-white/85 backdrop-blur-md shadow-card hover:bg-white text-navy-1',
+              ? 'bg-cui-panel hover:bg-cui-line/60 text-cui-ink'
+              : 'bg-white/85 backdrop-blur-md shadow-card hover:bg-white text-cui-ink',
           ]"
           aria-label="Search"
         >
@@ -207,8 +207,8 @@ function viewTailor() {
             :aria-label="bookmarked ? 'Remove from wishlist' : 'Save to wishlist'"
             @click="toggleBookmark"
           >
-            <IconHeartFilled v-if="bookmarked" :size="18" class="text-coral" />
-            <IconHeart v-else :size="18" class="text-navy-1" />
+            <IconHeartFilled v-if="bookmarked" :size="18" class="text-cui-accent" />
+            <IconHeart v-else :size="18" class="text-cui-ink" />
           </button>
         </template>
       </ProductCarousel>
@@ -218,70 +218,70 @@ function viewTailor() {
     <section class="px-5 pt-5 pb-4 bg-white">
       <span
         v-if="design.isPremium"
-        class="inline-flex items-center gap-1 text-[9px] font-bold tracking-wider bg-gold/15 text-gold-dark px-2 py-0.5 rounded-md mb-2"
+        class="inline-flex items-center gap-1 text-[10px] leading-4 font-medium tracking-wide bg-cui-accent/10 text-cui-accent-deep px-2 py-0.5 rounded-md mb-2"
       >
-        <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-gold-dark fill-none" stroke-width="2">
+        <svg viewBox="0 0 24 24" class="w-3 h-3 stroke-cui-accent-deep fill-none" stroke-width="2">
           <rect x="3" y="11" width="18" height="11" rx="2" />
           <path d="M7 11V7a5 5 0 0110 0v4" />
         </svg>
         PLUS PREMIUM
       </span>
-      <h2 class="text-[15px] font-medium text-ink-1 leading-snug">
+      <h2 class="text-[15px] font-medium text-cui-ink leading-snug">
         {{ design.title }}
       </h2>
-      <div class="mt-1.5 text-[11px] text-ink-3 flex items-center gap-1.5">
+      <div class="mt-1.5 text-xs text-cui-mute flex items-center gap-1.5">
         <button
           type="button"
-          class="inline-flex items-center gap-1 font-bold text-navy-4 hover:text-navy-1 tabular-nums"
+          class="inline-flex items-center gap-1 font-semibold text-cui-accent hover:text-cui-accent-deep tabular-nums"
           @click="copyId"
         >
           {{ design.fashionId }}
-          <IconCopy :size="11" class="text-navy-4" />
+          <IconCopy :size="11" class="text-cui-accent" />
         </button>
-        <span v-if="design.soldCount" class="text-ink-3">
-          · <span class="font-bold text-ink-1">{{ design.soldCount }}</span> sold
+        <span v-if="design.soldCount" class="text-cui-mute">
+          · <span class="font-bold text-cui-ink">{{ design.soldCount }}</span> sold
         </span>
       </div>
       <div class="mt-3 flex items-baseline gap-1.5">
-        <span class="text-xl font-bold text-navy-1 tabular-nums">
+        <span class="text-xl font-bold text-cui-ink tabular-nums">
           {{ isPremium ? ', , ' : formatNaira(design.price) }}
         </span>
-        <span class="text-[11px] text-ink-3">starting price</span>
+        <span class="text-xs text-cui-mute">starting price</span>
       </div>
     </section>
 
     <!-- Variants -->
-    <section v-if="design.variants?.length" class="px-5 py-3 border-t border-line bg-white">
+    <section v-if="design.variants?.length" class="px-5 py-3 border-t border-cui-line bg-white">
       <VariantPicker v-model="selectedVariant" :variants="design.variants" label="Color" />
     </section>
 
     <!-- Tailor card -->
-    <section v-if="tailor" class="px-5 py-4 border-t border-line bg-white">
+    <section v-if="tailor" class="px-5 py-4 border-t border-cui-line bg-white">
       <button type="button" class="flex items-center gap-3 w-full text-left" @click="viewTailor">
         <AppAvatar :src="tailor.avatarUrl" :name="tailor.name" size="md" tone="navy" />
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-1.5">
-            <span class="text-sm font-bold text-ink-1 truncate">{{ tailor.name }}</span>
+            <span class="text-sm font-bold text-cui-ink truncate">{{ tailor.name }}</span>
             <span
               v-if="tailor.proSubscriber"
-              class="text-[8px] font-bold bg-gold text-navy-1 px-1.5 py-0.5 rounded-md tracking-wider"
+              class="text-xs font-medium bg-cui-accent/10 text-cui-accent-deep px-1.5 py-0.5 rounded-md tracking-wide"
               >PRO</span
             >
           </div>
-          <div class="text-[11px] text-ink-3 mt-0.5">
+          <div class="text-xs text-cui-mute mt-0.5">
             ★ {{ tailor.rating.toFixed(1) }} ({{ tailor.reviewCount }}) ·
             {{ tailor.location }}
           </div>
         </div>
-        <span class="text-lg text-ink-3">›</span>
+        <span class="text-lg text-cui-mute">›</span>
       </button>
     </section>
 
     <!-- About -->
-    <section class="px-5 py-5 border-t border-line bg-white">
-      <h3 class="text-xs font-bold text-ink-3 tracking-wider mb-2">ABOUT THIS DESIGN</h3>
-      <p class="text-sm text-ink-2 leading-relaxed">
-        Curated piece from <strong class="text-ink-1">{{ tailor?.name }}</strong
+    <section class="px-5 py-5 border-t border-cui-line bg-white">
+      <h3 class="text-xs font-medium text-cui-mute tracking-wide mb-2">ABOUT THIS DESIGN</h3>
+      <p class="text-sm text-cui-body leading-relaxed">
+        Curated piece from <strong class="text-cui-ink">{{ tailor?.name }}</strong
         >. The design is fully bespoke, you'll be measured, fabric selected, and the cut adjusted to
         your body. Use this as a starting point or send the Fashion ID directly to any tailor.
       </p>
@@ -315,24 +315,24 @@ function viewTailor() {
   <template v-else>
     <TopBar title="Design" back-fallback="/client" />
     <section class="min-h-[55vh] flex flex-col items-center justify-center text-center px-8 py-10">
-      <span class="w-16 h-16 rounded-full bg-gold-light grid place-items-center mb-5">
-        <svg viewBox="0 0 24 24" class="w-8 h-8 fill-gold-dark" aria-hidden="true">
+      <span class="w-16 h-16 rounded-full bg-cui-accent/10 grid place-items-center mb-5">
+        <svg viewBox="0 0 24 24" class="w-8 h-8 fill-cui-accent" aria-hidden="true">
           <polygon points="12 2 15 9 22 10 17 15 18 22 12 19 6 22 7 15 2 10 9 9 12 2" />
         </svg>
       </span>
-      <h1 class="font-display text-xl font-bold text-ink-1">Premium design</h1>
-      <p class="text-sm text-ink-3 mt-2 max-w-xs leading-relaxed">
+      <h1 class="font-display text-xl font-bold text-cui-ink">Premium design</h1>
+      <p class="text-sm text-cui-mute mt-2 max-w-xs leading-relaxed">
         This design lives behind Itta Plus. Subscribe to unlock the gallery
         and place a sew request with the tailor.
       </p>
       <div class="mt-6 grid gap-2 w-full max-w-xs">
         <RouterLink
           to="/settings/subscription"
-          class="bg-gold text-navy-1 text-sm font-bold py-2.5 rounded-btn hover:bg-gold/90 transition-colors"
+          class="bg-cui-accent text-white text-sm font-bold py-2.5 rounded-btn hover:bg-cui-accent-deep transition-colors"
         >
           Try Itta Plus
         </RouterLink>
-        <RouterLink to="/client" class="text-[11px] text-ink-3 font-bold py-2 hover:text-navy-1">
+        <RouterLink to="/client" class="text-xs text-cui-mute font-semibold py-2 hover:text-cui-ink">
           Back to home
         </RouterLink>
       </div>

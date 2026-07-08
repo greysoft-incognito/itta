@@ -77,7 +77,7 @@ function viewTailor() {
   <template v-else-if="catalog">
     <!-- Hero header -->
     <section
-      class="relative px-5 pb-5 overflow-hidden bg-warm"
+      class="relative px-5 pb-5 overflow-hidden bg-cui-panel"
       style="padding-top: max(0.875rem, env(safe-area-inset-top))"
     >
       <img
@@ -88,10 +88,10 @@ function viewTailor() {
       <div
         class="absolute inset-0 mix-blend-multiply opacity-60"
         :style="{
-          background: catalog.previewSwatches[0] || 'linear-gradient(160deg,#0D1B2A,#1B2D45)',
+          background: catalog.previewSwatches[0] || 'linear-gradient(160deg,#0f172a,#3730a3)',
         }"
       />
-      <div class="absolute inset-0 bg-navy-1/40" />
+      <div class="absolute inset-0 bg-cui-ink/40" />
       <div class="relative z-10 flex items-center justify-between mb-5">
         <BackButton :fallback="tailor ? `/tailors/${tailor.id}` : '/client'" tone="dark" />
         <AppBadge :tone="isPremium ? 'gold' : 'teal'" filled>
@@ -110,38 +110,38 @@ function viewTailor() {
     <button
       v-if="tailor"
       type="button"
-      class="w-full px-5 py-3.5 flex items-center gap-3 border-b border-line hover:bg-warm transition-colors"
+      class="w-full px-5 py-3.5 flex items-center gap-3 border-b border-cui-line hover:bg-cui-panel transition-colors"
       @click="viewTailor"
     >
       <AppAvatar :src="tailor.avatarUrl" :name="tailor.name" size="sm" tone="navy" />
       <div class="flex-1 text-left min-w-0">
-        <div class="text-sm font-bold text-ink-1 truncate">{{ tailor.name }}</div>
-        <div class="text-[11px] text-ink-3">
+        <div class="text-sm font-bold text-cui-ink truncate">{{ tailor.name }}</div>
+        <div class="text-xs text-cui-mute">
           ★ {{ tailor.rating.toFixed(1) }} ({{ tailor.reviewCount }})
         </div>
       </div>
-      <span class="text-lg text-ink-3">›</span>
+      <span class="text-lg text-cui-mute">›</span>
     </button>
 
     <!-- Premium gate notice -->
     <div
       v-if="isPremium"
-      class="mx-5 mt-4 mb-2 bg-gold-light border border-gold/30 rounded-card p-4"
+      class="mx-5 mt-4 mb-2 bg-cui-accent/5 border border-cui-accent/30 rounded-card p-4"
     >
       <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-[14px] bg-gold grid place-items-center flex-shrink-0">
-          <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-navy-1 fill-none" stroke-width="2">
+        <div class="w-10 h-10 rounded-[14px] bg-cui-accent grid place-items-center flex-shrink-0">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 stroke-white fill-none" stroke-width="2">
             <rect x="3" y="11" width="18" height="11" rx="2" />
             <path d="M7 11V7a5 5 0 0110 0v4" />
           </svg>
         </div>
         <div class="flex-1">
-          <div class="text-sm font-bold text-navy-1">Premium catalog</div>
-          <div class="text-[12px] text-gold-dark mt-0.5 leading-relaxed">
+          <div class="text-sm font-bold text-cui-ink">Premium catalog</div>
+          <div class="text-xs text-cui-body mt-0.5 leading-relaxed">
             Designs in this catalog are gated behind <strong>Itta Plus</strong>. Subscribe to unlock
             full design previews and pricing.
           </div>
-          <button type="button" class="mt-2.5 text-[12px] font-bold text-navy-1 underline">
+          <button type="button" class="mt-2.5 text-xs font-bold text-cui-accent underline">
             Learn about Itta Plus →
           </button>
         </div>
@@ -150,7 +150,7 @@ function viewTailor() {
 
     <!-- Designs grid -->
     <section class="px-5 pt-3 pb-8 bg-white">
-      <div v-if="!designs.length" class="text-center text-ink-3 text-sm py-10">
+      <div v-if="!designs.length" class="text-center text-cui-mute text-sm py-10">
         No designs in this catalog yet.
       </div>
       <div class="grid grid-cols-2 gap-3">
