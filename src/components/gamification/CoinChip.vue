@@ -33,10 +33,10 @@ watch(
     :class="[
       'inline-flex items-center gap-1.5 rounded-full font-bold leading-none',
       'border transition-colors will-change-transform',
-      size === 'sm' ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1.5 text-sm',
+      size === 'sm' ? 'px-2 py-1 text-xs' : 'px-2.5 py-1.5 text-sm',
       tone === 'dark'
         ? 'bg-white/10 text-gold border-white/15'
-        : 'bg-gold/15 text-navy-1 border-gold/40',
+        : 'bg-gold/15 text-cui-ink border-gold/40',
       pulsing && 'coin-pulse-on',
     ]"
   >

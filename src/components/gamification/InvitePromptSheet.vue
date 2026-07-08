@@ -28,7 +28,7 @@ function openInvite() {
 <template>
   <Teleport to="body">
     <div
-      class="fixed inset-0 z-[85] bg-navy-1/70 backdrop-blur-sm grid place-items-center px-6 invite-veil"
+      class="fixed inset-0 z-[85] bg-cui-ink/70 backdrop-blur-sm grid place-items-center px-6 invite-veil"
       @click.self="close"
     >
       <div class="w-full max-w-xs flex flex-col items-center invite-card">
@@ -38,22 +38,22 @@ function openInvite() {
         >
           <!-- Hero illustration: stacked gift / sparkle motif on a soft halo -->
           <div class="relative mx-auto w-32 h-32 mb-5">
-            <div class="absolute inset-0 rounded-full bg-gold-light" />
+            <div class="absolute inset-0 rounded-full bg-cui-accent/10" />
             <div
               class="absolute inset-3 rounded-full"
-              style="background: radial-gradient(circle, rgba(201, 168, 76, 0.35), transparent 65%)"
+              style="background: radial-gradient(circle, rgba(79, 70, 229, 0.3), transparent 65%)"
             />
-            <div class="absolute inset-0 grid place-items-center text-gold-dark">
+            <div class="absolute inset-0 grid place-items-center text-cui-accent">
               <Icon name="bow" :size="64" />
             </div>
-            <Icon name="sparkle" :size="24" class="absolute top-1 right-3 text-gold" />
-            <Icon name="sparkle" :size="20" class="absolute bottom-2 left-2 text-gold" />
+            <Icon name="sparkle" :size="24" class="absolute top-1 right-3 text-cui-accent" />
+            <Icon name="sparkle" :size="20" class="absolute bottom-2 left-2 text-cui-accent" />
           </div>
 
-          <h2 class="font-display text-2xl font-bold text-ink-1 leading-tight">
+          <h2 class="font-display text-2xl font-bold text-cui-ink leading-tight">
             {{ prompt.title || 'Earn coins together' }}
           </h2>
-          <p class="text-sm text-ink-2 mt-3 leading-relaxed">
+          <p class="text-sm text-cui-body mt-3 leading-relaxed">
             {{
               prompt.body ||
               'Share your Fashion ID. You both earn coins when they place their first order.'
@@ -64,13 +64,13 @@ function openInvite() {
           <div
             class="mt-5 inline-flex items-center gap-2 bg-gradient-to-r from-gold to-gold-dark rounded-full px-4 py-2 shadow-card"
           >
-            <Icon name="coin" :size="18" class="text-navy-1" />
-            <span class="text-sm font-bold text-navy-1">+250 coins each</span>
+            <Icon name="coin" :size="18" class="text-cui-ink" />
+            <span class="text-sm font-bold text-cui-ink">+250 coins each</span>
           </div>
 
           <button
             type="button"
-            class="mt-6 w-full bg-navy-1 text-white rounded-full py-3 text-sm font-bold transition-transform active:scale-[0.99]"
+            class="mt-6 w-full bg-cui-accent text-white rounded-full py-3 text-sm font-bold transition-transform active:scale-[0.99] hover:bg-cui-accent-deep"
             @click="openInvite"
           >
             {{ prompt.ctaLabel ?? 'Claim now' }}

@@ -28,10 +28,11 @@ function close() {
   <Teleport to="body">
     <div class="fixed left-0 right-0 bottom-[96px] z-[78] px-4 pointer-events-none nudge-slide">
       <div
-        class="max-w-[420px] mx-auto bg-navy-1 text-white rounded-card px-3.5 py-2.5 flex items-center gap-2.5 shadow-lift pointer-events-auto cursor-pointer hover:bg-navy-2 transition-colors"
+        class="max-w-[420px] mx-auto bg-cui-ink text-white rounded-card px-3.5 py-2.5 flex items-center gap-2.5 shadow-lift pointer-events-auto cursor-pointer hover:bg-cui-ink/90 transition-colors"
         @click="open"
       >
-        <span class="w-8 h-8 rounded-full bg-gold grid place-items-center flex-shrink-0 text-navy-1">
+        <!-- Coin ring keeps the gamification gold identity. -->
+        <span class="w-8 h-8 rounded-full bg-gold grid place-items-center flex-shrink-0 text-cui-ink">
           <Icon name="coin" :size="16" />
         </span>
         <div class="flex-1 min-w-0">
@@ -40,7 +41,7 @@ function close() {
           </div>
           <div class="text-[10px] text-white/60 mt-0.5">{{ prompt.body ?? 'Tap to claim' }}</div>
         </div>
-        <span class="text-[10px] font-bold text-gold tracking-wider">CLAIM ›</span>
+        <span class="text-[10px] leading-4 font-medium text-gold tracking-wide">CLAIM ›</span>
         <button
           type="button"
           class="text-white/40 hover:text-white p-1"

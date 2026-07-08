@@ -148,8 +148,11 @@
   overflow: hidden;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  background: linear-gradient(135deg, #0d1b2a 0%, #1b2d45 50%, #2e4057 100%);
-  box-shadow: 0 8px 24px -10px rgba(11, 27, 58, 0.45);
+  /* Ink → indigo base so the gamification banner sits in the same dark
+     family as the app's heroes; the gold sweep/dots on top stay — that
+     gold is the gamification identity (coins/rewards), not decoration. */
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+  box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.45);
 }
 
 /* Continuous gold light sweep across the banner. */

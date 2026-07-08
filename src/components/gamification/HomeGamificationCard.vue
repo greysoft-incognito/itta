@@ -65,20 +65,20 @@ const xpPct = computed(() => game.tierProgressInfo?.xpPct ?? 100);
     v-if="moment && game.tierDef"
     to="/rewards"
     :class="[
-      'block rounded-card border transition-colors hover:border-gold',
+      'block rounded-card border transition-colors hover:border-cui-accent',
       tone === 'dark'
         ? 'bg-white/[0.08] border-white/15 text-white hover:bg-white/[0.12]'
-        : 'bg-white border-line shadow-card',
+        : 'bg-white border-cui-line shadow-card',
     ]"
   >
     <div class="p-4 flex items-center gap-3">
       <TierBadge :tier="game.tierDef" size="sm" />
       <div class="flex-1 min-w-0">
-        <div :class="['text-sm font-bold truncate', tone === 'dark' ? 'text-white' : 'text-ink-1']">
+        <div :class="['text-sm font-bold truncate', tone === 'dark' ? 'text-white' : 'text-cui-ink']">
           {{ moment.title }}
         </div>
         <div
-          :class="['text-[11px] mt-0.5 truncate', tone === 'dark' ? 'text-white/60' : 'text-ink-3']"
+          :class="['text-xs mt-0.5 truncate', tone === 'dark' ? 'text-white/60' : 'text-cui-mute']"
         >
           {{ moment.body }}
         </div>
@@ -89,18 +89,18 @@ const xpPct = computed(() => game.tierProgressInfo?.xpPct ?? 100);
       v-if="moment.kind === 'tier-progress'"
       :class="[
         'h-1 mx-4 mb-3 rounded-full overflow-hidden',
-        tone === 'dark' ? 'bg-white/15' : 'bg-warm',
+        tone === 'dark' ? 'bg-white/15' : 'bg-cui-panel',
       ]"
     >
       <div
-        class="h-full bg-gold transition-[width] duration-500 ease-out"
+        :class="['h-full transition-[width] duration-500 ease-out', tone === 'dark' ? 'bg-white' : 'bg-cui-accent']"
         :style="{ width: `${xpPct}%` }"
       />
     </div>
     <div
       v-else-if="moment.kind === 'claim'"
-      class="px-4 pb-3 text-[10px] font-bold tracking-wider"
-      :class="tone === 'dark' ? 'text-gold' : 'text-gold-dark'"
+      class="px-4 pb-3 text-[10px] leading-4 font-medium tracking-wide"
+      :class="tone === 'dark' ? 'text-white/80' : 'text-cui-accent-deep'"
     >
       CLAIM ›
     </div>
