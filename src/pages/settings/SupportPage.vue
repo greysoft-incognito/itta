@@ -16,10 +16,10 @@ const KINDS: { value: Exclude<SupportTicketKind, 'rating'>; label: string }[] = 
 ];
 
 const STATUS_TONE: Record<SupportTicketStatus, string> = {
-  open: 'bg-warm text-ink-2',
-  'in-progress': 'bg-gold/20 text-gold-dark',
-  resolved: 'bg-teal/15 text-teal',
-  closed: 'bg-line text-ink-3',
+  open: 'bg-cui-panel text-cui-body',
+  'in-progress': 'bg-cui-warn/10 text-cui-warn',
+  resolved: 'bg-cui-ok/15 text-cui-ok',
+  closed: 'bg-cui-line text-cui-mute',
 };
 
 // The user's past tickets, newest first.
@@ -81,16 +81,16 @@ function summary(t: SupportTicket): string {
 
 <template>
   <section
-    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-cui-line px-5 pt-3.5 pb-3 flex items-center justify-between"
   >
     <BackButton fallback="/settings/about" />
-    <h1 class="text-base font-bold text-ink-1">Contact support</h1>
+    <h1 class="text-base font-bold text-cui-ink">Contact support</h1>
     <span class="w-9 h-9" />
   </section>
 
   <!-- New message form -->
   <section class="px-5 py-4 bg-white">
-    <p class="text-[13px] text-ink-3 mb-3">
+    <p class="text-[13px] text-cui-mute mb-3">
       Tell us what's going on — we usually reply within a day.
     </p>
 
@@ -102,8 +102,8 @@ function summary(t: SupportTicket): string {
         :class="[
           'flex-1 py-2 rounded-card text-xs font-bold transition-colors border',
           form.kind === k.value
-            ? 'bg-navy-1 text-white border-navy-1'
-            : 'bg-white text-ink-2 border-line',
+            ? 'bg-cui-accent text-white border-cui-accent'
+            : 'bg-white text-cui-body border-cui-line',
         ]"
         @click="form.kind = k.value"
       >
@@ -116,22 +116,22 @@ function summary(t: SupportTicket): string {
       type="text"
       maxlength="200"
       placeholder="Subject (optional)"
-      class="w-full bg-white border border-line rounded-card px-3.5 py-2.5 text-sm mb-2.5 focus:outline-none focus:border-gold"
+      class="w-full bg-white border border-cui-line rounded-card px-3.5 py-2.5 text-sm mb-2.5 focus:outline-none focus:border-cui-accent"
     />
     <textarea
       v-model="form.message"
       rows="4"
       maxlength="5000"
       placeholder="Describe your question or issue…"
-      class="w-full bg-white border border-line rounded-card px-3.5 py-2.5 text-sm resize-none focus:outline-none focus:border-gold"
+      class="w-full bg-white border border-cui-line rounded-card px-3.5 py-2.5 text-sm resize-none focus:outline-none focus:border-cui-accent"
     />
 
-    <p v-if="error" class="text-xs text-coral mt-2">{{ error.message }}</p>
+    <p v-if="error" class="text-xs text-cui-err mt-2">{{ error.message }}</p>
 
     <button
       type="button"
       :disabled="!canSubmit"
-      class="w-full mt-3 py-3 rounded-card bg-gold text-navy-1 text-sm font-bold disabled:opacity-50 transition-opacity"
+      class="w-full mt-3 py-3 rounded-card bg-cui-accent text-white text-sm font-bold hover:bg-cui-accent-deep disabled:opacity-50 transition-opacity"
       @click="submit"
     >
       {{ submitting ? 'Sending…' : 'Send message' }}
@@ -139,13 +139,13 @@ function summary(t: SupportTicket): string {
   </section>
 
   <!-- Past tickets -->
-  <div class="px-5 pt-2 pb-2 text-[10px] font-bold text-ink-3 tracking-wider">YOUR MESSAGES</div>
+  <div class="px-5 pt-2 pb-2 text-[10px] font-bold text-cui-mute tracking-wider">YOUR MESSAGES</div>
   <section class="px-5 pb-10 bg-white">
     <ul v-if="loading && !tickets.length" class="grid gap-2.5">
       <li
         v-for="i in 3"
         :key="`sk-${i}`"
-        class="bg-white border border-line rounded-card p-3.5"
+        class="bg-white border border-cui-line rounded-card p-3.5"
       >
         <div class="flex items-center justify-between gap-2 mb-1">
           <AppSkeleton w="w-16" h="h-3" />
@@ -155,13 +155,13 @@ function summary(t: SupportTicket): string {
         <AppSkeleton w="w-1/2" h="h-3" class="mt-1.5" />
       </li>
     </ul>
-    <div v-else-if="!tickets.length" class="text-center text-ink-3 text-sm py-8">
+    <div v-else-if="!tickets.length" class="text-center text-cui-mute text-sm py-8">
       No messages yet.
     </div>
     <ul v-else class="grid gap-2.5">
-      <li v-for="t in tickets" :key="t.id" class="bg-white border border-line rounded-card p-3.5">
+      <li v-for="t in tickets" :key="t.id" class="bg-white border border-cui-line rounded-card p-3.5">
         <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-ink-3">{{
+          <span class="text-[10px] font-bold uppercase tracking-wider text-cui-mute">{{
             t.kind
           }}</span>
           <span
@@ -173,18 +173,18 @@ function summary(t: SupportTicket): string {
             {{ t.status.replace('-', ' ') }}
           </span>
         </div>
-        <p class="text-sm font-semibold text-ink-1">{{ summary(t) }}</p>
+        <p class="text-sm font-semibold text-cui-ink">{{ summary(t) }}</p>
         <p
           v-if="t.subject && t.kind !== 'rating'"
-          class="text-[13px] text-ink-2 mt-0.5 line-clamp-2"
+          class="text-[13px] text-cui-body mt-0.5 line-clamp-2"
         >
           {{ t.message }}
         </p>
-        <div v-if="t.response" class="mt-2.5 pl-3 border-l-2 border-gold">
-          <div class="text-[10px] font-bold text-gold-dark tracking-wider mb-0.5">
+        <div v-if="t.response" class="mt-2.5 pl-3 border-l-2 border-cui-accent">
+          <div class="text-xs font-medium text-cui-accent-deep tracking-wide mb-0.5">
             SUPPORT REPLIED
           </div>
-          <p class="text-[12px] text-ink-2 leading-relaxed">{{ t.response }}</p>
+          <p class="text-[12px] text-cui-body leading-relaxed">{{ t.response }}</p>
         </div>
       </li>
     </ul>
@@ -193,7 +193,7 @@ function summary(t: SupportTicket): string {
       v-if="tickets.length && !isLastPage"
       type="button"
       :disabled="fetching"
-      class="w-full mt-3 py-2.5 text-xs font-bold text-ink-3"
+      class="w-full mt-3 py-2.5 text-xs font-bold text-cui-mute"
       @click="page += 1"
     >
       {{ fetching ? 'Loading…' : 'Load more' }}

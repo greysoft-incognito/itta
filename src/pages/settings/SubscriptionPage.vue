@@ -84,7 +84,7 @@ function subscribe(): void {
     gradient="linear-gradient(160deg, #0D1B2A, #1B2D45)"
   >
     <div
-      class="inline-flex items-center gap-1.5 bg-gold/15 border border-gold/30 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider text-gold mb-3"
+      class="inline-flex items-center gap-1.5 bg-cui-accent/10 border border-cui-accent/30 px-2.5 py-1 rounded-md text-[10px] leading-4 font-medium tracking-wide text-cui-accent-deep mb-3"
     >
       <Icon name="bolt" :size="11" class="inline-block align-text-bottom" />
       FOR {{ audience.toUpperCase() }}
@@ -99,7 +99,7 @@ function subscribe(): void {
       }}.
     </p>
     <div class="mt-5 flex items-baseline gap-1.5">
-      <span class="font-display text-4xl font-bold text-gold">{{
+      <span class="font-display text-4xl font-bold text-cui-accent">{{
         formatNaira(monthlyPrice)
       }}</span>
       <span class="text-sm text-white/60">/{{ plan?.interval ?? 'month' }}</span>
@@ -117,17 +117,17 @@ function subscribe(): void {
   </HeroShell>
 
   <!-- Features, edge-to-edge list, hairline separators. -->
-  <section v-if="loading && !plan" class="px-5 py-8 text-sm text-ink-3">Loading plan…</section>
-  <section v-else class="bg-white border-y border-line/50 mt-4">
+  <section v-if="loading && !plan" class="px-5 py-8 text-sm text-cui-mute">Loading plan…</section>
+  <section v-else class="bg-white border-y border-cui-line mt-4">
     <article
       v-for="(f, i) in features"
       :key="f.id"
-      :class="['px-5 py-4 flex gap-3', i > 0 && 'border-t border-line/50']"
+      :class="['px-5 py-4 flex gap-3', i > 0 && 'border-t border-cui-line']"
     >
-      <span class="text-xl flex-shrink-0 text-gold">✦</span>
+      <span class="text-xl flex-shrink-0 text-cui-accent">✦</span>
       <div class="flex-1 min-w-0">
-        <div class="text-sm font-bold text-ink-1">{{ f.label }}</div>
-        <p v-if="f.description" class="text-[12px] text-ink-2 leading-relaxed mt-0.5">
+        <div class="text-sm font-bold text-cui-ink">{{ f.label }}</div>
+        <p v-if="f.description" class="text-[12px] text-cui-body leading-relaxed mt-0.5">
           {{ f.description }}
         </p>
       </div>
@@ -140,7 +140,7 @@ function subscribe(): void {
     <AppButton v-else variant="gold" :disabled="starting || !plan" @click="subscribe">
       <svg
         viewBox="0 0 24 24"
-        class="w-4 h-4 stroke-navy-1 fill-none"
+        class="w-4 h-4 stroke-current fill-none"
         stroke-width="2.5"
         stroke-linecap="round"
       >
@@ -152,7 +152,7 @@ function subscribe(): void {
           : `Subscribe · ${formatNaira(monthlyPrice)}/${plan?.interval ?? 'month'}`
       }}
     </AppButton>
-    <p class="text-[11px] text-ink-3 text-center leading-relaxed">
+    <p class="text-[11px] text-cui-mute text-center leading-relaxed">
       Secure payment via Paystack. {{ formatNaira(monthlyPrice) }} billed each
       {{ plan?.interval ?? 'month' }}; cancel anytime.
     </p>

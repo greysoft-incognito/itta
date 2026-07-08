@@ -72,8 +72,8 @@ async function save() {
   <TopBar :title="`Become a ${otherRoleLabel}`" back-fallback="/settings/accounts" />
 
   <section class="px-5 pt-4 pb-2 bg-white">
-    <h2 class="font-display text-xl text-ink-1">Set up your {{ otherRoleLabel }} identity</h2>
-    <p class="text-[12px] text-ink-2 mt-1 leading-relaxed">
+    <h2 class="font-display text-xl text-cui-ink">Set up your {{ otherRoleLabel }} identity</h2>
+    <p class="text-[12px] text-cui-body mt-1 leading-relaxed">
       <template v-if="role === 'tailor'">
         Your Tailor profile sits next to your other accounts. Clients see this name when they find
         your work, not the display name on your other accounts.
@@ -108,7 +108,7 @@ async function save() {
   </section>
 
   <section
-    class="px-5 mt-2 py-3 bg-warm/40 border-y border-line/50 text-[11px] text-ink-2 leading-relaxed"
+    class="px-5 mt-2 py-3 bg-cui-panel border-y border-cui-line text-[11px] text-cui-body leading-relaxed"
   >
     Identity data (legal name, NIN, phone, KYC tier) is shared from your existing account. You'll be
     prompted to verify if a feature needs it.

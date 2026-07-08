@@ -155,7 +155,7 @@ const startingPriceHint = computed(() => {
     <template #action>
       <button
         type="button"
-        class="text-xs font-bold text-gold disabled:opacity-40 disabled:cursor-not-allowed"
+        class="text-xs font-bold text-cui-accent disabled:opacity-40 disabled:cursor-not-allowed"
         :disabled="!dirty || saving"
         @click="save"
       >
@@ -167,7 +167,7 @@ const startingPriceHint = computed(() => {
   <section v-if="auth.user" class="px-5 py-5 grid gap-4 bg-white">
     <!-- Avatar -->
     <div>
-      <span class="block text-xs font-bold text-ink-2 mb-1.5">Avatar</span>
+      <span class="block text-xs font-bold text-cui-body mb-1.5">Avatar</span>
       <PhotoUploader
         v-model="avatarImages"
         :max="1"
@@ -196,7 +196,7 @@ const startingPriceHint = computed(() => {
     <!-- Client-only: gender + content preference -->
     <template v-if="isClient">
       <div>
-        <span class="block text-xs font-bold text-ink-2 mb-1.5">Gender</span>
+        <span class="block text-xs font-bold text-cui-body mb-1.5">Gender</span>
         <div class="grid grid-cols-3 gap-2">
           <button
             v-for="opt in ['female', 'male', 'other'] as Gender[]"
@@ -205,8 +205,8 @@ const startingPriceHint = computed(() => {
             :class="[
               'py-2.5 rounded-btn border text-xs font-bold capitalize transition-colors',
               gender === opt
-                ? 'border-navy-1 bg-navy-1/[0.04] text-navy-1'
-                : 'border-line/50 text-ink-2 hover:bg-warm/40',
+                ? 'border-cui-accent bg-cui-accent/5 text-cui-accent'
+                : 'border-cui-line text-cui-body hover:bg-cui-panel',
             ]"
             @click="
               gender = opt;
@@ -222,12 +222,12 @@ const startingPriceHint = computed(() => {
         <label
           :class="[
             'flex items-center gap-3 rounded-card border bg-white px-4 py-3',
-            showAllToggleDisabled ? 'border-line/50 opacity-70' : 'border-line cursor-pointer',
+            showAllToggleDisabled ? 'border-cui-line opacity-70' : 'border-cui-line cursor-pointer',
           ]"
         >
           <div class="flex-1 min-w-0">
-            <span class="block text-sm font-bold text-ink-1">Show all genders</span>
-            <span class="block text-[11px] text-ink-3 mt-0.5 leading-relaxed">
+            <span class="block text-sm font-bold text-cui-ink">Show all genders</span>
+            <span class="block text-[11px] text-cui-mute mt-0.5 leading-relaxed">
               <template v-if="showAllToggleDisabled">
                 Set your gender above to filter discovery to it. Unisex content always shows.
               </template>
@@ -249,7 +249,7 @@ const startingPriceHint = computed(() => {
             @change="showAllGenders = ($event.target as HTMLInputElement).checked"
           />
           <span
-            class="w-10 h-6 rounded-full bg-line peer-checked:bg-gold transition-colors relative shrink-0"
+            class="w-10 h-6 rounded-full bg-cui-line peer-checked:bg-cui-accent transition-colors relative shrink-0"
           >
             <span
               class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform"
@@ -263,7 +263,7 @@ const startingPriceHint = computed(() => {
     <!-- Tailor-only fields -->
     <template v-if="isTailor">
       <div>
-        <span class="block text-xs font-bold text-ink-2 mb-1.5">I am a…</span>
+        <span class="block text-xs font-bold text-cui-body mb-1.5">I am a…</span>
         <div class="flex flex-wrap gap-2">
           <button
             v-for="t in tailorTypes"
@@ -272,8 +272,8 @@ const startingPriceHint = computed(() => {
             :class="[
               'px-3.5 py-2 rounded-full text-sm font-semibold border transition-colors',
               tailorType === t.key
-                ? 'border-navy-1 bg-navy-1 text-white'
-                : 'border-line/60 text-ink-2 hover:bg-warm/40',
+                ? 'border-cui-accent bg-cui-accent text-white'
+                : 'border-cui-line text-cui-body hover:bg-cui-panel',
             ]"
             @click="
               tailorType = t.key;
@@ -286,12 +286,12 @@ const startingPriceHint = computed(() => {
       </div>
 
       <label class="block">
-        <span class="block text-xs font-bold text-ink-2 mb-1.5">Bio</span>
+        <span class="block text-xs font-bold text-cui-body mb-1.5">Bio</span>
         <textarea
           v-model="bio"
           rows="3"
           placeholder="Tell Clients what you do best"
-          class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+          class="w-full bg-white border-[1.5px] border-cui-line rounded-btn px-4 py-3 text-sm text-cui-ink placeholder:text-cui-mute focus:border-cui-accent focus:outline-none focus:ring-[3px] focus:ring-cui-accent/20"
           @input="markDirty"
         />
       </label>
@@ -319,5 +319,5 @@ const startingPriceHint = computed(() => {
     </AppButton>
   </section>
 
-  <main v-else class="min-h-[60vh] grid place-items-center text-ink-3">Not signed in.</main>
+  <main v-else class="min-h-[60vh] grid place-items-center text-cui-mute">Not signed in.</main>
 </template>

@@ -75,30 +75,30 @@ function exportData() {
 
 <template>
   <section
-    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-cui-line px-5 pt-3.5 pb-3 flex items-center justify-between"
   >
     <BackButton fallback="/settings" />
-    <h1 class="text-base font-bold text-ink-1">Privacy &amp; data</h1>
+    <h1 class="text-base font-bold text-cui-ink">Privacy &amp; data</h1>
     <span class="w-9 h-9" />
   </section>
 
-  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-ink-3 tracking-wider">
+  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-cui-mute tracking-wider">
     PROFILE VISIBILITY
   </div>
-  <section class="bg-white border-y border-line/50">
+  <section class="bg-white border-y border-cui-line">
     <button
       type="button"
-      class="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-warm/40 transition-colors"
+      class="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-cui-panel transition-colors"
       @click="setVisibility('public')"
     >
       <div>
-        <div class="text-sm font-semibold text-ink-1">Public</div>
-        <div class="text-[12px] text-ink-3">Anyone on Itta can find you</div>
+        <div class="text-sm font-semibold text-cui-ink">Public</div>
+        <div class="text-[12px] text-cui-mute">Anyone on Itta can find you</div>
       </div>
       <svg
         v-if="visibility === 'public'"
         viewBox="0 0 24 24"
-        class="w-4 h-4 stroke-teal fill-none"
+        class="w-4 h-4 stroke-cui-ok fill-none"
         stroke-width="3"
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -108,17 +108,17 @@ function exportData() {
     </button>
     <button
       type="button"
-      class="w-full flex items-center justify-between px-5 py-3.5 text-left border-t border-line/50 hover:bg-warm/40 transition-colors"
+      class="w-full flex items-center justify-between px-5 py-3.5 text-left border-t border-cui-line hover:bg-cui-panel transition-colors"
       @click="setVisibility('followers')"
     >
       <div>
-        <div class="text-sm font-semibold text-ink-1">Followers only</div>
-        <div class="text-[12px] text-ink-3">Only people you approve see your activity</div>
+        <div class="text-sm font-semibold text-cui-ink">Followers only</div>
+        <div class="text-[12px] text-cui-mute">Only people you approve see your activity</div>
       </div>
       <svg
         v-if="visibility === 'followers'"
         viewBox="0 0 24 24"
-        class="w-4 h-4 stroke-teal fill-none"
+        class="w-4 h-4 stroke-cui-ok fill-none"
         stroke-width="3"
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -128,50 +128,50 @@ function exportData() {
     </button>
   </section>
 
-  <section class="bg-white border-b border-line/50 mt-4">
-    <div class="px-5 py-4 border-t border-line/50 flex items-center justify-between">
+  <section class="bg-white border-b border-cui-line mt-4">
+    <div class="px-5 py-4 border-t border-cui-line flex items-center justify-between">
       <div class="pr-4">
-        <div class="text-sm font-bold text-ink-1">Show measurements on requests</div>
-        <div class="text-[12px] text-ink-3 mt-0.5">Only the booked tailor ever sees these</div>
+        <div class="text-sm font-bold text-cui-ink">Show measurements on requests</div>
+        <div class="text-[12px] text-cui-mute mt-0.5">Only the booked tailor ever sees these</div>
       </div>
       <AppToggle v-model="showMeasurements" />
     </div>
-    <div class="px-5 py-4 border-t border-line/50 flex items-center justify-between">
+    <div class="px-5 py-4 border-t border-cui-line flex items-center justify-between">
       <div class="pr-4">
-        <div class="text-sm font-bold text-ink-1">Allow direct messages</div>
-        <div class="text-[12px] text-ink-3 mt-0.5">From tailors you haven't booked yet</div>
+        <div class="text-sm font-bold text-cui-ink">Allow direct messages</div>
+        <div class="text-[12px] text-cui-mute mt-0.5">From tailors you haven't booked yet</div>
       </div>
       <AppToggle v-model="allowMessages" />
     </div>
   </section>
 
-  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-ink-3 tracking-wider">YOUR DATA</div>
+  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-cui-mute tracking-wider">YOUR DATA</div>
   <button
     type="button"
-    class="w-full bg-white border-y border-line/50 px-5 py-3.5 flex items-center justify-between text-left hover:bg-warm/40 transition-colors"
+    class="w-full bg-white border-y border-cui-line px-5 py-3.5 flex items-center justify-between text-left hover:bg-cui-panel transition-colors"
     @click="exportData"
   >
     <div>
-      <div class="text-sm font-semibold text-ink-1">Request data export</div>
-      <div class="text-[12px] text-ink-3">A copy of everything Itta has about you</div>
+      <div class="text-sm font-semibold text-cui-ink">Request data export</div>
+      <div class="text-[12px] text-cui-mute">A copy of everything Itta has about you</div>
     </div>
-    <span class="text-lg text-ink-3">›</span>
+    <span class="text-lg text-cui-mute">›</span>
   </button>
 
-  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-ink-3 tracking-wider">BLOCKED ACCOUNTS</div>
-  <section class="bg-white border-y border-line/50">
-    <div v-if="!blocked.length" class="px-5 py-3.5 text-[13px] text-ink-3">
+  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-cui-mute tracking-wider">BLOCKED ACCOUNTS</div>
+  <section class="bg-white border-y border-cui-line">
+    <div v-if="!blocked.length" class="px-5 py-3.5 text-[13px] text-cui-mute">
       You haven't blocked anyone.
     </div>
     <div
       v-for="(b, i) in blocked"
       :key="b.id"
-      :class="['flex items-center justify-between px-5 py-3.5', i > 0 && 'border-t border-line/50']"
+      :class="['flex items-center justify-between px-5 py-3.5', i > 0 && 'border-t border-cui-line']"
     >
-      <span class="text-sm font-semibold text-ink-1 truncate pr-3">{{ b.name }}</span>
+      <span class="text-sm font-semibold text-cui-ink truncate pr-3">{{ b.name }}</span>
       <button
         type="button"
-        class="text-xs font-bold text-teal shrink-0 tap-press"
+        class="text-xs font-bold text-cui-ok shrink-0 tap-press"
         @click="unblock(b)"
       >
         Unblock

@@ -43,30 +43,30 @@ async function pickCountry(c: string) {
 
 <template>
   <section
-    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line px-5 pt-3.5 pb-3 flex items-center justify-between"
+    class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-cui-line px-5 pt-3.5 pb-3 flex items-center justify-between"
   >
     <BackButton fallback="/settings" />
-    <h1 class="text-base font-bold text-ink-1">Region &amp; currency</h1>
+    <h1 class="text-base font-bold text-cui-ink">Region &amp; currency</h1>
     <span class="w-9 h-9" />
   </section>
 
-  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-ink-3 tracking-wider">COUNTRY</div>
-  <section class="bg-white border-y border-line/50">
+  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-cui-mute tracking-wider">COUNTRY</div>
+  <section class="bg-white border-y border-cui-line">
     <button
       v-for="(c, i) in countries"
       :key="c"
       type="button"
       :class="[
-        'w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-warm/40 transition-colors',
-        i > 0 && 'border-t border-line/50',
+        'w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-cui-panel transition-colors',
+        i > 0 && 'border-t border-cui-line',
       ]"
       @click="pickCountry(c)"
     >
-      <span class="text-sm font-semibold text-ink-1">{{ c }}</span>
+      <span class="text-sm font-semibold text-cui-ink">{{ c }}</span>
       <svg
         v-if="country === c"
         viewBox="0 0 24 24"
-        class="w-4 h-4 stroke-teal fill-none"
+        class="w-4 h-4 stroke-cui-ok fill-none"
         stroke-width="3"
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -76,37 +76,37 @@ async function pickCountry(c: string) {
     </button>
   </section>
 
-  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-ink-3 tracking-wider">CURRENCY</div>
-  <section class="bg-white border-y border-line/50 px-5 py-3.5 flex items-center justify-between">
-    <span class="text-sm font-semibold text-ink-1">Nigerian Naira (₦)</span>
-    <span class="text-[10px] font-bold text-ink-3 bg-warm px-2 py-1 rounded-md">{{
+  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-cui-mute tracking-wider">CURRENCY</div>
+  <section class="bg-white border-y border-cui-line px-5 py-3.5 flex items-center justify-between">
+    <span class="text-sm font-semibold text-cui-ink">Nigerian Naira (₦)</span>
+    <span class="text-[10px] font-bold text-cui-mute bg-cui-panel px-2 py-1 rounded-md">{{
       currency
     }}</span>
   </section>
 
   <div
-    class="px-5 pt-4 pb-2 text-[10px] font-bold text-ink-3 tracking-wider flex items-center justify-between"
+    class="px-5 pt-4 pb-2 text-[10px] font-bold text-cui-mute tracking-wider flex items-center justify-between"
   >
     <span>LANGUAGE</span>
     <span
-      class="text-[9px] font-bold text-ink-3 bg-warm px-2 py-0.5 rounded-md normal-case tracking-normal"
+      class="text-[9px] font-bold text-cui-mute bg-cui-panel px-2 py-0.5 rounded-md normal-case tracking-normal"
       >Coming soon</span
     >
   </div>
-  <section class="bg-white border-y border-line/50 opacity-50">
+  <section class="bg-white border-y border-cui-line opacity-50">
     <div
       v-for="(l, i) in languages"
       :key="l"
       :class="[
         'w-full flex items-center justify-between px-5 py-3.5 text-left cursor-not-allowed',
-        i > 0 && 'border-t border-line/50',
+        i > 0 && 'border-t border-cui-line',
       ]"
     >
-      <span class="text-sm font-semibold text-ink-1">{{ l }}</span>
+      <span class="text-sm font-semibold text-cui-ink">{{ l }}</span>
       <svg
         v-if="l === 'English'"
         viewBox="0 0 24 24"
-        class="w-4 h-4 stroke-teal fill-none"
+        class="w-4 h-4 stroke-cui-ok fill-none"
         stroke-width="3"
         stroke-linecap="round"
         stroke-linejoin="round"

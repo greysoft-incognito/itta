@@ -56,17 +56,17 @@ async function pick(id: string) {
 <template>
   <TopBar title="Linked accounts" back-fallback="/settings" />
 
-  <p class="px-5 pt-4 pb-2 text-[12px] text-ink-2 leading-relaxed">
+  <p class="px-5 pt-4 pb-2 text-[12px] text-cui-body leading-relaxed">
     One Itta sign-in, multiple identities. Order custom outfits as a Client, sell your craft as a
     Tailor, stock the marketplace as a Seller. Switch any time.
   </p>
 
-  <section :class="['bg-white border-y border-line/50', switching && 'opacity-50 pointer-events-none']">
+  <section :class="['bg-white border-y border-cui-line', switching && 'opacity-50 pointer-events-none']">
     <button
       v-for="acc in accounts"
       :key="acc.id"
       type="button"
-      class="w-full flex items-center gap-3 px-5 py-3.5 border-t border-line/50 first:border-t-0 hover:bg-warm/40 transition-colors text-left"
+      class="w-full flex items-center gap-3 px-5 py-3.5 border-t border-cui-line first:border-t-0 hover:bg-cui-panel transition-colors text-left"
       @click="pick(acc.id)"
     >
       <AppAvatar
@@ -77,39 +77,39 @@ async function pick(id: string) {
       />
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5">
-          <span class="text-sm font-bold text-ink-1 truncate">{{ acc.user.name }}</span>
+          <span class="text-sm font-bold text-cui-ink truncate">{{ acc.user.name }}</span>
           <span
             v-if="acc.id === auth.primaryAccountId"
-            class="text-[8.5px] font-bold bg-warm text-ink-2 px-1.5 py-0.5 rounded-md tracking-wider"
+            class="text-[8.5px] font-bold bg-cui-panel text-cui-body px-1.5 py-0.5 rounded-md tracking-wider"
             >PRIMARY</span
           >
         </div>
-        <div class="text-[11px] text-ink-3 mt-0.5">
+        <div class="text-[11px] text-cui-mute mt-0.5">
           {{ roleLabel(acc.role) }} · {{ tierLabel(acc.kyc.tier) }}
-          <span v-if="acc.kyc.status === 'verified'" class="text-teal"> · verified</span>
-          <span v-else-if="acc.kyc.status === 'pending'" class="text-gold-dark"> · pending</span>
+          <span v-if="acc.kyc.status === 'verified'" class="text-cui-ok"> · verified</span>
+          <span v-else-if="acc.kyc.status === 'pending'" class="text-cui-warn"> · pending</span>
         </div>
       </div>
       <IconCheck
         v-if="acc.id === auth.activeAccountId"
         :size="18"
-        class="text-navy-1 flex-shrink-0"
+        class="text-cui-accent flex-shrink-0"
       />
-      <IconChevronRight v-else :size="14" class="text-ink-3 flex-shrink-0" />
+      <IconChevronRight v-else :size="14" class="text-cui-mute flex-shrink-0" />
     </button>
   </section>
 
   <section v-if="auth.isTailor || auth.isCuratorUser" class="mt-6 bg-white">
-    <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">DELEGATION</h2>
-    <div class="bg-white border-y border-line/50">
+    <h2 class="px-5 text-[10px] font-bold text-cui-mute tracking-wider mb-2">DELEGATION</h2>
+    <div class="bg-white border-y border-cui-line">
       <RouterLink
         to="/settings/accounts/managers"
-        class="flex items-center gap-3 px-5 py-3.5 hover:bg-warm/40 transition-colors"
+        class="flex items-center gap-3 px-5 py-3.5 hover:bg-cui-panel transition-colors"
       >
-        <span class="w-10 h-10 rounded-[14px] bg-warm grid place-items-center flex-shrink-0">
+        <span class="w-10 h-10 rounded-[14px] bg-cui-panel grid place-items-center flex-shrink-0">
           <svg
             viewBox="0 0 24 24"
-            class="w-5 h-5 stroke-navy-1 fill-none"
+            class="w-5 h-5 stroke-cui-accent fill-none"
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -121,8 +121,8 @@ async function pick(id: string) {
           </svg>
         </span>
         <div class="min-w-0 flex-1">
-          <div class="text-sm font-bold text-ink-1">Managers</div>
-          <div class="text-[11px] text-ink-3 mt-0.5">
+          <div class="text-sm font-bold text-cui-ink">Managers</div>
+          <div class="text-[11px] text-cui-mute mt-0.5">
             {{
               auth.isCuratorUser
                 ? 'Your curation code + who you manage'
@@ -130,24 +130,24 @@ async function pick(id: string) {
             }}
           </div>
         </div>
-        <IconChevronRight :size="14" class="text-ink-3" />
+        <IconChevronRight :size="14" class="text-cui-mute" />
       </RouterLink>
     </div>
   </section>
 
   <section v-if="linkable.length" class="mt-6 bg-white">
-    <h2 class="px-5 text-[10px] font-bold text-ink-3 tracking-wider mb-2">ADD AN ACCOUNT</h2>
-    <div class="bg-white border-y border-line/50">
+    <h2 class="px-5 text-[10px] font-bold text-cui-mute tracking-wider mb-2">ADD AN ACCOUNT</h2>
+    <div class="bg-white border-y border-cui-line">
       <RouterLink
         v-for="role in linkable"
         :key="role"
         :to="{ path: '/settings/accounts/link', query: { role } }"
-        class="flex items-center gap-3 px-5 py-3.5 border-t border-line/50 first:border-t-0 hover:bg-warm/40 transition-colors"
+        class="flex items-center gap-3 px-5 py-3.5 border-t border-cui-line first:border-t-0 hover:bg-cui-panel transition-colors"
       >
-        <span class="w-10 h-10 rounded-[14px] bg-warm grid place-items-center flex-shrink-0">
+        <span class="w-10 h-10 rounded-[14px] bg-cui-panel grid place-items-center flex-shrink-0">
           <svg
             viewBox="0 0 24 24"
-            class="w-5 h-5 stroke-navy-1 fill-none"
+            class="w-5 h-5 stroke-cui-accent fill-none"
             stroke-width="2"
             stroke-linecap="round"
           >
@@ -156,15 +156,15 @@ async function pick(id: string) {
           </svg>
         </span>
         <div class="min-w-0 flex-1">
-          <div class="text-sm font-bold text-ink-1">Become a {{ roleLabel(role) }}</div>
-          <div class="text-[11px] text-ink-3 mt-0.5">{{ roleSub(role) }}</div>
+          <div class="text-sm font-bold text-cui-ink">Become a {{ roleLabel(role) }}</div>
+          <div class="text-[11px] text-cui-mute mt-0.5">{{ roleSub(role) }}</div>
         </div>
-        <IconChevronRight :size="14" class="text-ink-3" />
+        <IconChevronRight :size="14" class="text-cui-mute" />
       </RouterLink>
     </div>
   </section>
 
-  <p class="px-5 pt-6 pb-10 text-[11px] text-ink-3 leading-relaxed">
+  <p class="px-5 pt-6 pb-10 text-[11px] text-cui-mute leading-relaxed">
     Identity data (legal name, NIN, phone) is shared across your accounts. Account-specific profile
     fields (display name, specialisms, ratings) stay separate per role.
   </p>
