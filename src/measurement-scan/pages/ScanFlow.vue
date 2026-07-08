@@ -30,6 +30,7 @@ import IconX from '@/components/icons/IconX.vue';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { useUiStore } from '@/stores/ui';
 import { ZONES, ZONES_BY_GROUP, ZONE_BY_KEY, formatLength } from '@/data/measurement-zones';
+import { validateValues } from '@/utils/measurement-validation';
 import type { MeasurementZone } from '@/types/domain';
 import { getProvider, type MeasurementEstimate, type EstimatorProgress } from '../provider';
 
@@ -348,22 +349,14 @@ async function applyAndExit() {
   if (!estimate.value || !profile.value) return;
   saving.value = true;
   try {
-    // The estimator doesn't clamp its outputs, but the backend
-    // validates every zone against ZONE_BY_KEY's cm range and 422s
-    // the whole request on the first miss. Split the batch up front:
-    // in-range values get submitted, out-of-range ones are dropped
-    // and named in the toast so the user enters them manually (the
-    // edit list they land on next is exactly the place to do it).
-    const inRange: Partial<Record<MeasurementZone, number>> = {};
-    const skipped: MeasurementZone[] = [];
-    for (const [zone, cm] of Object.entries(estimate.value.measurements) as [
-      MeasurementZone,
-      number,
-    ][]) {
-      const meta = ZONE_BY_KEY[zone];
-      if (meta && (cm < meta.minCm || cm > meta.maxCm)) skipped.push(zone);
-      else inRange[zone] = cm;
-    }
+    // The estimator doesn't clamp its outputs. Run the batch through the
+    // shared validation gate (utils/measurement-validation — same cm
+    // ranges the backend enforces): valid values get submitted, invalid
+    // ones are dropped and named in the toast so the user enters them
+    // manually (the edit list they land on next is the place to do it).
+    // The store re-validates the merged object as a second gate.
+    const { valid: inRange, issues } = validateValues(estimate.value.measurements);
+    const skipped = issues.map((i) => i.zone);
 
     const { failedZones } = await store.applyEstimatedZones(
       profile.value.id,

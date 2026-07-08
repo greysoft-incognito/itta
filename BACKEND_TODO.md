@@ -203,6 +203,30 @@ Per system prompt: measurements are versioned. If a Sewee edits their measuremen
 
 ---
 
+### 8.b Zone updates are full-object resubmissions (updated — 2026-07-08)
+
+The backend's unit of update for measurements is the WHOLE grouped object,
+not an individual zone. The frontend now sends every zone write — a scan
+batch AND a user editing one value — as a single request:
+
+```
+PATCH /measurements/:id/zones/bulk
+{
+  "measurements": [
+    { "category": "torso", "values": { "neck": 38.2, "shoulder": 44.1 } },
+    { "category": "arms",  "values": { "sleeve": 61 } }
+  ]
+}
+```
+
+- One object per body-region category (`torso` | `arms` | `legs` | `head`),
+  zone values grouped inside; values always in cm.
+- Single-value edits merge into the profile's current values client-side
+  and resubmit the complete object (last-write-wins on the whole map).
+- Response: the updated `MeasurementProfile` in the standard envelope.
+- The old per-zone route (`PATCH /measurement-profiles/:id/zones/:zone`,
+  row above) is RETIRED frontend-side — nothing calls it anymore.
+
 ### 8.a SewPost.clientAvatarUrl (new — 2026-06-24)
 
 The frontend `SewPost` type now carries `clientAvatarUrl?: string` and the rendering surfaces (SewPostCard variants flat / quote / full, SewPostDetailPage, TailorSewPostDetailPage) pass it to `AppAvatar` via `:src`. Without a value the avatar falls back to initials, which mismatches the user's actual profile picture once they upload one.
