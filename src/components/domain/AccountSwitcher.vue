@@ -85,7 +85,7 @@ function goLink(role: UserRole) {
       'inline-flex items-center justify-center rounded-full transition-colors',
       tone === 'light'
         ? 'text-white/80 hover:text-white hover:bg-white/10'
-        : 'text-ink-3 hover:text-ink-1 hover:bg-warm/60',
+        : 'text-cui-mute hover:text-cui-ink hover:bg-cui-panel',
     ]"
     :style="{ width: `${size + 8}px`, height: `${size + 8}px` }"
     aria-label="Switch account"
@@ -115,8 +115,8 @@ function goLink(role: UserRole) {
           :class="[
             'w-full flex items-center gap-3 px-4 py-3 rounded-card border transition-colors text-left',
             acc.id === auth.activeAccountId
-              ? 'border-navy-1 bg-navy-1/[0.04]'
-              : 'border-line/50 hover:bg-warm/40',
+              ? 'border-cui-accent bg-cui-accent/5'
+              : 'border-cui-line hover:bg-cui-panel',
           ]"
           @click="pick(acc.id)"
         >
@@ -127,40 +127,40 @@ function goLink(role: UserRole) {
             :tone="avatarTone(acc.role)"
           />
           <div class="min-w-0 flex-1">
-            <div class="text-sm font-bold text-ink-1 truncate">{{ acc.user.name }}</div>
-            <div class="text-[11px] text-ink-3 mt-0.5 truncate">
+            <div class="text-sm font-bold text-cui-ink truncate">{{ acc.user.name }}</div>
+            <div class="text-xs text-cui-mute mt-0.5 truncate">
               {{ roleLabel(acc.role) }} · {{ accountSub(acc) }}
             </div>
           </div>
           <span
             v-if="acc.managed"
-            class="text-[9px] font-bold bg-warm text-ink-2 px-2 py-0.5 rounded-md tracking-wider"
+            class="text-[10px] leading-4 font-medium bg-cui-panel text-cui-body px-2 py-0.5 rounded-md tracking-wide"
           >
             MANAGED
           </span>
           <span
             v-else-if="acc.kyc.status === 'verified'"
-            class="text-[9px] font-bold bg-teal-light text-teal px-2 py-0.5 rounded-md tracking-wider"
+            class="text-[10px] leading-4 font-medium bg-cui-ok/10 text-cui-ok px-2 py-0.5 rounded-md tracking-wide"
           >
             VERIFIED
           </span>
           <IconCheck
             v-if="acc.id === auth.activeAccountId"
             :size="16"
-            class="text-navy-1 flex-shrink-0"
+            class="text-cui-accent flex-shrink-0"
           />
         </button>
       </li>
       <li v-for="role in linkable" :key="role">
         <button
           type="button"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-card border border-dashed border-line text-left hover:bg-warm/40 transition-colors"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-card border border-dashed border-cui-line text-left hover:bg-cui-panel transition-colors"
           @click="goLink(role)"
         >
-          <span class="w-10 h-10 rounded-[14px] bg-warm grid place-items-center flex-shrink-0">
+          <span class="w-10 h-10 rounded-[14px] bg-cui-panel grid place-items-center flex-shrink-0">
             <svg
               viewBox="0 0 24 24"
-              class="w-5 h-5 stroke-navy-1 fill-none"
+              class="w-5 h-5 stroke-cui-accent fill-none"
               stroke-width="2"
               stroke-linecap="round"
             >
@@ -169,10 +169,10 @@ function goLink(role: UserRole) {
             </svg>
           </span>
           <div class="min-w-0 flex-1">
-            <div class="text-sm font-bold text-ink-1">Add a {{ roleLabel(role) }} account</div>
-            <div class="text-[11px] text-ink-3 mt-0.5">{{ roleSub(role) }}</div>
+            <div class="text-sm font-bold text-cui-ink">Add a {{ roleLabel(role) }} account</div>
+            <div class="text-xs text-cui-mute mt-0.5">{{ roleSub(role) }}</div>
           </div>
-          <IconChevronRight :size="14" class="text-ink-3" />
+          <IconChevronRight :size="14" class="text-cui-mute" />
         </button>
       </li>
     </ul>

@@ -118,7 +118,7 @@ function done() {
            title doesn't get pushed off-centre. -->
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 text-ink-2 hover:text-ink-1 transition-colors leading-none"
+        class="inline-flex items-center gap-1.5 text-cui-body hover:text-cui-ink transition-colors leading-none"
         :aria-label="`Switch to ${unit === 'cm' ? 'inches' : 'centimetres'}`"
         @click="toggleUnit"
       >
@@ -144,18 +144,18 @@ function done() {
        progress bar sitting on the same white surface as the list. -->
   <section v-if="profile" class="bg-white px-5 pt-3 pb-4">
     <div class="flex items-baseline justify-between gap-3 mb-2">
-      <div class="text-sm text-ink-2">
-        <span class="font-bold text-ink-1 tabular-nums">{{ completedCount }}</span>
-        <span class="text-ink-3"> of </span>
+      <div class="text-sm text-cui-body">
+        <span class="font-bold text-cui-ink tabular-nums">{{ completedCount }}</span>
+        <span class="text-cui-mute"> of </span>
         <span class="tabular-nums">{{ totalZones }}</span>
-        <span class="text-ink-3"> measured</span>
+        <span class="text-cui-mute"> measured</span>
       </div>
-      <div class="text-[11px] font-bold text-ink-2 tabular-nums">{{ progressPct }}%</div>
+      <div class="text-xs font-semibold text-cui-body tabular-nums">{{ progressPct }}%</div>
     </div>
-    <div class="h-1 bg-line rounded-full overflow-hidden">
+    <div class="h-1 bg-cui-line rounded-full overflow-hidden">
       <div
         class="h-full transition-[width] duration-500"
-        :class="allDone ? 'bg-teal' : 'bg-gold'"
+        :class="allDone ? 'bg-cui-ok' : 'bg-cui-accent'"
         :style="{ width: `${progressPct}%` }"
       />
     </div>
@@ -163,12 +163,12 @@ function done() {
          tooltip sheet behind the `i`, so the header doesn't waste
          vertical space on text the user has already seen. -->
     <div class="flex items-center gap-2 mt-2">
-      <p class="text-[11px] text-ink-3 leading-snug flex-1">
+      <p class="text-xs text-cui-mute leading-snug flex-1">
         Tap any zone to enter a value · saves as you go.
       </p>
       <button
         type="button"
-        class="w-6 h-6 rounded-full bg-warm/70 hover:bg-warm grid place-items-center text-ink-2 transition-colors shrink-0"
+        class="w-6 h-6 rounded-full bg-cui-panel hover:bg-cui-line/60 grid place-items-center text-cui-body transition-colors shrink-0"
         aria-label="About measurements"
         @click="infoOpen = true"
       >
@@ -198,7 +198,7 @@ function done() {
        region labels at any text size. -->
   <nav
     v-if="profile"
-    class="sticky top-0 z-10 bg-white border-b border-line/40 px-3 flex gap-1.5 overflow-x-auto no-scrollbar"
+    class="sticky top-0 z-10 bg-white border-b border-cui-line px-3 flex gap-1.5 overflow-x-auto no-scrollbar"
     aria-label="Body region"
   >
     <button
@@ -206,15 +206,15 @@ function done() {
       :key="section.group"
       type="button"
       :class="[
-        'shrink-0 px-3 py-2.5 text-[12px] font-bold whitespace-nowrap border-b-2 transition-colors',
+        'shrink-0 px-3 py-2.5 text-xs font-bold whitespace-nowrap border-b-2 transition-colors',
         activeGroup === section.group
-          ? 'border-navy-1 text-navy-1'
-          : 'border-transparent text-ink-3 hover:text-ink-2',
+          ? 'border-cui-accent text-cui-accent'
+          : 'border-transparent text-cui-mute hover:text-cui-body',
       ]"
       @click="activeGroup = section.group"
     >
       {{ section.label }}
-      <span class="text-[10px] text-ink-3 font-normal ml-1 tabular-nums">
+      <span class="text-[10px] leading-4 text-cui-mute font-normal ml-1 tabular-nums">
         {{
           section.zones.filter((z) => measured[z.zone] != null).length
         }}/{{ section.zones.length }}
@@ -231,53 +231,53 @@ function done() {
         :key="z.zone"
         type="button"
         :class="[
-          'w-full flex items-center gap-3 px-5 py-3 border-b border-line/30 transition-colors text-left',
-          activeZone === z.zone ? 'bg-warm/40' : 'hover:bg-warm/30',
+          'w-full flex items-center gap-3 px-5 py-3 border-b border-cui-line/60 transition-colors text-left',
+          activeZone === z.zone ? 'bg-cui-panel' : 'hover:bg-cui-panel/60',
         ]"
         @click="openZone(z.zone)"
       >
-        <!-- Status dot. Teal = measured, gold = active, line = empty. -->
+        <!-- Status dot. Ok = measured, accent = active, line = empty. -->
         <span
           :class="[
             'w-2 h-2 rounded-full shrink-0',
             measured[z.zone] != null
-              ? 'bg-teal'
+              ? 'bg-cui-ok'
               : activeZone === z.zone
-                ? 'bg-gold'
-                : 'bg-line',
+                ? 'bg-cui-accent'
+                : 'bg-cui-line',
           ]"
         />
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-1.5">
-            <span class="text-sm font-bold text-ink-1 truncate">{{ z.label }}</span>
+            <span class="text-sm font-bold text-cui-ink truncate">{{ z.label }}</span>
             <!-- "Estimated" chip lives in the title row so it's near
-                 the field name, not competing with the value. Gold
-                 tone = high confidence, coral = low confidence
-                 (estimator told us the number is shakier). Disappears
-                 once the user saves this zone manually. -->
+                 the field name, not competing with the value. Warn
+                 tone = low confidence (verify before use), accent
+                 soft = high confidence. Disappears once the user
+                 saves this zone manually. -->
             <span
               v-if="estimatedFor(z.zone) === 'low'"
-              class="shrink-0 text-[8.5px] font-bold text-coral bg-coral/10 px-1.5 py-0.5 rounded tracking-wider uppercase"
+              class="shrink-0 text-[10px] leading-4 font-medium text-cui-warn bg-cui-warn/10 px-1.5 py-0.5 rounded tracking-wide uppercase"
               >Verify</span
             >
             <span
               v-else-if="estimatedFor(z.zone) === 'high'"
-              class="shrink-0 text-[8.5px] font-bold text-gold-dark bg-gold/15 px-1.5 py-0.5 rounded tracking-wider uppercase"
+              class="shrink-0 text-[10px] leading-4 font-medium text-cui-accent-deep bg-cui-accent/10 px-1.5 py-0.5 rounded tracking-wide uppercase"
               >Estimated</span
             >
           </div>
-          <div class="text-[11px] text-ink-3 truncate mt-0.5">{{ z.sub }}</div>
+          <div class="text-xs text-cui-mute truncate mt-0.5">{{ z.sub }}</div>
         </div>
         <div class="shrink-0 text-right">
           <div
             v-if="measured[z.zone] != null"
-            class="text-sm font-bold text-ink-1 tabular-nums"
+            class="text-sm font-bold text-cui-ink tabular-nums"
           >
             {{ formatLength(measured[z.zone] as number, unit) }}
           </div>
-          <div v-else class="text-[11px] font-semibold text-ink-3">Add</div>
+          <div v-else class="text-xs font-semibold text-cui-accent">Add</div>
         </div>
-        <IconChevronRight :size="14" class="text-ink-3 shrink-0" />
+        <IconChevronRight :size="14" class="text-cui-mute shrink-0" />
       </button>
     </section>
   </template>
@@ -319,10 +319,10 @@ function done() {
        used to live inline under the progress bar. Surfaces only when
        the user explicitly taps the `i` button. -->
   <AppBottomSheet v-model="infoOpen" title="About measurements">
-    <div class="grid gap-3 text-[13px] text-ink-2 leading-relaxed pb-1">
+    <div class="grid gap-3 text-sm text-cui-body leading-relaxed pb-1">
       <p>
         Tap any zone to enter or update it. Values are stored in
-        <strong class="text-ink-1">cm</strong> and convert automatically when you
+        <strong class="text-cui-ink">cm</strong> and convert automatically when you
         switch units in the header.
       </p>
       <p>
@@ -330,7 +330,7 @@ function done() {
         Legs, and Head. Each tab shows how many of its zones you've measured.
       </p>
       <p>
-        Short on time? Tap <strong class="text-ink-1">Estimate from a photo</strong>
+        Short on time? Tap <strong class="text-cui-ink">Estimate from a photo</strong>
         to pre-fill the form from a full-body shot. You verify every value
         before tailors see it.
       </p>

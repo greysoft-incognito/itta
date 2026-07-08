@@ -76,12 +76,12 @@ import { RouterLink } from 'vue-router';
 
 <style scoped>
 .service-link {
-  @apply flex flex-col items-center gap-1.5 text-ink-2 hover:text-gold-dark transition-colors;
+  @apply flex flex-col items-center gap-1.5 text-cui-body hover:text-cui-accent transition-colors;
 }
 .service-link-icon {
-  @apply w-7 h-7 grid place-items-center text-ink-1;
+  @apply w-7 h-7 grid place-items-center text-cui-ink;
 }
 .service-link-label {
-  @apply text-[10.5px] font-semibold leading-tight whitespace-nowrap;
+  @apply text-xs font-medium leading-4 whitespace-nowrap;
 }
 </style>
