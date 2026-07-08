@@ -54,7 +54,7 @@ watch(
 <template>
   <section
     :class="[
-      'relative w-full bg-warm overflow-hidden',
+      'relative w-full bg-cui-panel overflow-hidden',
       ratio === 'portrait' ? 'aspect-[3/4]' : 'aspect-square',
     ]"
   >
@@ -94,7 +94,7 @@ watch(
          Semi-transparent so the image shows through. -->
     <div
       v-if="slides.length > 1"
-      class="absolute bottom-3 left-3 z-10 bg-white/40 backdrop-blur-md rounded-full px-3 py-1 text-[11px] font-bold text-navy-1 tabular-nums"
+      class="absolute bottom-3 left-3 z-10 bg-white/40 backdrop-blur-md rounded-full px-3 py-1 text-xs font-semibold text-cui-ink tabular-nums"
     >
       Item {{ idx + 1 }} / {{ slides.length }}
     </div>

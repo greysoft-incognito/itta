@@ -40,18 +40,18 @@ function open(item: RelatedItem) {
 </script>
 
 <template>
-  <section v-if="items.length" class="py-5 border-t border-line">
+  <section v-if="items.length" class="py-5 border-t border-cui-line">
     <div class="flex items-center justify-between px-5 mb-3">
-      <h2 class="text-sm font-bold text-ink-1">{{ title }}</h2>
+      <h2 class="text-sm font-bold text-cui-ink">{{ title }}</h2>
     </div>
     <div class="flex gap-2.5 px-5 overflow-x-auto no-scrollbar pb-1">
       <article
         v-for="item in items"
         :key="item.id"
-        class="w-[140px] shrink-0 bg-white border border-line rounded-[18px] overflow-hidden cursor-pointer transition-all hover:border-gold hover:-translate-y-0.5"
+        class="w-[140px] shrink-0 bg-white border border-cui-line rounded-[18px] overflow-hidden cursor-pointer transition-all hover:border-cui-accent hover:-translate-y-0.5"
         @click="open(item)"
       >
-        <div class="relative h-[140px] bg-warm overflow-hidden">
+        <div class="relative h-[140px] bg-cui-panel overflow-hidden">
           <img
             :src="imgFor(item)"
             :alt="item.title"
@@ -64,11 +64,11 @@ function open(item: RelatedItem) {
           />
         </div>
         <div class="px-3 py-2.5">
-          <div class="text-xs font-bold text-ink-1 truncate">{{ item.title }}</div>
+          <div class="text-xs font-bold text-cui-ink truncate">{{ item.title }}</div>
           <div v-if="item.rating != null" class="mt-1">
             <RatingStars :value="item.rating" size="sm" :show-value="true" />
           </div>
-          <div class="text-xs font-bold text-navy-1 mt-1">
+          <div class="text-xs font-bold text-cui-ink mt-1">
             {{ formatNaira(item.price, { compact: true }) }}
           </div>
         </div>

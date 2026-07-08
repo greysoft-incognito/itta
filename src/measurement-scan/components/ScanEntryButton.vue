@@ -21,10 +21,10 @@ function open() {
 <template>
   <button
     type="button"
-    class="w-full mt-3 flex items-center gap-3 bg-warm/50 hover:bg-warm rounded-btn px-4 py-3 transition-colors text-left"
+    class="w-full mt-3 flex items-center gap-3 bg-cui-panel hover:bg-cui-panel rounded-btn px-4 py-3 transition-colors text-left"
     @click="open"
   >
-    <span class="w-9 h-9 rounded-full bg-navy-1 text-gold grid place-items-center shrink-0">
+    <span class="w-9 h-9 rounded-full bg-cui-ink text-white grid place-items-center shrink-0">
       <!-- Camera + sparkle: photo input that yields a smart pre-fill. -->
       <svg
         viewBox="0 0 24 24"
@@ -40,19 +40,19 @@ function open() {
     </span>
     <span class="min-w-0 flex-1">
       <span class="flex items-center gap-1.5">
-        <span class="text-sm font-bold text-ink-1">Estimate from a photo</span>
+        <span class="text-sm font-bold text-cui-ink">Estimate from a photo</span>
         <span
-          class="text-[9px] font-bold text-gold-dark bg-gold/15 px-1.5 py-0.5 rounded tracking-wider"
+          class="text-[10px] leading-4 font-medium text-cui-accent-deep bg-cui-accent/10 px-1.5 py-0.5 rounded tracking-wide"
           >BETA</span
         >
       </span>
-      <span class="block text-[11px] text-ink-3 mt-0.5 leading-tight">
+      <span class="block text-[11px] text-cui-mute mt-0.5 leading-tight">
         Snap a full-body photo and we'll pre-fill these fields. You verify every value.
       </span>
     </span>
     <svg
       viewBox="0 0 24 24"
-      class="w-3.5 h-3.5 text-ink-3 fill-none stroke-current shrink-0"
+      class="w-3.5 h-3.5 text-cui-mute fill-none stroke-current shrink-0"
       stroke-width="2.5"
       stroke-linecap="round"
       stroke-linejoin="round"

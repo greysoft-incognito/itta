@@ -483,13 +483,13 @@ onBeforeUnmount(() => {
     >
       <button
         type="button"
-        class="w-9 h-9 rounded-full grid place-items-center text-ink-1 hover:bg-warm/60 transition-colors"
+        class="w-9 h-9 rounded-full grid place-items-center text-cui-ink hover:bg-cui-panel transition-colors"
         aria-label="Close"
         @click="close"
       >
         <IconX :size="18" />
       </button>
-      <h1 class="text-base font-bold text-ink-1">Scan measurements</h1>
+      <h1 class="text-base font-bold text-cui-ink">Scan measurements</h1>
       <!-- Back-to-step nav hides once results land. Going back would
            drop the estimate; the user can't undo that without re-running
            the scan, so we remove the option from the chrome. They can
@@ -498,7 +498,7 @@ onBeforeUnmount(() => {
       <button
         v-if="step > 1 && !estimate"
         type="button"
-        class="w-9 h-9 rounded-full grid place-items-center text-ink-1 hover:bg-warm/60 transition-colors"
+        class="w-9 h-9 rounded-full grid place-items-center text-cui-ink hover:bg-cui-panel transition-colors"
         aria-label="Previous step"
         @click="back"
       >
@@ -520,16 +520,16 @@ onBeforeUnmount(() => {
          display-font 2xl was overkill for a modal heading. -->
     <FullScreenStep :current="step" :total="TOTAL_STEPS">
       <template #title>
-        <h1 v-if="step === 1" class="text-base font-bold text-ink-1 mb-3 text-center">
+        <h1 v-if="step === 1" class="text-base font-bold text-cui-ink mb-3 text-center">
           How tall are you?
         </h1>
         <h1
           v-else-if="step === 2 && !estimate"
-          class="text-base font-bold text-ink-1 mb-3 text-center"
+          class="text-base font-bold text-cui-ink mb-3 text-center"
         >
           Snap a full-body photo
         </h1>
-        <h1 v-else class="text-base font-bold text-ink-1 mb-3 text-center">
+        <h1 v-else class="text-base font-bold text-cui-ink mb-3 text-center">
           Verify the estimates
         </h1>
       </template>
@@ -540,7 +540,7 @@ onBeforeUnmount(() => {
              card focuses the input below; the input renders compact but
              the user reads the BIG number as they type. -->
         <label
-          class="block bg-navy-1 text-white rounded-card px-5 py-6 relative overflow-hidden cursor-text"
+          class="block bg-cui-ink text-white rounded-card px-5 py-6 relative overflow-hidden cursor-text"
           @click="heightInputEl?.focus()"
         >
           <!-- Title row. "Your height" left, unit + switch icon right
@@ -636,7 +636,7 @@ onBeforeUnmount(() => {
 
         <span
           v-if="heightInput && !heightValid"
-          class="text-[12px] text-coral font-semibold flex items-center gap-1.5"
+          class="text-xs text-cui-err font-medium flex items-center gap-1.5"
         >
           <svg
             viewBox="0 0 24 24"
@@ -657,23 +657,23 @@ onBeforeUnmount(() => {
              coming. Pulled out of the previous wall-of-text. -->
         <div class="grid gap-2.5">
           <div class="flex items-start gap-3">
-            <span class="w-7 h-7 rounded-full bg-warm grid place-items-center text-[11px] font-bold text-navy-1 shrink-0">1</span>
-            <div class="text-[12px] text-ink-2 leading-snug pt-0.5">
-              <span class="font-bold text-ink-1">Height + photo.</span> Snap a
+            <span class="w-7 h-7 rounded-full bg-cui-panel grid place-items-center text-xs font-bold text-cui-ink shrink-0">1</span>
+            <div class="text-[12px] text-cui-body leading-snug pt-0.5">
+              <span class="font-bold text-cui-ink">Height + photo.</span> Snap a
               full-body shot or pick one from your camera roll.
             </div>
           </div>
           <div class="flex items-start gap-3">
-            <span class="w-7 h-7 rounded-full bg-warm grid place-items-center text-[11px] font-bold text-navy-1 shrink-0">2</span>
-            <div class="text-[12px] text-ink-2 leading-snug pt-0.5">
-              <span class="font-bold text-ink-1">We scan it on device.</span>
+            <span class="w-7 h-7 rounded-full bg-cui-panel grid place-items-center text-xs font-bold text-cui-ink shrink-0">2</span>
+            <div class="text-[12px] text-cui-body leading-snug pt-0.5">
+              <span class="font-bold text-cui-ink">We scan it on device.</span>
               No upload. The photo never leaves your phone.
             </div>
           </div>
           <div class="flex items-start gap-3">
-            <span class="w-7 h-7 rounded-full bg-warm grid place-items-center text-[11px] font-bold text-navy-1 shrink-0">3</span>
-            <div class="text-[12px] text-ink-2 leading-snug pt-0.5">
-              <span class="font-bold text-ink-1">Review + save.</span> Every
+            <span class="w-7 h-7 rounded-full bg-cui-panel grid place-items-center text-xs font-bold text-cui-ink shrink-0">3</span>
+            <div class="text-[12px] text-cui-body leading-snug pt-0.5">
+              <span class="font-bold text-cui-ink">Review + save.</span> Every
               value lands editable, so you can verify before tailors see it.
             </div>
           </div>
@@ -681,7 +681,7 @@ onBeforeUnmount(() => {
 
         <!-- Soft privacy reassurance. Smaller now since the body-step
              illustrates the same point. -->
-        <div class="flex items-center gap-2 text-[11px] text-ink-3">
+        <div class="flex items-center gap-2 text-[11px] text-cui-mute">
           <svg
             viewBox="0 0 24 24"
             class="w-3.5 h-3.5 fill-none stroke-current"
@@ -719,11 +719,11 @@ onBeforeUnmount(() => {
                as a placeholder for a hero. -->
           <button
             type="button"
-            class="w-full h-[148px] bg-warm/50 hover:bg-warm rounded-card border-2 border-dashed border-line grid place-items-center text-center px-6 transition-colors"
+            class="w-full h-[148px] bg-cui-panel hover:bg-cui-panel rounded-card border-2 border-dashed border-cui-line grid place-items-center text-center px-6 transition-colors"
             @click="pickFile"
           >
             <div>
-              <div class="w-11 h-11 mx-auto rounded-full bg-navy-1 text-gold grid place-items-center mb-2.5">
+              <div class="w-11 h-11 mx-auto rounded-full bg-cui-ink text-white grid place-items-center mb-2.5">
                 <svg
                   viewBox="0 0 24 24"
                   class="w-5 h-5 fill-none stroke-current"
@@ -736,8 +736,8 @@ onBeforeUnmount(() => {
                   <circle cx="12" cy="13" r="4" />
                 </svg>
               </div>
-              <div class="text-sm font-bold text-ink-1">Pick or shoot a photo</div>
-              <div class="text-[11px] text-ink-3 mt-1">JPG or PNG, full body in frame</div>
+              <div class="text-sm font-bold text-cui-ink">Pick or shoot a photo</div>
+              <div class="text-[11px] text-cui-mute mt-1">JPG or PNG, full body in frame</div>
             </div>
           </button>
           <!-- No `capture` attribute on the input above. On iOS,
@@ -757,7 +757,7 @@ onBeforeUnmount(() => {
              padding and the edge highlight drifted off the body. -->
         <div
           v-else
-          class="scan-canvas relative bg-warm rounded-card overflow-hidden mx-auto"
+          class="scan-canvas relative bg-cui-panel rounded-card overflow-hidden mx-auto"
           :class="{ 'is-complete': !!estimate }"
           style="width: fit-content; max-width: 100%;"
         >
@@ -806,7 +806,7 @@ onBeforeUnmount(() => {
             </div>
           </Transition>
 
-          <!-- Soft variant. A single warm-gold glow that stays put
+          <!-- Soft variant. A single soft indigo glow that stays put
                over the silhouette and gently breathes — no slide,
                no grid, no scan-line. A subtle inner highlight
                breathes on a counter-rhythm so the motion reads as
@@ -904,15 +904,15 @@ onBeforeUnmount(() => {
              land at 100% and turn green before the canvas shrinks). -->
         <div v-if="estimating || estimate" class="grid gap-2">
           <div class="flex items-center justify-between text-[11px]">
-            <span class="font-bold text-ink-2">
+            <span class="font-bold text-cui-body">
               {{ statusLabel }}
             </span>
-            <span class="text-ink-3 font-bold tabular-nums">{{ progressPct }}%</span>
+            <span class="text-cui-mute font-bold tabular-nums">{{ progressPct }}%</span>
           </div>
-          <div class="h-1.5 bg-line rounded-full overflow-hidden">
+          <div class="h-1.5 bg-cui-line rounded-full overflow-hidden">
             <div
               class="h-full rounded-full transition-all duration-500 ease-out"
-              :class="estimate ? 'bg-teal scan-progress-complete' : 'bg-navy-1'"
+              :class="estimate ? 'bg-cui-ok scan-progress-complete' : 'bg-cui-accent'"
               :style="{ width: `${progressPct}%` }"
             />
           </div>
@@ -927,9 +927,9 @@ onBeforeUnmount(() => {
              same tips. -->
         <div
           v-if="!imageUrl && !estimating && !estimate"
-          class="bg-warm/40 rounded-btn px-4 py-3 grid gap-1.5 text-[12px] text-ink-2 leading-relaxed"
+          class="bg-cui-panel rounded-btn px-4 py-3 grid gap-1.5 text-[12px] text-cui-body leading-relaxed"
         >
-          <span class="font-bold text-ink-1">For a clean read</span>
+          <span class="font-bold text-cui-ink">For a clean read</span>
           <span>• Full body in frame, head to feet</span>
           <span>• Facing the camera, arms slightly out</span>
           <span>• Fitted clothing, plain background, good light</span>
@@ -977,7 +977,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="button"
-              class="text-[12px] font-bold text-ink-3 hover:text-ink-2 transition-colors underline underline-offset-2"
+              class="text-[12px] font-bold text-cui-mute hover:text-cui-body transition-colors underline underline-offset-2"
               @click="pickFile"
             >
               Use a different photo
@@ -994,13 +994,13 @@ onBeforeUnmount(() => {
         <Transition name="results-drop">
           <div v-if="estimate" class="grid gap-3">
             <div class="flex items-center justify-between">
-              <p class="text-[13px] text-ink-2 leading-relaxed flex-1 pr-3">
-                <span class="font-bold text-ink-1">{{ zoneList.length }} values detected.</span>
+              <p class="text-[13px] text-cui-body leading-relaxed flex-1 pr-3">
+                <span class="font-bold text-cui-ink">{{ zoneList.length }} values detected.</span>
                 Verify each before saving.
               </p>
               <button
                 type="button"
-                class="text-[11px] font-bold text-navy-1 hover:text-ink-2 transition-colors shrink-0 underline underline-offset-2"
+                class="text-xs font-semibold text-cui-accent hover:text-cui-accent-deep transition-colors shrink-0 underline underline-offset-2"
                 @click="rescan"
               >
                 Re-scan
@@ -1015,12 +1015,12 @@ onBeforeUnmount(() => {
                  the whole flow. -->
             <div
               v-if="shouldAdviseRetake"
-              class="bg-coral/8 border border-coral/30 rounded-card px-4 py-3 grid gap-2"
+              class="bg-cui-err/5 border border-cui-err/30 rounded-card px-4 py-3 grid gap-2"
             >
               <div class="flex items-start gap-2">
                 <svg
                   viewBox="0 0 24 24"
-                  class="w-4 h-4 fill-none stroke-coral mt-0.5 shrink-0"
+                  class="w-4 h-4 fill-none stroke-cui-err mt-0.5 shrink-0"
                   stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -1031,11 +1031,11 @@ onBeforeUnmount(() => {
                   <circle cx="12" cy="17" r="0.5" fill="currentColor" />
                 </svg>
                 <div class="flex-1 min-w-0">
-                  <p class="text-[12px] font-bold text-coral">
+                  <p class="text-xs font-bold text-cui-err">
                     {{ lowConfidenceCount }} of {{ zoneList.length }} values are
                     low-confidence
                   </p>
-                  <p class="text-[11.5px] text-ink-2 leading-snug mt-1">
+                  <p class="text-[11.5px] text-cui-body leading-snug mt-1">
                     For tighter numbers, retake with a plain background, full body in
                     frame, arms slightly out, and good even lighting.
                   </p>
@@ -1043,7 +1043,7 @@ onBeforeUnmount(() => {
               </div>
               <button
                 type="button"
-                class="self-start text-[11px] font-bold text-coral hover:text-coral/80 transition-colors underline underline-offset-2"
+                class="self-start text-xs font-semibold text-cui-err hover:text-cui-err/80 transition-colors underline underline-offset-2"
                 @click="pickFile"
               >
                 Swap photo and re-scan
@@ -1055,7 +1055,7 @@ onBeforeUnmount(() => {
                  unified. Tab strip is horizontally scrollable so
                  every region label fits. -->
             <nav
-              class="bg-white border-b border-line/40 flex gap-1.5 overflow-x-auto no-scrollbar -mx-5 px-5"
+              class="bg-white border-b border-cui-line flex gap-1.5 overflow-x-auto no-scrollbar -mx-5 px-5"
               aria-label="Body region"
             >
               <button
@@ -1065,19 +1065,19 @@ onBeforeUnmount(() => {
                 :class="[
                   'shrink-0 px-3 py-2.5 text-[12px] font-bold whitespace-nowrap border-b-2 transition-colors',
                   activeResultGroup === g.group
-                    ? 'border-navy-1 text-navy-1'
-                    : 'border-transparent text-ink-3 hover:text-ink-2',
+                    ? 'border-cui-accent text-cui-accent'
+                    : 'border-transparent text-cui-mute hover:text-cui-body',
                 ]"
                 @click="activeResultGroup = g.group"
               >
                 {{ g.label }}
-                <span class="text-[10px] text-ink-3 font-normal ml-1 tabular-nums">
+                <span class="text-[10px] text-cui-mute font-normal ml-1 tabular-nums">
                   {{ g.rows.length }}
                 </span>
               </button>
             </nav>
 
-            <ul class="bg-white rounded-card border border-line divide-y divide-line/60">
+            <ul class="bg-white rounded-card border border-cui-line divide-y divide-cui-line/60">
               <li
                 v-for="row in activeResultRows"
                 :key="row.zone"
@@ -1086,20 +1086,20 @@ onBeforeUnmount(() => {
                 <span
                   :class="[
                     'w-1.5 h-1.5 rounded-full shrink-0',
-                    row.confidence === 'high' ? 'bg-teal' : 'bg-coral',
+                    row.confidence === 'high' ? 'bg-cui-ok' : 'bg-cui-warn',
                   ]"
                 />
-                <span class="flex-1 text-sm text-ink-1 truncate">{{ row.label }}</span>
-                <span class="text-sm font-bold text-ink-1 tabular-nums">
+                <span class="flex-1 text-sm text-cui-ink truncate">{{ row.label }}</span>
+                <span class="text-sm font-bold text-cui-ink tabular-nums">
                   {{ formatLength(row.cm, unit) }}
                 </span>
                 <span
                   v-if="row.confidence === 'low'"
-                  class="text-[9px] font-bold text-coral bg-coral/10 px-1.5 py-0.5 rounded uppercase tracking-wider"
+                  class="text-[10px] leading-4 font-medium text-cui-warn bg-cui-warn/10 px-1.5 py-0.5 rounded uppercase tracking-wide"
                 >Verify</span>
               </li>
             </ul>
-            <p class="text-[11px] text-ink-3 leading-relaxed">
+            <p class="text-[11px] text-cui-mute leading-relaxed">
               Low-confidence values are flagged with a verify badge. They're rough,
               a tape measure beats a photo for these.
             </p>
@@ -1115,11 +1115,11 @@ onBeforeUnmount(() => {
          in the modal's own scroll surface and dismisses cleanly when
          the modal slides down. -->
     <div
-      class="px-5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] bg-white border-t border-line/40"
+      class="px-5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] bg-white border-t border-cui-line"
     >
       <button
         type="button"
-        class="w-full bg-navy-1 text-white text-sm font-bold rounded-btn px-5 py-3.5 hover:bg-navy-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        class="w-full bg-cui-accent text-white text-sm font-bold rounded-btn px-5 py-3.5 hover:bg-cui-accent-deep transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         :disabled="ctaDisabled"
         @click="onCta"
       >
@@ -1139,15 +1139,15 @@ onBeforeUnmount(() => {
       @click.self="showLeaveConfirm = false"
     >
       <div class="bg-white rounded-card w-full max-w-sm p-5">
-        <h2 class="text-base font-bold text-ink-1">Leave without saving?</h2>
-        <p class="text-sm text-ink-2 leading-relaxed mt-2">
+        <h2 class="text-base font-bold text-cui-ink">Leave without saving?</h2>
+        <p class="text-sm text-cui-body leading-relaxed mt-2">
           Your scanned measurements will be lost if you close this now. Apply
           them to your profile, or close to discard.
         </p>
         <div class="mt-5 flex gap-2.5">
           <button
             type="button"
-            class="flex-1 py-3 rounded-full border border-line text-sm font-bold text-ink-2 hover:border-ink-2 hover:text-ink-1 transition-colors"
+            class="flex-1 py-3 rounded-full border border-cui-line text-sm font-bold text-cui-body hover:border-ink-2 hover:text-cui-ink transition-colors"
             @click="showLeaveConfirm = false"
           >
             Stay
@@ -1451,7 +1451,7 @@ onBeforeUnmount(() => {
 
 /* ── Soft scan variant ────────────────────────────────────────────────
    Calm alternative to the HUD effect. Two layers:
-     1. .scan-soft-wash — a slow ambient breathing wash of warm gold
+     1. .scan-soft-wash — a slow ambient breathing wash of soft indigo
         + cream over the silhouette. No grid, no edges; reads as the
         body being gently lit from within.
      2. .scan-soft-ribbon — a wide, heavily-blurred shimmer band
@@ -1466,8 +1466,8 @@ onBeforeUnmount(() => {
      ambient seasoning so the run reads as "something's happening". */
   background: linear-gradient(
     180deg,
-    rgba(255, 213, 138, 0.05),
-    rgba(255, 213, 138, 0)
+    rgba(129, 140, 248, 0.06),
+    rgba(129, 140, 248, 0)
   );
   mix-blend-mode: screen;
 }

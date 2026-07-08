@@ -34,7 +34,7 @@ function next() {
 </script>
 
 <template>
-  <main class="min-h-screen bg-white md:bg-warm/50 md:grid md:place-items-center md:py-10">
+  <main class="min-h-screen bg-white md:bg-cui-panel md:grid md:place-items-center md:py-10">
     <div
       class="flex flex-col min-h-screen md:min-h-0 md:w-full md:max-w-md md:bg-white md:rounded-[32px] md:shadow-[0_30px_70px_-22px_rgba(13,27,42,0.35)] md:overflow-hidden"
     >
@@ -57,7 +57,7 @@ function next() {
         </div>
 
         <div class="relative z-10 text-center">
-          <div class="text-[10px] font-bold tracking-[0.22em] text-gold">STEP 1 OF 2</div>
+          <div class="text-xs font-medium tracking-[0.22em] text-white/80">STEP 1 OF 2</div>
           <h1 class="font-display text-4xl font-bold mt-2 leading-[1.05]">
             Which side of Itta are you on?
           </h1>
@@ -68,11 +68,11 @@ function next() {
       </section>
 
       <!-- Role list. Refined row picker, not chunky cards: a slim
-           warm-circle icon, an action-first title, a one-line
-           subtitle. Selection state fills the whole row with navy
-           and swaps the chevron for a gold check — the row colour
+           soft-circle icon, an action-first title, a one-line
+           subtitle. Selection state fills the whole row with accent
+           indigo and swaps the chevron for a check — the row colour
            IS the affordance, so the right-side radio dot is gone.
-           No competing gold / teal / coral tile colours — the three
+           No competing per-role tile colours — the three
            options now share a calm visual baseline so the eye picks
            on copy + chevron, not chroma. -->
       <section class="px-5 pt-6 pb-4 grid gap-2">
@@ -83,8 +83,8 @@ function next() {
           :class="[
             'group text-left rounded-[18px] px-4 py-4 flex items-center gap-4 transition-colors',
             selected === opt.role
-              ? 'bg-navy-1 text-white'
-              : 'bg-white border border-line hover:border-navy-1/40',
+              ? 'bg-cui-accent text-white'
+              : 'bg-white border border-cui-line hover:border-cui-accent/40',
           ]"
           :aria-pressed="selected === opt.role"
           @click="pick(opt.role)"
@@ -92,14 +92,14 @@ function next() {
           <span
             :class="[
               'w-10 h-10 rounded-full grid place-items-center flex-shrink-0 transition-colors',
-              selected === opt.role ? 'bg-white/[0.12]' : 'bg-warm',
+              selected === opt.role ? 'bg-white/[0.12]' : 'bg-cui-panel',
             ]"
           >
             <svg
               viewBox="0 0 24 24"
               :class="[
                 'w-[18px] h-[18px] fill-none transition-colors',
-                selected === opt.role ? 'stroke-white' : 'stroke-ink-1',
+                selected === opt.role ? 'stroke-white' : 'stroke-cui-ink',
               ]"
               stroke-width="1.8"
               stroke-linecap="round"
@@ -125,7 +125,7 @@ function next() {
             <div
               :class="[
                 'text-[15px] font-bold leading-tight',
-                selected === opt.role ? 'text-white' : 'text-ink-1',
+                selected === opt.role ? 'text-white' : 'text-cui-ink',
               ]"
             >
               {{ opt.title }}
@@ -133,7 +133,7 @@ function next() {
             <p
               :class="[
                 'text-[12px] mt-0.5 leading-snug truncate',
-                selected === opt.role ? 'text-white/70' : 'text-ink-3',
+                selected === opt.role ? 'text-white/70' : 'text-cui-mute',
               ]"
             >
               {{ opt.sub }}
@@ -142,7 +142,7 @@ function next() {
           <span
             :class="[
               'w-7 h-7 rounded-full grid place-items-center flex-shrink-0 transition-colors',
-              selected === opt.role ? 'bg-gold text-navy-1' : 'text-ink-3 group-hover:text-ink-2',
+              selected === opt.role ? 'bg-white text-cui-accent' : 'text-cui-mute group-hover:text-cui-body',
             ]"
             aria-hidden="true"
           >
@@ -172,13 +172,13 @@ function next() {
 
       <!-- Sticky continue + log-in link -->
       <div
-        class="mt-auto px-5 pt-4 bg-white border-t border-line/50"
+        class="mt-auto px-5 pt-4 bg-white border-t border-cui-line"
         style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom))"
       >
         <AppButton variant="primary" :disabled="!selected" @click="next">Continue</AppButton>
-        <div class="text-center text-xs text-ink-3 mt-3">
+        <div class="text-center text-xs text-cui-mute mt-3">
           Already have an account?
-          <RouterLink to="/auth/login" class="text-navy-1 font-bold ml-1">Log in</RouterLink>
+          <RouterLink to="/auth/login" class="text-cui-accent font-bold ml-1">Log in</RouterLink>
         </div>
       </div>
     </div>

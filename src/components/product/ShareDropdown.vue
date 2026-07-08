@@ -83,8 +83,8 @@ function copyLink() {
       :class="[
         'w-9 h-9 rounded-full grid place-items-center transition-colors',
         buttonTone === 'chip'
-          ? 'bg-white/85 backdrop-blur-md shadow-card hover:bg-white text-navy-1'
-          : 'bg-warm hover:bg-gold-light text-navy-1',
+          ? 'bg-white/85 backdrop-blur-md shadow-card hover:bg-white text-cui-ink'
+          : 'bg-cui-panel hover:bg-cui-line/60 text-cui-ink',
       ]"
       aria-label="Share"
       :aria-expanded="open"
@@ -104,28 +104,28 @@ function copyLink() {
     >
       <div
         v-if="open"
-        class="absolute right-0 top-full mt-2 w-48 bg-white border border-line rounded-card shadow-lift overflow-hidden z-40"
+        class="absolute right-0 top-full mt-2 w-48 bg-white border border-cui-line rounded-card shadow-lift overflow-hidden z-40"
       >
         <button
           type="button"
-          class="w-full flex items-center gap-3 px-3.5 py-2.5 text-left hover:bg-warm transition-colors"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 text-left hover:bg-cui-panel transition-colors"
           @click="copyId"
         >
-          <IconCopy :size="15" class="text-ink-3" />
+          <IconCopy :size="15" class="text-cui-mute" />
           <div class="min-w-0">
-            <div class="text-[13px] font-bold text-ink-1">Copy ID</div>
-            <div class="text-[10px] text-ink-3 truncate">{{ fashionId }}</div>
+            <div class="text-[13px] font-bold text-cui-ink">Copy ID</div>
+            <div class="text-[10px] text-cui-mute truncate">{{ fashionId }}</div>
           </div>
         </button>
         <button
           type="button"
-          class="w-full flex items-center gap-3 px-3.5 py-2.5 text-left border-t border-line/50 hover:bg-warm transition-colors"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 text-left border-t border-cui-line hover:bg-cui-panel transition-colors"
           @click="copyLink"
         >
-          <IconLink :size="15" class="text-ink-3" />
+          <IconLink :size="15" class="text-cui-mute" />
           <div class="min-w-0">
-            <div class="text-[13px] font-bold text-ink-1">Copy link</div>
-            <div class="text-[10px] text-ink-3">Direct URL to this item</div>
+            <div class="text-[13px] font-bold text-cui-ink">Copy link</div>
+            <div class="text-[10px] text-cui-mute">Direct URL to this item</div>
           </div>
         </button>
       </div>

@@ -72,7 +72,7 @@ const strengthLabel = computed(() => {
 </script>
 
 <template>
-  <main class="min-h-screen bg-white md:bg-warm/50 md:grid md:place-items-center md:py-10">
+  <main class="min-h-screen bg-white md:bg-cui-panel md:grid md:place-items-center md:py-10">
     <div
       class="flex flex-col min-h-screen md:min-h-0 md:w-full md:max-w-md md:bg-white md:rounded-[32px] md:shadow-[0_30px_70px_-22px_rgba(13,27,42,0.35)] md:overflow-hidden"
     >
@@ -95,7 +95,7 @@ const strengthLabel = computed(() => {
         </div>
 
         <div class="relative z-10 text-center">
-          <div class="text-[10px] font-bold tracking-[0.22em] text-gold">STEP 2 OF 2</div>
+          <div class="text-xs font-medium tracking-[0.22em] text-white/80">STEP 2 OF 2</div>
           <h1 class="font-display text-4xl font-bold mt-2 leading-[1.05]">Create your account.</h1>
         </div>
 
@@ -106,13 +106,13 @@ const strengthLabel = computed(() => {
           <span
             :class="[
               'w-10 h-10 rounded-[12px] grid place-items-center flex-shrink-0',
-              role === 'client' ? 'bg-gold-light' : 'bg-teal-light',
+              role === 'client' ? 'bg-cui-accent/10' : 'bg-cui-accent/10',
             ]"
           >
             <svg
               v-if="role === 'client'"
               viewBox="0 0 24 24"
-              class="w-5 h-5 stroke-gold-dark fill-none"
+              class="w-5 h-5 stroke-cui-accent fill-none"
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -123,7 +123,7 @@ const strengthLabel = computed(() => {
             <svg
               v-else
               viewBox="0 0 24 24"
-              class="w-5 h-5 stroke-teal fill-none"
+              class="w-5 h-5 stroke-cui-ok fill-none"
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -139,7 +139,7 @@ const strengthLabel = computed(() => {
           </div>
           <RouterLink
             :to="{ path: '/auth/role' }"
-            class="text-[11px] font-bold text-gold tracking-wider"
+            class="text-xs font-semibold text-cui-accent tracking-wide"
           >
             CHANGE
           </RouterLink>
@@ -193,11 +193,11 @@ const strengthLabel = computed(() => {
                   'h-1 flex-1 rounded-full transition-colors',
                   passwordStrength >= n
                     ? passwordStrength >= 4
-                      ? 'bg-teal'
+                      ? 'bg-cui-ok'
                       : passwordStrength >= 3
-                        ? 'bg-gold'
-                        : 'bg-coral'
-                    : 'bg-line',
+                        ? 'bg-cui-warn'
+                        : 'bg-cui-err'
+                    : 'bg-cui-line',
                 ]"
               />
             </div>
@@ -205,10 +205,10 @@ const strengthLabel = computed(() => {
               :class="[
                 'text-[10px] font-bold tabular-nums',
                 passwordStrength >= 4
-                  ? 'text-teal'
+                  ? 'text-cui-ok'
                   : passwordStrength >= 3
-                    ? 'text-gold-dark'
-                    : 'text-coral',
+                    ? 'text-cui-warn'
+                    : 'text-cui-err',
               ]"
             >
               {{ strengthLabel }}
@@ -220,20 +220,20 @@ const strengthLabel = computed(() => {
           Create account
         </AppButton>
 
-        <p class="text-[11px] text-ink-3 leading-relaxed text-center px-2">
+        <p class="text-[11px] text-cui-mute leading-relaxed text-center px-2">
           By creating an account you agree to Itta's
-          <span class="text-navy-1 font-bold">Terms</span> and
-          <span class="text-navy-1 font-bold">Privacy Policy</span>.
+          <span class="text-cui-accent font-bold">Terms</span> and
+          <span class="text-cui-accent font-bold">Privacy Policy</span>.
         </p>
       </form>
 
       <!-- Footer -->
       <div
-        class="mt-auto bg-white border-t border-line/50 py-5 text-center"
+        class="mt-auto bg-white border-t border-cui-line py-5 text-center"
         style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom))"
       >
-        <span class="text-xs text-ink-3">Already on Itta?</span>
-        <RouterLink to="/auth/login" class="text-xs text-navy-1 font-bold ml-1.5">
+        <span class="text-xs text-cui-mute">Already on Itta?</span>
+        <RouterLink to="/auth/login" class="text-xs text-cui-accent font-bold ml-1.5">
           Log in →
         </RouterLink>
       </div>
