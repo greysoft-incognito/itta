@@ -5,11 +5,11 @@ import { RouterLink } from 'vue-router';
 <template>
   <main class="min-h-screen bg-white grid place-items-center px-6 text-center">
     <div>
-      <div class="font-display text-6xl text-navy-1">404</div>
-      <p class="text-ink-2 mt-3 text-base">This page isn't part of Itta yet.</p>
+      <div class="font-display text-6xl text-cui-ink">404</div>
+      <p class="text-cui-body mt-3 text-base">This page isn't part of Itta yet.</p>
       <RouterLink
         to="/"
-        class="inline-block mt-6 bg-navy-1 text-white rounded-btn px-6 py-3 font-bold text-sm"
+        class="inline-block mt-6 bg-cui-accent text-white rounded-btn px-6 py-3 font-bold text-sm hover:bg-cui-accent-deep transition-colors"
       >
         Back to home
       </RouterLink>

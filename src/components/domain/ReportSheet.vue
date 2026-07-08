@@ -61,22 +61,22 @@ function submit() {
           :key="r.value"
           :class="[
             'flex items-center justify-between px-3.5 py-3 rounded-card border cursor-pointer transition-colors',
-            reason === r.value ? 'border-gold bg-gold/10' : 'border-line bg-white',
+            reason === r.value ? 'border-cui-accent bg-cui-accent/5' : 'border-cui-line bg-white',
           ]"
         >
-          <span class="text-sm font-semibold text-ink-1">{{ r.label }}</span>
-          <input v-model="reason" type="radio" :value="r.value" class="accent-gold" />
+          <span class="text-sm font-semibold text-cui-ink">{{ r.label }}</span>
+          <input v-model="reason" type="radio" :value="r.value" class="accent-cui-accent" />
         </label>
       </div>
 
       <label class="block">
-        <span class="block text-xs font-bold text-ink-2 mb-1.5">Details (optional)</span>
+        <span class="block text-xs font-medium text-cui-body mb-1.5">Details (optional)</span>
         <textarea
           v-model="details"
           rows="3"
           maxlength="2000"
           placeholder="Add anything that helps us understand…"
-          class="w-full bg-white border-[1.5px] border-line rounded-btn px-4 py-3 text-sm text-ink-1 placeholder:text-ink-3 focus:border-gold focus:outline-none focus:ring-[3px] focus:ring-gold/20"
+          class="w-full bg-white border border-cui-line rounded-btn px-4 py-3 text-sm text-cui-ink placeholder:text-cui-mute focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
         />
       </label>
 

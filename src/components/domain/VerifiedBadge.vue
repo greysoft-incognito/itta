@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Inline check icon next to a user name. Tier 1 = teal solid circle, Tier 2 =
-// gold scalloped starburst (Twitter-style). The shape fully fills the 24x24
-// viewBox so vertical alignment in flex rows is stable.
+// Inline check icon next to a user name. Tier 1 = ok-green solid circle,
+// Tier 2 = accent scalloped starburst (Twitter-style). The shape fully fills
+// the 24x24 viewBox so vertical alignment in flex rows is stable.
 import { computed } from 'vue';
 import type { AccountKyc, KycTier } from '@/types/domain';
 
@@ -30,7 +30,7 @@ const isPro = computed(() => resolvedTier.value >= 2);
     v-if="show"
     :class="[
       'inline-flex items-center justify-center align-middle',
-      isPro ? 'text-gold' : 'text-teal',
+      isPro ? 'text-cui-accent' : 'text-cui-ok',
     ]"
     :title="isPro ? 'Pro Verified' : 'Verified'"
     :aria-label="isPro ? 'Pro Verified' : 'Verified'"

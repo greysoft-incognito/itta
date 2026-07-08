@@ -234,32 +234,32 @@ const stepTitle = computed(() => {
     </div>
 
     <!-- Review (both tiers, last step) -->
-    <div v-else class="grid gap-2 text-[12px]">
-      <div class="bg-warm/40 border-y border-line/50 -mx-6 px-6 py-3">
-        <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">REVIEW</div>
+    <div v-else class="grid gap-2 text-xs">
+      <div class="bg-cui-panel border-y border-cui-line -mx-6 px-6 py-3">
+        <div class="text-xs font-medium text-cui-mute tracking-wide mb-2">REVIEW</div>
         <template v-if="props.tier === 1">
           <dl class="grid gap-1.5">
             <div class="flex justify-between gap-3">
-              <dt class="text-ink-3">Name</dt>
-              <dd class="font-bold text-ink-1 text-right truncate">{{ legalName }}</dd>
+              <dt class="text-cui-mute">Name</dt>
+              <dd class="font-bold text-cui-ink text-right truncate">{{ legalName }}</dd>
             </div>
             <div class="flex justify-between gap-3">
-              <dt class="text-ink-3">DOB</dt>
-              <dd class="font-bold text-ink-1">{{ dateOfBirth }}</dd>
+              <dt class="text-cui-mute">DOB</dt>
+              <dd class="font-bold text-cui-ink">{{ dateOfBirth }}</dd>
             </div>
             <div class="flex justify-between gap-3">
-              <dt class="text-ink-3">NIN</dt>
-              <dd class="font-bold text-ink-1 tabular-nums">
+              <dt class="text-cui-mute">NIN</dt>
+              <dd class="font-bold text-cui-ink tabular-nums">
                 {{ nin.replace(/(\d{4})(\d{4})(\d{3})/, '$1 $2 $3') }}
               </dd>
             </div>
             <div class="flex justify-between gap-3">
-              <dt class="text-ink-3">Phone</dt>
-              <dd class="font-bold text-ink-1">{{ phone }}</dd>
+              <dt class="text-cui-mute">Phone</dt>
+              <dd class="font-bold text-cui-ink">{{ phone }}</dd>
             </div>
             <div class="flex justify-between gap-3">
-              <dt class="text-ink-3">Selfie</dt>
-              <dd class="font-bold text-teal flex items-center gap-1 justify-end">
+              <dt class="text-cui-mute">Selfie</dt>
+              <dd class="font-bold text-cui-ok flex items-center gap-1 justify-end">
                 Attached <IconCheck :size="12" />
               </dd>
             </div>
@@ -268,25 +268,25 @@ const stepTitle = computed(() => {
         <template v-else>
           <dl class="grid gap-1.5">
             <div class="flex justify-between gap-3">
-              <dt class="text-ink-3">BVN</dt>
-              <dd class="font-bold text-ink-1 tabular-nums">
+              <dt class="text-cui-mute">BVN</dt>
+              <dd class="font-bold text-cui-ink tabular-nums">
                 {{ bvn.replace(/(\d{4})(\d{4})(\d{3})/, '$1 $2 $3') }}
               </dd>
             </div>
             <div v-if="auth.role === 'tailor'" class="flex justify-between gap-3">
-              <dt class="text-ink-3">Business</dt>
-              <dd class="font-bold text-ink-1 text-right truncate">{{ businessAddress }}</dd>
+              <dt class="text-cui-mute">Business</dt>
+              <dd class="font-bold text-cui-ink text-right truncate">{{ businessAddress }}</dd>
             </div>
             <div v-else class="flex justify-between gap-3">
-              <dt class="text-ink-3">Address</dt>
-              <dd class="font-bold text-ink-1 text-right truncate">
+              <dt class="text-cui-mute">Address</dt>
+              <dd class="font-bold text-cui-ink text-right truncate">
                 {{ addressLine1 }}, {{ city }}
               </dd>
             </div>
           </dl>
         </template>
       </div>
-      <p class="text-[11px] text-ink-3 leading-relaxed">
+      <p class="text-xs text-cui-mute leading-relaxed">
         By submitting you confirm the information matches your government records. False information
         may lead to account suspension.
       </p>
@@ -298,7 +298,7 @@ const stepTitle = computed(() => {
       <button
         v-if="step > 0"
         type="button"
-        class="px-4 py-2.5 rounded-btn text-xs font-bold text-ink-2 hover:bg-warm/40 transition-colors disabled:opacity-50"
+        class="px-4 py-2.5 rounded-btn text-xs font-bold text-cui-body hover:bg-cui-panel transition-colors disabled:opacity-50"
         :disabled="submitting"
         @click="back"
       >
