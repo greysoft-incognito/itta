@@ -139,28 +139,41 @@ export const useMeasurementsStore = defineStore('measurements', () => {
     profileId: string,
     zones: Partial<Record<MeasurementZone, number>>,
     confidence: Partial<Record<MeasurementZone, EstimatedZoneState>> = {},
-  ) {
+  ): Promise<{ profile: MeasurementProfile | null; failedZones: MeasurementZone[] }> {
     const entries = Object.entries(zones) as [MeasurementZone, number][];
-    if (!entries.length) return null;
+    if (!entries.length) return { profile: null, failedZones: [] };
 
     // Persist sequentially via `measurementsApi.setZone` rather than
     // the store's `setZone`, because the store action clears the
     // "estimated" marker on save (treating it as a user confirmation).
     // The scan flow needs the markers to stay so the edit list can
     // ask the user to verify each value.
+    //
+    // A per-zone failure (e.g. the backend rejecting one out-of-range
+    // estimate with a 422) must NOT abort the batch — that used to
+    // strand the profile half-saved with no markers. Save what saves,
+    // report what doesn't.
     let last: MeasurementProfile | null = null;
+    const saved: MeasurementZone[] = [];
+    const failedZones: MeasurementZone[] = [];
     for (const [zone, cm] of entries) {
-      last = await measurementsApi.setZone(profileId, zone, cm);
-      if (last) {
-        profiles.value = profiles.value.map((p) => (p.id === profileId ? last! : p));
+      try {
+        const updated = await measurementsApi.setZone(profileId, zone, cm);
+        if (updated) {
+          last = updated;
+          profiles.value = profiles.value.map((p) => (p.id === profileId ? updated : p));
+        }
+        saved.push(zone);
+      } catch {
+        failedZones.push(zone);
       }
     }
 
-    // Set markers after persistence so a network failure on the
-    // setZone calls doesn't leave the edit list claiming things are
-    // estimated that never landed on the server.
+    // Set markers after persistence so a failed setZone call doesn't
+    // leave the edit list claiming things are estimated that never
+    // landed on the server — only zones that actually saved get one.
     const nextEstimated = new Map(estimated.value);
-    for (const [zone] of entries) {
+    for (const zone of saved) {
       nextEstimated.set(estimateKey(profileId, zone), confidence[zone] ?? 'low');
     }
     estimated.value = nextEstimated;
@@ -177,7 +190,7 @@ export const useMeasurementsStore = defineStore('measurements', () => {
       }
     }
 
-    return last;
+    return { profile: last, failedZones };
   }
 
   async function setUnit(id: string, unit: 'cm' | 'in') {
