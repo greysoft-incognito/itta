@@ -33,7 +33,13 @@ export type TIconName =
   | 'checks'
   | 'paperclip'
   | 'send'
-  | 'alert';
+  | 'alert'
+  | 'ellipsis'
+  | 'eye'
+  | 'bookmark'
+  | 'archive'
+  | 'trash'
+  | 'pencil';
 
 interface Props {
   name: TIconName;
@@ -122,6 +128,29 @@ const GLYPHS: Record<TIconName, string[]> = {
     'M12 9v4',
     'M12 17h.01',
   ],
+  ellipsis: [
+    'M6 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z',
+    'M13 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z',
+    'M20 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z',
+  ],
+  eye: [
+    'M2.5 12S6 5.75 12 5.75 21.5 12 21.5 12 18 18.25 12 18.25 2.5 12 2.5 12Z',
+    'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  ],
+  bookmark: ['m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z'],
+  archive: [
+    'M3 4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4Z',
+    'M4.5 8v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8',
+    'M10 12h4',
+  ],
+  trash: [
+    'M3 6h18',
+    'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6',
+    'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
+    'M10 11v6',
+    'M14 11v6',
+  ],
+  pencil: ['M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Z', 'm15 5 4 4'],
 };
 </script>
 

@@ -71,9 +71,5 @@ export const authApi = {
   // trigger the global handler mid-page (which would itself try to redirect
   // and fight with the LogoutPage's own finish-and-redirect flow).
   logout: () =>
-    alova.Delete<unknown>(
-      '/auth/logout',
-      {},
-      { meta: { authRole: 'logout', handle401: 'local' } },
-    ),
+    alova.Delete<unknown>('/auth/logout', {}, { meta: { authRole: 'logout', handle401: 'local' } }),
 };

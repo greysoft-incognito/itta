@@ -1,0 +1,29 @@
+# Netlify deploy config for the itta conference site.
+#
+# This file lives inside conference-site/. When you connect the repo in
+# Netlify, set the site's **Base directory** to `conference-site` so Netlify
+# runs from here and picks up this config. (If you deploy only this folder via
+# the Netlify CLI from within it, no base directory is needed.)
+
+[build]
+  # Install + build happen from the base directory (conference-site).
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 6 needs a modern Node. Pin it so builds are reproducible.
+  NODE_VERSION = "20"
+
+# Single-page-app fallback: every route that isn't a real file is served
+# index.html so client-side routing (e.g. /admin) works on refresh/deep-link.
+# Real assets (/assets/*, /og-image.png, etc.) are served before this rule.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Long-cache the fingerprinted build assets (safe: filenames change on rebuild).
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

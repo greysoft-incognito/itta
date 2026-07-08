@@ -9,14 +9,18 @@ interface Props {
   title?: string;
   /** Hide the back button (rare — confirmation-style pages). */
   back?: boolean;
-  /** Explicit back target; defaults to history back. */
+  /** Deep-link fallback target — used ONLY when there is no history entry
+   *  to pop (fresh tab, shared URL). With history present, back always
+   *  returns to the immediate previous page. */
   to?: string;
 }
 const props = withDefaults(defineProps<Props>(), { title: '', back: true, to: '' });
 
 const router = useRouter();
 function goBack() {
-  if (props.to) router.push(props.to);
+  const back = (window.history.state as Record<string, unknown> | null)?.back;
+  if (typeof back === 'string' && back) router.back();
+  else if (props.to) void router.push(props.to);
   else router.back();
 }
 </script>

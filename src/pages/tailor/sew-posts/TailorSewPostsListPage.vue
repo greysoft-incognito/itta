@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { RouterLink, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
 import TailorBidCard from '@/components/tailor/TailorBidCard.vue';
@@ -50,6 +50,13 @@ function open(id: string) {
   void router.push(`/tailor/sew-posts/${id}`);
 }
 
+// History-first back; home only as the deep-link fallback (no history).
+function goBack() {
+  const back = (window.history.state as Record<string, unknown> | null)?.back;
+  if (typeof back === 'string' && back) router.back();
+  else void router.push('/tailor');
+}
+
 const FILTERS: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'fixed', label: 'Budget set' },
@@ -68,11 +75,12 @@ const FILTERS: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
     />
     <TailorHeroTicks />
     <div class="relative z-10 px-5 pb-4" style="padding-top: max(8px, env(safe-area-inset-top))">
-      <RouterLink to="/tailor" class="tui-icon-btn -ml-2" aria-label="Back to home">
-        <TIcon name="arrow-left" :size="22" />
-      </RouterLink>
-      <p class="tui-eyebrow mt-2">Open marketplace</p>
-      <h1 class="tui-display mt-1">Bid board</h1>
+      <div class="flex items-center gap-1">
+        <button type="button" class="tui-icon-btn -ml-2" aria-label="Back" @click="goBack">
+          <TIcon name="arrow-left" :size="22" />
+        </button>
+        <h1 class="tui-display">Bid board</h1>
+      </div>
       <p class="tui-body mt-2">Clients post requests. You bid your price and timeline.</p>
     </div>
   </section>

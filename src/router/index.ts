@@ -392,6 +392,16 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/pages/tailor/listings/CatalogEditPage.vue'),
       },
       {
+        path: 'listings/catalogs/:id',
+        name: 'tailor.catalog.detail',
+        component: () => import('@/pages/tailor/listings/TailorCatalogDetailPage.vue'),
+      },
+      {
+        path: 'listings/designs/:id',
+        name: 'tailor.design.detail',
+        component: () => import('@/pages/tailor/listings/TailorDesignDetailPage.vue'),
+      },
+      {
         path: 'sew-posts',
         name: 'tailor.sew-posts',
         component: () => import('@/pages/tailor/sew-posts/TailorSewPostsListPage.vue'),

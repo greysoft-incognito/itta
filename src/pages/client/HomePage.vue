@@ -37,6 +37,7 @@ import { ZONES } from '@/data/measurement-zones';
 import { designImageFor } from '@/utils/images';
 import { filterByContentPref } from '@/utils/content-pref';
 import { parseDemoCount } from '@/utils/demo-visuals';
+import { isDemoEmail, DEMO_CLIENT, demoTailorAvatar } from '@/utils/demo-account';
 import type { Client, Design, MarketKind } from '@/types/domain';
 
 const router = useRouter();
@@ -59,7 +60,16 @@ const {
   send: refreshTailors,
 } = useRequest(() => tailorsApi.list({ filter: 'top', perPage: 12 }), { immediate: true });
 
-const tailors = computed(() => tailorsRes.value?.data ?? []);
+// DEMO-ONLY: detect the screenshot account (used across this page).
+const isDemo = computed(() => isDemoEmail(auth.authUser?.email));
+
+// Fill missing tailor photos from the demo portrait pool so the "Top tailors
+// near you" rail isn't a row of initials in screenshots.
+const tailors = computed(() => {
+  const list = tailorsRes.value?.data ?? [];
+  if (!isDemo.value) return list;
+  return list.map((t, i) => ({ ...t, avatarUrl: t.avatarUrl || demoTailorAvatar(t.name, i) }));
+});
 
 const {
   data: trendingRes,
@@ -96,13 +106,19 @@ onMounted(() => {
 });
 
 // Counts that hang on the home nav tiles.
-const rewardsCount = computed(() => game.claimableCount);
-const wishlistCount = computed(() => wishlist.totalCount);
+const rewardsCount = computed(() =>
+  isDemo.value ? DEMO_CLIENT.claimable : game.claimableCount,
+);
+const wishlistCount = computed(() =>
+  isDemo.value ? DEMO_CLIENT.wishlistCount : wishlist.totalCount,
+);
 const { data: shortlistedRes, send: refreshShortlist } = useRequest(
   () => bidsApi.shortlistedForClient(),
   { immediate: true, initialData: [] },
 );
-const shortlistCount = computed(() => shortlistedRes.value?.length ?? 0);
+const shortlistCount = computed(() =>
+  isDemo.value ? DEMO_CLIENT.shortlistedCount : (shortlistedRes.value?.length ?? 0),
+);
 
 // Pull-to-refresh handler. Fires every page-level fetch in parallel; the
 // PullToRefresh wrapper awaits this and holds the loader visible until done.
@@ -117,6 +133,7 @@ async function refreshAll(): Promise<void> {
   ]);
 }
 const measurementsMissing = computed(() => {
+  if (isDemo.value) return DEMO_CLIENT.measurementsMissing;
   const p = measurements.defaultProfile;
   if (!p) return 0;
   const pct = completionPercent(p);

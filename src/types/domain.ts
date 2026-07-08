@@ -235,8 +235,15 @@ export interface Catalog {
   /** Owning tailor's handle (detail endpoints) — links to /tailors/@:username. */
   tailorUsername?: string;
   name: string;
+  /** Long-form blurb shown on the catalog detail page. */
+  description?: string;
   visibility: CatalogVisibility;
   designCount: number;
+  /** Owner-dashboard engagement stats. The backend doesn't expose these yet
+   *  (BACKEND_TODO: listing engagement counts) — optional so the UI renders
+   *  0 until the API hydrates them. */
+  viewCount?: number;
+  bookmarkCount?: number;
   previewSwatches: string[]; // gradient css strings or image urls
   /** The same images as { id, url } refs (detail endpoints) — used by the edit screen. */
   previewMedia?: MediaRef[];
@@ -262,10 +269,17 @@ export interface Design {
   tailorUsername?: string;
   providerName: string;
   title: string;
+  /** Long-form blurb shown on the design detail page. */
+  description?: string;
   price: number;
   rating?: number;
   reviewCount?: number;
   soldCount?: number;
+  /** Owner-dashboard engagement stats. The backend doesn't expose these yet
+   *  (BACKEND_TODO: listing engagement counts) — optional so the UI renders
+   *  0 until the API hydrates them. */
+  viewCount?: number;
+  bookmarkCount?: number;
   swatch: string; // gradient or image
   imageUrl?: string; // explicit uploaded image, overrides the auto picsum image
   /** Multiple images for the product carousel (newer field; falls back to imageUrl). */
@@ -394,14 +408,14 @@ export interface RentalItem {
 }
 
 export type RentalStatus =
-  | 'pending_payment'  // booked, awaiting payment confirmation
-  | 'confirmed'        // paid, deposit on hold
-  | 'collected'        // renter picked up / received
-  | 'returned'         // renter dropped off / shipped back
-  | 'inspecting'       // seller checking before resolution
-  | 'completed'        // clean return resolved, or damage claim accepted; final
-  | 'damage_claimed'   // seller filed a partial-or-full damage claim
-  | 'disputed'         // renter contested the claim; escalated to /disputes
+  | 'pending_payment' // booked, awaiting payment confirmation
+  | 'confirmed' // paid, deposit on hold
+  | 'collected' // renter picked up / received
+  | 'returned' // renter dropped off / shipped back
+  | 'inspecting' // seller checking before resolution
+  | 'completed' // clean return resolved, or damage claim accepted; final
+  | 'damage_claimed' // seller filed a partial-or-full damage claim
+  | 'disputed' // renter contested the claim; escalated to /disputes
   | 'overdue'
   | 'cancelled';
 

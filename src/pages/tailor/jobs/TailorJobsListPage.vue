@@ -9,8 +9,11 @@ import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
+import TailorPushedBack from '@/components/tailor/TailorPushedBack.vue';
 import TailorMilestoneBar from '@/components/tailor/TailorMilestoneBar.vue';
 import { ordersApi } from '@/services/api/orders';
+import { useAuthStore } from '@/stores/auth';
+import { isDemoEmail, DEMO_TAILOR_ORDERS } from '@/utils/demo-account';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { designImageFor } from '@/utils/images';
@@ -25,7 +28,11 @@ const { data: res, loading } = useRequest(() => ordersApi.list({ perPage: 50 }),
   immediate: true,
 });
 
-const orders = computed(() => res.value?.data ?? []);
+// DEMO-ONLY: seed the order book for the screenshot account (see utils/demo-account).
+const auth = useAuthStore();
+const isDemo = computed(() => isDemoEmail(auth.authUser?.email));
+
+const orders = computed(() => (isDemo.value ? DEMO_TAILOR_ORDERS : (res.value?.data ?? [])));
 
 const counts = computed(() => ({
   active: orders.value.filter((o) => o.status === 'active').length,
@@ -137,8 +144,10 @@ const EMPTY: Record<
     />
     <TailorHeroTicks />
     <div class="relative z-10 px-5 pb-4" style="padding-top: max(12px, env(safe-area-inset-top))">
-      <p class="tui-eyebrow">Workbench</p>
-      <h1 class="tui-display mt-1">My jobs</h1>
+      <div class="flex items-center gap-1">
+        <TailorPushedBack />
+        <h1 class="tui-display">My jobs</h1>
+      </div>
       <div v-if="loading && !orders.length" class="tui-skeleton h-4 w-48 mt-2" />
       <p v-else class="tui-body mt-2">
         <template v-if="orders.length">

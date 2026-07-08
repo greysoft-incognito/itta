@@ -19,6 +19,7 @@ import type {
   User,
   UserRole,
 } from '@/types/domain';
+import { isDemoEmail, seedDemoProfile } from '@/utils/demo-account';
 
 export interface Session {
   user: User;
@@ -96,10 +97,12 @@ function buildUser(
     // a light summary; its dashboard fetches full data with the header anyway).
     const isActive = activeId ? p.id === activeId : p.role === list.activeRole;
     const full = isActive && me.profile && me.profile.id === p.id ? me.profile : null;
+    const profile = full ?? lightProfile(p, me.email);
     return {
       id: p.id,
       role: p.role,
-      user: full ?? lightProfile(p, me.email),
+      // DEMO-ONLY: seed a stub avatar + stats for the screenshot account.
+      user: isDemoEmail(me.email) ? seedDemoProfile(profile, p.role) : profile,
       kyc: { ...DEFAULT_KYC },
       identity: {},
       createdAt: me.profile?.createdAt ?? new Date().toISOString(),

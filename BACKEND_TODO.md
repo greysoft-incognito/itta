@@ -33,6 +33,25 @@ The frontend now models an on-time-delivery system. **The server must own this m
 
 ---
 
+## 🟡 Tailor listings management (catalog/design detail flow)
+
+The tailor "My listings" flow now has owner-facing detail pages plus
+archive/delete actions in a ⋯ menu. Three backend gaps, currently shimmed
+on the frontend:
+
+1. **Listing engagement counts** — `Catalog` and `Design` resources need
+   `viewCount` and `bookmarkCount` (bookmark = saved/wishlisted). The
+   frontend types already carry them as optional fields
+   (`src/types/domain.ts`) and render 0 when absent; the demo account seeds
+   fixed values.
+2. **Delete** — no `DELETE /catalogs/:id` or `DELETE /designs/:id`. The UI
+   currently hides "deleted" listings via a persisted local set
+   (`src/stores/tailor-listings-local.ts`); swap to the real endpoints when
+   they exist.
+3. **Archive** — no archive/unpublish state on catalogs/designs. Same local
+   shim as delete. An `archived` boolean (hidden from client discovery,
+   visible to the owner) would map 1:1 onto the existing UI.
+
 ## 🔴 Open — Blockers
 
 ### 1. Registration mail driver fails on staging

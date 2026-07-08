@@ -6,6 +6,7 @@ import { useRequest } from '@/services/alova';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import TailorBell from '@/components/tailor/TailorBell.vue';
+import TailorPushedBack from '@/components/tailor/TailorPushedBack.vue';
 import TailorBidCard from '@/components/tailor/TailorBidCard.vue';
 import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
 import TailorMilestoneBar from '@/components/tailor/TailorMilestoneBar.vue';
@@ -17,6 +18,12 @@ import { tailorPayoutsApi } from '@/services/api/tailor-payouts';
 import { useAuthStore } from '@/stores/auth';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { designImageFor } from '@/utils/images';
+import {
+  isDemoEmail,
+  DEMO_TAILOR_BALANCE_AVAILABLE,
+  DEMO_TAILOR_JOBS,
+  DEMO_TAILOR_REQUESTS,
+} from '@/utils/demo-account';
 import type { Order, SewPost } from '@/types/domain';
 
 const router = useRouter();
@@ -39,19 +46,23 @@ const { data: posts, loading: loadingPosts } = useRequest(() => sewPostsApi.prev
 });
 const { data: balance } = useRequest(() => tailorPayoutsApi.balance(), { immediate: true });
 
-const inbox = computed<TailorInboxItem[]>(() => inboxRes.value?.data ?? []);
-const jobs = computed<Order[]>(() => jobsRes.value?.data ?? []);
-const newRequests = computed(() => inbox.value.filter((i) => i.status === 'new'));
-const earningsAvailable = computed(() => balance.value?.available ?? 0);
+// DEMO-ONLY: seed figures + lists for the screenshot account.
+const isDemo = computed(() => isDemoEmail(auth.authUser?.email));
 
-// Console greeting — time-aware, with the studio date as an eyebrow.
+const inbox = computed<TailorInboxItem[]>(() => inboxRes.value?.data ?? []);
+const jobs = computed<Order[]>(() =>
+  isDemo.value ? DEMO_TAILOR_JOBS : (jobsRes.value?.data ?? []),
+);
+const newRequests = computed(() =>
+  isDemo.value ? DEMO_TAILOR_REQUESTS : inbox.value.filter((i) => i.status === 'new'),
+);
+const earningsAvailable = computed(() =>
+  isDemo.value ? DEMO_TAILOR_BALANCE_AVAILABLE : (balance.value?.available ?? 0),
+);
+
+// Console greeting — time-aware.
 const hour = new Date().getHours();
 const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-const today = new Intl.DateTimeFormat('en', {
-  weekday: 'long',
-  month: 'short',
-  day: 'numeric',
-}).format(new Date());
 const firstName = computed(() => auth.user?.name?.split(' ')[0] ?? 'Tailor');
 
 // Quick actions — one indigo icon system ("one spool of thread"), no
@@ -90,7 +101,10 @@ const QUICK_ACTIONS: { label: string; to: string; icon: TIconName }[] = [
     <div class="relative z-10 px-5 pb-8" style="padding-top: max(12px, env(safe-area-inset-top))">
       <!-- Utility row -->
       <div class="flex items-center justify-between">
-        <AppLogo tone="dark" :height="28" />
+        <div class="flex items-center gap-1">
+          <TailorPushedBack />
+          <AppLogo tone="dark" :height="28" />
+        </div>
         <div class="flex items-center gap-1">
           <RouterLink to="/search" class="tui-icon-btn" aria-label="Search">
             <TIcon name="search" :size="22" />
@@ -109,8 +123,7 @@ const QUICK_ACTIONS: { label: string; to: string; icon: TIconName }[] = [
       </div>
 
       <!-- Greeting -->
-      <p class="tui-eyebrow mt-6">{{ today }}</p>
-      <h1 class="tui-display mt-1">{{ greeting }}, {{ firstName }}.</h1>
+      <h1 class="tui-display mt-6">{{ greeting }}, {{ firstName }}.</h1>
 
       <!-- Obsidian panel — THE money moment (one per screen, DS §3.2) -->
       <RouterLink

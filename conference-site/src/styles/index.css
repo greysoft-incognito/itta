@@ -1,0 +1,378 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ════════════════════════════════════════════════════════════════════════
+   itta TAILOR CONFERENCE — design system
+   itta client brand: navy backgrounds under a dark-gold primary accent.
+   Component primitives (buttons, cards, chips, fields, type scale) follow the
+   main itta app's structure; the palette is the navy/gold client identity.
+   ════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --accent: #8a7233; /* dark gold — primary */
+  --accent-deep: #6e5b28; /* hover / pressed */
+  --gold: #c9a84c; /* bright gold — on-navy accents */
+  --navy-1: #0d1b2a; /* hero base */
+  --navy-2: #1b2d45;
+  --navy-0: #081320; /* deepest, for hero gradient foot */
+  --slate: #64748b;
+  --bg: #ffffff;
+  --surface: #f8fafc;
+  --line: #e2e8f0;
+  --ink: #0f172a;
+  --body: #475569;
+  --mute: #94a3b8;
+  --ok: #059669;
+  --warn: #d97706;
+  --err: #dc2626;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--body);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ─── Type scale (matches itta DS exactly) ──────────────────────────────── */
+
+.t-display {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+/* Section-heading step — fluidly bridges the Display floor (24px) up to a
+   32px desktop step in ONE token, so headings never reach for a responsive
+   arbitrary size like `sm:text-[32px]`. */
+.t-display-lg {
+  font-size: clamp(24px, 5.2vw, 32px);
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+/* Metric — big tabular stat numbers (admin tiles). The only size above the
+   Display step that isn't a hero headline. */
+.t-metric {
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.t-h1 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.t-h2 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.t-sub {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.t-body-lg {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  color: var(--body);
+}
+.t-body {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--body);
+}
+.t-cap {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--mute);
+}
+.t-eyebrow {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--accent);
+}
+
+/* Fluid display headline for the hero — scales up on larger viewports while
+   never dropping below the 24px DS floor on mobile. */
+.t-hero {
+  font-size: clamp(34px, 8vw, 68px);
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+/* ─── Buttons (ported from .tui-btn family) ─────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out,
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+/* Unified keyboard focus ring — matches .field:focus-within so focus reads
+   consistently in the itta accent across every button and link-as-button
+   (mouse clicks stay ring-free via :focus-visible). */
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(138, 114, 51, 0.40);
+}
+.btn:disabled {
+  background: var(--line);
+  border-color: transparent;
+  color: var(--mute);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.btn-lg {
+  height: 52px;
+  padding: 0 28px;
+  font-size: 16px;
+  line-height: 22px;
+}
+.btn-md {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.btn-sm {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+  line-height: 16px;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-deep);
+}
+.btn-secondary {
+  background: var(--bg);
+  border-color: rgba(100, 116, 139, 0.4);
+  color: var(--slate);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--accent);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(138, 114, 51, 0.10);
+}
+.btn-on-dark {
+  background: #ffffff;
+  color: var(--accent-deep);
+}
+.btn-on-dark:hover:not(:disabled) {
+  background: #f7f1de;
+}
+
+/* ─── Layout: page section rhythm ───────────────────────────────────────── */
+
+/* The one place the vertical section rhythm + gutter live. Each <section>
+   adds its own `mx-auto max-w-*` (widths legitimately differ: 6xl content,
+   full-bleed bg bands, 2xl form) but never re-hand-codes the padding. */
+.section {
+  padding: 80px 20px; /* py-20 px-5 */
+}
+@media (min-width: 640px) {
+  .section {
+    padding-top: 112px; /* sm:py-28 */
+    padding-bottom: 112px;
+  }
+}
+/* Centered intro block sitting at the top of a section. */
+.section-lede {
+  margin-inline: auto;
+  max-width: 42rem; /* max-w-2xl */
+  text-align: center;
+}
+
+/* ─── Cards & panels ────────────────────────────────────────────────────── */
+
+.card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+/* ─── Chips ─────────────────────────────────────────────────────────────── */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.chip-accent {
+  background: rgba(138, 114, 51, 0.12);
+  color: var(--accent-deep);
+}
+.chip-neutral {
+  background: var(--surface);
+  color: var(--body);
+  border: 1px solid var(--line);
+}
+.chip-on-dark {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* ─── Form fields (ported from .tui-input / .tui-textarea, DS §3.8) ──────── */
+
+.field-label {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  transition:
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+.field input,
+.field select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 16px; /* iOS zoom floor */
+  line-height: 24px;
+  color: var(--ink);
+  font-family: inherit;
+}
+.field input::placeholder {
+  color: var(--mute);
+}
+/* Native selects: strip the default chrome (which reads as "disabled/faded"
+   on some platforms) and draw our own chevron so they look clearly
+   interactive. Text sits at full ink strength, not muted. */
+.field select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  padding-right: 26px;
+  color: var(--ink);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236e5b28' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0 center;
+  background-size: 16px 16px;
+}
+.field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(138, 114, 51, 0.20);
+}
+.field.has-error {
+  border-color: var(--err);
+}
+.field.has-error:focus-within {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+}
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--err);
+  margin-top: 6px;
+}
+
+/* ─── Spinner (the single system spinner) ───────────────────────────────── */
+
+.spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  opacity: 0.9;
+  animation: spin 700ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ─── Motion hygiene ────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active {
+    transform: none;
+  }
+  .animate-fade-up,
+  .animate-float-slow {
+    animation: none !important;
+  }
+}
