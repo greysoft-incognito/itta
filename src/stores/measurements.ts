@@ -3,7 +3,9 @@ import { computed, ref } from 'vue';
 
 import { completionPercent } from '@/utils/measurements';
 import { defineStore } from 'pinia';
-import { measurementsApi } from '@/services/api/measurements';
+import { measurementsApi, type MeasurementCategoryPayload } from '@/services/api/measurements';
+import { ZONE_BY_KEY, type ZoneGroup } from '@/data/measurement-zones';
+import { issueMessage, validateValues, validateZoneValue } from '@/utils/measurement-validation';
 import { useAuthStore } from '@/stores/auth';
 import { useGamificationStore } from '@/stores/gamification';
 
@@ -102,8 +104,52 @@ export const useMeasurementsStore = defineStore('measurements', () => {
     return true;
   }
 
+  /**
+   * Group a complete values map by body-region category — the wire shape
+   * the backend expects on EVERY zone write (full-object resubmission).
+   */
+  function groupValues(
+    values: Partial<Record<MeasurementZone, number>>,
+  ): MeasurementCategoryPayload[] {
+    const GROUP_ORDER: ZoneGroup[] = ['torso', 'arms', 'legs', 'head'];
+    const byGroup = new Map<ZoneGroup, Partial<Record<MeasurementZone, number>>>();
+    for (const [zone, cm] of Object.entries(values) as [MeasurementZone, number][]) {
+      if (cm == null) continue;
+      const group = ZONE_BY_KEY[zone]?.group ?? 'torso';
+      if (!byGroup.has(group)) byGroup.set(group, {});
+      byGroup.get(group)![zone] = cm;
+    }
+    return GROUP_ORDER.filter((g) => byGroup.has(g)).map((g) => ({
+      category: g,
+      values: byGroup.get(g)!,
+    }));
+  }
+
+  /** Current values for a profile, from the store or (fallback) the API. */
+  async function currentValues(id: string): Promise<Partial<Record<MeasurementZone, number>>> {
+    const local = profiles.value.find((p) => p.id === id);
+    if (local) return { ...local.values };
+    const remote = await measurementsApi.detail(id);
+    return { ...(remote?.values ?? {}) };
+  }
+
   async function setZone(id: string, zone: MeasurementZone, cm: number) {
-    const updated = await measurementsApi.setZone(id, zone, cm);
+    // Gate the new value before it goes anywhere near the wire — same
+    // ranges the backend enforces, so a failure here reads identically
+    // to the server's own 422 message.
+    const issue = validateZoneValue(zone, cm);
+    if (issue) throw new Error(issueMessage(issue));
+
+    // Single-value edit still resubmits the WHOLE object: merge the
+    // change into the profile's complete values map and send everything
+    // in one grouped request — the backend's unit of update is the full
+    // object, not an individual zone. Any stored value that has somehow
+    // gone invalid (range drift, old bad data) is dropped from the
+    // resubmission rather than poisoning the whole request.
+    const merged = await currentValues(id);
+    merged[zone] = cm;
+    const { valid } = validateValues(merged);
+    const updated = await measurementsApi.updateZones(id, groupValues(valid));
 
     if (updated) {
       profiles.value = profiles.value.map((p) => (p.id === id ? updated : p));
@@ -126,14 +172,17 @@ export const useMeasurementsStore = defineStore('measurements', () => {
   }
 
   /**
-   * Apply a batch of photo-estimated zone values to a profile in one
-   * pass. Values are persisted through the same `/measurements/:id`
-   * route the manual flow uses (no new endpoint), and each zone is
-   * tagged in the transient `estimated` map so the edit list can
-   * badge rows for the user to verify.
+   * Apply a batch of photo-estimated zone values to a profile in ONE
+   * request. The estimates are merged over the profile's existing values
+   * and the WHOLE object is resubmitted, grouped per category — the
+   * backend's unit of update is the full object. Each estimated zone is
+   * tagged in the transient `estimated` map so the edit list can badge
+   * rows for the user to verify.
    *
    * Called by the measurement-scan module; the module never reaches
-   * into store internals — this action is the only seam.
+   * into store internals — this action is the only seam. We bypass the
+   * store's `setZone` because that clears the "estimated" marker on
+   * save (treating it as a user confirmation).
    */
   async function applyEstimatedZones(
     profileId: string,
@@ -143,37 +192,31 @@ export const useMeasurementsStore = defineStore('measurements', () => {
     const entries = Object.entries(zones) as [MeasurementZone, number][];
     if (!entries.length) return { profile: null, failedZones: [] };
 
-    // Persist sequentially via `measurementsApi.setZone` rather than
-    // the store's `setZone`, because the store action clears the
-    // "estimated" marker on save (treating it as a user confirmation).
-    // The scan flow needs the markers to stay so the edit list can
-    // ask the user to verify each value.
-    //
-    // A per-zone failure (e.g. the backend rejecting one out-of-range
-    // estimate with a 422) must NOT abort the batch — that used to
-    // strand the profile half-saved with no markers. Save what saves,
-    // report what doesn't.
+    // Merge estimates over whatever the profile already holds, validate
+    // the complete map through the shared gate, then resubmit the whole
+    // object in one grouped request. Invalid values (out-of-range
+    // estimates the caller didn't filter, stale bad data) are dropped
+    // and reported back as failedZones instead of 422-ing the request.
+    const merged = await currentValues(profileId);
+    for (const [zone, cm] of entries) merged[zone] = cm;
+    const { valid, issues } = validateValues(merged);
+    const failedZones = issues.map((i) => i.zone).filter((z) => zones[z] != null);
+
     let last: MeasurementProfile | null = null;
-    const saved: MeasurementZone[] = [];
-    const failedZones: MeasurementZone[] = [];
-    for (const [zone, cm] of entries) {
-      try {
-        const updated = await measurementsApi.setZone(profileId, zone, cm);
-        if (updated) {
-          last = updated;
-          profiles.value = profiles.value.map((p) => (p.id === profileId ? updated : p));
-        }
-        saved.push(zone);
-      } catch {
-        failedZones.push(zone);
-      }
+    const updated = await measurementsApi.updateZones(profileId, groupValues(valid));
+    if (updated) {
+      last = updated;
+      profiles.value = profiles.value.map((p) => (p.id === profileId ? updated : p));
     }
 
-    // Set markers after persistence so a failed setZone call doesn't
-    // leave the edit list claiming things are estimated that never
-    // landed on the server — only zones that actually saved get one.
+    // Set markers after persistence so a failed request doesn't leave
+    // the edit list claiming things are estimated that never landed on
+    // the server — only estimated zones that actually made it into the
+    // payload get one (pre-existing values that travelled along in the
+    // resubmission do not).
     const nextEstimated = new Map(estimated.value);
-    for (const zone of saved) {
+    for (const [zone] of entries) {
+      if (valid[zone] == null) continue;
       nextEstimated.set(estimateKey(profileId, zone), confidence[zone] ?? 'low');
     }
     estimated.value = nextEstimated;
@@ -190,6 +233,8 @@ export const useMeasurementsStore = defineStore('measurements', () => {
       }
     }
 
+    // failedZones = estimated zones the validation gate dropped from the
+    // payload; the caller names them so the user can enter those manually.
     return { profile: last, failedZones };
   }
 
