@@ -74,13 +74,13 @@ function isOwned(item: StoreItem): boolean {
   </TopBar>
 
   <section class="px-5 pt-2 pb-8 bg-white">
-    <p class="text-[12px] text-ink-3 leading-snug mb-4">
+    <p class="text-xs text-cui-mute leading-snug mb-4">
       Spend coins on boosts, cosmetics, and utility unlocks. Earnings stay non-refundable , no
       real-money equivalents until subscriptions land.
     </p>
 
     <template v-for="[cat, items] in grouped" :key="cat">
-      <div class="text-[10px] font-bold text-ink-3 tracking-wider mt-5 mb-2">
+      <div class="text-xs font-medium text-cui-mute tracking-wide mt-5 mb-2">
         {{ CATEGORY_LABELS[cat].toUpperCase() }}
       </div>
       <div class="grid gap-2">
@@ -90,39 +90,39 @@ function isOwned(item: StoreItem): boolean {
           type="button"
           :disabled="item.available === false"
           :class="[
-            'w-full text-left bg-white border border-line rounded-card px-4 py-3 flex items-center gap-3 transition-colors',
+            'w-full text-left bg-white border border-cui-line rounded-card px-4 py-3 flex items-center gap-3 transition-colors',
             item.available === false
               ? 'opacity-60 cursor-not-allowed'
-              : 'hover:border-gold cursor-pointer',
+              : 'hover:border-cui-accent cursor-pointer',
           ]"
           @click="pick(item)"
         >
           <span
-            class="w-10 h-10 rounded-[14px] bg-warm grid place-items-center flex-shrink-0 text-gold-dark"
+            class="w-10 h-10 rounded-[14px] bg-cui-accent/10 grid place-items-center flex-shrink-0 text-cui-accent"
           >
             <Icon :name="item.icon" :size="20" />
           </span>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2">
-              <span class="text-sm font-bold text-ink-1 truncate">{{ item.name }}</span>
+              <span class="text-sm font-bold text-cui-ink truncate">{{ item.name }}</span>
               <span
                 v-if="item.available === false"
-                class="text-[8.5px] font-bold bg-warm text-ink-3 px-1.5 py-0.5 rounded-md tracking-wider"
+                class="text-[10px] leading-4 font-medium bg-cui-panel text-cui-mute px-1.5 py-0.5 rounded-md tracking-wide"
                 >COMING SOON</span
               >
               <span
                 v-else-if="isOwned(item)"
-                class="text-[8.5px] font-bold bg-teal-light text-teal px-1.5 py-0.5 rounded-md tracking-wider"
+                class="text-[10px] leading-4 font-medium bg-cui-ok/10 text-cui-ok px-1.5 py-0.5 rounded-md tracking-wide"
                 >OWNED</span
               >
             </div>
-            <div class="text-[11px] text-ink-3 mt-0.5 leading-snug">{{ item.description }}</div>
+            <div class="text-xs text-cui-mute mt-0.5 leading-snug">{{ item.description }}</div>
           </div>
           <div class="text-right flex-shrink-0">
-            <div class="text-sm font-bold text-gold-dark font-display tabular-nums">
+            <div class="text-sm font-bold text-cui-accent-deep font-display tabular-nums">
               {{ item.price }}
             </div>
-            <div class="text-[9px] font-bold text-ink-3">coins</div>
+            <div class="text-[10px] leading-4 font-medium text-cui-mute">coins</div>
           </div>
         </button>
       </div>

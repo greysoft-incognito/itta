@@ -71,28 +71,28 @@ async function shareNative() {
   <!-- Pitch + ID share -->
   <section class="px-5 pt-3 pb-2 bg-white">
     <div
-      class="bg-gradient-to-br from-gold/15 to-coral-light border border-gold/30 rounded-card p-5 text-center"
+      class="bg-gradient-to-br from-cui-accent/10 to-cui-panel border border-cui-accent/30 rounded-card p-5 text-center"
     >
-      <div class="grid place-items-center mb-2 text-gold-dark">
+      <div class="grid place-items-center mb-2 text-cui-accent">
         <Icon name="party" :size="36" />
       </div>
-      <h2 class="font-display text-lg font-bold text-ink-1">Earn coins together</h2>
-      <p class="text-[12px] text-ink-2 mt-1.5 leading-relaxed">
+      <h2 class="font-display text-lg font-bold text-cui-ink">Earn coins together</h2>
+      <p class="text-xs text-cui-body mt-1.5 leading-relaxed">
         Share your Fashion ID. When they sign up you get
-        <b class="text-gold-dark">+50 coins</b>; when they place their first paid order you both
-        earn <b class="text-gold-dark">+200 coins</b>.
+        <b class="text-cui-accent-deep">+50 coins</b>; when they place their first paid order you both
+        earn <b class="text-cui-accent-deep">+200 coins</b>.
       </p>
       <button
         type="button"
-        class="mt-4 inline-flex items-center gap-2 bg-white border-2 border-gold rounded-full px-4 py-2 hover:bg-gold-light transition-colors"
+        class="mt-4 inline-flex items-center gap-2 bg-white border-2 border-cui-accent rounded-full px-4 py-2 hover:bg-cui-accent/10 transition-colors"
         @click="copyCode"
       >
-        <span class="font-display text-lg font-bold text-navy-1 tabular-nums">
+        <span class="font-display text-lg font-bold text-cui-ink tabular-nums">
           {{ myFashionId }}
         </span>
         <svg
           viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-ink-3 fill-none"
+          class="w-4 h-4 stroke-cui-mute fill-none"
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
@@ -107,29 +107,29 @@ async function shareNative() {
 
   <!-- Stats strip -->
   <section class="px-5 mt-2 grid grid-cols-3 gap-2 bg-white">
-    <div class="bg-white border border-line rounded-card p-3 text-center">
-      <div class="text-lg font-bold text-navy-1 font-display tabular-nums">
+    <div class="bg-white border border-cui-line rounded-card p-3 text-center">
+      <div class="text-lg font-bold text-cui-ink font-display tabular-nums">
         {{ stats.pending }}
       </div>
-      <div class="text-[9px] font-bold text-ink-3 tracking-wider">PENDING</div>
+      <div class="text-[10px] leading-4 font-medium text-cui-mute tracking-wide">PENDING</div>
     </div>
-    <div class="bg-white border border-line rounded-card p-3 text-center">
-      <div class="text-lg font-bold text-teal font-display tabular-nums">
+    <div class="bg-white border border-cui-line rounded-card p-3 text-center">
+      <div class="text-lg font-bold text-cui-ok font-display tabular-nums">
         {{ stats.converted }}
       </div>
-      <div class="text-[9px] font-bold text-ink-3 tracking-wider">CONVERTED</div>
+      <div class="text-[10px] leading-4 font-medium text-cui-mute tracking-wide">CONVERTED</div>
     </div>
-    <div class="bg-gold-light border border-gold/40 rounded-card p-3 text-center">
-      <div class="text-lg font-bold text-gold-dark font-display tabular-nums">
+    <div class="bg-cui-accent/10 border border-cui-accent/40 rounded-card p-3 text-center">
+      <div class="text-lg font-bold text-cui-accent-deep font-display tabular-nums">
         {{ stats.coinsEarned }}
       </div>
-      <div class="text-[9px] font-bold text-gold-dark tracking-wider">COINS EARNED</div>
+      <div class="text-[10px] leading-4 font-medium text-cui-accent-deep tracking-wide">COINS EARNED</div>
     </div>
   </section>
 
   <!-- List -->
   <section class="px-5 pt-5 pb-10 bg-white">
-    <div class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">YOUR INVITES</div>
+    <div class="text-xs font-medium text-cui-mute tracking-wide mb-2">YOUR INVITES</div>
     <AppEmptyState
       v-if="!records.length"
       icon="inbox"
@@ -140,23 +140,23 @@ async function shareNative() {
       <article
         v-for="r in records"
         :key="r.id"
-        class="bg-white border border-line rounded-card p-3.5 flex items-center gap-3"
+        class="bg-white border border-cui-line rounded-card p-3.5 flex items-center gap-3"
       >
         <span
           :class="[
             'w-9 h-9 rounded-[12px] grid place-items-center flex-shrink-0 text-base',
-            r.status === 'converted' && 'bg-teal-light text-teal',
-            r.status === 'pending' && 'bg-gold-light text-gold-dark',
-            r.status === 'expired' && 'bg-warm text-ink-3',
+            r.status === 'converted' && 'bg-cui-ok/10 text-cui-ok',
+            r.status === 'pending' && 'bg-cui-warn/10 text-cui-warn',
+            r.status === 'expired' && 'bg-cui-panel text-cui-mute',
           ]"
         >
           {{ r.status === 'converted' ? '✓' : '⌛' }}
         </span>
         <div class="flex-1 min-w-0">
-          <div class="text-sm font-bold text-ink-1 truncate">
+          <div class="text-sm font-bold text-cui-ink truncate">
             {{ r.referreeName ?? 'Invite sent' }}
           </div>
-          <div class="text-[11px] text-ink-3">
+          <div class="text-xs text-cui-mute">
             {{ r.code }} ·
             <template v-if="r.status === 'converted'">
               Converted {{ formatTimeAgo(r.convertedAt ?? r.createdAt) }}
@@ -166,15 +166,15 @@ async function shareNative() {
           </div>
         </div>
         <div class="text-right flex-shrink-0">
-          <div class="text-sm font-bold text-gold-dark font-display tabular-nums">
+          <div class="text-sm font-bold text-cui-accent-deep font-display tabular-nums">
             +{{ r.coinsAwarded }}
           </div>
-          <div class="text-[9px] font-bold text-ink-3">coins</div>
+          <div class="text-[10px] leading-4 font-medium text-cui-mute">coins</div>
         </div>
       </article>
     </div>
 
-    <p class="text-[11px] text-ink-3 leading-relaxed mt-6">
+    <p class="text-xs text-cui-mute leading-relaxed mt-6">
       Anti-fraud is enforced by the server, self-referral, duplicate device, and weekly invite caps
       don't count. Coins arrive in your balance after your friend's first paid order ships.
     </p>
