@@ -104,7 +104,7 @@ function fmtDate(iso: string | null): string {
       <AppSkeleton w="w-1/2" h="h-3" />
       <AppSkeleton w="w-1/3" h="h-3" />
     </div>
-    <div v-else-if="error || !order" class="text-coral text-sm py-10 text-center">
+    <div v-else-if="error || !order" class="text-cui-mute text-sm py-10 text-center">
       Order not found.
     </div>
 
@@ -112,16 +112,16 @@ function fmtDate(iso: string | null): string {
       <!-- Awaiting payment -->
       <div
         v-if="order.status === 'pending_payment'"
-        class="bg-gold/10 border border-gold/30 rounded-card px-4 py-3 flex items-center gap-3"
+        class="bg-cui-warn/10 border border-cui-warn/30 rounded-card px-4 py-3 flex items-center gap-3"
       >
         <div class="flex-1 min-w-0">
-          <div class="font-semibold text-ink-1 text-sm">Awaiting payment</div>
-          <div class="text-xs text-ink-2 mt-0.5">
+          <div class="font-semibold text-cui-ink text-sm">Awaiting payment</div>
+          <div class="text-xs text-cui-body mt-0.5">
             Pay {{ formatNaira(order.total) }} to send this order to the seller.
           </div>
         </div>
         <button
-          class="bg-navy-1 text-white text-sm font-bold px-4 py-2 rounded-btn shrink-0 disabled:opacity-50"
+          class="bg-cui-accent text-white text-sm font-bold px-4 py-2 rounded-btn shrink-0 hover:bg-cui-accent-deep disabled:opacity-50"
           :disabled="paying"
           @click="payNow"
         >
@@ -132,41 +132,41 @@ function fmtDate(iso: string | null): string {
       <!-- Refund banner -->
       <div
         v-if="order.status === 'refunded' || order.refundStatus"
-        class="bg-coral-light border border-coral/30 rounded-card px-4 py-3"
+        class="bg-cui-err/5 border border-cui-err/30 rounded-card px-4 py-3"
       >
-        <div class="font-semibold text-coral text-sm">
+        <div class="font-semibold text-cui-err text-sm">
           {{ order.refundStatus === 'processed' ? 'Refunded' : 'Refund in progress' }}
         </div>
-        <div v-if="order.refundedAmount" class="text-xs text-ink-2 mt-0.5">
+        <div v-if="order.refundedAmount" class="text-xs text-cui-body mt-0.5">
           {{ formatNaira(order.refundedAmount) }} back to your payment method.
         </div>
       </div>
 
       <!-- Fulfilment timeline -->
-      <div class="bg-white border border-line rounded-card p-4">
-        <div class="text-[11px] font-bold text-ink-3 uppercase tracking-wider mb-3">Fulfilment</div>
+      <div class="bg-white border border-cui-line rounded-card p-4">
+        <div class="text-xs font-medium text-cui-mute uppercase tracking-wide mb-3">Fulfilment</div>
         <ol class="grid gap-3">
           <li v-for="s in steps" :key="s.key" class="flex items-center gap-3">
-            <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="s.at ? 'bg-teal' : 'bg-line'" />
-            <span class="text-sm" :class="s.at ? 'text-ink-1 font-semibold' : 'text-ink-3'">{{
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="s.at ? 'bg-cui-ok' : 'bg-cui-line'" />
+            <span class="text-sm" :class="s.at ? 'text-cui-ink font-semibold' : 'text-cui-mute'">{{
               s.label
             }}</span>
-            <span v-if="s.at" class="text-[11px] text-ink-3 ml-auto">{{ fmtDate(s.at) }}</span>
+            <span v-if="s.at" class="text-xs text-cui-mute ml-auto">{{ fmtDate(s.at) }}</span>
           </li>
         </ol>
       </div>
 
       <!-- Items -->
-      <div class="bg-white border border-line rounded-card divide-y divide-line">
+      <div class="bg-white border border-cui-line rounded-card divide-y divide-cui-line">
         <button
           v-for="l in order.lines"
           :key="l.id"
           type="button"
           :disabled="!l.marketListingId"
-          class="w-full px-4 py-3 flex items-center gap-3 text-left transition-colors hover:bg-warm/40 disabled:hover:bg-transparent disabled:cursor-default"
+          class="w-full px-4 py-3 flex items-center gap-3 text-left transition-colors hover:bg-cui-panel disabled:hover:bg-transparent disabled:cursor-default"
           @click="openLine(l)"
         >
-          <div class="w-14 h-14 rounded-lg overflow-hidden bg-warm flex-shrink-0">
+          <div class="w-14 h-14 rounded-lg overflow-hidden bg-cui-panel flex-shrink-0">
             <img
               :src="lineImage(l)"
               :alt="l.name"
@@ -175,29 +175,29 @@ function fmtDate(iso: string | null): string {
             />
           </div>
           <div class="min-w-0 flex-1">
-            <div class="font-semibold text-ink-1 truncate text-sm">{{ l.name }}</div>
-            <div class="text-[11px] text-ink-3 mt-0.5">
+            <div class="font-semibold text-cui-ink truncate text-sm">{{ l.name }}</div>
+            <div class="text-xs text-cui-mute mt-0.5">
               <span v-if="l.variant">{{ l.variant }} · </span>{{ l.quantity }} ×
               {{ formatNaira(l.unitPrice) }}
             </div>
           </div>
-          <span class="font-semibold text-ink-1 whitespace-nowrap tabular-nums">{{
+          <span class="font-semibold text-cui-ink whitespace-nowrap tabular-nums">{{
             formatNaira(l.lineTotal)
           }}</span>
         </button>
       </div>
 
       <!-- Totals -->
-      <div class="bg-white border border-line rounded-card p-4 grid gap-1.5 text-sm">
-        <div class="flex justify-between text-ink-2">
+      <div class="bg-white border border-cui-line rounded-card p-4 grid gap-1.5 text-sm">
+        <div class="flex justify-between text-cui-body">
           <span>Subtotal</span><span>{{ formatNaira(order.subtotal) }}</span>
         </div>
-        <div class="flex justify-between text-ink-2">
+        <div class="flex justify-between text-cui-body">
           <span>Shipping</span
           ><span>{{ order.shippingFee ? formatNaira(order.shippingFee) : 'Free' }}</span>
         </div>
         <div
-          class="flex justify-between font-display font-bold text-navy-1 text-base pt-1.5 border-t border-line mt-1"
+          class="flex justify-between font-display font-bold text-cui-ink text-base pt-1.5 border-t border-cui-line mt-1"
         >
           <span>Total</span><span>{{ formatNaira(order.total) }}</span>
         </div>
