@@ -5,6 +5,7 @@ import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
 import App from './App.vue';
 import router, { installAuthGuard } from './router';
 import { useUiStore } from '@/stores/ui';
+import { toastUserError } from '@/utils/user-error';
 
 import 'remixicon/fonts/remixicon.css';
 import './styles/index.css';
@@ -44,16 +45,22 @@ function isIgnorableError(err: unknown): boolean {
 
 function toastError(err: unknown, source: string) {
   if (isIgnorableError(err)) return;
-  console.error(`[global-error:${source}]`, err);
   // Lazy-resolve the ui store — pinia is mounted by this point but
   // calling useUiStore() at module-init time would fail because the
   // pinia instance is installed via app.use() above.
+  //
+  // toastUserError is the app-wide standard: the raw error (uuids,
+  // codes, backend phrasing) goes to the console for developers; the
+  // USER reads a relatable message, and identical messages within a few
+  // seconds collapse into one toast instead of stacking. This handler
+  // used to pipe err.message straight to the user — the main source of
+  // the "wall of red technical toasts" complaint.
   try {
     const ui = useUiStore();
-    const msg = err instanceof Error && err.message ? err.message : 'Something went wrong.';
-    ui.toast(msg, 'error');
+    toastUserError(ui, err, 'Something went wrong — please try again.', source);
   } catch {
     /* ui store not ready — error happened before mount, nothing to do */
+    console.error(`[itta:${source}]`, err);
   }
 }
 

@@ -24,6 +24,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { formatTimeAgo, formatNaira } from '@/utils/format';
 import type { Client, DisputeCategory, DisputeMessage, Order } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
 const router = useRouter();
@@ -103,7 +104,7 @@ onOpenDisputeSuccess(({ data: opened }) => {
   void nextTick(scrollToBottom);
 });
 onOpenDisputeError(({ error }) => {
-  ui.toast(error instanceof Error ? error.message : 'Could not open dispute', 'error');
+  toastUserError(ui, error, 'Could not open dispute');
 });
 
 // Reply input
@@ -236,7 +237,7 @@ async function devResolve(outcome: 'refund' | 'no-action') {
     ui.toast('Dispute resolved', 'success');
     await refresh();
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not resolve dispute', 'error');
+    toastUserError(ui, err, 'Could not resolve dispute');
   }
 }
 

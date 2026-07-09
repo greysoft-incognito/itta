@@ -14,6 +14,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import { designersApi } from '@/services/api/curator';
 import { useUiStore } from '@/stores/ui';
 import type { FashionDesigner } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const ui = useUiStore();
 
@@ -65,7 +66,7 @@ async function save() {
     await invalidateCache(designersApi.list({ search: search.value || undefined, perPage: 50 }));
     await refresh();
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not save', 'error');
+    toastUserError(ui, err, 'Could not save');
   } finally {
     saving.value = false;
   }

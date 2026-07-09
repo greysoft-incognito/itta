@@ -14,6 +14,7 @@ import { curatorApi, CURATOR_STATS_CACHE, CURATOR_SUBMISSIONS_CACHE } from '@/se
 import { useUiStore } from '@/stores/ui';
 import { formatTimeAgo } from '@/utils/format';
 import type { CuratorSubmission } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
 const router = useRouter();
@@ -49,7 +50,7 @@ async function withdraw() {
     ui.toast('Submission withdrawn', 'success');
     void router.replace('/curator/library');
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not withdraw', 'error');
+    toastUserError(ui, err, 'Could not withdraw');
   } finally {
     withdrawing.value = false;
   }

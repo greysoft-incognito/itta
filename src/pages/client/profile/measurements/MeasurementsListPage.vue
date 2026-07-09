@@ -12,6 +12,7 @@ import MeasurementProfileCard from '@/components/domain/MeasurementProfileCard.v
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import { useUiStore } from '@/stores/ui';
 import { useMeasurementsStore } from '@/stores/measurements';
+import { toastUserError } from '@/utils/user-error';
 
 const router = useRouter();
 const store = useMeasurementsStore();
@@ -54,7 +55,7 @@ async function submitRename() {
     ui.toast('Profile renamed', 'success');
     showRename.value = false;
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not rename the profile.', 'error');
+    toastUserError(ui, err, 'Could not rename the profile.');
   } finally {
     renaming.value = false;
   }
@@ -81,7 +82,7 @@ async function confirmDelete() {
     ui.toast('Profile deleted', 'success');
     showDeleteConfirm.value = false;
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not delete the profile.', 'error');
+    toastUserError(ui, err, 'Could not delete the profile.');
   } finally {
     deleting.value = false;
   }

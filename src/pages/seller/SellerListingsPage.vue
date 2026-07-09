@@ -13,6 +13,7 @@ import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import { marketImageFor } from '@/utils/images';
 import type { MarketKind, MarketProduct } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const router = useRouter();
 const ui = useUiStore();
@@ -47,7 +48,7 @@ async function delist(id: string) {
     ui.toast('Product delisted', 'info');
     await refresh();
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not delist', 'error');
+    toastUserError(ui, err, 'Could not delist');
   }
 }
 

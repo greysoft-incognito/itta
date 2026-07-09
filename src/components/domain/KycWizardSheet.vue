@@ -14,6 +14,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { kycApi, isValidNin, isValidBvn, isValidPhone, tierLabel } from '@/services/api/kyc';
 import type { AccountKyc, KycTier } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 interface Props {
   modelValue: boolean;
@@ -134,10 +135,10 @@ tier1.onSuccess(({ data }) => onSubmitted(data));
 tier2.onSuccess(({ data }) => onSubmitted(data));
 
 tier1.onError(({ error }) => {
-  ui.toast(error instanceof Error ? error.message : 'Submission failed', 'error');
+  toastUserError(ui, error, 'Submission failed');
 });
 tier2.onError(({ error }) => {
-  ui.toast(error instanceof Error ? error.message : 'Submission failed', 'error');
+  toastUserError(ui, error, 'Submission failed');
 });
 
 function next() {

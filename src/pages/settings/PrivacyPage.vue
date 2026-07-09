@@ -6,6 +6,7 @@ import { preferencesApi, type UpdatePreferencesPayload } from '@/services/api/pr
 import { blocksApi } from '@/services/api/blocks';
 import type { BlockedAccount } from '@/types/domain';
 import { useUiStore } from '@/stores/ui';
+import { toastUserError } from '@/utils/user-error';
 
 const ui = useUiStore();
 
@@ -26,7 +27,7 @@ async function unblock(account: BlockedAccount) {
     blocked.value = blocked.value.filter((b) => b.id !== account.id);
     ui.toast(`Unblocked ${account.name}`, 'success');
   } catch (e) {
-    ui.toast(e instanceof Error ? e.message : 'Could not unblock', 'error');
+    toastUserError(ui, e, 'Could not unblock');
   }
 }
 
@@ -54,7 +55,7 @@ async function persist(payload: UpdatePreferencesPayload) {
     await preferencesApi.update(payload);
     ui.toast('Privacy updated', 'success');
   } catch (e) {
-    ui.toast(e instanceof Error ? e.message : 'Could not update privacy', 'error');
+    toastUserError(ui, e, 'Could not update privacy');
   }
 }
 

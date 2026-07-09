@@ -14,6 +14,7 @@ import { sellerOrdersApi } from '@/services/api/seller-orders';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import type { MarketplaceOrderStatus } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
 const router = useRouter();
@@ -63,7 +64,7 @@ async function advance(next: 'fulfilling' | 'shipped' | 'delivered') {
     await refresh();
     ui.toast(`Marked ${next}`, 'success');
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not update', 'error');
+    toastUserError(ui, err, 'Could not update');
   }
 }
 
@@ -76,7 +77,7 @@ async function confirmShip() {
     await refresh();
     ui.toast('Marked shipped', 'success');
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not mark shipped', 'error');
+    toastUserError(ui, err, 'Could not mark shipped');
   }
 }
 

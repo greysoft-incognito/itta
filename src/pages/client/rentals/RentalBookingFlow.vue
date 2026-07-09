@@ -20,6 +20,7 @@ import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import RentalTermsPanel from '@/components/domain/RentalTermsPanel.vue';
 import IconX from '@/components/icons/IconX.vue';
 import { formatNaira } from '@/utils/format';
+import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
 const router = useRouter();
@@ -91,7 +92,7 @@ async function submit() {
       void router.replace(`/client/rentals/${rental.id}`);
     }, CLOSE_MS);
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not book.', 'error');
+    toastUserError(ui, err, 'Could not book.');
     submitting.value = false;
   }
 }

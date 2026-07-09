@@ -11,6 +11,7 @@ import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import TailorSheet from '@/components/tailor/TailorSheet.vue';
 import { MEDIA_SPECS, validateDimensions, type MediaKind } from '@/utils/media-spec';
+import { userErrorMessage } from '@/utils/user-error';
 
 interface Props {
   modelValue: boolean;
@@ -94,7 +95,8 @@ async function save() {
     emit('cropped', file);
     close();
   } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Could not export the crop.';
+    console.error('[itta:crop]', err);
+    error.value = userErrorMessage(err, 'Could not export the crop — try again.');
   } finally {
     saving.value = false;
   }

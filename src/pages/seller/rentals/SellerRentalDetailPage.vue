@@ -16,6 +16,7 @@ import { rentalsApi } from '@/services/api/rentals';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import type { DamageClaim, Rental, RentalStatus } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
 const router = useRouter();
@@ -50,7 +51,7 @@ async function act(
     await reloadBookings();
     ui.toast(success, tone);
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Action failed.', 'error');
+    toastUserError(ui, err, 'Action failed.');
   }
 }
 
@@ -145,7 +146,7 @@ async function deleteItem() {
     ui.toast('Rental item deleted', 'info');
     void router.replace('/seller/rentals');
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not delete.', 'error');
+    toastUserError(ui, err, 'Could not delete.');
   }
 }
 </script>

@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue';
 import BackButton from '@/components/layout/BackButton.vue';
 import { preferencesApi } from '@/services/api/preferences';
 import { useUiStore } from '@/stores/ui';
+import { toastUserError } from '@/utils/user-error';
 
 const ui = useUiStore();
 
@@ -34,7 +35,7 @@ async function pickCountry(c: string) {
     ui.toast(`Region set to ${c}`, 'success');
   } catch (e) {
     country.value = previous;
-    ui.toast(e instanceof Error ? e.message : 'Could not update region', 'error');
+    toastUserError(ui, e, 'Could not update region');
   } finally {
     saving.value = false;
   }

@@ -17,6 +17,7 @@ import { currentSession } from '@/services/session';
 import { formatNaira } from '@/utils/format';
 import { contentPrefFromToggle } from '@/utils/content-pref';
 import type { Tailor, Client, Gender, ContentGenderPref } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -135,7 +136,7 @@ async function save() {
       track('profile-completed', { key: `profile-${u.id}` });
     }
   } catch (e) {
-    ui.toast(e instanceof Error ? e.message : 'Could not update profile', 'error');
+    toastUserError(ui, e, 'Could not update profile');
   } finally {
     saving.value = false;
   }

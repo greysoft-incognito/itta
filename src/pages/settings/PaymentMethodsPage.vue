@@ -16,7 +16,7 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import { paymentMethodsApi, type PaymentMethod } from '@/services/api/payment-methods';
 import { usePaystackCheckout } from '@/composables/usePaystackCheckout';
-import { RequestException } from '@/Exceptions/RequestException';
+import { isServerGap, userErrorMessage, toastUserError } from '@/utils/user-error';
 import { useUiStore } from '@/stores/ui';
 
 const ui = useUiStore();
@@ -24,20 +24,6 @@ const { busy: adding, checkout } = usePaystackCheckout();
 
 const methods = ref<PaymentMethod[]>([]);
 const loading = ref(true);
-
-// Server-side failures (endpoint missing or erroring) all read the same
-// to the user: a temporary "busy" — never backend deployment status.
-const BUSY_MSG = 'Our servers are busy right now — please try again in a bit.';
-function isServerGap(err: unknown): boolean {
-  return (
-    err instanceof RequestException &&
-    (err.statusCode === 404 || err.statusCode === 405 || err.statusCode >= 500)
-  );
-}
-function friendly(err: unknown, fallback: string): string {
-  if (isServerGap(err)) return BUSY_MSG;
-  return err instanceof Error && err.message ? err.message : fallback;
-}
 
 async function load() {
   loading.value = true;
@@ -48,7 +34,7 @@ async function load() {
     // reads as "no saved cards yet" — the page stays fully usable and
     // save/remove attempts explain themselves when tapped.
     if (!isServerGap(err)) {
-      ui.toast(friendly(err, 'Could not load your cards.'), 'error');
+      toastUserError(ui, err, 'Could not load your cards.');
     }
   } finally {
     loading.value = false;
@@ -77,14 +63,14 @@ async function addCard() {
       try {
         return await paymentMethodsApi.initialize();
       } catch (err) {
-        throw new Error(friendly(err, 'Could not start the secure payment.'));
+        throw new Error(userErrorMessage(err, 'Could not start the secure payment.'));
       }
     },
     async (reference) => {
       try {
         await paymentMethodsApi.verify(reference);
       } catch (err) {
-        throw new Error(friendly(err, 'Could not save your card.'));
+        throw new Error(userErrorMessage(err, 'Could not save your card.'));
       }
       ui.toast('Card saved', 'success');
       await load();
@@ -100,7 +86,7 @@ async function makeDefault(m: PaymentMethod) {
     ui.toast('Default card updated', 'success');
     await load();
   } catch (err) {
-    ui.toast(friendly(err, 'Could not update your default card.'), 'error');
+    toastUserError(ui, err, 'Could not update your default card.');
   }
 }
 
@@ -121,7 +107,7 @@ async function confirmRemove() {
     showRemoveConfirm.value = false;
     await load();
   } catch (err) {
-    ui.toast(friendly(err, 'Could not remove that card.'), 'error');
+    toastUserError(ui, err, 'Could not remove that card.');
   } finally {
     removing.value = false;
   }

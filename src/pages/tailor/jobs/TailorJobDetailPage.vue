@@ -16,6 +16,7 @@ import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
 import { designImageFor } from '@/utils/images';
 import type { MilestoneStage, Order } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const ui = useUiStore();
 const { track } = useGamificationTracker();
@@ -95,7 +96,7 @@ async function publishUpdate() {
     showUpdate.value = false;
     ui.toast(`${label ?? 'Milestone'} update published`, 'success');
   } catch (e) {
-    ui.toast(e instanceof Error ? e.message : 'Could not publish update', 'error');
+    toastUserError(ui, e, 'Could not publish update');
   } finally {
     saving.value = false;
   }

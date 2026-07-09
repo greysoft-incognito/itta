@@ -17,6 +17,7 @@ import { isTierMet } from '@/services/api/kyc';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
+import { toastUserError } from '@/utils/user-error';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -108,7 +109,7 @@ async function confirmAccount() {
     ui.toast('Payout account saved', 'success');
     await refreshBalance();
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not save account', 'error');
+    toastUserError(ui, err, 'Could not save account');
   }
 }
 
@@ -157,7 +158,7 @@ async function confirmWithdraw() {
     amount.value = '';
     await refresh();
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not request withdrawal', 'error');
+    toastUserError(ui, err, 'Could not request withdrawal');
   }
 }
 

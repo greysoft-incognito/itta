@@ -16,6 +16,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { defaultTargetGender } from '@/utils/content-pref';
 import type { MarketKind, TargetGender } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -82,7 +83,7 @@ async function save() {
     ui.toast('Listing published', 'success');
     await router.replace('/seller/products');
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not publish', 'error');
+    toastUserError(ui, err, 'Could not publish');
   }
 }
 </script>

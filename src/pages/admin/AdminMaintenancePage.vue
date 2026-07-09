@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { useRequest } from '@/services/alova';
 import { adminApi, type SweepKind } from '@/services/api/admin';
 import { useUiStore } from '@/stores/ui';
+import { toastUserError } from '@/utils/user-error';
 
 const ui = useUiStore();
 
@@ -47,7 +48,7 @@ async function run(kind: SweepKind): Promise<void> {
     results.value[kind] = await sweep(kind);
     ui.toast(`${kind} sweep complete`, 'success');
   } catch (error) {
-    ui.toast(error instanceof Error ? error.message : 'Sweep failed', 'error');
+    toastUserError(ui, error, 'Sweep failed');
   } finally {
     running.value = null;
   }

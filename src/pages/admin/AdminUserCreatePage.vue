@@ -8,6 +8,7 @@ import { useRouter, RouterLink } from 'vue-router';
 import { adminApi } from '@/services/api/admin';
 import { useUiStore } from '@/stores/ui';
 import type { UserRole } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const router = useRouter();
 const ui = useUiStore();
@@ -62,7 +63,7 @@ async function submit() {
     ui.toast(`${role.value} account created — temporary password sent`, 'success');
     void router.replace('/admin/users');
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not create user', 'error');
+    toastUserError(ui, err, 'Could not create user');
   } finally {
     submitting.value = false;
   }

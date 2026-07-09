@@ -27,6 +27,7 @@ import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
 import type { FabricHandling, Order } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
 const router = useRouter();
@@ -204,7 +205,7 @@ async function confirmReceived() {
       ui.toast('Leave a review to close this order', 'info');
       goReview();
     } else {
-      ui.toast(err instanceof Error ? err.message : 'Could not confirm receipt', 'error');
+      toastUserError(ui, err, 'Could not confirm receipt');
     }
   } finally {
     confirming.value = false;

@@ -15,6 +15,7 @@ import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { rentalsApi } from '@/services/api/rentals';
 import { useUiStore } from '@/stores/ui';
 import type { RentalCategory } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
 const router = useRouter();
@@ -107,7 +108,7 @@ async function save() {
       void router.replace(`/seller/rentals/${created.id}`);
     }
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not save', 'error');
+    toastUserError(ui, err, 'Could not save');
   }
 }
 </script>

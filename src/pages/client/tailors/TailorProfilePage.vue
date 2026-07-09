@@ -25,6 +25,7 @@ import { useUiStore } from '@/stores/ui';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { dayKey } from '@/utils/gamification';
+import { toastUserError } from '@/utils/user-error';
 
 const auth = useAuthStore();
 const { track } = useGamificationTracker();
@@ -137,7 +138,7 @@ async function submitReport(payload: { reason: ReportReason; details: string }) 
     });
     ui.toast('Report submitted — thank you', 'success');
   } catch (e) {
-    ui.toast(e instanceof Error ? e.message : 'Could not submit the report', 'error');
+    toastUserError(ui, e, 'Could not submit the report');
   }
 }
 
@@ -157,7 +158,7 @@ async function toggleBlock() {
       ui.toast(`Blocked ${name}`, 'success');
     }
   } catch (e) {
-    ui.toast(e instanceof Error ? e.message : 'Could not update block', 'error');
+    toastUserError(ui, e, 'Could not update block');
   } finally {
     blocking.value = false;
   }

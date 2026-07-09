@@ -6,6 +6,7 @@ import { useForm, usePagination } from '@/services/alova';
 import { supportApi } from '@/services/api/support';
 import type { SupportTicket, SupportTicketKind, SupportTicketStatus } from '@/types/domain';
 import { useUiStore } from '@/stores/ui';
+import { toastUserError } from '@/utils/user-error';
 
 const ui = useUiStore();
 
@@ -69,7 +70,7 @@ async function submit() {
   try {
     await send();
   } catch (e) {
-    ui.toast(e instanceof Error ? e.message : 'Could not send your message', 'error');
+    toastUserError(ui, e, 'Could not send your message');
   }
 }
 

@@ -27,6 +27,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { defaultTargetGender } from '@/utils/content-pref';
 import type { FashionDesigner, TargetGender } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const router = useRouter();
 const route = useRoute();
@@ -71,7 +72,7 @@ useRequest(() => curatorApi.submissionDetail(editId.value as string), {
     notes.value = s.notes ?? '';
   })
   .onError(({ error }) => {
-    ui.toast(error instanceof Error ? error.message : 'Could not load submission', 'error');
+    toastUserError(ui, error, 'Could not load submission');
   });
 
 const selectedCategory = computed(() => CATEGORY_TREE.find((c) => c.key === categoryKey.value));
@@ -165,7 +166,7 @@ async function submit() {
       void router.replace('/curator/library');
     }
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not save', 'error');
+    toastUserError(ui, err, 'Could not save');
   } finally {
     submitting.value = false;
   }

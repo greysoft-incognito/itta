@@ -24,6 +24,7 @@ import { isDemoEmail, DEMO_ACTIVE_RENTAL } from '@/utils/demo-account';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import type { RentalStatus } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
 const router = useRouter();
@@ -81,7 +82,7 @@ async function act(
     rental.value = await runAction(build);
     ui.toast(success, tone);
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Action failed.', 'error');
+    toastUserError(ui, err, 'Action failed.');
   }
 }
 
@@ -222,7 +223,7 @@ async function submitDispute(reason: string) {
     ui.toast('Dispute opened. Itta will review.', 'info');
     if (updated.disputeId) void router.push(`/disputes/${updated.disputeId}`);
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not open dispute. Try again.', 'error');
+    toastUserError(ui, err, 'Could not open dispute. Try again.');
   }
 }
 

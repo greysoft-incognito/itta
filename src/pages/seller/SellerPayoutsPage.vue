@@ -16,6 +16,7 @@ import { isTierMet } from '@/services/api/kyc';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
+import { toastUserError } from '@/utils/user-error';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -72,7 +73,7 @@ async function submitWithdraw() {
     ui.toast('Withdrawal requested', 'success');
     await refresh();
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not request withdrawal', 'error');
+    toastUserError(ui, err, 'Could not request withdrawal');
   }
 }
 

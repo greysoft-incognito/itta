@@ -11,6 +11,7 @@ import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import type { UserRole } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 interface Props {
   /** Icon colour. 'light' for navy heroes (white icon), 'dark' for light bgs. */
@@ -65,7 +66,7 @@ async function pick(id: string) {
     ui.toast(`Switched to ${roleLabel(auth.role ?? 'client')} account`, 'success');
     void router.replace(auth.dashboardPath());
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not switch account', 'error');
+    toastUserError(ui, err, 'Could not switch account');
   } finally {
     switching.value = false;
   }

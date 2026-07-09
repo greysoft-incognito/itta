@@ -10,6 +10,7 @@ import AppInput from '@/components/ui/AppInput.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import type { UserRole } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
 const router = useRouter();
@@ -61,7 +62,7 @@ async function save() {
     ui.toast(`${otherRoleLabel.value} account created`, 'success');
     void router.replace(auth.dashboardPath());
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not link account', 'error');
+    toastUserError(ui, err, 'Could not link account');
   } finally {
     saving.value = false;
   }
