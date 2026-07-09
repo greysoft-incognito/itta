@@ -5,16 +5,21 @@
 // — the renter can accept the claim (deposit deducted, booking closes)
 // or dispute it (routes to /disputes/:id for Itta resolution).
 defineOptions({ name: 'RentalDetailMinePage' });
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import DisputeOpenSheet from '@/components/domain/DisputeOpenSheet.vue';
+import OrderPhaseTimeline from '@/components/domain/OrderPhaseTimeline.vue';
+import { rentalPhases } from '@/utils/order-phases';
 import { rentalsApi } from '@/services/api/rentals';
 import { daysBetween } from '@/utils/rentals';
+import { useLiveRefresh } from '@/composables/useLiveRefresh';
 import { usePaystackCheckout } from '@/composables/usePaystackCheckout';
+import { useAuthStore } from '@/stores/auth';
+import { isDemoEmail, DEMO_ACTIVE_RENTAL } from '@/utils/demo-account';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import type { RentalStatus } from '@/types/domain';
@@ -30,6 +35,33 @@ const {
   send: reloadBooking,
 } = useRequest(() => rentalsApi.booking(rentalId.value), {
   immediate: true,
+});
+
+// DEMO-ONLY: the demo account's stub rental has no backend record — seed
+// it when its id fails to resolve (same gate as every demo fixture).
+const auth = useAuthStore();
+const isDemoStub = computed(
+  () => isDemoEmail(auth.authUser?.email) && rentalId.value === DEMO_ACTIVE_RENTAL.id,
+);
+watch(
+  [loading, rental],
+  () => {
+    if (!loading.value && !rental.value && isDemoStub.value) {
+      rental.value = { ...DEMO_ACTIVE_RENTAL };
+    }
+  },
+  { immediate: true },
+);
+
+// The other side moves this booking too (seller confirms collection, files
+// claims, admin resolves disputes) — refresh on re-entry/focus and poll
+// gently until the booking settles. The demo stub has nothing to fetch;
+// transient refresh failures are swallowed (last good data stays).
+const SETTLED = new Set<RentalStatus>(['completed', 'cancelled']);
+useLiveRefresh(() => (isDemoStub.value ? undefined : reloadBooking().catch(() => {})), {
+  intervalMs: 30_000,
+  pollWhen: () =>
+    !isDemoStub.value && !!rental.value && !SETTLED.has(rental.value.status),
 });
 
 // All lifecycle actions return the updated booking; assign it back so the view
@@ -135,17 +167,40 @@ function pay() {
     },
   );
 }
+// DEMO-ONLY: the stub rental exists client-side only, so its lifecycle
+// transitions apply locally — the timeline responds live, and no doomed
+// API call fires against an id the backend doesn't know.
+function demoTransition(status: RentalStatus, message: string): boolean {
+  if (!isDemoStub.value || !rental.value) return false;
+  rental.value = {
+    ...rental.value,
+    status,
+    ...(status === 'collected' ? { collectedAt: new Date().toISOString() } : {}),
+    ...(status === 'returned' ? { returnedAt: new Date().toISOString() } : {}),
+  };
+  ui.toast(message, 'success');
+  return true;
+}
+
 function markCollected() {
+  if (demoTransition('collected', 'Marked as collected.')) return;
   void act(() => rentalsApi.collect(rentalId.value), 'Marked as collected.');
 }
 function markReturned() {
+  if (demoTransition('returned', 'Returned. Vendor will inspect and resolve the deposit.')) return;
   void act(
     () => rentalsApi.return(rentalId.value),
     'Returned. Vendor will inspect and resolve the deposit.',
   );
 }
+// Cancel goes through the app's ConfirmSheet (same pattern as the
+// damage-claim accept below) — not a native confirm() dialog.
+const showCancelConfirm = ref(false);
 function cancel() {
-  if (!confirm('Cancel this booking? The window will be released.')) return;
+  showCancelConfirm.value = true;
+}
+function confirmCancel() {
+  showCancelConfirm.value = false;
   void act(() => rentalsApi.cancel(rentalId.value), 'Booking cancelled.', 'info');
 }
 
@@ -169,6 +224,11 @@ async function submitDispute(reason: string) {
     ui.toast(err instanceof Error ? err.message : 'Could not open dispute. Try again.', 'error');
   }
 }
+
+// Phase → step projection of the booking (Booking & payment → Collection
+// → In use → Return & inspection → Deposit resolution); claims, disputes
+// and overdue render as blocked states.
+const phases = computed(() => (rental.value ? rentalPhases(rental.value) : []));
 
 // Deposit math for the completed banner — if a damage claim was
 // accepted, only the un-claimed portion came back.
@@ -273,6 +333,13 @@ const depositRefunded = computed(() => {
       <div v-if="rental.returnedAt" class="text-xs text-cui-mute mt-1">
         Returned {{ formatTimeAgo(rental.returnedAt) }}.
       </div>
+    </section>
+
+    <!-- Booking progress — phase timeline with expandable sub-steps; the
+         live phase opens automatically, problems read as blocked. -->
+    <section class="bg-white pb-4">
+      <h3 class="px-5 text-sm font-bold text-cui-ink mb-2">Booking progress</h3>
+      <OrderPhaseTimeline :phases="phases" />
     </section>
 
     <!-- Damage-claim banner. Only renders when the seller has filed a
@@ -412,6 +479,15 @@ const depositRefunded = computed(() => {
     </BottomActionBar>
 
     <!-- Accept-confirm sheet -->
+    <ConfirmSheet
+      v-model="showCancelConfirm"
+      title="Cancel this booking?"
+      body="The booked window will be released."
+      confirm-label="Cancel booking"
+      variant="danger"
+      @confirm="confirmCancel"
+    />
+
     <ConfirmSheet
       v-model="showAcceptConfirm"
       title="Accept the damage claim?"

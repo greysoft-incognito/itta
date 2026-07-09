@@ -1,14 +1,19 @@
 <script setup lang="ts">
 // A single marketplace purchase: lines, totals, fulfilment timeline, refund state.
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import { marketplaceOrdersApi } from '@/services/api/marketplaceOrders';
+import { useAuthStore } from '@/stores/auth';
+import { isDemoEmail, DEMO_ACTIVE_PURCHASE } from '@/utils/demo-account';
 import { usePaystackCheckout } from '@/composables/usePaystackCheckout';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import { marketImageFor } from '@/utils/images';
 import HeroShell from '@/components/layout/HeroShell.vue';
+import OrderPhaseTimeline from '@/components/domain/OrderPhaseTimeline.vue';
+import { useLiveRefresh } from '@/composables/useLiveRefresh';
+import { purchasePhases } from '@/utils/order-phases';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import type { MarketplaceOrderLine } from '@/types/domain';
 
@@ -40,6 +45,34 @@ const {
   immediate: true,
 });
 
+// DEMO-ONLY: the demo account's stub purchase has no backend record —
+// seed it (and clear the fetch error) when its id fails to resolve.
+const auth = useAuthStore();
+const isDemoStub = computed(
+  () => isDemoEmail(auth.authUser?.email) && id === DEMO_ACTIVE_PURCHASE.id,
+);
+watch(
+  [loading, order],
+  () => {
+    if (!loading.value && !order.value && isDemoStub.value) {
+      order.value = { ...DEMO_ACTIVE_PURCHASE };
+      error.value = undefined;
+    }
+  },
+  { immediate: true },
+);
+
+// Fulfilment changes happen server-side while the user watches — keep
+// the page honest: refresh on re-entry/tab focus, and poll gently while
+// the order is still moving (anything before delivered/refunded). The
+// demo stub has nothing to fetch; transient refresh failures are
+// swallowed (last good data stays).
+const MOVING = new Set(['pending_payment', 'paid', 'fulfilling', 'shipped']);
+useLiveRefresh(() => (isDemoStub.value ? undefined : reloadOrder().catch(() => {})), {
+  intervalMs: 30_000,
+  pollWhen: () => !isDemoStub.value && !!order.value && MOVING.has(order.value.status),
+});
+
 const { send: startPay } = useRequest(() => marketplaceOrdersApi.pay(id), { immediate: false });
 const { send: verifyPay } = useRequest(
   (reference: string) => marketplaceOrdersApi.verifyPayment(reference),
@@ -65,26 +98,9 @@ function payNow(): void {
   );
 }
 
-interface Step {
-  key: string;
-  label: string;
-  at: string | null;
-}
-
-// Fulfilment timeline derived from the order's timestamps.
-const steps = computed<Step[]>(() => {
-  const o = order.value;
-  if (!o) return [];
-  return [
-    { key: 'paid', label: 'Paid', at: o.paidAt },
-    { key: 'shipped', label: 'Shipped', at: o.shippedAt },
-    { key: 'delivered', label: 'Delivered', at: o.deliveredAt },
-  ];
-});
-
-function fmtDate(iso: string | null): string {
-  return iso ? new Date(iso).toLocaleString() : '';
-}
+// Phase → step projection (Payment → Fulfilment → Shipping → Delivered,
+// plus Refund when one exists) — replaces the old flat 3-dot list.
+const phases = computed(() => (order.value ? purchasePhases(order.value) : []));
 </script>
 
 <template>
@@ -142,18 +158,13 @@ function fmtDate(iso: string | null): string {
         </div>
       </div>
 
-      <!-- Fulfilment timeline -->
-      <div class="bg-white border border-cui-line rounded-card p-4">
-        <div class="text-xs font-medium text-cui-mute uppercase tracking-wide mb-3">Fulfilment</div>
-        <ol class="grid gap-3">
-          <li v-for="s in steps" :key="s.key" class="flex items-center gap-3">
-            <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="s.at ? 'bg-cui-ok' : 'bg-cui-line'" />
-            <span class="text-sm" :class="s.at ? 'text-cui-ink font-semibold' : 'text-cui-mute'">{{
-              s.label
-            }}</span>
-            <span v-if="s.at" class="text-xs text-cui-mute ml-auto">{{ fmtDate(s.at) }}</span>
-          </li>
-        </ol>
+      <!-- Order progress — phase timeline with expandable sub-steps;
+           the live phase opens automatically. -->
+      <div class="bg-white border border-cui-line rounded-card overflow-hidden">
+        <div class="px-5 pt-3.5 pb-1 text-xs font-medium text-cui-mute uppercase tracking-wide">
+          Order progress
+        </div>
+        <OrderPhaseTimeline :phases="phases" />
       </div>
 
       <!-- Items -->

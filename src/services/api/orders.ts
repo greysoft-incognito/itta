@@ -42,4 +42,14 @@ export const ordersApi = {
       name: 'orders:mutate',
       transform: (res) => res.data,
     }),
+
+  // PATCH /orders/:job/confirm-received — CLIENT confirms the delivered
+  // garment arrived (completes the order, opens the review window). Spec'd
+  // in BACKEND_TODO §8.s; the detail page degrades gracefully until it
+  // ships.
+  confirmReceived: (orderId: string) =>
+    alova.Patch<Order, ApiResponse<Order>>(`/orders/${orderId}/confirm-received`, undefined, {
+      name: 'orders:mutate',
+      transform: (res) => res.data,
+    }),
 };

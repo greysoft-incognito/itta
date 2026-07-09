@@ -1,27 +1,100 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRequest } from '@/services/alova';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
-import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
+import OrderPhaseTimeline from '@/components/domain/OrderPhaseTimeline.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
 import IconStar from '@/components/icons/IconStar.vue';
 import { ordersApi } from '@/services/api/orders';
 import { extensionsApi } from '@/services/api/extensions';
+import { directSewRequestsApi } from '@/services/api/direct-sew-requests';
+import { RequestException } from '@/Exceptions/RequestException';
+import { useLiveRefresh } from '@/composables/useLiveRefresh';
+import { sewJobPhases } from '@/utils/order-phases';
+import { useAuthStore } from '@/stores/auth';
+import {
+  isDemoEmail,
+  DEMO_ACTIVE_SEW_ORDER,
+  DEMO_ACTIVE_SEW_FABRIC,
+  DEMO_ACTIVE_SEW_MATERIALS_HINT,
+} from '@/utils/demo-account';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
-import type { Order } from '@/types/domain';
+import type { FabricHandling, Order } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
+const auth = useAuthStore();
 
-const { data: order, loading } = useRequest(() => ordersApi.detail(route.params.id as string), {
+const {
+  data: order,
+  loading,
+  send: reloadOrder,
+} = useRequest(() => ordersApi.detail(route.params.id as string), {
   immediate: true,
+});
+
+// DEMO-ONLY: the demo account's stub active order has no backend record —
+// when its id fails to resolve, seed it client-side (same gate as every
+// other demo fixture).
+const isDemoStub = computed(
+  () => isDemoEmail(auth.authUser?.email) && route.params.id === DEMO_ACTIVE_SEW_ORDER.id,
+);
+watch(
+  [loading, order],
+  () => {
+    if (!loading.value && !order.value && isDemoStub.value) {
+      order.value = { ...DEMO_ACTIVE_SEW_ORDER };
+    }
+  },
+  { immediate: true },
+);
+
+// The tailor moves this order (milestones, extensions) — refresh on
+// re-entry/focus and poll gently while it's still in flight so the
+// timeline below tracks reality without a manual reload. The demo stub
+// has nothing to fetch; transient refresh failures are swallowed (the
+// last good data stays on screen).
+useLiveRefresh(() => (isDemoStub.value ? undefined : reloadOrder().catch(() => {})), {
+  intervalMs: 30_000,
+  pollWhen: () => !isDemoStub.value && order.value?.status === 'active',
+});
+
+// The client's fabric-handling choice shapes the Materials phase. It lives
+// on the SewRequest (direct commissions) — best-effort fetch; post-born
+// orders 404 here and fall back to generic material labels. BACKEND_TODO
+// §8.r asks for fabricHandling denormalised onto Order.
+const fabricHandling = ref<FabricHandling | undefined>(undefined);
+watch(
+  () => order.value?.sewRequestId,
+  async (id) => {
+    if (!id || isDemoStub.value) return;
+    try {
+      fabricHandling.value = (await directSewRequestsApi.detail(id)).fabricHandling;
+    } catch {
+      fabricHandling.value = undefined;
+    }
+  },
+  { immediate: true },
+);
+
+// Phase → step projection of the order (same milestones data the old flat
+// tracker rendered — notes and photos ride along on their steps). The demo
+// stub carries its own fabric choice + materials position.
+const phases = computed(() => {
+  if (!order.value) return [];
+  return sewJobPhases(
+    order.value,
+    isDemoStub.value
+      ? { fabricHandling: DEMO_ACTIVE_SEW_FABRIC, materialsHint: DEMO_ACTIVE_SEW_MATERIALS_HINT }
+      : { fabricHandling: fabricHandling.value },
+  );
 });
 
 const {
@@ -105,12 +178,36 @@ function goReview() {
   if (!order.value) return;
   void router.push(`/client/orders/${order.value.id}/review`);
 }
-function confirmReceived() {
-  if (!order.value) return;
-  order.value.status = 'completed';
-  order.value.currentStage = 'review-rating';
-  ui.toast('Marked as received, leave a review when ready', 'success');
-  goReview();
+const confirming = ref(false);
+async function confirmReceived() {
+  if (!order.value || confirming.value) return;
+  // Demo stub is client-side only — transition it locally like the other
+  // demo fixtures instead of firing a doomed API call.
+  if (isDemoStub.value) {
+    order.value = { ...order.value, status: 'completed', currentStage: 'review-rating' };
+    ui.toast('Marked as received, leave a review when ready', 'success');
+    goReview();
+    return;
+  }
+  confirming.value = true;
+  try {
+    order.value = await ordersApi.confirmReceived(order.value.id);
+    ui.toast('Marked as received, leave a review when ready', 'success');
+    goReview();
+  } catch (err) {
+    if (err instanceof RequestException && (err.statusCode === 404 || err.statusCode === 405)) {
+      // Endpoint not shipped yet (BACKEND_TODO §8.s). The REVIEW is the
+      // real server action that closes an order today — walk the user
+      // there, and move the local CTA state along so they aren't stuck.
+      order.value = { ...order.value, status: 'completed', currentStage: 'review-rating' };
+      ui.toast('Leave a review to close this order', 'info');
+      goReview();
+    } else {
+      ui.toast(err instanceof Error ? err.message : 'Could not confirm receipt', 'error');
+    }
+  } finally {
+    confirming.value = false;
+  }
 }
 
 function denyExtension() {
@@ -298,10 +395,12 @@ const statusLabel = computed((): string => {
       </div>
     </section>
 
-    <!-- Milestone timeline -->
-    <section class="px-5 py-6 bg-white">
-      <h2 class="text-sm font-bold text-cui-ink mb-4">Milestones</h2>
-      <MilestoneTracker :milestones="order.milestones" :current-stage="order.currentStage" />
+    <!-- Phase timeline — phases expand into their own step sub-timelines;
+         the live phase opens automatically. Same milestone data (notes,
+         photos) the flat tracker showed, projected hierarchically. -->
+    <section class="py-5 bg-white">
+      <h2 class="px-5 text-sm font-bold text-cui-ink mb-2">Order progress</h2>
+      <OrderPhaseTimeline :phases="phases" />
     </section>
 
     <!-- Sticky bottom actions: Message [tailor] + Confirm received / Write a review.

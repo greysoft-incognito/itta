@@ -18,8 +18,10 @@ import type {
   Client,
   Design,
   FashionId,
+  MarketplaceOrder,
   Milestone,
   Order,
+  Rental,
   SewPost,
   Tailor,
   UserProfile,
@@ -576,3 +578,111 @@ export const DEMO_CLIENT_ORDERS: Order[] = [
 export const DEMO_CLIENT_POSTS = Array.from({ length: DEMO_CLIENT.postCount }, (_, i) => ({
   id: `demo-post-${i}`,
 })) as unknown as SewPost[];
+
+// ── Active order stubs (order-timeline demo) ────────────────────────────
+// One ACTIVE order per kind, positioned to exercise every phase state on
+// the detail-page timelines: a sew job mid-Materials (fabric in transit
+// to the tailor — phase 1 done, phases 3–4 upcoming), a purchase that has
+// shipped but not arrived, and a rental collected and in use. DEMO-ONLY,
+// same email gate as everything in this file; the orders hub lists them
+// and the three detail pages resolve their ids for the demo user. The
+// timeline implementation itself is fully general — real users see it on
+// any real order.
+
+/** Active sew job — sitting in the Materials phase, fabric in transit. */
+export const DEMO_ACTIVE_SEW_ORDER: Order = {
+  id: 'demo-active-sew',
+  fashionId: 'ITT-O-DEMO01' as FashionId,
+  sewRequestId: 'demo-sr-active',
+  clientId: 'demo-client',
+  providerId: 'demo-tailor-1',
+  providerName: 'Tunde Designs',
+  tailorAvatarInitials: 'TD',
+  tailorAvatar: null,
+  title: 'Burgundy Senator Suit',
+  price: 85_000,
+  status: 'active',
+  currentStage: 'request-accepted',
+  milestones: [
+    {
+      stage: 'request-accepted',
+      label: 'Request accepted',
+      reachedAt: iso(3),
+      note: 'Tunde Designs accepted your request and confirmed the measurements.',
+    },
+    { stage: 'fabric-received', label: 'Fabric received' },
+    { stage: 'cutting-started', label: 'Cutting started' },
+    { stage: 'sewing-in-progress', label: 'Sewing in progress' },
+    { stage: 'delivered', label: 'Delivered' },
+    { stage: 'review-rating', label: 'Review' },
+  ],
+  startedAt: iso(3),
+  etaDays: 12,
+  promisedDate: new Date(Date.now() + 9 * MS_DAY).toISOString().slice(0, 10),
+};
+/** The demo client bought the fabric from the market — shapes Materials. */
+export const DEMO_ACTIVE_SEW_FABRIC = 'market-purchase' as const;
+/** Fabric is on its way to the tailor (no backend event exists yet). */
+export const DEMO_ACTIVE_SEW_MATERIALS_HINT = 'in-transit' as const;
+
+/** Active purchase — paid, shipped, not yet delivered. */
+export const DEMO_ACTIVE_PURCHASE: MarketplaceOrder = {
+  id: 'demo-active-purchase',
+  buyerId: 'demo-client',
+  sellerId: 'demo-seller-1',
+  addressId: 'demo-address-1',
+  shipToProviderId: null,
+  sewRequestId: null,
+  subtotal: 42_500,
+  shippingFee: 2_500,
+  total: 45_000,
+  currency: 'NGN',
+  status: 'shipped',
+  fulfilmentStatus: 'shipped',
+  paymentReference: 'demo-pay-ref-1',
+  paidAt: iso(2),
+  shippedAt: iso(1),
+  deliveredAt: null,
+  refundStatus: null,
+  refundedAmount: null,
+  lines: [
+    {
+      id: 'demo-line-1',
+      marketListingId: null,
+      listableType: 'market-product',
+      listableId: 'demo-listing-1',
+      name: 'Handwoven Aso-Oke Clutch',
+      variant: 'Emerald',
+      quantity: 1,
+      unitPrice: 42_500,
+      lineTotal: 42_500,
+    },
+  ],
+  createdAt: iso(2),
+  updatedAt: iso(1),
+};
+
+/** Active rental — collected, in use, due back in a few days. */
+export const DEMO_ACTIVE_RENTAL: Rental = {
+  id: 'demo-active-rental',
+  fashionId: 'ITT-R-DEMO01' as FashionId,
+  itemId: 'demo-rental-item-1',
+  itemSnapshot: {
+    name: 'Emerald Aso-Oke Two-Piece',
+    swatch: 'linear-gradient(135deg, #065f46, #10b981)',
+    pricePerDay: 7_500,
+    deposit: 25_000,
+    category: 'traditional',
+  },
+  clientId: 'demo-client',
+  startDate: new Date(Date.now() - 2 * MS_DAY).toISOString().slice(0, 10),
+  endDate: new Date(Date.now() + 3 * MS_DAY).toISOString().slice(0, 10),
+  rentalFee: 37_500,
+  deposit: 25_000,
+  total: 62_500,
+  status: 'collected',
+  collectedAt: iso(2),
+  createdAt: iso(4),
+  termsAcceptedAt: iso(4),
+  termsVersion: 'v1',
+};

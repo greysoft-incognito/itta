@@ -263,6 +263,71 @@ PATCH  /me/payment-methods/:id/default → PaymentMethod
 createdAt }. Checkouts should then prefer the default authorization
 (charge_authorization) before falling back to the popup.
 
+### 8.q Dispute lookup by dispute id (new — 2026-07-09)
+
+Rental damage-claim disputes only expose a `disputeId` on the rental
+(`POST /me/rentals/:id/dispute` returns the updated Rental) — there is no
+sew order behind them, so the existing `GET /orders/:id/dispute` lookup
+can't serve their thread. The frontend now has a generic `/disputes/:id`
+route (rental detail links there after opening a dispute and from the
+disputed-state banner) which loads via:
+
+```
+GET /disputes/:id → Dispute   (same shape as GET /orders/:id/dispute)
+```
+
+Auth: only the two parties + admins may read. Until this ships the page
+degrades to a "Dispute not found" empty state with back navigation —
+nothing crashes, but rental dispute threads stay unreadable, so this is
+the highest-priority gap in the rental flow.
+
+### 8.r Order timeline events — materials & dispatch (new — 2026-07-09)
+
+The client order pages now render a hierarchical phase→step timeline
+(`src/utils/order-phases.ts` + `OrderPhaseTimeline.vue`). Sew jobs show a
+**Materials** phase mirroring the client's fabric-handling choice and a
+**Delivery** phase with dispatch/transit steps — but today the backend
+only emits the coarse `fabric-received` and `delivered` milestones, so
+the intermediate steps are derived (they flip together when the next
+milestone lands). To make them real:
+
+1. **Denormalise `fabricHandling` onto `Order`** (from the SewRequest /
+   sew post at acceptance). Post-born orders have NO way to know the
+   fabric choice today — the frontend falls back to a generic "Fabric
+   being arranged" label. Field: `fabricHandling: 'market-purchase' |
+   'own-fabric' | 'tailor-sources'`.
+2. **Material events** (extend `Order.milestones` or a parallel
+   `materialEvents[]`, each `{ stage, at, note?, photos? }`):
+   `fabric-ordered` (market purchase placed) · `fabric-shipped` (client
+   dispatched own fabric) · `fabric-in-transit` · then the existing
+   `fabric-received`. Tailor-sourced fabric needs only
+   `fabric-sourcing-started` before `fabric-received`.
+3. **Dispatch events** for the Delivery phase: `order-dispatched` and
+   `order-in-transit` before the existing `delivered`.
+
+The frontend already renders all of these steps; each event that ships
+simply replaces a derived state with a real timestamp/note/photo. Nothing
+breaks if they arrive incrementally.
+
+### 8.s Client confirm-received on sew orders (new — 2026-07-09)
+
+The Delivery phase ends with the CLIENT confirming the garment arrived
+(delivered → client confirms → review), but only the tailor-side
+`PATCH /orders/:id/milestones` exists — the old frontend faked the
+confirmation with a local-only state flip that a reload reverted. The
+frontend now calls:
+
+```
+PATCH /orders/:id/confirm-received → Order   (client-auth only;
+  valid only while currentStage === 'delivered'; sets
+  status = 'completed', currentStage = 'review-rating')
+```
+
+Until it ships, the page degrades: on 404/405 it routes the user to the
+review form (the review POST is the real closing action today) with an
+honest "Leave a review to close this order" message instead of claiming
+the confirmation was recorded.
+
 ### 8.c Marketplace cart (new — 2026-06-24)
 
 The frontend ships a local-only cart at `src/stores/cart.ts` (localStorage-persisted) backing `/cart` (review page) and the cart icon in the marketplace header. Every line carries `{ productId, variantId?, qty, snapshot }`. Checkout reuses `POST /checkout` with the full line list — the existing endpoint already supports multi-line bodies and creates one order per seller, so no new endpoint is strictly required for the demo.
