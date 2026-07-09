@@ -14,6 +14,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import IconSearch from '@/components/icons/IconSearch.vue';
+import { useBodyScrollLock } from '@/composables/useBodyScrollLock';
 import { useUiStore } from '@/stores/ui';
 
 const ui = useUiStore();
@@ -126,12 +127,10 @@ const TILE_PALETTE: Record<DiscoverTile['icon'], { bg: string; fg: string }> = {
   rental: TILE_WASH,
 };
 
-// Lock the underlying page from scrolling while the drawer is open —
-// otherwise touch drags on a tall list bleed through to the page behind.
-watch(searchOpen, (next) => {
-  if (typeof document === 'undefined') return;
-  document.documentElement.style.overflow = next ? 'hidden' : '';
-});
+// Freeze the page behind the drawer while it's open. The full body lock
+// (position:fixed, not just overflow:hidden) is what actually stops iOS
+// touch drags and scroll chaining from reaching the content behind.
+useBodyScrollLock(searchOpen);
 
 // Autofocus the input when the drawer opens so the user can start typing
 // immediately. nextTick because the element doesn't exist until v-if has
@@ -230,7 +229,7 @@ const showHistory = computed(() => history.value.length > 0);
       </header>
 
       <!-- Body. Scroll-y; the input above stays put. -->
-      <div class="flex-1 min-h-0 overflow-y-auto pb-6">
+      <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-6">
         <!-- Search history. Whole block hides when empty so a fresh user
              doesn't see a hollow section title. -->
         <section v-if="showHistory" class="px-5 pt-4">

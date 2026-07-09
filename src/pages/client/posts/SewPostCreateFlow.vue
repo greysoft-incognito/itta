@@ -2,7 +2,6 @@
 import { computed, onActivated, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useForm, useRequest } from '@/services/alova';
-import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
 import IconX from '@/components/icons/IconX.vue';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -25,6 +24,13 @@ const ui = useUiStore();
 
 const step = ref(1);
 const total = 5;
+
+// The step body scrolls internally (the modal shell is a fixed flex
+// column), so step changes reset THIS container, not window.
+const bodyEl = ref<HTMLElement | null>(null);
+function scrollBodyTop() {
+  bodyEl.value?.scrollTo({ top: 0 });
+}
 
 // Form state
 const body = ref('');
@@ -184,13 +190,13 @@ function next() {
   if (!canAdvance()) return;
   if (step.value < total) {
     step.value++;
-    window.scrollTo({ top: 0 });
+    scrollBodyTop();
   }
 }
 function back() {
   if (step.value > 1) {
     step.value--;
-    window.scrollTo({ top: 0 });
+    scrollBodyTop();
   } else {
     router.back();
   }
@@ -296,16 +302,21 @@ const budgetLabel = computed(() =>
 <template>
   <!-- Slide-up modal wrapper. The `:key` rotates on every KeepAlive
        activation so the entry animation fires each time the user
-       opens the composer, not just the first time. animation-fill-mode
-       stays at its default `none` so the transform is removed after
-       the slide settles — sticky positioning on the inner header then
-       resolves against the real viewport, not a transformed parent. -->
+       opens the composer, not just the first time.
+
+       Layout is a fixed full-height flex COLUMN: header (top, static)
+       → step content (flex-1, scrolls internally) → action bar
+       (static footer, always snapped to the component's bottom edge).
+       This sidesteps position:fixed entirely for the bar — the modal's
+       `will-change: transform` makes it a containing block, which used
+       to pin the "fixed" bar to the bottom of the tall content instead
+       of the viewport, so it scrolled away with the page. -->
   <div :key="`create-modal-${enterKey}`" :class="['create-modal', closing && 'is-closing']">
     <!-- Modal header. X close on the left always dismisses the whole
          flow; chevron-left on the right walks back one step (visible
          only past step 1, since on step 1 the X already exits). -->
     <header
-      class="px-5 pb-3 sticky top-0 z-50 bg-white flex items-center justify-between"
+      class="px-5 pb-3 shrink-0 bg-white flex items-center justify-between"
       style="padding-top: max(0.75rem, env(safe-area-inset-top))"
     >
       <button
@@ -337,21 +348,24 @@ const budgetLabel = computed(() =>
       <span v-else class="w-9 h-9" />
     </header>
 
+    <!-- Scrollable step body — only this region scrolls; header and
+         action bar stay put. -->
+    <div ref="bodyEl" class="create-modal-body flex-1 overflow-y-auto overscroll-contain pb-8">
   <FullScreenStep :current="step" :total="total" :label="`STEP ${step} OF ${total}`">
     <template #title>
-      <h1 v-if="step === 1" class="font-display text-2xl text-cui-ink mb-3.5">
+      <h1 v-if="step === 1" class="font-display text-2xl leading-8 text-cui-ink mb-4">
         What do you want sewn?
       </h1>
-      <h1 v-else-if="step === 2" class="font-display text-2xl text-cui-ink mb-3.5">
+      <h1 v-else-if="step === 2" class="font-display text-2xl leading-8 text-cui-ink mb-4">
         Budget &amp; timeline
       </h1>
-      <h1 v-else-if="step === 3" class="font-display text-2xl text-cui-ink mb-3.5">Add visuals</h1>
-      <h1 v-else-if="step === 4" class="font-display text-2xl text-cui-ink mb-3.5">Who can bid?</h1>
-      <h1 v-else class="font-display text-2xl text-cui-ink mb-3.5">Review &amp; post</h1>
+      <h1 v-else-if="step === 3" class="font-display text-2xl leading-8 text-cui-ink mb-4">Add visuals</h1>
+      <h1 v-else-if="step === 4" class="font-display text-2xl leading-8 text-cui-ink mb-4">Who can bid?</h1>
+      <h1 v-else class="font-display text-2xl leading-8 text-cui-ink mb-4">Review &amp; post</h1>
     </template>
 
     <!-- Step 1 -->
-    <div v-if="step === 1" class="grid gap-4">
+    <div v-if="step === 1" class="grid gap-5">
       <label class="block">
         <span class="block text-xs font-medium text-cui-body mb-1.5">
           Describe it (at least 20 characters)
@@ -360,7 +374,7 @@ const budgetLabel = computed(() =>
           v-model="body"
           rows="5"
           placeholder="e.g. Modern agbada with embroidery for a wedding in 3 weeks. I have aso-oke fabric ready."
-          class="w-full bg-white border border-cui-line rounded-btn px-4 py-3 text-sm text-cui-ink placeholder:text-cui-mute focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
+          class="w-full bg-white border border-cui-line rounded-btn px-4 py-3 text-sm text-cui-ink placeholder:text-cui-mute focus:border-cui-accent focus:outline-none"
         />
         <span class="text-xs text-cui-mute mt-1 block">{{ body.length }} chars</span>
       </label>
@@ -405,7 +419,7 @@ const budgetLabel = computed(() =>
     </div>
 
     <!-- Step 2 -->
-    <div v-if="step === 2" class="grid gap-4">
+    <div v-if="step === 2" class="grid gap-5">
       <div>
         <div class="text-xs font-medium text-cui-body mb-2">Budget</div>
         <div class="flex gap-2.5 mb-3">
@@ -597,7 +611,7 @@ const budgetLabel = computed(() =>
     </div>
 
     <!-- Step 4, Who can bid? -->
-    <div v-if="step === 4" class="grid gap-4">
+    <div v-if="step === 4" class="grid gap-5">
       <p class="text-xs text-cui-mute leading-snug">
         Set who can bid. Leave everything off and anyone can. Clients usually start loose and add a
         gate or two only if they keep getting bad bids.
@@ -741,37 +755,61 @@ const budgetLabel = computed(() =>
       </div>
     </div>
   </FullScreenStep>
+    </div>
 
-    <BottomActionBar
-      v-if="step < total"
-      inline
-      label="Continue"
-      variant="primary"
-      :disabled="!canAdvance()"
-      @click="next"
-    />
-    <BottomActionBar
-      v-else
-      inline
-      label="Post publicly"
-      variant="gold"
-      :loading="submitting"
-      @click="submit"
-    />
+    <!-- Step action — a true bottom bar sitting exactly where the global
+         nav would be: static flex footer, edge-to-edge full-width filled
+         button, safe-area aware. -->
+    <footer
+      class="shrink-0 bg-white border-t border-cui-line px-5 pt-3"
+      style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))"
+    >
+      <button
+        v-if="step < total"
+        type="button"
+        class="w-full h-12 rounded-btn bg-cui-accent text-white text-sm font-bold transition-colors hover:bg-cui-accent-deep active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+        :disabled="!canAdvance()"
+        @click="next"
+      >
+        Continue
+      </button>
+      <button
+        v-else
+        type="button"
+        class="w-full h-12 rounded-btn bg-cui-accent text-white text-sm font-bold transition-colors hover:bg-cui-accent-deep active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+        :disabled="submitting"
+        @click="submit"
+      >
+        <span
+          v-if="submitting"
+          class="w-4 h-4 rounded-full border-2 border-white/70 border-t-transparent animate-spin"
+        />
+        {{ submitting ? 'Posting…' : 'Post publicly' }}
+      </button>
+    </footer>
   </div>
 </template>
 
 <style scoped>
-/* Slide-up entry. Plays on every activation (the wrapper's `:key`
-   rotates per-activation, forcing a fresh node and a fresh animation).
-   `animation-fill-mode: none` (default) so the transform is removed
-   after the keyframe finishes — sticky positioning on the inner header
-   then resolves against the real viewport rather than a transformed
-   parent. iOS-style decelerate curve. */
+/* Full-screen modal shell: fixed over everything (including the app's
+   bottom nav), full dynamic-viewport height, flex column so the action
+   bar is layout-pinned to the bottom edge and only the step body
+   scrolls. Slide-up entry plays on every activation (the wrapper's
+   `:key` rotates per-activation, forcing a fresh node and a fresh
+   animation). iOS-style decelerate curve. */
 .create-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  background: #fff;
   animation: create-modal-slide-up 300ms cubic-bezier(0.32, 0.72, 0, 1);
   will-change: transform, opacity;
 }
+
 
 /* Slide-down exit. Overrides the entry animation while `is-closing`
    is set. `forwards` holds the final state (modal off-screen) until

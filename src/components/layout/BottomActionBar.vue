@@ -17,7 +17,7 @@
 //       </div>
 //     </BottomActionBar>
 
-import { computed, onActivated, onDeactivated, onMounted, ref } from 'vue';
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref } from 'vue';
 
 interface Props {
   /** Single-button mode label. Ignored when default slot is used. */
@@ -49,18 +49,28 @@ defineEmits<{ click: [] }>();
 
 // Belt-and-braces: with `inline: true` the bar's DOM is part of the
 // host page tree and disappears naturally when KeepAlive deactivates
-// the host. The isActive ref + v-if are kept as a fallback for the
-// rare callers that explicitly pass `inline={false}` — the same
-// teleport-lifecycle issue would resurface there.
+// the host. For `inline={false}` (teleported) callers the reactive
+// v-if alone is NOT enough: removing the teleported node depends on
+// the *deactivating* component's re-render getting patched into the
+// stowed tree — exactly the update Vue can skip in the KeepAlive +
+// Teleport race during a route swap, which left an orphaned bar
+// hanging over the next page until reload. So visibility is ALSO
+// enforced imperatively on the real DOM node: a synchronous
+// style.display write in the lifecycle hooks can't be skipped by the
+// render scheduler, whatever it decides about the vnode patch.
 const isActive = ref(true);
-onMounted(() => {
-  isActive.value = true;
-});
-onActivated(() => {
-  isActive.value = true;
-});
-onDeactivated(() => {
-  isActive.value = false;
+const rootEl = ref<HTMLElement | null>(null);
+function setShown(shown: boolean) {
+  isActive.value = shown;
+  if (rootEl.value) rootEl.value.style.display = shown ? '' : 'none';
+}
+onMounted(() => setShown(true));
+onActivated(() => setShown(true));
+onDeactivated(() => setShown(false));
+onBeforeUnmount(() => {
+  // Covers the KeepAlive `:max` eviction path too — a cached page can be
+  // unmounted while deactivated, without a fresh deactivation cycle.
+  if (rootEl.value) rootEl.value.style.display = 'none';
 });
 
 // Variant names are the caller-facing API (unchanged); the paint maps to
@@ -86,6 +96,7 @@ const variantClass = computed(() => {
          hangs around on whatever surface the user navigated to next. -->
     <div
       v-if="isActive"
+      ref="rootEl"
       class="fixed left-0 right-0 bottom-0 z-50 bg-white border-t border-cui-line px-5 pt-3 flex justify-center"
       style="padding-bottom: max(0.875rem, env(safe-area-inset-bottom))"
     >

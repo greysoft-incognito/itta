@@ -8,6 +8,7 @@ import { notificationsApi } from '@/services/api/notifications';
 import { usePagination, useRequest } from '@/services/alova';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import { formatTimeAgo } from '@/utils/format';
+import { useBodyScrollLock } from '@/composables/useBodyScrollLock';
 import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
 import type { Notification } from '@/types/domain';
@@ -205,12 +206,9 @@ const iconFor = (kind: Notification['kind']): string => {
   }
 };
 
-// Lock the underlying page from scrolling while the drawer is open —
-// otherwise touch drags on a tall list bleed through to the page behind.
-watch(notificationsOpen, (next) => {
-  if (typeof document === 'undefined') return;
-  document.documentElement.style.overflow = next ? 'hidden' : '';
-});
+// Freeze the page behind the drawer while it's open (full body lock —
+// see useBodyScrollLock for why overflow:hidden alone isn't enough).
+useBodyScrollLock(notificationsOpen);
 
 // Refresh when the drawer opens so the list reflects new arrivals since
 // last open. usePagination's initial fetch runs once at mount.
@@ -347,7 +345,7 @@ const NotifIcon = defineComponent({
            only arms when the drawer body itself is scrolled to the top,
            not whenever the window happens to be at 0 (window always is
            — the drawer is fixed and locks page scroll). -->
-      <div ref="scrollBodyEl" class="flex-1 min-h-0 overflow-y-auto">
+      <div ref="scrollBodyEl" class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         <PullToRefresh :on-refresh="reload" :scroll-el="scrollBodyEl">
           <section v-if="loading && !items.length" class="page-section">
             <ul class="divide-y divide-cui-line">
