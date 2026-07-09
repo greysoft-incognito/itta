@@ -328,6 +328,26 @@ review form (the review POST is the real closing action today) with an
 honest "Leave a review to close this order" message instead of claiming
 the confirmation was recorded.
 
+### 8.t Fashion-ID grammar + resolver coverage (new — 2026-07-10)
+
+The frontend now treats the canonical grammar as
+`ITT-{TYPE}-{SUFFIX}` with TYPE ∈ `D F C P U R A O` and SUFFIX a short
+alphanumeric (2–8 chars observed). Please confirm/decide:
+
+1. **'R' is doubly used**: ready-made products AND rental bookings both
+   mint `ITT-R-…` today. Disambiguate (e.g. rentals → `B`) or confirm
+   the dual use is intentional — the frontend's ID search has to know
+   which resource an `ITT-R-…` code names.
+2. **Resolver coverage**: `GET /fashion-id/:id` currently resolves
+   design | fabric | user | catalog | ready_made | accessory. For ID
+   search to be complete, orders (`ITT-O-…`), rentals, and posts
+   (`ITT-P-…`) need resolution too — private kinds may resolve only
+   for their owner (401/403 otherwise), which the frontend will treat
+   as "no match".
+3. **Suffix bounds**: confirm the minted suffix charset/length so the
+   frontend pattern (`[A-Z0-9]{2,8}`, case-insensitive input) stays
+   exact.
+
 ### 8.c Marketplace cart (new — 2026-06-24)
 
 The frontend ships a local-only cart at `src/stores/cart.ts` (localStorage-persisted) backing `/cart` (review page) and the cart icon in the marketplace header. Every line carries `{ productId, variantId?, qty, snapshot }`. Checkout reuses `POST /checkout` with the full line list — the existing endpoint already supports multi-line bodies and creates one order per seller, so no new endpoint is strictly required for the demo.

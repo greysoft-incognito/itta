@@ -75,9 +75,13 @@ export interface User {
   activeRole: UserRole;
 }
 
-/** Fashion ID: ITT-{TYPE}-{SUFFIX}. e.g. ITT-D-4829, ITT-F-2281, ITT-R-1A2B. */
-// Design, Fabric, Catalog, Post, User/profile, Ready-made product, Accessory
-export type FashionIdType = 'D' | 'F' | 'C' | 'P' | 'U' | 'R' | 'A';
+/** Fashion ID: ITT-{TYPE}-{SUFFIX}. e.g. ITT-D-4829, ITT-F-2281, ITT-R-1A2B.
+ *  Suffixes are short alphanumerics (server-minted; 2–8 chars observed). */
+// Design, Fabric, Catalog, Post, User/profile, Ready-made product, Accessory,
+// Order (sew job). NOTE: 'R' is doubly used today — ready-made products AND
+// rental bookings both mint ITT-R-… ids; flagged to the backend in
+// BACKEND_TODO §8.t to disambiguate.
+export type FashionIdType = 'D' | 'F' | 'C' | 'P' | 'U' | 'R' | 'A' | 'O';
 export type FashionId = `ITT-${FashionIdType}-${string}`;
 
 export interface UserProfile {

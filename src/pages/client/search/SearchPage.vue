@@ -43,12 +43,16 @@ async function reload() {
     return;
   }
   loading.value = true;
-  // Fashion ID short-circuit
+  // Fashion ID short-circuit. Match against the parsed CANONICAL id
+  // (uppercased) — the raw input may be lowercase and would never
+  // string-equal the server's id. Full resolver-backed search for every
+  // ID kind is the A2 queue item; this path still only short-circuits
+  // designs/fabrics/posts found in the searched lists.
   if (isFashionId(query.value)) {
     const parsed = parseFashionId(query.value)!;
     if (parsed.type === 'D') {
-      const d = (await designsApi.list({ search: query.value, perPage: 50 })).data.find(
-        (x) => x.fashionId === query.value.trim(),
+      const d = (await designsApi.list({ search: parsed.id, perPage: 50 })).data.find(
+        (x) => x.fashionId === parsed.id,
       );
       if (d) {
         await router.replace(`/designs/${d.id}`);
@@ -57,8 +61,8 @@ async function reload() {
       }
     }
     if (parsed.type === 'F') {
-      const f = (await fabricsApi.list({ search: query.value, perPage: 50 })).data.find(
-        (x) => x.fashionId === query.value.trim(),
+      const f = (await fabricsApi.list({ search: parsed.id, perPage: 50 })).data.find(
+        (x) => x.fashionId === parsed.id,
       );
       if (f?.listingId) {
         await router.replace(`/marketplace/${f.listingId}`);
@@ -67,8 +71,8 @@ async function reload() {
       }
     }
     if (parsed.type === 'P') {
-      const p = (await sewPostsApi.list({ search: query.value, perPage: 50 })).data.find(
-        (x) => x.fashionId === query.value.trim(),
+      const p = (await sewPostsApi.list({ search: parsed.id, perPage: 50 })).data.find(
+        (x) => x.fashionId === parsed.id,
       );
       if (p) {
         await router.replace(`/client/posts/${p.id}`);
