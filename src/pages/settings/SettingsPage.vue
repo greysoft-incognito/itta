@@ -10,37 +10,52 @@ import type { UserRole } from '@/types/domain';
 const auth = useAuthStore();
 const APP_VERSION = 'v0.1.0';
 
+type SettingsGroup = 'account' | 'payments' | 'preferences' | 'about';
+
 interface SettingsRow {
   icon: string;
   label: string;
   sub: string;
   to: string;
+  group: SettingsGroup;
   /** Roles this row applies to. Omitted = visible to everyone. */
   roles?: UserRole[];
 }
 
-// Source of truth for the settings menu. The curator role (internal team,
-// admin-provisioned) doesn't transact, can't link a second account, has no
-// KYC tier or subscription — only universal account chrome applies.
+// Grouped settings menu. The curator role (internal team, admin-provisioned)
+// doesn't transact, can't link a second account, has no KYC tier or
+// subscription — the whole `payments` group falls away for them, which is
+// why groups are rendered only when non-empty.
+const GROUP_ORDER: SettingsGroup[] = ['account', 'payments', 'preferences', 'about'];
+const GROUP_LABELS: Record<SettingsGroup, string> = {
+  account: 'Account',
+  payments: 'Payments & subscription',
+  preferences: 'Preferences',
+  about: 'About',
+};
+
 const ROWS: SettingsRow[] = [
-  {
-    icon: 'bag',
-    label: 'My purchases',
-    sub: 'Marketplace orders & payment',
-    to: '/purchases',
-    roles: ['client', 'tailor', 'seller'],
-  },
+  // ── Account ──────────────────────────────────────────────────────────
   {
     icon: 'pencil',
     label: 'Profile',
     sub: 'Name, avatar, bio, specialisms',
     to: '/settings/profile',
+    group: 'account',
+  },
+  {
+    icon: 'user',
+    label: 'Account & security',
+    sub: 'Email, password, 2FA',
+    to: '/settings/account',
+    group: 'account',
   },
   {
     icon: 'switch',
     label: 'Linked accounts',
     sub: 'Switch between Client, Tailor, Seller',
     to: '/settings/accounts',
+    group: 'account',
     roles: ['client', 'tailor', 'seller'],
   },
   {
@@ -48,39 +63,67 @@ const ROWS: SettingsRow[] = [
     label: 'Verification (KYC)',
     sub: 'Verify your identity to unlock more',
     to: '/settings/verification',
+    group: 'account',
     roles: ['client', 'tailor', 'seller'],
   },
+  // ── Payments & subscription ──────────────────────────────────────────
   {
-    icon: 'user',
-    label: 'Account & security',
-    sub: 'Email, password, 2FA',
-    to: '/settings/account',
-  },
-  {
-    icon: 'bell',
-    label: 'Notifications',
-    sub: 'What you get pinged about',
-    to: '/settings/notifications',
+    icon: 'bag',
+    label: 'My purchases',
+    sub: 'Marketplace orders & payment',
+    to: '/purchases',
+    group: 'payments',
+    roles: ['client', 'tailor', 'seller'],
   },
   {
     icon: 'sparkle',
     label: 'Itta Plus / Pro',
     sub: 'Subscription & billing',
     to: '/settings/subscription',
+    group: 'payments',
     roles: ['client', 'tailor', 'seller'],
   },
-  { icon: 'globe', label: 'Region & currency', sub: 'Nigeria · NGN', to: '/settings/region' },
+  // ── Preferences ──────────────────────────────────────────────────────
+  {
+    icon: 'bell',
+    label: 'Notifications',
+    sub: 'What you get pinged about',
+    to: '/settings/notifications',
+    group: 'preferences',
+  },
+  {
+    icon: 'globe',
+    label: 'Region & currency',
+    sub: 'Nigeria · NGN',
+    to: '/settings/region',
+    group: 'preferences',
+  },
   {
     icon: 'shield',
     label: 'Privacy & data',
     sub: 'Profile visibility, data export',
     to: '/settings/privacy',
+    group: 'preferences',
   },
-  { icon: 'info', label: 'About Itta', sub: 'Terms, help, version', to: '/settings/about' },
+  // ── About ────────────────────────────────────────────────────────────
+  {
+    icon: 'info',
+    label: 'About Itta',
+    sub: 'Terms, help, version',
+    to: '/settings/about',
+    group: 'about',
+  },
 ];
 
-const rows = computed(() =>
-  ROWS.filter((r) => !r.roles || (auth.role && r.roles.includes(auth.role))),
+// Groups with their role-filtered rows, empties dropped.
+const groupedRows = computed(() =>
+  GROUP_ORDER.map((group) => ({
+    group,
+    label: GROUP_LABELS[group],
+    rows: ROWS.filter(
+      (r) => r.group === group && (!r.roles || (auth.role && r.roles.includes(auth.role))),
+    ),
+  })).filter((g) => g.rows.length > 0),
 );
 
 const roleLabel = computed(() => {
@@ -96,7 +139,7 @@ const roleLabel = computed(() => {
   <TopBar title="Settings" :back-fallback="auth.dashboardPath()" />
 
   <!-- User strip -->
-  <section v-if="auth.user" class="px-5 py-4 flex items-center gap-3 border-b border-cui-line bg-white">
+  <section v-if="auth.user" class="page-section px-5 py-4 flex items-center gap-3">
     <AppAvatar :name="auth.user.name" :src="auth.user.avatarUrl" size="md" tone="navy" />
     <div class="min-w-0 flex-1">
       <div class="text-sm font-bold text-cui-ink truncate">{{ auth.user.name }}</div>
@@ -104,22 +147,27 @@ const roleLabel = computed(() => {
     </div>
   </section>
 
-  <!-- Rows, full-bleed list, shared hairlines, no card frames. -->
-  <nav class="bg-white border-b border-cui-line">
-    <RouterLink
-      v-for="row in rows"
-      :key="row.to"
-      :to="row.to"
-      class="px-5 py-3.5 flex items-center gap-3 border-t border-cui-line hover:bg-cui-panel transition-colors"
-    >
-      <span class="w-9 h-9 rounded-[12px] bg-cui-panel grid place-items-center flex-shrink-0">
-        <svg
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-cui-body fill-none"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
+  <!-- Grouped categories. Each group is a white card with a heading; the
+       grey body backdrop shows through the section gaps between them. -->
+  <section v-for="grp in groupedRows" :key="grp.group" class="page-section">
+    <h2 class="px-5 pt-4 pb-1.5 text-xs font-semibold text-cui-mute tracking-wide">
+      {{ grp.label }}
+    </h2>
+    <nav class="fade-divide-y">
+      <RouterLink
+        v-for="row in grp.rows"
+        :key="row.to"
+        :to="row.to"
+        class="px-5 py-3.5 flex items-center gap-3 hover:bg-cui-panel transition-colors"
+      >
+        <span class="w-9 h-9 grid place-items-center flex-shrink-0 text-cui-body">
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 stroke-current fill-none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
           <template v-if="row.icon === 'user'">
             <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
             <circle cx="12" cy="7" r="4" />
@@ -181,21 +229,24 @@ const roleLabel = computed(() => {
       >
         <polyline points="9 18 15 12 9 6" />
       </svg>
-    </RouterLink>
-  </nav>
+      </RouterLink>
+    </nav>
+  </section>
 
-  <!-- Logout + footer -->
-  <section class="mt-6 pb-10 flex flex-col items-center gap-4 bg-white">
+  <!-- Sign-out + footer. No white surface — this block sits on the grey
+       body backdrop so it reads as a distinct closing zone, set apart
+       from the grouped white cards above. -->
+  <section class="pt-8 pb-12 flex flex-col items-center gap-5">
     <RouterLink
       class="w-[80%] py-2.5 rounded-btn text-center bg-cui-err text-white text-sm font-bold hover:bg-cui-err/90 transition-colors"
       :to="{ name: 'logout' }"
     >
-      Log out
+      Sign out
     </RouterLink>
-    <AppLogo tone="dark" :height="28" />
+    <AppLogo tone="dark" :height="40" />
     <div class="text-[10px] text-cui-mute text-center leading-relaxed">
       <div>{{ APP_VERSION }}</div>
-      <div class="mt-0.5">2025–2026 Itta.com</div>
+      <div class="mt-0.5">2025–2026 Itta.ng</div>
       <div class="text-[9px] text-cui-mute/80 mt-0.5">All rights reserved</div>
     </div>
   </section>

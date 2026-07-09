@@ -161,43 +161,63 @@ const claimableDisplay = useCountUp(
 </script>
 
 <template>
-  <ClientProfileHero
-    :user="(auth.user as Client | null)"
-    :kyc="auth.kyc"
-    :tier-def="game.tierDef"
-    :follower-count="followerCount"
-    :following-count="followingCount"
-    :post-count="myPosts.length"
-  />
+  <!-- ── Section 1: Profile (identity + stats) ─────────────────────── -->
+  <section class="page-section">
+    <ClientProfileHero
+      :user="(auth.user as Client | null)"
+      :kyc="auth.kyc"
+      :tier-def="game.tierDef"
+      :follower-count="followerCount"
+      :following-count="followingCount"
+      :post-count="myPosts.length"
+    />
+  </section>
 
-  <ClientOrderStatusStrip
-    :in-progress-count="inProgressCount"
-    :completed-count="completedCount"
-    :to-review-count="toReviewCount"
-    :disputed-count="disputedCount"
-  />
+  <!-- ── Section 2: My rentals + Shortlisted bids (standalone) ─────── -->
+  <section v-if="activeRentalsCount > 0 || shortlistedCount > 0" class="page-section">
+    <ClientProfileBanners
+      :include="['rentals', 'shortlist']"
+      :rentals-active-count="activeRentalsCount"
+      :shortlisted-count="shortlistedCount"
+    />
+  </section>
 
-  <ClientProfileQuickNav
-    :wishlist-count="wishlistCount"
-    :post-count="myPosts.length"
-    :measurement-pct="measurementPct"
-  />
+  <!-- Transient nudges (verify identity / Itta Plus) — own strip so they
+       can appear and disappear without reshaping the sections around them. -->
+  <section v-if="needsKycNudge || needsPlusUpsell" class="page-section">
+    <ClientProfileBanners
+      :include="['kyc', 'plus']"
+      :needs-kyc-nudge="needsKycNudge"
+      :needs-plus-upsell="needsPlusUpsell"
+    />
+  </section>
 
-  <ClientProfileBanners
-    :needs-kyc-nudge="needsKycNudge"
-    :needs-plus-upsell="needsPlusUpsell"
-    :rentals-active-count="activeRentalsCount"
-    :shortlisted-count="shortlistedCount"
-  />
+  <!-- ── Section 2: My orders (standalone) ─────────────────────────── -->
+  <section class="page-section">
+    <ClientOrderStatusStrip
+      :in-progress-count="inProgressCount"
+      :completed-count="completedCount"
+      :to-review-count="toReviewCount"
+      :disputed-count="disputedCount"
+    />
+  </section>
 
-  <ClientProfileRewards
-    :tier-def="game.tierDef"
-    :tier-progress-info="game.tierProgressInfo"
-    :coins-display="coinsDisplay"
-    :streak-display="streakDisplay"
-    :claimable-display="claimableDisplay"
-    :claimable-count="claimableCount"
-  />
+  <!-- ── Section 3: Quick-nav + tier & coins (one section) ─────────── -->
+  <section class="page-section">
+    <ClientProfileQuickNav
+      :wishlist-count="wishlistCount"
+      :post-count="myPosts.length"
+      :measurement-pct="measurementPct"
+    />
+    <ClientProfileRewards
+      :tier-def="game.tierDef"
+      :tier-progress-info="game.tierProgressInfo"
+      :coins-display="coinsDisplay"
+      :streak-display="streakDisplay"
+      :claimable-display="claimableDisplay"
+      :claimable-count="claimableCount"
+    />
+  </section>
 
   <ClientProfileServices />
 

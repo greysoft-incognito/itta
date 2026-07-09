@@ -22,7 +22,7 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-  <section v-if="tierDef" class="px-5 py-4 mt-2 grid grid-cols-2 gap-2.5 bg-white">
+  <section v-if="tierDef" class="px-5 pb-4 grid grid-cols-2 gap-2.5 bg-white">
     <RouterLink
       to="/rewards"
       class="rewards-tile bg-cui-accent/5 hover:bg-cui-accent/10 transition-colors"
@@ -67,8 +67,8 @@ withDefaults(defineProps<Props>(), {
       </span>
       <div class="flex items-center gap-2 mb-2">
         <!-- Coin glyph keeps the gamification gold identity (same as the
-             coin toast + CoinBurst), only the ring behind it goes panel. -->
-        <span class="w-7 h-7 rounded-full bg-cui-panel border border-cui-line grid place-items-center flex-shrink-0">
+             coin toast + CoinBurst) — no container behind it. -->
+        <span class="w-7 h-7 grid place-items-center flex-shrink-0">
           <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-[#C9A84C]" aria-hidden="true">
             <circle cx="12" cy="12" r="10" />
             <text

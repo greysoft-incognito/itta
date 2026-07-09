@@ -4,29 +4,37 @@
 // is met; the parent passes those flags as props so this stays presentational.
 import { RouterLink } from 'vue-router';
 
+type BannerKind = 'kyc' | 'plus' | 'rentals' | 'shortlist';
+
 interface Props {
   needsKycNudge?: boolean;
   needsPlusUpsell?: boolean;
   rentalsActiveCount?: number;
   shortlistedCount?: number;
+  /** Which rows this instance renders — lets the profile page split the
+   *  rows across sections. Defaults to all four. */
+  include?: BannerKind[];
 }
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   needsKycNudge: false,
   needsPlusUpsell: false,
   rentalsActiveCount: 0,
   shortlistedCount: 0,
+  include: () => ['kyc', 'plus', 'rentals', 'shortlist'],
 });
+const has = (k: BannerKind) => props.include.includes(k);
 </script>
 
 <template>
+  <div class="divide-y divide-cui-line">
   <!-- KYC verify nudge. Shown until the user moves off tier 0. Warn-amber
        (pending semantic) so it reads as "needs attention" without alarm. -->
   <RouterLink
-    v-if="needsKycNudge"
+    v-if="has('kyc') && needsKycNudge"
     to="/settings/verification"
-    class="px-5 py-3.5 bg-cui-warn/5 border-b border-cui-line hover:bg-cui-warn/10 transition-colors flex items-center gap-3"
+    class="px-5 py-3.5 bg-cui-warn/5 hover:bg-cui-warn/10 transition-colors flex items-center gap-3"
   >
-    <span class="w-9 h-9 rounded-[12px] bg-cui-warn/10 grid place-items-center flex-shrink-0">
+    <span class="w-9 h-9 grid place-items-center flex-shrink-0 text-cui-warn">
       <svg
         viewBox="0 0 24 24"
         class="w-4 h-4 stroke-cui-warn fill-none"
@@ -48,11 +56,11 @@ withDefaults(defineProps<Props>(), {
 
   <!-- Itta Plus upsell. Accent so it reads as a perk, not a warning. -->
   <RouterLink
-    v-if="needsPlusUpsell"
+    v-if="has('plus') && needsPlusUpsell"
     to="/settings/subscription"
-    class="px-5 py-3.5 bg-cui-accent/5 border-b border-cui-line hover:bg-cui-accent/10 transition-colors flex items-center gap-3"
+    class="px-5 py-3.5 bg-cui-accent/5 hover:bg-cui-accent/10 transition-colors flex items-center gap-3"
   >
-    <span class="w-9 h-9 rounded-[12px] bg-cui-accent/10 grid place-items-center flex-shrink-0">
+    <span class="w-9 h-9 grid place-items-center flex-shrink-0 text-cui-accent">
       <svg viewBox="0 0 24 24" class="w-4 h-4 fill-cui-accent" aria-hidden="true">
         <polygon points="12 2 15 9 22 10 17 15 18 22 12 19 6 22 7 15 2 10 9 9 12 2" />
       </svg>
@@ -70,12 +78,12 @@ withDefaults(defineProps<Props>(), {
        booking — otherwise the entry point is the Bridal rentals card
        on the home page. -->
   <RouterLink
-    v-if="rentalsActiveCount > 0"
+    v-if="has('rentals') && rentalsActiveCount > 0"
     to="/client/rentals"
-    class="px-5 py-3.5 bg-cui-panel border-b border-cui-line hover:bg-cui-line/40 transition-colors flex items-center gap-3"
+    class="px-5 py-3.5 bg-cui-accent/5 hover:bg-cui-accent/10 transition-colors flex items-center gap-3"
   >
     <span
-      class="w-9 h-9 rounded-[12px] bg-cui-accent/10 grid place-items-center flex-shrink-0 text-cui-accent"
+      class="w-9 h-9 grid place-items-center flex-shrink-0 text-cui-accent"
     >
       <svg
         viewBox="0 0 24 24"
@@ -104,11 +112,11 @@ withDefaults(defineProps<Props>(), {
 
   <!-- Shortlisted bids, edge-to-edge strip with a subtle accent tint. -->
   <RouterLink
-    v-if="shortlistedCount > 0"
+    v-if="has('shortlist') && shortlistedCount > 0"
     to="/client/shortlist"
-    class="px-5 py-3.5 bg-cui-accent/5 border-b border-cui-line hover:bg-cui-accent/10 transition-colors flex items-center gap-3"
+    class="px-5 py-3.5 bg-cui-accent/5 hover:bg-cui-accent/10 transition-colors flex items-center gap-3"
   >
-    <span class="w-9 h-9 rounded-[12px] bg-cui-accent/10 grid place-items-center flex-shrink-0">
+    <span class="w-9 h-9 grid place-items-center flex-shrink-0 text-cui-accent">
       <svg viewBox="0 0 24 24" class="w-4 h-4 fill-cui-accent" aria-hidden="true">
         <path
           d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"
@@ -125,4 +133,5 @@ withDefaults(defineProps<Props>(), {
       {{ shortlistedCount }}
     </span>
   </RouterLink>
+  </div>
 </template>

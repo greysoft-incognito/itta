@@ -34,7 +34,7 @@ withDefaults(defineProps<Props>(), {
             alt=""
             class="w-14 h-14 object-contain"
           />
-          <NavCountBadge :count="rewardsCount" tone="coral" />
+          <NavCountBadge :count="rewardsCount" />
         </span>
         <span class="home-nav-label">Rewards</span>
       </RouterLink>
@@ -57,7 +57,7 @@ withDefaults(defineProps<Props>(), {
             alt=""
             class="w-14 h-14 object-contain"
           />
-          <NavCountBadge :count="shortlistCount" tone="coral" />
+          <NavCountBadge :count="shortlistCount" />
         </span>
         <span class="home-nav-label">Shortlist</span>
       </RouterLink>
@@ -68,7 +68,7 @@ withDefaults(defineProps<Props>(), {
             alt=""
             class="w-14 h-14 object-contain"
           />
-          <NavCountBadge :count="wishlistCount" tone="coral" />
+          <NavCountBadge :count="wishlistCount" />
         </span>
         <span class="home-nav-label">Wishlist</span>
       </RouterLink>
@@ -83,7 +83,7 @@ withDefaults(defineProps<Props>(), {
             alt=""
             class="w-14 h-14 object-contain"
           />
-          <NavCountBadge :count="measurementsMissing" tone="gold" />
+          <NavCountBadge :count="measurementsMissing" />
         </span>
         <span class="home-nav-label">Sizes</span>
       </RouterLink>

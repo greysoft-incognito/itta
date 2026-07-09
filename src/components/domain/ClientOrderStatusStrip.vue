@@ -59,7 +59,7 @@ withDefaults(defineProps<Props>(), {
             <path d="M21 11.5a8.5 8.5 0 11-4-7.2" />
             <polyline points="22 4 12 14.01 9 11.01" />
           </svg>
-          <span v-if="completedCount" class="order-status-badge bg-cui-ok">{{ completedCount }}</span>
+          <span v-if="completedCount" class="order-status-badge">{{ completedCount }}</span>
         </span>
         <span class="order-status-label">Delivered</span>
       </RouterLink>
@@ -76,7 +76,7 @@ withDefaults(defineProps<Props>(), {
               points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
             />
           </svg>
-          <span v-if="toReviewCount" class="order-status-badge bg-cui-warn">{{
+          <span v-if="toReviewCount" class="order-status-badge">{{
             toReviewCount
           }}</span>
         </span>
@@ -116,6 +116,8 @@ withDefaults(defineProps<Props>(), {
   @apply text-xs font-medium text-cui-body leading-4 text-center;
 }
 .order-status-badge {
-  @apply absolute -top-0.5 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center text-[10px] leading-4 font-medium text-white bg-cui-err rounded-full border-2 border-white tabular-nums;
+  /* Mirrors NavCountBadge exactly — every icon count badge in the app
+     shares one size and one colour. */
+  @apply absolute top-0 -right-1.5 min-w-5 h-5 px-1 grid place-items-center text-xs font-medium text-white bg-cui-err rounded-full border border-white shadow-sm tabular-nums;
 }
 </style>
