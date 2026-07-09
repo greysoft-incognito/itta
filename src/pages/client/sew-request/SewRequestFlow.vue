@@ -17,6 +17,7 @@ import { useMeasurementsStore } from '@/stores/measurements';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { isTierMet } from '@/services/api/kyc';
+import { useFashionIdLookup } from '@/composables/useFashionIdLookup';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { completionPercent } from '@/utils/measurements';
 import { formatNaira } from '@/utils/format';
@@ -26,7 +27,6 @@ import type {
   DesignReference,
   FabricHandling,
   BudgetSpec,
-  FashionId,
 } from '@/types/domain';
 
 const route = useRoute();
@@ -51,6 +51,13 @@ const preselectedDesignId = ref<string | null>((route.query.design as string) ||
 // Form state
 const designKind = ref<DesignReferenceKind | null>('catalog');
 const designIdInput = ref('');
+// Live validate + resolve the typed ID to a preview chip; the step only
+// advances once the ID actually resolves to a design/fabric.
+const {
+  state: idLookup,
+  style: resolvedStyle,
+  retry: retryIdLookup,
+} = useFashionIdLookup(designIdInput);
 const designDescription = ref('');
 const fabricHandling = ref<FabricHandling | null>('market-purchase');
 const budgetKind = ref<'fixed' | 'open'>('fixed');
@@ -172,7 +179,9 @@ const fabricOptions: Array<{
 function canAdvance(): boolean {
   if (step.value === 1) {
     if (!designKind.value) return false;
-    if (designKind.value === 'fashion-id') return designIdInput.value.trim().length > 4;
+    // The ID must have RESOLVED (preview chip visible) — a well-formed
+    // but unknown code doesn't advance; the status line explains why.
+    if (designKind.value === 'fashion-id') return idLookup.value === 'ok';
     if (designKind.value === 'description') return designDescription.value.trim().length > 5;
     return true;
   }
@@ -213,7 +222,8 @@ const budgetSpec = computed<BudgetSpec>(() =>
 function buildDesignReference(): DesignReference {
   switch (designKind.value) {
     case 'fashion-id':
-      return { kind: 'fashion-id', fashionId: designIdInput.value.trim() as FashionId };
+      // canAdvance guarantees a resolved style; submit the CANONICAL id.
+      return { kind: 'fashion-id', fashionId: resolvedStyle.value!.fashionId };
     case 'description':
       return { kind: 'description', description: designDescription.value.trim() };
     case 'upload':
@@ -360,13 +370,63 @@ function submit() {
         </span>
       </button>
 
-      <AppInput
-        v-if="designKind === 'fashion-id'"
-        v-model="designIdInput"
-        label="Fashion ID"
-        placeholder="ITT-D-XXXX"
-        inputmode="text"
-      />
+      <template v-if="designKind === 'fashion-id'">
+        <AppInput
+          v-model="designIdInput"
+          label="Fashion ID"
+          placeholder="ITT-D-XXXX"
+          inputmode="text"
+        />
+
+        <!-- Resolved preview chip — proof the code names a real style. -->
+        <div
+          v-if="idLookup === 'ok' && resolvedStyle"
+          class="mt-2 flex items-center gap-3 border border-cui-line rounded-card px-3 py-2.5 bg-white"
+        >
+          <div class="w-11 h-11 rounded-lg overflow-hidden bg-cui-panel relative shrink-0">
+            <div class="absolute inset-0" :style="{ background: resolvedStyle.swatch }" />
+            <img
+              v-if="resolvedStyle.imageUrl"
+              :src="resolvedStyle.imageUrl"
+              alt=""
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-bold text-cui-ink truncate">{{ resolvedStyle.label }}</div>
+            <div class="text-xs text-cui-mute mt-0.5">
+              <span class="uppercase tracking-wide">{{ resolvedStyle.kind }}</span>
+              · <span class="tabular-nums">{{ resolvedStyle.fashionId }}</span>
+            </div>
+          </div>
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 stroke-cui-ok fill-none shrink-0"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+
+        <!-- Lookup status — says exactly why the step can't advance yet. -->
+        <p v-if="idLookup === 'checking'" class="mt-1.5 text-xs text-cui-mute">
+          Checking that ID…
+        </p>
+        <p v-else-if="idLookup === 'invalid'" class="mt-1.5 text-xs text-cui-warn">
+          That doesn't look like a Fashion ID — codes read like ITT-D-4829.
+        </p>
+        <p v-else-if="idLookup === 'notfound'" class="mt-1.5 text-xs text-cui-warn">
+          No design or fabric matches that ID. Double-check the code with whoever shared it.
+        </p>
+        <p v-else-if="idLookup === 'error'" class="mt-1.5 text-xs text-cui-body">
+          Couldn't check that ID right now.
+          <button type="button" class="font-bold text-cui-accent underline-offset-2 underline" @click="retryIdLookup">
+            Retry
+          </button>
+        </p>
+      </template>
       <AppInput
         v-if="designKind === 'description'"
         v-model="designDescription"
