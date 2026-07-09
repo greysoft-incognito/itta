@@ -49,3 +49,44 @@ export const fashionIdApi = {
       transform: (res) => toResolvedStyle(res.data),
     }),
 };
+
+/**
+ * Resolve a Fashion ID to the in-app route that shows the resource.
+ * Returns null when the id doesn't resolve (unknown / not permitted) or
+ * resolves to a kind without a page. Private kinds — orders (ITT-O-…)
+ * and rental BOOKINGS — are not served by the public resolver; callers
+ * match those against the user's own lists first (see SearchPage).
+ * Field extraction is defensive: the resolver's resource shapes vary by
+ * kind and BACKEND_TODO §8.t is still confirming them.
+ */
+export async function resolveFashionIdRoute(fashionId: string): Promise<string | null> {
+  try {
+    const r = await fashionIdApi.resolve(fashionId);
+    const x = r.resolvedResource ?? {};
+    const rid = x.id ? String(x.id) : '';
+    const listing = String((x.listingId as string) ?? (x.marketListingId as string) ?? '');
+    switch (r.type) {
+      case 'design':
+        return rid ? `/designs/${rid}` : null;
+      case 'fabric':
+        // Fabrics open via their marketplace listing, not their listable id.
+        return listing ? `/marketplace/${listing}` : null;
+      case 'catalog':
+        return rid ? `/catalogs/${rid}` : null;
+      case 'ready_made':
+      case 'accessory':
+        return listing || rid ? `/marketplace/${listing || rid}` : null;
+      case 'user': {
+        const role = String((x.role as string) ?? (x.activeRole as string) ?? '');
+        if (role === 'client') return rid ? `/clients/${rid}` : null;
+        // Tailors are the public-profile default (sellers/curators have no
+        // public page today).
+        return rid ? `/tailors/${rid}` : null;
+      }
+      default:
+        return null;
+    }
+  } catch {
+    return null;
+  }
+}

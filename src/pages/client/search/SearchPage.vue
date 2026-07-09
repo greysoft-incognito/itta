@@ -13,6 +13,9 @@ import { tailorsApi } from '@/services/api/tailors';
 import { designsApi } from '@/services/api/designs';
 import { fabricsApi } from '@/services/api/fabrics';
 import { sewPostsApi } from '@/services/api/sew-posts';
+import { ordersApi } from '@/services/api/orders';
+import { rentalsApi } from '@/services/api/rentals';
+import { resolveFashionIdRoute } from '@/services/api/fashion-id';
 import { isFashionId, parseFashionId } from '@/utils/fashion-id';
 import { formatNaira } from '@/utils/format';
 import { filterByContentPref } from '@/utils/content-pref';
@@ -34,6 +37,10 @@ const designs = ref<Design[]>([]);
 const fabrics = ref<Fabric[]>([]);
 const posts = ref<SewPost[]>([]);
 
+// Set when the query IS a valid Fashion ID but nothing resolved to it —
+// drives the "no match for this ID" banner above the text results.
+const idNoMatch = ref<string | null>(null);
+
 async function reload() {
   if (!query.value.trim()) {
     tailors.value = [];
@@ -43,43 +50,23 @@ async function reload() {
     return;
   }
   loading.value = true;
-  // Fashion ID short-circuit. Match against the parsed CANONICAL id
-  // (uppercased) — the raw input may be lowercase and would never
-  // string-equal the server's id. Full resolver-backed search for every
-  // ID kind is the A2 queue item; this path still only short-circuits
-  // designs/fabrics/posts found in the searched lists.
+  // Fashion ID short-circuit: a valid ITT-… query routes STRAIGHT to the
+  // thing it names. Private kinds first (the public resolver doesn't
+  // serve them): your own orders and rental bookings. Then posts (list
+  // search — resolver coverage pending, BACKEND_TODO §8.t), then the
+  // public resolver for every remaining kind (design, fabric, user,
+  // catalog, ready-made, accessory). All matching uses the parsed
+  // CANONICAL id so lowercase input works.
+  idNoMatch.value = null;
   if (isFashionId(query.value)) {
     const parsed = parseFashionId(query.value)!;
-    if (parsed.type === 'D') {
-      const d = (await designsApi.list({ search: parsed.id, perPage: 50 })).data.find(
-        (x) => x.fashionId === parsed.id,
-      );
-      if (d) {
-        await router.replace(`/designs/${d.id}`);
-        loading.value = false;
-        return;
-      }
+    const target = await resolveIdTarget(parsed.type, parsed.id);
+    if (target) {
+      await router.replace(target);
+      loading.value = false;
+      return;
     }
-    if (parsed.type === 'F') {
-      const f = (await fabricsApi.list({ search: parsed.id, perPage: 50 })).data.find(
-        (x) => x.fashionId === parsed.id,
-      );
-      if (f?.listingId) {
-        await router.replace(`/marketplace/${f.listingId}`);
-        loading.value = false;
-        return;
-      }
-    }
-    if (parsed.type === 'P') {
-      const p = (await sewPostsApi.list({ search: parsed.id, perPage: 50 })).data.find(
-        (x) => x.fashionId === parsed.id,
-      );
-      if (p) {
-        await router.replace(`/client/posts/${p.id}`);
-        loading.value = false;
-        return;
-      }
-    }
+    idNoMatch.value = parsed.id;
   }
 
   const [fa, de, fb, po] = await Promise.all([
@@ -94,6 +81,36 @@ async function reload() {
   fabrics.value = fb.data;
   posts.value = po.data;
   loading.value = false;
+}
+
+/**
+ * Where does this Fashion ID live? Returns the route or null. Failures
+ * at any lookup fall through to the next candidate (and ultimately to
+ * the no-match banner) — an ID search should never dead-end on a toast.
+ */
+async function resolveIdTarget(type: string, id: string): Promise<string | null> {
+  // Own sew orders (ITT-O-…) — private, match against the user's list.
+  if (type === 'O') {
+    const mine = await ordersApi.list({ perPage: 50 }).catch(() => null);
+    const hit = mine?.data.find((o) => o.fashionId === id);
+    if (hit) return `/client/orders/${hit.id}`;
+    return null;
+  }
+  // 'R' is dual-used (rental bookings AND ready-made products): try the
+  // user's own bookings first, then fall through to the public resolver.
+  if (type === 'R') {
+    const mine = await rentalsApi.mine().catch(() => null);
+    const hit = mine?.find((r) => r.fashionId === id);
+    if (hit) return `/client/rentals/${hit.id}`;
+  }
+  // Posts — resolver coverage pending; the searched list is the source.
+  if (type === 'P') {
+    const res = await sewPostsApi.list({ search: id, perPage: 50 }).catch(() => null);
+    const hit = res?.data.find((p) => p.fashionId === id);
+    if (hit) return `/client/posts/${hit.id}`;
+    return null;
+  }
+  return resolveFashionIdRoute(id);
 }
 
 onMounted(reload);
@@ -161,6 +178,18 @@ const tabs = [
         FASHION ID
       </span>
     </div>
+  </section>
+
+  <!-- ID no-match banner: the query IS a valid Fashion ID but nothing
+       resolved to it — say so plainly instead of letting the user infer
+       it from empty text results. -->
+  <section
+    v-if="idNoMatch"
+    class="px-5 py-3 bg-cui-warn/10 border-y border-cui-warn/25 text-xs text-cui-body leading-relaxed"
+  >
+    Nothing on Itta matches
+    <span class="font-bold tabular-nums text-cui-ink">{{ idNoMatch }}</span
+    >. Double-check the code with whoever shared it — regular results below.
   </section>
 
   <!-- Tabs -->
