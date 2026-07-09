@@ -51,6 +51,16 @@ export const useUiStore = defineStore('ui', () => {
     toasts.value = toasts.value.filter((t) => t.id !== id);
   }
 
+  // Per-kind lifetimes: coin moments are quick celebrations, errors need
+  // reading time, the rest sit in between. Same toast() signature.
+  const TOAST_MS: Record<Toast['type'], number> = {
+    coin: 2600,
+    error: 5000,
+    warning: 4200,
+    success: 3200,
+    info: 3500,
+  };
+
   function toast(message: string, type: Toast['type'] = 'info') {
     const id = uid();
 
@@ -60,7 +70,7 @@ export const useUiStore = defineStore('ui', () => {
       type,
     });
 
-    window.setTimeout(() => dismiss(id), 3500);
+    window.setTimeout(() => dismiss(id), TOAST_MS[type] ?? 3500);
   }
 
   function openSheet(key: string) {
