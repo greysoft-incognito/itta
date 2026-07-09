@@ -43,11 +43,17 @@ function pick(item: StoreItem) {
 
 async function onConfirm(item: StoreItem) {
   // The server validates coins, applies the purchase effect (cosmetic / boost /
-  // streak freeze) and returns the updated profile + inventory.
-  const ok = await game.spend(item.id);
+  // streak freeze) and returns the updated profile + inventory. Failure kind
+  // matters: "not enough coins" is only true on a 422 — anything else is a
+  // server hiccup and saying "not enough coins" would gaslight the user.
+  const result = await game.spend(item.id);
   showSpend.value = false;
-  if (!ok) {
+  if (result === 'insufficient') {
     ui.toast('Not enough coins', 'error');
+    return;
+  }
+  if (result === 'failed') {
+    ui.toast("Purchase didn't go through — you weren't charged. Try again.", 'error');
     return;
   }
   if (item.category === 'cosmetic') {

@@ -9,6 +9,7 @@ import type {
   UserRole,
 } from '@/types/domain';
 import { gamificationApi, type GamificationConfig } from '@/services/api/gamification';
+import { RequestException } from '@/Exceptions/RequestException';
 import { questsForRole, tierProgress, tiersForRole, type TierProgress } from '@/utils/gamification';
 
 const DISMISSED_CAP = 50;
@@ -189,17 +190,23 @@ export const useGamificationStore = defineStore(
     }
 
     /**
-     * Buy a store item. The server applies the purchase effect and returns the
-     * updated profile/inventory. Resolves false on failure (e.g. insufficient
-     * coins → 422 RequestException).
+     * Buy a store item. The server applies the purchase effect and returns
+     * the updated profile/inventory. The failure KIND matters to callers:
+     * 'insufficient' (422 — balance too low) reads very differently to the
+     * user than 'failed' (network/server error, nothing charged).
      */
-    async function spend(itemId: string, targetId?: string): Promise<boolean> {
+    async function spend(
+      itemId: string,
+      targetId?: string,
+    ): Promise<true | 'insufficient' | 'failed'> {
       try {
         profile.value = await gamificationApi.spend({ itemId, targetId });
 
         return true;
-      } catch {
-        return false;
+      } catch (err) {
+        return err instanceof RequestException && err.statusCode === 422
+          ? 'insufficient'
+          : 'failed';
       }
     }
 

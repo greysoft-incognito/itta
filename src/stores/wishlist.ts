@@ -10,9 +10,14 @@ import { followsApi } from '@/services/api/follows';
 // `tailor-followed` — so the client must NOT track those itself). The local
 // arrays are an optimistic mirror for instant heart/follow state.
 
-/** Fire an Alova method imperatively (fire-and-forget), swallowing errors. */
-function fire(method: PromiseLike<unknown>): void {
-  void Promise.resolve(method).catch(() => undefined);
+/**
+ * Fire an Alova method imperatively behind an optimistic local flip. If the
+ * sync fails, `revert` undoes the flip so the persisted mirror never lies
+ * about what the server knows — the control visibly snaps back, which is
+ * itself the failure feedback.
+ */
+function fire(method: PromiseLike<unknown>, revert: () => void): void {
+  void Promise.resolve(method).catch(() => revert());
 }
 
 export const useWishlistStore = defineStore(
@@ -48,56 +53,53 @@ export const useWishlistStore = defineStore(
       return designs.value.length + fabrics.value.length + tailors.value.length;
     });
 
-    function toggleDesign(id: string) {
-      const i = designs.value.indexOf(id);
+    /** Remove-or-add helpers shared by the four optimistic toggles. */
+    function drop(list: { value: string[] }, id: string) {
+      const i = list.value.indexOf(id);
+      if (i >= 0) list.value.splice(i, 1);
+    }
+    function put(list: { value: string[] }, id: string) {
+      if (!list.value.includes(id)) list.value.push(id);
+    }
 
-      if (i >= 0) {
-        designs.value.splice(i, 1);
-        fire(designsApi.unlike(id));
+    function toggleDesign(id: string) {
+      if (designs.value.includes(id)) {
+        drop(designs, id);
+        fire(designsApi.unlike(id), () => put(designs, id));
         return;
       }
-
-      designs.value.push(id);
-      fire(designsApi.like(id));
+      put(designs, id);
+      fire(designsApi.like(id), () => drop(designs, id));
     }
 
     function toggleFabric(id: string) {
-      const i = fabrics.value.indexOf(id);
-
-      if (i >= 0) {
-        fabrics.value.splice(i, 1);
-        fire(fabricsApi.unlike(id));
+      if (fabrics.value.includes(id)) {
+        drop(fabrics, id);
+        fire(fabricsApi.unlike(id), () => put(fabrics, id));
         return;
       }
-
-      fabrics.value.push(id);
-      fire(fabricsApi.like(id));
+      put(fabrics, id);
+      fire(fabricsApi.like(id), () => drop(fabrics, id));
     }
 
     function toggleTailor(id: string) {
-      const i = tailors.value.indexOf(id);
-
-      if (i >= 0) {
-        tailors.value.splice(i, 1);
-        fire(followsApi.unfollowTailor(id));
+      if (tailors.value.includes(id)) {
+        drop(tailors, id);
+        fire(followsApi.unfollowTailor(id), () => put(tailors, id));
         return;
       }
-
-      tailors.value.push(id);
-      fire(followsApi.followTailor(id));
+      put(tailors, id);
+      fire(followsApi.followTailor(id), () => drop(tailors, id));
     }
 
     function toggleClient(id: string) {
-      const i = clients.value.indexOf(id);
-
-      if (i >= 0) {
-        clients.value.splice(i, 1);
-        fire(followsApi.unfollowClient(id));
+      if (clients.value.includes(id)) {
+        drop(clients, id);
+        fire(followsApi.unfollowClient(id), () => put(clients, id));
         return;
       }
-
-      clients.value.push(id);
-      fire(followsApi.followClient(id));
+      put(clients, id);
+      fire(followsApi.followClient(id), () => drop(clients, id));
     }
 
     function clear() {

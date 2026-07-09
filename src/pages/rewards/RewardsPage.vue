@@ -32,7 +32,11 @@ const ui = useUiStore();
 async function claim(questId: string) {
   const before = game.coins;
   const claimed = await game.claim(questId);
-  if (!claimed) return;
+  if (!claimed) {
+    // A silent claim tap reads as a broken button — say what happened.
+    ui.toast("Couldn't claim right now — try again in a moment.", 'error');
+    return;
+  }
   const earned = game.coins - before;
   if (earned > 0) {
     ui.coinBurst(earned, 'claim');
