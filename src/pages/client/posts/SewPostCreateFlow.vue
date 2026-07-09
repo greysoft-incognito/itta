@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onActivated, ref } from 'vue';
+import { computed, onActivated, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useForm, useRequest } from '@/services/alova';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
@@ -11,6 +11,7 @@ import TargetGenderPicker from '@/components/ui/TargetGenderPicker.vue';
 import { sewPostsApi, type CreateSewPostInput } from '@/services/api/sew-posts';
 import { fashionIdApi, type ResolvedStyle } from '@/services/api/fashion-id';
 import { isFashionId } from '@/utils/fashion-id';
+import { RequestException } from '@/Exceptions/RequestException';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { encodeDemoTag } from '@/utils/demo-visuals';
@@ -65,6 +66,10 @@ const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
 const styleIdInput = ref('');
 const styleIdError = ref<string | null>(null);
 const taggedStyles = ref<ResolvedStyle[]>([]);
+// A lookup verdict describes the input it was given — retyping voids it.
+watch(styleIdInput, () => {
+  styleIdError.value = null;
+});
 
 // Demo placeholder workaround — the backend upload pipeline is broken
 // right now, so the user can opt to attach N stub-SVG visuals so the
@@ -114,8 +119,14 @@ async function attachStyle() {
   let resolved: ResolvedStyle | null = null;
   try {
     resolved = await resolveStyleSend(raw);
-  } catch {
-    // RequestException (e.g. 404 unknown id) → same "not found" UX as a null miss.
+  } catch (err) {
+    // 404 = the id is genuinely unknown → "not found" copy. Anything else
+    // (network, 5xx) is OUR problem, not the user's code — don't tell
+    // them the style doesn't exist when we simply couldn't check.
+    if (!(err instanceof RequestException && err.statusCode === 404)) {
+      styleIdError.value = "Couldn't check that ID right now — try again in a moment.";
+      return;
+    }
     resolved = null;
   }
   if (!resolved) {
