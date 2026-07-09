@@ -81,6 +81,13 @@ export const sewPostsApi = {
       transform: (res) => res.data,
     }),
 
+  // Reopen a closed (not awarded) post for bidding. Shipped server-side in
+  // the 2026-07-09 reconciliation (itta-api 28a67d6).
+  reopen: (id: string) =>
+    alova.Patch<SewPost, ApiResponse<SewPost>>(`/sew-posts/${id}/reopen`, undefined, {
+      transform: (res) => res.data,
+    }),
+
   // Owner-only delete. Backend should 403 if the caller isn't the post's
   // client, and 409 if there are accepted bids / an active order against
   // the post (close it first). See BACKEND_TODO §8.i.

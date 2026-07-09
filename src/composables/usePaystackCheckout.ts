@@ -21,6 +21,13 @@ export function usePaystackCheckout() {
   async function checkout(
     start: () => Promise<StartResult>,
     confirm: (reference: string) => Promise<void>,
+    opts: {
+      /** Called when the popup closes WITHOUT a successful payment
+       *  (user dismissed it, or the charge failed). Lets callers route
+       *  the user to wherever the pending order can be resumed instead
+       *  of leaving them stranded where they started. */
+      onAbort?: (reason: 'cancel' | 'error') => void;
+    } = {},
   ): Promise<void> {
     busy.value = true;
     try {
@@ -33,10 +40,12 @@ export function usePaystackCheckout() {
         onCancel: () => {
           busy.value = false;
           ui.toast('Payment cancelled', 'info');
+          opts.onAbort?.('cancel');
         },
         onError: () => {
           busy.value = false;
           ui.toast('Payment failed', 'error');
+          opts.onAbort?.('error');
         },
       });
     } catch (error) {

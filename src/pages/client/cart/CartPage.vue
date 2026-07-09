@@ -70,7 +70,7 @@ function openLine(line: CartLine) {
 
 async function startCheckout(addressId: string) {
   showAddressSheet.value = false;
-  await buy({
+  const placed = await buy({
     items: checkoutable.value.map((l) => ({
       listingId: l.productId,
       quantity: l.qty,
@@ -78,8 +78,10 @@ async function startCheckout(addressId: string) {
     })),
     addressId,
   });
-  // useMarketCheckout routes to /purchases/:id on success; on its way
-  // out, clear the items we just placed (fabric lines stay).
+  // Clear ONLY the lines that became an order (fabric lines stay). A
+  // failed checkout keeps the cart intact — wiping it on failure lost
+  // the user's whole cart for nothing.
+  if (!placed) return;
   for (const l of [...checkoutable.value]) {
     cart.remove(l.productId, l.variantId);
   }

@@ -11,6 +11,7 @@ import BackButton from '@/components/layout/BackButton.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { rentalsApi } from '@/services/api/rentals';
 import { daysBetween } from '@/utils/rentals';
+import { useLiveRefresh } from '@/composables/useLiveRefresh';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import type { Rental, RentalStatus } from '@/types/domain';
 
@@ -20,10 +21,14 @@ const tab = ref<'active' | 'history'>('active');
 
 const FINAL_STATUSES: RentalStatus[] = ['completed', 'cancelled'];
 
-const { data: myRentals } = useRequest(() => rentalsApi.mine(), {
+const { data: myRentals, send: reloadRentals } = useRequest(() => rentalsApi.mine(), {
   immediate: true,
   initialData: [] as Rental[],
 });
+// Bookings change from the detail page (pay, collect, return) and from the
+// seller side — refresh on KeepAlive re-entry / tab focus so rows and tab
+// counts stay honest. No poll: the list isn't watched like a detail page.
+useLiveRefresh(() => reloadRentals());
 const active = computed(() => myRentals.value.filter((r) => !FINAL_STATUSES.includes(r.status)));
 const history = computed(() => myRentals.value.filter((r) => FINAL_STATUSES.includes(r.status)));
 const visible = computed(() => (tab.value === 'active' ? active.value : history.value));

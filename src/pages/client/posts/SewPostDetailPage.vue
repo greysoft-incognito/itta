@@ -25,6 +25,7 @@ import { useUiStore } from '@/stores/ui';
 import { useWishlistStore } from '@/stores/wishlist';
 import { buildDemoVisuals, parseDemoCount, stripDemoTags } from '@/utils/demo-visuals';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
+import { useLiveRefresh } from '@/composables/useLiveRefresh';
 import { formatBudgetRange, formatNaira, formatTimeAgo } from '@/utils/format';
 import type { SewPost, Bid } from '@/types/domain';
 
@@ -43,13 +44,26 @@ const ui = useUiStore();
 const wishlist = useWishlistStore();
 const { track } = useGamificationTracker();
 
-const { data: post, loading } = useRequest(() => sewPostsApi.detail(route.params.id as string), {
+const {
+  data: post,
+  loading,
+  send: reloadPost,
+} = useRequest(() => sewPostsApi.detail(route.params.id as string), {
   immediate: true,
 });
 
 const { data: bids, send: reloadBids } = useRequest(
   () => bidsApi.listForPost(route.params.id as string),
   { immediate: true, initialData: [] as Bid[] },
+);
+
+// Bids arrive from tailors while the client stares at this page — without
+// websockets the page has to refresh itself. Activation/focus refresh for
+// everyone (KeepAlive re-entry showed stale bids forever); a gentle poll
+// only for the owner actively watching their own request.
+useLiveRefresh(
+  () => Promise.all([reloadBids(), reloadPost()]),
+  { intervalMs: 20_000, pollWhen: () => isOwner.value },
 );
 
 // ── Related requests rail ─────────────────────────────────────────
@@ -176,6 +190,21 @@ onAcceptError(() => ui.toast('Could not accept the bid', 'error'));
 // On success, route back to the My-requests list rather than leaving the user
 // on a 404 page.
 const {
+  send: sendReopen,
+  onSuccess: onReopenSuccess,
+  onError: onReopenError,
+} = useRequest((id: string) => sewPostsApi.reopen(id), { immediate: false });
+
+onReopenSuccess(() => {
+  ui.toast('Request reopened — tailors can bid again.', 'success');
+  void reloadPost();
+  void reloadBids();
+});
+onReopenError(({ error }) =>
+  ui.toast(error?.message || 'Could not reopen the request.', 'error'),
+);
+
+const {
   loading: deleting,
   send: sendDelete,
   onSuccess: onDeleteSuccess,
@@ -278,12 +307,11 @@ function onActionTriggered(action: SewPostAction) {
     case 'delete':
       showDeleteConfirm.value = true;
       break;
-    case 'reopen':
-      // Backend hasn't shipped reopen yet — surface a non-fatal toast
-      // so the affordance still discoverable while we wait. Logged
-      // under BACKEND_TODO §8.i.
-      ui.toast('Reopen is coming soon. For now, create a fresh request.', 'info');
+    case 'reopen': {
+      // Live endpoint since the 2026-07-09 backend reconciliation.
+      void sendReopen(post.value.id);
       break;
+    }
     case 'view-order':
       // If we ever store the order id on the bid, route here. For
       // now, route to the orders page.

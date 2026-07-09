@@ -31,7 +31,12 @@ export function useMarketCheckout() {
     { immediate: false },
   );
 
-  async function buy(body: CheckoutBody): Promise<void> {
+  /**
+   * Returns whether the ORDER was created (payment may still be pending —
+   * the popup can be dismissed). Callers must only clear carts etc. when
+   * this resolves true.
+   */
+  async function buy(body: CheckoutBody): Promise<boolean> {
     placing.value = true;
     let orderId: string;
     try {
@@ -39,13 +44,13 @@ export function useMarketCheckout() {
       if (!orders.length) {
         ui.toast('Could not create your order', 'error');
 
-        return;
+        return false;
       }
       orderId = orders[0].id;
     } catch (error) {
       ui.toast((error as { message?: string })?.message ?? 'Checkout failed', 'error');
 
-      return;
+      return false;
     } finally {
       placing.value = false;
     }
@@ -64,7 +69,18 @@ export function useMarketCheckout() {
         );
         await router.push(`/purchases/${orderId}`);
       },
+      {
+        // Dismissed/failed payment: the pending order EXISTS — take the
+        // user to it (it carries the "Awaiting payment · Pay now" banner)
+        // instead of leaving them where they started, where a second tap
+        // on Buy would mint a duplicate pending order.
+        onAbort: () => {
+          void router.push(`/purchases/${orderId}`);
+        },
+      },
     );
+
+    return true;
   }
 
   return { busy, buy };

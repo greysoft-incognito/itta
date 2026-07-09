@@ -6,7 +6,7 @@
 // All white surface — no grey gutters — so the page reads as one
 // continuous feed.
 defineOptions({ name: 'SewPostsListPage' });
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onActivated, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRequest, usePagination } from '@/services/alova';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
@@ -67,11 +67,24 @@ const {
   page,
   isLastPage,
   fetching,
+  reload,
 } = usePagination((page, pageSize) => sewPostsApi.list({ page, perPage: pageSize }), {
   data: (r) => r.data,
   total: (r) => r.meta.total,
   append: true,
   initialPageSize: 15,
+});
+
+// A KeepAlive-cached feed loads once and then never again — a post
+// created a second ago wouldn't appear when the user lands back here.
+// Refresh on re-entry, but only when the data is actually stale (>60s)
+// so quick back-and-forth from a post detail doesn't yank the scroll.
+let lastLoadedAt = Date.now();
+onActivated(() => {
+  if (Date.now() - lastLoadedAt > 60_000) {
+    lastLoadedAt = Date.now();
+    reload();
+  }
 });
 
 const canLoadMore = computed(() => !isLastPage.value && !fetching.value);

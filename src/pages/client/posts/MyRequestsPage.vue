@@ -4,7 +4,7 @@
 // (closed via `PATCH /sew-posts/:id/close`). Read-only feed; tap a row to
 // open the post detail where owner-actions (close, delete) live.
 defineOptions({ name: 'MyRequestsPage' });
-import { computed, ref } from 'vue';
+import { computed, onActivated, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
@@ -17,9 +17,20 @@ import type { SewPost } from '@/types/domain';
 
 const tab = ref<'active' | 'completed'>('active');
 
-const { data: postsRes, loading } = useRequest(() => sewPostsApi.mine(), {
+const {
+  data: postsRes,
+  loading,
+  send: reloadMine,
+} = useRequest(() => sewPostsApi.mine(), {
   immediate: true,
   initialData: [],
+});
+
+// Re-entry always refreshes: this list is the owner's source of truth for
+// "did my new post go live / did a post close", and it's small enough
+// that an extra fetch is free.
+onActivated(() => {
+  void reloadMine();
 });
 
 const posts = computed<SewPost[]>(() => postsRes.value ?? []);
