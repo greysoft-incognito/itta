@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
+import { invalidateCache } from 'alova';
 import type {
   Client,
   Tailor,
@@ -256,6 +257,9 @@ export const useAuthStore = defineStore(
       activeProfileId.value = accountId;
       activeRole.value = target.role;
 
+      // Cached GET responses belong to the PREVIOUS profile — drop them so
+      // the new profile's surfaces refetch instead of reading stale data.
+      await invalidateCache();
       setSession(await currentSession());
     }
 

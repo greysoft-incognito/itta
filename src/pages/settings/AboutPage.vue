@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
+import AppLogo from '@/components/ui/AppLogo.vue';
 
 const router = useRouter();
 
+// Rows without a `to` have no destination yet (legal copy is a business
+// input, not something the frontend can invent) — they render disabled
+// with a "Soon" tag rather than as silent no-op buttons.
 const links: { label: string; sub: string; to?: string }[] = [
-  { label: 'Help center', sub: 'FAQs and guides' },
+  { label: 'Help center', sub: 'FAQs and guides', to: '/settings/faq' },
   { label: 'Contact support', sub: 'We reply within a day', to: '/settings/support' },
   { label: 'Terms of service', sub: '' },
   { label: 'Privacy policy', sub: '' },
@@ -39,17 +43,26 @@ function open(link: { to?: string }) {
       v-for="(l, i) in links"
       :key="l.label"
       type="button"
+      :disabled="!l.to"
       :class="[
-        'w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-cui-panel transition-colors',
+        'w-full flex items-center justify-between px-5 py-3.5 text-left transition-colors',
         i > 0 && 'border-t border-cui-line',
+        l.to ? 'hover:bg-cui-panel' : 'cursor-default',
       ]"
       @click="open(l)"
     >
       <div>
-        <div class="text-sm font-semibold text-cui-ink">{{ l.label }}</div>
+        <div :class="['text-sm font-semibold', l.to ? 'text-cui-ink' : 'text-cui-mute']">
+          {{ l.label }}
+        </div>
         <div v-if="l.sub" class="text-[12px] text-cui-mute">{{ l.sub }}</div>
       </div>
-      <span class="text-lg text-cui-mute">›</span>
+      <span v-if="l.to" class="text-lg text-cui-mute">›</span>
+      <span
+        v-else
+        class="text-[10px] leading-4 font-medium px-2 py-0.5 rounded-md bg-cui-panel text-cui-mute tracking-wide"
+        >SOON</span
+      >
     </button>
   </section>
 

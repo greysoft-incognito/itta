@@ -4,9 +4,10 @@
 // Paystack Inline popup the checkouts use, set a default, and remove.
 //
 // The backend endpoints are spec'd in BACKEND_TODO §8.p and may not be
-// live yet — the page detects the 404/405 and says so honestly instead
-// of pretending: the list shows a "not switched on yet" state and Add
-// card surfaces a clear toast.
+// live yet. Users must NEVER see backend status: the page always renders
+// the real interface, and any call the server can't answer (404/405/5xx)
+// fails with a generic, human "servers busy — try again" message while
+// the UI stays intact for a one-tap retry. No fake success.
 import { computed, onMounted, ref } from 'vue';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
@@ -23,19 +24,31 @@ const { busy: adding, checkout } = usePaystackCheckout();
 
 const methods = ref<PaymentMethod[]>([]);
 const loading = ref(true);
-// False once the backend answers 404/405 — the vault isn't deployed yet.
-const vaultLive = ref(true);
+
+// Server-side failures (endpoint missing or erroring) all read the same
+// to the user: a temporary "busy" — never backend deployment status.
+const BUSY_MSG = 'Our servers are busy right now — please try again in a bit.';
+function isServerGap(err: unknown): boolean {
+  return (
+    err instanceof RequestException &&
+    (err.statusCode === 404 || err.statusCode === 405 || err.statusCode >= 500)
+  );
+}
+function friendly(err: unknown, fallback: string): string {
+  if (isServerGap(err)) return BUSY_MSG;
+  return err instanceof Error && err.message ? err.message : fallback;
+}
 
 async function load() {
   loading.value = true;
   try {
     methods.value = await paymentMethodsApi.list();
-    vaultLive.value = true;
   } catch (err) {
-    if (err instanceof RequestException && (err.statusCode === 404 || err.statusCode === 405)) {
-      vaultLive.value = false;
-    } else {
-      ui.toast(err instanceof Error ? err.message : 'Could not load your cards.', 'error');
+    // Keep whatever was already rendered; an unanswerable list call just
+    // reads as "no saved cards yet" — the page stays fully usable and
+    // save/remove attempts explain themselves when tapped.
+    if (!isServerGap(err)) {
+      ui.toast(friendly(err, 'Could not load your cards.'), 'error');
     }
   } finally {
     loading.value = false;
@@ -55,18 +68,24 @@ function expLabel(m: PaymentMethod) {
 }
 
 // ── Add card (Paystack tokenization charge) ─────────────────────────────
+// Card details are entered in the Paystack popup, never on an Itta form.
+// Failures at either end (initialize / verify) surface as the generic
+// busy message; the button stays put so retry is one tap.
 async function addCard() {
-  if (!vaultLive.value) {
-    ui.toast(
-      'Saving cards is almost ready — the backend endpoint for it is still being switched on.',
-      'info',
-    );
-    return;
-  }
   await checkout(
-    () => paymentMethodsApi.initialize(),
+    async () => {
+      try {
+        return await paymentMethodsApi.initialize();
+      } catch (err) {
+        throw new Error(friendly(err, 'Could not start the secure payment.'));
+      }
+    },
     async (reference) => {
-      await paymentMethodsApi.verify(reference);
+      try {
+        await paymentMethodsApi.verify(reference);
+      } catch (err) {
+        throw new Error(friendly(err, 'Could not save your card.'));
+      }
       ui.toast('Card saved', 'success');
       await load();
     },
@@ -76,9 +95,13 @@ async function addCard() {
 // ── Set default / remove ────────────────────────────────────────────────
 async function makeDefault(m: PaymentMethod) {
   if (m.isDefault) return;
-  await paymentMethodsApi.setDefault(m.id);
-  ui.toast('Default card updated', 'success');
-  await load();
+  try {
+    await paymentMethodsApi.setDefault(m.id);
+    ui.toast('Default card updated', 'success');
+    await load();
+  } catch (err) {
+    ui.toast(friendly(err, 'Could not update your default card.'), 'error');
+  }
 }
 
 const removeTarget = ref<PaymentMethod | null>(null);
@@ -98,7 +121,7 @@ async function confirmRemove() {
     showRemoveConfirm.value = false;
     await load();
   } catch (err) {
-    ui.toast(err instanceof Error ? err.message : 'Could not remove that card.', 'error');
+    ui.toast(friendly(err, 'Could not remove that card.'), 'error');
   } finally {
     removing.value = false;
   }
@@ -125,14 +148,6 @@ async function confirmRemove() {
       </div>
     </div>
   </section>
-
-  <!-- Vault not deployed yet -->
-  <AppEmptyState
-    v-else-if="!vaultLive"
-    icon="generic"
-    title="Card vault is almost ready"
-    body="Saving cards is being switched on server-side. Until then, every checkout accepts your card securely through the payment popup."
-  />
 
   <!-- Empty -->
   <AppEmptyState
