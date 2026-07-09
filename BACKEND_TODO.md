@@ -898,7 +898,42 @@ This is the only way a `curator` row gets created. The admin UI is at `/admin/us
 
 ## ✅ Done
 
-_(Nothing yet — backend hasn't picked up any items from this list.)_
+_Note: this list was written FE-side and long predates the backend build. Most
+items below the blockers were already shipped before anyone updated this file —
+the entries here are the ones reconciled + verified against the live API on
+2026-07-09. Treat unchecked older items as "verify before building"; the API
+already covers collections, cart, curator+designers, rentals (incl. damage-claim
++ terms), seller/tailor payouts, KYC + gates, gamification, fashion-id resolver._
+
+- **§8.b + §8.m — Measurement zones (grouped batch + 26-zone set)** — 2026-07-09,
+  itta-api `6ef894a`. `PATCH /measurements/:id/zones` accepts
+  `{ measurements: [{ category, values }] }` (legacy `{ zone,value }` / `{ values }`
+  still work); backend zone catalogue expanded 6→26 with groups + cm ranges.
+- **§8.i + §29.zzz — Sew-post lifecycle** — 2026-07-09, itta-api `28a67d6`.
+  `DELETE /sew-posts/:id` (403 stranger / 409 awarded, withdraws live bids +
+  notifies), `PATCH /sew-posts/:id/reopen`, `closedAt` + `acceptedBidId` on the
+  resource, and a derived `state` (`open|closed|awarded`).
+- **§8.a / §29.z — clientAvatarUrl on sew posts** — 2026-07-09, `28a67d6`. Live
+  projection from the author's profile (Option A).
+- **§8.e — `?hasVisuals=true`** on `/sew-posts` + `/sew-posts/preview` — `28a67d6`.
+- **§29.x — targetGender** on designs / market listings / sew posts — `28a67d6`.
+  Accepted on write, projected on read; Design keeps legacy `audience` coherent.
+- **§29.zz — Notification `topic`** (+ `?topic=` filter + `POST
+  /notifications/topic/:topic/mark-read`) — `28a67d6`. Defaults to `type`.
+- **Tailor listings management** (partial) — `28a67d6`. `view_count`
+  (Design+Catalog), `archived` + `POST /{designs,catalogs}/:id/{archive,unarchive}`,
+  catalog `bookmarkCount` shape. DELETE `/catalogs|/designs/:id` already existed.
+
+### Still open after the 2026-07-09 reconciliation
+- **§29.y** — `imageUrl` on MarketplaceOrderLine (FE has a placeholder fallback).
+- **§8.b (picked-for-you)** — `GET /me/picks` personalised rail (not built).
+- **§8.f** — dedicated `GET /rewards/store` (catalog exists, but only nested in
+  `GET /me/gamification/config` → `store`).
+- **Round 8 delivery** — mostly shipped (`promisedDate`, `deliveredDate`,
+  `deadlineState`, `reliabilityScore`); naming drift (`graceDays`/`finalDeadline`
+  vs `hardStopDate`) and the sweep only *counts* overdue, doesn't persist a breach.
+- **Listings** — `viewCount`/`bookmarkCount` on Catalog are shape-only (catalog
+  bookmarking isn't modelled); no per-catalog engagement source yet.
 
 ---
 

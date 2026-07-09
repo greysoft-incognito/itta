@@ -1,10 +1,11 @@
 // API service for measurement profiles. Backed by the itta-api `/measurements`
 // resource (MeasurementController).
 
-import { alova } from '@/services/alova';
-import type { ApiResponse } from '@/services/alova';
 import type { MeasurementProfile, MeasurementZone } from '@/types/domain';
+
+import type { ApiResponse } from '@/services/alova';
 import type { ZoneGroup } from '@/data/measurement-zones';
+import { alova } from '@/services/alova';
 
 /**
  * Zone-update payload item — one object per body-region category, its
@@ -62,7 +63,7 @@ export const measurementsApi = {
   // send everything, grouped per category, in a single request.
   updateZones: (id: string, measurements: MeasurementCategoryPayload[]) =>
     alova.Patch<MeasurementProfile, ApiResponse<MeasurementProfile>>(
-      `/measurements/${id}/zones/bulk`,
+      `/measurements/${id}/zones`,
       { measurements },
       { name: 'measurements:mutate', transform: (res) => res.data },
     ),

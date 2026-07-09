@@ -30,8 +30,8 @@ const activeZone = ref<MeasurementZone | null>(null);
 // the surface lands on a meaningful slice instead of the full 26-zone
 // list. User can scroll the tab strip to jump between regions.
 const activeGroup = ref<string>(ZONES_BY_GROUP[0]?.group ?? '');
-const activeSection = computed(() =>
-  ZONES_BY_GROUP.find((s) => s.group === activeGroup.value) ?? ZONES_BY_GROUP[0],
+const activeSection = computed(
+  () => ZONES_BY_GROUP.find((s) => s.group === activeGroup.value) ?? ZONES_BY_GROUP[0],
 );
 // Info-bottom-sheet for the longer "how this works" copy. Header
 // shows a short blurb and an `i` button; tapping opens the sheet.
@@ -69,10 +69,7 @@ async function saveZone(cm: number) {
       // The API responded but didn't echo an updated profile. Surface
       // it so we can spot a backend shape change instead of silently
       // leaving stale values on screen.
-      ui.toast(
-        'Saved on server but the response was empty. Refresh to confirm.',
-        'warning',
-      );
+      ui.toast('Saved on server but the response was empty. Refresh to confirm.', 'warning');
     } else {
       ui.toast('Saved', 'success');
     }
@@ -86,9 +83,7 @@ async function saveZone(cm: number) {
     // carries a status + message. Either way, show the user-facing
     // string so we know whether it's a shape mismatch, auth, or 500.
     const message =
-      err instanceof Error && err.message
-        ? err.message
-        : 'Could not save that value.';
+      err instanceof Error && err.message ? err.message : 'Could not save that value.';
     ui.toast(message, 'error');
     console.error('[measurements] setZone failed', { zone: z, cm, err });
   }
@@ -107,10 +102,7 @@ function done() {
 </script>
 
 <template>
-  <TopBar
-    :title="profile?.label ?? 'Measurements'"
-    back-fallback="/client/profile/measurements"
-  >
+  <TopBar :title="profile?.label ?? 'Measurements'" back-fallback="/client/profile/measurements">
     <template v-if="profile" #action>
       <!-- Unit + swap icon, no description. Matches the same control
            on the scan flow's height card: tappable unit label with a
@@ -215,9 +207,9 @@ function done() {
     >
       {{ section.label }}
       <span class="text-[10px] leading-4 text-cui-mute font-normal ml-1 tabular-nums">
-        {{
-          section.zones.filter((z) => measured[z.zone] != null).length
-        }}/{{ section.zones.length }}
+        {{ section.zones.filter((z) => measured[z.zone] != null).length }}/{{
+          section.zones.length
+        }}
       </span>
     </button>
   </nav>
@@ -269,10 +261,7 @@ function done() {
           <div class="text-xs text-cui-mute truncate mt-0.5">{{ z.sub }}</div>
         </div>
         <div class="shrink-0 text-right">
-          <div
-            v-if="measured[z.zone] != null"
-            class="text-sm font-bold text-cui-ink tabular-nums"
-          >
+          <div v-if="measured[z.zone] != null" class="text-sm font-bold text-cui-ink tabular-nums">
             {{ formatLength(measured[z.zone] as number, unit) }}
           </div>
           <div v-else class="text-xs font-semibold text-cui-accent">Add</div>
@@ -322,17 +311,16 @@ function done() {
     <div class="grid gap-3 text-sm text-cui-body leading-relaxed pb-1">
       <p>
         Tap any zone to enter or update it. Values are stored in
-        <strong class="text-cui-ink">cm</strong> and convert automatically when you
-        switch units in the header.
+        <strong class="text-cui-ink">cm</strong> and convert automatically when you switch units in
+        the header.
       </p>
       <p>
-        Use the body-region tabs above the list to jump between Torso, Arms,
-        Legs, and Head. Each tab shows how many of its zones you've measured.
+        Use the body-region tabs above the list to jump between Torso, Arms, Legs, and Head. Each
+        tab shows how many of its zones you've measured.
       </p>
       <p>
         Short on time? Tap <strong class="text-cui-ink">Estimate from a photo</strong>
-        to pre-fill the form from a full-body shot. You verify every value
-        before tailors see it.
+        to pre-fill the form from a full-body shot. You verify every value before tailors see it.
       </p>
     </div>
   </AppBottomSheet>
