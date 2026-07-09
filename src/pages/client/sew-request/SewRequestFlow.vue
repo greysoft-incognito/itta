@@ -634,7 +634,7 @@ function submit() {
             <span
               v-if="p.isDefault"
               class="text-xs font-medium tracking-wide px-1.5 py-0.5 rounded bg-cui-accent/10 text-cui-accent-deep"
-              >DEFAULT</span
+              >Default</span
             >
           </div>
           <div class="text-xs text-cui-mute mt-0.5">

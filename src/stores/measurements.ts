@@ -21,14 +21,40 @@ export const useMeasurementsStore = defineStore('measurements', () => {
   const loaded = ref(false);
   const loading = ref(false);
 
-  // Transient marker map for photo-estimated values, keyed by
-  // `${profileId}::${zone}`. Populated by `applyEstimatedZones()` from
-  // the measurement-scan module; consumed by MeasurementEditPage to
-  // render an "Estimated · verify" chip on each affected row. Entries
-  // clear as soon as the user opens that zone and saves a value (via
-  // `setZone` → `confirmZone`), or wholesale via `clearEstimated()`.
-  const estimated = ref<Map<string, EstimatedZoneState>>(new Map());
+  // Marker map for photo-estimated values, keyed by `${profileId}::${zone}`.
+  // Populated by `applyEstimatedZones()` from the measurement-scan module;
+  // consumed by MeasurementEditPage to render an "Estimated / Verify" chip
+  // on each affected row. An entry survives until the user ATTENDS to the
+  // zone — confirms the value as accurate or updates it (`confirmZone`) —
+  // and is persisted in localStorage so a reload doesn't silently drop the
+  // "this number came from a photo, please check it" signal.
+  //
+  // localStorage is a device-local stopgap: the durable home for these
+  // flags is the profile record itself (see BACKEND_TODO — per-zone
+  // `estimated` state), at which point this block reads from the API.
+  const ESTIMATED_LS_KEY = 'itta:measurements:estimated:v1';
+  function loadPersistedEstimated(): Map<string, EstimatedZoneState> {
+    try {
+      const raw = localStorage.getItem(ESTIMATED_LS_KEY);
+      if (!raw) return new Map();
+      return new Map(Object.entries(JSON.parse(raw) as Record<string, EstimatedZoneState>));
+    } catch {
+      return new Map();
+    }
+  }
+  function persistEstimated(map: Map<string, EstimatedZoneState>) {
+    try {
+      localStorage.setItem(ESTIMATED_LS_KEY, JSON.stringify(Object.fromEntries(map)));
+    } catch {
+      /* storage full / private mode — badges stay session-only */
+    }
+  }
+  const estimated = ref<Map<string, EstimatedZoneState>>(loadPersistedEstimated());
   const estimateKey = (profileId: string, zone: MeasurementZone) => `${profileId}::${zone}`;
+  function setEstimated(next: Map<string, EstimatedZoneState>) {
+    estimated.value = next;
+    persistEstimated(next);
+  }
 
   function estimatedFor(profileId: string) {
     return (zone: MeasurementZone): EstimatedZoneState | undefined =>
@@ -36,18 +62,18 @@ export const useMeasurementsStore = defineStore('measurements', () => {
   }
   function confirmZone(profileId: string, zone: MeasurementZone) {
     const next = new Map(estimated.value);
-    if (next.delete(estimateKey(profileId, zone))) estimated.value = next;
+    if (next.delete(estimateKey(profileId, zone))) setEstimated(next);
   }
   function clearEstimated(profileId?: string) {
     if (!profileId) {
-      estimated.value = new Map();
+      setEstimated(new Map());
       return;
     }
     const next = new Map(estimated.value);
     for (const k of next.keys()) {
       if (k.startsWith(`${profileId}::`)) next.delete(k);
     }
-    estimated.value = next;
+    setEstimated(next);
   }
 
   const defaultProfile = computed<MeasurementProfile | null>(() => {
@@ -60,6 +86,33 @@ export const useMeasurementsStore = defineStore('measurements', () => {
     };
   });
 
+  /**
+   * Merge server-owned estimate flags into the marker map. The backend is
+   * the durable home for these (they must follow the account across
+   * devices — BACKEND_TODO §8.n); whenever a profile arrives carrying
+   * `estimatedZones`, the server's view REPLACES the local one for that
+   * profile. Profiles without the field (backend not shipped yet) keep
+   * whatever the device-local stopgap has.
+   */
+  function syncEstimatedFromProfiles(list: MeasurementProfile[]) {
+    let changed = false;
+    const next = new Map(estimated.value);
+    for (const p of list) {
+      if (p.estimatedZones == null) continue;
+      changed = true;
+      for (const k of next.keys()) {
+        if (k.startsWith(`${p.id}::`)) next.delete(k);
+      }
+      for (const [zone, state] of Object.entries(p.estimatedZones) as [
+        MeasurementZone,
+        EstimatedZoneState,
+      ][]) {
+        next.set(estimateKey(p.id, zone), state);
+      }
+    }
+    if (changed) setEstimated(next);
+  }
+
   async function load(force = false) {
     if (loaded.value && !force) return;
 
@@ -67,6 +120,7 @@ export const useMeasurementsStore = defineStore('measurements', () => {
 
     try {
       profiles.value = await measurementsApi.list();
+      syncEstimatedFromProfiles(profiles.value);
       loaded.value = true;
     } finally {
       loading.value = false;
@@ -172,6 +226,27 @@ export const useMeasurementsStore = defineStore('measurements', () => {
   }
 
   /**
+   * Remove a zone's value entirely. With the full-object contract this is
+   * a resubmission of the complete values map WITHOUT that zone — the
+   * backend must treat the grouped payload as the authoritative set
+   * (see BACKEND_TODO: replace semantics). Any estimated badge on the
+   * zone goes with it.
+   */
+  async function removeZone(id: string, zone: MeasurementZone) {
+    const merged = await currentValues(id);
+    if (merged[zone] == null) return byId.value(id);
+    delete merged[zone];
+    const { valid } = validateValues(merged);
+    const updated = await measurementsApi.updateZones(id, groupValues(valid));
+
+    if (updated) {
+      profiles.value = profiles.value.map((p) => (p.id === id ? updated : p));
+      confirmZone(id, zone);
+    }
+    return updated;
+  }
+
+  /**
    * Apply a batch of photo-estimated zone values to a profile in ONE
    * request. The estimates are merged over the profile's existing values
    * and the WHOLE object is resubmitted, grouped per category — the
@@ -202,8 +277,21 @@ export const useMeasurementsStore = defineStore('measurements', () => {
     const { valid, issues } = validateValues(merged);
     const failedZones = issues.map((i) => i.zone).filter((z) => zones[z] != null);
 
+    // Tell the backend which submitted zones are unverified estimates so
+    // the flags persist server-side and follow the account across devices
+    // (BACKEND_TODO §8.n; older backends ignore the extra field and the
+    // device-local copy below covers the gap).
+    const estimatedFlags: Partial<Record<MeasurementZone, EstimatedZoneState>> = {};
+    for (const [zone] of entries) {
+      if (valid[zone] != null) estimatedFlags[zone] = confidence[zone] ?? 'low';
+    }
+
     let last: MeasurementProfile | null = null;
-    const updated = await measurementsApi.updateZones(profileId, groupValues(valid));
+    const updated = await measurementsApi.updateZones(
+      profileId,
+      groupValues(valid),
+      estimatedFlags,
+    );
     if (updated) {
       last = updated;
       profiles.value = profiles.value.map((p) => (p.id === profileId ? updated : p));
@@ -219,7 +307,7 @@ export const useMeasurementsStore = defineStore('measurements', () => {
       if (valid[zone] == null) continue;
       nextEstimated.set(estimateKey(profileId, zone), confidence[zone] ?? 'low');
     }
-    estimated.value = nextEstimated;
+    setEstimated(nextEstimated);
 
     // Fire the completion gamification event if the batch finished
     // off the profile — mirrors what `setZone` does for individual
@@ -273,6 +361,7 @@ export const useMeasurementsStore = defineStore('measurements', () => {
     rename,
     remove,
     setZone,
+    removeZone,
     setUnit,
     setDefault,
     applyEstimatedZones,

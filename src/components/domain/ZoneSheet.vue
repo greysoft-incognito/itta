@@ -10,16 +10,25 @@ interface Props {
   zone: MeasurementZone | null;
   unit: 'cm' | 'in';
   currentCm?: number; // existing measurement, if any
+  /** Photo-estimate state for this zone ('high' | 'low') if unverified.
+   *  Drives the CTA: untouched estimate → "Confirm accurate";
+   *  edited value → "Update measurement". */
+  estimated?: 'high' | 'low' | null;
 }
 const props = defineProps<Props>();
 const emit = defineEmits<{
   'update:modelValue': [v: boolean];
   save: [cm: number];
+  /** User confirmed an untouched estimated value as accurate. */
+  confirm: [];
+  /** User wants this zone's value removed entirely. */
+  remove: [];
 }>();
 
 const meta = computed(() => (props.zone ? ZONE_BY_KEY[props.zone] : null));
 
 const inputValue = ref('');
+const seededValue = ref(''); // what the sheet opened with — dirty baseline
 const error = ref<string | null>(null);
 
 watch(
@@ -32,11 +41,31 @@ watch(
       } else {
         inputValue.value = props.unit === 'in' ? cmToIn(cm).toFixed(1) : cm.toFixed(1);
       }
+      seededValue.value = inputValue.value;
       error.value = null;
     }
   },
   { immediate: true },
 );
+
+// Has the user actually changed the number? Compared numerically so
+// "44.10" vs "44.1" doesn't count as an edit.
+const dirty = computed(() => {
+  const a = parseFloat(inputValue.value);
+  const b = parseFloat(seededValue.value);
+  if (Number.isNaN(a) && Number.isNaN(b)) return false;
+  if (Number.isNaN(a) || Number.isNaN(b)) return true;
+  return Math.abs(a - b) > 0.001;
+});
+
+// CTA copy tracks the verify flow: an untouched estimate is CONFIRMED,
+// an edited one is UPDATED, everything else is a plain save.
+const ctaLabel = computed(() => {
+  if (props.estimated && props.currentCm != null) {
+    return dirty.value ? 'Update measurement' : 'Confirm accurate';
+  }
+  return 'Save measurement';
+});
 
 // Step size for the +/- nudge buttons. Quarter-inch in imperial, half-
 // centimetre in metric — small enough to fine-tune, big enough not to
@@ -61,6 +90,13 @@ const rangeLabel = computed(() => {
 
 function attemptSave() {
   if (!meta.value) return;
+  // Confirming an untouched estimate needs no re-validation or re-save —
+  // the value is already on the server; the user is just vouching for it.
+  if (props.estimated && props.currentCm != null && !dirty.value) {
+    error.value = null;
+    emit('confirm');
+    return;
+  }
   const num = parseFloat(inputValue.value);
   if (!num || num <= 0 || Number.isNaN(num)) {
     error.value = 'Enter a positive number.';
@@ -158,8 +194,19 @@ function onKeydown(e: KeyboardEvent) {
         >
           <polyline points="20 6 9 17 4 12" />
         </svg>
-        Save measurement
+        {{ ctaLabel }}
       </AppButton>
+
+      <!-- Remove — only offered when a value exists to remove. Quiet
+           text action so it can't be fat-fingered instead of the CTA. -->
+      <button
+        v-if="props.currentCm != null"
+        type="button"
+        class="w-full mt-2 py-2 text-xs font-semibold text-cui-err hover:underline underline-offset-2"
+        @click="emit('remove')"
+      >
+        Remove this measurement
+      </button>
     </template>
   </AppBottomSheet>
 </template>

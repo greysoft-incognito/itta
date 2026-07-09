@@ -71,7 +71,7 @@ async function saveZone(cm: number) {
       // leaving stale values on screen.
       ui.toast('Saved on server but the response was empty. Refresh to confirm.', 'warning');
     } else {
-      ui.toast('Saved', 'success');
+      ui.toast(estimatedFor.value(z) ? 'Updated' : 'Saved', 'success');
     }
     sheetOpen.value = false;
     // Auto-advance to the next unmeasured zone in the list so the user
@@ -86,6 +86,41 @@ async function saveZone(cm: number) {
       err instanceof Error && err.message ? err.message : 'Could not save that value.';
     ui.toast(message, 'error');
     console.error('[measurements] setZone failed', { zone: z, cm, err });
+  }
+}
+
+// User vouched for an untouched estimate — the value is already on the
+// server, so this only clears the verify badge (locally now; also
+// server-side once the confirm endpoint ships — BACKEND_TODO §8.n).
+function confirmZoneValue() {
+  if (!profile.value || !activeZone.value) return;
+  store.confirmZone(profile.value.id, activeZone.value);
+  ui.toast('Confirmed', 'success');
+  sheetOpen.value = false;
+  // Advance to the next zone still awaiting attention (unverified or
+  // empty), keeping the verify sweep moving.
+  const est = estimatedFor.value;
+  const next = ZONES.find(
+    (zone) =>
+      zone.zone !== activeZone.value &&
+      (est(zone.zone) != null || measured.value[zone.zone] == null),
+  );
+  activeZone.value = next?.zone ?? null;
+}
+
+async function removeZoneValue() {
+  if (!profile.value || !activeZone.value) return;
+  const z = activeZone.value;
+  try {
+    await store.removeZone(profile.value.id, z);
+    ui.toast('Measurement removed', 'success');
+    sheetOpen.value = false;
+    activeZone.value = null;
+  } catch (err) {
+    const message =
+      err instanceof Error && err.message ? err.message : 'Could not remove that value.';
+    ui.toast(message, 'error');
+    console.error('[measurements] removeZone failed', { zone: z, err });
   }
 }
 
@@ -275,23 +310,24 @@ function done() {
   <div v-if="profile" class="h-24" />
 
   <!-- Action bar — always present once the profile loads. Each zone
-       PATCHes on its own when the user taps Save in the bottom sheet,
-       so this isn't a "save the whole profile" button — it's a Done
-       button that exits back to the profile list. Label tracks
-       progress so the user knows how much they have left, and reads
-       celebratory once every zone is in. Rendered `inline` so the
-       slide-up scan modal can cover it cleanly instead of the bar
-       sitting on top of every other surface via the body-teleport. -->
+       saves on its own from the bottom sheet, so this isn't a "save the
+       whole profile" button — it exits back to the profile list. Label
+       tracks progress so the user knows how much they have left, and
+       reads celebratory once every zone is in. Teleported
+       (`:inline="false"`) so position:fixed pins it to the viewport
+       bottom regardless of transformed ancestors — it must never scroll
+       with the page. The scan modal (z-[100]) still covers it (bar is
+       z-50). -->
   <BottomActionBar
     v-if="profile"
-    inline
+    :inline="false"
     :variant="allDone ? 'gold' : 'primary'"
     :label="
       completedCount === 0
-        ? 'Done'
+        ? 'Finish later'
         : allDone
-          ? 'All measured, done'
-          : `Done (${completedCount}/${totalZones})`
+          ? 'All measured · finish'
+          : `Finish (${completedCount}/${totalZones} measured)`
     "
     @click="done"
   />
@@ -301,7 +337,10 @@ function done() {
     :zone="activeZone"
     :unit="unit"
     :current-cm="activeZone ? (measured[activeZone] as number | undefined) : undefined"
+    :estimated="activeZone ? (estimatedFor(activeZone) ?? null) : null"
     @save="saveZone"
+    @confirm="confirmZoneValue"
+    @remove="removeZoneValue"
   />
 
   <!-- Info bottom sheet. Holds the longer "how this works" copy that

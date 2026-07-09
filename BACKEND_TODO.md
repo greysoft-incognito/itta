@@ -127,7 +127,7 @@ The frontend ships against in-memory mocks in `src/data/mock.ts`. These endpoint
 | `GET /measurement-profiles` (mine)              | Sewee's saved measurement profiles      | Round 2 surface — see expanded spec below                                                     |
 | `POST /measurement-profiles`                    | Create a new profile                    | `{ label, unitPreference }`                                                                   |
 | `PATCH /measurement-profiles/:id`               | Update label / unit / default flag      | Multiple profiles per Sewee; one default                                                      |
-| `PATCH /measurement-profiles/:id/zones/:zone`   | Update one zone value                   | `{ valueCm: number }` — stored in cm regardless of UI unit                                    |
+| `PATCH /measurements/:id/zones`                 | Zone updates (full-object)              | ✅ Shipped — grouped `{ measurements: [{category, values}] }`, see §8.n for estimated flags   |
 | `DELETE /measurement-profiles/:id`              | Remove a profile                        | If it was default, backend promotes the next one                                              |
 
 All endpoints should follow the existing envelope: `{ data, message? }`.
@@ -203,43 +203,34 @@ Per system prompt: measurements are versioned. If a Sewee edits their measuremen
 
 ---
 
-### 8.b Zone updates are full-object resubmissions (updated — 2026-07-08)
+### 8.n Photo-estimate verify flags must be server-owned (new — 2026-07-09)
 
-The backend's unit of update for measurements is the WHOLE grouped object,
-not an individual zone. The frontend now sends every zone write — a scan
-batch AND a user editing one value — as a single request:
+The scan flow pre-fills zones and badges each as "Estimated / Verify" until
+the user attends to it (confirms it's accurate or updates the value). Today
+those flags live in localStorage — device-local only. They are account
+state: a user who scans on their phone and opens their laptop must still
+see which values are unverified estimates.
 
-```
-PATCH /measurements/:id/zones/bulk
-{
-  "measurements": [
-    { "category": "torso", "values": { "neck": 38.2, "shoulder": 44.1 } },
-    { "category": "arms",  "values": { "sleeve": 61 } }
-  ]
-}
-```
+**Contract:**
 
-- One object per body-region category (`torso` | `arms` | `legs` | `head`),
-  zone values grouped inside; values always in cm.
-- Single-value edits merge into the profile's current values client-side
-  and resubmit the complete object (last-write-wins on the whole map).
-- Response: the updated `MeasurementProfile` in the standard envelope.
-- The old per-zone route (`PATCH /measurement-profiles/:id/zones/:zone`,
-  row above) is RETIRED frontend-side — nothing calls it anymore.
-
-### 8.a SewPost.clientAvatarUrl (new — 2026-06-24)
-
-The frontend `SewPost` type now carries `clientAvatarUrl?: string` and the rendering surfaces (SewPostCard variants flat / quote / full, SewPostDetailPage, TailorSewPostDetailPage) pass it to `AppAvatar` via `:src`. Without a value the avatar falls back to initials, which mismatches the user's actual profile picture once they upload one.
-
-**Server responsibility:** when serving any post payload, include the poster's current `avatarUrl` (the URL stored on their active profile) as `clientAvatarUrl`. This is denormalised at serve time, not stored on the post row — so if the user updates their avatar, future post fetches reflect the new one. Same shape needed in:
-- `GET /sew-posts` (list)
-- `GET /sew-posts/:id` (detail)
-- `GET /sew-posts/preview` (home rail)
-- `GET /me/sew-posts` and any other endpoint that returns `SewPost`.
-
-If the field is missing, the frontend gracefully degrades to the initials avatar.
-
----
+1. `PATCH /measurements/:id/zones` — the frontend already sends an optional
+   `estimated` map alongside `measurements`:
+   `{ measurements: [...], estimated: { "shoulder": "low", "sleeve": "high" } }`
+   Persist these per-zone flags on the profile. Zones written WITHOUT a
+   flag in the same request clear any existing flag (a manual save is a
+   user confirmation).
+2. `GET /measurements` / `GET /measurements/:id` — project the flags as
+   `estimatedZones: { [zone]: "high" | "low" }` on the profile resource.
+   The frontend type + store already read this field when present and
+   fall back to the device-local copy when absent.
+3. Confirm-without-edit: `POST /measurements/:id/zones/:zone/confirm`
+   (no body) clears that zone's flag without rewriting the value. The FE
+   currently clears locally only; it will call this when it exists.
+4. Replace semantics on the zones PATCH: the grouped payload is the
+   AUTHORITATIVE full set — a zone absent from the payload is deleted
+   (the FE "Remove this measurement" action relies on this). If the
+   controller currently merges instead of replacing, that needs to flip
+   (or accept explicit `null` values as deletes — FE can adapt, say which).
 
 ### 8.c Marketplace cart (new — 2026-06-24)
 
@@ -298,16 +289,6 @@ Frontend ships a full client-side flow against a fixture in `src/data/rentals-mo
 
 ---
 
-### 8.e SewPost preview: `hasVisuals` filter (new — 2026-06-25)
-
-The homepage "See what people are asking for" rail only wants to feature sew-posts that carry at least one visual (uploaded image OR demo placeholder). The frontend currently over-fetches `preview(12)` and client-filters to the first 3 with `post.visuals?.length > 0 || parseDemoCount(post.tags) > 0` — wasteful and the rail can come up short if the first 12 happen to have no visuals.
-
-Request: extend `GET /sew-posts/preview` to accept `?hasVisuals=true`. When set, the server should only return posts whose visual count (uploads + tagged-style references) is > 0. Same query param worth honouring on `GET /sew-posts` (paginated index) so future surfaces — search filters, "trending" rails, fashioner inbox curation — share the gate.
-
-Once shipped, the frontend collapses back to `sewPostsApi.preview(3, { hasVisuals: true })` and drops the client-side filter at [HomePage.vue](src/pages/client/HomePage.vue).
-
----
-
 ### 8.f Coin-store catalog server-managed (new — 2026-06-25)
 
 The reward-store catalog (`/rewards/store`) is a hard-coded frontend fixture at [src/data/store-catalog.ts](src/data/store-catalog.ts). Consumed by `RewardStorePage.vue` and `SpendModal.vue`. The shape is `StoreItem { id, category: 'boost' | 'cosmetic' | 'utility' | 'subscription', name, description, price (coins), icon: IconName, role?, available?, cosmeticSlot? }`.
@@ -349,21 +330,6 @@ Authoritative-event rule: events that confer XP/coins for irreversible actions (
 
 ---
 
-### 8.i Sew-post lifecycle: `closedAt` field + DELETE endpoint (new — 2026-06-25)
-
-The frontend ships the client's own "My requests" page at `/client/my-requests` with Active vs Completed tabs ([MyRequestsPage.vue](src/pages/client/posts/MyRequestsPage.vue)). The split is driven by `SewPost.closedAt: string | undefined` — present means closed (Completed tab), absent means open (Active tab). The type field is declared on the frontend now but the backend must populate it.
-
-| Endpoint                          | Purpose                                  | Notes                                                                                                                                                                                                                                            |
-| --------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PATCH /sew-posts/:id/close`      | Already exists — should set `closedAt`   | Return the post with `closedAt: <now ISO>` so the frontend's tab split flips immediately. Today the endpoint exists but the field isn't projected.                                                                                                |
-| `GET /sew-posts/:id` + index/mine | Include `closedAt` on all responses      | Optional. Absent = active. The frontend treats it as the single source of truth — no separate `status` enum needed.                                                                                                                              |
-| `DELETE /sew-posts/:id`           | Owner-only delete (new — wired today)    | Wired at `sewPostsApi.delete`. UI: owner-only "Delete this request" button at the bottom of [SewPostDetailPage.vue](src/pages/client/posts/SewPostDetailPage.vue). Server should 403 if caller isn't the post's client; 409 if any bid is `accepted` OR an order has been created from the post. |
-
-**Notes:**
-- A delete cascades: outstanding `pending`/`shortlisted` bids withdraw automatically; tailors who bid get a notification ("Request was deleted — bid withdrawn"). Accepted bids should block the delete (force the client to dispute or fulfil first).
-- Once `DELETE` ships, drop the BACKEND_TODO comment in `src/services/api/sew-posts.ts` (look for "§8.i").
-
-
 ### 8.n Rental terms versioning (new — 2026-06-26)
 
 Each booking now records `termsAcceptedAt` and `termsVersion` (the version of the rental T&C the renter agreed to). The contract is auditable even after the doc is updated.
@@ -395,19 +361,6 @@ A real damage-claim flow now exists between seller and renter, replacing the pre
 Damage-claim photos use the existing `/me/uploads` axios pipeline (matches `PhotoUploader` `kind: 'dispute'` media-spec).
 
 **Dispute system tie-in:** the existing `disputesApi` may not yet accept a rental as the underlying subject — when the renter dispute endpoint above creates a Dispute, the subject type should be `'rental'` with `rental.id` as the linked id. Add this to the Dispute schema if missing.
-
----
-
-### 8.m Measurement zones — comprehensive set (new — 2026-06-26)
-
-Frontend has expanded `MeasurementZone` from 6 zones (`shoulder | bust | waist | hip | sleeve | inseam`) to **26 zones** covering full-body tailoring: neck, shoulder, across-chest, across-back, bust, underbust, waist, hip, back-length, front-length, sleeve, upper-arm, forearm, wrist, hand-length, hand-circumference, outseam, inseam, rise, thigh, knee, lower-leg-length, calf, ankle, foot-length, head-circumference. See `src/data/measurement-zones.ts` for the full metadata (group, guide copy, min/max cm range).
-
-**Backend posture:** `measurement_profiles.values` is a JSONB keyed by zone, so it stores the new keys without a schema change. Older saved profiles missing the new zones still load — the UI just renders them as "Add". When the backend ships its own zone catalogue (or persists the metadata server-side for guides), the frontend can read it from `GET /measurement-zones` and drop the in-app fixture.
-
-**Action:**
-- Accept + persist the new zone keys without rejection.
-- Optionally serve the zone catalogue at `GET /measurement-zones` (key + label + group + guide + min_cm / max_cm) so the metadata is editable without a frontend release.
-- Keep tolerating the legacy 6-key payloads during a transition window.
 
 ---
 
@@ -777,107 +730,11 @@ On a submission with `designerId = null` and a free-text `designerName`, the bac
 
 ---
 
-### 29.x Unify the audience-tag field on Design / SewPost / MarketProduct
-
-The frontend now writes a single `targetGender: 'female' | 'male' | 'unisex'` field on every create / edit surface (design, market product, sew-post, curator submission). Backend currently has:
-
-- `Design.audience: 'men' | 'women' | 'kids' | 'unisex'` (deprecated shape)
-- No `targetGender` on `SewPost`
-- `MarketProduct` shape unconfirmed
-
-**Action:**
-
-- Add `target_gender enum('female', 'male', 'unisex')` to `designs`, `sew_posts`, `market_products`, and `curator_submissions`. Migrate `designs.audience` (`men` → `male`, `women` → `female`, `kids` → `unisex`, `unisex` → `unisex`).
-- Accept both `targetGender` and the legacy `audience` on `POST /designs` for one release; emit only `targetGender` from now on. Drop `audience` after the release window.
-- Project `submission.target_gender` onto the public `Design` row when a curator submission is approved.
-
-**Frontend posture:** All write paths already send `targetGender`. Read paths fall back to `'unisex'` if the field is missing, so a backend lag is invisible to users — no items disappear, they just behave as unisex until tagged.
-
----
-
 ### 29.y MarketplaceOrderLine should carry an image URL
 
 `MarketplaceOrderLine` (returned on `GET /marketplace-orders/:id`) has `name`, `variant`, `unitPrice` etc. but no `imageUrl` field. The purchase detail page now renders a 56×56 thumbnail per line so buyers can visually confirm what they ordered — without a real URL, the frontend falls back to a deterministic placeholder image keyed on the listing id (see `lineImage()` in `src/pages/shared/PurchaseDetailPage.vue`).
 
 **Action:** Denormalise an `imageUrl` (or `images[]`) onto each line at the time the order is created — the source-of-truth listing image at purchase time, not the live one. Storing it on the line avoids N+1 lookups on order detail and survives if the listing is later delisted or has its image replaced.
-
----
-
-### 29.zzz Sew-post lifecycle: reopen + explicit awarded state
-
-**Symptom:** the frontend post-detail page now drives all owner actions
-through a state-aware ellipsis menu. Three logical states surface:
-
-| State | Frontend derivation | Backend support today |
-|---|---|---|
-| Open | `!post.closedAt && no accepted bid` | yes |
-| Closed (manual) | `post.closedAt && no accepted bid` | yes (close endpoint) |
-| Awarded | `bid.status === 'accepted'` for any bid | implicit (must fetch bids) |
-
-The menu wants to render **Reopen** when the post is closed-but-not-awarded
-(user closed manually then changed their mind). There's no endpoint for it
-today. Frontend falls back to a "coming soon" toast.
-
-**Action:**
-
-1. Add `PATCH /sew-posts/:id/reopen` — clears `closedAt`, sets the post
-   back to accepting bids. 409 if there's an accepted bid against it
-   (use the order surface instead).
-2. Surface the awarded state explicitly on `SewPost` to avoid the
-   frontend having to cross-reference `/bids?postId=:id`. Suggest one
-   of: a `status: 'open' | 'closed' | 'awarded' | 'completed'` field,
-   or `acceptedBidId?: string` denormalised from the bid table.
-3. Optional: `archivedAt?: string` if you want a "hide from feed but
-   keep history" state. The menu has room for an Archive action; the
-   frontend doesn't render it today because there's no endpoint.
-
-**Frontend posture:** the ellipsis menu in
-`src/components/domain/SewPostActionsSheet.vue` already encodes the
-state matrix (`SewPostActionsState = 'open' | 'closed' | 'awarded'`).
-Adding new states is a one-line union extension on that type. The
-post-detail page derives state from `closedAt` + `bids[].status` for
-now; if you ship the explicit `status` field we'll switch to reading
-it directly.
-
----
-
-### 29.zz Notifications: add a stable `topic` + a group-fetch endpoint
-
-**Symptom:** sign-in alerts (and other recurring system notifications) flood the notifications drawer with N near-identical rows. The frontend now collapses these into one rollup row that links to a full-list "group" page, but it has to derive the topic from `${kind}::${title}` — fragile because:
-
-- A wording change to the title splits one logical group into two.
-- The full-list page filters the paginated `/notifications` stream in-memory, so to see all entries in a long-running group the user has to scroll the source list far enough that the relevant rows are loaded. There is no targeted fetch.
-
-**Action:**
-
-1. Add a `topic` field (or `template_key`) to every `Notification`. Stable string keyed off the underlying template, not the rendered title. Examples: `auth.signin.detected`, `order.milestone.shipped`, `bid.received`. Frontend will switch to grouping by `topic` once it lands.
-2. Add a list endpoint that filters by topic:
-   `GET /notifications?topic=auth.signin.detected&page=1&perPage=30` returning the same envelope as `/notifications` today. Frontend uses this in `NotificationGroupPage` instead of in-memory filtering.
-3. Optional: `POST /notifications/topic/:topic/mark-read` to mark every entry of that topic as read in one round-trip (today the frontend fires N `PATCH /notifications/:id/read` calls).
-
-The rollup count is the cap-aware thing to surface; if a topic exceeds e.g. 99 unread, the frontend renders `99+`.
-
----
-
-### 29.z User avatar URL not aligned between /auth/me and sew-post snapshot
-
-**Symptom:** the demo Client account shows ONE avatar on `/client/profile` and a DIFFERENT avatar on every sew post they authored. The post's `clientAvatarUrl` is the "correct" one (the photo the user actually has); the profile is rendering something else.
-
-**Why:** `/auth/me`'s `profile.avatarUrl` and `SewPost.clientAvatarUrl` are diverging.
-
-- If the user profile's `avatarUrl` is `null`, the frontend falls back to a deterministic auto-portrait (seeded by `user.id`). The post snapshot has a real URL stored at create time. Result: profile shows the auto-portrait, post shows the snapped real URL.
-- Alternative cause: profile's `avatarUrl` IS set but to a different URL than what's stored on the post (snapshot was taken with a different value, or the user later updated their avatar and the post stayed stale).
-
-**Action:**
-
-1. Make sure `/auth/me` (and `/me/profiles` for inactive profiles) return `profile.avatarUrl` populated whenever the account has an avatar on file — including seeded demo accounts. The demo client should not return `avatarUrl: null`.
-2. Decide the snapshot model for `SewPost.clientAvatarUrl`:
-   - **Option A (live):** when serving a post, project the author's CURRENT `avatarUrl`, not a stored snapshot. Posts always reflect the latest photo. Simplest, no drift.
-   - **Option B (snapshot, kept fresh):** keep a snapshot column but refresh it when the user updates their avatar. Pick this only if there's a product reason to preserve historical posts with the avatar that was current when they were posted (e.g. moderation).
-
-Either is fine as long as profile and post agree. Recommendation: **Option A** unless there's a clear reason to preserve history.
-
-**Frontend posture:** the post-rendering surfaces (`SewPostCard`, `SewPostDetailPage`, `TailorSewPostDetailPage`) now also pass `:id="post.clientId"` to `AppAvatar`, so when `clientAvatarUrl` is null the fallback seed matches the seed used by the profile hero. That closes the discrepancy only for the null-on-both case — real avatar alignment still depends on backend serving consistent URLs.
 
 ---
 

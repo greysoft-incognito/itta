@@ -828,6 +828,15 @@ export interface MeasurementProfile {
   label: string; // "Current", "Formal Wear"
   isDefault: boolean;
   values: Partial<Record<MeasurementZone, number>>; // stored in cm
+  /**
+   * Per-zone photo-estimate state, server-owned so the "verify this"
+   * signal follows the account across devices. Present on zones the
+   * scan pre-filled that the user hasn't confirmed/updated yet;
+   * cleared server-side when a zone is written or confirmed.
+   * Optional until the backend ships it (see BACKEND_TODO §8.n) —
+   * the store falls back to a device-local copy meanwhile.
+   */
+  estimatedZones?: Partial<Record<MeasurementZone, 'high' | 'low'>>;
   unitPreference: 'cm' | 'in';
   updatedAt: string;
 }

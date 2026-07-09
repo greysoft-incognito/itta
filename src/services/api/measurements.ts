@@ -61,10 +61,20 @@ export const measurementsApi = {
   // above). This is the ONLY zone-write route: callers merge their change
   // (one value or a scan batch) into the profile's complete values map and
   // send everything, grouped per category, in a single request.
-  updateZones: (id: string, measurements: MeasurementCategoryPayload[]) =>
+  //
+  // `estimated` (optional) tags which of the submitted zones are photo
+  // estimates awaiting user verification — the backend should persist
+  // these per-zone flags on the profile (BACKEND_TODO §8.n) so the
+  // "verify" badges follow the account across devices. Older backends
+  // simply ignore the extra field.
+  updateZones: (
+    id: string,
+    measurements: MeasurementCategoryPayload[],
+    estimated?: Partial<Record<MeasurementZone, 'high' | 'low'>>,
+  ) =>
     alova.Patch<MeasurementProfile, ApiResponse<MeasurementProfile>>(
       `/measurements/${id}/zones`,
-      { measurements },
+      estimated && Object.keys(estimated).length ? { measurements, estimated } : { measurements },
       { name: 'measurements:mutate', transform: (res) => res.data },
     ),
 
