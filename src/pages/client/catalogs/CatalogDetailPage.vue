@@ -7,6 +7,7 @@ import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import NotFoundState from '@/components/ui/NotFoundState.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppBadge from '@/components/ui/AppBadge.vue';
+import FashionIdChip from '@/components/ui/FashionIdChip.vue';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { tailorsApi } from '@/services/api/tailors';
@@ -102,7 +103,7 @@ function viewTailor() {
         {{ catalog.name }}
       </h1>
       <p class="relative z-10 text-sm text-white/70 mt-1.5">
-        {{ catalog.designCount }} designs · {{ catalog.fashionId }}
+        {{ catalog.designCount }} designs · <FashionIdChip :id="catalog.fashionId" tone="dark" />
       </p>
     </section>
 

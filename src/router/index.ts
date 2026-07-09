@@ -539,6 +539,14 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
+  // ─── Fashion-ID deep link: /id/ITT-… resolves and redirects ────────────────
+  {
+    path: '/id/:fashionId',
+    name: 'fashion-id-gate',
+    meta: { requiresAuth: true },
+    component: () => import('@/pages/shared/FashionIdGatePage.vue'),
+  },
+
   // ─── Admin-mediated dispute threads (replaces direct messaging) ─────────────
   {
     // Dispute-id-scoped thread (any role). Rental damage-claim disputes only

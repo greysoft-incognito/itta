@@ -13,9 +13,7 @@ import { tailorsApi } from '@/services/api/tailors';
 import { designsApi } from '@/services/api/designs';
 import { fabricsApi } from '@/services/api/fabrics';
 import { sewPostsApi } from '@/services/api/sew-posts';
-import { ordersApi } from '@/services/api/orders';
-import { rentalsApi } from '@/services/api/rentals';
-import { resolveFashionIdRoute } from '@/services/api/fashion-id';
+import { resolveFashionIdTarget } from '@/services/api/fashion-id';
 import { isFashionId, parseFashionId } from '@/utils/fashion-id';
 import { formatNaira } from '@/utils/format';
 import { filterByContentPref } from '@/utils/content-pref';
@@ -60,7 +58,7 @@ async function reload() {
   idNoMatch.value = null;
   if (isFashionId(query.value)) {
     const parsed = parseFashionId(query.value)!;
-    const target = await resolveIdTarget(parsed.type, parsed.id);
+    const target = await resolveFashionIdTarget(parsed.id);
     if (target) {
       await router.replace(target);
       loading.value = false;
@@ -81,36 +79,6 @@ async function reload() {
   fabrics.value = fb.data;
   posts.value = po.data;
   loading.value = false;
-}
-
-/**
- * Where does this Fashion ID live? Returns the route or null. Failures
- * at any lookup fall through to the next candidate (and ultimately to
- * the no-match banner) — an ID search should never dead-end on a toast.
- */
-async function resolveIdTarget(type: string, id: string): Promise<string | null> {
-  // Own sew orders (ITT-O-…) — private, match against the user's list.
-  if (type === 'O') {
-    const mine = await ordersApi.list({ perPage: 50 }).catch(() => null);
-    const hit = mine?.data.find((o) => o.fashionId === id);
-    if (hit) return `/client/orders/${hit.id}`;
-    return null;
-  }
-  // 'R' is dual-used (rental bookings AND ready-made products): try the
-  // user's own bookings first, then fall through to the public resolver.
-  if (type === 'R') {
-    const mine = await rentalsApi.mine().catch(() => null);
-    const hit = mine?.find((r) => r.fashionId === id);
-    if (hit) return `/client/rentals/${hit.id}`;
-  }
-  // Posts — resolver coverage pending; the searched list is the source.
-  if (type === 'P') {
-    const res = await sewPostsApi.list({ search: id, perPage: 50 }).catch(() => null);
-    const hit = res?.data.find((p) => p.fashionId === id);
-    if (hit) return `/client/posts/${hit.id}`;
-    return null;
-  }
-  return resolveFashionIdRoute(id);
 }
 
 onMounted(reload);

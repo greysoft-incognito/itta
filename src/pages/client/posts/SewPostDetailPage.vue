@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
 import SewPostDetailSkeleton from '@/components/skeletons/SewPostDetailSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
+import FashionIdChip from '@/components/ui/FashionIdChip.vue';
 import HardStopPickerSheet from '@/components/domain/HardStopPickerSheet.vue';
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import DemoVisualPlaceholder from '@/components/domain/DemoVisualPlaceholder.vue';
@@ -373,7 +374,7 @@ function onActionTriggered(action: SewPostAction) {
           <div class="min-w-0">
             <div class="text-sm font-bold text-cui-ink truncate">{{ post.clientName }}</div>
             <div class="text-xs text-cui-mute">
-              {{ formatTimeAgo(post.createdAt) }} · {{ post.fashionId }}
+              {{ formatTimeAgo(post.createdAt) }} · <FashionIdChip :id="post.fashionId" />
             </div>
           </div>
         </RouterLink>

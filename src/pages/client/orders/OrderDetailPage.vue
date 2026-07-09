@@ -5,6 +5,7 @@ import { useRoute, useRouter, RouterLink } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
+import FashionIdChip from '@/components/ui/FashionIdChip.vue';
 import OrderPhaseTimeline from '@/components/domain/OrderPhaseTimeline.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
@@ -262,6 +263,7 @@ const statusLabel = computed((): string => {
           <div class="text-xs text-white/60">
             {{ order.title }} · started {{ formatTimeAgo(order.startedAt) }}
           </div>
+          <FashionIdChip :id="order.fashionId" tone="dark" class="text-xs mt-0.5" />
         </div>
       </div>
       <div class="flex items-end justify-between">

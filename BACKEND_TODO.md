@@ -348,6 +348,17 @@ alphanumeric (2–8 chars observed). Please confirm/decide:
    frontend pattern (`[A-Z0-9]{2,8}`, case-insensitive input) stays
    exact.
 
+### 8.u Tailor inbox needs the design reference (new — 2026-07-10)
+
+When a client attaches a design by Fashion ID to a direct sew request,
+the tailor's inbox payload (`TailorInboxItem`) only carries a
+`designSummary` string — the structured `designReference` (kind +
+fashionId/designId/photos/description) never reaches the tailor UI, so
+it can't render the resolved style chip the client saw when composing.
+Add `designReference: DesignReference` to the inbox item (and the
+request detail payload); the frontend already has the resolve+preview
+machinery to render it.
+
 ### 8.c Marketplace cart (new — 2026-06-24)
 
 The frontend ships a local-only cart at `src/stores/cart.ts` (localStorage-persisted) backing `/cart` (review page) and the cart icon in the marketplace header. Every line carries `{ productId, variantId?, qty, snapshot }`. Checkout reuses `POST /checkout` with the full line list — the existing endpoint already supports multi-line bodies and creates one order per seller, so no new endpoint is strictly required for the demo.

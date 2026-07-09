@@ -17,7 +17,8 @@ import { copyToClipboard } from '@/utils/clipboard';
 
 interface Props {
   fashionId: string;
-  /** Override the link copied; defaults to window.location.href. */
+  /** Override the link copied; defaults to the /id/:fashionId deep link,
+   *  which resolves the code server-side and survives route refactors. */
   href?: string;
   /** Visual tone of the trigger button (matches scroll-faded headers). */
   buttonTone?: 'chip' | 'plain';
@@ -67,7 +68,9 @@ function copyId() {
   void copyText(props.fashionId, 'Fashion ID');
 }
 function copyLink() {
-  const url = props.href || (typeof window !== 'undefined' ? window.location.href : '');
+  const url =
+    props.href ||
+    (typeof window !== 'undefined' ? `${window.location.origin}/id/${props.fashionId}` : '');
   if (!url) {
     ui.toast('No link to copy', 'info');
     return;

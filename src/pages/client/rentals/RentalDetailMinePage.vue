@@ -9,6 +9,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
+import FashionIdChip from '@/components/ui/FashionIdChip.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import DisputeOpenSheet from '@/components/domain/DisputeOpenSheet.vue';
@@ -289,7 +290,7 @@ const depositRefunded = computed(() => {
 
     <!-- Window + Fee math -->
     <section class="bg-white px-5 pt-4 pb-5">
-      <div class="text-xs text-cui-mute">Booking · {{ rental.fashionId }}</div>
+      <div class="text-xs text-cui-mute">Booking · <FashionIdChip :id="rental.fashionId" /></div>
       <h2 class="font-display text-xl text-cui-ink mt-1 leading-tight">
         {{ rental.itemSnapshot.name }}
       </h2>

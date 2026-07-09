@@ -9,6 +9,7 @@
 // the white surface — easy to drop if they feel out of place.
 import { RouterLink } from 'vue-router';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
+import FashionIdChip from '@/components/ui/FashionIdChip.vue';
 import VerifiedBadge from '@/components/domain/VerifiedBadge.vue';
 import AccountSwitcher from '@/components/domain/AccountSwitcher.vue';
 import TierBadge from '@/components/gamification/TierBadge.vue';
@@ -110,12 +111,12 @@ const emit = defineEmits<{
             </svg>
             <span class="truncate">{{ user?.location ?? 'Nigeria' }}</span>
           </div>
-          <span
+          <FashionIdChip
             v-if="user?.fashionId"
-            class="text-xs font-medium text-cui-accent-deep tracking-[0.22em]"
-          >
-            {{ user.fashionId }}
-          </span>
+            :id="user.fashionId"
+            tone="accent"
+            class="text-xs font-medium"
+          />
         </div>
         <TierBadge v-if="tierDef" :tier="tierDef" size="sm" />
       </div>
