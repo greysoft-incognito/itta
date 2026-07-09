@@ -24,6 +24,9 @@ import { useRequest } from '@/services/alova';
 import { useAuthStore } from '@/stores/auth';
 import { useWishlistStore } from '@/stores/wishlist';
 import { rentalsApi } from '@/services/api/rentals';
+import { marketplaceOrdersApi } from '@/services/api/marketplaceOrders';
+import { tailoringBucket, shopBucket, rentalBucket } from '@/utils/order-buckets';
+import type { OrderStageBucket } from '@/utils/order-buckets';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { useGamificationStore } from '@/stores/gamification';
 import { useCountUp } from '@/composables/useCountUp';
@@ -65,6 +68,13 @@ const activeRentalsCount = computed(() =>
         (r) => !['returned', 'completed', 'cancelled'].includes(r.status),
       ).length,
 );
+
+// Marketplace purchases — feeds the "My orders" strip counts so the
+// badges cover the same three kinds the /client/orders?status= filter
+// spans (tailoring + shop + rental).
+const { data: myPurchasesRes } = useRequest(() => marketplaceOrdersApi.mine({ perPage: 50 }), {
+  immediate: true,
+});
 
 const myOrders = ref<Order[]>([]);
 const myPosts = ref<SewPost[]>([]);
@@ -135,18 +145,31 @@ const claimableCount = computed(() =>
   isDemo.value ? DEMO_CLIENT.claimable : game.claimableCount,
 );
 
-// Per-stage order counters for the AliExpress-style status strip. Sew orders
-// don't have an awaiting-payment status — payment is up-front via Paystack at
-// request time — so the strip starts at "In progress". Marketplace purchases
-// (separate /purchases surface) carry the awaiting-payment flow.
-const inProgressCount = computed(() => myOrders.value.filter((o) => o.status === 'active').length);
-const toReviewCount = computed(
-  () => myOrders.value.filter((o) => o.status === 'completed' && !o.reviewed).length,
-);
-const disputedCount = computed(() => myOrders.value.filter((o) => o.status === 'disputed').length);
-const completedCount = computed(
-  () => myOrders.value.filter((o) => o.status === 'completed').length,
-);
+// Per-stage order counters for the AliExpress-style status strip. Each
+// tile links to /client/orders?status=<bucket>; the hub filters ALL
+// THREE kinds (tailoring + shop + rental) with the shared mappers in
+// utils/order-buckets.ts, so the badges count across the same three
+// sources with the same mappers — a badge's number must equal the rows
+// the tap reveals. Delivered/To-review partition tailoring's completed
+// set (reviewed vs not); a row is in exactly one bucket.
+const stageBuckets = computed(() => {
+  const buckets: OrderStageBucket[] = [
+    ...myOrders.value.map(tailoringBucket),
+    ...(myPurchasesRes.value?.data ?? []).map((o) => shopBucket(o.status)),
+    ...(myRentals.value ?? []).map((r) => rentalBucket(r.status)),
+  ];
+  const count = (b: OrderStageBucket) => buckets.filter((x) => x === b).length;
+  return {
+    inProgress: count('in-progress'),
+    delivered: count('delivered'),
+    toReview: count('to-review'),
+    disputed: count('disputed'),
+  };
+});
+const inProgressCount = computed(() => stageBuckets.value.inProgress);
+const toReviewCount = computed(() => stageBuckets.value.toReview);
+const disputedCount = computed(() => stageBuckets.value.disputed);
+const completedCount = computed(() => stageBuckets.value.delivered);
 
 // Gating banners. Both check the active account's state — KYC is per-profile,
 // plusSubscriber lives on the Client shape. Skip rendering when the answer

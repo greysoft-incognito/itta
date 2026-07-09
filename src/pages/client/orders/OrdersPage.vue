@@ -14,16 +14,27 @@ defineOptions({ name: 'OrdersPage' });
 import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import BackButton from '@/components/layout/BackButton.vue';
+import AppButton from '@/components/ui/AppButton.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconX from '@/components/icons/IconX.vue';
 import { useRequest } from '@/services/alova';
+import { useLiveRefresh } from '@/composables/useLiveRefresh';
+import { useAuthStore } from '@/stores/auth';
+import {
+  isDemoEmail,
+  DEMO_ACTIVE_SEW_ORDER,
+  DEMO_ACTIVE_PURCHASE,
+  DEMO_ACTIVE_RENTAL,
+} from '@/utils/demo-account';
 import { ordersApi } from '@/services/api/orders';
 import { marketplaceOrdersApi } from '@/services/api/marketplaceOrders';
 import { rentalsApi } from '@/services/api/rentals';
 import { daysBetween } from '@/utils/rentals';
+import { tailoringBucket, shopBucket, rentalBucket } from '@/utils/order-buckets';
+import type { OrderStageBucket } from '@/utils/order-buckets';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { designImageFor, marketImageFor } from '@/utils/images';
 import type {
@@ -32,7 +43,6 @@ import type {
   Rental,
   Milestone,
   MilestoneStage,
-  FashionId,
 } from '@/types/domain';
 
 type Kind = 'tailoring' | 'shop' | 'rental';
@@ -42,9 +52,10 @@ type TabKey = 'all' | Kind;
  * Lifecycle bucket each row falls into. Used by the `?status=`
  * URL filter (driven from the profile-page order strip). One row
  * can only belong to one bucket so the filtered counts stay
- * deterministic; mapping is per-kind in the row builders below.
+ * deterministic; the per-kind mappers live in utils/order-buckets.ts,
+ * SHARED with the profile strip's badge math so counts match rows.
  */
-type Stage = 'in-progress' | 'delivered' | 'to-review' | 'disputed' | 'closed';
+type Stage = OrderStageBucket;
 
 interface OrderRow {
   id: string;
@@ -62,6 +73,9 @@ interface OrderRow {
   price: number;
   createdAt: string;
   isActive: boolean;
+  /** Money actually left (and stayed left) for this row — drives the
+   *  "spent" stat. False for pending-payment, cancelled, refunded. */
+  settled: boolean;
   /** Lifecycle bucket — see Stage type. */
   stage: Stage;
   href: string;
@@ -74,22 +88,36 @@ interface OrderRow {
 }
 
 // Rentals the user has booked.
-const { data: myRentals } = useRequest(() => rentalsApi.mine(), {
+const {
+  data: myRentals,
+  error: rentalsError,
+  send: reloadRentals,
+} = useRequest(() => rentalsApi.mine(), {
   immediate: true,
   initialData: [] as Rental[],
 });
 
 // Tailoring orders (bespoke sew jobs the user commissioned).
-const { data: tailoringRes, loading: loadingTailoring } = useRequest(
-  () => ordersApi.list({ perPage: 50 }),
-  { immediate: true },
-);
+const {
+  data: tailoringRes,
+  loading: loadingTailoring,
+  error: tailoringError,
+  send: reloadTailoring,
+} = useRequest(() => ordersApi.list({ perPage: 50 }), { immediate: true });
 
 // Marketplace purchases (ready-made items the user bought).
-const { data: shopRes, loading: loadingShop } = useRequest(
-  () => marketplaceOrdersApi.mine({ perPage: 50 }),
-  { immediate: true },
-);
+const {
+  data: shopRes,
+  loading: loadingShop,
+  error: shopError,
+  send: reloadShop,
+} = useRequest(() => marketplaceOrdersApi.mine({ perPage: 50 }), { immediate: true });
+
+// The hub is the landing surface after placing/paying anything — a
+// KeepAlive-cached copy that never refetches would show a world without
+// the order the user just created. Refresh all three sources on
+// re-entry and tab focus (no poll; the detail pages poll themselves).
+useLiveRefresh(() => Promise.all([reloadRentals(), reloadTailoring(), reloadShop()]));
 
 const loading = computed(() => loadingTailoring.value || loadingShop.value);
 
@@ -99,21 +127,6 @@ const loading = computed(() => loadingTailoring.value || loadingShop.value);
 // warn-amber (active/pending), err-red (disputed/overdue/refunded),
 // neutral panel (terminal states) — same visual language, distinct
 // signals.
-
-// Active-milestone label lookup. The card only surfaces the current
-// stage by name — the full vertical timeline (with dates, notes,
-// photos) lives on /client/orders/:id.
-const STAGE_LABELS: Record<MilestoneStage, string> = {
-  'request-accepted': 'Request accepted',
-  'fabric-received': 'Fabric received',
-  'cutting-started': 'Cutting started',
-  'sewing-in-progress': 'Sewing in progress',
-  delivered: 'Delivered',
-  'review-rating': 'Review',
-};
-function stageLabel(stage: MilestoneStage): string {
-  return STAGE_LABELS[stage] ?? stage;
-}
 
 const KIND_LABELS: Record<Kind, string> = {
   tailoring: 'TAILORING',
@@ -175,37 +188,6 @@ const RENTAL_ACTIVE = new Set<Rental['status']>([
   'overdue',
 ]);
 
-// Lifecycle-bucket mappers per kind. The profile-page "My orders"
-// strip routes to /client/orders?status=<key>, which filters the
-// list down to one of these buckets. A row falls into exactly one
-// bucket so the filtered counts add up cleanly.
-function tailoringStage(s: Order['status'], currentStage?: MilestoneStage): Stage {
-  if (s === 'disputed') return 'disputed';
-  if (s === 'cancelled') return 'closed';
-  if (s === 'completed') {
-    // `completed` covers both "just delivered, awaiting review" and
-    // "review submitted". Without a backend flag we can't tell them
-    // apart, so the completed bucket counts as both `delivered` and
-    // `to-review` — the strip's `toReviewCount` will overshoot in
-    // mixed cases but the filtered view stays correct because each
-    // row still gets exactly one bucket. We bias to `to-review`
-    // here so the explicit "to review" filter is non-empty.
-    return currentStage === 'review-rating' ? 'to-review' : 'delivered';
-  }
-  return 'in-progress';
-}
-function shopStage(s: MarketplaceOrder['status']): Stage {
-  if (s === 'cancelled' || s === 'refunded') return 'closed';
-  if (s === 'delivered') return 'delivered';
-  return 'in-progress';
-}
-function rentalStage(s: Rental['status']): Stage {
-  if (s === 'disputed' || s === 'damage_claimed') return 'disputed';
-  if (s === 'cancelled') return 'closed';
-  if (s === 'completed' || s === 'returned') return 'delivered';
-  return 'in-progress';
-}
-
 function summariseShopLines(o: MarketplaceOrder): string {
   const first = o.lines[0]?.name ?? 'Order';
   const extra = o.lines.length - 1;
@@ -220,59 +202,19 @@ function shopThumb(o: MarketplaceOrder): string | undefined {
   return marketImageFor({ id: listingId, kind: 'ready-made' });
 }
 
-// ─── Design stub ────────────────────────────────────────────────────────
-// One in-flight tailoring order injected client-side so the milestone
-// tracker + active-tailoring row layout has something to render while
-// the backend has no real orders for the demo account. Tap-through
-// routes to `/client/orders/${stub.id}` which 404s gracefully — the
-// stub is purely a list-design fixture and can be removed by deleting
-// `STUB_ACTIVE_ORDER` + the spread below once real orders flow.
-const STUB_STARTED_AT = new Date(Date.now() - 5 * 86_400_000).toISOString();
-function isoAgo(days: number): string {
-  return new Date(Date.now() - days * 86_400_000).toISOString();
-}
-const STUB_MILESTONES: Milestone[] = [
-  {
-    stage: 'request-accepted',
-    label: 'Request accepted',
-    reachedAt: isoAgo(5),
-    note: 'Tunde Designs accepted your sew request.',
-  },
-  {
-    stage: 'fabric-received',
-    label: 'Fabric received',
-    reachedAt: isoAgo(4),
-    note: 'Aso-oke arrived in studio; colour-matched to swatch.',
-  },
-  {
-    stage: 'cutting-started',
-    label: 'Cutting started',
-    reachedAt: isoAgo(2),
-  },
-  { stage: 'sewing-in-progress', label: 'Sewing in progress' },
-  { stage: 'delivered', label: 'Delivered' },
-  { stage: 'review-rating', label: 'Review' },
-];
-const STUB_ACTIVE_ORDER: Order = {
-  id: 'stub-order-1',
-  fashionId: 'ITT-O-DEMO01' as FashionId,
-  sewRequestId: 'stub-post-1',
-  clientId: 'demo-client',
-  providerId: 'demo-tailor-1',
-  providerName: 'Tunde Designs',
-  tailorAvatarInitials: 'TD',
-  title: 'Burgundy Senator Suit',
-  price: 85_000,
-  status: 'active',
-  currentStage: 'cutting-started',
-  milestones: STUB_MILESTONES,
-  startedAt: STUB_STARTED_AT,
-  etaDays: 7,
-  promisedDate: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10),
-};
+// ─── Demo active orders (DEMO ACCOUNT ONLY) ─────────────────────────────
+// One in-flight order per kind so the demo account shows the phase
+// timelines live on all three detail pages. Gated by isDemoEmail — real
+// users never see them. The detail pages resolve these ids for the demo
+// user, so every row taps through.
+const auth = useAuthStore();
+const isDemo = computed(() => isDemoEmail(auth.authUser?.email));
 
 const tailoringRows = computed<OrderRow[]>(() => {
-  const items = [...(tailoringRes.value?.data ?? []), STUB_ACTIVE_ORDER];
+  const items = [
+    ...(tailoringRes.value?.data ?? []),
+    ...(isDemo.value ? [DEMO_ACTIVE_SEW_ORDER] : []),
+  ];
   return items.map((o) => ({
     id: o.id,
     displayId: o.fashionId,
@@ -287,7 +229,10 @@ const tailoringRows = computed<OrderRow[]>(() => {
     price: o.price,
     createdAt: o.startedAt,
     isActive: TAILORING_ACTIVE.has(o.status),
-    stage: tailoringStage(o.status, o.currentStage),
+    // Sew orders are paid up-front at accept; only a cancellation
+    // returns the money.
+    settled: o.status !== 'cancelled',
+    stage: tailoringBucket(o),
     href: `/client/orders/${o.id}`,
     milestones: o.milestones,
     currentStage: o.currentStage,
@@ -295,7 +240,10 @@ const tailoringRows = computed<OrderRow[]>(() => {
 });
 
 const shopRows = computed<OrderRow[]>(() => {
-  const items = (shopRes.value?.data ?? []) as MarketplaceOrder[];
+  const items = [
+    ...((shopRes.value?.data ?? []) as MarketplaceOrder[]),
+    ...(isDemo.value ? [DEMO_ACTIVE_PURCHASE] : []),
+  ];
   return items.map((o) => ({
     id: o.id,
     // Marketplace orders don't carry a fashionId today — synthesise a
@@ -312,13 +260,14 @@ const shopRows = computed<OrderRow[]>(() => {
     price: o.total,
     createdAt: o.createdAt ?? new Date().toISOString(),
     isActive: SHOP_ACTIVE.has(o.status),
-    stage: shopStage(o.status),
+    settled: !['pending_payment', 'cancelled', 'refunded'].includes(o.status),
+    stage: shopBucket(o.status),
     href: `/purchases/${o.id}`,
   }));
 });
 
 const rentalRows = computed<OrderRow[]>(() => {
-  return (myRentals.value ?? []).map((r) => {
+  return [...(myRentals.value ?? []), ...(isDemo.value ? [DEMO_ACTIVE_RENTAL] : [])].map((r) => {
     const days = daysBetween(r.startDate, r.endDate);
     return {
       id: r.id,
@@ -332,7 +281,8 @@ const rentalRows = computed<OrderRow[]>(() => {
       price: r.total,
       createdAt: r.createdAt,
       isActive: RENTAL_ACTIVE.has(r.status),
-      stage: rentalStage(r.status),
+      settled: !['pending_payment', 'cancelled'].includes(r.status),
+      stage: rentalBucket(r.status),
       href: `/client/rentals/${r.id}`,
     };
   });
@@ -416,13 +366,27 @@ const counts = computed(() => ({
 }));
 
 // Stats strip — derived from `visible` so it tracks the active tab.
+// "spent" only counts settled rows: unpaid, cancelled, and refunded
+// orders never (or no longer) cost the user anything.
 const stats = computed(() => ({
   active: active.value.length,
   completed: completed.value.length,
-  total: visible.value.reduce((sum, r) => sum + r.price, 0),
+  total: visible.value.reduce((sum, r) => (r.settled ? sum + r.price : sum), 0),
 }));
 
 const isEmpty = computed(() => !loading.value && !active.value.length && !completed.value.length);
+
+// A fetch failure must not masquerade as "No orders yet" — if nothing
+// rendered AND any source errored, show a retry state instead.
+const loadFailed = computed(
+  () =>
+    !loading.value &&
+    !all.value.length &&
+    !!(tailoringError.value || shopError.value || rentalsError.value),
+);
+function retryAll() {
+  void Promise.all([reloadRentals(), reloadTailoring(), reloadShop()]);
+}
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'all', label: 'All' },
@@ -555,6 +519,19 @@ const TABS: { key: TabKey; label: string }[] = [
     </div>
   </section>
 
+  <!-- Fetch failure — distinct from "no orders yet" so a network blip
+       never reads as an empty account. -->
+  <section v-else-if="loadFailed" class="bg-white pb-8">
+    <AppEmptyState
+      icon="orders"
+      title="Couldn't load your orders"
+      body="Something went wrong fetching your orders. Check your connection and try again."
+    />
+    <div class="flex justify-center">
+      <AppButton variant="ghost" @click="retryAll">Retry</AppButton>
+    </div>
+  </section>
+
   <AppEmptyState
     v-else-if="isEmpty && search.trim()"
     icon="orders"
@@ -632,15 +609,11 @@ const TABS: { key: TabKey; label: string }[] = [
             </span>
           </div>
         </div>
-        <!-- Tailoring stage hint. Just signals the active milestone —
-             the full vertical timeline lives on the detail page, so
-             the row only needs to say "where are we?" in one line. -->
-        <div
-          v-if="r.kind === 'tailoring' && r.currentStage"
-          class="mt-2 flex items-center gap-1.5 text-xs"
-        >
-          <span class="w-1.5 h-1.5 rounded-full bg-cui-accent shrink-0" />
-          <span class="font-semibold text-cui-body">{{ stageLabel(r.currentStage) }}</span>
+        <!-- In-flight tailoring rows get the compact milestone strip —
+             an active job is where "where are we?" matters. The full
+             phase timeline lives on the detail page. -->
+        <div v-if="r.kind === 'tailoring' && r.milestones && r.currentStage" class="mt-3">
+          <MilestoneTracker :milestones="r.milestones" :current-stage="r.currentStage" compact />
         </div>
       </RouterLink>
     </section>
@@ -691,9 +664,6 @@ const TABS: { key: TabKey; label: string }[] = [
               {{ formatNaira(r.price) }}
             </span>
           </div>
-        </div>
-        <div v-if="r.kind === 'tailoring' && r.milestones && r.currentStage" class="mt-3">
-          <MilestoneTracker :milestones="r.milestones" :current-stage="r.currentStage" compact />
         </div>
       </RouterLink>
     </section>
