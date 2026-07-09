@@ -31,7 +31,13 @@ const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
 
-const orderId = computed(() => route.params.id as string);
+// Two entry modes. Order-scoped routes (/client/orders/:id/dispute, etc.)
+// key everything off the ORDER id in the route. The generic /disputes/:id
+// route keys off the DISPUTE id — rental damage-claim disputes only carry a
+// disputeId (no sew order behind them), so their thread loads by dispute id
+// and the order context below becomes best-effort.
+const byDisputeId = computed(() => route.name === 'dispute.thread');
+const routeId = computed(() => route.params.id as string);
 const role = computed(() => auth.role);
 
 const order = ref<Order | null>(null);
@@ -47,7 +53,18 @@ const {
   data: dispute,
   loading: disputeLoading,
   send: fetchDispute,
-} = useRequest(() => disputesApi.forOrder(orderId.value), { immediate: true });
+} = useRequest(
+  () =>
+    byDisputeId.value ? disputesApi.byId(routeId.value) : disputesApi.forOrder(routeId.value),
+  { immediate: true },
+);
+
+// Order id: straight from the route in order mode; denormalised off the
+// loaded dispute in dispute-id mode (absent until the dispute arrives, and
+// possibly pointing at a rental booking rather than a sew order).
+const orderId = computed(() =>
+  byDisputeId.value ? (dispute.value?.orderId ?? null) : routeId.value,
+);
 
 // Preserve the original loading semantics: only show the full-screen loader on
 // the first load (no order/dispute yet), not on every 4s poll refresh.
@@ -96,7 +113,9 @@ const {
 } = useRequest(
   () =>
     disputesApi.open({
-      orderId: orderId.value,
+      // The open form only renders in order mode, where the route id IS the
+      // order id (dispute-id mode always has an existing dispute).
+      orderId: routeId.value,
       category: category.value,
       body: openingBody.value.trim(),
       photos: openingPhotoRefs.value.length
@@ -126,19 +145,33 @@ const showPhotoUploader = ref(false);
 // Poll-light: re-fetch the dispute every 4s so the mock admin replies appear
 let pollTimer: ReturnType<typeof setInterval> | null = null;
 
-onMounted(async () => {
-  // The dispute fetch fires automatically (immediate: true); fetch the order
-  // alongside it for the first paint, then poll both every 4s.
-  order.value = await ordersApi.detail(orderId.value);
-  pollTimer = setInterval(refresh, 4_000);
-  if (role.value === 'tailor' && order.value) {
+// Order context is best-effort: in dispute-id mode the dispute's orderId may
+// point at a rental booking (404 from /orders/:id) — the thread still renders
+// without it, it just loses the order-title line.
+async function loadOrder() {
+  if (!orderId.value) return;
+  try {
+    order.value = await ordersApi.detail(orderId.value);
+  } catch {
+    order.value = null;
+  }
+  if (role.value === 'tailor' && order.value && !clientProfile.value) {
     try {
       clientProfile.value = await clientsApi.detail(order.value.clientId);
     } catch {
       clientProfile.value = null;
     }
   }
+}
+
+onMounted(() => {
+  // The dispute fetch fires automatically (immediate: true); poll both every
+  // 4s. The order fetch fires from the orderId watcher below: immediately in
+  // order mode, and once the dispute arrives (revealing its orderId) in
+  // dispute-id mode.
+  pollTimer = setInterval(refresh, 4_000);
 });
+watch(orderId, () => void loadOrder(), { immediate: true });
 function teardown() {
   if (pollTimer) clearInterval(pollTimer);
   pollTimer = null;
@@ -147,8 +180,9 @@ onBeforeUnmount(teardown);
 
 async function refresh() {
   const wasLength = dispute.value?.messages.length ?? -1;
-  const [o, d] = await Promise.all([ordersApi.detail(orderId.value), fetchDispute()]);
-  order.value = o;
+  // loadOrder writes order.value itself and never throws; the dispute fetch
+  // is swallowed so a transient failure doesn't leak out of the 4s poll.
+  const [, d] = await Promise.all([loadOrder(), fetchDispute().catch(() => null)]);
   if (d && d.messages.length !== wasLength) {
     void nextTick(scrollToBottom);
   }
@@ -192,9 +226,31 @@ const counterparty = computed(() => {
   };
 });
 
-const backFallback = computed(() =>
-  role.value === 'tailor' ? `/tailor/jobs/${orderId.value}` : `/client/orders/${orderId.value}`,
-);
+const backFallback = computed(() => {
+  // Dispute-id threads are reached from a rental detail page; with no
+  // history to pop, the orders hub is the safe landing.
+  if (byDisputeId.value) return '/orders';
+  return role.value === 'tailor' ? `/tailor/jobs/${routeId.value}` : `/client/orders/${routeId.value}`;
+});
+
+// Not-found handling differs per mode: order mode needs the order (the open
+// form renders against it); dispute-id mode only needs the dispute.
+const notFound = computed(() => (byDisputeId.value ? !dispute.value : !order.value));
+const notFoundCopy = computed(() => {
+  if (byDisputeId.value) {
+    return {
+      title: 'Dispute not found',
+      body: 'This dispute may have been removed or is not available yet.',
+    };
+  }
+  return role.value === 'tailor'
+    ? { title: 'Job not found', body: 'This job may have been removed.' }
+    : { title: 'Order not found', body: 'This order may have been removed.' };
+});
+
+// The thread header names the disputed thing. Rental damage claims have no
+// sew order to title from — the only current linker into dispute-id mode.
+const threadTitle = computed(() => order.value?.title ?? 'Rental damage claim');
 
 const categoryOptions: DisputeCategory[] = [
   'late-delivery',
@@ -287,16 +343,12 @@ function goBack() {
 
   <DetailPageSkeleton v-if="loading" />
 
-  <template v-else-if="!order">
-    <AppEmptyState
-      icon="orders"
-      :title="role === 'tailor' ? 'Job not found' : 'Order not found'"
-      :body="role === 'tailor' ? 'This job may have been removed.' : 'This order may have been removed.'"
-    />
+  <template v-else-if="notFound">
+    <AppEmptyState icon="orders" :title="notFoundCopy.title" :body="notFoundCopy.body" />
   </template>
 
-  <!-- Open-dispute form (no dispute yet) -->
-  <template v-else-if="!dispute">
+  <!-- Open-dispute form (no dispute yet; order mode only, so `order` is set) -->
+  <template v-else-if="!dispute && order">
     <section class="px-5 pt-5 pb-3 bg-white">
       <h2 class="font-display text-2xl text-cui-ink">Open a dispute</h2>
       <p class="text-xs text-cui-body mt-1 leading-relaxed">
@@ -397,14 +449,14 @@ function goBack() {
   </template>
 
   <!-- Active dispute thread -->
-  <template v-else>
+  <template v-else-if="dispute">
     <!-- Status header -->
     <section class="bg-white border-y border-cui-line px-5 py-3 flex items-center gap-3">
       <div class="flex-1 min-w-0">
         <div class="text-xs font-medium text-cui-mute tracking-wide">
           {{ DISPUTE_CATEGORY_LABELS[dispute.category].toUpperCase() }}
         </div>
-        <div class="text-sm font-bold text-cui-ink mt-0.5 truncate">{{ order.title }}</div>
+        <div class="text-sm font-bold text-cui-ink mt-0.5 truncate">{{ threadTitle }}</div>
       </div>
       <span
         v-if="statusMeta"

@@ -381,10 +381,17 @@ function close() {
 <style scoped>
 /* Slide-up entry. Plays on every activation; `animation-fill-mode: none`
    (default) so the transform is removed after settle — sticky header
-   stays anchored to the real viewport. iOS-style decelerate. */
+   stays anchored to the real viewport. iOS-style decelerate.
+
+   No `will-change: transform` here: it would make this wrapper a
+   permanent containing block for fixed descendants (even after the
+   animation settles), pinning the inline BottomActionBar to the bottom
+   of the tall content instead of the viewport — so it scrolled away
+   with the page. The animations alone create that containing block
+   only WHILE they run, which is exactly when the bar should ride along
+   with the slide. */
 .rental-booking {
   animation: rental-booking-slide-up 300ms cubic-bezier(0.32, 0.72, 0, 1);
-  will-change: transform, opacity;
 }
 
 /* Slide-down exit — overrides the entry while `is-closing` is set.

@@ -19,6 +19,15 @@ export const disputesApi = {
       transform: (res) => res.data,
     }),
 
+  /**
+   * Fetch a dispute by its own id. Rental damage-claim disputes only expose
+   * a `disputeId` (no sew order behind them), so their thread loads here.
+   */
+  byId: (disputeId: string) =>
+    alova.Get<Dispute | null, ApiResponse<Dispute | null>>(`/disputes/${disputeId}`, {
+      transform: (res) => res.data,
+    }),
+
   /** Open a new dispute on an order. Errors (409) if one already exists. */
   open: ({ orderId, category, body, photos }: OpenPayload) =>
     alova.Post<Dispute, ApiResponse<Dispute>>(

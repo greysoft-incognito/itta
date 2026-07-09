@@ -541,6 +541,15 @@ const routes: RouteRecordRaw[] = [
 
   // ─── Admin-mediated dispute threads (replaces direct messaging) ─────────────
   {
+    // Dispute-id-scoped thread (any role). Rental damage-claim disputes only
+    // carry a disputeId — there is no order route to hang the thread off —
+    // so they link here; DisputeThreadPage loads via disputesApi.byId.
+    path: '/disputes/:id',
+    name: 'dispute.thread',
+    meta: { requiresAuth: true },
+    component: () => import('@/pages/shared/DisputeThreadPage.vue'),
+  },
+  {
     path: '/client/orders/:id/dispute',
     name: 'client.order.dispute',
     meta: { requiresAuth: true, role: 'client' },
