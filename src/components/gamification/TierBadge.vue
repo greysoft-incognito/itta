@@ -41,74 +41,96 @@ const isClient = computed(() => props.tier?.role === 'client');
       :aria-label="`${tier.label} tier`"
     >
       <defs>
-        <linearGradient :id="gradId" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient :id="gradId" x1="0" y1="0" x2="0.35" y2="1">
           <stop offset="0%" :stop-color="grad[0]" />
-          <stop offset="55%" :stop-color="grad[1]" />
+          <stop offset="52%" :stop-color="grad[1]" />
           <stop offset="100%" :stop-color="grad[2]" />
         </linearGradient>
-        <radialGradient :id="shineId" cx="35%" cy="22%" r="65%">
-          <stop offset="0%" stop-color="rgba(255,255,255,0.55)" />
-          <stop offset="60%" stop-color="rgba(255,255,255,0)" />
+        <linearGradient :id="`${gradId}-rim`" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.85)" />
+          <stop offset="45%" stop-color="rgba(255,255,255,0.15)" />
+          <stop offset="100%" stop-color="rgba(255,255,255,0.4)" />
+        </linearGradient>
+        <radialGradient :id="shineId" cx="30%" cy="18%" r="75%">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.5)" />
+          <stop offset="55%" stop-color="rgba(255,255,255,0)" />
         </radialGradient>
       </defs>
 
-      <!-- Hex shield -->
-      <polygon
-        points="32,4 56,18 56,46 32,60 8,46 8,18"
+      <!-- Squircle medallion — smooth superellipse silhouette, metallic
+           fill, luminous rim instead of muddy dark strokes. -->
+      <path
+        d="M32 2.5c13.4 0 20.6 1.9 24.6 5.9S62.5 18.6 62.5 32s-1.9 20.6-5.9 24.6S45.4 61.5 32 61.5s-20.6-1.9-24.6-5.9S1.5 45.4 1.5 32 3.4 11.4 7.4 7.4 18.6 2.5 32 2.5Z"
         :fill="`url(#${gradId})`"
-        stroke="rgba(0,0,0,0.22)"
-        stroke-width="1"
       />
-      <!-- Top-facet highlight -->
-      <polygon points="32,4 56,18 32,32 8,18" :fill="`url(#${shineId})`" />
-      <!-- Crisp edge -->
-      <polygon
-        points="32,4 56,18 56,46 32,60 8,46 8,18"
+      <path
+        d="M32 4.75c12.8 0 19.6 1.8 23.3 5.5s5.5 10.5 5.5 21.75-1.8 18.05-5.5 21.75-10.5 5.5-23.3 5.5-19.6-1.8-23.3-5.5S3.2 43.25 3.2 32s1.8-18.05 5.5-21.75 10.5-5.5 23.3-5.5Z"
         fill="none"
-        stroke="rgba(255,255,255,0.18)"
-        stroke-width="0.6"
+        :stroke="`url(#${gradId}-rim)`"
+        stroke-width="1.1"
+        opacity="0.9"
+      />
+      <path
+        d="M32 2.5c13.4 0 20.6 1.9 24.6 5.9S62.5 18.6 62.5 32s-1.9 20.6-5.9 24.6S45.4 61.5 32 61.5s-20.6-1.9-24.6-5.9S1.5 45.4 1.5 32 3.4 11.4 7.4 7.4 18.6 2.5 32 2.5Z"
+        :fill="`url(#${shineId})`"
       />
 
-      <!-- Client emblem: gem cut -->
+      <!-- Client emblem: brilliant-cut gem. Layered glass facets built
+           from white at graded opacities — no dark outlines, so it reads
+           as cut light rather than clip-art. -->
       <g v-if="isClient">
-        <polygon
-          points="32,22 42,32 32,46 22,32"
-          fill="rgba(255,255,255,0.92)"
-          stroke="rgba(0,0,0,0.28)"
-          stroke-width="0.7"
-        />
-        <polyline points="32,22 32,46" stroke="rgba(0,0,0,0.22)" stroke-width="0.5" />
-        <polyline points="22,32 42,32" stroke="rgba(0,0,0,0.22)" stroke-width="0.5" />
+        <!-- silhouette -->
+        <polygon points="22,23 42,23 47,30.5 32,46 17,30.5" fill="rgba(255,255,255,0.28)" />
+        <!-- crown: table + side facets -->
+        <polygon points="26.5,23 37.5,23 40.5,29 32,31.5 23.5,29" fill="rgba(255,255,255,0.95)" />
+        <polygon points="22,23 26.5,23 23.5,29 17,30.5" fill="rgba(255,255,255,0.6)" />
+        <polygon points="37.5,23 42,23 47,30.5 40.5,29" fill="rgba(255,255,255,0.6)" />
+        <!-- pavilion facets -->
+        <polygon points="17,30.5 23.5,29 32,46" fill="rgba(255,255,255,0.42)" />
+        <polygon points="23.5,29 32,31.5 32,46" fill="rgba(255,255,255,0.72)" />
+        <polygon points="32,31.5 40.5,29 32,46" fill="rgba(255,255,255,0.52)" />
+        <polygon points="40.5,29 47,30.5 32,46" fill="rgba(255,255,255,0.34)" />
+        <!-- girdle sparkle -->
         <polyline
-          points="32,22 22,32 32,46"
-          stroke="rgba(255,255,255,0.7)"
-          stroke-width="0.5"
+          points="17,30.5 47,30.5"
+          stroke="rgba(255,255,255,0.85)"
+          stroke-width="0.7"
           fill="none"
         />
       </g>
 
-      <!-- Tailor emblem: needle + thread -->
+      <!-- Tailor emblem: fine needle + thread, same glass language. -->
       <g v-else stroke-linecap="round" stroke-linejoin="round">
-        <line x1="22" y1="46" x2="42" y2="22" stroke="rgba(255,255,255,0.95)" stroke-width="2" />
+        <line
+          x1="23"
+          y1="45"
+          x2="41.5"
+          y2="21.5"
+          stroke="rgba(255,255,255,0.95)"
+          stroke-width="2.4"
+        />
         <ellipse
-          cx="42"
-          cy="22"
-          rx="1.6"
-          ry="3.4"
-          transform="rotate(45 42 22)"
-          fill="rgba(255,255,255,0.95)"
-          stroke="rgba(0,0,0,0.2)"
-          stroke-width="0.4"
+          cx="41.5"
+          cy="21.5"
+          rx="1.7"
+          ry="3.6"
+          transform="rotate(38 41.5 21.5)"
+          fill="none"
+          stroke="rgba(255,255,255,0.95)"
+          stroke-width="1.4"
         />
         <path
-          d="M22 46 Q26 41 26 36 T32 30"
-          stroke="rgba(255,255,255,0.72)"
-          stroke-width="1.3"
+          d="M23 45 Q28.5 40 27.5 34.5 T33.5 27"
+          stroke="rgba(255,255,255,0.6)"
+          stroke-width="1.4"
           fill="none"
         />
       </g>
     </svg>
-    <span v-if="showLabel" class="text-[10px] leading-4 font-medium text-cui-body uppercase tracking-wide">
+    <span
+      v-if="showLabel"
+      class="text-[10px] leading-4 font-medium text-cui-body uppercase tracking-wide"
+    >
       {{ tier.label }}
     </span>
   </div>

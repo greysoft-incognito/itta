@@ -3,6 +3,7 @@
 // + claim. Subtle warm fills, no big gradients; numbers tween smoothly via
 // useCountUp at the parent.
 import { RouterLink } from 'vue-router';
+import CoinGlyph from '@/components/gamification/CoinGlyph.vue';
 import TierBadge from '@/components/gamification/TierBadge.vue';
 import Icon from '@/components/icons/Icon.vue';
 import type { TierDef } from '@/types/domain';
@@ -66,21 +67,10 @@ withDefaults(defineProps<Props>(), {
         {{ claimableDisplay }}
       </span>
       <div class="flex items-center gap-2 mb-2">
-        <!-- Coin glyph keeps the gamification gold identity (same as the
-             coin toast + CoinBurst) — no container behind it. -->
+        <!-- The shared minted-coin mark (CoinGlyph) — same gold identity
+             as the coin toast + CoinBurst, no container behind it. -->
         <span class="w-7 h-7 grid place-items-center flex-shrink-0">
-          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-[#C9A84C]" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <text
-              x="12"
-              y="16"
-              text-anchor="middle"
-              fill="#0f172a"
-              font-size="10"
-              font-weight="900"
-              font-family="system-ui, sans-serif"
-            >★</text>
-          </svg>
+          <CoinGlyph :size="22" />
         </span>
         <div class="min-w-0">
           <div
