@@ -5,9 +5,10 @@
 // /settings/profile and /settings — this page is read-only.
 defineOptions({ name: 'ClientProfilePage' });
 import { computed, onMounted, ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRouter } from 'vue-router';
 import ActivityRow from '@/components/domain/ActivityRow.vue';
 import ClientProfileHero from '@/components/domain/ClientProfileHero.vue';
+import FollowsDrawer, { type FollowsTab } from '@/components/domain/FollowsDrawer.vue';
 import ClientOrderStatusStrip from '@/components/domain/ClientOrderStatusStrip.vue';
 import ClientProfileQuickNav from '@/components/domain/ClientProfileQuickNav.vue';
 import ClientProfileBanners from '@/components/domain/ClientProfileBanners.vue';
@@ -36,6 +37,15 @@ import {
 import type { ActivityEvent, Client, Order, SewPost } from '@/types/domain';
 
 const auth = useAuthStore();
+const router = useRouter();
+
+// Follows drawer (Following | Followers) — opened from the hero stats.
+const followsOpen = ref(false);
+const followsTab = ref<FollowsTab>('following');
+function openFollows(tab: FollowsTab) {
+  followsTab.value = tab;
+  followsOpen.value = true;
+}
 
 // DEMO-ONLY: seed figures for the screenshot account.
 const isDemo = computed(() => isDemoEmail(auth.authUser?.email));
@@ -105,7 +115,9 @@ const recommended = computed(() => {
 const loadingRecommended = computed(() => loadingTrending.value && !recommended.value.length);
 
 const shortlistedCount = computed(() =>
-  isDemo.value ? DEMO_CLIENT.shortlistedCount : shortlistedBids.value.length,
+  isDemo.value
+    ? DEMO_CLIENT.shortlistedCount
+    : shortlistedBids.value.filter((b) => b.status === 'shortlisted').length,
 );
 const defaultProfile = computed(() => measurements.defaultProfile);
 const measurementPct = computed(() => {
@@ -170,6 +182,9 @@ const claimableDisplay = useCountUp(
       :follower-count="followerCount"
       :following-count="followingCount"
       :post-count="myPosts.length"
+      @followers="openFollows('followers')"
+      @following="openFollows('following')"
+      @posts="router.push('/client/my-requests')"
     />
   </section>
 
@@ -233,6 +248,8 @@ const claimableDisplay = useCountUp(
   </section>
 
   <ClientProfileRecommended :designs="recommended" :loading="loadingRecommended" />
+
+  <FollowsDrawer v-model="followsOpen" :tab="followsTab" :follower-count="followerCount" />
 
   <div class="h-4" />
 </template>

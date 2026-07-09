@@ -9,7 +9,7 @@ import { RouterLink } from 'vue-router';
     class="px-5 py-4 mt-2 flex justify-between bg-white"
     aria-label="Account services"
   >
-    <RouterLink to="/settings/account" class="service-link">
+    <RouterLink to="/settings/payment-methods" class="service-link">
       <span class="service-link-icon">
         <svg
           viewBox="0 0 24 24"
@@ -25,7 +25,7 @@ import { RouterLink } from 'vue-router';
       </span>
       <span class="service-link-label">Payment</span>
     </RouterLink>
-    <RouterLink to="/settings/about" class="service-link">
+    <RouterLink to="/settings/support" class="service-link">
       <span class="service-link-icon">
         <svg
           viewBox="0 0 24 24"
@@ -41,7 +41,7 @@ import { RouterLink } from 'vue-router';
       </span>
       <span class="service-link-label">Help center</span>
     </RouterLink>
-    <RouterLink to="/settings/about" class="service-link">
+    <RouterLink to="/settings/suggestions" class="service-link">
       <span class="service-link-icon">
         <svg
           viewBox="0 0 24 24"
@@ -55,7 +55,7 @@ import { RouterLink } from 'vue-router';
       </span>
       <span class="service-link-label">Suggestion</span>
     </RouterLink>
-    <RouterLink to="/settings/about" class="service-link">
+    <RouterLink to="/settings/faq" class="service-link">
       <span class="service-link-icon">
         <svg
           viewBox="0 0 24 24"

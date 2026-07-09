@@ -232,6 +232,37 @@ see which values are unverified estimates.
    controller currently merges instead of replacing, that needs to flip
    (or accept explicit `null` values as deletes — FE can adapt, say which).
 
+### 8.o Followers list endpoint (new — 2026-07-09)
+
+The profile's Followers/Following stats now open a follows drawer.
+Following hydrates from `GET /me/following` (id lists) + the detail
+endpoints. Followers has NO list endpoint — the drawer currently shows
+`followerCount` with a placeholder.
+
+**Need:** `GET /me/followers` returning pre-hydrated rows:
+`{ data: [{ id, role: 'client'|'tailor', name, avatarUrl?, location? }] }`
+(paginated). Bonus: pre-hydrate `/me/following` the same way so the
+frontend can drop its N+1 detail fan-out.
+
+### 8.p Payment methods / card vault (new — 2026-07-09)
+
+The frontend has a Payment methods page (/settings/payment-methods, also
+the profile "Payment" shortcut): lists saved cards, adds one via a
+Paystack tokenization charge, sets default, removes. It degrades
+gracefully ("almost ready" state) until these ship:
+
+```
+GET    /me/payment-methods             → PaymentMethod[]
+POST   /me/payment-methods/initialize  → { accessCode, reference }   (minimal charge, void/refund after auth)
+POST   /me/payment-methods/verify      → PaymentMethod               ({ reference }; persist the Paystack authorization)
+DELETE /me/payment-methods/:id         → 204
+PATCH  /me/payment-methods/:id/default → PaymentMethod
+```
+
+`PaymentMethod`: { id, brand, last4, expMonth, expYear, bank?, isDefault,
+createdAt }. Checkouts should then prefer the default authorization
+(charge_authorization) before falling back to the popup.
+
 ### 8.c Marketplace cart (new — 2026-06-24)
 
 The frontend ships a local-only cart at `src/stores/cart.ts` (localStorage-persisted) backing `/cart` (review page) and the cart icon in the marketplace header. Every line carries `{ productId, variantId?, qty, snapshot }`. Checkout reuses `POST /checkout` with the full line list — the existing endpoint already supports multi-line bodies and creates one order per seller, so no new endpoint is strictly required for the demo.

@@ -629,6 +629,21 @@ const routes: RouteRecordRaw[] = [
         name: 'settings.support',
         component: () => import('@/pages/settings/SupportPage.vue'),
       },
+      {
+        path: 'payment-methods',
+        name: 'settings.payment-methods',
+        component: () => import('@/pages/settings/PaymentMethodsPage.vue'),
+      },
+      {
+        path: 'suggestions',
+        name: 'settings.suggestions',
+        component: () => import('@/pages/settings/SuggestionPage.vue'),
+      },
+      {
+        path: 'faq',
+        name: 'settings.faq',
+        component: () => import('@/pages/settings/FaqPage.vue'),
+      },
     ],
   },
 

@@ -38,8 +38,14 @@ function back() {
   <button
     type="button"
     aria-label="Back"
-    class="w-9 h-9 grid place-items-center transition-colors -ml-1.5"
-    :class="tone === 'dark' ? 'text-white hover:text-white/70' : 'text-cui-ink hover:text-cui-body'"
+    class="w-9 h-9 grid place-items-center transition-colors"
+    :class="[
+      tone === 'chip'
+        ? 'rounded-full bg-white/85 backdrop-blur-md shadow-card text-cui-ink hover:bg-white'
+        : tone === 'dark'
+          ? 'text-white hover:text-white/70 -ml-1.5'
+          : 'text-cui-ink hover:text-cui-body -ml-1.5',
+    ]"
     @click="back"
   >
     <svg

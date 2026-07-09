@@ -93,7 +93,7 @@ function viewTailor() {
       />
       <div class="absolute inset-0 bg-cui-ink/40" />
       <div class="relative z-10 flex items-center justify-between mb-5">
-        <BackButton :fallback="tailor ? `/tailors/${tailor.id}` : '/client'" tone="dark" />
+        <BackButton :fallback="tailor ? `/tailors/${tailor.id}` : '/client'" tone="chip" />
         <AppBadge :tone="isPremium ? 'gold' : 'teal'" filled>
           {{ catalog.visibility.toUpperCase() }}
         </AppBadge>

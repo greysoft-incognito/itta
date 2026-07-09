@@ -29,6 +29,12 @@ withDefaults(defineProps<Props>(), {
   followingCount: 0,
   postCount: 0,
 });
+const emit = defineEmits<{
+  /** Stats-strip taps: open the follows drawer on a tab / go to posts. */
+  followers: [];
+  following: [];
+  posts: [];
+}>();
 </script>
 
 <template>
@@ -114,22 +120,34 @@ withDefaults(defineProps<Props>(), {
         <TierBadge v-if="tierDef" :tier="tierDef" size="sm" />
       </div>
 
-      <!-- Stats strip. Soft panel card instead of the previous
-           white/[0.06] glass — the surface behind is now white so
-           the glass treatment had nothing to read against. -->
-      <div class="grid grid-cols-3 bg-cui-panel border border-cui-line rounded-xl p-3">
-        <div class="text-center">
+      <!-- Stats strip. Soft panel card; every cell is a real tap target —
+           followers/following open the follows drawer, posts goes to the
+           user's requests. -->
+      <div class="grid grid-cols-3 bg-cui-panel border border-cui-line rounded-xl p-1">
+        <button
+          type="button"
+          class="text-center py-2 rounded-lg hover:bg-cui-line/40 transition-colors tap-press"
+          @click="emit('followers')"
+        >
           <div class="text-base font-bold text-cui-ink font-display">{{ followerCount }}</div>
           <div class="text-[10px] leading-4 text-cui-mute font-medium tracking-wide">FOLLOWERS</div>
-        </div>
-        <div class="text-center border-l border-cui-line">
+        </button>
+        <button
+          type="button"
+          class="text-center py-2 rounded-lg border-l border-cui-line hover:bg-cui-line/40 transition-colors tap-press"
+          @click="emit('following')"
+        >
           <div class="text-base font-bold text-cui-ink font-display">{{ followingCount }}</div>
           <div class="text-[10px] leading-4 text-cui-mute font-medium tracking-wide">FOLLOWING</div>
-        </div>
-        <div class="text-center border-l border-cui-line">
+        </button>
+        <button
+          type="button"
+          class="text-center py-2 rounded-lg border-l border-cui-line hover:bg-cui-line/40 transition-colors tap-press"
+          @click="emit('posts')"
+        >
           <div class="text-base font-bold text-cui-ink font-display">{{ postCount }}</div>
           <div class="text-[10px] leading-4 text-cui-mute font-medium tracking-wide">POSTS</div>
-        </div>
+        </button>
       </div>
     </div>
   </section>

@@ -1,7 +1,13 @@
 <script setup lang="ts">
+import { useRouter } from 'vue-router';
 import DesignCard from '@/components/domain/DesignCard.vue';
 import DesignCardSkeleton from '@/components/skeletons/DesignCardSkeleton.vue';
 import type { Design } from '@/types/domain';
+
+const router = useRouter();
+function openDesign(id: string) {
+  void router.push(`/designs/${id}`);
+}
 
 interface Props {
   designs: (Design & { bookmarked?: boolean })[];
@@ -30,6 +36,7 @@ defineProps<Props>();
         :design="d"
         :show-heart="false"
         class="!w-full !h-auto aspect-[4/5]"
+        @click="openDesign(d.id)"
       />
     </div>
     <div v-else class="text-center text-xs text-cui-mute py-6">

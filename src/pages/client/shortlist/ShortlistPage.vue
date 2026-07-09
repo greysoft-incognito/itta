@@ -43,10 +43,15 @@ const postsById = computed(() => {
 // A bid whose post isn't in `mine` still renders (post is undefined → the
 // post-preview button just doesn't show, per the v-if in the template).
 const rows = computed<Row[]>(() =>
-  bids.value.map((bid) => ({
-    bid,
-    post: postsById.value.get(bid.postId),
-  })),
+  bids.value
+    // Only bids still awaiting a decision belong here — accepted ones
+    // live on the order, declined ones are gone. Mirrors the profile
+    // page's shortlist count so the two never disagree.
+    .filter((bid) => bid.status === 'shortlisted')
+    .map((bid) => ({
+      bid,
+      post: postsById.value.get(bid.postId),
+    })),
 );
 
 function openPost(postId: string) {

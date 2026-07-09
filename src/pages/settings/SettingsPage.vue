@@ -68,6 +68,14 @@ const ROWS: SettingsRow[] = [
   },
   // ── Payments & subscription ──────────────────────────────────────────
   {
+    icon: 'card',
+    label: 'Payment methods',
+    sub: 'Saved cards for faster checkout',
+    to: '/settings/payment-methods',
+    group: 'payments',
+    roles: ['client', 'tailor', 'seller'],
+  },
+  {
     icon: 'bag',
     label: 'My purchases',
     sub: 'Marketplace orders & payment',
@@ -202,6 +210,11 @@ const roleLabel = computed(() => {
           <template v-else-if="row.icon === 'check'">
             <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
             <polyline points="22 4 12 14.01 9 11.01" />
+          </template>
+          <template v-else-if="row.icon === 'card'">
+            <rect x="2" y="6" width="20" height="13" rx="2" />
+            <line x1="2" y1="11" x2="22" y2="11" />
+            <line x1="6" y1="15" x2="10" y2="15" />
           </template>
           <template v-else-if="row.icon === 'bag'">
             <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />

@@ -27,9 +27,7 @@ function open(link: { to?: string }) {
   </section>
 
   <section class="px-5 py-8 text-center bg-white">
-    <div class="font-display text-4xl font-bold text-cui-ink">
-      I<span class="text-cui-accent">TT</span>A
-    </div>
+    <AppLogo tone="dark" :height="52" class="mx-auto" />
     <p class="text-xs tracking-[2px] font-medium text-cui-accent-deep mt-1">
       FASHION. MEASURED. CONNECTED.
     </p>
