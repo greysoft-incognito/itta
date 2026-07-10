@@ -21,7 +21,7 @@ export const useAuthStore = defineStore(
     const token = ref<string | null>(null);
     const authUser = ref<User | null>(null);
     const activeRole = ref<UserRole | null>(null);
-    // The active profile id drives the `X-Itta-Profile` header (Phase 15A) — the
+    // The active profile id drives the `X-Itta-Profile` header (Phase 15A), the
     // session is keyed per profile (so a curator's many tailors are addressable),
     // per device, not by a server-mutated role.
     const activeProfileId = ref<string | null>(null);
@@ -37,7 +37,7 @@ export const useAuthStore = defineStore(
     });
 
     /**
-     * The active role profile — the runtime owner.
+     * The active role profile, the runtime owner.
      */
     const currentAccount = computed<Account | null>(() => {
       if (!authUser.value) return null;
@@ -79,7 +79,7 @@ export const useAuthStore = defineStore(
       return role.value === 'client';
     });
 
-    // The role value is still 'tailor' on the wire — the rename to
+    // The role value is still 'tailor' on the wire, the rename to
     // 'tailor' happens in lockstep with the backend per BACKEND_TODO §8.j.
     // This getter exposes the renamed name locally.
     const isTailor = computed<boolean>(() => {
@@ -108,7 +108,7 @@ export const useAuthStore = defineStore(
       // Only owned profiles count against the one-per-type cap (managed grants don't).
       const have = new Set(linkedAccounts.value.filter((a) => !a.managed).map((a) => a.role));
 
-      // Curator is admin-provisioned only — users cannot self-link a curator
+      // Curator is admin-provisioned only, users cannot self-link a curator
       // account from settings. Only the consumer-facing roles are linkable.
       const base = (['client', 'tailor', 'seller'] as UserRole[]).filter((r) => !have.has(r));
 
@@ -171,7 +171,7 @@ export const useAuthStore = defineStore(
     function canAccess(requiredRole?: UserRole): boolean {
       if (!isAuthenticated.value) return false;
       if (!requiredRole) return true;
-      // Curator access is the User-level capability (curation_code), not a role —
+      // Curator access is the User-level capability (curation_code), not a role -
       // a curator acts as a client/tailor profile but may reach /curator.
       if (requiredRole === 'curator') return isCuratorUser.value;
 
@@ -253,14 +253,30 @@ export const useAuthStore = defineStore(
 
       // Switching is now client-side (Phase 15A): set the active profile id so the
       // `X-Itta-Profile` header rides the refetch, then re-pull the session as that
-      // profile. No server-side role mutation — different devices stay independent.
+      // profile. No server-side role mutation, different devices stay independent.
+      const prevProfileId = activeProfileId.value;
+      const prevRole = activeRole.value;
       activeProfileId.value = accountId;
       activeRole.value = target.role;
 
-      // Cached GET responses belong to the PREVIOUS profile — drop them so
-      // the new profile's surfaces refetch instead of reading stale data.
-      await invalidateCache();
-      setSession(await currentSession());
+      try {
+        // The backend validates the requested profile against the account's
+        // SERVER-SIDE active role (/auth/me 409s "Profile does not match
+        // account role" otherwise), so the switch must be committed
+        // server-side first. The old purely-client-side header approach was
+        // the intermittent 409 the user hit. Then drop the previous
+        // profile's cached responses and re-pull the session as the new
+        // profile.
+        await profilesApi.switch(target.role);
+        await invalidateCache();
+        setSession(await currentSession());
+      } catch (err) {
+        // Roll the optimistic flip back, a half-switched UI (new role,
+        // old session data) is worse than a switch that visibly failed.
+        activeProfileId.value = prevProfileId;
+        activeRole.value = prevRole;
+        throw err;
+      }
     }
 
     async function linkAccount(

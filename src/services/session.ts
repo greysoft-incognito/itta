@@ -1,4 +1,4 @@
-// Session assembly — turns the API's auth + profiles responses into the
+// Session assembly, turns the API's auth + profiles responses into the
 // frontend's `User -> profiles` shape. The auth store is a pure container; the
 // auth pages call these (after their Alova form hooks resolve) and feed the store.
 
@@ -156,6 +156,12 @@ export async function currentSession(): Promise<Session> {
   await invalidateCache([authApi.me(), profilesApi.list(), profilesApi.managedList()]);
   const me = (await authApi.me()).data;
   const list = await profilesApi.list();
+  // Guard the envelope shape: a malformed /me/profiles response would
+  // otherwise surface as a bare TypeError ("reading 'map'") that the
+  // error layer can only call "something went wrong". Say what happened.
+  if (!me || !Array.isArray(list?.data)) {
+    throw new Error('Could not load your account profiles, please try again.');
+  }
   const managed = list.isCurator ? (await profilesApi.managedList()).data : [];
   const user = buildUser(me, list, managed);
   return {

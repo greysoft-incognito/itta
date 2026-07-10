@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Tailor profile — "the studio front desk": identity, reputation numbers,
+// Tailor profile, "the studio front desk": identity, reputation numbers,
 // money, and the four working queues. Editable profile fields + sign-out
 // live in /settings/profile and /settings.
 defineOptions({ name: 'TailorProfileEditorPage' });
@@ -34,7 +34,7 @@ const game = useGamificationStore();
 const me = computed(() => auth.user as Tailor | null);
 
 // The tailor's own designs, fetched server-side. The backend's `providerId`
-// filter maps to the owning USER id, so use the auth user's id — NOT the profile
+// filter maps to the owning USER id, so use the auth user's id, NOT the profile
 // id on `auth.user`/`me`.
 const { data: res } = useRequest(
   () => designsApi.list({ providerId: auth.authUser?.id, perPage: 50 }),
@@ -67,7 +67,9 @@ const reliability = computed(() => {
   return { score, ...reliabilityLabel(score) };
 });
 const effRating = computed(() => {
-  if (!me.value) return 0;
+  // Mid account-switch `me` can briefly hold the OTHER profile's shape
+  // (no rating field), guard or .toFixed() crashes the render.
+  if (!me.value || typeof me.value.rating !== 'number') return 0;
   const score = me.value.reliabilityScore;
   return score == null ? me.value.rating : effectiveRating(me.value.rating, score);
 });
@@ -86,7 +88,7 @@ const TONE_CHIP: Record<string, string> = {
   navy: 'tui-chip-neutral',
 };
 
-// Earnings — read from tailorPayoutsApi.balance() so the panel, the home
+// Earnings, read from tailorPayoutsApi.balance() so the panel, the home
 // Obsidian card and the payouts page all show the same numbers.
 const earningsAvailable = computed(() => balance.value?.available ?? 0);
 const earningsClearing = computed(() => balance.value?.pendingClearance ?? 0);
@@ -117,7 +119,7 @@ const visibilityAdvice = computed(() => {
   return 'Stay active, recent completed jobs boost reach.';
 });
 
-// The four working queues — one indigo icon system, no candy colors.
+// The four working queues, one indigo icon system, no candy colors.
 const QUEUES = computed<
   { label: string; value: string; sub?: string; to: string; icon: TIconName }[]
 >(() => [
@@ -147,7 +149,7 @@ const QUEUES = computed<
 
 <template>
   <template v-if="me">
-    <!-- ═══ Studio hero — identity + trust numbers ═══ -->
+    <!-- ═══ Studio hero, identity + trust numbers ═══ -->
     <section class="relative overflow-hidden bg-white">
       <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div
@@ -225,7 +227,7 @@ const QUEUES = computed<
       </div>
     </section>
 
-    <!-- ═══ Money — one card: stat grid + payouts action row ═══ -->
+    <!-- ═══ Money, one card: stat grid + payouts action row ═══ -->
     <section class="px-5">
       <div class="tui-card !p-0 overflow-hidden">
         <div class="grid grid-cols-3 divide-x divide-tui-line">
@@ -265,7 +267,7 @@ const QUEUES = computed<
       </div>
     </section>
 
-    <!-- ═══ The four queues — 2×2 quadrant ═══ -->
+    <!-- ═══ The four queues, 2×2 quadrant ═══ -->
     <section class="px-5 mt-6">
       <div class="tui-card !p-0 overflow-hidden grid grid-cols-2">
         <RouterLink
