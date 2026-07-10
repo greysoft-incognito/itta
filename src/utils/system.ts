@@ -37,6 +37,10 @@ export const env = <X = string, Y = undefined>(
     return getApiUrl(defaultValue as never) as never;
   }
 
+  if (env.includes('APP_ENV') && import.meta.env.PROD) {
+    return 'production' as never;
+  }
+
   let val: string | number | boolean | undefined | null = import.meta.env[env] ?? '';
 
   if ([true, 'true', 'on', false, 'false', 'off'].includes(val as never)) {

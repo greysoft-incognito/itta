@@ -45,7 +45,6 @@ export interface PageParams {
 }
 
 const baseURL = env('VITE_API_URL', 'http://localhost:3000/');
-console.log(baseURL);
 
 let unauthorizedHandler: (() => void) | null = () => {
   clearToken();

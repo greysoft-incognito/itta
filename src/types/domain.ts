@@ -30,6 +30,36 @@ export interface PersonIdentity {
   state?: string;
 }
 
+/** A KYC verification step, driven by the provider (Arkyc). identity → Tier 1, address → Tier 2. */
+export type KycVerificationStep = 'identity' | 'address';
+
+/** Provider session lifecycle status. */
+export type KycSessionStatus =
+  | 'not_started'
+  | 'in_progress'
+  | 'in_review'
+  | 'approved'
+  | 'declined'
+  | 'abandoned'
+  | 'expired'
+  | 'failed';
+
+/** One provider verification session (the widget opens with `sessionToken`). */
+export interface KycStepSession {
+  id: string;
+  step: KycVerificationStep;
+  provider: string;
+  status: KycSessionStatus;
+  sessionId: string;
+  sessionToken: string | null;
+  verificationUrl: string | null;
+  canRetry: boolean;
+  reason?: string | null;
+  submittedAt?: string | null;
+  decidedAt?: string | null;
+  createdAt: string;
+}
+
 /** KYC progress for a single account. Tier 2 needs Tier 1 first. */
 export interface AccountKyc {
   tier: KycTier;
@@ -40,6 +70,12 @@ export interface AccountKyc {
   /** Tier 2 fields, populated when upgrading past Basic. */
   bvn?: string; // Tailor payout requirement
   businessAddress?: string; // Tailor-only
+  /** Active KYC provider (e.g. `arkyc`, `local`), from GET /me/kyc. */
+  provider?: string;
+  /** Hosted widget origin for the active provider. */
+  widgetUrl?: string;
+  /** Latest provider session per step, when present. */
+  steps?: Partial<Record<KycVerificationStep, KycStepSession | null>>;
 }
 
 /**

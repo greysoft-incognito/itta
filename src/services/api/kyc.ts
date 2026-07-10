@@ -1,29 +1,11 @@
-// KYC service. Real implementation calls the itta-api KycController, which stands
-// in for a provider (Smile ID/Dojah/VerifyMe). The backend owns identity state,
-// the accept/reject triggers, and the resulting tier, the client just submits.
+// KYC service. The backend is provider-driven (Arkyc, via the KycProvider
+// abstraction): we open a verification session per step, run the Arkyc widget
+// client-side with the returned client token, then reconcile the session (a
+// webhook also settles it server-side). `identity` grants Tier 1, `address` Tier 2.
 
 import { alova } from '@/services/alova';
 import type { ApiResponse } from '@/services/alova';
-import type { AccountKyc, KycTier } from '@/types/domain';
-
-export interface Tier1Payload {
-  legalName: string;
-  dateOfBirth: string; // ISO date
-  nin: string;
-  phone: string;
-  selfieUrl: string; // hosted URL (the stored selfie)
-  selfieMediaId?: string; // uploaded-media id, attached server-side (when newly picked)
-}
-
-export interface Tier2Payload {
-  bvn: string;
-  /** Tailor only, business address. Falls back to identity.addressLine1 for Clients. */
-  businessAddress?: string;
-  /** Optional, populates identity if not already set. */
-  addressLine1?: string;
-  city?: string;
-  state?: string;
-}
+import type { AccountKyc, KycStepSession, KycTier, KycVerificationStep } from '@/types/domain';
 
 /** Validates a Nigerian NIN: exactly 11 digits. */
 export function isValidNin(nin: string): boolean {
@@ -53,28 +35,37 @@ export function isTierMet(kyc: AccountKyc | null | undefined, required: KycTier)
   return kyc.tier >= required;
 }
 
+/** The verification step that grants a given tier. */
+export function stepForTier(tier: 1 | 2): KycVerificationStep {
+  return tier === 1 ? 'identity' : 'address';
+}
+
 export const kycApi = {
-  /**
-   * Submit Tier 1 (Basic). The backend validates NIN/phone, runs the provider
-   * check, and returns the resulting Account KYC (verified or rejected).
-   */
-  submitTier1: (payload: Tier1Payload) =>
-    alova.Post<AccountKyc, ApiResponse<AccountKyc>>('/me/kyc/tier-1', payload, {
-      transform: (res) => res.data,
-    }),
-
-  /**
-   * Submit Tier 2 (Pro). Requires Tier 1 to be verified first (enforced by the
-   * backend). Returns the resulting Account KYC.
-   */
-  submitTier2: (payload: Tier2Payload) =>
-    alova.Post<AccountKyc, ApiResponse<AccountKyc>>('/me/kyc/tier-2', payload, {
-      transform: (res) => res.data,
-    }),
-
-  /** Read current active-profile KYC. */
+  /** Read current active-profile KYC (tier/status + per-step session state). */
   status: () =>
     alova.Get<AccountKyc, ApiResponse<AccountKyc>>('/me/kyc', {
       transform: (res) => res.data,
     }),
+
+  /**
+   * Open (or reuse) a verification session for a step. Returns the session with a
+   * one-time `sessionToken` the Arkyc widget opens with.
+   */
+  createSession: (step: KycVerificationStep) =>
+    alova.Post<KycStepSession, ApiResponse<KycStepSession>>(
+      '/me/kyc/sessions',
+      { step },
+      { transform: (res) => res.data },
+    ),
+
+  /**
+   * Reconcile a session's decision after the widget completes (the provider webhook
+   * also settles it server-side; this makes the result immediate for the user).
+   */
+  reconcileSession: (sessionId: string) =>
+    alova.Put<KycStepSession, ApiResponse<KycStepSession>>(
+      `/me/kyc/sessions/${sessionId}`,
+      undefined,
+      { transform: (res) => res.data },
+    ),
 };

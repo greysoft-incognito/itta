@@ -142,7 +142,7 @@ async function loginAsDemo(account: {
       />
 
       <!-- Form -->
-      <form class="grid gap-4 px-5 pb-6" @submit.prevent="send">
+      <form class="grid gap-4 px-5 py-6" @submit.prevent="send">
         <div>
           <AppInput
             v-model="form.email"
