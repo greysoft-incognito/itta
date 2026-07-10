@@ -149,7 +149,7 @@ function statusTone(s: string): string {
               @click="openItem(i.id)"
             >
               <td class="px-4 py-2.5 font-semibold text-ink-1">{{ i.name }}</td>
-              <td class="px-4 py-2.5 text-ink-2 truncate">{{ i.sellerName || '—' }}</td>
+              <td class="px-4 py-2.5 text-ink-2 truncate">{{ i.sellerName || '-' }}</td>
               <td class="px-4 py-2.5 text-ink-3">{{ i.category }}</td>
               <td class="px-4 py-2.5 text-ink-2">{{ formatNaira(i.pricePerDay) }}</td>
               <td class="px-4 py-2.5">

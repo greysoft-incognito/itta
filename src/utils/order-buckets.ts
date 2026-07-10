@@ -1,6 +1,6 @@
 // Lifecycle buckets shared by the orders hub (?status= filter) and the
 // profile "My orders" strip (count badges). The strip's badges promise a
-// count and the hub's filter delivers the rows — both sides MUST use these
+// count and the hub's filter delivers the rows, both sides MUST use these
 // mappers so they agree. A row falls into exactly one bucket.
 
 import type { Order, MarketplaceOrder, Rental } from '@/types/domain';

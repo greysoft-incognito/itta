@@ -21,7 +21,7 @@ import { buildDemoVisuals, parseDemoCount, stripDemoTags } from '@/utils/demo-vi
 import type { Bid, PostVisual } from '@/types/domain';
 
 function resolveDest(v: PostVisual): string {
-  // Tagged-style tap-throughs — same routing the client detail page uses.
+  // Tagged-style tap-throughs, same routing the client detail page uses.
   if (v.kind === 'fabric' && v.fashionId) return `/marketplace?tag=${v.fashionId}`;
   if (v.kind === 'design' && v.fashionId) return `/search?q=${v.fashionId}`;
   return '#';
@@ -34,7 +34,7 @@ const { track } = useGamificationTracker();
 
 const postId = route.params.id as string;
 
-// Detail: starts null, throws on 404 — `error` keeps post null so the
+// Detail: starts null, throws on 404, `error` keeps post null so the
 // template's "Post not found" v-else branch renders.
 const {
   data: post,
@@ -72,7 +72,7 @@ const { loading: submitting, send: doPlaceBid } = useRequest(
 const myBid = computed(() => bids.value.find((b) => b.providerId === me.value?.id));
 const otherBids = computed(() => bids.value.filter((b) => b.providerId !== me.value?.id));
 
-// Server visuals ∪ demo placeholders from the post's `__demo:N` tag — same
+// Server visuals ∪ demo placeholders from the post's `__demo:N` tag, same
 // merge the client detail page does, so both roles see identical media.
 const visuals = computed(() => [
   ...(post.value?.visuals ?? []),
@@ -103,7 +103,7 @@ const budgetLabel = computed(() => {
     : formatBudgetRange(post.value.budget.amount, undefined);
 });
 
-// Requirement chips from the client's bid gates — informational, neutral.
+// Requirement chips from the client's bid gates, informational, neutral.
 const gateChips = computed<string[]>(() => {
   const g = post.value?.bidGates;
   if (!g) return [];
@@ -162,7 +162,7 @@ void auth; // intentional, keeps store loaded for future user-context use
 </script>
 
 <template>
-  <!-- ═══ Loading — geometry-matched skeleton ═══ -->
+  <!-- ═══ Loading, geometry-matched skeleton ═══ -->
   <template v-if="loading">
     <TailorTopBar title="" to="/tailor/sew-posts" />
     <div class="tui-skeleton aspect-[4/5] w-full !rounded-none" />
@@ -199,7 +199,7 @@ void auth; // intentional, keeps store loaded for future user-context use
       </template>
     </TailorTopBar>
 
-    <!-- ═══ Visuals — full-bleed 4:5 snap carousel, tui letterbox ═══ -->
+    <!-- ═══ Visuals, full-bleed 4:5 snap carousel, tui letterbox ═══ -->
     <section v-if="visuals.length" class="bg-tui-panel">
       <div class="relative aspect-[4/5] overflow-hidden">
         <div
@@ -273,7 +273,7 @@ void auth; // intentional, keeps store loaded for future user-context use
       </div>
     </section>
 
-    <!-- ═══ The terms — budget + timeline panel, meta caption ═══ -->
+    <!-- ═══ The terms, budget + timeline panel, meta caption ═══ -->
     <section class="px-5 mt-6">
       <div class="tui-panel-card grid grid-cols-2 divide-x divide-tui-line !p-0">
         <div class="p-4">
@@ -283,7 +283,7 @@ void auth; // intentional, keeps store loaded for future user-context use
         <div class="p-4">
           <div class="tui-eyebrow">Timeline</div>
           <div class="tui-h2 tabular-nums mt-1">
-            {{ post.desiredDeliveryDays ? `${post.desiredDeliveryDays} days` : '—' }}
+            {{ post.desiredDeliveryDays ? `${post.desiredDeliveryDays} days` : '-' }}
           </div>
         </div>
       </div>
@@ -400,7 +400,7 @@ void auth; // intentional, keeps store loaded for future user-context use
     <TailorSheet
       v-model="showBidSheet"
       title="Place your bid"
-      sub="Be specific — clients compare bids side-by-side"
+      sub="Be specific, clients compare bids side-by-side"
     >
       <div class="grid grid-cols-2 gap-3">
         <label class="block">

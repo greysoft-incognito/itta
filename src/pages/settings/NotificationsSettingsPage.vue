@@ -8,7 +8,7 @@ import { useUiStore } from '@/stores/ui';
 const ui = useUiStore();
 const loaded = ref(false);
 
-// Categories/channels are the backend's canonical keys — anything else is
+// Categories/channels are the backend's canonical keys, anything else is
 // sanitized away on save, so the labels here map onto those exact keys.
 const categories = [
   { key: 'milestone', label: 'Order milestones', sub: 'Fittings, progress, delivery' },

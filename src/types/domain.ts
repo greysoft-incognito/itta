@@ -43,7 +43,7 @@ export interface AccountKyc {
 }
 
 /**
- * A role profile owned by a User — the runtime owner when it is the active role.
+ * A role profile owned by a User, the runtime owner when it is the active role.
  * A User holds at most one Client and one Tailor profile. KYC and identity are
  * per-profile (the backend owns KYC on the profile, not the auth user).
  */
@@ -78,7 +78,7 @@ export interface User {
 /** Fashion ID: ITT-{TYPE}-{SUFFIX}. e.g. ITT-D-4829, ITT-F-2281, ITT-R-1A2B.
  *  Suffixes are short alphanumerics (server-minted; 2–8 chars observed). */
 // Design, Fabric, Catalog, Post, User/profile, Ready-made product, Accessory,
-// Order (sew job). NOTE: 'R' is doubly used today — ready-made products AND
+// Order (sew job). NOTE: 'R' is doubly used today, ready-made products AND
 // rental bookings both mint ITT-R-… ids; flagged to the backend in
 // BACKEND_TODO §8.t to disambiguate.
 export type FashionIdType = 'D' | 'F' | 'C' | 'P' | 'U' | 'R' | 'A' | 'O';
@@ -166,7 +166,7 @@ export interface Seller extends UserProfile {
 }
 
 /**
- * Curator: internal-team role. Feeds designs into the discovery library —
+ * Curator: internal-team role. Feeds designs into the discovery library -
  * uploads photos, names them, tags category + sub-category, attributes to a
  * fashion designer (existing or new). Curators don't transact; their work
  * shows up on the public design feed once approved. First-class role so a
@@ -212,7 +212,7 @@ export interface CuratorSubmission {
 
 /**
  * A fashion designer / brand the curator can attribute submissions to. This
- * is intentionally distinct from `Tailor` (Itta tailors) — designers here
+ * is intentionally distinct from `Tailor` (Itta tailors), designers here
  * are external attribution metadata, not platform users.
  */
 export interface FashionDesigner {
@@ -236,7 +236,7 @@ export interface Catalog {
   id: string;
   fashionId: FashionId;
   providerId: string;
-  /** Owning tailor's handle (detail endpoints) — links to /tailors/@:username. */
+  /** Owning tailor's handle (detail endpoints), links to /tailors/@:username. */
   tailorUsername?: string;
   name: string;
   /** Long-form blurb shown on the catalog detail page. */
@@ -244,12 +244,12 @@ export interface Catalog {
   visibility: CatalogVisibility;
   designCount: number;
   /** Owner-dashboard engagement stats. The backend doesn't expose these yet
-   *  (BACKEND_TODO: listing engagement counts) — optional so the UI renders
+   *  (BACKEND_TODO: listing engagement counts), optional so the UI renders
    *  0 until the API hydrates them. */
   viewCount?: number;
   bookmarkCount?: number;
   previewSwatches: string[]; // gradient css strings or image urls
-  /** The same images as { id, url } refs (detail endpoints) — used by the edit screen. */
+  /** The same images as { id, url } refs (detail endpoints), used by the edit screen. */
   previewMedia?: MediaRef[];
   /** Server-set: a premium catalog the viewer can't access; `designs` omitted. */
   locked?: boolean;
@@ -269,7 +269,7 @@ export interface Design {
   fashionId: FashionId;
   catalogId: string;
   providerId: string;
-  /** Owning tailor's handle (detail endpoints) — links to /tailors/@:username. */
+  /** Owning tailor's handle (detail endpoints), links to /tailors/@:username. */
   tailorUsername?: string;
   providerName: string;
   title: string;
@@ -280,7 +280,7 @@ export interface Design {
   reviewCount?: number;
   soldCount?: number;
   /** Owner-dashboard engagement stats. The backend doesn't expose these yet
-   *  (BACKEND_TODO: listing engagement counts) — optional so the UI renders
+   *  (BACKEND_TODO: listing engagement counts), optional so the UI renders
    *  0 until the API hydrates them. */
   viewCount?: number;
   bookmarkCount?: number;
@@ -288,7 +288,7 @@ export interface Design {
   imageUrl?: string; // explicit uploaded image, overrides the auto picsum image
   /** Multiple images for the product carousel (newer field; falls back to imageUrl). */
   images?: string[];
-  /** The gallery as { id, url } refs (detail endpoints) — used by the edit screen. */
+  /** The gallery as { id, url } refs (detail endpoints), used by the edit screen. */
   imageMedia?: MediaRef[];
   /** Selectable variants, typically colour for designs. */
   variants?: ProductVariant[];
@@ -316,7 +316,7 @@ export interface Fabric {
   soldCount?: number;
   imageUrl?: string;
   images?: string[];
-  /** Marketplace listing id — a fabric is viewed via /marketplace/:listingId. */
+  /** Marketplace listing id, a fabric is viewed via /marketplace/:listingId. */
   listingId?: string;
   /** Colourway variants, same fabric in different palettes. */
   colorVariants?: ProductVariant[];
@@ -349,7 +349,7 @@ export interface MarketProduct {
   /**
    * Seller-controlled visibility flag for the public-facing social-proof
    * row on the product card (sold count + rating displayed together).
-   * The two are tied — one switch, both follow. Defaults to `true` on the
+   * The two are tied, one switch, both follow. Defaults to `true` on the
    * backend; an undefined value here is treated as visible.
    */
   showSocialProof?: boolean;
@@ -370,13 +370,13 @@ export type MarketplaceOrderStatus =
 
 // ─── Rentals ─────────────────────────────────────────────────────────────────
 //
-// Itta supports renting any fashion item the seller can lend out — dresses,
+// Itta supports renting any fashion item the seller can lend out, dresses,
 // suits, traditional wear, jewellery, shoes, bags, accessories. A rental is
 // a fixed window (start / end date) with a per-day fee + refundable deposit.
 // Items live on their owner (a seller/tailor), checkout reserves the window,
 // then the renter collects/returns. Deposit clears back on a clean return;
 // the seller can open a damage claim against it on damaged return (renter
-// accepts or disputes — disputes escalate via `/disputes`).
+// accepts or disputes, disputes escalate via `/disputes`).
 
 export type RentalCategory =
   | 'dress'
@@ -524,7 +524,7 @@ export interface MarketplaceOrderLine {
   lineTotal: number;
 }
 
-/** A buyer's purchase from one seller — distinct from the sew-job `Order`. */
+/** A buyer's purchase from one seller, distinct from the sew-job `Order`. */
 export interface MarketplaceOrder {
   id: string;
   buyerId: string;
@@ -604,7 +604,7 @@ export interface PostVisual {
   swatch: string;
   label?: string;
   fashionId?: FashionId;
-  /** Locally-stubbed demo placeholder — renders via DemoVisualPlaceholder
+  /** Locally-stubbed demo placeholder, renders via DemoVisualPlaceholder
    *  instead of an <img>. Dropped once real uploads land. */
   isDemo?: boolean;
 }
@@ -617,7 +617,7 @@ export interface SewPost {
   /**
    * Poster's avatar URL at post-creation time (denormalized server-side).
    * Without it the post would render with a generated initials avatar
-   * that mismatches the user's actual profile picture — the bug the
+   * that mismatches the user's actual profile picture, the bug the
    * 2026-06-24 fix corrected. Server is responsible for populating this
    * when serving posts.
    */
@@ -735,7 +735,7 @@ export interface Order {
   providerId: string;
   providerName: string;
   tailorAvatarInitials: string;
-  /** Tailor's avatar URL (server-hydrated); null when unset — fall back to initials. */
+  /** Tailor's avatar URL (server-hydrated); null when unset, fall back to initials. */
   tailorAvatar?: string | null;
   title: string;
   price: number;
@@ -837,7 +837,7 @@ export interface MeasurementProfile {
    * signal follows the account across devices. Present on zones the
    * scan pre-filled that the user hasn't confirmed/updated yet;
    * cleared server-side when a zone is written or confirmed.
-   * Optional until the backend ships it (see BACKEND_TODO §8.n) —
+   * Optional until the backend ships it (see BACKEND_TODO §8.n) -
    * the store falls back to a device-local copy meanwhile.
    */
   estimatedZones?: Partial<Record<MeasurementZone, 'high' | 'low'>>;

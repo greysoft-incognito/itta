@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Client's own sew posts as "My requests" — surfaces what they've put up for
+// Client's own sew posts as "My requests", surfaces what they've put up for
 // tailors to bid on, split by Active (still accepting bids) vs Completed
 // (closed via `PATCH /sew-posts/:id/close`). Read-only feed; tap a row to
 // open the post detail where owner-actions (close, delete) live.

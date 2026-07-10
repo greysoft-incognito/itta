@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Flat profile row — no card border, no shadow. Sits in a list with
+// Flat profile row, no card border, no shadow. Sits in a list with
 // hairline dividers separating siblings. The whole row is the tap
 // target; "Set as default" lives as a small inline action that stops
 // propagation.
@@ -16,7 +16,7 @@ const props = defineProps<Props>();
 defineEmits<{
   open: [id: string];
   makeDefault: [id: string];
-  /** Kebab tap — parent opens the quick-actions sheet (rename, delete…). */
+  /** Kebab tap, parent opens the quick-actions sheet (rename, delete…). */
   actions: [id: string];
 }>();
 
@@ -26,7 +26,7 @@ const total = ZONES.length;
 </script>
 
 <template>
-  <!-- No border of its own — the parent list applies `divide-y` so the
+  <!-- No border of its own, the parent list applies `divide-y` so the
        hairline sits BETWEEN profiles only, never after the last one. -->
   <article
     class="px-5 py-4 cursor-pointer hover:bg-cui-panel transition-colors"
@@ -51,7 +51,7 @@ const total = ZONES.length;
         >
           Set as default
         </button>
-        <!-- Quick actions (rename, delete…) — kebab keeps the row itself
+        <!-- Quick actions (rename, delete…), kebab keeps the row itself
              as the open-profile tap target. -->
         <button
           type="button"

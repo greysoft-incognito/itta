@@ -1,4 +1,4 @@
-// Fashion ID resolver — maps an `ITT-{TYPE}-{SUFFIX}` id to its resource.
+// Fashion ID resolver, maps an `ITT-{TYPE}-{SUFFIX}` id to its resource.
 // Wired to itta-api (FashionIdController) via Alova.
 
 import { alova } from '@/services/alova';
@@ -40,7 +40,7 @@ function toResolvedStyle(r: FashionIdResolution): ResolvedStyle | null {
 }
 
 export const fashionIdApi = {
-  // GET /fashion-id/:fashionId — full resolution (404 if unknown).
+  // GET /fashion-id/:fashionId, full resolution (404 if unknown).
   resolve: (fashionId: string) =>
     alova.Get<FashionIdResolution, ApiResponse<FashionIdResolution>>(`/fashion-id/${fashionId}`, {
       transform: (res) => res.data,
@@ -57,8 +57,8 @@ export const fashionIdApi = {
 /**
  * Resolve a PUBLIC Fashion ID to the in-app route that shows the
  * resource. Returns null when the id doesn't resolve (unknown / not
- * permitted) or resolves to a kind without a page. Private kinds —
- * orders (ITT-O-…) and rental BOOKINGS — are not served by the public
+ * permitted) or resolves to a kind without a page. Private kinds -
+ * orders (ITT-O-…) and rental BOOKINGS, are not served by the public
  * resolver; use resolveFashionIdTarget below, which tries the user's
  * own lists first. Field extraction is defensive: the resolver's
  * resource shapes vary by kind and BACKEND_TODO §8.t is still
@@ -101,7 +101,7 @@ export async function resolveFashionIdRoute(fashionId: string): Promise<string |
  * orders (ITT-O-…) and rental bookings match against the user's lists;
  * 'R' falls through to the public resolver (ready-made products share
  * the letter); posts go via list search until resolver coverage lands
- * (§8.t). Every lookup fails soft to null — ID navigation must never
+ * (§8.t). Every lookup fails soft to null, ID navigation must never
  * dead-end on a raw error. Shared by SearchPage and /id/:fashionId.
  */
 export async function resolveFashionIdTarget(input: string): Promise<string | null> {
@@ -118,7 +118,7 @@ export async function resolveFashionIdTarget(input: string): Promise<string | nu
     const mine = await rentalsApi.mine().catch(() => null);
     const hit = mine?.find((r) => r.fashionId === id);
     if (hit) return `/client/rentals/${hit.id}`;
-    // fall through — ITT-R-… may be a ready-made product
+    // fall through, ITT-R-… may be a ready-made product
   }
   if (type === 'P') {
     const res = await sewPostsApi.list({ search: id, perPage: 50 }).catch(() => null);

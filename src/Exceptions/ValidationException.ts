@@ -29,7 +29,7 @@ export class ValidationException extends RequestException {
 
   /**
    * Discriminator guard. Narrows a thrown error (e.g. alova's exposed
-   * `error: RequestException | undefined`) to a ValidationException — the
+   * `error: RequestException | undefined`) to a ValidationException, the
    * 422 case that carries field errors.
    *
    * @param error

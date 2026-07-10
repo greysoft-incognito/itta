@@ -45,7 +45,7 @@ const {
   immediate: true,
 });
 
-// DEMO-ONLY: the demo account's stub purchase has no backend record —
+// DEMO-ONLY: the demo account's stub purchase has no backend record -
 // seed it (and clear the fetch error) when its id fails to resolve.
 const auth = useAuthStore();
 const isDemoStub = computed(
@@ -62,7 +62,7 @@ watch(
   { immediate: true },
 );
 
-// Fulfilment changes happen server-side while the user watches — keep
+// Fulfilment changes happen server-side while the user watches, keep
 // the page honest: refresh on re-entry/tab focus, and poll gently while
 // the order is still moving (anything before delivered/refunded). The
 // demo stub has nothing to fetch; transient refresh failures are
@@ -99,7 +99,7 @@ function payNow(): void {
 }
 
 // Phase → step projection (Payment → Fulfilment → Shipping → Delivered,
-// plus Refund when one exists) — replaces the old flat 3-dot list.
+// plus Refund when one exists), replaces the old flat 3-dot list.
 const phases = computed(() => (order.value ? purchasePhases(order.value) : []));
 </script>
 
@@ -158,7 +158,7 @@ const phases = computed(() => (order.value ? purchasePhases(order.value) : []));
         </div>
       </div>
 
-      <!-- Order progress — phase timeline with expandable sub-steps;
+      <!-- Order progress, phase timeline with expandable sub-steps;
            the live phase opens automatically. -->
       <div class="bg-white border border-cui-line rounded-card overflow-hidden">
         <div class="px-5 pt-3.5 pb-1 text-xs font-medium text-cui-mute uppercase tracking-wide">

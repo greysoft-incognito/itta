@@ -19,7 +19,7 @@ export interface TwoFactorSetup {
  * verification, and deletion is scheduled with a grace window server-side.
  */
 export const accountApi = {
-  // PUT /me/password — change password after confirming the current one.
+  // PUT /me/password, change password after confirming the current one.
   changePassword: (currentPassword: string, password: string) =>
     alova.Put<unknown, ApiResponse<unknown>>(
       '/me/password',
@@ -27,7 +27,7 @@ export const accountApi = {
       { transform: (r) => r.data },
     ),
 
-  // PUT /me/email — change email (marks it unverified, sends a code).
+  // PUT /me/email, change email (marks it unverified, sends a code).
   changeEmail: (email: string, currentPassword: string) =>
     alova.Put<unknown, ApiResponse<unknown>>(
       '/me/email',
@@ -35,7 +35,7 @@ export const accountApi = {
       { transform: (r) => r.data },
     ),
 
-  // POST /me/deletion — schedule account deletion (30-day grace), password-confirmed.
+  // POST /me/deletion, schedule account deletion (30-day grace), password-confirmed.
   requestDeletion: (currentPassword: string) =>
     alova.Post<unknown, ApiResponse<unknown>>(
       '/me/deletion',

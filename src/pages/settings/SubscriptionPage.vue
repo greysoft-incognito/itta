@@ -69,7 +69,7 @@ function subscribe(): void {
         auth.setSubscriber(true);
         ui.toast('Subscription active', 'success');
       } else {
-        ui.toast('Payment is processing — your subscription will activate shortly', 'info');
+        ui.toast('Payment is processing, your subscription will activate shortly', 'info');
       }
       await reloadSubs();
     },

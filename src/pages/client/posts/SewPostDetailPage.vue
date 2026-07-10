@@ -58,7 +58,7 @@ const { data: bids, send: reloadBids } = useRequest(
   { immediate: true, initialData: [] as Bid[] },
 );
 
-// Bids arrive from tailors while the client stares at this page — without
+// Bids arrive from tailors while the client stares at this page, without
 // websockets the page has to refresh itself. Activation/focus refresh for
 // everyone (KeepAlive re-entry showed stale bids forever); a gentle poll
 // only for the owner actively watching their own request.
@@ -197,7 +197,7 @@ const {
 } = useRequest((id: string) => sewPostsApi.reopen(id), { immediate: false });
 
 onReopenSuccess(() => {
-  ui.toast('Request reopened — tailors can bid again.', 'success');
+  ui.toast('Request reopened, tailors can bid again.', 'success');
   void reloadPost();
   void reloadBids();
 });
@@ -396,7 +396,7 @@ function onActionTriggered(action: SewPostAction) {
 
     <!-- Carousel: the brief. Native scroll-snap. Container holds a
          consistent 4:5 portrait frame (fashion default) but images
-         render with `object-contain` so nothing is cropped — the
+         render with `object-contain` so nothing is cropped, the
          panel background fills any letterbox padding around non-4:5
          shots. Tagged-style cards keep their label gradient +
          Fashion-ID link so taps resolve to the source style. -->
@@ -588,7 +588,7 @@ function onActionTriggered(action: SewPostAction) {
         </li>
       </ul>
 
-      <!-- Bottom delete is gone — destructive actions now live in the
+      <!-- Bottom delete is gone, destructive actions now live in the
            state-aware ellipsis menu in the header. See
            SewPostActionsSheet. -->
     </section>

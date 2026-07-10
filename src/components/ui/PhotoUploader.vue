@@ -18,7 +18,7 @@ interface Props {
   /**
    * Uploads one file and resolves to the stored media `{ id, url }`. Defaults to
    * the generic image-upload endpoint; pass a custom one (e.g. the avatar endpoint)
-   * to route the file elsewhere. Images are ALWAYS uploaded — never data URLs.
+   * to route the file elsewhere. Images are ALWAYS uploaded, never data URLs.
    */
   uploader?: (file: File) => Promise<UploadedImage>;
   /** Known { id, url } for pre-existing images (edit screens) so their ids survive. */
@@ -26,9 +26,9 @@ interface Props {
   /** Media spec to enforce (aspect, min dimensions, output quality). Defaults to 'design'. */
   kind?: MediaKind;
   /**
-   * Visual tone. Both render the shared itta indigo/slate system —
+   * Visual tone. Both render the shared itta indigo/slate system -
    * 'client' (default) uses cui-* tokens, 'tui' the tailor namespace.
-   * Kept as two branches so the upload/crop logic stays single-source —
+   * Kept as two branches so the upload/crop logic stays single-source -
    * same pattern as AppAvatar's tui tone.
    */
   tone?: 'client' | 'tui';
@@ -92,7 +92,7 @@ async function pick(event: Event) {
     cropperFilename.value = file.name;
     cropperOpen.value = true;
   } catch {
-    error.value = 'Could not read that file — please try again.';
+    error.value = 'Could not read that file, please try again.';
   }
 }
 
@@ -105,7 +105,7 @@ async function onCropped(file: File) {
     urlToId.set(media.url, media.id);
     emit('update:modelValue', [...props.modelValue, media.url]);
   } catch {
-    error.value = 'Could not upload that image — please try again.';
+    error.value = 'Could not upload that image, please try again.';
   } finally {
     uploading.value -= 1;
     cropperSource.value = null;

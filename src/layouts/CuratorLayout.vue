@@ -16,7 +16,7 @@ const isRoot = computed(() => items.some((i) => i.to === route.path));
 
 <template>
   <div class="min-h-screen pb-[88px]">
-    <!-- Cache every visited URL — see ClientLayout for rationale. Fade
+    <!-- Cache every visited URL, see ClientLayout for rationale. Fade
          transition only for root-tab navigation. -->
     <RouterView v-slot="{ Component, route }">
       <KeepAlive :max="20">

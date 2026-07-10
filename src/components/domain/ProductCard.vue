@@ -7,7 +7,7 @@
 // Sold count and rating both hide when their field is missing so a sparse
 // product doesn't carry an empty placeholder line. The discount itself is
 // derived deterministically from the product id (~30% of cards) and never
-// renders as a separate badge on the image — the price-side pill is the
+// renders as a separate badge on the image, the price-side pill is the
 // single home for it.
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';

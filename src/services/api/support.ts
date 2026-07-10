@@ -16,16 +16,16 @@ export interface CreateSupportTicketPayload {
 }
 
 export const supportApi = {
-  // POST /me/support — submit a support item. Rate-limited server-side.
+  // POST /me/support, submit a support item. Rate-limited server-side.
   create: (payload: CreateSupportTicketPayload) =>
     alova.Post<SupportTicket, ApiResponse<SupportTicket>>('/me/support', payload, {
       transform: (res) => res.data,
     }),
 
-  // GET /me/support — the user's own tickets, newest first. Paginated.
+  // GET /me/support, the user's own tickets, newest first. Paginated.
   list: (page?: PageParams) => alova.Get<Paginated<SupportTicket>>('/me/support', { params: page }),
 
-  // GET /me/support/:id — one of the user's tickets.
+  // GET /me/support/:id, one of the user's tickets.
   detail: (id: string) =>
     alova.Get<SupportTicket, ApiResponse<SupportTicket>>(`/me/support/${id}`, {
       transform: (res) => res.data,

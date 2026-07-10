@@ -50,7 +50,7 @@ function save() {
 <template>
   <TailorTopBar title="New catalog" to="/tailor/listings" />
 
-  <!-- ═══ Form — DS §3.9 form-page pattern ═══ -->
+  <!-- ═══ Form, DS §3.9 form-page pattern ═══ -->
   <section class="px-5 py-6 space-y-6 pb-8">
     <label class="block">
       <span class="block text-xs leading-4 font-medium text-tui-body mb-2">Catalog name</span>

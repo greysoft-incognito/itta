@@ -24,7 +24,7 @@ const ui = useUiStore();
 const { track } = useGamificationTracker();
 
 // Avatar files upload through the dedicated /me/avatar endpoint (axios/multipart);
-// PhotoUploader calls this and stores the returned media — never a data URL.
+// PhotoUploader calls this and stores the returned media, never a data URL.
 function uploadAvatar(file: File): Promise<{ id: string; url: string }> {
   return Promise.resolve(avatarApi.upload(file));
 }
@@ -49,7 +49,7 @@ const gender = ref<Gender | ''>('');
 const contentGender = ref<ContentGenderPref>('all');
 // Computed toggle on top of contentGender: ON = show everything; OFF = bias
 // to the user's gender. Users whose gender is unset or 'other' have no
-// opposite to filter — for them the toggle is read-only ON.
+// opposite to filter, for them the toggle is read-only ON.
 const showAllGenders = computed({
   get: () => contentGender.value === 'all',
   set: (v: boolean) => {
@@ -234,7 +234,7 @@ const startingPriceHint = computed(() => {
               </template>
               <template v-else-if="showAllGenders">
                 Showing every audience. Toggle off to see
-                {{ gender === 'female' ? "women's" : "men's" }} items only — unisex still shows.
+                {{ gender === 'female' ? "women's" : "men's" }} items only, unisex still shows.
               </template>
               <template v-else>
                 Biased to {{ gender === 'female' ? "women's" : "men's" }} items. Unisex items always

@@ -1,4 +1,4 @@
-// Landing-page presentation fixtures — hero slides, quick browse categories, and
+// Landing-page presentation fixtures, hero slides, quick browse categories, and
 // marketplace sub-category filter options. These are versioned demo/presentation
 // constants, not mutable user or marketplace state. (A remote `GET /content`
 // endpoint exists if these ever need to be server-managed.)
@@ -18,19 +18,19 @@ export interface HeroSlide {
   href: string;
   /**
    * Pre-designed banner image. When set, the slide renders the image edge-to-edge
-   * with NO tag/title/sub/gradient overlay — `tag` / `title` / `sub` / `bg` are
+   * with NO tag/title/sub/gradient overlay, `tag` / `title` / `sub` / `bg` are
    * only used as fallback metadata (e.g. for `aria-label`).
    */
   imageUrl?: string;
 }
 
-// Hero carousel slides — the 6 designed spotlight banners dropped into
+// Hero carousel slides, the 6 designed spotlight banners dropped into
 // `public/banners/`. Each slide carries its own imageUrl so the carousel
 // renders the banner edge-to-edge; the carousel's caption strip below
 // the image reads `tag` + `title` + `sub` from each slide so users see
 // what each spotlight contains *before* they tap.
 //
-// `href` points at the collection landing page (`/c/:slug`) — taps land
+// `href` points at the collection landing page (`/c/:slug`), taps land
 // inside the specific curation behind the banner instead of dumping
 // users on the general marketplace. Slide titles/subs mirror the
 // collection metadata in `src/data/collections-mock.ts` so the home

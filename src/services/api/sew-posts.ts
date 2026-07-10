@@ -39,7 +39,7 @@ export interface UpdateSewPostInput {
 
 export const sewPostsApi = {
   // Public list of open posts, filterable by tag/search/budget/location/clientId.
-  // Paginated — drive with `usePagination`.
+  // Paginated, drive with `usePagination`.
   list: (filters: SewPostFilters & PageParams = {}) =>
     alova.Get<Paginated<SewPost>>('/sew-posts', { params: filters }),
 

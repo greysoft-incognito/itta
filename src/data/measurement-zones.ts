@@ -14,7 +14,7 @@ export interface ZoneMeta {
   short: string;
   sub: string;
   guide: string;
-  // Accepted range in cm — drives input validation.
+  // Accepted range in cm, drives input validation.
   minCm: number;
   maxCm: number;
 }

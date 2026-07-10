@@ -4,7 +4,7 @@ import type { FashionId, FashionIdType } from '@/types/domain';
 // FashionIdController; contract documented in BACKEND_TODO §8.t):
 //   ITT-{TYPE}-{SUFFIX}
 // TYPE ∈ D F C P U R A O (design, fabric, catalog, post, user,
-// ready-made/rental — dual-used today, accessory, order). SUFFIX is a
+// ready-made/rental, dual-used today, accessory, order). SUFFIX is a
 // short server-minted alphanumeric; observed 2–8 chars (4829, 1A2B,
 // DEMO01). Matching is case-insensitive; parse normalises to uppercase.
 const PATTERN = /^ITT-([DFCPUROA])-([A-Z0-9]{2,8})$/;

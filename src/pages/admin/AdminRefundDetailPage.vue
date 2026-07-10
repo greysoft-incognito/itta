@@ -40,11 +40,11 @@ function fmt(iso: string): string {
           </div>
           <div class="flex justify-between gap-3">
             <dt class="text-ink-3">Reason</dt>
-            <dd class="text-right">{{ refund.reason || '—' }}</dd>
+            <dd class="text-right">{{ refund.reason || '-' }}</dd>
           </div>
           <div class="flex justify-between gap-3">
             <dt class="text-ink-3">Provider ref</dt>
-            <dd class="font-mono text-[11px] text-ink-2">{{ refund.providerReference || '—' }}</dd>
+            <dd class="font-mono text-[11px] text-ink-2">{{ refund.providerReference || '-' }}</dd>
           </div>
           <div class="flex justify-between gap-3">
             <dt class="text-ink-3">Order id</dt>

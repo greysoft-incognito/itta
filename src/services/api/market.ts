@@ -1,7 +1,7 @@
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
 import type { MarketProduct, MarketKind, ProductVariant } from '@/types/domain';
-// `subCategories` has no dedicated backend route — the per-kind filter options
+// `subCategories` has no dedicated backend route, the per-kind filter options
 // are versioned presentation fixtures. (The marketplace index also exposes
 // `facets` if these ever need to be server-driven.)
 import { marketSubCategories } from '@/data/landing-content';
@@ -30,7 +30,7 @@ export interface CreateMarketListingPayload {
 export type UpdateMarketListingPayload = Partial<Omit<CreateMarketListingPayload, 'kind'>>;
 
 export const marketApi = {
-  // Paginated — drive with `usePagination`.
+  // Paginated, drive with `usePagination`.
   list: (filters: MarketFilters & PageParams = {}) =>
     alova.Get<Paginated<MarketProduct>>('/marketplace', { params: filters }),
 
@@ -59,7 +59,7 @@ export const marketApi = {
 
   destroy: (id: string) => alova.Delete<void>(`/marketplace/listings/${id}`),
 
-  // TODO(no-route): no backend route — see import note above.
+  // TODO(no-route): no backend route, see import note above.
   subCategories(kind: MarketKind | 'all'): string[] {
     return marketSubCategories(kind);
   },

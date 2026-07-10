@@ -99,7 +99,7 @@ function confirmReject(): void {
             class="hover:bg-warm/40 cursor-pointer"
             @click="open(k.id)"
           >
-            <td class="px-4 py-2.5 font-semibold text-ink-1">{{ k.legalName ?? '—' }}</td>
+            <td class="px-4 py-2.5 font-semibold text-ink-1">{{ k.legalName ?? '-' }}</td>
             <td class="px-4 py-2.5 text-[11px] text-ink-3">{{ k.ownerType }}</td>
             <td class="px-4 py-2.5 text-ink-2">{{ k.tier }}</td>
             <td class="px-4 py-2.5 text-ink-2">{{ k.status }}</td>

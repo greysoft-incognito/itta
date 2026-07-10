@@ -8,7 +8,7 @@ interface StartResult {
 }
 
 /**
- * Drive a Paystack Inline checkout (popup, no redirect — mobile-friendly). The
+ * Drive a Paystack Inline checkout (popup, no redirect, mobile-friendly). The
  * transaction is always initialised server-side; `start` returns its access code
  * + reference, the popup renders it, and `confirm(reference)` is called once the
  * payment succeeds (typically to hit the verify endpoint and refresh state).

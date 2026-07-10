@@ -146,7 +146,7 @@ function memberName(sub: AdminSubscription): string {
               <td class="px-4 py-3 capitalize">{{ sub.status }}</td>
               <td class="px-4 py-3 text-ink-3">
                 {{
-                  sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : '—'
+                  sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString() : '-'
                 }}
               </td>
               <td class="px-4 py-3 text-right">

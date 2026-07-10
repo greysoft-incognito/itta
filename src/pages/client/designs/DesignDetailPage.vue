@@ -54,7 +54,7 @@ const selectedVariant = ref<string | null>(null);
 
 // Reviews + related now come from the API, keyed off the route id so they
 // refresh on param-to-param navigation (the related rail links to siblings).
-// Reviews arrive paginated (`Paginated<Review>`) — unwrap `data`; related is a
+// Reviews arrive paginated (`Paginated<Review>`), unwrap `data`; related is a
 // bare `Design[]`.
 const { data: reviewsRes } = useWatcher(() => productReviewsApi.list('design', id.value), [id], {
   immediate: true,

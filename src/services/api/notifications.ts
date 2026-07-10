@@ -17,7 +17,7 @@ export type NotificationPreferences = Record<string, Record<string, boolean>>;
 export const notificationsApi = {
   /**
    * The user's notifications, newest first. `role` is ignored (server-derived).
-   * Paginated — drive with `usePagination`.
+   * Paginated, drive with `usePagination`.
    */
   list: (_role?: UserRole, page?: PageParams) =>
     alova.Get<Paginated<Notification>>('/notifications', { params: page }),
@@ -43,7 +43,7 @@ export const notificationsApi = {
 
   /**
    * Unread count for a nav badge. `role` is ignored (server-derived).
-   * NOTE: this is now ASYNC — it returns a Method, not a `number`. Callers that
+   * NOTE: this is now ASYNC, it returns a Method, not a `number`. Callers that
    * previously read `unreadCount(role)` synchronously must await/bind it and
    * read `.unread`.
    */
@@ -72,7 +72,7 @@ export const notificationsApi = {
     ),
 
   /**
-   * Notifications are server-driven — there is no client route to create one.
+   * Notifications are server-driven, there is no client route to create one.
    * TODO(no-route): remove callers; the backend emits notifications from domain
    * services. This stub exists only to surface remaining client-side `push()`
    * call sites at build time.

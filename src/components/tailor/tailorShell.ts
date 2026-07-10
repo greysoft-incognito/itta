@@ -26,7 +26,7 @@ export function consumeTabNav(): boolean {
   return v;
 }
 
-// Arriving from these paths never counts as "pushed" — they're entry/exit
+// Arriving from these paths never counts as "pushed", they're entry/exit
 // flows (login redirects, landing), not pages a user expects to pop back to.
 const NEVER_BACK_TO = ['/auth', '/logout', '/onboarding'];
 

@@ -4,7 +4,7 @@ import { RouterLink, useRoute } from 'vue-router';
 import TIcon, { type TIconName } from '@/components/tailor/icons/TIcon.vue';
 import { markTabNav } from '@/components/tailor/tailorShell';
 
-// Tailor-owned bottom nav — the tailor shell runs entirely on the tui
+// Tailor-owned bottom nav, the tailor shell runs entirely on the tui
 // design language (DESIGN_SYSTEM.md §3.4), never the shared itta-* chrome.
 // Tabs are fixed here: the tailor app has exactly these five roots.
 const TABS: { label: string; to: string; icon: TIconName }[] = [
@@ -35,7 +35,7 @@ const activeTo = computed<string | null>(() => {
 });
 
 // Flag tab taps for the layout's parent/pushed classifier. Re-tapping the
-// current tab aborts as a duplicate navigation, so don't mark those — a
+// current tab aborts as a duplicate navigation, so don't mark those, a
 // lingering flag would misclassify the NEXT navigation.
 function onTab(to: string) {
   if (to !== route.path) markTabNav();
@@ -44,7 +44,7 @@ function onTab(to: string) {
 
 <template>
   <!-- Teleport to body so a transformed ancestor (drawer push wrappers)
-       can't become the containing block for this fixed nav — same
+       can't become the containing block for this fixed nav, same
        rationale as the shared BottomNav. -->
   <Teleport to="body">
     <nav class="tui-nav" aria-label="Tailor navigation">

@@ -24,14 +24,14 @@ const route = useRoute();
 
 const id = computed(() => route.params.id as string);
 
-// Detail by route param — re-request when the id changes (param-to-param nav).
+// Detail by route param, re-request when the id changes (param-to-param nav).
 // `detail()` throws RequestException(404) on a miss; the template's v-else
 // branch surfaces "not found" once loading settles and `fabric` is still null.
 const { data: fabric, loading } = useWatcher(() => fabricsApi.detail(id.value), [id], {
   immediate: true,
 });
 
-// Tailor list for the ship-to sheet — independent of the route id.
+// Tailor list for the ship-to sheet, independent of the route id.
 // Now returns Paginated<Tailor>; bounded, so Pattern S (perPage + unwrap).
 const { data: res } = useRequest(() => tailorsApi.list({ perPage: 50 }), {
   immediate: true,

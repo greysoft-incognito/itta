@@ -1,6 +1,6 @@
 import { Money } from '@toneflix/money';
 
-// One money engine for the whole app — currency + symbol + grouping live here, so
+// One money engine for the whole app, currency + symbol + grouping live here, so
 // no view constructs `₦…` by hand. Amounts are whole naira.
 Money.setDefaultCurrency('NGN');
 
@@ -13,7 +13,7 @@ export function formatNaira(amount: number, opts: { compact?: boolean } = {}): s
 /**
  * Split the formatted naira string into its currency prefix and numeric tail
  * so the UI can render them at different sizes (e.g. small "NGN" + large
- * "12,345" on a product card). The split is the first digit — works for both
+ * "12,345" on a product card). The split is the first digit, works for both
  * "NGN12,345" and "₦12,345" outputs from the money lib.
  */
 export function formatNairaParts(

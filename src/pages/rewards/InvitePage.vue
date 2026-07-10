@@ -27,7 +27,7 @@ const myFashionId = computed(() => {
   return buildFashionId('U', digits);
 });
 
-// Bounded "Your invites" summary list (Pattern S) — the full history isn't a
+// Bounded "Your invites" summary list (Pattern S), the full history isn't a
 // primary infinite-scroll surface here, just a recent snapshot beside the stats.
 const { data: listRes } = useRequest(
   () => referralsApi.list(auth.user?.id ?? '', { perPage: 20 }),

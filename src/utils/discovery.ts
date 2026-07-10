@@ -98,7 +98,7 @@ export function discoveryInputFor(f: Tailor): DiscoveryInput {
 
 // Tailor ranking/filtering for discovery now happens server-side
 // (`GET /tailors?filter=top`), so the former `rankTailors`/`filterDiscoverable`
-// client helpers were removed — paginated clients can't re-rank a single page.
+// client helpers were removed, paginated clients can't re-rank a single page.
 
 // ─── Bid eligibility ─────────────────────────────────────────────────────────
 

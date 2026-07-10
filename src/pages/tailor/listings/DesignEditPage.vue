@@ -77,7 +77,7 @@ function submit() {
 </script>
 
 <template>
-  <!-- ═══ Loading — form-shaped skeleton ═══ -->
+  <!-- ═══ Loading, form-shaped skeleton ═══ -->
   <template v-if="loading">
     <TailorTopBar title="Edit design" to="/tailor/listings" />
     <div class="px-5 py-6 space-y-6">
@@ -124,7 +124,7 @@ function submit() {
           <input v-model="price" type="text" inputmode="numeric" placeholder="45000" />
         </span>
         <span v-if="isPremium" class="tui-cap block mt-2">
-          Premium catalog — shown as “Itta Plus” to non-subscribers.
+          Premium catalog, shown as “Itta Plus” to non-subscribers.
         </span>
       </label>
 

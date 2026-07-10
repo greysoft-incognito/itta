@@ -1,4 +1,4 @@
-// Marketplace cart — server-persisted (GET/POST/PATCH/DELETE /me/cart) with an
+// Marketplace cart, server-persisted (GET/POST/PATCH/DELETE /me/cart) with an
 // optimistic local mirror for instant UI. Persists to localStorage via
 // pinia-persist so the cart survives reloads and offline use; on init/login call
 // `hydrate()` to reconcile with the server. Lines key by `${productId}::${variantId|''}`
@@ -11,7 +11,7 @@ import { useAuthStore } from '@/stores/auth';
 import type { MarketProduct } from '@/types/domain';
 
 export interface CartLine {
-  /** Stable key for this line — productId + variantId. */
+  /** Stable key for this line, productId + variantId. */
   key: string;
   /** Server cart-item id, once synced (used for update/remove). */
   id?: string;

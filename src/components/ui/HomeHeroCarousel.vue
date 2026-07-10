@@ -6,7 +6,7 @@
 // the end of the strip. The auto-rotate advances forward through every slot
 // including the clone (which looks identical to slide 0). Once the scroll
 // settles on the clone, we instantly teleport scrollLeft back to 0 with no
-// animation — the eye sees a continuous forward sweep, never a long
+// animation, the eye sees a continuous forward sweep, never a long
 // backwards rewind from "last → first".
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -62,7 +62,7 @@ function jumpTo(i: number, smooth = true) {
 function tick() {
   if (props.slides.length <= 1) return;
   // Advance forward. If next would land past the clone, we wrap by
-  // teleporting in onScroll once the clone is settled — auto-tick
+  // teleporting in onScroll once the clone is settled, auto-tick
   // never skips a real slide.
   const next = idx.value + 1;
   if (next > props.slides.length) {
@@ -89,8 +89,8 @@ function onScroll() {
   const newIdx = Math.round(el.scrollLeft / w);
   idx.value = newIdx;
 
-  // Once the user (or auto-tick) lands on the clone — visually identical
-  // to slide 0 — wait for the smooth scroll to settle, then teleport
+  // Once the user (or auto-tick) lands on the clone, visually identical
+  // to slide 0, wait for the smooth scroll to settle, then teleport
   // back to the real position 0 with no animation.
   if (newIdx === props.slides.length && props.slides.length > 1) {
     if (loopResetTimer) window.clearTimeout(loopResetTimer);
@@ -114,7 +114,7 @@ onUnmounted(() => {
 watch(() => props.slides.length, start);
 
 // Tone names are the caller-facing API (unchanged); the paint maps to the
-// itta system — editorial tags, so no status colors: accent / ink / white.
+// itta system, editorial tags, so no status colors: accent / ink / white.
 const tagToneClass: Record<HeroSlide['tagTone'], string> = {
   gold: 'bg-cui-accent/90 text-white',
   coral: 'bg-cui-ink/85 text-white',
@@ -177,7 +177,7 @@ const tagToneClass: Record<HeroSlide['tagTone'], string> = {
       </RouterLink>
     </div>
 
-    <!-- Indicator dots — one per real slide; the clone slot doesn't get
+    <!-- Indicator dots, one per real slide; the clone slot doesn't get
          its own dot, and lights the first dot via realIdx. -->
     <div v-if="slides.length > 1" class="absolute bottom-2.5 right-4 flex gap-1.5 z-10">
       <button

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// Client profile header — flat, white-surface. Replaces the previous
+// Client profile header, flat, white-surface. Replaces the previous
 // navy-gradient hero (HeroShell). The username + avatar now share
 // the sticky header row with the notifications bell + settings
 // gear, so we don't leave the empty top band that opened up once
 // the back button was dropped from parent pages.
 //
 // Doodles (HeroDecor) are kept for now to see how they read on
-// the white surface — easy to drop if they feel out of place.
+// the white surface, easy to drop if they feel out of place.
 import { RouterLink } from 'vue-router';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import FashionIdChip from '@/components/ui/FashionIdChip.vue';
@@ -40,7 +40,7 @@ const emit = defineEmits<{
 
 <template>
   <!-- Sticky white header. Avatar + name on the left share the row
-       with the bell + settings on the right — no more empty band
+       with the bell + settings on the right, no more empty band
        above the username. Avatar dropped from `lg` (64px) to `sm`
        (36px) and uses AppAvatar's default circle shape so it lines
        up cleanly with the 36px action icons. -->
@@ -86,7 +86,7 @@ const emit = defineEmits<{
     </div>
   </header>
 
-  <!-- Hero body. No gradient — just a white surface with the doodles
+  <!-- Hero body. No gradient, just a white surface with the doodles
        lightly overlaid. `mixed` tone renders the motifs in soft indigo
        (the `gold` tone now paints white line-art for dark heroes,
        which would be invisible on this white surface). Holds the
@@ -121,7 +121,7 @@ const emit = defineEmits<{
         <TierBadge v-if="tierDef" :tier="tierDef" size="sm" />
       </div>
 
-      <!-- Stats strip. Soft panel card; every cell is a real tap target —
+      <!-- Stats strip. Soft panel card; every cell is a real tap target -
            followers/following open the follows drawer, posts goes to the
            user's requests. -->
       <div class="grid grid-cols-3 bg-cui-panel border border-cui-line rounded-xl p-1">

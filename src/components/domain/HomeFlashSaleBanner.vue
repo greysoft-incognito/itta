@@ -5,22 +5,22 @@
 //   - "Sale Ends: …" countdown caption.
 //   - A single headline slot that vertical-rotates between three CTAs
 //     ("SHOP NOW", "Shop styles worry-free", "Style Day") every ~3.2s.
-//   - A right-side decorative graphic (placeholder SVG — swap for a
+//   - A right-side decorative graphic (placeholder SVG, swap for a
 //     designed PNG later, like the CTA icons are being done).
 //   - A horizontally-scrollable strip of three sale product cards.
 //
 // The whole banner is a single tap target; the inner product cards
-// inherit the click (they don't carry their own routes here — they're a
+// inherit the click (they don't carry their own routes here, they're a
 // preview of what the sale page contains, the user taps once to land).
 import { computed, h, onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { formatNairaParts } from '@/utils/format';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 
-// White circular chip with an indigo chevron — the small `›` glyph that sits
+// White circular chip with an indigo chevron, the small `›` glyph that sits
 // at the end of each headline. Same render in all three slots, so it's
 // expressed once as a functional component and dropped into the template
-// wherever it belongs (which differs per headline — see the worry-free
+// wherever it belongs (which differs per headline, see the worry-free
 // layout, where the chip sits inline with the *second* line).
 const ChipArrow = () =>
   h(
@@ -111,7 +111,7 @@ const fallbackEnd = (() => {
 })();
 const endIso = computed(() => props.expiresAt ?? fallbackEnd);
 
-// Live tick — drives the remaining-time ticker. Stops at zero rather than
+// Live tick, drives the remaining-time ticker. Stops at zero rather than
 // going negative so an expired sale reads "Ended" rather than "−1h …".
 const now = ref(Date.now());
 let tickTimer = 0;
@@ -175,19 +175,19 @@ const saleEndsLabel = computed(() => {
     <!-- Headline / countdown / side decoration. -->
     <div class="relative px-5 pt-2.5 pb-2.5">
       <!-- Decorative graphic. Two stacked price-tags + lightning bolt for
-           the "flash" idiom. Pure CSS — scales cleanly across devices, no
+           the "flash" idiom. Pure CSS, scales cleanly across devices, no
            PNG to author. The back tag is rotated the opposite way and
            slightly darker to suggest depth without colour noise. -->
       <div
         class="absolute right-1 top-1/2 -translate-y-1/2 z-0 pointer-events-none w-28 h-28"
         aria-hidden="true"
       >
-        <!-- Back tag — depth layer. -->
+        <!-- Back tag, depth layer. -->
         <div
           class="absolute right-1 top-3 w-[62px] h-[84px] rounded-[14px] bg-cui-accent-deep/80 rotate-[12deg] shadow-md"
         />
 
-        <!-- Front tag — white ticket, indigo mark. -->
+        <!-- Front tag, white ticket, indigo mark. -->
         <div
           class="absolute right-3 top-0 w-[68px] h-[92px] rounded-[16px] shadow-xl -rotate-[5deg] flex flex-col items-center pt-2.5"
           style="background: linear-gradient(150deg, #ffffff 0%, #e2e8f0 100%)"
@@ -211,7 +211,7 @@ const saleEndsLabel = computed(() => {
           </svg>
         </div>
 
-        <!-- Accent sparkle — one element, intentional. -->
+        <!-- Accent sparkle, one element, intentional. -->
         <div
           class="absolute -top-1 right-16 w-2 h-2 rotate-45"
           style="background: rgba(255, 255, 255, 0.85); clip-path: polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)"
@@ -280,7 +280,7 @@ const saleEndsLabel = computed(() => {
          in view and a 3rd peeks from the right edge, signalling scroll.
          Name + price both truncate so long copy never pushes the card wider.
          Skeleton mini-cards fill the strip during the initial fetch so the
-         banner's height is stable — when data lands, only the inner text
+         banner's height is stable, when data lands, only the inner text
          and image swap, no layout jump. -->
     <div
       v-if="loading || products.length"
@@ -319,7 +319,7 @@ const saleEndsLabel = computed(() => {
             <div class="text-xs font-bold truncate text-cui-body" :title="p.name">
               {{ p.name }}
             </div>
-            <!-- Deep-indigo price — the banner's sale emphasis, on-system. -->
+            <!-- Deep-indigo price, the banner's sale emphasis, on-system. -->
             <div class="text-[13px] font-bold mt-0.5 tabular-nums truncate text-cui-accent-deep">
               <span class="text-[10px] font-bold">{{ formatNairaParts(p.price).symbol }}</span>
               {{ formatNairaParts(p.price).amount }}
@@ -348,7 +348,7 @@ const saleEndsLabel = computed(() => {
   transform: translateY(-100%);
 }
 
-/* Continuous zoom-in/zoom-out pulse on the chevron chip — draws the eye
+/* Continuous zoom-in/zoom-out pulse on the chevron chip, draws the eye
    to the CTA. ~1.4s cycle, scaling between 1.0 and 1.18. */
 @keyframes chip-zoom {
   0%,
@@ -365,7 +365,7 @@ const saleEndsLabel = computed(() => {
   will-change: transform;
 }
 
-/* Live-countdown chip pulse — slower, gentler than the chevron, so the
+/* Live-countdown chip pulse, slower, gentler than the chevron, so the
    eye is drawn to the urgency without it feeling frantic. */
 @keyframes flash-pulse {
   0%,

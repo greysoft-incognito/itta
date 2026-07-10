@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Bottom-sheet confirmation dialog for destructive actions. Replaces
-// `window.confirm()` — same affordance (proceed / cancel), proper in-app
+// `window.confirm()`, same affordance (proceed / cancel), proper in-app
 // styling, no jarring native browser chrome on mobile.
 //
 // Usage:

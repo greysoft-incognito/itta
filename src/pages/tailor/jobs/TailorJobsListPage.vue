@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Tailor "My jobs" — the workbench. Studio header with an adaptive urgency
+// Tailor "My jobs", the workbench. Studio header with an adaptive urgency
 // line, one sticky triage toolbar (search + segmented status filter), then
 // edge-to-edge rows: garment thumb, semantic stage chip, price, deadline
 // tone, and a slim milestone bar on in-flight jobs.
@@ -46,7 +46,7 @@ const byTab = computed(() =>
     .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()),
 );
 
-// Search matches the garment title and the visible Fashion ID — the two
+// Search matches the garment title and the visible Fashion ID, the two
 // things a tailor actually has on hand when hunting for a job.
 const visible = computed(() => {
   const q = search.value.trim().toLowerCase();
@@ -92,7 +92,7 @@ function chipFor(o: Order): { label: string; cls: string } {
   };
 }
 
-// Deadline readout — the tailor-specific signal. The shared deadline
+// Deadline readout, the tailor-specific signal. The shared deadline
 // matrix's tones map onto the tui status colors.
 const DEADLINE_TEXT_TONES: Record<string, string> = {
   teal: 'text-tui-ok',
@@ -129,13 +129,13 @@ const EMPTY: Record<
   disputed: {
     icon: 'shield',
     title: 'No disputes',
-    body: 'Jobs under dispute would show here — an empty list is a good list.',
+    body: 'Jobs under dispute would show here, an empty list is a good list.',
   },
 };
 </script>
 
 <template>
-  <!-- ═══ Studio header — title + adaptive urgency line ═══ -->
+  <!-- ═══ Studio header, title + adaptive urgency line ═══ -->
   <section class="relative overflow-hidden bg-white">
     <div
       class="absolute -top-20 -right-20 w-56 h-56 rounded-full pointer-events-none"

@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────────────────
 // DEMO-ONLY dashboard seeding (for screenshots).
 //
-// One demo login — client@itta.demo.ng — used for BOTH the client and tailor
+// One demo login, client@itta.demo.ng, used for BOTH the client and tailor
 // dashboards ("one account, both roles"). When the signed-in email matches, we
 // swap in a fixed set of figures + a stable avatar so the dashboards look
 // populated for a screenshot. Everything here is client-side and gated on the
@@ -42,7 +42,7 @@ export function isDemoEmail(email?: string | null): boolean {
   return !!email && DEMO_EMAILS.includes(email.trim().toLowerCase());
 }
 
-/** Bundled avatar (an African woman in Ankara — on brand + offline-safe). */
+/** Bundled avatar (an African woman in Ankara, on brand + offline-safe). */
 export const DEMO_AVATAR_URL = demoAvatar;
 
 /** Northern Nigerian feminine display name for the demo persona. */
@@ -164,7 +164,7 @@ export const DEMO_TAILOR_BALANCE_AVAILABLE = 486500;
 const MS_DAY = 86_400_000;
 const iso = (daysAgo: number) => new Date(Date.now() - daysAgo * MS_DAY).toISOString();
 
-// Full milestone ladder — TailorMilestoneBar fills up to `currentStage`.
+// Full milestone ladder, TailorMilestoneBar fills up to `currentStage`.
 const JOB_MILESTONES: Milestone[] = [
   { stage: 'request-accepted', label: 'Request accepted' },
   { stage: 'fabric-received', label: 'Fabric received' },
@@ -241,7 +241,7 @@ export const DEMO_TAILOR_REQUESTS: TailorInboxItem[] = [
     clientId: 'demo-c1',
     clientName: 'Amara Okeke',
     clientInitials: 'AO',
-    designSummary: 'Off-shoulder ankara gown for a wedding guest — floor length with a soft train.',
+    designSummary: 'Off-shoulder ankara gown for a wedding guest, floor length with a soft train.',
     fabricHandling: 'market-purchase',
     budget: 48000,
     desiredDeliveryDays: 10,
@@ -299,7 +299,7 @@ const DEMO_TAILOR_INBOX_EXTRA: TailorInboxItem[] = [
     measurementProfileLabel: 'My measurements',
     measurementCompletion: 100,
     status: 'replied',
-    replyMessage: 'Lovely brief — can you share a photo of the corset shape you have in mind?',
+    replyMessage: 'Lovely brief, can you share a photo of the corset shape you have in mind?',
     createdAt: iso(2),
   },
   {
@@ -315,7 +315,7 @@ const DEMO_TAILOR_INBOX_EXTRA: TailorInboxItem[] = [
     measurementProfileLabel: 'My measurements',
     measurementCompletion: 95,
     status: 'replied',
-    replyMessage: 'I source a lovely Swiss voile for this — confirming the collar height with you.',
+    replyMessage: 'I source a lovely Swiss voile for this, confirming the collar height with you.',
     createdAt: iso(3.5),
   },
   {
@@ -373,7 +373,7 @@ export const DEMO_TAILOR_INBOX: TailorInboxItem[] = [
   ...DEMO_TAILOR_INBOX_EXTRA,
 ];
 
-// ── Tailor listings (shop window: 3 catalogs, 12 designs — counts add up) ──
+// ── Tailor listings (shop window: 3 catalogs, 12 designs, counts add up) ──
 const DEMO_PROVIDER = { providerId: 'demo-tailor', providerName: DEMO_NAME };
 
 export const DEMO_TAILOR_CATALOGS: Catalog[] = [
@@ -383,7 +383,7 @@ export const DEMO_TAILOR_CATALOGS: Catalog[] = [
     providerId: DEMO_PROVIDER.providerId,
     name: 'Aso-ebi Collection',
     description:
-      'A curated aso-ebi collection for weddings and owambe weekends — coordinated lace, ankara, and aso-oke looks cut to flatter every member of the train. Each piece is finished with hand-set beading, lined bodices, and a fit guarantee.',
+      'A curated aso-ebi collection for weddings and owambe weekends, coordinated lace, ankara, and aso-oke looks cut to flatter every member of the train. Each piece is finished with hand-set beading, lined bodices, and a fit guarantee.',
     visibility: 'premium',
     designCount: 5,
     viewCount: 2540,
@@ -417,7 +417,7 @@ export const DEMO_TAILOR_CATALOGS: Catalog[] = [
     providerId: DEMO_PROVIDER.providerId,
     name: 'Everyday Senator',
     description:
-      'Clean, understated senator sets for work and weekends — breathable wool blends, sharp collars, and a slim modern cut. Available in classic navy, charcoal, and stone.',
+      'Clean, understated senator sets for work and weekends, breathable wool blends, sharp collars, and a slim modern cut. Available in classic navy, charcoal, and stone.',
     visibility: 'public',
     designCount: 3,
     viewCount: 980,
@@ -444,11 +444,11 @@ function design(
     catalogId,
     ...DEMO_PROVIDER,
     title,
-    description: `${title} — made to measure in your choice of fabric. Finished seams throughout, lined where it matters, and delivered ready to wear. Every order starts from your saved measurements, with a free fit adjustment within 7 days of delivery.`,
+    description: `${title}, made to measure in your choice of fabric. Finished seams throughout, lined where it matters, and delivered ready to wear. Every order starts from your saved measurements, with a free fit adjustment within 7 days of delivery.`,
     price,
     swatch,
     isPremium,
-    // Deterministic engagement stats (index-seeded — no randomness so
+    // Deterministic engagement stats (index-seeded, no randomness so
     // screenshots stay stable across reloads).
     viewCount: 140 + i * 87,
     bookmarkCount: 6 + ((i * 5) % 34),
@@ -574,7 +574,7 @@ export const DEMO_CLIENT_ORDERS: Order[] = [
   ...Array.from({ length: 10 }, (_, i) => clientOrder(`d${i}`, 'completed', true)),
 ];
 
-/** Stub client posts — only the count is read on the profile page. */
+/** Stub client posts, only the count is read on the profile page. */
 export const DEMO_CLIENT_POSTS = Array.from({ length: DEMO_CLIENT.postCount }, (_, i) => ({
   id: `demo-post-${i}`,
 })) as unknown as SewPost[];
@@ -582,14 +582,14 @@ export const DEMO_CLIENT_POSTS = Array.from({ length: DEMO_CLIENT.postCount }, (
 // ── Active order stubs (order-timeline demo) ────────────────────────────
 // One ACTIVE order per kind, positioned to exercise every phase state on
 // the detail-page timelines: a sew job mid-Materials (fabric in transit
-// to the tailor — phase 1 done, phases 3–4 upcoming), a purchase that has
+// to the tailor, phase 1 done, phases 3–4 upcoming), a purchase that has
 // shipped but not arrived, and a rental collected and in use. DEMO-ONLY,
 // same email gate as everything in this file; the orders hub lists them
 // and the three detail pages resolve their ids for the demo user. The
-// timeline implementation itself is fully general — real users see it on
+// timeline implementation itself is fully general, real users see it on
 // any real order.
 
-/** Active sew job — sitting in the Materials phase, fabric in transit. */
+/** Active sew job, sitting in the Materials phase, fabric in transit. */
 export const DEMO_ACTIVE_SEW_ORDER: Order = {
   id: 'demo-active-sew',
   fashionId: 'ITT-O-DEMO01' as FashionId,
@@ -620,12 +620,12 @@ export const DEMO_ACTIVE_SEW_ORDER: Order = {
   etaDays: 12,
   promisedDate: new Date(Date.now() + 9 * MS_DAY).toISOString().slice(0, 10),
 };
-/** The demo client bought the fabric from the market — shapes Materials. */
+/** The demo client bought the fabric from the market, shapes Materials. */
 export const DEMO_ACTIVE_SEW_FABRIC = 'market-purchase' as const;
 /** Fabric is on its way to the tailor (no backend event exists yet). */
 export const DEMO_ACTIVE_SEW_MATERIALS_HINT = 'in-transit' as const;
 
-/** Active purchase — paid, shipped, not yet delivered. */
+/** Active purchase, paid, shipped, not yet delivered. */
 export const DEMO_ACTIVE_PURCHASE: MarketplaceOrder = {
   id: 'demo-active-purchase',
   buyerId: 'demo-client',
@@ -662,7 +662,7 @@ export const DEMO_ACTIVE_PURCHASE: MarketplaceOrder = {
   updatedAt: iso(1),
 };
 
-/** Active rental — collected, in use, due back in a few days. */
+/** Active rental, collected, in use, due back in a few days. */
 export const DEMO_ACTIVE_RENTAL: Rental = {
   id: 'demo-active-rental',
   fashionId: 'ITT-R-DEMO01' as FashionId,

@@ -61,7 +61,7 @@ async function save() {
     if (emailChanged) {
       await sendChangeEmail(email.value.trim(), currentPassword.value);
       auth.updateEmail(email.value.trim());
-      ui.toast('Email updated — check your inbox to verify it', 'success');
+      ui.toast('Email updated, check your inbox to verify it', 'success');
     }
     if (wantsPassword && !emailChanged) {
       ui.toast('Password updated', 'success');
@@ -159,7 +159,7 @@ async function confirmDelete() {
     await sendDeletion(deletePassword.value);
     showDelete.value = false;
     deletePassword.value = '';
-    ui.toast('Account deletion scheduled — you have 30 days to cancel', 'info');
+    ui.toast('Account deletion scheduled, you have 30 days to cancel', 'info');
     await router.replace('/auth/logout');
   } catch (error) {
     ui.toast(errorMessage(error), 'error');

@@ -1,15 +1,15 @@
-// Hierarchical order timelines — the data layer.
+// Hierarchical order timelines, the data layer.
 //
 // Every order kind (sew job / marketplace purchase / rental) renders the
 // same phase → step structure through OrderPhaseTimeline.vue; this module
 // owns the per-kind mapping from the backend shapes that exist TODAY
 // (Order.milestones + status, MarketplaceOrder timestamps, Rental status +
 // dates) into that structure. Steps the backend has no event for yet still
-// render, derived from the nearest real signal — the precise events the
+// render, derived from the nearest real signal, the precise events the
 // backend should emit are specced in BACKEND_TODO §8.r.
 //
 // States: done (it happened) · current (happening now) · upcoming (not yet)
-// · blocked (dispute / damage claim / refund / overdue — needs attention).
+// · blocked (dispute / damage claim / refund / overdue, needs attention).
 
 import type {
   FabricHandling,
@@ -55,7 +55,7 @@ function buildPhase(key: string, label: string, steps: PhaseStep[]): OrderPhase 
 
 /**
  * Exactly one phase should read as "current". Later phases can look
- * current from partial derivations — keep the FIRST current/blocked one,
+ * current from partial derivations, keep the FIRST current/blocked one,
  * demote the rest to upcoming (their done steps stay done).
  */
 function normalise(phases: OrderPhase[]): OrderPhase[] {
@@ -123,7 +123,7 @@ export function sewJobPhases(order: Order, opts: SewPhaseOptions = {}): OrderPha
     };
   }
 
-  // Phase 1 — Request & agreement. Payment is secured up-front when the
+  // Phase 1, Request & agreement. Payment is secured up-front when the
   // bid/request is accepted, so both steps stamp from acceptance.
   const acceptedStep = milestoneStep('request-accepted', 'accepted', 'Request accepted');
   const requestSteps: PhaseStep[] = [
@@ -136,7 +136,7 @@ export function sewJobPhases(order: Order, opts: SewPhaseOptions = {}): OrderPha
     },
   ];
 
-  // Phase 2 — Materials, shaped by the fabric-handling choice.
+  // Phase 2, Materials, shaped by the fabric-handling choice.
   const receivedStep = milestoneStep('fabric-received', 'fabric-received', 'Fabric received by tailor');
   const fabricDone = receivedStep.state === 'done';
   const requestDone = requestSteps.every((s) => s.state === 'done');
@@ -153,7 +153,7 @@ export function sewJobPhases(order: Order, opts: SewPhaseOptions = {}): OrderPha
     unknown: [{ key: 'fabric-prep', label: 'Fabric being arranged' }],
   };
   const preDefs = PRE_STEPS[opts.fabricHandling ?? 'unknown'];
-  // Which pre-step is live: without real events, the hint decides — the
+  // Which pre-step is live: without real events, the hint decides, the
   // last pre-step ('in-transit') or the first ('preparing').
   const liveIdx = opts.materialsHint === 'in-transit' ? preDefs.length - 1 : 0;
   const preSteps: PhaseStep[] = preDefs.map((d, i) => ({
@@ -171,7 +171,7 @@ export function sewJobPhases(order: Order, opts: SewPhaseOptions = {}): OrderPha
   }));
   const materialSteps = [...preSteps, receivedStep];
 
-  // Phase 3 — Sewing. Finishing/QA has no backend event: it completes when
+  // Phase 3, Sewing. Finishing/QA has no backend event: it completes when
   // delivery starts (delivered milestone reached).
   const deliveredReached = reached('delivered');
   const sewingSteps: PhaseStep[] = [
@@ -184,7 +184,7 @@ export function sewJobPhases(order: Order, opts: SewPhaseOptions = {}): OrderPha
     },
   ];
 
-  // Phase 4 — Delivery. Dispatch/transit have no backend events yet — they
+  // Phase 4, Delivery. Dispatch/transit have no backend events yet, they
   // resolve with the delivered milestone (BACKEND_TODO §8.r).
   const deliveredStep = milestoneStep('delivered', 'delivered', 'Delivered to you');
   const reviewDone = reached('review-rating') || Boolean(order.reviewed);
@@ -319,7 +319,7 @@ export function purchasePhases(o: MarketplaceOrder): OrderPhase[] {
       p.state === 'current' ? { ...p, state: 'blocked' as PhaseState } : p,
     );
   } else if (refunded) {
-    // A refunded order is closed — nothing is "in progress". The Refund
+    // A refunded order is closed, nothing is "in progress". The Refund
     // phase at the end carries the story; demote any lingering current
     // phase (e.g. Shipping with a dispatched-but-never-delivered step).
     result = result.map((p) =>
@@ -399,7 +399,7 @@ export function rentalPhases(r: Rental): OrderPhase[] {
               : 'upcoming',
       note:
         r.status === 'overdue'
-          ? `Was due back ${r.endDate} — return it as soon as possible`
+          ? `Was due back ${r.endDate}, return it as soon as possible`
           : r.status === 'collected'
             ? `Due back ${r.endDate}`
             : undefined,
@@ -420,7 +420,7 @@ export function rentalPhases(r: Rental): OrderPhase[] {
     },
   ];
 
-  // Deposit resolution — the phase where claims and disputes live.
+  // Deposit resolution, the phase where claims and disputes live.
   const depositSteps: PhaseStep[] = [];
   if (r.status === 'completed') {
     if (r.damageClaim) {
@@ -446,8 +446,8 @@ export function rentalPhases(r: Rental): OrderPhase[] {
       state: 'blocked',
       at: r.damageClaim?.openedAt,
       note: r.damageClaim
-        ? `Vendor claims ₦${r.damageClaim.amount.toLocaleString()} of your deposit — accept or dispute below`
-        : 'Vendor filed a claim against your deposit — accept or dispute below',
+        ? `Vendor claims ₦${r.damageClaim.amount.toLocaleString()} of your deposit, accept or dispute below`
+        : 'Vendor filed a claim against your deposit, accept or dispute below',
       photos: r.damageClaim?.photoUrls,
     });
   } else if (r.status === 'disputed') {

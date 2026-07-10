@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Measurement edit — flat list grouped by body region (Torso · Arms ·
+// Measurement edit, flat list grouped by body region (Torso · Arms ·
 // Legs · Head). Tap any zone row to open the ZoneSheet for input.
-// Replaces the previous lifted mannequin-stage design — same store +
+// Replaces the previous lifted mannequin-stage design, same store +
 // same sheet, just a calmer layout that scales to the full 26-zone set.
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -89,9 +89,9 @@ async function saveZone(cm: number) {
   }
 }
 
-// User vouched for an untouched estimate — the value is already on the
+// User vouched for an untouched estimate, the value is already on the
 // server, so this only clears the verify badge (locally now; also
-// server-side once the confirm endpoint ships — BACKEND_TODO §8.n).
+// server-side once the confirm endpoint ships, BACKEND_TODO §8.n).
 function confirmZoneValue() {
   if (!profile.value || !activeZone.value) return;
   store.confirmZone(profile.value.id, activeZone.value);
@@ -167,7 +167,7 @@ function done() {
     </template>
   </TopBar>
 
-  <!-- Profile header. No banner, no gradient — just the count + thin
+  <!-- Profile header. No banner, no gradient, just the count + thin
        progress bar sitting on the same white surface as the list. -->
   <section v-if="profile" class="bg-white px-5 pt-3 pb-4">
     <div class="flex items-baseline justify-between gap-3 mb-2">
@@ -309,13 +309,13 @@ function done() {
   <!-- Bottom spacer so the action bar doesn't clip the last row. -->
   <div v-if="profile" class="h-24" />
 
-  <!-- Action bar — always present once the profile loads. Each zone
+  <!-- Action bar, always present once the profile loads. Each zone
        saves on its own from the bottom sheet, so this isn't a "save the
-       whole profile" button — it exits back to the profile list. Label
+       whole profile" button, it exits back to the profile list. Label
        tracks progress so the user knows how much they have left, and
        reads celebratory once every zone is in. Teleported
        (`:inline="false"`) so position:fixed pins it to the viewport
-       bottom regardless of transformed ancestors — it must never scroll
+       bottom regardless of transformed ancestors, it must never scroll
        with the page. The scan modal (z-[100]) still covers it (bar is
        z-50). -->
   <BottomActionBar

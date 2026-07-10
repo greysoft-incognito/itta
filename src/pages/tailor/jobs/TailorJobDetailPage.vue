@@ -140,7 +140,7 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
   });
 }
 
-// Header status chip — same semantic language as the jobs list.
+// Header status chip, same semantic language as the jobs list.
 const STAGE_LABEL: Record<MilestoneStage, string> = {
   'request-accepted': 'Accepted',
   'fabric-received': 'Fabric in',
@@ -182,7 +182,7 @@ const daysLeftText = computed(() => {
 </script>
 
 <template>
-  <!-- ═══ Loading — geometry-matched skeleton ═══ -->
+  <!-- ═══ Loading, geometry-matched skeleton ═══ -->
   <template v-if="loading">
     <TailorTopBar title="" to="/tailor/jobs" />
     <div class="px-5 py-6">
@@ -236,7 +236,7 @@ const daysLeftText = computed(() => {
         </div>
         <div class="p-4">
           <div class="tui-eyebrow">Due</div>
-          <div class="tui-h1 tabular-nums mt-1">{{ dueDateShort || '—' }}</div>
+          <div class="tui-h1 tabular-nums mt-1">{{ dueDateShort || '-' }}</div>
           <div v-if="deadline" :class="['text-xs leading-4 font-semibold mt-1', deadlineToneCls]">
             {{ daysLeftText }}
           </div>
@@ -244,7 +244,7 @@ const daysLeftText = computed(() => {
       </div>
     </section>
 
-    <!-- ═══ Action station — next move, deadline state, extension ═══ -->
+    <!-- ═══ Action station, next move, deadline state, extension ═══ -->
     <section class="px-5 mt-6">
       <div class="tui-card !p-0 overflow-hidden">
         <div v-if="nextStage" class="p-4 flex items-center gap-3">
@@ -289,7 +289,7 @@ const daysLeftText = computed(() => {
               </template>
               <template v-else-if="deadline.state === 'overdue'">
                 {{ Math.abs(deadline.daysLeft) }} day{{ deadline.daysLeft === -1 ? '' : 's' }}
-                overdue — this is hurting your rating
+                overdue, this is hurting your rating
               </template>
               <template v-else>
                 Final deadline
@@ -344,7 +344,7 @@ const daysLeftText = computed(() => {
       <TailorMilestoneTimeline :milestones="order.milestones" :current-stage="order.currentStage" />
     </section>
 
-    <!-- ═══ Pinned bar — dispute is admin-mediated (no direct messaging) ═══ -->
+    <!-- ═══ Pinned bar, dispute is admin-mediated (no direct messaging) ═══ -->
     <div v-if="order.status !== 'completed'" class="tui-action-bar">
       <RouterLink
         :to="`/tailor/jobs/${order.id}/dispute`"

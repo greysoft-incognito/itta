@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Suggestion box — a focused feedback form that files a `suggestion`
+// Suggestion box, a focused feedback form that files a `suggestion`
 // support ticket through the existing supportApi. Split out from the
 // Help center so the profile's "Suggestion" service goes somewhere
 // purpose-built instead of a generic page.
@@ -32,7 +32,7 @@ const {
 const canSubmit = computed(() => form.value.message.trim().length >= 10 && !submitting.value);
 
 onSuccess(() => {
-  ui.toast('Suggestion sent — thank you! We read every one.', 'success');
+  ui.toast('Suggestion sent, thank you! We read every one.', 'success');
   form.value.subject = '';
   form.value.message = '';
 });
@@ -49,7 +49,7 @@ function submit() {
   <section class="page-section px-5 pt-4 pb-5">
     <h1 class="font-display text-xl font-bold text-cui-ink">Help shape Itta</h1>
     <p class="text-sm text-cui-body leading-relaxed mt-1.5">
-      A feature you're missing, a flow that annoys you, an idea we haven't thought of — tell us.
+      A feature you're missing, a flow that annoys you, an idea we haven't thought of, tell us.
       Suggestions go straight to the product team.
     </p>
 
@@ -85,7 +85,7 @@ function submit() {
       <RouterLink to="/settings/support" class="font-semibold text-cui-accent">
         Help center
       </RouterLink>
-      — tickets there get support responses.
+     , tickets there get support responses.
     </p>
   </section>
 </template>

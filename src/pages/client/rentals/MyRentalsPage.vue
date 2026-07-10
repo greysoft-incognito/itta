@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// "My rentals" — the user's bookings. Tabs split by status so the user
+// "My rentals", the user's bookings. Tabs split by status so the user
 // can see active (pending payment / confirmed / collected) vs history
 // (returned / cancelled). Each row routes into a per-rental detail
 // where the lifecycle actions live.
@@ -26,7 +26,7 @@ const { data: myRentals, send: reloadRentals } = useRequest(() => rentalsApi.min
   initialData: [] as Rental[],
 });
 // Bookings change from the detail page (pay, collect, return) and from the
-// seller side — refresh on KeepAlive re-entry / tab focus so rows and tab
+// seller side, refresh on KeepAlive re-entry / tab focus so rows and tab
 // counts stay honest. No poll: the list isn't watched like a detail page.
 useLiveRefresh(() => reloadRentals());
 const active = computed(() => myRentals.value.filter((r) => !FINAL_STATUSES.includes(r.status)));

@@ -4,7 +4,7 @@ import { designImage } from '@/utils/images';
 import { formatNaira } from '@/utils/format';
 import type { Design } from '@/types/domain';
 
-// Grid tile for the tailor's own designs — image-led (the work sells
+// Grid tile for the tailor's own designs, image-led (the work sells
 // itself), title + price below, premium flag in the caption row (never
 // over the imagery). Deliberately action-free: tapping the tile is the
 // read path (design detail), and ALL management actions (edit / archive /

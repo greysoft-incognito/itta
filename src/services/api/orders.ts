@@ -20,7 +20,7 @@ export interface AdvanceMilestoneInput {
 export const ordersApi = {
   // Orders the authenticated user participates in (as client or tailor).
   // The backend scopes by role; an optional `status` filter is supported.
-  // Paginated — drive with `usePagination`.
+  // Paginated, drive with `usePagination`.
   list: (params: { status?: OrderStatus } & PageParams = {}) =>
     alova.Get<Paginated<Order>>('/orders', { params, hitSource: 'orders:mutate' }),
   detail: (id: string) =>
@@ -28,14 +28,14 @@ export const ordersApi = {
       hitSource: 'orders:mutate',
       transform: (res) => res.data,
     }),
-  // POST /orders/:job/reviews — ReviewController.create (client reviews a
+  // POST /orders/:job/reviews, ReviewController.create (client reviews a
   // completed order; one review per order).
   review: (orderId: string, input: CreateReviewInput) =>
     alova.Post<Review, ApiResponse<Review>>(`/orders/${orderId}/reviews`, input, {
       name: 'orders:mutate',
       transform: (res) => res.data,
     }),
-  // PATCH /orders/:job/milestones — OrderController.advance (tailor completes the
+  // PATCH /orders/:job/milestones, OrderController.advance (tailor completes the
   // next milestone with an optional note + progress photo media ids).
   advance: (orderId: string, input: AdvanceMilestoneInput) =>
     alova.Patch<Order, ApiResponse<Order>>(`/orders/${orderId}/milestones`, input, {
@@ -43,7 +43,7 @@ export const ordersApi = {
       transform: (res) => res.data,
     }),
 
-  // PATCH /orders/:job/confirm-received — CLIENT confirms the delivered
+  // PATCH /orders/:job/confirm-received, CLIENT confirms the delivered
   // garment arrived (completes the order, opens the review window). Spec'd
   // in BACKEND_TODO §8.s; the detail page degrades gracefully until it
   // ships.

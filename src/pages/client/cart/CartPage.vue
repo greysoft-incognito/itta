@@ -79,7 +79,7 @@ async function startCheckout(addressId: string) {
     addressId,
   });
   // Clear ONLY the lines that became an order (fabric lines stay). A
-  // failed checkout keeps the cart intact — wiping it on failure lost
+  // failed checkout keeps the cart intact, wiping it on failure lost
   // the user's whole cart for nothing.
   if (!placed) return;
   for (const l of [...checkoutable.value]) {
@@ -215,7 +215,7 @@ async function startCheckout(addressId: string) {
       </svg>
       <div class="text-xs text-cui-body leading-snug">
         {{ fabricLines.length }} fabric item{{ fabricLines.length === 1 ? '' : 's' }} need to
-        ship to a tailor. Open the product page to choose your tailor and pay separately —
+        ship to a tailor. Open the product page to choose your tailor and pay separately -
         these won't be included in the bulk checkout below.
       </div>
     </section>

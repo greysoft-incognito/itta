@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Bottom-nav: Home. iOS-style dual variant — outline when the tab is
+// Bottom-nav: Home. iOS-style dual variant, outline when the tab is
 // inactive, filled when it's the active destination. Outline shares
 // the 1.5 stroke weight + round caps with the rest of the line icon
 // set (top-bar bell/bag + bottom-nav inactives).

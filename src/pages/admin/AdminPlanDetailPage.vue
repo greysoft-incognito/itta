@@ -24,7 +24,7 @@ const { data: catalog } = useRequest(() => adminApi.featureCatalog(), {
   initialData: [],
 });
 
-// Keys that already existed when the plan loaded — their key is locked (only new
+// Keys that already existed when the plan loaded, their key is locked (only new
 // rows pick a key from the dropdown).
 const existingKeys = ref(new Set<string>());
 

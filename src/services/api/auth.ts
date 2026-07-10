@@ -1,4 +1,4 @@
-// Auth API — wired to itta-api via Alova (the reference Phase 10 service).
+// Auth API, wired to itta-api via Alova (the reference Phase 10 service).
 // Methods are factories: the store awaits them. The fetch instance injects the
 // bearer token and normalizes errors; login flags `handle401: 'local'` so a bad
 // credential surfaces in-form instead of triggering the global session handler.
@@ -17,7 +17,7 @@ export interface RegisterPayload extends LoginPayload {
   name: string;
 }
 
-/** The backend's auth-user payload (`data`) — the active profile is embedded. */
+/** The backend's auth-user payload (`data`), the active profile is embedded. */
 export interface BackendAuthUser {
   id: string;
   email: string;

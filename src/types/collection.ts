@@ -1,5 +1,5 @@
 // Curated collection (spotlight / flash sale / editorial edit). One page
-// shape — `/c/:slug` — renders any of these, so a tap on a homepage
+// shape, `/c/:slug`, renders any of these, so a tap on a homepage
 // spotlight banner lands the user inside the *specific* curation that
 // drew them in, instead of dumping them on the general marketplace.
 
@@ -8,7 +8,7 @@ export type CollectionItemKind = 'design' | 'market' | 'fabric' | 'rental';
 /**
  * One curated item. Always identifies the referenced entity by `kind` + `id`
  * so the page can deep-link to its detail route. `preview` is an OPTIONAL
- * inline snapshot the backend can choose to denormalise into the response —
+ * inline snapshot the backend can choose to denormalise into the response -
  * when present, the page renders without a per-item detail roundtrip.
  */
 export interface CollectionItemRef {

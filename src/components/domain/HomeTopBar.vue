@@ -7,7 +7,7 @@ import NavCountBadge from '@/components/ui/NavCountBadge.vue';
 import NotificationsBell from '@/components/layout/NotificationsBell.vue';
 import { useCartStore } from '@/stores/cart';
 
-// Cart line count — persisted to localStorage, so the badge survives reloads
+// Cart line count, persisted to localStorage, so the badge survives reloads
 // and tab suspends. Reactive via storeToRefs so the badge updates the
 // instant a product is added from anywhere in the app.
 const cart = useCartStore();

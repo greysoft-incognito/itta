@@ -95,7 +95,7 @@ function confirmResolve(): void {
           >
             <td class="px-4 py-2.5 text-ink-3">{{ t.kind }}</td>
             <td class="px-4 py-2.5">
-              <div class="font-semibold text-ink-1">{{ t.subject ?? '—' }}</div>
+              <div class="font-semibold text-ink-1">{{ t.subject ?? '-' }}</div>
               <div class="text-[12px] text-ink-3 line-clamp-2">{{ t.message }}</div>
             </td>
             <td class="px-4 py-2.5 text-ink-2">{{ t.status }}</td>

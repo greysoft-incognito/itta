@@ -4,7 +4,7 @@
 // remote server (Phase 2: SMPL-X / FastAPI). Swap one provider for another
 // without touching the capture / review pages.
 //
-// All values use the existing MeasurementZone keys verbatim — see
+// All values use the existing MeasurementZone keys verbatim, see
 // `src/data/measurement-zones.ts`. The estimator does not invent new
 // fields; if a zone can't be derived it's simply absent from the result.
 
@@ -14,7 +14,7 @@ export type EstimateConfidence = 'high' | 'low';
 
 export interface MeasurementEstimate {
   /** Per-zone estimates in centimetres. Zones the estimator can't derive
-   *  are absent — the caller treats them as "still needs manual entry". */
+   *  are absent, the caller treats them as "still needs manual entry". */
   measurements: Partial<Record<MeasurementZone, number>>;
   /** Per-zone confidence flag. `'low'` zones render with a "verify" hint
    *  in the review surface and badge differently in the edit list. */
@@ -25,7 +25,7 @@ export interface MeasurementEstimate {
    *  on the review screen. Providers that don't run segmentation can
    *  omit this. */
   maskDataUrl?: string;
-  /** Edge-only version of the mask — a thin ring tracing the body's
+  /** Edge-only version of the mask, a thin ring tracing the body's
    *  outline, with the interior transparent. The UI uses this to clip
    *  a moving highlight to the silhouette's perimeter so the persistent
    *  scan-complete affordance reads as a point traveling along the
@@ -37,13 +37,13 @@ export interface MeasurementEstimate {
 /** Source image the estimator receives. Accepts the raw File (uploaded
  *  or captured) or a pre-decoded ImageBitmap if the caller already has
  *  one. The provider is responsible for releasing GPU/decoded resources
- *  it allocates internally — the image is processed in memory only. */
+ *  it allocates internally, the image is processed in memory only. */
 export type EstimatorInput = File | ImageBitmap;
 
 /** Streaming progress events emitted while estimation runs. Lets the UI
  *  apply the segmentation mask the moment it's available, rather than
  *  waiting for the whole pipeline (pose landmarking, measurement
- *  derivation) to complete. Optional — providers that can't emit
+ *  derivation) to complete. Optional, providers that can't emit
  *  intermediate state just skip these. */
 export type EstimatorProgress =
   | { stage: 'segment-done'; maskDataUrl: string; edgeMaskDataUrl?: string }
@@ -54,7 +54,7 @@ export type EstimatorProgressFn = (event: EstimatorProgress) => void;
 
 export interface MeasurementProvider {
   /** Run the estimation pipeline. Throws if the image is unreadable or
-   *  no body can be detected — caller surfaces those as user-facing
+   *  no body can be detected, caller surfaces those as user-facing
    *  guidance. Returns a partial measurement set keyed by the existing
    *  MeasurementZone names. `onProgress` lets the UI react to
    *  intermediate stages (e.g. show the chromakey mask the moment

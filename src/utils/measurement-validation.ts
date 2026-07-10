@@ -1,12 +1,12 @@
-// Central runtime validation for measurement values — the single frontend
+// Central runtime validation for measurement values, the single frontend
 // gate every zone write passes through before anything touches the wire.
 //
 // Two layers of "validation" exist in this app and they are NOT the same:
 //   1. TypeScript (`MeasurementZone`, `MeasurementCategoryPayload`, …)
-//      validates SHAPE at compile time — it can't stop a bad number at
+//      validates SHAPE at compile time, it can't stop a bad number at
 //      runtime (an estimator output, a pasted value, an API echo).
 //   2. THIS module validates VALUES at runtime against the canonical
-//      per-zone cm ranges in `src/data/measurement-zones.ts` — the same
+//      per-zone cm ranges in `src/data/measurement-zones.ts`, the same
 //      ranges the backend enforces, so anything that passes here should
 //      never 422 server-side.
 //

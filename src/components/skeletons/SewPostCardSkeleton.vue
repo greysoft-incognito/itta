@@ -40,7 +40,7 @@ withDefaults(defineProps<Props>(), { variant: 'boxed' });
         <AppSkeleton w="w-2/5" h="h-3" />
         <AppSkeleton w="w-1/3" h="h-2.5" class="mt-1" />
         <!-- Body block held to the same min-h as the real card so the
-             loader occupies exactly 3 lines of space — no layout shift on
+             loader occupies exactly 3 lines of space, no layout shift on
              swap. -->
         <div class="mt-2.5 min-h-[4.875em]">
           <AppSkeleton w="w-full" h="h-3" />

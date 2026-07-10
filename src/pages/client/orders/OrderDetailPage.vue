@@ -42,7 +42,7 @@ const {
   immediate: true,
 });
 
-// DEMO-ONLY: the demo account's stub active order has no backend record —
+// DEMO-ONLY: the demo account's stub active order has no backend record -
 // when its id fails to resolve, seed it client-side (same gate as every
 // other demo fixture).
 const isDemoStub = computed(
@@ -58,7 +58,7 @@ watch(
   { immediate: true },
 );
 
-// The tailor moves this order (milestones, extensions) — refresh on
+// The tailor moves this order (milestones, extensions), refresh on
 // re-entry/focus and poll gently while it's still in flight so the
 // timeline below tracks reality without a manual reload. The demo stub
 // has nothing to fetch; transient refresh failures are swallowed (the
@@ -69,7 +69,7 @@ useLiveRefresh(() => (isDemoStub.value ? undefined : reloadOrder().catch(() => {
 });
 
 // The client's fabric-handling choice shapes the Materials phase. It lives
-// on the SewRequest (direct commissions) — best-effort fetch; post-born
+// on the SewRequest (direct commissions), best-effort fetch; post-born
 // orders 404 here and fall back to generic material labels. BACKEND_TODO
 // §8.r asks for fabricHandling denormalised onto Order.
 const fabricHandling = ref<FabricHandling | undefined>(undefined);
@@ -87,7 +87,7 @@ watch(
 );
 
 // Phase → step projection of the order (same milestones data the old flat
-// tracker rendered — notes and photos ride along on their steps). The demo
+// tracker rendered, notes and photos ride along on their steps). The demo
 // stub carries its own fabric choice + materials position.
 const phases = computed(() => {
   if (!order.value) return [];
@@ -183,7 +183,7 @@ function goReview() {
 const confirming = ref(false);
 async function confirmReceived() {
   if (!order.value || confirming.value) return;
-  // Demo stub is client-side only — transition it locally like the other
+  // Demo stub is client-side only, transition it locally like the other
   // demo fixtures instead of firing a doomed API call.
   if (isDemoStub.value) {
     order.value = { ...order.value, status: 'completed', currentStage: 'review-rating' };
@@ -199,7 +199,7 @@ async function confirmReceived() {
   } catch (err) {
     if (err instanceof RequestException && (err.statusCode === 404 || err.statusCode === 405)) {
       // Endpoint not shipped yet (BACKEND_TODO §8.s). The REVIEW is the
-      // real server action that closes an order today — walk the user
+      // real server action that closes an order today, walk the user
       // there, and move the local CTA state along so they aren't stuck.
       order.value = { ...order.value, status: 'completed', currentStage: 'review-rating' };
       ui.toast('Leave a review to close this order', 'info');
@@ -398,7 +398,7 @@ const statusLabel = computed((): string => {
       </div>
     </section>
 
-    <!-- Phase timeline — phases expand into their own step sub-timelines;
+    <!-- Phase timeline, phases expand into their own step sub-timelines;
          the live phase opens automatically. Same milestone data (notes,
          photos) the flat tracker showed, projected hierarchically. -->
     <section class="py-5 bg-white">

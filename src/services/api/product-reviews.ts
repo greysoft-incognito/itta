@@ -9,7 +9,7 @@ import type { ProductReview } from '@/types/domain';
 export type ReviewableType = 'design' | 'fabric' | 'market';
 
 export const productReviewsApi = {
-  // GET /products/:type/:id/reviews — paginated reviews for a product.
+  // GET /products/:type/:id/reviews, paginated reviews for a product.
   list: (type: ReviewableType, id: string, page?: PageParams) =>
     alova.Get<Paginated<ProductReview>>(`/products/${type}/${id}/reviews`, { params: page }),
 };

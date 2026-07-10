@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // First-paint splash. Renders a fullscreen ink backdrop with the brand logo
 // centred + a thin pulsing dot bar below. Fades out after ~2.5s (the common
-// modern app-launch sweet spot — long enough to register the brand mark,
+// modern app-launch sweet spot, long enough to register the brand mark,
 // short enough not to drag). Gated by App.vue using a sessionStorage flag
 // so it shows once per browser session.
 import { onMounted, ref } from 'vue';

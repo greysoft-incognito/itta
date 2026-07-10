@@ -10,7 +10,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useGamificationStore } from '@/stores/gamification';
 
 /** Per-zone marker dropped on every value the photo-scan flow pre-fills.
- *  Lives in the store (not the API) — these markers are transient UI
+ *  Lives in the store (not the API), these markers are transient UI
  *  state that disappears once the user has explicitly confirmed each
  *  value. `'high'` / `'low'` track the estimator's own confidence so the
  *  edit list can badge low-confidence rows more loudly. */
@@ -25,12 +25,12 @@ export const useMeasurementsStore = defineStore('measurements', () => {
   // Populated by `applyEstimatedZones()` from the measurement-scan module;
   // consumed by MeasurementEditPage to render an "Estimated / Verify" chip
   // on each affected row. An entry survives until the user ATTENDS to the
-  // zone — confirms the value as accurate or updates it (`confirmZone`) —
+  // zone, confirms the value as accurate or updates it (`confirmZone`) -
   // and is persisted in localStorage so a reload doesn't silently drop the
   // "this number came from a photo, please check it" signal.
   //
   // localStorage is a device-local stopgap: the durable home for these
-  // flags is the profile record itself (see BACKEND_TODO — per-zone
+  // flags is the profile record itself (see BACKEND_TODO, per-zone
   // `estimated` state), at which point this block reads from the API.
   const ESTIMATED_LS_KEY = 'itta:measurements:estimated:v1';
   function loadPersistedEstimated(): Map<string, EstimatedZoneState> {
@@ -46,7 +46,7 @@ export const useMeasurementsStore = defineStore('measurements', () => {
     try {
       localStorage.setItem(ESTIMATED_LS_KEY, JSON.stringify(Object.fromEntries(map)));
     } catch {
-      /* storage full / private mode — badges stay session-only */
+      /* storage full / private mode, badges stay session-only */
     }
   }
   const estimated = ref<Map<string, EstimatedZoneState>>(loadPersistedEstimated());
@@ -89,7 +89,7 @@ export const useMeasurementsStore = defineStore('measurements', () => {
   /**
    * Merge server-owned estimate flags into the marker map. The backend is
    * the durable home for these (they must follow the account across
-   * devices — BACKEND_TODO §8.n); whenever a profile arrives carrying
+   * devices, BACKEND_TODO §8.n); whenever a profile arrives carrying
    * `estimatedZones`, the server's view REPLACES the local one for that
    * profile. Profiles without the field (backend not shipped yet) keep
    * whatever the device-local stopgap has.
@@ -159,7 +159,7 @@ export const useMeasurementsStore = defineStore('measurements', () => {
   }
 
   /**
-   * Group a complete values map by body-region category — the wire shape
+   * Group a complete values map by body-region category, the wire shape
    * the backend expects on EVERY zone write (full-object resubmission).
    */
   function groupValues(
@@ -188,7 +188,7 @@ export const useMeasurementsStore = defineStore('measurements', () => {
   }
 
   async function setZone(id: string, zone: MeasurementZone, cm: number) {
-    // Gate the new value before it goes anywhere near the wire — same
+    // Gate the new value before it goes anywhere near the wire, same
     // ranges the backend enforces, so a failure here reads identically
     // to the server's own 422 message.
     const issue = validateZoneValue(zone, cm);
@@ -196,7 +196,7 @@ export const useMeasurementsStore = defineStore('measurements', () => {
 
     // Single-value edit still resubmits the WHOLE object: merge the
     // change into the profile's complete values map and send everything
-    // in one grouped request — the backend's unit of update is the full
+    // in one grouped request, the backend's unit of update is the full
     // object, not an individual zone. Any stored value that has somehow
     // gone invalid (range drift, old bad data) is dropped from the
     // resubmission rather than poisoning the whole request.
@@ -207,7 +207,7 @@ export const useMeasurementsStore = defineStore('measurements', () => {
 
     if (updated) {
       profiles.value = profiles.value.map((p) => (p.id === id ? updated : p));
-      // The user has now explicitly confirmed this value — drop any
+      // The user has now explicitly confirmed this value, drop any
       // "estimated" badge that was riding on it.
       confirmZone(id, zone);
 
@@ -227,7 +227,7 @@ export const useMeasurementsStore = defineStore('measurements', () => {
 
   /**
    * Remove a zone's value entirely. With the full-object contract this is
-   * a resubmission of the complete values map WITHOUT that zone — the
+   * a resubmission of the complete values map WITHOUT that zone, the
    * backend must treat the grouped payload as the authoritative set
    * (see BACKEND_TODO: replace semantics). Any estimated badge on the
    * zone goes with it.
@@ -249,13 +249,13 @@ export const useMeasurementsStore = defineStore('measurements', () => {
   /**
    * Apply a batch of photo-estimated zone values to a profile in ONE
    * request. The estimates are merged over the profile's existing values
-   * and the WHOLE object is resubmitted, grouped per category — the
+   * and the WHOLE object is resubmitted, grouped per category, the
    * backend's unit of update is the full object. Each estimated zone is
    * tagged in the transient `estimated` map so the edit list can badge
    * rows for the user to verify.
    *
    * Called by the measurement-scan module; the module never reaches
-   * into store internals — this action is the only seam. We bypass the
+   * into store internals, this action is the only seam. We bypass the
    * store's `setZone` because that clears the "estimated" marker on
    * save (treating it as a user confirmation).
    */
@@ -299,7 +299,7 @@ export const useMeasurementsStore = defineStore('measurements', () => {
 
     // Set markers after persistence so a failed request doesn't leave
     // the edit list claiming things are estimated that never landed on
-    // the server — only estimated zones that actually made it into the
+    // the server, only estimated zones that actually made it into the
     // payload get one (pre-existing values that travelled along in the
     // resubmission do not).
     const nextEstimated = new Map(estimated.value);
@@ -310,7 +310,7 @@ export const useMeasurementsStore = defineStore('measurements', () => {
     setEstimated(nextEstimated);
 
     // Fire the completion gamification event if the batch finished
-    // off the profile — mirrors what `setZone` does for individual
+    // off the profile, mirrors what `setZone` does for individual
     // saves, since we bypassed it above.
     if (last && completionPercent(last) === 100) {
       const auth = useAuthStore();

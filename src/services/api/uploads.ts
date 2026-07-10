@@ -1,4 +1,4 @@
-// Image uploads go through the AXIOS Alova instance (FormData/multipart) — the
+// Image uploads go through the AXIOS Alova instance (FormData/multipart), the
 // fetch adapter does not serialize file uploads. The backend stores the file and
 // returns its URL; callers keep the URL string, never the image bytes/data-URL.
 import { alova as alovaAxios } from '@/services/axios';

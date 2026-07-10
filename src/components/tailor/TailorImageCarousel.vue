@@ -15,7 +15,7 @@ interface Props {
   alt?: string;
   /** Aspect utility class for each slide. */
   aspect?: string;
-  /** Corner utility — 'rounded-none' for full-bleed heroes. */
+  /** Corner utility, 'rounded-none' for full-bleed heroes. */
   rounded?: string;
 }
 withDefaults(defineProps<Props>(), { alt: '', aspect: 'aspect-[4/5]', rounded: 'rounded-2xl' });

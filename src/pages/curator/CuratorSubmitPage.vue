@@ -54,7 +54,7 @@ const notes = ref('');
 const submitting = ref(false);
 
 // In edit mode, pull the existing submission and seed the form from the response
-// (onSuccess — no need to mirror the data ref through a watcher). Category
+// (onSuccess, no need to mirror the data ref through a watcher). Category
 // resolves via the label match (the API stores the label string, the form
 // drives the chip selection by key).
 useRequest(() => curatorApi.submissionDetail(editId.value as string), {
@@ -261,7 +261,7 @@ async function submit() {
         </svg>
       </button>
       <p v-if="designerName && !designerId" class="text-[11px] text-gold-dark mt-1.5">
-        New designer — backend will create on submit.
+        New designer, backend will create on submit.
       </p>
     </div>
 

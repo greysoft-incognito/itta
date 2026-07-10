@@ -4,7 +4,7 @@ withDefaults(defineProps<{ size?: number | string }>(), { size: 16 });
 <template>
   <!-- Hand-basket with two looped handles and a top grip pill. Stroke-
        only at 1.5 with rounded caps + joins to match IconBell on the
-       top bar — both icons read as one coherent line drawing. -->
+       top bar, both icons read as one coherent line drawing. -->
   <svg
     :width="size"
     :height="size"

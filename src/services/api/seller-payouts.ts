@@ -1,4 +1,4 @@
-// Seller payouts — balance + withdrawal queue. Mirrors the eventual
+// Seller payouts, balance + withdrawal queue. Mirrors the eventual
 // tailor-payouts shape; both should consolidate on a shared backend later.
 //
 // Backend status: endpoints not landed.
@@ -33,11 +33,11 @@ export const sellerPayoutsApi = {
       transform: (res) => res.data,
     }),
 
-  // GET /me/seller/payouts — paginated history.
+  // GET /me/seller/payouts, paginated history.
   listWithdrawals: (params: PageParams = {}) =>
     alova.Get<Paginated<SellerWithdrawal>>('/me/seller/payouts', { params }),
 
-  // POST /me/seller/payouts — request a withdrawal. Bank account is read
+  // POST /me/seller/payouts, request a withdrawal. Bank account is read
   // from the BVN linkage server-side; client supplies amount only.
   request: (payload: { amount: number }) =>
     alova.Post<SellerWithdrawal, ApiResponse<SellerWithdrawal>>('/me/seller/payouts', payload, {

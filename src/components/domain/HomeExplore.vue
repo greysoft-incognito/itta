@@ -2,7 +2,7 @@
 // Marketplace feed used by the Client home page. Either as the "More to
 // love" tail under the Explore tab (no `kind` prop → mixed feed), or as
 // the entire body when one of the other top-level tabs is active (Ready-
-// made / Fabrics / Accessories) — the page passes `kind` and the feed
+// made / Fabrics / Accessories), the page passes `kind` and the feed
 // filters accordingly. Owns its own paging + infinite scroll; the tab
 // chips themselves live on the page so they can sit sticky under the
 // search bar.
@@ -44,7 +44,7 @@ async function loadPage() {
     hasMore.value = page.value < result.meta.lastPage;
     page.value += 1;
   } catch {
-    // Backend may not have this route yet — stop loading silently rather
+    // Backend may not have this route yet, stop loading silently rather
     // than spinning forever. The empty state below handles the UX.
     hasMore.value = false;
   } finally {
@@ -94,7 +94,7 @@ const kindLabel = computed(() => {
 </script>
 
 <template>
-  <!-- The whole feed — optional heading + product grid + terminal states —
+  <!-- The whole feed, optional heading + product grid + terminal states -
        is ONE white section sitting on the grey body. Heading and cards
        share the same white container so they read as a unit; grey only
        shows in the gutter ABOVE/BELOW this section, never between the
@@ -107,7 +107,7 @@ const kindLabel = computed(() => {
       {{ title }}
     </h2>
 
-    <!-- Product grid — two flex columns with parity-based distribution.
+    <!-- Product grid, two flex columns with parity-based distribution.
          Even-indexed items render in the left column, odd in the right.
          This is the masonry-without-reflow trick: paginated appends only
          add to the tail of one column, so existing cards never shift.
@@ -141,7 +141,7 @@ const kindLabel = computed(() => {
       </div>
     </div>
 
-    <!-- Sentinel for IntersectionObserver — entering the viewport (or coming
+    <!-- Sentinel for IntersectionObserver, entering the viewport (or coming
          within 400px) triggers the next page. -->
     <div ref="sentinel" class="h-1" aria-hidden="true" />
 

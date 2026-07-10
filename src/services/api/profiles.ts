@@ -1,4 +1,4 @@
-// Profiles API — the user's role-profiles (the "accounts" the switcher lists),
+// Profiles API, the user's role-profiles (the "accounts" the switcher lists),
 // linking the other role, and switching the active one. Wired via Alova.
 
 import { alova } from '@/services/alova';

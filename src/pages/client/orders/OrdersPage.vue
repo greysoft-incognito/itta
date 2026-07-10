@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Unified "My orders" surface — single destination for every transactional
+// Unified "My orders" surface, single destination for every transactional
 // thing on a user's account. Three previously-separate surfaces fold in:
 //   - Tailoring (bespoke sew jobs)   ← was /client/orders
 //   - Shop      (marketplace buys)   ← was /purchases
@@ -73,13 +73,13 @@ interface OrderRow {
   price: number;
   createdAt: string;
   isActive: boolean;
-  /** Money actually left (and stayed left) for this row — drives the
+  /** Money actually left (and stayed left) for this row, drives the
    *  "spent" stat. False for pending-payment, cancelled, refunded. */
   settled: boolean;
-  /** Lifecycle bucket — see Stage type. */
+  /** Lifecycle bucket, see Stage type. */
   stage: Stage;
   href: string;
-  /** Sewing-progress milestones — tailoring rows only, drives the
+  /** Sewing-progress milestones, tailoring rows only, drives the
    *  compact MilestoneTracker rendered below the row body so an
    *  at-a-glance "where is this job?" is always visible without
    *  drilling into the detail page. */
@@ -113,7 +113,7 @@ const {
   send: reloadShop,
 } = useRequest(() => marketplaceOrdersApi.mine({ perPage: 50 }), { immediate: true });
 
-// The hub is the landing surface after placing/paying anything — a
+// The hub is the landing surface after placing/paying anything, a
 // KeepAlive-cached copy that never refetches would show a world without
 // the order the user just created. Refresh all three sources on
 // re-entry and tab focus (no poll; the detail pages poll themselves).
@@ -125,7 +125,7 @@ const loading = computed(() => loadingTailoring.value || loadingShop.value);
 // Each source maps to the same OrderRow shape so the list rendering is
 // kind-agnostic. Status tones are semantic: ok-green (positive/settled),
 // warn-amber (active/pending), err-red (disputed/overdue/refunded),
-// neutral panel (terminal states) — same visual language, distinct
+// neutral panel (terminal states), same visual language, distinct
 // signals.
 
 const KIND_LABELS: Record<Kind, string> = {
@@ -204,7 +204,7 @@ function shopThumb(o: MarketplaceOrder): string | undefined {
 
 // ─── Demo active orders (DEMO ACCOUNT ONLY) ─────────────────────────────
 // One in-flight order per kind so the demo account shows the phase
-// timelines live on all three detail pages. Gated by isDemoEmail — real
+// timelines live on all three detail pages. Gated by isDemoEmail, real
 // users never see them. The detail pages resolve these ids for the demo
 // user, so every row taps through.
 const auth = useAuthStore();
@@ -246,7 +246,7 @@ const shopRows = computed<OrderRow[]>(() => {
   ];
   return items.map((o) => ({
     id: o.id,
-    // Marketplace orders don't carry a fashionId today — synthesise a
+    // Marketplace orders don't carry a fashionId today, synthesise a
     // short display code from the order id so the row still surfaces a
     // searchable identifier. BACKEND_TODO: ship a human-readable
     // `orderCode` on `MarketplaceOrder` (e.g. `ITT-P-XXXXXX`).
@@ -342,9 +342,9 @@ const visibleByStage = computed(() => {
   return visibleByTab.value.filter((r) => r.stage === stageFilter.value);
 });
 
-// Search filter — matches against the displayed name (title), the
+// Search filter, matches against the displayed name (title), the
 // seller / metadata line (subtitle), and the visible ID (displayId).
-// Case-insensitive substring match — keeps it cheap for the 50-row
+// Case-insensitive substring match, keeps it cheap for the 50-row
 // scale and works for partials like "ITT-O" or the last few hex of an
 // order code.
 const visible = computed(() => {
@@ -365,7 +365,7 @@ const counts = computed(() => ({
   rental: rentalRows.value.length,
 }));
 
-// Stats strip — derived from `visible` so it tracks the active tab.
+// Stats strip, derived from `visible` so it tracks the active tab.
 // "spent" only counts settled rows: unpaid, cancelled, and refunded
 // orders never (or no longer) cost the user anything.
 const stats = computed(() => ({
@@ -376,7 +376,7 @@ const stats = computed(() => ({
 
 const isEmpty = computed(() => !loading.value && !active.value.length && !completed.value.length);
 
-// A fetch failure must not masquerade as "No orders yet" — if nothing
+// A fetch failure must not masquerade as "No orders yet", if nothing
 // rendered AND any source errored, show a retry state instead.
 const loadFailed = computed(
   () =>
@@ -410,7 +410,7 @@ const TABS: { key: TabKey; label: string }[] = [
       <h1 class="text-lg font-bold text-cui-ink">My orders</h1>
     </header>
 
-    <!-- Search — matches against title (item name), subtitle (seller /
+    <!-- Search, matches against title (item name), subtitle (seller /
          metadata), and the visible ID. Always-on; the user lands here
          specifically to find something, so a hidden affordance would
          waste a tap. Magnifier sits on the right; swaps for a clear-X
@@ -519,7 +519,7 @@ const TABS: { key: TabKey; label: string }[] = [
     </div>
   </section>
 
-  <!-- Fetch failure — distinct from "no orders yet" so a network blip
+  <!-- Fetch failure, distinct from "no orders yet" so a network blip
        never reads as an empty account. -->
   <section v-else-if="loadFailed" class="bg-white pb-8">
     <AppEmptyState
@@ -552,7 +552,7 @@ const TABS: { key: TabKey; label: string }[] = [
     "
     :body="
       tab === 'tailoring'
-        ? 'Once a tailor accepts a sew request — whether you posted publicly or sent it direct — the order shows up here.'
+        ? 'Once a tailor accepts a sew request, whether you posted publicly or sent it direct, the order shows up here.'
         : tab === 'shop'
           ? 'Items you buy from the marketplace show up here.'
           : tab === 'rental'
@@ -609,7 +609,7 @@ const TABS: { key: TabKey; label: string }[] = [
             </span>
           </div>
         </div>
-        <!-- In-flight tailoring rows get the compact milestone strip —
+        <!-- In-flight tailoring rows get the compact milestone strip -
              an active job is where "where are we?" matters. The full
              phase timeline lives on the detail page. -->
         <div v-if="r.kind === 'tailoring' && r.milestones && r.currentStage" class="mt-3">

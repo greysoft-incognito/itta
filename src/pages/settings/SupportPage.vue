@@ -59,7 +59,7 @@ const {
 const canSubmit = computed(() => form.value.message.trim().length > 0 && !submitting.value);
 
 onSuccess(() => {
-  ui.toast("Thanks — we've received your message", 'success');
+  ui.toast("Thanks, we've received your message", 'success');
   form.value.subject = '';
   form.value.message = '';
   reload();
@@ -92,7 +92,7 @@ function summary(t: SupportTicket): string {
   <!-- New message form -->
   <section class="px-5 py-4 bg-white">
     <p class="text-[13px] text-cui-mute mb-3">
-      Tell us what's going on — we usually reply within a day.
+      Tell us what's going on, we usually reply within a day.
     </p>
 
     <div class="flex gap-2 mb-3">

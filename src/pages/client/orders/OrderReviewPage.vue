@@ -67,7 +67,7 @@ onReviewSuccess(() => {
   const orderId = order.value?.id;
   if (!orderId) return;
   // `review-left` (and `order-completed`) are server-awarded authoritative events
-  // — the backend grants them on review creation; the client must not POST them.
+  //, the backend grants them on review creation; the client must not POST them.
   // Drop the order-detail cache so it re-fetches with `reviewed: true`.
   void invalidateCache(ordersApi.detail(orderId));
 

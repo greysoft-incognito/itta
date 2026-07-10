@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Numbered pagination for admin tables. Pairs with usePagination (append: false)
-// — bind v-model:page plus pageCount/total/pageSize.
+//, bind v-model:page plus pageCount/total/pageSize.
 import { computed } from 'vue';
 
 const props = defineProps<{

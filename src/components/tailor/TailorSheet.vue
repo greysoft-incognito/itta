@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 
-// Tui-skinned bottom sheet — same teleport/backdrop/slide mechanics as the
+// Tui-skinned bottom sheet, same teleport/backdrop/slide mechanics as the
 // shared AppBottomSheet, forked per DS §5 so tailor surfaces never carry
 // the client's navy/warm chrome.
 interface Props {

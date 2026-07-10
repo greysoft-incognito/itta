@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Rental booking flow — 4-step slide-up modal that replaces the
+// Rental booking flow, 4-step slide-up modal that replaces the
 // one-shot bottom sheet on the rental detail page. Mirrors the
 // SewPostCreateFlow idiom (key'd wrapper + close animation + X close
 // at top-left + step-back chevron on the right).
@@ -7,7 +7,7 @@
 // Steps:
 //   1. Pick dates (start + end, validated against min/max + booked windows)
 //   2. Review (item snapshot + fee math + deposit explanation)
-//   3. Rental terms (RentalTermsPanel — three required clauses)
+//   3. Rental terms (RentalTermsPanel, three required clauses)
 //   4. Confirm & pay (single tap → store.book() + redirect to /client/rentals/:id)
 defineOptions({ name: 'RentalBookingFlow' });
 import { computed, onActivated, ref } from 'vue';
@@ -29,7 +29,7 @@ const ui = useUiStore();
 const itemId = computed(() => route.params.id as string);
 const { data: item } = useRequest(() => rentalsApi.detail(itemId.value), { immediate: true });
 
-// Current rental terms (server-owned, versioned) — stamped on the booking.
+// Current rental terms (server-owned, versioned), stamped on the booking.
 const { data: terms } = useRequest(() => rentalsApi.terms(), { immediate: true });
 
 const { send: sendBooking } = useRequest((payload) => rentalsApi.book(payload), {
@@ -119,7 +119,7 @@ function back() {
 }
 
 // ─── Modal entry / exit animation ──────────────────────────────────────
-// Same pattern as SewPostCreateFlow — wrapper :key rotates on activation
+// Same pattern as SewPostCreateFlow, wrapper :key rotates on activation
 // so the slide-up plays on every open, not just first mount. `closing`
 // flips on X-tap: animate DOWN, then router.back() once it settles.
 const CLOSE_MS = 260;
@@ -232,7 +232,7 @@ function close() {
           <div class="bg-cui-panel rounded-card p-3.5 text-xs grid gap-1.5">
             <div class="flex justify-between text-cui-body">
               <span>Days</span>
-              <span class="font-semibold tabular-nums">{{ days || '—' }}</span>
+              <span class="font-semibold tabular-nums">{{ days || '-' }}</span>
             </div>
             <div class="flex justify-between text-cui-body">
               <span>Rental fee</span>
@@ -307,7 +307,7 @@ function close() {
               <span class="font-bold text-cui-ink tabular-nums">{{ formatNaira(grandTotal) }}</span>
             </div>
             <p class="text-xs text-cui-mute leading-snug mt-1">
-              The deposit is held — not spent. It returns to you within 48 hours of a clean return.
+              The deposit is held, not spent. It returns to you within 48 hours of a clean return.
               If the item comes back damaged, the vendor opens a claim (you can accept or dispute).
             </p>
           </div>
@@ -317,7 +317,7 @@ function close() {
         <section v-else-if="step === 3" class="grid gap-4">
           <h2 class="font-display text-2xl text-cui-ink leading-tight">Rental terms</h2>
           <p class="text-xs text-cui-mute leading-snug">
-            Take a moment. These are the rules for this rental — tick the three boxes below to
+            Take a moment. These are the rules for this rental, tick the three boxes below to
             continue.
           </p>
           <RentalTermsPanel
@@ -381,13 +381,13 @@ function close() {
 
 <style scoped>
 /* Slide-up entry. Plays on every activation; `animation-fill-mode: none`
-   (default) so the transform is removed after settle — sticky header
+   (default) so the transform is removed after settle, sticky header
    stays anchored to the real viewport. iOS-style decelerate.
 
    No `will-change: transform` here: it would make this wrapper a
    permanent containing block for fixed descendants (even after the
    animation settles), pinning the inline BottomActionBar to the bottom
-   of the tall content instead of the viewport — so it scrolled away
+   of the tall content instead of the viewport, so it scrolled away
    with the page. The animations alone create that containing block
    only WHILE they run, which is exactly when the bar should ride along
    with the slide. */
@@ -395,7 +395,7 @@ function close() {
   animation: rental-booking-slide-up 300ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* Slide-down exit — overrides the entry while `is-closing` is set.
+/* Slide-down exit, overrides the entry while `is-closing` is set.
    `forwards` holds the off-screen state until router.back() unmounts. */
 .rental-booking.is-closing {
   animation: rental-booking-slide-down 260ms cubic-bezier(0.4, 0, 1, 1) forwards;

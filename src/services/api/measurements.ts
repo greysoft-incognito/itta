@@ -8,10 +8,10 @@ import type { ZoneGroup } from '@/data/measurement-zones';
 import { alova } from '@/services/alova';
 
 /**
- * Zone-update payload item — one object per body-region category, its
+ * Zone-update payload item, one object per body-region category, its
  * zone values grouped inside. The backend treats this grouped object as
- * the unit of truth: EVERY update — a full scan batch or a user editing
- * a single value — merges into the profile's current values client-side
+ * the unit of truth: EVERY update, a full scan batch or a user editing
+ * a single value, merges into the profile's current values client-side
  * and resubmits the WHOLE object in one request:
  *
  *   PATCH /measurements/:id/zones/bulk
@@ -57,13 +57,13 @@ export const measurementsApi = {
   remove: (id: string) =>
     alova.Delete<void>(`/measurements/${id}`, undefined, { name: 'measurements:mutate' }),
 
-  // Zone update — full-object resubmission (see MeasurementCategoryPayload
+  // Zone update, full-object resubmission (see MeasurementCategoryPayload
   // above). This is the ONLY zone-write route: callers merge their change
   // (one value or a scan batch) into the profile's complete values map and
   // send everything, grouped per category, in a single request.
   //
   // `estimated` (optional) tags which of the submitted zones are photo
-  // estimates awaiting user verification — the backend should persist
+  // estimates awaiting user verification, the backend should persist
   // these per-zone flags on the profile (BACKEND_TODO §8.n) so the
   // "verify" badges follow the account across devices. Older backends
   // simply ignore the extra field.

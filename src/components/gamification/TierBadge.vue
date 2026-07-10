@@ -57,7 +57,7 @@ const isClient = computed(() => props.tier?.role === 'client');
         </radialGradient>
       </defs>
 
-      <!-- Squircle medallion — smooth superellipse silhouette, metallic
+      <!-- Squircle medallion, smooth superellipse silhouette, metallic
            fill, luminous rim instead of muddy dark strokes. -->
       <path
         d="M32 2.5c13.4 0 20.6 1.9 24.6 5.9S62.5 18.6 62.5 32s-1.9 20.6-5.9 24.6S45.4 61.5 32 61.5s-20.6-1.9-24.6-5.9S1.5 45.4 1.5 32 3.4 11.4 7.4 7.4 18.6 2.5 32 2.5Z"
@@ -76,7 +76,7 @@ const isClient = computed(() => props.tier?.role === 'client');
       />
 
       <!-- Client emblem: brilliant-cut gem. Layered glass facets built
-           from white at graded opacities — no dark outlines, so it reads
+           from white at graded opacities, no dark outlines, so it reads
            as cut light rather than clip-art. -->
       <g v-if="isClient">
         <!-- silhouette -->

@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 
 // Ellipsis action menu for the tailor's own listings (catalog cards, design
-// tiles, detail headers). Owns only the dropdown mechanics — the parent owns
+// tiles, detail headers). Owns only the dropdown mechanics, the parent owns
 // what each action DOES. Every click is stopped so the host card's
 // tap-through to the detail page never fires from inside the menu.
 interface Props {

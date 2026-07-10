@@ -15,7 +15,7 @@ defineEmits<{
 </script>
 
 <template>
-  <!-- An orphaned section heading reads as broken — hide the whole rail
+  <!-- An orphaned section heading reads as broken, hide the whole rail
        when there's nothing to show and we're not still loading. -->
   <section v-if="loading || fabrics.length" class="page-section pb-3">
     <div class="itta-section">

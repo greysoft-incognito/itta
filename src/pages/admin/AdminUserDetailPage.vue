@@ -17,7 +17,7 @@ const id = route.params.id as string;
 
 const { data: user, loading, send } = useRequest(() => adminApi.user(id), { immediate: true });
 
-// The user's listings can be many — paginate + infinite-scroll inside the panel.
+// The user's listings can be many, paginate + infinite-scroll inside the panel.
 const {
   data: listings,
   page: listingsPage,
@@ -116,7 +116,7 @@ async function copyCode(code: string): Promise<void> {
 }
 
 function fmt(iso: string | null): string {
-  return iso ? new Date(iso).toLocaleString() : '—';
+  return iso ? new Date(iso).toLocaleString() : '-';
 }
 function date(iso: string): string {
   return new Date(iso).toLocaleDateString();
@@ -234,7 +234,7 @@ function date(iso: string): string {
             class="flex items-center gap-2 bg-warm/50 border border-line rounded-xl px-3 py-2 mb-3"
           >
             <span class="text-[11px] font-bold text-ink-3 uppercase tracking-wider">Code</span>
-            <span class="font-mono text-sm text-ink-1">{{ user.curationCode || '—' }}</span>
+            <span class="font-mono text-sm text-ink-1">{{ user.curationCode || '-' }}</span>
             <button
               v-if="user.curationCode"
               class="ml-auto text-ink-3 hover:text-navy-1"
@@ -319,7 +319,7 @@ function date(iso: string): string {
             </div>
             <div class="flex justify-between gap-3">
               <dt class="text-ink-3">Phone</dt>
-              <dd>{{ user.phone || '—' }}</dd>
+              <dd>{{ user.phone || '-' }}</dd>
             </div>
             <div class="flex justify-between gap-3">
               <dt class="text-ink-3">Joined</dt>

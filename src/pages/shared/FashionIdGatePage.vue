@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Universal Fashion-ID deep link: /id/ITT-D-4829 resolves the code and
-// redirects to the resource. This is the URL ShareDropdown hands out —
+// redirects to the resource. This is the URL ShareDropdown hands out -
 // it survives internal route refactors because it's keyed to the ID
 // system, not to today's page paths. Unknown/unresolvable codes land on
 // a plain-language state with a path back to search.
@@ -64,7 +64,7 @@ function searchIt() {
         </template>
         <template v-else>
           <span class="font-bold tabular-nums text-cui-ink">{{ canonical }}</span> doesn't match
-          anything on Itta right now — it may have been removed, or the code was mistyped.
+          anything on Itta right now, it may have been removed, or the code was mistyped.
         </template>
       </p>
       <AppButton variant="primary" class="mt-5" @click="searchIt">Search Itta instead</AppButton>

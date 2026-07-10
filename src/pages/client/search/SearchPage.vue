@@ -35,7 +35,7 @@ const designs = ref<Design[]>([]);
 const fabrics = ref<Fabric[]>([]);
 const posts = ref<SewPost[]>([]);
 
-// Set when the query IS a valid Fashion ID but nothing resolved to it —
+// Set when the query IS a valid Fashion ID but nothing resolved to it -
 // drives the "no match for this ID" banner above the text results.
 const idNoMatch = ref<string | null>(null);
 
@@ -51,7 +51,7 @@ async function reload() {
   // Fashion ID short-circuit: a valid ITT-… query routes STRAIGHT to the
   // thing it names. Private kinds first (the public resolver doesn't
   // serve them): your own orders and rental bookings. Then posts (list
-  // search — resolver coverage pending, BACKEND_TODO §8.t), then the
+  // search, resolver coverage pending, BACKEND_TODO §8.t), then the
   // public resolver for every remaining kind (design, fabric, user,
   // catalog, ready-made, accessory). All matching uses the parsed
   // CANONICAL id so lowercase input works.
@@ -149,7 +149,7 @@ const tabs = [
   </section>
 
   <!-- ID no-match banner: the query IS a valid Fashion ID but nothing
-       resolved to it — say so plainly instead of letting the user infer
+       resolved to it, say so plainly instead of letting the user infer
        it from empty text results. -->
   <section
     v-if="idNoMatch"
@@ -157,7 +157,7 @@ const tabs = [
   >
     Nothing on Itta matches
     <span class="font-bold tabular-nums text-cui-ink">{{ idNoMatch }}</span
-    >. Double-check the code with whoever shared it — regular results below.
+    >. Double-check the code with whoever shared it, regular results below.
   </section>
 
   <!-- Tabs -->

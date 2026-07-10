@@ -113,7 +113,7 @@ const reliability = computed(() => {
         >
           {{ reliability.score }}
         </div>
-        <div v-else class="text-base font-bold font-display text-ink-3">—</div>
+        <div v-else class="text-base font-bold font-display text-ink-3">-</div>
         <div class="text-[9px] text-ink-3 font-semibold tracking-wider">RELIABILITY</div>
       </div>
     </section>

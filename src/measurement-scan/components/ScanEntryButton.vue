@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Secondary CTA dropped into MeasurementEditPage. Deliberately quiet —
+// Secondary CTA dropped into MeasurementEditPage. Deliberately quiet -
 // manual entry is the primary path; this is an advanced shortcut.
 // Opens the scan modal as a UI-state overlay (no route swap) so the
 // underlying edit page stays mounted while the modal slides up.

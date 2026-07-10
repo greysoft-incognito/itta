@@ -12,7 +12,7 @@ const currency = ref('NGN');
 const saving = ref(false);
 
 const countries = ['Nigeria', 'Ghana', 'Kenya', 'South Africa', 'United Kingdom'];
-// Language selection is not available yet — shown greyed out.
+// Language selection is not available yet, shown greyed out.
 const languages = ['English', 'Yorùbá', 'Hausa', 'Igbo', 'Pidgin'];
 
 onMounted(async () => {

@@ -6,8 +6,8 @@ import { ValidationException } from '@/Exceptions/ValidationException';
  * Renders a single error message from a thrown API error.
  *
  * - With `field`: shows the first validation error for that field (nothing if the
- *   field has no error) — drop it under an input.
- * - Without `field`: shows the error's general message — drop it above a submit
+ *   field has no error), drop it under an input.
+ * - Without `field`: shows the error's general message, drop it above a submit
  *   button for the summary / non-validation (e.g. 401) case.
  *
  * `error` is whatever the request threw (an alova `error` ref): a

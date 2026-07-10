@@ -58,7 +58,7 @@ function submit() {
 </script>
 
 <template>
-  <!-- ═══ Loading — form-shaped skeleton ═══ -->
+  <!-- ═══ Loading, form-shaped skeleton ═══ -->
   <template v-if="loading">
     <TailorTopBar title="Edit catalog" to="/tailor/listings" />
     <div class="px-5 py-6 space-y-6">

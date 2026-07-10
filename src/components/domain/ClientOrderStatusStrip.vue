@@ -116,7 +116,7 @@ withDefaults(defineProps<Props>(), {
   @apply text-xs font-medium text-cui-body leading-4 text-center;
 }
 .order-status-badge {
-  /* Mirrors NavCountBadge exactly — every icon count badge in the app
+  /* Mirrors NavCountBadge exactly, every icon count badge in the app
      shares one size and one colour. */
   @apply absolute top-0 -right-1.5 min-w-5 h-5 px-1 grid place-items-center text-xs font-medium text-white bg-cui-err rounded-full border border-white shadow-sm tabular-nums;
 }

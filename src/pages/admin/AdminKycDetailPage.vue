@@ -36,7 +36,7 @@ function doReject(): void {
 }
 
 function fmt(iso: string | null): string {
-  return iso ? new Date(iso).toLocaleString() : '—';
+  return iso ? new Date(iso).toLocaleString() : '-';
 }
 </script>
 
@@ -56,22 +56,22 @@ function fmt(iso: string | null): string {
           <dl class="grid gap-2 text-sm">
             <div class="flex justify-between gap-3">
               <dt class="text-ink-3">Legal name</dt>
-              <dd class="font-semibold">{{ kyc.legalName || '—' }}</dd>
+              <dd class="font-semibold">{{ kyc.legalName || '-' }}</dd>
             </div>
             <div class="flex justify-between gap-3">
               <dt class="text-ink-3">NIN</dt>
               <dd>
-                {{ kyc.nin || '—' }}
+                {{ kyc.nin || '-' }}
                 <span v-if="kyc.ninStatus" class="text-ink-3">({{ kyc.ninStatus }})</span>
               </dd>
             </div>
             <div class="flex justify-between gap-3">
               <dt class="text-ink-3">BVN</dt>
-              <dd>{{ kyc.bvn || '—' }}</dd>
+              <dd>{{ kyc.bvn || '-' }}</dd>
             </div>
             <div class="flex justify-between gap-3">
               <dt class="text-ink-3">Phone</dt>
-              <dd>{{ kyc.phone || '—' }}</dd>
+              <dd>{{ kyc.phone || '-' }}</dd>
             </div>
           </dl>
         </div>
@@ -81,11 +81,11 @@ function fmt(iso: string | null): string {
           <dl class="grid gap-2 text-sm">
             <div class="flex justify-between gap-3">
               <dt class="text-ink-3">Address</dt>
-              <dd class="text-right">{{ kyc.businessAddress || '—' }}</dd>
+              <dd class="text-right">{{ kyc.businessAddress || '-' }}</dd>
             </div>
             <div class="flex justify-between gap-3">
               <dt class="text-ink-3">City / State</dt>
-              <dd>{{ [kyc.city, kyc.state].filter(Boolean).join(', ') || '—' }}</dd>
+              <dd>{{ [kyc.city, kyc.state].filter(Boolean).join(', ') || '-' }}</dd>
             </div>
             <div class="flex justify-between gap-3">
               <dt class="text-ink-3">Submitted</dt>

@@ -38,9 +38,9 @@ const isRoot = computed(() => items.value.some((i) => i.to === route.path));
 
 <template>
   <div class="min-h-screen pb-[88px]">
-    <!-- Cache every visited URL — see ClientLayout for rationale. Fade
+    <!-- Cache every visited URL, see ClientLayout for rationale. Fade
          transition only when the destination is a root tab (e.g.
-         /marketplace) — detail pages mount instantly. -->
+         /marketplace), detail pages mount instantly. -->
     <RouterView v-slot="{ Component, route }">
       <KeepAlive :max="20">
         <component :is="Component" :key="route.fullPath" />

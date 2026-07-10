@@ -3,7 +3,7 @@
 // sticky title row at the top with a search affordance, a composer strip
 // below the title (avatar + tap-to-write input), then a "Top picks" rail
 // of trending designs, then the infinite-scrolling feed of sew posts.
-// All white surface — no grey gutters — so the page reads as one
+// All white surface, no grey gutters, so the page reads as one
 // continuous feed.
 defineOptions({ name: 'SewPostsListPage' });
 import { computed, onActivated, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -27,7 +27,7 @@ const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
 
-// Composer placeholder — cycles three prompts on a vertical slot-machine
+// Composer placeholder, cycles three prompts on a vertical slot-machine
 // rise (~3.2s) so the input feels alive without any chrome around it.
 // Same rhythm used by the home flash-sale headline rotator.
 const placeholders = [
@@ -49,7 +49,7 @@ onBeforeUnmount(() => {
   if (placeholderTimer) window.clearInterval(placeholderTimer);
 });
 
-// Top picks — trending designs from the API. Image-led horizontal cards;
+// Top picks, trending designs from the API. Image-led horizontal cards;
 // tap → design detail.
 const { data: trendingRes, loading: loadingTrending } = useRequest(
   () => designsApi.trending(),
@@ -58,7 +58,7 @@ const { data: trendingRes, loading: loadingTrending } = useRequest(
 
 const topPicks = computed(() => (trendingRes.value ?? []).slice(0, 10));
 
-// Sew-post feed — paginated, infinite scroll. No budget-kind filter here
+// Sew-post feed, paginated, infinite scroll. No budget-kind filter here
 // (the previous design's chip row is gone; search handles narrowing if a
 // user needs to find a specific budget shape).
 const {
@@ -75,7 +75,7 @@ const {
   initialPageSize: 15,
 });
 
-// A KeepAlive-cached feed loads once and then never again — a post
+// A KeepAlive-cached feed loads once and then never again, a post
 // created a second ago wouldn't appear when the user lands back here.
 // Refresh on re-entry, but only when the data is actually stale (>60s)
 // so quick back-and-forth from a post detail doesn't yank the scroll.
@@ -108,7 +108,7 @@ function goToSearch() {
 
 <template>
   <!-- Title row. Sticky so it stays anchored as the feed scrolls.
-       Borderless — header, composer, and top picks all sit on the same
+       Borderless, header, composer, and top picks all sit on the same
        white surface as siblings, no demarcating lines. -->
   <header
     class="sticky top-0 z-30 bg-white flex items-center justify-between px-5 pb-2.5"
@@ -128,7 +128,7 @@ function goToSearch() {
     </div>
   </header>
 
-  <!-- Composer. Tap-to-write trigger — opens the create flow. No
+  <!-- Composer. Tap-to-write trigger, opens the create flow. No
        background, no border; the input is just text sitting on the
        page surface beside the avatar. The placeholder cycles three
        prompts on a vertical slot-machine rise so the field reads as
@@ -239,7 +239,7 @@ function goToSearch() {
 <style scoped>
 /* Vertical slot-machine rise for the composer placeholder. Old line
    slides up + fades out, new line rises in from below + fades in.
-   Slower / softer easing than the flash-sale headline rotator — this
+   Slower / softer easing than the flash-sale headline rotator, this
    is a quiet prompt, not a promo. */
 .composer-rise-enter-active,
 .composer-rise-leave-active {

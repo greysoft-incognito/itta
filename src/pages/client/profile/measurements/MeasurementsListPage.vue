@@ -148,7 +148,7 @@ async function createProfile() {
     </button>
   </AppEmptyState>
 
-  <!-- `divide-y` puts the hairline BETWEEN profiles only — the last row
+  <!-- `divide-y` puts the hairline BETWEEN profiles only, the last row
        ends clean: no trailing divider, no bottom padding (the wrapper
        fits its contents; the sticky action bar below carries its own
        surface). -->
@@ -166,11 +166,11 @@ async function createProfile() {
   <!-- Clearance so the fixed bar never covers the last profile row. -->
   <div v-if="!(store.loading && !store.profiles.length)" class="h-24" />
 
-  <!-- Primary add action — pinned to the viewport bottom (replaces the
+  <!-- Primary add action, pinned to the viewport bottom (replaces the
        old + icon in the top bar). Filled accent, same treatment as the
        cart's checkout button. `:inline="false"` teleports it to <body>
        so position:fixed can't be broken by a transformed ancestor
-       (route-transition wrappers) — the bar must NEVER scroll. -->
+       (route-transition wrappers), the bar must NEVER scroll. -->
   <BottomActionBar v-if="!(store.loading && !store.profiles.length)" :inline="false">
     <button
       type="button"

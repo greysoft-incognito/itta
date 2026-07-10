@@ -30,7 +30,7 @@ const {
 
 const catalog = computed(() => catalogResult.value?.catalog ?? null);
 
-// Designs in the catalog — fired once the catalog resolves. `inCatalog` now
+// Designs in the catalog, fired once the catalog resolves. `inCatalog` now
 // returns a `Paginated<Design>` envelope, so unwrap `.data` for the template.
 const { data: designsRes, send: loadDesigns } = useRequest(
   (catalogId: string) => designsApi.inCatalog(catalogId, { perPage: 24 }),
@@ -41,7 +41,7 @@ const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?
 const rawDesigns = computed(() => designsRes.value?.data ?? []);
 const designs = computed(() => filterByContentPref(rawDesigns.value, contentPref.value));
 
-// Tailor — the catalog route no longer embeds it, so resolve it by the owning
+// Tailor, the catalog route no longer embeds it, so resolve it by the owning
 // tailor's handle once the catalog loads.
 const { data: tailor, send: loadTailor } = useRequest(
   (handle: string) => tailorsApi.detailByHandle(handle),

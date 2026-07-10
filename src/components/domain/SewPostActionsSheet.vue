@@ -42,7 +42,7 @@ const visibleActions = computed<SewPostAction[]>(() => {
     case 'open':
       return ['close', 'delete'];
     case 'closed':
-      // Reopen is best-effort; backend may not support it yet — handle
+      // Reopen is best-effort; backend may not support it yet, handle
       // the 404 / 405 at the caller and toast a "coming soon".
       return ['reopen', 'delete'];
     case 'awarded':

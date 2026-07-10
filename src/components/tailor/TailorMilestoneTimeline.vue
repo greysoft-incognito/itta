@@ -4,7 +4,7 @@ import TIcon from '@/components/tailor/icons/TIcon.vue';
 import { formatTimeAgo } from '@/utils/format';
 import type { Milestone, MilestoneStage } from '@/types/domain';
 
-// Full vertical milestone timeline for the job detail page — tui fork of
+// Full vertical milestone timeline for the job detail page, tui fork of
 // the shared MilestoneTracker. `currentStage` is the latest REACHED stage:
 // everything up to it renders done (filled indigo node), the reached stage
 // itself is highlighted, later stages are upcoming (hollow, muted).

@@ -28,7 +28,7 @@ export function resolveActivityHref(
       // Tailors have a request inbox detail; clients have no direct-request page.
       return role === 'tailor' ? `/tailor/requests/${id}` : undefined;
     default:
-      // Already role-prefixed (/client/* or /tailor/*) from the backend — pass through.
+      // Already role-prefixed (/client/* or /tailor/*) from the backend, pass through.
       return href;
   }
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Admin-side user provisioning. Used to create internal roles (curator) +
 // occasionally to onboard external users out-of-band (e.g. a Tailor we
-// pre-seeded for a launch partner). Public signup never reaches this — it
+// pre-seeded for a launch partner). Public signup never reaches this, it
 // flows through /auth/register and is capped at the consumer roles.
 import { computed, ref } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
@@ -60,7 +60,7 @@ async function submit() {
       location: location.value.trim() || undefined,
       notes: notes.value.trim() || undefined,
     });
-    ui.toast(`${role.value} account created — temporary password sent`, 'success');
+    ui.toast(`${role.value} account created, temporary password sent`, 'success');
     void router.replace('/admin/users');
   } catch (err) {
     toastUserError(ui, err, 'Could not create user');

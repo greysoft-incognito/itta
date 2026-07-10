@@ -24,7 +24,7 @@ interface SettingsRow {
 
 // Grouped settings menu. The curator role (internal team, admin-provisioned)
 // doesn't transact, can't link a second account, has no KYC tier or
-// subscription — the whole `payments` group falls away for them, which is
+// subscription, the whole `payments` group falls away for them, which is
 // why groups are rendered only when non-empty.
 const GROUP_ORDER: SettingsGroup[] = ['account', 'payments', 'preferences', 'about'];
 const GROUP_LABELS: Record<SettingsGroup, string> = {
@@ -246,7 +246,7 @@ const roleLabel = computed(() => {
     </nav>
   </section>
 
-  <!-- Sign-out + footer. No white surface — this block sits on the grey
+  <!-- Sign-out + footer. No white surface, this block sits on the grey
        body backdrop so it reads as a distinct closing zone, set apart
        from the grouped white cards above. -->
   <section class="pt-8 pb-12 flex flex-col items-center gap-5">

@@ -4,7 +4,7 @@ import { designImage } from '@/utils/images';
 import TailorListingMenu from '@/components/tailor/TailorListingMenu.vue';
 import type { Catalog } from '@/types/domain';
 
-// Mosaic listing card for the tailor's own catalogs — a 3×3 collage grid:
+// Mosaic listing card for the tailor's own catalogs, a 3×3 collage grid:
 // the cover fills the first column full-height, the title block spans the
 // two right columns of the top row, and four square previews fill the
 // remaining 2×2. Premium catalogs keep the honest blur/fade gate on the
@@ -49,7 +49,7 @@ const moreCount = computed(() => Math.max(0, props.catalog.designCount - 4));
 <template>
   <article class="tui-card cursor-pointer hover:bg-tui-panel transition-colors">
     <div class="grid grid-cols-3 gap-2">
-      <!-- Cover — the full first column, all three rows -->
+      <!-- Cover, the full first column, all three rows -->
       <div class="row-span-3 relative rounded-xl overflow-hidden bg-tui-panel">
         <img
           :src="coverImage"
@@ -64,7 +64,7 @@ const moreCount = computed(() => Math.max(0, props.catalog.designCount - 4));
         />
       </div>
 
-      <!-- Title block — merged top row of the two right columns. The ⋯
+      <!-- Title block, merged top row of the two right columns. The ⋯
            button optically centers on the TITLE LINE (not the two-line
            block): items-start + a -6px pull so the 32px button's midpoint
            meets the 20px title line's midpoint. -->

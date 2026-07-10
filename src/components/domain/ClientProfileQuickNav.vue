@@ -22,7 +22,7 @@ const measurementsMissing = () =>
 </script>
 
 <template>
-  <!-- Quick nav, 4 tiles. Orders intentionally absent — the "My orders"
+  <!-- Quick nav, 4 tiles. Orders intentionally absent, the "My orders"
        stage strip above is the dedicated entry point for that surface. -->
   <div class="px-5 pt-4 pb-5 grid grid-cols-4 gap-2 bg-white">
     <RouterLink to="/purchases" class="home-nav-tile" aria-label="Marketplace purchases">

@@ -24,7 +24,7 @@ const isRoot = computed(() => items.some((i) => i.to === route.path));
          URLs (e.g. /client/orders/abc vs /client/orders/xyz) each get their
          own cached instance. Max 20 bounds memory.
          The fade transition only fires for root-tab navigation (Home / Posts
-         / Market / Orders / Profile) — sub-pages mount instantly with no
+         / Market / Orders / Profile), sub-pages mount instantly with no
          transition, matching native app feel. -->
     <RouterView v-slot="{ Component, route }">
       <KeepAlive :max="20">

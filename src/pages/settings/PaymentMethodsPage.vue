@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// Payment methods — the card vault. Lists saved cards (Paystack
+// Payment methods, the card vault. Lists saved cards (Paystack
 // authorizations held server-side), lets the user add one via the same
 // Paystack Inline popup the checkouts use, set a default, and remove.
 //
 // The backend endpoints are spec'd in BACKEND_TODO §8.p and may not be
 // live yet. Users must NEVER see backend status: the page always renders
 // the real interface, and any call the server can't answer (404/405/5xx)
-// fails with a generic, human "servers busy — try again" message while
+// fails with a generic, human "servers busy, try again" message while
 // the UI stays intact for a one-tap retry. No fake success.
 import { computed, onMounted, ref } from 'vue';
 import TopBar from '@/components/layout/TopBar.vue';
@@ -31,7 +31,7 @@ async function load() {
     methods.value = await paymentMethodsApi.list();
   } catch (err) {
     // Keep whatever was already rendered; an unanswerable list call just
-    // reads as "no saved cards yet" — the page stays fully usable and
+    // reads as "no saved cards yet", the page stays fully usable and
     // save/remove attempts explain themselves when tapped.
     if (!isServerGap(err)) {
       toastUserError(ui, err, 'Could not load your cards.');
@@ -119,7 +119,7 @@ async function confirmRemove() {
 
   <section class="page-section px-5 pt-3 pb-2">
     <p class="text-sm text-cui-body leading-relaxed">
-      Save a card once and check out faster everywhere — orders, rentals, and subscriptions. Card
+      Save a card once and check out faster everywhere, orders, rentals, and subscriptions. Card
       details live with our payment provider, never on Itta.
     </p>
   </section>
@@ -197,7 +197,7 @@ async function confirmRemove() {
 
   <div class="h-24" />
 
-  <!-- Add card — pinned primary action -->
+  <!-- Add card, pinned primary action -->
   <BottomActionBar v-if="!loading" :inline="false">
     <button
       type="button"

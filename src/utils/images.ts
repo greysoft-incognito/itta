@@ -234,8 +234,8 @@ export function designImage(seed: string): string {
 }
 
 /**
- * Resolve the display image for a Design from anywhere — card thumbnail,
- * detail-page hero, or related-products rail — so the same image always
+ * Resolve the display image for a Design from anywhere, card thumbnail,
+ * detail-page hero, or related-products rail, so the same image always
  * shows for the same record.
  *
  * `images[0]` wins over the legacy `imageUrl` so the card matches what the

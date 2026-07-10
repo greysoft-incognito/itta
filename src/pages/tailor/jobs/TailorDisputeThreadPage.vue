@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// Tailor-side dispute thread — tui fork of the shared DisputeThreadPage
+// Tailor-side dispute thread, tui fork of the shared DisputeThreadPage
 // (which client/seller keep unchanged). Same admin-mediated contract: no
 // direct messaging, a moderator leads the thread. Role branches are
-// collapsed — on this page the viewer is ALWAYS the tailor, so the
+// collapsed, on this page the viewer is ALWAYS the tailor, so the
 // counterparty is always the client.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
@@ -34,7 +34,7 @@ const ui = useUiStore();
 const orderId = computed(() => route.params.id as string);
 const order = ref<Order | null>(null);
 
-// Order only denormalises the tailor's name/avatar — the counterparty here
+// Order only denormalises the tailor's name/avatar, the counterparty here
 // is the client, resolved lazily from the public client profile.
 const clientProfile = ref<Client | null>(null);
 
@@ -258,7 +258,7 @@ function goBack() {
     </template>
   </TailorTopBar>
 
-  <!-- ═══ Loading — chat-shaped skeleton ═══ -->
+  <!-- ═══ Loading, chat-shaped skeleton ═══ -->
   <div v-if="loading" class="px-5 py-6 space-y-4">
     <div class="tui-skeleton h-16 w-full rounded-2xl" />
     <div class="tui-skeleton h-12 w-3/4 rounded-2xl" />
@@ -278,7 +278,7 @@ function goBack() {
     </RouterLink>
   </div>
 
-  <!-- ═══ Open-dispute form (no dispute yet) — DS §3.9 form pattern ═══ -->
+  <!-- ═══ Open-dispute form (no dispute yet), DS §3.9 form pattern ═══ -->
   <template v-else-if="!dispute">
     <section class="px-5 pt-6">
       <h1 class="tui-h1">Open a dispute</h1>

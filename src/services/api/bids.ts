@@ -19,7 +19,7 @@ export const bidsApi = {
     alova.Get<Bid[], ApiResponse<Bid[]>>(`/sew-posts/${postId}/bids`, {
       transform: (res) => res.data,
     }),
-  // GET /me/shortlisted-bids — shortlisted bids across all the client's own posts.
+  // GET /me/shortlisted-bids, shortlisted bids across all the client's own posts.
   shortlistedForClient: () =>
     alova.Get<Bid[], ApiResponse<Bid[]>>('/me/shortlisted-bids', {
       transform: (res) => res.data,

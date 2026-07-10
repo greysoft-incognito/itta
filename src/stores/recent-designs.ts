@@ -1,12 +1,12 @@
 // Local "Recently viewed" history for designs. Persists a small,
-// snapshot-shaped record per design the user has opened — enough to
+// snapshot-shaped record per design the user has opened, enough to
 // render the home rail without a re-fetch and survive the design being
 // delisted server-side. 12-item ring buffer, newest-first; revisiting a
 // design lifts it back to the head rather than duplicating an entry.
 //
 // Purely client-side today. A real `/me/views` endpoint would let the
 // rail follow the user across devices; until then, localStorage is
-// good enough — see BACKEND_TODO §8.b territory.
+// good enough, see BACKEND_TODO §8.b territory.
 
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
@@ -18,7 +18,7 @@ export interface RecentDesign {
   price: number;
   imageUrl?: string;
   swatch: string;
-  /** Epoch ms — used to sort newest-first and to age out stale records. */
+  /** Epoch ms, used to sort newest-first and to age out stale records. */
   viewedAt: number;
 }
 
@@ -33,7 +33,7 @@ export const useRecentDesignsStore = defineStore(
     const hasAny = computed(() => items.value.length > 0);
 
     /**
-     * Record a design view. Dedupes on id — re-viewing an item lifts
+     * Record a design view. Dedupes on id, re-viewing an item lifts
      * it back to the head rather than adding a duplicate. Caps at
      * MAX_ITEMS by dropping the oldest tail entry.
      */

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// Rewards center — redesigned from scratch (2026-07-09).
+// Rewards center, redesigned from scratch (2026-07-09).
 //
 // Structure: white cards on the grey backdrop, no hero gradient:
-//   1. Tier card     — medallion + tier name + XP meter to the next tier
-//   2. Stat tiles    — Coins · Streak · To claim (3-up)
-//   3. Quick actions — Coin store / Invite friends list-rows
-//   4. Quests        — Daily | Weekly | Milestones segmented control over
+//   1. Tier card    , medallion + tier name + XP meter to the next tier
+//   2. Stat tiles   , Coins · Streak · To claim (3-up)
+//   3. Quick actions, Coin store / Invite friends list-rows
+//   4. Quests       , Daily | Weekly | Milestones segmented control over
 //                      one list; each row: progress ring · title · rewards
 //                      · state (Claim / count / claimed check)
 //
@@ -33,8 +33,8 @@ async function claim(questId: string) {
   const before = game.coins;
   const claimed = await game.claim(questId);
   if (!claimed) {
-    // A silent claim tap reads as a broken button — say what happened.
-    ui.toast("Couldn't claim right now — try again in a moment.", 'error');
+    // A silent claim tap reads as a broken button, say what happened.
+    ui.toast("Couldn't claim right now, try again in a moment.", 'error');
     return;
   }
   const earned = game.coins - before;
@@ -342,7 +342,7 @@ function homePath(): string {
         </div>
 
         <p v-if="!questsByTab.length" class="px-5 py-8 text-center text-sm text-cui-mute">
-          Nothing here yet — check another tab.
+          Nothing here yet, check another tab.
         </p>
       </div>
     </section>

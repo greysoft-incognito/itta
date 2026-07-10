@@ -5,7 +5,7 @@ import TIcon from '@/components/tailor/icons/TIcon.vue';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import type { SewPost } from '@/types/domain';
 
-// The bid board's post card — tui-language rendering of a client's sew
+// The bid board's post card, tui-language rendering of a client's sew
 // post. Content parity with what the client composed (brief, visuals,
 // tags, budget) but in the tailor chrome, with an explicit bid
 // affordance in the footer.

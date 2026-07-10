@@ -2,7 +2,7 @@
 // Skeleton for the sew-post detail page. Matches the post-load layout
 // (header → poster strip → 4:5 carousel → body + meta → bids → rails)
 // so the page doesn't reflow when the request resolves. The shared
-// DetailPageSkeleton is wrong here — it assumes a square hero + body
+// DetailPageSkeleton is wrong here, it assumes a square hero + body
 // pattern that doesn't reflect this surface anymore.
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 </script>

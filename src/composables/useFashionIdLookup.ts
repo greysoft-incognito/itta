@@ -2,13 +2,13 @@
 // tag-a-style-by-ID inputs (sew request direct flow, sew post composer):
 // grammar-check locally, then resolve to a preview chip via the resolver,
 // with distinct states the UI can speak to honestly:
-//   idle     — empty / still short enough to be mid-typing
-//   invalid  — long enough to judge, and it isn't a Fashion ID
-//   checking — valid grammar, resolution in flight
-//   ok       — resolved to a taggable design/fabric (style is set)
-//   notfound — the server doesn't know this id (or it isn't a design/
-//              fabric — the only taggable kinds)
-//   error    — couldn't reach the resolver; retry() re-checks
+//   idle    , empty / still short enough to be mid-typing
+//   invalid , long enough to judge, and it isn't a Fashion ID
+//   checking, valid grammar, resolution in flight
+//   ok      , resolved to a taggable design/fabric (style is set)
+//   notfound, the server doesn't know this id (or it isn't a design/
+//              fabric, the only taggable kinds)
+//   error   , couldn't reach the resolver; retry() re-checks
 
 import { ref, watch, type Ref } from 'vue';
 import { isFashionId, parseFashionId } from '@/utils/fashion-id';
@@ -17,7 +17,7 @@ import { RequestException } from '@/Exceptions/RequestException';
 
 export type IdLookupState = 'idle' | 'invalid' | 'checking' | 'ok' | 'notfound' | 'error';
 
-// Shortest legal id is ITT-X-12 (8 chars) — don't call input invalid
+// Shortest legal id is ITT-X-12 (8 chars), don't call input invalid
 // before it could possibly be complete.
 const JUDGE_LENGTH = 8;
 

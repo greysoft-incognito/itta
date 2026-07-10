@@ -32,7 +32,7 @@ const photos = ref<string[]>([]);
 const photoRefs = ref<{ id?: string; url: string }[]>([]);
 const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
 // Public visibility of the sold-count + rating row on the card. The two are
-// tied — one switch, both follow. Defaults on for new listings.
+// tied, one switch, both follow. Defaults on for new listings.
 const showSocialProof = ref(true);
 
 const kycGate = ref(false);

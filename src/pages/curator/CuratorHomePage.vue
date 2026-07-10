@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Curator dashboard. Stats strip + recent submissions + quick links. Clean
-// admin-flavour layout — no hero gradient, just panel chrome on warm bg.
+// admin-flavour layout, no hero gradient, just panel chrome on warm bg.
 defineOptions({ name: 'CuratorHomePage' });
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';

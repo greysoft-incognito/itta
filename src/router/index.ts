@@ -39,7 +39,7 @@ const routes: RouteRecordRaw[] = [
         // 401 on the call still completes the sign-out). The previous
         // beforeEnter was duplicating the API hit AND aborting the
         // navigation entirely when the API threw, leaving the user with
-        // stale auth state and no redirect — that's why logging out and
+        // stale auth state and no redirect, that's why logging out and
         // signing in as a different user sometimes landed in the old
         // dashboard.
         path: 'logout',
@@ -124,7 +124,7 @@ const routes: RouteRecordRaw[] = [
   },
 
   // Curated collections (spotlights, flash sales, editorial edits). One
-  // dynamic page renders any collection by slug — tapping a homepage
+  // dynamic page renders any collection by slug, tapping a homepage
   // spotlight or flash-sale banner lands the user inside the specific
   // curation that drew them in, instead of the generic /marketplace.
   // See BACKEND_TODO §8.k for the GET /collections/:slug endpoint.
@@ -141,7 +141,7 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
-  // Rentals — public browse + per-item detail + slide-up booking modal.
+  // Rentals, public browse + per-item detail + slide-up booking modal.
   // Sits alongside marketplace; the user's own rentals (bookings) live
   // under /client/rentals (below).
   {
@@ -167,7 +167,7 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
-  // Unified "My orders" — single destination for tailoring orders, shop
+  // Unified "My orders", single destination for tailoring orders, shop
   // purchases, and rentals. The detail pages stay split (each has its own
   // lifecycle), but the list lives here.
   {
@@ -199,7 +199,7 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
-  // Marketplace cart — review + bulk checkout. Wired to the cart store
+  // Marketplace cart, review + bulk checkout. Wired to the cart store
   // (localStorage today; backend cart endpoints land later).
   {
     path: '/cart',
@@ -253,7 +253,7 @@ const routes: RouteRecordRaw[] = [
         name: 'client.posts.new',
         component: () => import('@/pages/client/posts/SewPostCreateFlow.vue'),
       },
-      // Client's own sew posts as "My requests" — active vs completed tabs.
+      // Client's own sew posts as "My requests", active vs completed tabs.
       // Linked from the profile quick-nav tile.
       {
         path: 'my-requests',
@@ -270,7 +270,7 @@ const routes: RouteRecordRaw[] = [
         name: 'client.shortlist',
         component: () => import('@/pages/client/shortlist/ShortlistPage.vue'),
       },
-      // My rentals — the Client's own bookings (browse is /rentals).
+      // My rentals, the Client's own bookings (browse is /rentals).
       {
         path: 'rentals',
         name: 'client.rentals',
@@ -281,7 +281,7 @@ const routes: RouteRecordRaw[] = [
         name: 'client.rental',
         component: () => import('@/pages/client/rentals/RentalDetailMinePage.vue'),
       },
-      // Orders — list moved to /orders (shared, unified). Bare /client/orders
+      // Orders, list moved to /orders (shared, unified). Bare /client/orders
       // redirects there; detail + review still live here so existing
       // permalinks keep working.
       { path: 'orders', redirect: '/orders' },
@@ -550,7 +550,7 @@ const routes: RouteRecordRaw[] = [
   // ─── Admin-mediated dispute threads (replaces direct messaging) ─────────────
   {
     // Dispute-id-scoped thread (any role). Rental damage-claim disputes only
-    // carry a disputeId — there is no order route to hang the thread off —
+    // carry a disputeId, there is no order route to hang the thread off -
     // so they link here; DisputeThreadPage loads via disputesApi.byId.
     path: '/disputes/:id',
     name: 'dispute.thread',
@@ -567,7 +567,7 @@ const routes: RouteRecordRaw[] = [
     path: '/tailor/jobs/:id/dispute',
     name: 'tailor.job.dispute',
     meta: { requiresAuth: true, role: 'tailor' },
-    // Tui fork — client/seller keep the shared DisputeThreadPage.
+    // Tui fork, client/seller keep the shared DisputeThreadPage.
     component: () => import('@/pages/tailor/jobs/TailorDisputeThreadPage.vue'),
   },
   {

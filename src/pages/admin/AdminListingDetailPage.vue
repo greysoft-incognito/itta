@@ -36,7 +36,7 @@ const { run: publish } = useAdminAction(
 );
 
 function fmt(iso: string | null): string {
-  return iso ? new Date(iso).toLocaleString() : '—';
+  return iso ? new Date(iso).toLocaleString() : '-';
 }
 </script>
 

@@ -42,7 +42,7 @@ const available = computed(() => balance.value?.available ?? 0);
 const lifetime = computed(() => balance.value?.lifetime ?? 0);
 const pendingClearance = computed(() => balance.value?.pendingClearance ?? 0);
 
-// Server-owned withdrawal policy (fee/clearing/min) — no hardcoded numbers.
+// Server-owned withdrawal policy (fee/clearing/min), no hardcoded numbers.
 const policy = computed(
   () => balance.value?.policy ?? { feeBps: 0, feeThreshold: 0, clearingDays: 2, minAmount: 0 },
 );
@@ -176,7 +176,7 @@ function chipFor(s: TailorWithdrawal['status']): { label: string; cls: string } 
 <template>
   <TailorTopBar title="Payouts" to="/tailor/profile" />
 
-  <!-- ═══ Obsidian balance hero — THE money moment (DS §3.2) ═══ -->
+  <!-- ═══ Obsidian balance hero, THE money moment (DS §3.2) ═══ -->
   <section class="px-5 pt-4">
     <div class="tui-obsidian relative overflow-hidden p-6">
       <svg class="absolute top-3 inset-x-0 w-full h-1 text-white/10" aria-hidden="true" fill="none">
@@ -320,7 +320,7 @@ function chipFor(s: TailorWithdrawal['status']): { label: string; cls: string } 
         </span>
       </label>
       <p class="tui-cap">
-        Double-check these details — payouts to a wrong account can’t be reversed.
+        Double-check these details, payouts to a wrong account can’t be reversed.
       </p>
     </div>
     <button

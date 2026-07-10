@@ -5,7 +5,7 @@
 // Release past the threshold → spinner spins while `onRefresh` runs; snap
 // back to 0 when done. Release before threshold → instant snap-back.
 //
-// Mobile-first (touch events). Desktop drag is intentionally not wired —
+// Mobile-first (touch events). Desktop drag is intentionally not wired -
 // pull-to-refresh is a touch idiom and desktop usually has a real refresh
 // button or a sidebar action.
 
@@ -20,7 +20,7 @@ interface Props {
    * Element that owns the scroll position the gesture should arm
    * against. Defaults to window. Pass a fixed-overflow scroll region
    * (e.g. a drawer body) so the pull only triggers when that region is
-   * at the top — not on every drag while the window happens to be at 0.
+   * at the top, not on every drag while the window happens to be at 0.
    */
   scrollEl?: HTMLElement | null;
 }

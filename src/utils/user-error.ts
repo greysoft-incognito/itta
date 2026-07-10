@@ -5,14 +5,14 @@
 //   - Business errors survive: a 4xx whose message reads like a sentence
 //     (e.g. "This post has live bids") is meant for the user.
 //   - No spam: identical messages within a short window don't stack.
-//   - Honesty: failures are still reported as failures — just in words.
+//   - Honesty: failures are still reported as failures, just in words.
 
 import { RequestException } from '@/Exceptions/RequestException';
 
-export const SERVER_ERROR_MSG = 'Server error — please try again later.';
-export const NETWORK_ERROR_MSG = "Can't reach Itta — check your connection and try again.";
+export const SERVER_ERROR_MSG = 'Server error, please try again later.';
+export const NETWORK_ERROR_MSG = "Can't reach Itta, check your connection and try again.";
 
-/** 404/405/5xx: the server couldn't answer — never the user's fault. */
+/** 404/405/5xx: the server couldn't answer, never the user's fault. */
 export function isServerGap(err: unknown): boolean {
   return (
     err instanceof RequestException &&
@@ -38,7 +38,7 @@ function readsHuman(msg: string): boolean {
 /**
  * fetch() network failures are TypeErrors with WELL-KNOWN messages
  * (per browser). Any OTHER TypeError is a code bug (an undefined read
- * somewhere) — that's ours, not the user's connection, and telling them
+ * somewhere), that's ours, not the user's connection, and telling them
  * to "check your connection" would be a lie.
  */
 function isNetworkError(err: unknown): boolean {
@@ -57,12 +57,12 @@ export function userErrorMessage(err: unknown, fallback = SERVER_ERROR_MSG): str
   if (err instanceof RequestException) {
     if (err.statusCode === 401) return 'Please sign in again to continue.';
     if (isServerGap(err)) return SERVER_ERROR_MSG;
-    // Remaining 4xx: business errors the user may act on — but only
+    // Remaining 4xx: business errors the user may act on, but only
     // pass the server's words through when they read like a sentence.
     return err.message && readsHuman(err.message) ? err.message : fallback;
   }
   if (isNetworkError(err)) return NETWORK_ERROR_MSG;
-  // A non-network TypeError is a plain code bug — generic copy only
+  // A non-network TypeError is a plain code bug, generic copy only
   // (the tagged console.error carries the real detail for us).
   if (err instanceof TypeError) return fallback;
   // Locally-thrown Errors are OUR copy (already written for users).
@@ -72,7 +72,7 @@ export function userErrorMessage(err: unknown, fallback = SERVER_ERROR_MSG): str
 
 // ── Deduped error toasts ─────────────────────────────────────────────────
 // A burst of failures (retry storms, multi-source pages) must not stack
-// identical red toasts — one per message per window.
+// identical red toasts, one per message per window.
 
 interface UiLike {
   toast(message: string, type?: 'info' | 'success' | 'warning' | 'error' | 'coin'): void;
@@ -84,7 +84,7 @@ const DEDUPE_WINDOW_MS = 4000;
 /**
  * Standard error surface: technical detail to the console (for us),
  * one deduped, human message to the user. Use for USER-INITIATED
- * actions only — background refresh failures should stay silent.
+ * actions only, background refresh failures should stay silent.
  * `context` tags the console line (e.g. 'vue:render', 'promise').
  */
 export function toastUserError(

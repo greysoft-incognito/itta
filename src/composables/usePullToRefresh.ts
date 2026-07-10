@@ -67,7 +67,7 @@ export function usePullToRefresh(opts: UsePullToRefreshOptions): UsePullToRefres
     if (!t) return;
     const dy = t.clientY - startY;
     if (dy <= 0) {
-      // Finger moved up — abort pull, let the page scroll.
+      // Finger moved up, abort pull, let the page scroll.
       pullDistance.value = 0;
       isPulling = false;
       return;
@@ -87,7 +87,7 @@ export function usePullToRefresh(opts: UsePullToRefreshOptions): UsePullToRefres
       try {
         await opts.onRefresh();
       } catch {
-        // Swallow — caller's onRefresh is responsible for its own error UI.
+        // Swallow, caller's onRefresh is responsible for its own error UI.
       }
       isRefreshing.value = false;
       pullDistance.value = 0;

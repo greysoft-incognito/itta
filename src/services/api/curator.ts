@@ -1,4 +1,4 @@
-// Curator service — submission queue, fashion designer registry, category
+// Curator service, submission queue, fashion designer registry, category
 // metadata. Methods are alova factories pointing at /me/curator/* and
 // /curator/* endpoints (live: curator-gated by curation_code). Image uploads
 // still go through POST /me/uploads (axios instance, FormData) and we send back
@@ -36,28 +36,28 @@ export const CURATOR_STATS_CACHE = 'curator-stats';
 export const CURATOR_DESIGNERS_CACHE = 'curator-designers';
 
 export const curatorApi = {
-  // GET /me/curator/stats — quick dashboard counters.
+  // GET /me/curator/stats, quick dashboard counters.
   stats: () =>
     alova.Get<CuratorStats, ApiResponse<CuratorStats>>('/me/curator/stats', {
       name: CURATOR_STATS_CACHE,
       transform: (res) => res.data,
     }),
 
-  // GET /me/curator/submissions?status= — paginated submission queue.
+  // GET /me/curator/submissions?status=, paginated submission queue.
   listSubmissions: (params: PageParams & { status?: CuratorSubmissionStatus } = {}) =>
     alova.Get<Paginated<CuratorSubmission>>('/me/curator/submissions', {
       name: CURATOR_SUBMISSIONS_CACHE,
       params,
     }),
 
-  // GET /me/curator/submissions/:id — single submission.
+  // GET /me/curator/submissions/:id, single submission.
   submissionDetail: (id: string) =>
     alova.Get<CuratorSubmission, ApiResponse<CuratorSubmission>>(`/me/curator/submissions/${id}`, {
       name: `curator-submission-${id}`,
       transform: (res) => res.data,
     }),
 
-  // POST /me/curator/submissions — queue a new design for moderation.
+  // POST /me/curator/submissions, queue a new design for moderation.
   submit: (payload: CuratorSubmissionPayload) =>
     alova.Post<CuratorSubmission, ApiResponse<CuratorSubmission>>(
       '/me/curator/submissions',
@@ -65,7 +65,7 @@ export const curatorApi = {
       { transform: (res) => res.data },
     ),
 
-  // PATCH /me/curator/submissions/:id — edit a pending submission.
+  // PATCH /me/curator/submissions/:id, edit a pending submission.
   updateSubmission: (id: string, patch: Partial<CuratorSubmissionPayload>) =>
     alova.Patch<CuratorSubmission, ApiResponse<CuratorSubmission>>(
       `/me/curator/submissions/${id}`,
@@ -73,7 +73,7 @@ export const curatorApi = {
       { transform: (res) => res.data },
     ),
 
-  // DELETE /me/curator/submissions/:id — withdraw a pending submission.
+  // DELETE /me/curator/submissions/:id, withdraw a pending submission.
   deleteSubmission: (id: string) =>
     alova.Delete<{ ok: true }, ApiResponse<{ ok: true }>>(
       `/me/curator/submissions/${id}`,
@@ -83,7 +83,7 @@ export const curatorApi = {
 };
 
 export const designersApi = {
-  // GET /curator/designers?search= — autocomplete the designer dropdown.
+  // GET /curator/designers?search=, autocomplete the designer dropdown.
   list: (params: PageParams & { search?: string } = {}) =>
     alova.Get<Paginated<FashionDesigner>>('/curator/designers', {
       name: CURATOR_DESIGNERS_CACHE,
@@ -96,7 +96,7 @@ export const designersApi = {
       transform: (res) => res.data,
     }),
 
-  // POST /curator/designers — register a new designer the curator wants to
+  // POST /curator/designers, register a new designer the curator wants to
   // attribute a submission to. Backend dedupes by case-insensitive name.
   create: (payload: { name: string; origin?: string; bio?: string }) =>
     alova.Post<FashionDesigner, ApiResponse<FashionDesigner>>('/curator/designers', payload, {

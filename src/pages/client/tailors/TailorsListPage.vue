@@ -12,7 +12,7 @@ import { tailorsApi } from '@/services/api/tailors';
 const router = useRouter();
 
 // The directory is ranked + filtered server-side (`filter: 'top'`) and paged, so
-// every tailor is reachable via infinite scroll — no client-side re-ranking
+// every tailor is reachable via infinite scroll, no client-side re-ranking
 // (which only sees one page and would drop tailors on later pages).
 const {
   data: tailors,

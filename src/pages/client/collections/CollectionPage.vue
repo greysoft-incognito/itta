@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Curated-collection landing page (`/c/:slug`). One dynamic page for every
-// spotlight banner, flash sale, and editorial edit — same shape used by
+// spotlight banner, flash sale, and editorial edit, same shape used by
 // Shopify (`/collections/:handle`), ASOS Edits, Amazon Storefronts. Tap
 // any featured surface on the home page and you land HERE with that
 // curation visible, instead of being dumped on the generic marketplace.
@@ -119,7 +119,7 @@ async function loadFeed(feed: CollectionFeed) {
       const designs = await designsApi.trending();
       dynamicItems.value = designs.map(designToRef);
     } else if (feed === 'picked-for-you') {
-      // BACKEND_TODO §8.b — no /me/picks endpoint yet. Mirror the
+      // BACKEND_TODO §8.b, no /me/picks endpoint yet. Mirror the
       // HomePage's stub (trending reversed) until it lands.
       const designs = await designsApi.trending();
       dynamicItems.value = [...designs].reverse().map(designToRef);
@@ -173,7 +173,7 @@ const relatedCollections = computed(() => {
     .filter((c): c is Collection => Boolean(c));
 });
 
-// "More to love" tail — generic marketplace items, kind-agnostic. Same
+// "More to love" tail, generic marketplace items, kind-agnostic. Same
 // primitive used on the design / market detail pages.
 const { data: moreRes, loading: loadingMore } = useWatcher(
   () => marketApi.list({ page: 1, perPage: 8 }),
@@ -193,11 +193,11 @@ const moreToLove = computed<RelatedItem[]>(() =>
   })),
 );
 
-// Bottom CTA for flash-sale-shaped collections — wraps the curated items
+// Bottom CTA for flash-sale-shaped collections, wraps the curated items
 // in a single sticky action. Spotlights don't carry a bottom action (taps
 // happen through the individual item cards).
 function shopTheSale() {
-  // Scroll the grid into view — same page, no navigation. The items are
+  // Scroll the grid into view, same page, no navigation. The items are
   // already visible; this is a soft nudge for very long pages.
   document.getElementById('collection-items')?.scrollIntoView({
     behavior: 'smooth',
@@ -205,7 +205,7 @@ function shopTheSale() {
   });
 }
 
-// On every slug change reset scroll — KeepAlive caches the page so a
+// On every slug change reset scroll, KeepAlive caches the page so a
 // navigation from /c/spotlight-1 → /c/spotlight-2 would otherwise inherit
 // the previous scroll position.
 watch(slug, () => {
@@ -286,7 +286,7 @@ watch(slug, () => {
       </div>
 
       <div v-else-if="displayItems.length === 0" class="text-xs text-cui-mute py-6 text-center">
-        Curation refreshing — check back soon.
+        Curation refreshing, check back soon.
       </div>
 
       <div v-else class="grid grid-cols-2 gap-3">
@@ -359,7 +359,7 @@ watch(slug, () => {
       </div>
     </section>
 
-    <!-- "More to love" tail — generic marketplace pull, same rail used on
+    <!-- "More to love" tail, generic marketplace pull, same rail used on
          the design / market detail pages. -->
     <RelatedProductsRail
       v-if="!loadingMore && moreToLove.length"
@@ -371,7 +371,7 @@ watch(slug, () => {
          (only present on flash-sale shape; spotlights use the bottom nav). -->
     <div :class="isFlashSale ? 'pb-24' : 'pb-8'" />
 
-    <!-- Flash-sale CTA. Spotlights don't carry one — taps happen on items. -->
+    <!-- Flash-sale CTA. Spotlights don't carry one, taps happen on items. -->
     <BottomActionBar
       v-if="isFlashSale"
       label="Shop the sale"

@@ -96,7 +96,7 @@ async function save() {
     close();
   } catch (err) {
     console.error('[itta:crop]', err);
-    error.value = userErrorMessage(err, 'Could not export the crop — try again.');
+    error.value = userErrorMessage(err, 'Could not export the crop, try again.');
   } finally {
     saving.value = false;
   }

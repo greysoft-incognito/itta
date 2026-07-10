@@ -33,7 +33,7 @@ const byTab = computed(() => {
   return items.value.filter((i) => i.status === tab.value);
 });
 
-// Search matches the client's name, the visible Fashion ID, and the brief —
+// Search matches the client's name, the visible Fashion ID, and the brief -
 // the things a tailor remembers about a request.
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase();
@@ -54,7 +54,7 @@ const counts = computed(() => ({
   accepted: items.value.filter((i) => i.status === 'accepted').length,
 }));
 
-// Money still on the table — summed budgets of requests that could still
+// Money still on the table, summed budgets of requests that could still
 // convert. Rendered as the hero's live support line.
 const pipeline = computed(() =>
   items.value
@@ -87,7 +87,7 @@ const FABRIC_LABEL: Record<TailorInboxItem['fabricHandling'], string> = {
 </script>
 
 <template>
-  <!-- ═══ Studio header — title + live pipeline line ═══ -->
+  <!-- ═══ Studio header, title + live pipeline line ═══ -->
   <section class="relative overflow-hidden bg-white">
     <div
       class="absolute -top-20 -right-20 w-56 h-56 rounded-full pointer-events-none"

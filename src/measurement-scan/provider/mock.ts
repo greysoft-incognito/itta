@@ -1,5 +1,5 @@
 // Deterministic mock estimator used in the scaffold phase. Derives a
-// plausible measurement set entirely from the user's height — the ratios
+// plausible measurement set entirely from the user's height, the ratios
 // are anthropometric averages (Drillis & Contini body-segment percentages
 // + standard tailoring proportions) so a 170cm user gets numbers close
 // to what a real human at 170cm would carry. Photo is ignored.
@@ -18,7 +18,7 @@ import type {
 } from './types';
 
 /** Anthropometric proportions (fraction of standing height). Sourced
- *  from standard human-body-segment data — close enough for a scaffold
+ *  from standard human-body-segment data, close enough for a scaffold
  *  that gives the user something believable to verify. */
 const RATIOS: Record<MeasurementZone, number | undefined> = {
   // Torso (girths + lengths)
@@ -88,7 +88,7 @@ export function createMockProvider(): MeasurementProvider {
       onProgress?: EstimatorProgressFn,
     ): Promise<MeasurementEstimate> {
       // Cheap delay so the scaffold UX feels like inference is doing
-      // something — same shape callers will see once MediaPipe replaces
+      // something, same shape callers will see once MediaPipe replaces
       // this. Easy to remove when the real model lands.
       await new Promise((r) => setTimeout(r, 900));
       onProgress?.({ stage: 'pose-done' });

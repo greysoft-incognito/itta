@@ -108,7 +108,7 @@ const tier2Unlocks = [
 
   <!-- Tier 1 -->
   <section class="mt-4 bg-white">
-    <h2 class="px-5 text-[10px] font-bold text-cui-mute tracking-wider mb-2">TIER 1 — BASIC</h2>
+    <h2 class="px-5 text-[10px] font-bold text-cui-mute tracking-wider mb-2">TIER 1, BASIC</h2>
     <div class="bg-white border-y border-cui-line px-5 py-4">
       <div class="flex items-start gap-3 mb-3">
         <div class="flex-1">
@@ -145,7 +145,7 @@ const tier2Unlocks = [
 
   <!-- Tier 2 -->
   <section class="mt-6 bg-white">
-    <h2 class="px-5 text-[10px] font-bold text-cui-mute tracking-wider mb-2">TIER 2 — PRO</h2>
+    <h2 class="px-5 text-[10px] font-bold text-cui-mute tracking-wider mb-2">TIER 2, PRO</h2>
     <div class="bg-white border-y border-cui-line px-5 py-4">
       <div class="flex items-start gap-3 mb-3">
         <div class="flex-1">

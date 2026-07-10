@@ -15,7 +15,7 @@ import type { Review } from '@/types/domain';
 const ui = useUiStore();
 const auth = useAuthStore();
 const { track } = useGamificationTracker();
-// The signed-in tailor's reviews — /tailors/:id/reviews resolves by profile id.
+// The signed-in tailor's reviews, /tailors/:id/reviews resolves by profile id.
 const myTailorId = computed(() => auth.activeAccountId ?? '');
 
 const replyDrafts = ref<Record<string, string>>({});
@@ -54,7 +54,7 @@ const avgRating = computed(() => {
 });
 const pendingCount = computed(() => reviews.value.filter((r) => !r.providerReply).length);
 
-// Star-bucket distribution (5★ → 1★) — same histogram the client-facing
+// Star-bucket distribution (5★ → 1★), same histogram the client-facing
 // ProductReviewsSection shows, so the reputation picture matches.
 const buckets = computed(() => {
   const out = [0, 0, 0, 0, 0];
@@ -148,7 +148,7 @@ function submitReply(review: Review) {
       </header>
       <p class="tui-body mt-3">{{ r.body }}</p>
 
-      <!-- Existing reply — same quote idiom as S4/S8 -->
+      <!-- Existing reply, same quote idiom as S4/S8 -->
       <div v-if="r.providerReply" class="tui-panel-card !py-3 mt-3">
         <div class="tui-eyebrow">Your reply</div>
         <p class="tui-body mt-1">{{ r.providerReply }}</p>

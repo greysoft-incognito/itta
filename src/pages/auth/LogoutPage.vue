@@ -14,7 +14,7 @@ function finish() {
   // on the same device: drop the alova response cache, wipe every
   // persisted itta store (auth, cart, wishlist, gamification,
   // measurements estimates, …), and leave via a FULL navigation so all
-  // in-memory state — Pinia stores, KeepAlive page caches — dies with
+  // in-memory state, Pinia stores, KeepAlive page caches, dies with
   // the document. router.replace() kept them all alive.
   void invalidateCache();
   for (const key of Object.keys(localStorage)) {

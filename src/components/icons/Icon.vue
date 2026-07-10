@@ -2,7 +2,7 @@
 // Single-file icon dispatcher. Add a new shape by extending IconName +
 // the switch in the template. Path-only SVGs, currentColor, sized via
 // the `size` prop so consumers can do `<Icon name="fire" :size="20" />`.
-// One import location for every shape across the app — replaces ad-hoc
+// One import location for every shape across the app, replaces ad-hoc
 // emojis with consistent line iconography.
 
 export type IconName =

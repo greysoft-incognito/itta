@@ -12,13 +12,13 @@ export interface ReferralStats {
 }
 
 export const referralsApi = {
-  // GET /me/referrals — the user's attributed referrals (auth-scoped server-side).
+  // GET /me/referrals, the user's attributed referrals (auth-scoped server-side).
   // `userId` is retained for signature compatibility; the server derives the user
-  // from the authenticated session. Paginated — drive with `usePagination`.
+  // from the authenticated session. Paginated, drive with `usePagination`.
   list: (_userId: string, page?: PageParams) =>
     alova.Get<Paginated<ReferralRecord>>('/me/referrals', { params: page }),
 
-  // GET /me/referrals/stats — pending/converted counts and coins earned.
+  // GET /me/referrals/stats, pending/converted counts and coins earned.
   stats: (_userId: string) =>
     alova.Get<ReferralStats, ApiResponse<ReferralStats>>('/me/referrals/stats', {
       transform: (res) => res.data,

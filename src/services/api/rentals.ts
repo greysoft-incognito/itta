@@ -2,7 +2,7 @@ import { alova } from '@/services/alova';
 import type { ApiResponse } from '@/services/alova';
 import type { Rental, RentalCategory, RentalItem, RentalTerms } from '@/types/domain';
 
-// Rentals — server-owned catalog, bookings, and seller management.
+// Rentals, server-owned catalog, bookings, and seller management.
 // Real-time reads use `cacheFor: 0` so the list re-hydrates after a mutation.
 
 export interface BookRentalInput {

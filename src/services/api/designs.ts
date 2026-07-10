@@ -36,68 +36,68 @@ export interface CreateDesignInput {
 }
 
 export const designsApi = {
-  // GET /designs — index. Filters pass through as query params. The backend
+  // GET /designs, index. Filters pass through as query params. The backend
   // `index` reads `category` (audience match, `kids` special-cased), `tag`,
   // `userId`/`providerId`, `catalogId`, `search` (full-text on
   // title/description/category/tag), `location`, and `isBookmarked` (limits to
   // the auth user's liked designs). Result is paginated server-side; `data` is
-  // the design array. Paginated — drive with `usePagination`.
+  // the design array. Paginated, drive with `usePagination`.
   list: (filters: DesignFilters & PageParams = {}) =>
     alova.Get<Paginated<Design>>('/designs', { params: filters, hitSource: 'designs:mutate' }),
 
-  // POST /designs — DesignController.create (tailor-gated). JSON body of URLs.
+  // POST /designs, DesignController.create (tailor-gated). JSON body of URLs.
   create: (input: CreateDesignInput) =>
     alova.Post<Design, ApiResponse<Design>>('/designs', input, {
       name: 'designs:mutate',
       transform: (res) => res.data,
     }),
 
-  // PUT /designs/:design — DesignController.update (tailor-gated, partial).
+  // PUT /designs/:design, DesignController.update (tailor-gated, partial).
   update: (id: string, input: Partial<CreateDesignInput>) =>
     alova.Put<Design, ApiResponse<Design>>(`/designs/${id}`, input, {
       name: 'designs:mutate',
       transform: (res) => res.data,
     }),
 
-  // GET /designs/trending — trending discovery rail, ranked by engagement.
+  // GET /designs/trending, trending discovery rail, ranked by engagement.
   // Flat (non-paginated) collection.
   trending: () =>
     alova.Get<Design[], ApiResponse<Design[]>>('/designs/trending', {
       transform: (res) => res.data,
     }),
 
-  // GET /designs/:design — show. Was `Design | null` (returned null on miss);
+  // GET /designs/:design, show. Was `Design | null` (returned null on miss);
   // now throws RequestException(404) when the design is not found.
   detail: (id: string) =>
     alova.Get<Design, ApiResponse<Design>>(`/designs/${id}`, {
       transform: (res) => res.data,
     }),
 
-  // GET /designs/:design/related — DesignController.related (designs sharing a
+  // GET /designs/:design/related, DesignController.related (designs sharing a
   // catalog/tailor, then most engaging).
   related: (id: string) =>
     alova.Get<Design[], ApiResponse<Design[]>>(`/designs/${id}/related`, {
       transform: (res) => res.data,
     }),
 
-  // GET /catalogs/:catalog/designs — CatalogController.designs (designs within a
+  // GET /catalogs/:catalog/designs, CatalogController.designs (designs within a
   // catalog). Backs the former `inCatalog` mock. Paginated.
   inCatalog: (catalogId: string, page?: PageParams) =>
     alova.Get<Paginated<Design>>(`/catalogs/${catalogId}/designs`, { params: page }),
 
-  // POST /designs/:design/likes — DesignLikeController.create (save/like).
+  // POST /designs/:design/likes, DesignLikeController.create (save/like).
   like: (id: string) =>
     alova.Post<Design, ApiResponse<Design>>(`/designs/${id}/likes`, undefined, {
       transform: (res) => res.data,
     }),
 
-  // DELETE /designs/:design/likes — DesignLikeController.destroy (unsave/unlike).
+  // DELETE /designs/:design/likes, DesignLikeController.destroy (unsave/unlike).
   unlike: (id: string) =>
     alova.Delete<Design, ApiResponse<Design>>(`/designs/${id}/likes`, undefined, {
       transform: (res) => res.data,
     }),
 
-  // GET /me/saved/designs — SavedItemController.designs (the auth user's saved
+  // GET /me/saved/designs, SavedItemController.designs (the auth user's saved
   // designs). Paginated.
   saved: (page?: PageParams) => alova.Get<Paginated<Design>>('/me/saved/designs', { params: page }),
 };

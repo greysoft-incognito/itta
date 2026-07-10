@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Hierarchical order timeline — one component for all three order kinds
+// Hierarchical order timeline, one component for all three order kinds
 // (sew job / purchase / rental); the per-kind phase data comes from
 // utils/order-phases.ts. Each phase row shows its state + step progress
 // and expands into its own sub-timeline; the current (or blocked) phase

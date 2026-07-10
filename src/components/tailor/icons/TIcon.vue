@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // The one tailor-side icon family (DESIGN_SYSTEM.md §3.6): Lucide-geometry
 // inline SVG, 24 viewBox, stroke 1.75 (2 when active/emphasized), round
-// caps/joins, fill none. Every glyph is path data only — circles are drawn
-// as arc commands — so the template stays a single <path> loop. Add new
+// caps/joins, fill none. Every glyph is path data only, circles are drawn
+// as arc commands, so the template stays a single <path> loop. Add new
 // glyphs here; never introduce a second icon family on tailor surfaces.
 
 export type TIconName =

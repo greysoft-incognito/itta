@@ -18,7 +18,7 @@ interface Props {
   >;
 }
 const props = defineProps<Props>();
-// API avatar only — no url means an initials tile, never a stock portrait.
+// API avatar only, no url means an initials tile, never a stock portrait.
 const imageSrc = computed(() => props.tailor.avatarUrl || null);
 const initials = computed(() => initialsOf(props.tailor.name).toUpperCase());
 const specStr = computed(() => props.tailor.specialisms.slice(0, 3).join(' · '));

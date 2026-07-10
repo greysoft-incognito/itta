@@ -2,7 +2,7 @@
 // User-side rental detail: shows the booked window, fee breakdown,
 // status, and lifecycle controls (pay / mark collected / mark returned
 // / cancel). Also surfaces the seller's damage claim when one is open
-// — the renter can accept the claim (deposit deducted, booking closes)
+//, the renter can accept the claim (deposit deducted, booking closes)
 // or dispute it (routes to /disputes/:id for Itta resolution).
 defineOptions({ name: 'RentalDetailMinePage' });
 import { computed, ref, watch } from 'vue';
@@ -39,7 +39,7 @@ const {
   immediate: true,
 });
 
-// DEMO-ONLY: the demo account's stub rental has no backend record — seed
+// DEMO-ONLY: the demo account's stub rental has no backend record, seed
 // it when its id fails to resolve (same gate as every demo fixture).
 const auth = useAuthStore();
 const isDemoStub = computed(
@@ -56,7 +56,7 @@ watch(
 );
 
 // The other side moves this booking too (seller confirms collection, files
-// claims, admin resolves disputes) — refresh on re-entry/focus and poll
+// claims, admin resolves disputes), refresh on re-entry/focus and poll
 // gently until the booking settles. The demo stub has nothing to fetch;
 // transient refresh failures are swallowed (last good data stays).
 const SETTLED = new Set<RentalStatus>(['completed', 'cancelled']);
@@ -119,7 +119,7 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string; body: stri
   completed: {
     label: 'Completed',
     tone: 'bg-cui-ok/10 text-cui-ok',
-    body: 'All done — see the deposit summary below.',
+    body: 'All done, see the deposit summary below.',
   },
   damage_claimed: {
     label: 'Damage claim',
@@ -129,12 +129,12 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string; body: stri
   disputed: {
     label: 'Disputed',
     tone: 'bg-cui-err/10 text-cui-err',
-    body: 'You disputed the claim — Itta is reviewing.',
+    body: 'You disputed the claim, Itta is reviewing.',
   },
   overdue: {
     label: 'Overdue',
     tone: 'bg-cui-err text-white',
-    body: 'Past the end date. Return ASAP — the vendor can open a damage claim after 48h.',
+    body: 'Past the end date. Return ASAP, the vendor can open a damage claim after 48h.',
   },
   cancelled: {
     label: 'Cancelled',
@@ -144,7 +144,7 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string; body: stri
 };
 
 // Real payment: initialise a Paystack charge server-side, render the inline
-// popup, then verify — the booking confirms on the server, not the client.
+// popup, then verify, the booking confirms on the server, not the client.
 const { busy: paying, checkout } = usePaystackCheckout();
 const { send: startPay } = useRequest((id: string) => rentalsApi.initPay(id), { immediate: false });
 const { send: verifyPay } = useRequest((reference: string) => rentalsApi.verifyPay(reference), {
@@ -170,7 +170,7 @@ function pay() {
   );
 }
 // DEMO-ONLY: the stub rental exists client-side only, so its lifecycle
-// transitions apply locally — the timeline responds live, and no doomed
+// transitions apply locally, the timeline responds live, and no doomed
 // API call fires against an id the backend doesn't know.
 function demoTransition(status: RentalStatus, message: string): boolean {
   if (!isDemoStub.value || !rental.value) return false;
@@ -196,7 +196,7 @@ function markReturned() {
   );
 }
 // Cancel goes through the app's ConfirmSheet (same pattern as the
-// damage-claim accept below) — not a native confirm() dialog.
+// damage-claim accept below), not a native confirm() dialog.
 const showCancelConfirm = ref(false);
 function cancel() {
   showCancelConfirm.value = true;
@@ -232,7 +232,7 @@ async function submitDispute(reason: string) {
 // and overdue render as blocked states.
 const phases = computed(() => (rental.value ? rentalPhases(rental.value) : []));
 
-// Deposit math for the completed banner — if a damage claim was
+// Deposit math for the completed banner, if a damage claim was
 // accepted, only the un-claimed portion came back.
 const depositRefunded = computed(() => {
   if (!rental.value) return 0;
@@ -265,7 +265,7 @@ const depositRefunded = computed(() => {
       <span class="w-9 h-9" />
     </header>
 
-    <!-- Item hero (snapshot — survives if the source listing changes). -->
+    <!-- Item hero (snapshot, survives if the source listing changes). -->
     <section class="bg-white px-5 pt-3">
       <div class="aspect-[4/5] rounded-[14px] overflow-hidden bg-cui-panel relative">
         <img
@@ -337,7 +337,7 @@ const depositRefunded = computed(() => {
       </div>
     </section>
 
-    <!-- Booking progress — phase timeline with expandable sub-steps; the
+    <!-- Booking progress, phase timeline with expandable sub-steps; the
          live phase opens automatically, problems read as blocked. -->
     <section class="bg-white pb-4">
       <h3 class="px-5 text-sm font-bold text-cui-ink mb-2">Booking progress</h3>

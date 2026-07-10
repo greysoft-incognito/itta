@@ -1,4 +1,4 @@
-// Avatar upload — dedicated endpoint (also sets the profile's avatarMediaId).
+// Avatar upload, dedicated endpoint (also sets the profile's avatarMediaId).
 // Uses the AXIOS instance because it submits a multipart file.
 import { alova as alovaAxios } from '@/services/axios';
 import type { ApiResponse } from '@/services/alova';

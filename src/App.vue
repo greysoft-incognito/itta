@@ -97,7 +97,7 @@ watch(
 );
 
 // On a 401 (token expired after a tab suspend, server invalidated, etc.) clear
-// the WHOLE auth slot, not just the token — leaving authUser + activeRole behind
+// the WHOLE auth slot, not just the token, leaving authUser + activeRole behind
 // keeps the router guard thinking the user is partially logged in and skews
 // subsequent reloads.
 function handleUnauthorized() {

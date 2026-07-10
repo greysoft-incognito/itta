@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Rewards strip — two compact tiles. Left = tier + progress, right = coins
+// Rewards strip, two compact tiles. Left = tier + progress, right = coins
 // + claim. Subtle warm fills, no big gradients; numbers tween smoothly via
 // useCountUp at the parent.
 import { RouterLink } from 'vue-router';
@@ -67,7 +67,7 @@ withDefaults(defineProps<Props>(), {
         {{ claimableDisplay }}
       </span>
       <div class="flex items-center gap-2 mb-2">
-        <!-- The shared minted-coin mark (CoinGlyph) — same gold identity
+        <!-- The shared minted-coin mark (CoinGlyph), same gold identity
              as the coin toast + CoinBurst, no container behind it. -->
         <span class="w-7 h-7 grid place-items-center flex-shrink-0">
           <CoinGlyph :size="22" />

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Tailor-facing catalog detail — the read path for "My listings" catalogs
+// Tailor-facing catalog detail, the read path for "My listings" catalogs
 // (tap-through from the mosaic card). Focused on the clicked catalog ONLY:
 // full-bleed hero carousel that takes the header (back + ⋯ float on it),
 // then title, engagement stats, and the description. Management actions
@@ -46,7 +46,7 @@ const catalog = computed(() =>
 );
 const loading = computed(() => !isDemo && loadingCatalog.value);
 
-// Carousel slides — uploaded media when present, otherwise the same
+// Carousel slides, uploaded media when present, otherwise the same
 // cover + 4 previews the mosaic card shows (legacy gradient swatches
 // become tints over seeded fallback imagery).
 function isImage(value: string | undefined): boolean {
@@ -108,7 +108,7 @@ function confirmDelete() {
 </script>
 
 <template>
-  <!-- ═══ Hero: full-bleed carousel that IS the header — the floating
+  <!-- ═══ Hero: full-bleed carousel that IS the header, the floating
        back + ⋯ actions sit on the imagery. ═══ -->
   <div class="relative">
     <div

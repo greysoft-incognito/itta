@@ -1,4 +1,4 @@
-// Tailor payouts — balance + withdrawal queue + payout-account setup. Parallel
+// Tailor payouts, balance + withdrawal queue + payout-account setup. Parallel
 // shape to sellerPayoutsApi so the tailor payouts page, the home earnings tile,
 // and the profile earnings strip all read the same numbers.
 
@@ -10,7 +10,7 @@ export interface PayoutAccount {
   accountName: string | null;
   accountNumberMasked: string | null;
   bankCode: string | null;
-  /** A Paystack transfer recipient exists — payouts can be requested. */
+  /** A Paystack transfer recipient exists, payouts can be requested. */
   recipientSet: boolean;
 }
 
@@ -29,7 +29,7 @@ export interface PayoutPolicy {
 export interface TailorBalance {
   /** Cash on hand for the Tailor to withdraw, in major NGN units. */
   available: number;
-  /** Active jobs in flight — clear on delivery. */
+  /** Active jobs in flight, clear on delivery. */
   pendingClearance: number;
   /** Sum of all completed-order earnings to date. */
   lifetime: number;
@@ -65,7 +65,7 @@ export interface SetPayoutAccountInput {
 }
 
 export const tailorPayoutsApi = {
-  // Real-time money state — never cache, so refetching after a payout or
+  // Real-time money state, never cache, so refetching after a payout or
   // account change always reflects the latest balance + payout account.
   balance: () =>
     alova.Get<TailorBalance, ApiResponse<TailorBalance>>('/me/tailor/balance', {
@@ -73,7 +73,7 @@ export const tailorPayoutsApi = {
       cacheFor: 0,
     }),
 
-  // Paginated withdrawal history — uncached so a new request shows immediately.
+  // Paginated withdrawal history, uncached so a new request shows immediately.
   listWithdrawals: (params: PageParams = {}) =>
     alova.Get<Paginated<TailorWithdrawal>>('/me/tailor/payouts', { params, cacheFor: 0 }),
 
@@ -83,7 +83,7 @@ export const tailorPayoutsApi = {
       transform: (res) => res.data,
     }),
 
-  // POST /me/tailor/payout-account — save bank details + create the Paystack
+  // POST /me/tailor/payout-account, save bank details + create the Paystack
   // transfer recipient. Required once before any withdrawal.
   setAccount: (payload: SetPayoutAccountInput) =>
     alova.Post<PayoutAccountResult, ApiResponse<PayoutAccountResult>>(

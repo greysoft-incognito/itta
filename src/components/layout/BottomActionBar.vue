@@ -29,7 +29,7 @@ interface Props {
    * Render inline (no `<Teleport to="body">`). Defaults to `true` and
    * really should stay that way: Teleport + KeepAlive has a known
    * lifecycle quirk in Vue 3 where the teleported DOM lingers in the
-   * body after the host page is deactivated — that's the bug where a
+   * body after the host page is deactivated, that's the bug where a
    * product-detail CTA stayed visible on the marketplace browse page
    * after navigating back. `position: fixed` already anchors the bar
    * to the viewport, so we don't gain anything from the teleport.
@@ -52,7 +52,7 @@ defineEmits<{ click: [] }>();
 // the host. For `inline={false}` (teleported) callers the reactive
 // v-if alone is NOT enough: removing the teleported node depends on
 // the *deactivating* component's re-render getting patched into the
-// stowed tree — exactly the update Vue can skip in the KeepAlive +
+// stowed tree, exactly the update Vue can skip in the KeepAlive +
 // Teleport race during a route swap, which left an orphaned bar
 // hanging over the next page until reload. So visibility is ALSO
 // enforced imperatively on the real DOM node: a synchronous
@@ -68,7 +68,7 @@ onMounted(() => setShown(true));
 onActivated(() => setShown(true));
 onDeactivated(() => setShown(false));
 onBeforeUnmount(() => {
-  // Covers the KeepAlive `:max` eviction path too — a cached page can be
+  // Covers the KeepAlive `:max` eviction path too, a cached page can be
   // unmounted while deactivated, without a fresh deactivation cycle.
   if (rootEl.value) rootEl.value.style.display = 'none';
 });
@@ -92,7 +92,7 @@ const variantClass = computed(() => {
   <Teleport to="body" :disabled="inline">
     <!-- Action surface, white, thin top hairline, content centred.
          Wrapped in v-if so the body-teleported markup unmounts when
-         the host page is deactivated by KeepAlive — otherwise the bar
+         the host page is deactivated by KeepAlive, otherwise the bar
          hangs around on whatever surface the user navigated to next. -->
     <div
       v-if="isActive"

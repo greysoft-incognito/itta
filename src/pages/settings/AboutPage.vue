@@ -6,7 +6,7 @@ import AppLogo from '@/components/ui/AppLogo.vue';
 const router = useRouter();
 
 // Rows without a `to` have no destination yet (legal copy is a business
-// input, not something the frontend can invent) — they render disabled
+// input, not something the frontend can invent), they render disabled
 // with a "Soon" tag rather than as silent no-op buttons.
 const links: { label: string; sub: string; to?: string }[] = [
   { label: 'Help center', sub: 'FAQs and guides', to: '/settings/faq' },
@@ -67,6 +67,6 @@ function open(link: { to?: string }) {
   </section>
 
   <p class="text-center text-[11px] text-cui-mute mt-6 mb-8 leading-relaxed px-5">
-    Built with care in Lagos 🇳🇬<br />© 2026 Itta. All rights reserved.
+    Built with care in Kaduna 🇳🇬<br />© 2026 Itta. All rights reserved.
   </p>
 </template>

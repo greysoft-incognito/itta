@@ -119,7 +119,7 @@ const quoteBody = computed(() => {
     </div>
   </article>
 
-  <!-- QUOTE variant. Floated avatar — header (name · date · bids) sits on
+  <!-- QUOTE variant. Floated avatar, header (name · date · bids) sits on
        its right, body text starts on the next line still to the right of
        the avatar, and wraps under once it overruns the avatar's height.
        Body is char-clamped (not CSS line-clamp) because line-clamp creates

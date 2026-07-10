@@ -134,7 +134,7 @@ const { onAuthRequired, onResponseRefreshToken } = createClientTokenAuthenticati
         const payload = await response.clone().json();
         if (payload?.token) setToken(payload.token);
       } catch {
-        /* non-JSON / no token in body — nothing to persist */
+        /* non-JSON / no token in body, nothing to persist */
       }
     },
   },
@@ -146,7 +146,7 @@ const { onAuthRequired, onResponseRefreshToken } = createClientTokenAuthenticati
   },
   // Attach the bearer to every authenticated request; login/logout requests skip it.
   // Also send the active-profile header (Phase 15A) so the backend acts as the
-  // selected profile — including a curator's many tailors, keyed per device.
+  // selected profile, including a curator's many tailors, keyed per device.
   assignToken(method) {
     const token = getToken();
     if (token) method.config.headers.Authorization = `Bearer ${token}`;

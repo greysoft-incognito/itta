@@ -60,12 +60,12 @@ const earningsAvailable = computed(() =>
   isDemo.value ? DEMO_TAILOR_BALANCE_AVAILABLE : (balance.value?.available ?? 0),
 );
 
-// Console greeting — time-aware.
+// Console greeting, time-aware.
 const hour = new Date().getHours();
 const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 const firstName = computed(() => auth.user?.name?.split(' ')[0] ?? 'Tailor');
 
-// Quick actions — one indigo icon system ("one spool of thread"), no
+// Quick actions, one indigo icon system ("one spool of thread"), no
 // per-tile candy colors. Home/Requests/Jobs/Listings/Profile live in the
 // bottom nav, so this row is only the destinations the nav doesn't carry.
 const QUICK_ACTIONS: { label: string; to: string; icon: TIconName }[] = [
@@ -77,7 +77,7 @@ const QUICK_ACTIONS: { label: string; to: string; icon: TIconName }[] = [
 </script>
 
 <template>
-  <!-- ═══ Studio hero — white cutting table, stitch line-work, indigo tint ═══ -->
+  <!-- ═══ Studio hero, white cutting table, stitch line-work, indigo tint ═══ -->
   <section class="relative overflow-hidden bg-white">
     <!-- Decor layer: soft radial indigo tint + dashed stitch curve + a
          measuring-tape tick strip along the hero's bottom edge. -->
@@ -125,7 +125,7 @@ const QUICK_ACTIONS: { label: string; to: string; icon: TIconName }[] = [
       <!-- Greeting -->
       <h1 class="tui-display mt-6">{{ greeting }}, {{ firstName }}.</h1>
 
-      <!-- Obsidian panel — THE money moment (one per screen, DS §3.2) -->
+      <!-- Obsidian panel, THE money moment (one per screen, DS §3.2) -->
       <RouterLink
         to="/tailor/payouts"
         class="tui-obsidian relative overflow-hidden block p-5 mt-6 hover:opacity-95 transition-opacity"
@@ -162,7 +162,7 @@ const QUICK_ACTIONS: { label: string; to: string; icon: TIconName }[] = [
     </div>
   </section>
 
-  <!-- ═══ Quick actions — 4-up indigo tile row ═══ -->
+  <!-- ═══ Quick actions, 4-up indigo tile row ═══ -->
   <div class="grid grid-cols-4 gap-3 px-5 mt-2">
     <RouterLink
       v-for="a in QUICK_ACTIONS"
@@ -316,7 +316,7 @@ const QUICK_ACTIONS: { label: string; to: string; icon: TIconName }[] = [
         <div class="tui-skeleton h-3 w-1/2 mt-2" />
       </div>
     </div>
-    <!-- Same TailorBidCard as the bid board — one tap away, one anatomy. -->
+    <!-- Same TailorBidCard as the bid board, one tap away, one anatomy. -->
     <div v-else class="px-5 space-y-3">
       <TailorBidCard
         v-for="p in posts"

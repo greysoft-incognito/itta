@@ -3,7 +3,7 @@ import { RouterLink } from 'vue-router';
 </script>
 
 <template>
-  <!-- Service shortcuts — spread evenly across the row. Easy to re-flow
+  <!-- Service shortcuts, spread evenly across the row. Easy to re-flow
        later if we add more items than fit (swap to overflow-x-auto). -->
   <nav
     class="px-5 py-4 mt-2 flex justify-between bg-white"

@@ -54,7 +54,7 @@ function submit() {
   >
     <div class="grid gap-4">
       <p class="text-sm text-cui-body leading-relaxed">
-        Tell Itta why you're contesting the seller's claim. Be specific —
+        Tell Itta why you're contesting the seller's claim. Be specific -
         what's the disagreement, and what evidence do you have? Itta reviews
         the photos, your message, and the seller's record before deciding.
       </p>
@@ -65,7 +65,7 @@ function submit() {
           v-model="reason"
           rows="5"
           class="w-full border border-cui-line rounded-btn px-3 py-2 text-sm text-cui-ink focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20 leading-relaxed"
-          placeholder="I returned the item undamaged. The stain in the photo was on the dress before I collected it — I have my pickup photo dated the start of the rental…"
+          placeholder="I returned the item undamaged. The stain in the photo was on the dress before I collected it, I have my pickup photo dated the start of the rental…"
         />
         <p class="text-xs text-cui-mute mt-1">Minimum 20 characters.</p>
       </label>

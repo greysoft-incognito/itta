@@ -1,5 +1,5 @@
 // Single source of truth for which provider is active. The capture flow
-// imports `getProvider()` and never picks an implementation by name —
+// imports `getProvider()` and never picks an implementation by name -
 // the entire UI / store / route is decoupled from the engine room.
 //
 // Phase 1.0 shipped the deterministic mock that ignored the photo.

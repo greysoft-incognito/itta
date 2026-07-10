@@ -56,7 +56,7 @@ function openPost(id: string) {
   void router.push(auth.role === 'tailor' ? `/tailor/sew-posts/${id}` : `/client/posts/${id}`);
 }
 
-// Same guard problem for the back fallback — land on the viewer's own home.
+// Same guard problem for the back fallback, land on the viewer's own home.
 const backFallback = computed(() => auth.dashboardPath());
 </script>
 
@@ -104,7 +104,7 @@ const backFallback = computed(() => auth.dashboardPath());
         </div>
         <div class="text-center border-l border-white/10">
           <div class="text-lg font-bold font-display">
-            {{ isSelf ? wishlist.followingCount : '—' }}
+            {{ isSelf ? wishlist.followingCount : '-' }}
           </div>
           <div class="text-[10px] leading-4 text-white/50 font-medium tracking-wide">FOLLOWING</div>
         </div>

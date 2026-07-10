@@ -13,7 +13,7 @@ export function completionPercent(profile: MeasurementProfile): number {
   return Math.round((done / total) * 100);
 }
 
-/** Count of measured zones — for "12 of 26 measured"-style labels. */
+/** Count of measured zones, for "12 of 26 measured"-style labels. */
 export function measuredCount(profile: MeasurementProfile): number {
   return Object.values(profile.values).filter((v) => v != null).length;
 }

@@ -1,6 +1,6 @@
 // KYC service. Real implementation calls the itta-api KycController, which stands
 // in for a provider (Smile ID/Dojah/VerifyMe). The backend owns identity state,
-// the accept/reject triggers, and the resulting tier — the client just submits.
+// the accept/reject triggers, and the resulting tier, the client just submits.
 
 import { alova } from '@/services/alova';
 import type { ApiResponse } from '@/services/alova';
@@ -17,7 +17,7 @@ export interface Tier1Payload {
 
 export interface Tier2Payload {
   bvn: string;
-  /** Tailor only — business address. Falls back to identity.addressLine1 for Clients. */
+  /** Tailor only, business address. Falls back to identity.addressLine1 for Clients. */
   businessAddress?: string;
   /** Optional, populates identity if not already set. */
   addressLine1?: string;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Bottom-nav: Orders. Isometric package — front face below, lid above.
+// Bottom-nav: Orders. Isometric package, front face below, lid above.
 withDefaults(defineProps<{ size?: number | string; filled?: boolean }>(), {
   size: 22,
   filled: false,
@@ -32,7 +32,7 @@ withDefaults(defineProps<{ size?: number | string; filled?: boolean }>(), {
     <path
       d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"
     />
-    <!-- Inner V — top diamond crease showing 3D form -->
+    <!-- Inner V, top diamond crease showing 3D form -->
     <path d="M4 7l8 4 8-4" />
     <!-- Vertical centerline -->
     <path d="M12 11v10" />

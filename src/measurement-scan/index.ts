@@ -10,7 +10,7 @@
 
 export { default as ScanEntryButton } from './components/ScanEntryButton.vue';
 
-// The page itself is imported directly by `src/router/index.ts` —
+// The page itself is imported directly by `src/router/index.ts` -
 // router routes need to be statically-analysable so Vite can chunk
 // them, and re-exporting via a barrel would defeat that.
 

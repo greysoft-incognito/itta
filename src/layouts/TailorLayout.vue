@@ -5,9 +5,9 @@ import TailorBottomNav from '@/components/tailor/TailorBottomNav.vue';
 import { parentPushed, consumeTabNav, isPushableBack } from '@/components/tailor/tailorShell';
 
 // The tailor shell runs on the "Atelier Console" language (tui-* tokens),
-// separate from the shared itta-* chrome — see .claude/DESIGN_SYSTEM.md.
+// separate from the shared itta-* chrome, see .claude/DESIGN_SYSTEM.md.
 //
-// Bottom nav shows on root tab pages only — and only when the visit is in
+// Bottom nav shows on root tab pages only, and only when the visit is in
 // "parent" mode. A root page reached from an in-page control elsewhere
 // ("pushed" mode) hides the nav and shows a back button instead, so the
 // user can return to the page they came from. Nested pages reclaim the
@@ -61,7 +61,7 @@ const showNav = computed(() => ROOTS.includes(route.path) && !parentPushed.value
 
 <template>
   <div class="min-h-screen bg-white pb-[calc(80px+env(safe-area-inset-bottom))]">
-    <!-- Cache every visited URL — see ClientLayout for rationale. -->
+    <!-- Cache every visited URL, see ClientLayout for rationale. -->
     <RouterView v-slot="{ Component, route: r }">
       <KeepAlive :max="20">
         <component :is="Component" :key="r.fullPath" />

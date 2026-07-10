@@ -1,9 +1,9 @@
 // Saved payment methods (card vault). Backed by Paystack authorizations
-// stored server-side — the card itself never touches our backend; adding a
+// stored server-side, the card itself never touches our backend; adding a
 // card runs a minimal Paystack Inline charge that returns a reusable
 // authorization, which the backend persists as a PaymentMethod.
 //
-// Backend contract (see BACKEND_TODO §8.p — not live yet; every call 404s
+// Backend contract (see BACKEND_TODO §8.p, not live yet; every call 404s
 // until it ships and the UI degrades gracefully):
 //   GET    /me/payment-methods            → PaymentMethod[]
 //   POST   /me/payment-methods/initialize → { accessCode, reference }

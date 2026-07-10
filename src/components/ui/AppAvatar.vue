@@ -28,7 +28,7 @@ const sizeClass: Record<NonNullable<Props['size']>, string> = {
 };
 // Tone names are the caller-facing API (unchanged); the paint maps to the
 // itta system: navy→ink, gold→accent, warm→panel. `tui` is the tailor-side
-// name for the soft-indigo tint — same system, tailor namespace.
+// name for the soft-indigo tint, same system, tailor namespace.
 const toneClass: Record<NonNullable<Props['tone']>, string> = {
   navy: 'bg-cui-ink text-white',
   gold: 'bg-cui-accent text-white',

@@ -1,4 +1,4 @@
-// Coin-store presentation helpers. The catalog itself is SERVER-OWNED — fetched
+// Coin-store presentation helpers. The catalog itself is SERVER-OWNED, fetched
 // via gamificationApi.config() (`config.store`); this module only holds the
 // category labels used to group it in the UI.
 

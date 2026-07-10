@@ -4,12 +4,12 @@ import TIcon from '@/components/tailor/icons/TIcon.vue';
 
 // Nested-page chrome (DESIGN_SYSTEM.md §3.4): sticky blur bar, 56px row,
 // back icon-button, truncating H2 title, right-side `actions` slot.
-// Root tabs never use this — they open with the Studio hero instead.
+// Root tabs never use this, they open with the Studio hero instead.
 interface Props {
   title?: string;
-  /** Hide the back button (rare — confirmation-style pages). */
+  /** Hide the back button (rare, confirmation-style pages). */
   back?: boolean;
-  /** Deep-link fallback target — used ONLY when there is no history entry
+  /** Deep-link fallback target, used ONLY when there is no history entry
    *  to pop (fresh tab, shared URL). With history present, back always
    *  returns to the immediate previous page. */
   to?: string;

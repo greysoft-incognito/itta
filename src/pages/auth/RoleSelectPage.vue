@@ -70,9 +70,9 @@ function next() {
       <!-- Role list. Refined row picker, not chunky cards: a slim
            soft-circle icon, an action-first title, a one-line
            subtitle. Selection state fills the whole row with accent
-           indigo and swaps the chevron for a check — the row colour
+           indigo and swaps the chevron for a check, the row colour
            IS the affordance, so the right-side radio dot is gone.
-           No competing per-role tile colours — the three
+           No competing per-role tile colours, the three
            options now share a calm visual baseline so the eye picks
            on copy + chevron, not chroma. -->
       <section class="px-5 pt-6 pb-4 grid gap-2">

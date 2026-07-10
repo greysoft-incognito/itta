@@ -4,7 +4,7 @@ let uid = 0;
 </script>
 
 <script setup lang="ts">
-// Measuring-tape tick strip for Studio hero bottom edges (DS §3.5) —
+// Measuring-tape tick strip for Studio hero bottom edges (DS §3.5) -
 // a long tick every 40px, short ticks every 8px, indigo at low alpha.
 // Each instance mints its own <pattern> id: SVG pattern ids are
 // document-global, and two heroes alive under KeepAlive would otherwise

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 // Photo-based measurement scan. Slide-up modal with three steps:
 //
-//   1. Guidance + height — required scale reference; the brief allows
+//   1. Guidance + height, required scale reference; the brief allows
 //      this to be one-shot (not stored) so we keep it in component
 //      state and discard it when the flow unmounts.
-//   2. Capture — upload or shoot a full-body photo. Lives in memory
+//   2. Capture, upload or shoot a full-body photo. Lives in memory
 //      only (object URL revoked on unmount, ImageBitmap closed after
 //      inference). Never uploaded to any server.
-//   3. Review — show the estimated zones, let the user confirm and
+//   3. Review, show the estimated zones, let the user confirm and
 //      save back to the existing measurement profile.
 //
 // The actual estimation is hidden behind `getProvider()` from
@@ -39,7 +39,7 @@ const ui = useUiStore();
 const { scanOpen, scanProfileId } = storeToRefs(ui);
 
 // Profile id comes from ui state, not route params. The modal mounts
-// at the app root and is shown/hidden via `ui.scanOpen` — no route
+// at the app root and is shown/hidden via `ui.scanOpen`, no route
 // swap, so the launching page (measurement edit) never unmounts.
 const profileId = computed(() => scanProfileId.value ?? '');
 const profile = computed(() => (profileId.value ? store.byId(profileId.value) : null));
@@ -63,7 +63,7 @@ function nudgeHeight(delta: number) {
 const HEIGHT_STEP = computed(() => (unit.value === 'cm' ? 1 : 0.5));
 
 // Confirmation-aware close. If the scan finished but the user hasn't
-// hit "Use these values", warn before dumping the results — the photo
+// hit "Use these values", warn before dumping the results, the photo
 // + estimate sit in component state and are gone the moment we
 // unmount. The header X uses this so the user can't accidentally
 // torch a scan they're mid-review on.
@@ -71,7 +71,7 @@ const HEIGHT_STEP = computed(() => (unit.value === 'cm' ? 1 : 0.5));
 // The actual slide-up / slide-down animation is owned by the outer
 // `<Transition name="scan-modal">` wrapper in the template; we just
 // flip `ui.scanOpen` and Vue handles the rest. No manual
-// closing-state + setTimeout dance — that was getting wedged the
+// closing-state + setTimeout dance, that was getting wedged the
 // second time a user opened+closed the modal.
 const showLeaveConfirm = ref(false);
 function close() {
@@ -91,7 +91,7 @@ function confirmLeave() {
 
 // ─── Step state ─────────────────────────────────────────────────────
 // Two visible steps: height, then scan + review on one surface. Step 2
-// owns the entire scan narrative — upload, scan, review, save — so the
+// owns the entire scan narrative, upload, scan, review, save, so the
 // user never loses sight of their photo while the AI processes it.
 const step = ref<1 | 2>(1);
 const TOTAL_STEPS = 2;
@@ -135,7 +135,7 @@ function onFile(e: Event) {
   // Picking a new image after a completed scan must wipe the old
   // estimate + mask state. Without this, the results panel kept
   // showing the previous estimate and the bottom CTA still read
-  // "Use these N values" — tapping it ran applyAndExit() (saving
+  // "Use these N values", tapping it ran applyAndExit() (saving
   // the STALE estimate) and closed the modal, which read to users
   // as "scanning a new photo closes the interface".
   estimate.value = null;
@@ -158,7 +158,7 @@ function clearImage() {
 // Step 2 owns the whole scan narrative end-to-end. The image stays
 // visible from upload through review; the progress bar fills as the
 // provider streams events; when the run finishes the bar greens, the
-// image shrinks, and the result list drops in below — all on the same
+// image shrinks, and the result list drops in below, all on the same
 // surface, so the user feels "the AI actually processed *my* photo."
 const estimating = ref(false);
 const estimate = ref<MeasurementEstimate | null>(null);
@@ -204,7 +204,7 @@ const zoneList = computed(() => {
   }));
 });
 
-// Body-region tabs over the result list — same shape the manual
+// Body-region tabs over the result list, same shape the manual
 // measurement page uses, so the user moves between the two surfaces
 // without re-learning anything. Each region exposes only the zones
 // the scan actually filled, plus a count chip per tab.
@@ -284,7 +284,7 @@ async function runEstimate() {
     }
     // Beat 1: green bar + chromakey + corner HUD held visible. The
     // user has to clearly see the bar fill, turn green, and the
-    // silhouette highlight — that's the "we actually processed YOUR
+    // silhouette highlight, that's the "we actually processed YOUR
     // photo" signal we're selling.
     scanStatus.value = 'complete';
     progressPct.value = 100;
@@ -292,7 +292,7 @@ async function runEstimate() {
     // Beat 2: cut the heavy scanning animations FIRST (HUD fades out
     // via Vue Transition). We wait for that fade to complete BEFORE
     // kicking the canvas shrink + results drop-in so the masked +
-    // animated layers aren't all running at once — that simultaneous
+    // animated layers aren't all running at once, that simultaneous
     // clash is what was lagging the modal on weaker phones.
     estimating.value = false;
     await new Promise((r) => setTimeout(r, 340));
@@ -301,7 +301,7 @@ async function runEstimate() {
     // happening now, so the device has the headroom.
     estimate.value = result;
   } catch (err) {
-    // Log the actual stack — without this we were swallowing the
+    // Log the actual stack, without this we were swallowing the
     // underlying failure (e.g. MediaPipe throwing on re-use of the
     // segmenter against a differently-sized bitmap) and only
     // showing a generic toast.
@@ -350,7 +350,7 @@ async function applyAndExit() {
   saving.value = true;
   try {
     // The estimator doesn't clamp its outputs. Run the batch through the
-    // shared validation gate (utils/measurement-validation — same cm
+    // shared validation gate (utils/measurement-validation, same cm
     // ranges the backend enforces): valid values get submitted, invalid
     // ones are dropped and named in the toast so the user enters them
     // manually (the edit list they land on next is the place to do it).
@@ -368,7 +368,7 @@ async function applyAndExit() {
     const savedCount = Object.keys(inRange).length - failedZones.length;
     if (savedCount === 0) {
       ui.toast(
-        "None of the estimates were usable — the photo may be off. Retake it or enter values manually.",
+        "None of the estimates were usable, the photo may be off. Retake it or enter values manually.",
         'error',
       );
       return; // stay in the flow so the user can retake or bail out
@@ -376,13 +376,13 @@ async function applyAndExit() {
     const droppedNote = dropped.length
       ? ` ${dropped.length} value${dropped.length === 1 ? ' was' : 's were'} outside the expected range (${dropped
           .map((z) => ZONE_BY_KEY[z]?.label ?? z)
-          .join(', ')}) — add ${dropped.length === 1 ? 'it' : 'them'} manually.`
+          .join(', ')}), add ${dropped.length === 1 ? 'it' : 'them'} manually.`
       : '';
     ui.toast(
       `Pre-filled ${savedCount} measurement${savedCount === 1 ? '' : 's'}, verify each before saving the profile.${droppedNote}`,
       dropped.length ? 'info' : 'success',
     );
-    // Reset everything and close — same teardown the discard path
+    // Reset everything and close, same teardown the discard path
     // uses, so the next time the modal opens it lands clean.
     resetScanFlow();
     ui.closeScan();
@@ -474,7 +474,7 @@ watch(scanOpen, (next) => {
 // Lock the underlying page from scrolling while the modal is open.
 // Without this, momentum scrolls inside the modal sometimes bleed
 // through to the host page once the modal's own scroll container
-// hits an edge — reads as "the page behind the modal is moving",
+// hits an edge, reads as "the page behind the modal is moving",
 // which is glitchy. Same pattern as NotificationsDrawer +
 // SearchDrawer use. Restored to '' on close so any other lock
 // owner (e.g. a drawer opened after) isn't trampled.
@@ -540,7 +540,7 @@ onBeforeUnmount(() => {
       <span v-else class="w-9 h-9" />
     </header>
 
-    <!-- Drop the STEP X OF Y caption — the progress bar above the title
+    <!-- Drop the STEP X OF Y caption, the progress bar above the title
          already conveys that. Titles tightened to text-base + bold; the
          display-font 2xl was overkill for a modal heading. -->
     <FullScreenStep :current="step" :total="TOTAL_STEPS">
@@ -602,7 +602,7 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- Number row. Big input on the left, ↑ and ↓ stacked on
-               the right. No pill backgrounds — just filled triangle
+               the right. No pill backgrounds, just filled triangle
                glyphs. -->
           <div class="flex items-center gap-3 mt-3">
             <input
@@ -770,7 +770,7 @@ onBeforeUnmount(() => {
                collapses the picker straight to the camera with no
                option to choose an existing photo. Omitting it gives
                the standard "Photo Library / Take Photo / Choose File"
-               action sheet — what we want, since the user often wants
+               action sheet, what we want, since the user often wants
                to pick a pre-shot photo where the lighting + pose are
                right, not retake on the spot. -->
         </div>
@@ -832,7 +832,7 @@ onBeforeUnmount(() => {
           </Transition>
 
           <!-- Soft variant. A single soft indigo glow that stays put
-               over the silhouette and gently breathes — no slide,
+               over the silhouette and gently breathes, no slide,
                no grid, no scan-line. A subtle inner highlight
                breathes on a counter-rhythm so the motion reads as
                living rather than mechanical, but neither layer
@@ -859,11 +859,11 @@ onBeforeUnmount(() => {
             </div>
           </Transition>
 
-          <!-- Persistent subject highlight — EDGE ONLY, static.
+          <!-- Persistent subject highlight, EDGE ONLY, static.
                A thin cyan outline along the silhouette via SVG
                feMorphology + feComposite (dilate by 1px, subtract
                original → edge band, recolour cyan). No rotating
-               sweep — that was a per-frame conic-gradient + mask +
+               sweep, that was a per-frame conic-gradient + mask +
                drop-shadow composite that pinned the GPU on mobile
                after the scan finished. The static outline alone
                already reads as "we locked on" without the lag. -->
@@ -904,7 +904,7 @@ onBeforeUnmount(() => {
             aria-label="Swap photo"
             @click="pickFile"
           >
-            <!-- Two-way arrow icon — signals "swap / pick a different
+            <!-- Two-way arrow icon, signals "swap / pick a different
                  photo" rather than "delete", which is what the X read
                  as. The action is the same (clears the current image
                  so the picker tile renders again). -->
@@ -943,9 +943,9 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <!-- Capture guidance. Hidden once the scan completes — the
+        <!-- Capture guidance. Hidden once the scan completes, the
              review list takes that space. -->
-        <!-- Capture hint. Pre-decision guidance only — once a photo
+        <!-- Capture hint. Pre-decision guidance only, once a photo
              is picked, this block hides so the screen focuses on the
              actual image + estimate CTA. If the scan comes back rough,
              the retake-advice callout further down spells out the
@@ -1011,7 +1011,7 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- Result list. Drops in below the shrunk canvas via Vue
-             Transition — fade + slide-up so it reads as "results
+             Transition, fade + slide-up so it reads as "results
              arriving" rather than "a new screen swapped in." Grouped
              into body-region tabs that mirror the manual measurement
              edit page, so the user moves between the two surfaces
@@ -1033,7 +1033,7 @@ onBeforeUnmount(() => {
             </div>
 
             <!-- Retake advice. Surfaces when more than half the
-                 detected zones came back low-confidence — the photo
+                 detected zones came back low-confidence, the photo
                  or pose is usually the limiter. Coral-tinted card so
                  it reads as a soft warning, with a direct "swap
                  photo" CTA that re-opens the picker without nuking
@@ -1134,7 +1134,7 @@ onBeforeUnmount(() => {
     </FullScreenStep>
 
     <!-- CTA. Plain filled navy button at the bottom of the modal flow.
-         BottomActionBar was the wrong primitive here — its default is a
+         BottomActionBar was the wrong primitive here, its default is a
          gold-bordered pill that's `position: fixed`, so it floated free
          of the modal and overlay'd other components. This button lives
          in the modal's own scroll surface and dismisses cleanly when
@@ -1153,7 +1153,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Unsaved-scan warning. Inline overlay (not AppBottomSheet) so
-         it stacks ABOVE the scan modal — the bottom-sheet primitive
+         it stacks ABOVE the scan modal, the bottom-sheet primitive
          uses z-[60]/[61] which would sit BEHIND the scan modal
          (z-[100]) and never be visible to the user. -->
     <div
@@ -1212,7 +1212,7 @@ onBeforeUnmount(() => {
   opacity: 0;
 }
 
-/* ── Scan canvas — the image that hosts the scan + shrinks when done.
+/* ── Scan canvas, the image that hosts the scan + shrinks when done.
    The default state lets the image breathe (max-h 60vh). After a
    successful scan the canvas pushes up and shrinks (max-h 220px) so
    the result list dropping in below has room. Bound via the
@@ -1220,7 +1220,7 @@ onBeforeUnmount(() => {
 .scan-canvas {
   transition: transform 520ms cubic-bezier(0.22, 0.61, 0.36, 1);
   /* iOS treats taps on a non-interactive `<img>` as a double-tap-
-     zoom gesture by default — which made the canvas appear to
+     zoom gesture by default, which made the canvas appear to
      "zoom out" after the result-drop animation. Disable that
      intent on the whole canvas. */
   touch-action: manipulation;
@@ -1230,7 +1230,7 @@ onBeforeUnmount(() => {
 .scan-canvas-img {
   max-height: 60vh;
   transition: max-height 520ms cubic-bezier(0.22, 0.61, 0.36, 1);
-  /* The image is purely decorative on this surface — no zoom, no
+  /* The image is purely decorative on this surface, no zoom, no
      pan, no save-image menu. Killing pointer events on it stops
      iOS from intercepting taps as a long-press / zoom intent and
      lets the buttons above it (the swap-photo overlay, the X)
@@ -1247,7 +1247,7 @@ onBeforeUnmount(() => {
   box-shadow: 0 1px 0 rgba(15, 14, 12, 0.04);
 }
 
-/* Final-state pulse for the progress bar — once full + green, do a
+/* Final-state pulse for the progress bar, once full + green, do a
    soft glow tap so the completion reads as celebratory rather than
    flat. */
 .scan-progress-complete {
@@ -1278,7 +1278,7 @@ onBeforeUnmount(() => {
   opacity: 0;
 }
 
-/* ── Scan overlay — Gemini-style "AI is looking at this" affordance.
+/* ── Scan overlay, Gemini-style "AI is looking at this" affordance.
    Four layers stacked: a faint grid, a soft vertical glow, a bright
    sweeping line, and HUD corner reticles. The whole overlay sits
    above the photo and pointer-events-none. Once segmentation lands
@@ -1293,15 +1293,15 @@ onBeforeUnmount(() => {
      `transform: translateY(calc(100cqh - 2.5px))` instead of
      animating `top`, which kept repainting a huge box-shadow on
      every frame. cqh is supported in Chrome 105+ / Safari 16+ /
-     Firefox 110+ — safe across the user base. */
+     Firefox 110+, safe across the user base. */
   container-type: size;
 }
 
 /* While a mask is available, clip the inner layers to the person
    silhouette via `mask-image`. The `--scan-mask` var is set inline by
    Vue when the provider emits the segment-done event. Once the mask
-   is applied, the clip layer also gets a bright "lock-on" flash —
-   a brief brightness bump + scale tick — so the chromakey arrival
+   is applied, the clip layer also gets a bright "lock-on" flash -
+   a brief brightness bump + scale tick, so the chromakey arrival
    reads dramatically rather than subtly. */
 .scan-clip {
   -webkit-mask-image: var(--scan-mask, none);
@@ -1341,12 +1341,12 @@ onBeforeUnmount(() => {
   opacity: 0;
 }
 
-/* Persistent subject highlight — EDGE ONLY, static.
+/* Persistent subject highlight, EDGE ONLY, static.
    The SVG inside paints the thin cyan edge band via feMorphology
    + feComposite. No drop-shadow filter on this wrapper (mobile
    GPUs were re-blurring the filter every frame even though the
    element itself doesn't animate), no rotating conic sweep, no
-   mix-blend-mode. Just the static outline — reads as "locked on"
+   mix-blend-mode. Just the static outline, reads as "locked on"
    without the per-frame composite cost. */
 .scan-highlight-fade-enter-active {
   transition: opacity 420ms ease-out;
@@ -1367,7 +1367,7 @@ onBeforeUnmount(() => {
     linear-gradient(90deg, rgba(0, 229, 255, 0.32) 1px, transparent 1px);
   background-size: 32px 32px;
   /* Parent `.scan-overlay` already has mix-blend-mode: screen, so
-     each inner layer doesn't need its own blend pass — that was
+     each inner layer doesn't need its own blend pass, that was
      stacking three separate compositing operations per frame.
      Dropping inner blends keeps the luminous wash from the parent
      and removes the bottleneck that was dropping frames on mobile
@@ -1408,7 +1408,7 @@ onBeforeUnmount(() => {
     0 0 22px rgba(0, 229, 255, 1),
     0 0 44px rgba(0, 229, 255, 0.8);
   animation: scan-line-sweep 2.4s ease-in-out infinite;
-  /* Transform is GPU-only — the line + its box-shadow get
+  /* Transform is GPU-only, the line + its box-shadow get
      rasterised to a layer once, then translated each frame. Was
      `top` animation which forced the browser to repaint the giant
      blur radius shadow on every frame. */
@@ -1428,7 +1428,7 @@ onBeforeUnmount(() => {
 /* Each corner is an L of borders with the OUTSIDE corner rounded
    so the two strokes meet on a curve instead of a sharp 90°. The
    radius is chosen so the curve takes up roughly half the bracket
-   — small enough that the L still reads as a corner mark, big
+  , small enough that the L still reads as a corner mark, big
    enough to read as a deliberate soft arc. */
 .scan-corner--tl {
   top: 12px; left: 12px;
@@ -1476,12 +1476,12 @@ onBeforeUnmount(() => {
 
 /* ── Soft scan variant ────────────────────────────────────────────────
    Calm alternative to the HUD effect. Two layers:
-     1. .scan-soft-wash — a slow ambient breathing wash of soft indigo
+     1. .scan-soft-wash, a slow ambient breathing wash of soft indigo
         + cream over the silhouette. No grid, no edges; reads as the
         body being gently lit from within.
-     2. .scan-soft-ribbon — a wide, heavily-blurred shimmer band
+     2. .scan-soft-ribbon, a wide, heavily-blurred shimmer band
         drifting diagonally across the masked area. One band, slow,
-        soft — like silk catching light, not a CRT scanline.
+        soft, like silk catching light, not a CRT scanline.
    Both layers are clipped to the segmentation mask once it arrives;
    before the mask, they fill the rectangle softly. No corner
    reticles, no flicker, no sharp transitions. */
@@ -1509,7 +1509,7 @@ onBeforeUnmount(() => {
 /* Ambient warm-wash that breathes in and out over ~3.5s. Radial
    gradient sits centred on the silhouette and breathes via
    transform: scale + opacity. The softness comes from the
-   gradient stops themselves — no `filter: blur()`, because filter
+   gradient stops themselves, no `filter: blur()`, because filter
    blur + mask-image on the parent stalls the keyframe ticker on
    most browsers (the masked subtree gets composited to a separate
    layer and the blur recomputation skips frames). Pure transform

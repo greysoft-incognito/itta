@@ -47,7 +47,7 @@ const { form, send, loading, error, onSuccess } = useForm(
 const shownError = computed(() => localError.value ?? error.value);
 
 // The demo buttons promise a SPECIFIC side of the shared demo account
-// ("Client demo" / "Tailor demo") — but the server session comes back
+// ("Client demo" / "Tailor demo"), but the server session comes back
 // with whatever role that account used last. Remember which side was
 // asked for so onSuccess can switch to the matching linked profile.
 const requestedDemoRole = ref<UserRole | null>(null);
@@ -67,7 +67,7 @@ onSuccess(async ({ data }) => {
       try {
         await auth.switchAccount(target.id);
       } catch {
-        // Session stands as whatever the server returned — the user can
+        // Session stands as whatever the server returned, the user can
         // still switch manually; don't block the login on this.
       }
     }
@@ -166,7 +166,7 @@ async function loginAsDemo(account: {
 
       <!-- Social login: stubs only. Brand colours per each provider's guidelines
          (Google uses neutral white with multicolour mark; Facebook is its
-         signature blue). On click we toast — real OAuth lands later. -->
+         signature blue). On click we toast, real OAuth lands later. -->
       <div class="px-5 pb-6">
         <div class="flex items-center gap-3 mb-4">
           <div class="flex-1 h-px bg-cui-line" />

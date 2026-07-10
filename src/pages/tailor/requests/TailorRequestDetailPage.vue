@@ -129,7 +129,7 @@ const FABRIC_DETAIL: Record<TailorInboxItem['fabricHandling'], string> = {
 </script>
 
 <template>
-  <!-- ═══ Loading — geometry-matched skeleton ═══ -->
+  <!-- ═══ Loading, geometry-matched skeleton ═══ -->
   <template v-if="loading">
     <TailorTopBar title="" to="/tailor/requests" />
     <div class="px-5 py-6">
@@ -167,7 +167,7 @@ const FABRIC_DETAIL: Record<TailorInboxItem['fabricHandling'], string> = {
       </div>
     </section>
 
-    <!-- ═══ The offer — the two numbers that decide this ═══ -->
+    <!-- ═══ The offer, the two numbers that decide this ═══ -->
     <section class="px-5 mt-6">
       <div class="tui-panel-card grid grid-cols-2 divide-x divide-tui-line !p-0">
         <div class="p-4">

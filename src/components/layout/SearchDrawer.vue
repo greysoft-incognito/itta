@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Global search-entry drawer. Slides in from the right (snaps in with no
-// animation, eases out on close — per design call) over a `push-stage`
+// animation, eases out on close, per design call) over a `push-stage`
 // wrapper that handles the underlying page shift. Surfaces:
 //   - sticky top: back arrow + composer (camera placeholder for image
 //     search) + a square submit button
@@ -89,7 +89,7 @@ function close() {
 }
 
 // Curated entry points. Each one becomes the submitted query, so the
-// labels are written as searches the user would actually type — not as
+// labels are written as searches the user would actually type, not as
 // taxonomy slugs. Counts are illustrative; once /search supports
 // real-time totals these can flip to live numbers.
 interface DiscoverTile {
@@ -110,7 +110,7 @@ const DISCOVER: DiscoverTile[] = [
   { label: 'Rentals', meta: 'Wear it once', icon: 'rental' },
 ];
 
-// One soft-indigo wash for every tile — the per-tile pastel variety was
+// One soft-indigo wash for every tile, the per-tile pastel variety was
 // retired with the itta reskin (single accent family, no invented colors).
 // The keyed map stays so per-icon tuning remains a one-line change.
 const TILE_WASH = { bg: 'rgba(79, 70, 229, 0.08)', fg: '#3730A3' };
@@ -161,7 +161,7 @@ const showHistory = computed(() => history.value.length > 0);
       aria-label="Search"
     >
       <!-- Top bar. Back arrow on the left, search composer pill in the
-           middle, square submit on the far right inside the pill — a
+           middle, square submit on the far right inside the pill, a
            single piece visually, the way the reference panel reads. -->
       <header
         class="px-4 pt-3 pb-2.5 flex items-center gap-2 shrink-0"

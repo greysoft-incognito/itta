@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // Popup notifications, redesigned per kind (2026-07-10):
-//   info / success / warning — compact fit-content pills, centered above
+//   info / success / warning, compact fit-content pills, centered above
 //     the bottom nav; they size to their message instead of stretching
 //     into full-width bars.
-//   error — same position but a readable rounded card (errors run longer
+//   error, same position but a readable rounded card (errors run longer
 //     and may wrap to two lines).
-//   coin — a celebratory chip in the CENTER of the screen: minted
+//   coin, a celebratory chip in the CENTER of the screen: minted
 //     CoinGlyph + message on the gamification gold, springy pop-in.
 //     Gold is the currency's identity (kept from the gamification pass).
 // Tap any popup to dismiss it early.

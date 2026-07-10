@@ -117,7 +117,7 @@ export const useGamificationStore = defineStore(
     /**
      * Load the server-owned profile when none is held or the signed-in user
      * (or their role) changed. Fired without await by callers, so failures are
-     * swallowed — the view shows its loading state until a profile lands.
+     * swallowed, the view shows its loading state until a profile lands.
      */
     function ensure(userId: string, role: UserRole) {
       loadConfig();
@@ -167,7 +167,7 @@ export const useGamificationStore = defineStore(
             meta: opts.meta,
           });
         } catch {
-          /* authoritative-event rejection or transient error — ignore */
+          /* authoritative-event rejection or transient error, ignore */
         }
       })();
     }
@@ -192,7 +192,7 @@ export const useGamificationStore = defineStore(
     /**
      * Buy a store item. The server applies the purchase effect and returns
      * the updated profile/inventory. The failure KIND matters to callers:
-     * 'insufficient' (422 — balance too low) reads very differently to the
+     * 'insufficient' (422, balance too low) reads very differently to the
      * user than 'failed' (network/server error, nothing charged).
      */
     async function spend(

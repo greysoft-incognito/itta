@@ -11,7 +11,7 @@ interface BlockState {
 }
 
 export const blocksApi = {
-  // GET /me/blocks — the accounts the viewer has blocked (for management).
+  // GET /me/blocks, the accounts the viewer has blocked (for management).
   list: (page?: PageParams) => alova.Get<Paginated<BlockedAccount>>('/me/blocks', { params: page }),
 
   blockTailor: (tailorId: string) =>
@@ -23,7 +23,7 @@ export const blocksApi = {
       transform: (res) => res.data,
     }),
 
-  // POST/DELETE /clients/:userId/block — block/unblock a client (by user id).
+  // POST/DELETE /clients/:userId/block, block/unblock a client (by user id).
   blockClient: (userId: string) =>
     alova.Post<BlockState, ApiResponse<BlockState>>(`/clients/${userId}/block`, undefined, {
       transform: (res) => res.data,

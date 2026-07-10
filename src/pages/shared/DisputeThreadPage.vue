@@ -34,7 +34,7 @@ const ui = useUiStore();
 
 // Two entry modes. Order-scoped routes (/client/orders/:id/dispute, etc.)
 // key everything off the ORDER id in the route. The generic /disputes/:id
-// route keys off the DISPUTE id — rental damage-claim disputes only carry a
+// route keys off the DISPUTE id, rental damage-claim disputes only carry a
 // disputeId (no sew order behind them), so their thread loads by dispute id
 // and the order context below becomes best-effort.
 const byDisputeId = computed(() => route.name === 'dispute.thread');
@@ -44,7 +44,7 @@ const role = computed(() => auth.role);
 const order = ref<Order | null>(null);
 
 // Order only denormalises the tailor's name/avatar. When the Tailor views the
-// dispute, the counterparty is the client — resolved lazily from the public
+// dispute, the counterparty is the client, resolved lazily from the public
 // client profile. Falls back to a generic "Client" if the fetch fails.
 const clientProfile = ref<Client | null>(null);
 
@@ -147,7 +147,7 @@ const showPhotoUploader = ref(false);
 let pollTimer: ReturnType<typeof setInterval> | null = null;
 
 // Order context is best-effort: in dispute-id mode the dispute's orderId may
-// point at a rental booking (404 from /orders/:id) — the thread still renders
+// point at a rental booking (404 from /orders/:id), the thread still renders
 // without it, it just loses the order-title line.
 async function loadOrder() {
   if (!orderId.value) return;
@@ -250,7 +250,7 @@ const notFoundCopy = computed(() => {
 });
 
 // The thread header names the disputed thing. Rental damage claims have no
-// sew order to title from — the only current linker into dispute-id mode.
+// sew order to title from, the only current linker into dispute-id mode.
 const threadTitle = computed(() => order.value?.title ?? 'Rental damage claim');
 
 const categoryOptions: DisputeCategory[] = [

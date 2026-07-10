@@ -10,9 +10,9 @@ interface Props {
    */
   fallback?: string;
   /**
-   * `light` — stroke ink for normal white surfaces.
-   * `dark`  — stroke white for dark (ink) heroes.
-   * `chip`  — legacy alias for `light`; kept for compatibility with
+   * `light`, stroke ink for normal white surfaces.
+   * `dark` , stroke white for dark (ink) heroes.
+   * `chip` , legacy alias for `light`; kept for compatibility with
    *           callers that overlaid an image hero. The chip background
    *           and shadow are gone everywhere; only the stroke colour
    *           varies now.

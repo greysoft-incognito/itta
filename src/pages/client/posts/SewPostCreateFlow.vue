@@ -66,12 +66,12 @@ const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
 const styleIdInput = ref('');
 const styleIdError = ref<string | null>(null);
 const taggedStyles = ref<ResolvedStyle[]>([]);
-// A lookup verdict describes the input it was given — retyping voids it.
+// A lookup verdict describes the input it was given, retyping voids it.
 watch(styleIdInput, () => {
   styleIdError.value = null;
 });
 
-// Demo placeholder workaround — the backend upload pipeline is broken
+// Demo placeholder workaround, the backend upload pipeline is broken
 // right now, so the user can opt to attach N stub-SVG visuals so the
 // post has *something* visual. Either real uploads, tagged styles, or
 // this demo flag must be present before submit is enabled. Max 10
@@ -95,7 +95,7 @@ const demoCountOptions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 // Resolve a pasted Fashion ID against the API on demand. `resolveStyle` returns
 // `ResolvedStyle | null` (null when the id isn't a design/fabric) and throws
-// RequestException(404) when the id is unknown — both surface the same
+// RequestException(404) when the id is unknown, both surface the same
 // "couldn't find that style" message below.
 const { send: resolveStyleSend } = useRequest((fid: string) => fashionIdApi.resolveStyle(fid), {
   immediate: false,
@@ -121,10 +121,10 @@ async function attachStyle() {
     resolved = await resolveStyleSend(raw);
   } catch (err) {
     // 404 = the id is genuinely unknown → "not found" copy. Anything else
-    // (network, 5xx) is OUR problem, not the user's code — don't tell
+    // (network, 5xx) is OUR problem, not the user's code, don't tell
     // them the style doesn't exist when we simply couldn't check.
     if (!(err instanceof RequestException && err.statusCode === 404)) {
-      styleIdError.value = "Couldn't check that ID right now — try again in a moment.";
+      styleIdError.value = "Couldn't check that ID right now, try again in a moment.";
       return;
     }
     resolved = null;
@@ -133,7 +133,7 @@ async function attachStyle() {
     styleIdError.value = "We couldn't find that style. Check the ID and try again.";
     return;
   }
-  // Guard again — the input may have filled to 3 (or duplicated) while awaiting.
+  // Guard again, the input may have filled to 3 (or duplicated) while awaiting.
   if (taggedStyles.value.length >= 3) {
     styleIdError.value = 'You can tag up to 3 styles.';
     return;
@@ -227,7 +227,7 @@ onActivated(() => {
   closing.value = false;
 });
 
-// Hard dismiss — used by the X close at top-left. Plays the slide-down
+// Hard dismiss, used by the X close at top-left. Plays the slide-down
 // exit animation, then pops the route once the animation has finished.
 // Falls back to /client/posts when there's no in-app history (deep
 // link / refresh).
@@ -318,7 +318,7 @@ const budgetLabel = computed(() =>
        Layout is a fixed full-height flex COLUMN: header (top, static)
        → step content (flex-1, scrolls internally) → action bar
        (static footer, always snapped to the component's bottom edge).
-       This sidesteps position:fixed entirely for the bar — the modal's
+       This sidesteps position:fixed entirely for the bar, the modal's
        `will-change: transform` makes it a containing block, which used
        to pin the "fixed" bar to the bottom of the tall content instead
        of the viewport, so it scrolled away with the page. -->
@@ -359,7 +359,7 @@ const budgetLabel = computed(() =>
       <span v-else class="w-9 h-9" />
     </header>
 
-    <!-- Scrollable step body — only this region scrolls; header and
+    <!-- Scrollable step body, only this region scrolls; header and
          action bar stay put. -->
     <div ref="bodyEl" class="create-modal-body flex-1 overflow-y-auto overscroll-contain pb-8">
   <FullScreenStep :current="step" :total="total" :label="`STEP ${step} OF ${total}`">
@@ -490,7 +490,7 @@ const budgetLabel = computed(() =>
         v-if="visualsRemaining > 0"
         class="bg-cui-panel border border-cui-line rounded-btn px-3 py-2 text-xs font-semibold text-cui-body"
       >
-        Add {{ visualsRemaining }} more — currently {{ totalVisuals }} / {{ MIN_VISUALS }}.
+        Add {{ visualsRemaining }} more, currently {{ totalVisuals }} / {{ MIN_VISUALS }}.
       </div>
 
       <!-- Photo uploader -->
@@ -768,7 +768,7 @@ const budgetLabel = computed(() =>
   </FullScreenStep>
     </div>
 
-    <!-- Step action — a true bottom bar sitting exactly where the global
+    <!-- Step action, a true bottom bar sitting exactly where the global
          nav would be: static flex footer, edge-to-edge full-width filled
          button, safe-area aware. -->
     <footer
@@ -824,7 +824,7 @@ const budgetLabel = computed(() =>
 
 /* Slide-down exit. Overrides the entry animation while `is-closing`
    is set. `forwards` holds the final state (modal off-screen) until
-   router.back() unmounts the page — without this, the modal would
+   router.back() unmounts the page, without this, the modal would
    snap back to translateY(0) at the moment the animation ends. */
 .create-modal.is-closing {
   animation: create-modal-slide-down 260ms cubic-bezier(0.4, 0, 1, 1) forwards;

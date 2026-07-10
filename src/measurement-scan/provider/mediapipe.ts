@@ -113,7 +113,7 @@ async function decodeImage(input: EstimatorInput): Promise<ImageBitmap> {
 }
 
 // ──────────────────────────────────────────────────────────────────────
-// Pose landmark index constants — MediaPipe ships 33 keypoints
+// Pose landmark index constants, MediaPipe ships 33 keypoints
 // ──────────────────────────────────────────────────────────────────────
 
 const LM = {
@@ -181,7 +181,7 @@ function ellipseCircumference(widthCm: number, depthRatio = 0.6): number {
   return Math.PI * (a + b) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
 }
 
-/** Near-circular cross-section (limbs) — diameter × π. */
+/** Near-circular cross-section (limbs), diameter × π. */
 function circleCircumference(diameterCm: number): number {
   return Math.PI * diameterCm;
 }
@@ -297,7 +297,7 @@ function maskVerticalExtent(
   return top < 0 ? null : { top, bottom };
 }
 
-/** Horizontal scan of the mask at a given y — returns the width in
+/** Horizontal scan of the mask at a given y, returns the width in
  *  pixels of the person at that row, or 0 if the row has no person.
  *  Used to derive bust/waist/hip/limb widths. */
 function maskWidthAtRow(
@@ -509,7 +509,7 @@ function deriveMeasurements(inputs: DerivationInputs): MeasurementEstimate {
       confidence.neck = 'low';
     }
 
-    // Limbs — width at midpoint of each segment, treated as ~circular
+    // Limbs, width at midpoint of each segment, treated as ~circular
     const upperArmY = Math.round((lShoulder.y + lElbow.y) / 2);
     const upperArmWidth = avgMaskWidth(mask, width, height, upperArmY, 2);
     if (upperArmWidth > 0) {
@@ -606,7 +606,7 @@ export function createMediaPipeProvider(): MeasurementProvider {
       };
 
       try {
-        // Step 1: segmentation first — fast, and lets the UI flip on
+        // Step 1: segmentation first, fast, and lets the UI flip on
         // the chromakey overlay before pose finishes. Wrapped in
         // runWithRecovery because the MediaPipe GPU delegate can
         // throw on the second call if the new bitmap's dimensions
@@ -645,7 +645,7 @@ export function createMediaPipeProvider(): MeasurementProvider {
         }
 
         // Step 2: pose landmarks. Same recovery wrapper as the
-        // segmenter — landmarker is just as susceptible to the
+        // segmenter, landmarker is just as susceptible to the
         // GPU-texture-binding crash on re-use against a new image
         // size.
         const pose: PoseLandmarkerResult = await runWithRecovery(

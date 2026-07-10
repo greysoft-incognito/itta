@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Tui audience picker — same TargetGender contract as the shared
+// Tui audience picker, same TargetGender contract as the shared
 // TargetGenderPicker, rendered as the system's segmented control.
 import type { TargetGender } from '@/types/domain';
 

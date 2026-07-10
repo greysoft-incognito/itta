@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Full-screen follows drawer — Following | Followers tabs. Mirrors the
+// Full-screen follows drawer, Following | Followers tabs. Mirrors the
 // NotificationsDrawer behaviour wholesale: slides in from the right over
 // everything (fixed inset-0, z-[90]), freezes the page behind it via the
 // shared body scroll lock, and its list scrolls internally.
@@ -7,7 +7,7 @@
 // Data: `GET /me/following` returns id lists ({ tailors[], clients[] })
 // which are hydrated in parallel through the existing detail endpoints.
 // A followers LIST endpoint doesn't exist yet (only `followerCount` on
-// the user) — that tab shows the count with an honest placeholder until
+// the user), that tab shows the count with an honest placeholder until
 // the backend ships it (see BACKEND_TODO §8.o).
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -112,7 +112,7 @@ function openRow(row: FollowRow) {
   void router.push(row.kind === 'tailor' ? `/tailors/${row.id}` : `/clients/${row.id}`);
 }
 
-// Unfollow straight from the list — optimistic (store fires the API) with
+// Unfollow straight from the list, optimistic (store fires the API) with
 // the row dropped locally so the list answers immediately.
 function unfollow(row: FollowRow) {
   if (row.kind === 'tailor') wishlist.toggleTailor(row.id);
@@ -134,7 +134,7 @@ const tabs = computed(() => [
       role="dialog"
       aria-label="Following and followers"
     >
-      <!-- Header — back chevron + title, same chrome as the app's drawers. -->
+      <!-- Header, back chevron + title, same chrome as the app's drawers. -->
       <header
         class="px-4 pb-2.5 flex items-center gap-2 shrink-0 bg-white"
         style="padding-top: max(0.75rem, env(safe-area-inset-top))"
@@ -164,7 +164,7 @@ const tabs = computed(() => [
         @update:model-value="(v: string) => (activeTab = v as FollowsTab)"
       />
 
-      <!-- Body — internal scroll only; the page behind is frozen. -->
+      <!-- Body, internal scroll only; the page behind is frozen. -->
       <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         <!-- ── Following ── -->
         <template v-if="activeTab === 'following'">
@@ -181,7 +181,7 @@ const tabs = computed(() => [
             v-else-if="!rows.length"
             icon="generic"
             title="Not following anyone yet"
-            body="Follow tailors you like and they'll show up here — their new designs feed your recommendations."
+            body="Follow tailors you like and they'll show up here, their new designs feed your recommendations."
           />
           <ul v-else class="fade-divide-y">
             <li v-for="row in rows" :key="`${row.kind}-${row.id}`">
@@ -220,8 +220,8 @@ const tabs = computed(() => [
             "
             :body="
               followerCount > 0
-                ? 'The full follower list is on its way — the backend endpoint for it is being built.'
-                : 'Post sew requests and complete orders — clients and tailors who like your style will follow you.'
+                ? 'The full follower list is on its way, the backend endpoint for it is being built.'
+                : 'Post sew requests and complete orders, clients and tailors who like your style will follow you.'
             "
           />
         </template>

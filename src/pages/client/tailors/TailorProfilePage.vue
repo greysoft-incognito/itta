@@ -42,7 +42,7 @@ const handle = route.params.handle as string | undefined;
 const tab = ref<'portfolio' | 'catalogs' | 'reviews'>('portfolio');
 
 // Single-object detail starts null (template guards with v-if); the request throws
-// on 404 — the template falls through to "not found".
+// on 404, the template falls through to "not found".
 const { data: tailor, loading } = useRequest(
   () => (handle ? tailorsApi.detailByHandle(handle) : tailorsApi.detail(id as string)),
   { immediate: true },
@@ -98,7 +98,7 @@ const effRating = computed(() => {
 // True when this Tailor profile is one of the signed-in person's own
 // profiles. Compares against every linked account's user id (not just the
 // active one) so a Client browsing their own Tailor profile is also
-// recognised as self — the active-only check missed that case and showed
+// recognised as self, the active-only check missed that case and showed
 // a Follow button on the user's own page.
 const isSelf = computed(() => {
   const id = tailor.value?.id;
@@ -136,7 +136,7 @@ async function submitReport(payload: { reason: ReportReason; details: string }) 
       reason: payload.reason,
       details: payload.details || undefined,
     });
-    ui.toast('Report submitted — thank you', 'success');
+    ui.toast('Report submitted, thank you', 'success');
   } catch (e) {
     toastUserError(ui, e, 'Could not submit the report');
   }

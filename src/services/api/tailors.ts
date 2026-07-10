@@ -14,7 +14,7 @@ export interface TailorFilters {
 export const tailorsApi = {
   // `index` reads `search` (full-text on name) and `filter` (e.g. 'top'); it
   // does NOT filter by `specialism`/`location`/`proOnly`, so those params are
-  // forwarded but currently ignored server-side. Paginated — drive with
+  // forwarded but currently ignored server-side. Paginated, drive with
   // `usePagination`.
   list: (filters: TailorFilters & PageParams = {}) =>
     alova.Get<Paginated<Tailor>>('/tailors', { params: filters }),
@@ -39,7 +39,7 @@ export const tailorsApi = {
       transform: (res) => res.data,
     }),
 
-  // PATCH /reviews/:orderReview/reply — ReviewController.reply. Was
+  // PATCH /reviews/:orderReview/reply, ReviewController.reply. Was
   // `Review | null`; now throws RequestException on a missing/unauthorised
   // review instead of returning null.
   replyToReview: (reviewId: string, reply: string) =>

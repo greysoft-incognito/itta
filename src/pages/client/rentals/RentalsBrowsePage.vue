@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Rentals browse — reached from the home quick-nav Rentals tile (via
+// Rentals browse, reached from the home quick-nav Rentals tile (via
 // /client/rentals' "Browse rentals" affordance) or directly. Not a
 // bottom-nav root anymore, so the header carries a BackButton. Sticky
 // search composer + horizontal category strip + 2-column rental cards.

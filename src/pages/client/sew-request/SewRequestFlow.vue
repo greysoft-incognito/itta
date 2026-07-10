@@ -179,7 +179,7 @@ const fabricOptions: Array<{
 function canAdvance(): boolean {
   if (step.value === 1) {
     if (!designKind.value) return false;
-    // The ID must have RESOLVED (preview chip visible) — a well-formed
+    // The ID must have RESOLVED (preview chip visible), a well-formed
     // but unknown code doesn't advance; the status line explains why.
     if (designKind.value === 'fashion-id') return idLookup.value === 'ok';
     if (designKind.value === 'description') return designDescription.value.trim().length > 5;
@@ -201,7 +201,7 @@ function next() {
   }
 }
 function back() {
-  // When a design is pre-selected, step 1 is skipped — don't return to it.
+  // When a design is pre-selected, step 1 is skipped, don't return to it.
   const minStep = preselectedDesignId.value ? 2 : 1;
   if (step.value > minStep) {
     step.value -= 1;
@@ -378,7 +378,7 @@ function submit() {
           inputmode="text"
         />
 
-        <!-- Resolved preview chip — proof the code names a real style. -->
+        <!-- Resolved preview chip, proof the code names a real style. -->
         <div
           v-if="idLookup === 'ok' && resolvedStyle"
           class="mt-2 flex items-center gap-3 border border-cui-line rounded-card px-3 py-2.5 bg-white"
@@ -410,12 +410,12 @@ function submit() {
           </svg>
         </div>
 
-        <!-- Lookup status — says exactly why the step can't advance yet. -->
+        <!-- Lookup status, says exactly why the step can't advance yet. -->
         <p v-if="idLookup === 'checking'" class="mt-1.5 text-xs text-cui-mute">
           Checking that ID…
         </p>
         <p v-else-if="idLookup === 'invalid'" class="mt-1.5 text-xs text-cui-warn">
-          That doesn't look like a Fashion ID — codes read like ITT-D-4829.
+          That doesn't look like a Fashion ID, codes read like ITT-D-4829.
         </p>
         <p v-else-if="idLookup === 'notfound'" class="mt-1.5 text-xs text-cui-warn">
           No design or fabric matches that ID. Double-check the code with whoever shared it.

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Designer registry: search the dropdown the submit form draws from, add
 // new entries inline. Designers are attribution metadata only (not Itta
-// platform users) — see types/domain.ts FashionDesigner.
+// platform users), see types/domain.ts FashionDesigner.
 defineOptions({ name: 'CuratorDesignersPage' });
 import { computed, ref, watch } from 'vue';
 import { invalidateCache } from 'alova';
@@ -127,7 +127,7 @@ async function save() {
   <AppBottomSheet
     v-model="showSheet"
     title="Add designer"
-    sub="Attribution only — not an Itta user."
+    sub="Attribution only, not an Itta user."
   >
     <div class="grid gap-3">
       <AppInput v-model="draftName" label="Name" placeholder="e.g. Aso-Oke Atelier" />

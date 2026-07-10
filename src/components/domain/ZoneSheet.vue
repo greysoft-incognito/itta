@@ -28,7 +28,7 @@ const emit = defineEmits<{
 const meta = computed(() => (props.zone ? ZONE_BY_KEY[props.zone] : null));
 
 const inputValue = ref('');
-const seededValue = ref(''); // what the sheet opened with — dirty baseline
+const seededValue = ref(''); // what the sheet opened with, dirty baseline
 const error = ref<string | null>(null);
 
 watch(
@@ -68,7 +68,7 @@ const ctaLabel = computed(() => {
 });
 
 // Step size for the +/- nudge buttons. Quarter-inch in imperial, half-
-// centimetre in metric — small enough to fine-tune, big enough not to
+// centimetre in metric, small enough to fine-tune, big enough not to
 // feel laggy on a phone keyboard.
 const STEP = computed(() => (props.unit === 'in' ? 0.25 : 0.5));
 
@@ -90,7 +90,7 @@ const rangeLabel = computed(() => {
 
 function attemptSave() {
   if (!meta.value) return;
-  // Confirming an untouched estimate needs no re-validation or re-save —
+  // Confirming an untouched estimate needs no re-validation or re-save -
   // the value is already on the server; the user is just vouching for it.
   if (props.estimated && props.currentCm != null && !dirty.value) {
     error.value = null;
@@ -197,7 +197,7 @@ function onKeydown(e: KeyboardEvent) {
         {{ ctaLabel }}
       </AppButton>
 
-      <!-- Remove — only offered when a value exists to remove. Quiet
+      <!-- Remove, only offered when a value exists to remove. Quiet
            text action so it can't be fat-fingered instead of the CTA. -->
       <button
         v-if="props.currentCm != null"

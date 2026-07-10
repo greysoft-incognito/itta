@@ -1,4 +1,4 @@
-// Direct sew requests — the client-side counterpart to the tailor inbox: a
+// Direct sew requests, the client-side counterpart to the tailor inbox: a
 // client commissions a specific tailor directly (vs. the public bid-on sew
 // posts). Wired to itta-api (DirectSewRequestController) via Alova.
 

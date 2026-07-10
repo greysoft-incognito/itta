@@ -47,11 +47,11 @@ const ui = useUiStore();
 const game = useGamificationStore();
 const measurements = useMeasurementsStore();
 
-// Client content preference — drives a soft feed bias toward female / male
+// Client content preference, drives a soft feed bias toward female / male
 // / all. Items tagged unisex (or untagged) always show.
 const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
 
-// Discovery rails — fire in parallel on mount. Paginated lists unwrap `.data`;
+// Discovery rails, fire in parallel on mount. Paginated lists unwrap `.data`;
 // trending designs and the sew-post preview return bare arrays. Each `send`
 // is captured so pull-to-refresh can re-fire them all in parallel.
 const {
@@ -89,7 +89,7 @@ const fabrics = computed(() => fabricsRes.value?.data ?? []);
 
 // Over-fetch and client-filter to the first 3 posts that have visuals
 // (real uploads OR a `__demo:N` tag). Stopgap until the preview endpoint
-// accepts `?hasVisuals=true` server-side — see BACKEND_TODO §8.e.
+// accepts `?hasVisuals=true` server-side, see BACKEND_TODO §8.e.
 const {
   data: sewPostsRes,
   loading: loadingSewPosts,
@@ -178,7 +178,7 @@ const designsWithBookmark = computed(() =>
   })),
 );
 
-// Picked-for-you rail. Stub today — pulls from the same trending pool in
+// Picked-for-you rail. Stub today, pulls from the same trending pool in
 // reverse + skips nothing for now (slice trims to 8). The bookmark flag is
 // already layered on by `designsWithBookmark` above.
 // BACKEND_TODO: replace with a real /me/picks endpoint that personalises
@@ -196,7 +196,7 @@ const flashSaleProducts = computed<FlashSaleProduct[]>(() =>
   })),
 );
 
-// Flash-sale collection metadata — drives the live `expiresAt` on the banner
+// Flash-sale collection metadata, drives the live `expiresAt` on the banner
 // so the home countdown and the destination `/c/flash-sale-weekend` page stay
 // in lockstep.
 const { data: flashSaleCollection } = useRequest(
@@ -301,7 +301,7 @@ function switchTab(key: string) {
        which re-fetches every page-level rail in parallel. -->
   <PullToRefresh :on-refresh="refreshAll">
     <!-- Keyed wrapper makes Vue mount the new tab fresh on switch; no
-       transition — instant swap. -->
+       transition, instant swap. -->
     <div :key="activeTab">
       <!-- Category-tab body: hero + filled sub-pill row + product feed.
            Sub-pills only render for kind-level tabs (they're the only
@@ -373,7 +373,7 @@ function switchTab(key: string) {
 
         <HomeSewPostsRail :posts="sewPosts" :loading="loadingSewPosts" @select="goToPost" />
 
-        <!-- "More to love" — mixed marketplace feed at the tail of the
+        <!-- "More to love", mixed marketplace feed at the tail of the
              Explore tab. No `kind` prop so the grid pulls across every
              category. -->
         <HomeExplore title="More to love" />

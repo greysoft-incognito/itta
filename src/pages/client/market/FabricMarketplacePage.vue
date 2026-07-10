@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Marketplace — top-level page (bottom-nav surface), so the header
+// Marketplace, top-level page (bottom-nav surface), so the header
 // carries no back arrow per the no-back-on-top-level rule.
 //
 // Layout: sticky search header → dodger-blue marquee → two-pane body.
@@ -60,7 +60,7 @@ const subCats = computed(() => marketApi.subCategories(kind.value));
 
 // Marquee strap-line items. Short, catchy, Itta-specific. Each item
 // pairs a kind (drives the inline icon picked in the template) with a
-// short caption. Rotated vertically — one item at a time — via a Vue
+// short caption. Rotated vertically, one item at a time, via a Vue
 // Transition + setInterval.
 const marqueeItems: { icon: IconName; text: string }[] = [
   { icon: 'truck', text: 'Free delivery on your first order' },
@@ -110,7 +110,7 @@ const products = computed<MarketProduct[]>(() =>
   filterByContentPref(rawProducts.value ?? [], contentPref.value),
 );
 
-// New arrivals = the freshest slice of the current filter. Cheap stub —
+// New arrivals = the freshest slice of the current filter. Cheap stub -
 // in future this becomes a dedicated `marketApi.newArrivals()` call so it
 // stays stable as the user paginates the main grid.
 const newArrivals = computed(() => products.value.slice(0, 8));
@@ -183,7 +183,7 @@ function openProduct(id: string) {
     <NotificationsBell />
   </header>
 
-  <!-- Dodger-blue marquee strap. Vertical carousel — one item at a time,
+  <!-- Dodger-blue marquee strap. Vertical carousel, one item at a time,
        sliding up to reveal the next every 3.5s. Fixed-height slot +
        overflow:hidden + .marquee-rise-* Vue Transition produces a clean
        slot-machine rise. -->
@@ -206,7 +206,7 @@ function openProduct(id: string) {
        and stacks: New arrivals → Sub-categories → Product grid. -->
   <div class="flex bg-white">
     <!-- Left: fixed category sidebar. Soft panel shade distinguishes it
-         from the right panel (no border — borders are off-limits per
+         from the right panel (no border, borders are off-limits per
          the surface palette rule). Active item's bg-white visually
          bleeds into the right panel since both surfaces are pure
          white sitting flush. -->
@@ -280,7 +280,7 @@ function openProduct(id: string) {
 
       <!-- Sub-categories. Icon-over-label tiles, 3 across, capped at 8
            with a "View all" 9th tile that toggles inline expansion.
-           Generic clothing-tag icon for every sub-cat for now —
+           Generic clothing-tag icon for every sub-cat for now -
            bespoke PNGs (transparent background) drop in later. -->
       <section v-if="subCats.length" class="px-3 pt-4">
         <h3 class="text-sm font-bold text-cui-ink mb-2.5">Browse</h3>
@@ -355,7 +355,7 @@ function openProduct(id: string) {
         </div>
       </section>
 
-      <!-- Product grid — 2 flex columns with parity distribution (sidebar
+      <!-- Product grid, 2 flex columns with parity distribution (sidebar
            steals enough width that 3 columns would feel cramped). -->
       <section class="pt-4">
         <h3 class="px-3 text-sm font-bold text-cui-ink mb-2.5 capitalize">

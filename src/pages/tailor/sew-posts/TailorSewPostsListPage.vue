@@ -31,7 +31,7 @@ const {
   },
 );
 
-// Search filters the loaded feed client-side (name, brief, Fashion ID) —
+// Search filters the loaded feed client-side (name, brief, Fashion ID) -
 // the server list has no text-query param.
 const visible = computed(() => {
   const q = search.value.trim().toLowerCase();
@@ -65,7 +65,7 @@ const FILTERS: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
 </script>
 
 <template>
-  <!-- ═══ Studio header with inline back — the bid board is a marketplace
+  <!-- ═══ Studio header with inline back, the bid board is a marketplace
        moment, so it keeps the full hero rather than a slim top bar. ═══ -->
   <section class="relative overflow-hidden bg-white">
     <div
@@ -139,7 +139,7 @@ const FILTERS: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
       </div>
       <h2 class="tui-h2 mt-4">No posts to bid on</h2>
       <p class="tui-body mt-1 max-w-[280px]">
-        Try a different filter — new posts arrive throughout the day.
+        Try a different filter, new posts arrive throughout the day.
       </p>
     </div>
 

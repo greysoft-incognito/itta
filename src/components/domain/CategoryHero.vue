@@ -33,7 +33,7 @@ const emit = defineEmits<{ 'update:modelValue': [v: string] }>();
 
 const heroImage = computed(() => landscapeImage(`cat-hero-${props.tabKey}`));
 
-// One ink→indigo brand wash for every kind — the per-kind colour variety
+// One ink→indigo brand wash for every kind, the per-kind colour variety
 // was retired with the itta reskin (palette-only). The kind branches stay
 // so a per-kind depth tweak remains a one-line change.
 const overlayStyle = computed(() => {

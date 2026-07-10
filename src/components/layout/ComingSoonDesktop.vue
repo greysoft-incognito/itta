@@ -89,7 +89,7 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
           <rect x="62" y="194" width="60" height="6" rx="2" fill="#0f172a" opacity="0.45" />
           <rect x="62" y="206" width="116" height="56" rx="6" fill="#0f172a" opacity="0.10" />
 
-          <!-- Shimmer sweep — drives the "in progress" feel -->
+          <!-- Shimmer sweep, drives the "in progress" feel -->
           <rect
             class="shimmer-sweep"
             x="52"

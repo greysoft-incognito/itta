@@ -1,13 +1,13 @@
 <script setup lang="ts">
 // Renders the rental T&C content + required-acceptance checkboxes.
 // Designed to live INSIDE a step of the booking flow rather than as a
-// popup sheet — the multi-step modal already owns the chrome.
+// popup sheet, the multi-step modal already owns the chrome.
 //
 // Substitutes a `{{deposit}}` placeholder in both the body text and
 // every required clause with the actual ₦ amount of *this* booking so
 // the copy reads correctly without per-item rewrites of the terms doc.
 //
-// Acceptance state is exposed via `v-model:accepted` — `true` only
+// Acceptance state is exposed via `v-model:accepted`, `true` only
 // when every required clause is ticked. The parent gates its
 // "Continue" button on this value.
 

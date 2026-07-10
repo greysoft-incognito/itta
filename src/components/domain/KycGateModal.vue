@@ -15,7 +15,7 @@ interface Props {
   /** Plain-English summary of what they were trying to do. */
   action: string;
   /**
-   * Visual tone. Both render the shared itta indigo system now —
+   * Visual tone. Both render the shared itta indigo system now -
    * 'client' paints cui-* tokens, 'tui' paints tui-* (same values).
    * Prop kept so callers stay untouched.
    */

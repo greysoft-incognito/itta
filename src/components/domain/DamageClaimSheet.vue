@@ -126,7 +126,7 @@ function submit() {
           v-model="reason"
           rows="3"
           class="w-full border border-cui-line rounded-btn px-3 py-2 text-sm text-cui-ink focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20 leading-relaxed"
-          placeholder="Describe the damage — stain on the left sleeve, missing strap, lipstick smear on the collar, etc."
+          placeholder="Describe the damage, stain on the left sleeve, missing strap, lipstick smear on the collar, etc."
         />
         <p class="text-xs text-cui-mute mt-1">Minimum 12 characters.</p>
       </label>

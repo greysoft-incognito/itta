@@ -6,14 +6,14 @@ import { fabricsApi } from '@/services/api/fabrics';
 import { followsApi } from '@/services/api/follows';
 
 // Saving a design / fabric and following a tailor/client persist server-side
-// (which also awards the related gamification event — `design-saved`,
-// `tailor-followed` — so the client must NOT track those itself). The local
+// (which also awards the related gamification event, `design-saved`,
+// `tailor-followed`, so the client must NOT track those itself). The local
 // arrays are an optimistic mirror for instant heart/follow state.
 
 /**
  * Fire an Alova method imperatively behind an optimistic local flip. If the
  * sync fails, `revert` undoes the flip so the persisted mirror never lies
- * about what the server knows — the control visibly snaps back, which is
+ * about what the server knows, the control visibly snaps back, which is
  * itself the failure feedback.
  */
 function fire(method: PromiseLike<unknown>, revert: () => void): void {

@@ -3,13 +3,13 @@ import { RouterLink } from 'vue-router';
 import NavCountBadge from '@/components/ui/NavCountBadge.vue';
 
 // Quick-nav grid sits under the hero. Five tiles: Rewards · Rentals ·
-// Shortlist · Wishlist · Sizes. Orders moved out of here entirely —
+// Shortlist · Wishlist · Sizes. Orders moved out of here entirely -
 // the bottom nav's Orders tab is the canonical destination, no point
 // duplicating it as a tile. Rentals takes the position the orders
 // tile used to occupy.
 interface Props {
   rewardsCount?: number;
-  // activeRentals removed — the rentals tile now routes to the browse
+  // activeRentals removed, the rentals tile now routes to the browse
   // surface (/rentals), not the user's active list (/client/rentals).
   // Active-rentals count is carried on the Orders tab.
   shortlistCount?: number;

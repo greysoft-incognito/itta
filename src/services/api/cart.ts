@@ -26,14 +26,14 @@ export interface ServerCart {
 const CART_MUTATION = 'cart:mutate';
 
 export const cartApi = {
-  // GET /me/cart — the persisted cart with live pricing/availability.
+  // GET /me/cart, the persisted cart with live pricing/availability.
   get: () =>
     alova.Get<ServerCart, ApiResponse<ServerCart>>('/me/cart', {
       transform: (r) => r.data,
       hitSource: CART_MUTATION,
     }),
 
-  // POST /me/cart/items — add a listing (increments if present). Returns the cart.
+  // POST /me/cart/items, add a listing (increments if present). Returns the cart.
   addItem: (listingId: string, quantity: number, variant: Record<string, unknown> | null) =>
     alova.Post<ServerCart, ApiResponse<ServerCart>>(
       '/me/cart/items',
@@ -41,7 +41,7 @@ export const cartApi = {
       { transform: (r) => r.data, name: CART_MUTATION },
     ),
 
-  // PATCH /me/cart/items/:id — set a line's quantity (0 removes).
+  // PATCH /me/cart/items/:id, set a line's quantity (0 removes).
   updateItem: (id: string, quantity: number) =>
     alova.Patch<ServerCart, ApiResponse<ServerCart>>(
       `/me/cart/items/${id}`,
@@ -49,14 +49,14 @@ export const cartApi = {
       { transform: (r) => r.data, name: CART_MUTATION },
     ),
 
-  // DELETE /me/cart/items/:id — remove a line.
+  // DELETE /me/cart/items/:id, remove a line.
   removeItem: (id: string) =>
     alova.Delete<ServerCart, ApiResponse<ServerCart>>(`/me/cart/items/${id}`, undefined, {
       transform: (r) => r.data,
       name: CART_MUTATION,
     }),
 
-  // DELETE /me/cart — empty the cart.
+  // DELETE /me/cart, empty the cart.
   clear: () =>
     alova.Delete<ServerCart, ApiResponse<ServerCart>>('/me/cart', undefined, {
       transform: (r) => r.data,

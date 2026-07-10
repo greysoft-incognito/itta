@@ -93,7 +93,7 @@ const isReview = computed(() => step.value === totalSteps.value - 1);
 // Each tier is its own submit (distinct payload shape), so each gets a dedicated
 // useForm. The wizard's own step refs hold the field values, so the hooks read
 // from them at send() time rather than mirroring state into `form`. After a
-// successful submit the service no longer touches the store — the page persists
+// successful submit the service no longer touches the store, the page persists
 // the returned AccountKyc here via setActiveKyc.
 const tier1 = useForm(
   () =>

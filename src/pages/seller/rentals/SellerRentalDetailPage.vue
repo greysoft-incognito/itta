@@ -137,7 +137,7 @@ const { send: sendDelete } = useRequest((id: string) => rentalsApi.deleteItem(id
 async function deleteItem() {
   if (!item.value) return;
   if (bookings.value.some((r) => r.status === 'confirmed' || r.status === 'collected')) {
-    ui.toast('Cannot delete — active bookings exist. Wait for them to complete.', 'error');
+    ui.toast('Cannot delete, active bookings exist. Wait for them to complete.', 'error');
     return;
   }
   if (!confirm(`Delete "${item.value.name}"? This can't be undone.`)) return;

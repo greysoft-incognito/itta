@@ -66,7 +66,7 @@ const related = computed<RelatedItem[]>(() =>
 // Reviews from the API, keyed on the route id so they refresh on param navigation.
 // `'market'` is the right reviewable type for marketplace listings (fabric ones use
 // the same marketplace pipeline, so they're still reviewed as `'market'` here).
-// Returns `Paginated<Review>` — unwrap `.data` for the template's array prop.
+// Returns `Paginated<Review>`, unwrap `.data` for the template's array prop.
 const { data: reviewsRes } = useWatcher(() => productReviewsApi.list('market', id.value), [id], {
   immediate: true,
 });
@@ -80,7 +80,7 @@ const showShipSheet = ref(false);
 const chosenTailorId = ref<string | null>(null);
 
 // Tailors list for the fabric ship-to sheet; only sent on demand.
-// `tailorsApi.list()` returns `Paginated<Tailor>` — unwrap `.data` for the template.
+// `tailorsApi.list()` returns `Paginated<Tailor>`, unwrap `.data` for the template.
 const { data: tailorsRes, send: loadTailors } = useRequest(
   () => tailorsApi.list({ perPage: 50 }),
   { immediate: false },
@@ -181,7 +181,7 @@ function buyToAddress(addressId: string) {
 
 function addToCart() {
   if (!product.value) return;
-  // Cart line variant key is the chosen variant id (when present) — size is
+  // Cart line variant key is the chosen variant id (when present), size is
   // a separate dimension but for cart deduping we fold size into variantId
   // via a stable composite so "same product, different size" reads as two
   // lines. Empty string if no variant/size at all.

@@ -51,7 +51,7 @@ const allCatalogs = computed(() =>
 );
 const loading = computed(() => !isDemo.value && (loadingDesigns.value || loadingCatalogs.value));
 
-// Archive/delete are frontend-local (no backend endpoints yet — see
+// Archive/delete are frontend-local (no backend endpoints yet, see
 // stores/tailor-listings-local). Live lists drive every count; archived
 // items keep a dimmed group at the bottom of their tab so nothing is
 // trapped out of reach.
@@ -122,7 +122,7 @@ const TABS = [
 </script>
 
 <template>
-  <!-- ═══ Studio header — the shop window ═══ -->
+  <!-- ═══ Studio header, the shop window ═══ -->
   <section class="relative overflow-hidden bg-white">
     <div
       class="absolute -top-20 -right-20 w-56 h-56 rounded-full pointer-events-none"

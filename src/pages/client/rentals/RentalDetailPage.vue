@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Rental item detail. Nested page (carries a back arrow). Image hero +
 // info + booked-window hints. The "Rent now" action now opens the
-// multi-step booking flow at /rentals/:id/book — a slide-up modal that
+// multi-step booking flow at /rentals/:id/book, a slide-up modal that
 // owns date selection, review, terms acceptance, and confirm.
 defineOptions({ name: 'RentalDetailPage' });
 import { useRoute, useRouter } from 'vue-router';

@@ -90,7 +90,7 @@ export interface AdminFeatureCatalogEntry {
   audience: 'client' | 'tailor';
 }
 
-/** Create/update payload — `features`, when present, replaces the plan's feature set. */
+/** Create/update payload, `features`, when present, replaces the plan's feature set. */
 export interface AdminPlanInput {
   code?: string;
   name?: string;
@@ -447,7 +447,7 @@ export interface AdminDispute {
 // ─── Methods ──────────────────────────────────────────────────────────────────
 
 export const adminApi = {
-  // The caller's own effective permissions — drives what the SPA renders. Off-host
+  // The caller's own effective permissions, drives what the SPA renders. Off-host
   // (404) and non-admins (empty) are handled by the store, not the global 401 path.
   me() {
     return alova.Get<AdminMe, ApiResponse<AdminMe>>('/admin/me', {

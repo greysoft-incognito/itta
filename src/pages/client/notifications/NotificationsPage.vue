@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Notifications page is now a drawer surface — see NotificationsDrawer.
+// Notifications page is now a drawer surface, see NotificationsDrawer.
 // Direct navigation to `/client/notifications` (legacy deep links, push
 // payloads still pointing at the old route) opens the drawer and routes
 // the user back to their dashboard so they don't land on a blank page.

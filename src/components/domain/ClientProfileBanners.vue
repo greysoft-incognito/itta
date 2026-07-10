@@ -11,7 +11,7 @@ interface Props {
   needsPlusUpsell?: boolean;
   rentalsActiveCount?: number;
   shortlistedCount?: number;
-  /** Which rows this instance renders — lets the profile page split the
+  /** Which rows this instance renders, lets the profile page split the
    *  rows across sections. Defaults to all four. */
   include?: BannerKind[];
 }
@@ -75,7 +75,7 @@ const has = (k: BannerKind) => props.include.includes(k);
   </RouterLink>
 
   <!-- My rentals quick-link. Only shows when the user has at least one
-       booking — otherwise the entry point is the Bridal rentals card
+       booking, otherwise the entry point is the Bridal rentals card
        on the home page. -->
   <RouterLink
     v-if="has('rentals') && rentalsActiveCount > 0"

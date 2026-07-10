@@ -85,7 +85,7 @@ const { run: publish } = useAdminAction(
             <td class="px-4 py-2.5">
               <div class="flex items-center gap-2">
                 <AdminAvatar :name="l.sellerName" :src="l.sellerAvatarUrl" :size="26" />
-                <span class="text-ink-2 truncate">{{ l.sellerName || '—' }}</span>
+                <span class="text-ink-2 truncate">{{ l.sellerName || '-' }}</span>
               </div>
             </td>
             <td class="px-4 py-2.5 text-ink-3">{{ l.kind }}</td>

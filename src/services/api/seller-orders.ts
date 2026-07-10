@@ -1,4 +1,4 @@
-// Seller fulfilment orders — re-uses the existing MarketplaceOrder type
+// Seller fulfilment orders, re-uses the existing MarketplaceOrder type
 // (a buyer purchase). From the seller's perspective the same record is the
 // thing they need to fulfil (mark preparing → shipped → delivered).
 //
@@ -14,7 +14,7 @@ export interface SellerOrderFilters {
 }
 
 export const sellerOrdersApi = {
-  // GET /me/seller/orders — paginated. `status=open` returns paid + fulfilling.
+  // GET /me/seller/orders, paginated. `status=open` returns paid + fulfilling.
   list: (filters: SellerOrderFilters & PageParams = {}) =>
     alova.Get<Paginated<MarketplaceOrder>>('/me/seller/orders', { params: filters }),
 

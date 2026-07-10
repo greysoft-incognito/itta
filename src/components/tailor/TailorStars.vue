@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-// Tui rating stars — indigo on hairline-gray ("one spool of thread"; the
+// Tui rating stars, indigo on hairline-gray ("one spool of thread"; the
 // tailor side doesn't borrow the client's gold). Partial values render by
 // clipping an accent overlay row to the rating percentage.
 interface Props {

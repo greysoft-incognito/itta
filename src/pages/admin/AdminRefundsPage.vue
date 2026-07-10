@@ -126,7 +126,7 @@ function confirmIssue(): void {
             <td class="px-4 py-2.5 font-mono text-[11px] text-ink-3">{{ r.orderId }}</td>
             <td class="px-4 py-2.5 text-ink-1">{{ formatNaira(r.amount) }}</td>
             <td class="px-4 py-2.5 text-ink-2">{{ r.status }}</td>
-            <td class="px-4 py-2.5 text-ink-3">{{ r.reason ?? '—' }}</td>
+            <td class="px-4 py-2.5 text-ink-3">{{ r.reason ?? '-' }}</td>
           </tr>
           <tr v-if="!refunds.length && !loading">
             <td colspan="4" class="px-4 py-6 text-center text-ink-3">No refunds.</td>

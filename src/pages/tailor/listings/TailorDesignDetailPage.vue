@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Tailor-facing design detail — the read path for "My listings" designs
+// Tailor-facing design detail, the read path for "My listings" designs
 // (tap-through from the grid tile). Focused on the clicked design ONLY:
 // full-bleed hero carousel that takes the header (back + ⋯ float on it),
 // then title + price, engagement stats, and the description. Management
@@ -43,7 +43,7 @@ const design = computed(() =>
 );
 const loading = computed(() => !isDemo && loadingDesign.value);
 
-// Carousel slides — the uploaded gallery when present; otherwise three
+// Carousel slides, the uploaded gallery when present; otherwise three
 // seeded fallbacks so the carousel is browsable for legacy/demo designs.
 const slides = computed<CarouselSlide[]>(() => {
   const d = design.value;
@@ -62,7 +62,7 @@ const slides = computed<CarouselSlide[]>(() => {
 const description = computed(
   () =>
     design.value?.description ??
-    'Made to measure in your choice of fabric. Finished seams throughout, lined where it matters, and delivered ready to wear — with a fit adjustment window after delivery.',
+    'Made to measure in your choice of fabric. Finished seams throughout, lined where it matters, and delivered ready to wear, with a fit adjustment window after delivery.',
 );
 
 const archived = computed(() => local.isArchived('design', id.value));
@@ -98,7 +98,7 @@ function confirmDelete() {
 </script>
 
 <template>
-  <!-- ═══ Hero: full-bleed carousel that IS the header — the floating
+  <!-- ═══ Hero: full-bleed carousel that IS the header, the floating
        back + ⋯ actions sit on the imagery. ═══ -->
   <div class="relative">
     <div

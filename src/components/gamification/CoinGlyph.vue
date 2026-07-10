@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// The itta coin — single source of truth for the coin mark everywhere
+// The itta coin, single source of truth for the coin mark everywhere
 // (chips, tiles, toasts). Pure vector: minted double-ring edge, metallic
 // gold gradient, and an embossed brilliant-cut diamond emblem that ties
-// the currency to the tier-gem language. No <text> glyphs — font-rendered
+// the currency to the tier-gem language. No <text> glyphs, font-rendered
 // letters in tiny SVGs are what made the old coin read low quality.
 import { computed } from 'vue';
 
@@ -12,7 +12,7 @@ interface Props {
 }
 const props = withDefaults(defineProps<Props>(), { size: 14 });
 
-// Gradient ids must be unique per instance — several coins can be on
+// Gradient ids must be unique per instance, several coins can be on
 // screen at once and SVG defs are document-global.
 const uid = `coin-${Math.random().toString(36).slice(2, 9)}`;
 const face = computed(() => `${uid}-face`);

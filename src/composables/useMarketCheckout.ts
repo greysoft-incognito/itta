@@ -32,7 +32,7 @@ export function useMarketCheckout() {
   );
 
   /**
-   * Returns whether the ORDER was created (payment may still be pending —
+   * Returns whether the ORDER was created (payment may still be pending -
    * the popup can be dismissed). Callers must only clear carts etc. when
    * this resolves true.
    */
@@ -70,7 +70,7 @@ export function useMarketCheckout() {
         await router.push(`/purchases/${orderId}`);
       },
       {
-        // Dismissed/failed payment: the pending order EXISTS — take the
+        // Dismissed/failed payment: the pending order EXISTS, take the
         // user to it (it carries the "Awaiting payment · Pay now" banner)
         // instead of leaving them where they started, where a second tap
         // on Buy would mint a duplicate pending order.

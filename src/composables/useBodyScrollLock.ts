@@ -1,5 +1,5 @@
 // Body scroll lock for full-screen overlays (search drawer, notifications
-// drawer, modals). `overflow: hidden` on <html> alone is NOT enough — iOS
+// drawer, modals). `overflow: hidden` on <html> alone is NOT enough, iOS
 // Safari keeps honouring touch drags on the page behind, and scroll
 // chaining from an inner list leaks to the document once the list hits an
 // edge. The reliable pattern is freezing <body> with position:fixed at the

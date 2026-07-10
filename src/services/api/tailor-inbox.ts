@@ -18,7 +18,7 @@ export interface TailorInboxItem {
   status: 'new' | 'replied' | 'accepted' | 'declined';
   /** The tailor's "reply with questions" message, once sent. */
   replyMessage?: string | null;
-  /** The order created on accept — link to its job management page. */
+  /** The order created on accept, link to its job management page. */
   orderId?: string | null;
   createdAt: string;
 }
@@ -28,7 +28,7 @@ export interface TailorInboxItem {
 const INBOX_MUTATION = 'tailor-inbox:mutate';
 
 export const tailorInboxApi = {
-  // Paginated — drive with `usePagination`. Auto-invalidated on inbox mutations.
+  // Paginated, drive with `usePagination`. Auto-invalidated on inbox mutations.
   list: (page?: PageParams) =>
     alova.Get<Paginated<TailorInboxItem>>('/tailor/inbox', {
       params: page,

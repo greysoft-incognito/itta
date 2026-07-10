@@ -83,7 +83,7 @@ onError(({ error }) => {
 <template>
   <TailorTopBar title="New design" to="/tailor/listings" />
 
-  <!-- ═══ Form — the tui form pattern: 12/16 labels, 48px inputs,
+  <!-- ═══ Form, the tui form pattern: 12/16 labels, 48px inputs,
        24px field rhythm, 32px between groups, pinned publish bar. ═══ -->
   <section class="px-5 py-6 space-y-6 pb-8">
     <PhotoUploader
@@ -109,7 +109,7 @@ onError(({ error }) => {
         <input v-model="price" type="text" inputmode="numeric" placeholder="45000" />
       </span>
       <span v-if="isPremium" class="tui-cap block mt-2">
-        Premium catalog — shown as “Itta Plus” to non-subscribers.
+        Premium catalog, shown as “Itta Plus” to non-subscribers.
       </span>
     </label>
 

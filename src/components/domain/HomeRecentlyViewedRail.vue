@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// "Pick up where you left off" — the user's recent design views, rendered
+// "Pick up where you left off", the user's recent design views, rendered
 // as a compact horizontal rail. Hidden entirely when the local history is
 // empty (i.e. for a brand-new account), so first-visit users never see a
 // section that looks broken.
@@ -67,7 +67,7 @@ function dismiss(id: string, e: Event) {
             loading="lazy"
             class="absolute inset-0 w-full h-full object-cover"
           />
-          <!-- Dismiss chip — tucks into the top-right of the tile,
+          <!-- Dismiss chip, tucks into the top-right of the tile,
                appears on hover (desktop) and is always-on for touch. -->
           <button
             type="button"

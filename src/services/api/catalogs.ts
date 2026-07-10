@@ -16,12 +16,12 @@ export interface CatalogFilters {
 }
 
 export const catalogsApi = {
-  // GET /catalogs — CatalogController.index (paginated). `providerId` filters by
+  // GET /catalogs, CatalogController.index (paginated). `providerId` filters by
   // the owning user's id.
   list: (filters: CatalogFilters & PageParams = {}) =>
     alova.Get<Paginated<Catalog>>('/catalogs', { params: filters, hitSource: 'catalogs:mutate' }),
 
-  // POST /catalogs — CatalogController.create (tailor-gated). Owner is derived
+  // POST /catalogs, CatalogController.create (tailor-gated). Owner is derived
   // from the session.
   create: (input: CreateCatalogInput) =>
     alova.Post<Catalog, ApiResponse<Catalog>>('/catalogs', input, {
@@ -29,14 +29,14 @@ export const catalogsApi = {
       transform: (res) => res.data,
     }),
 
-  // PUT /catalogs/:catalog — CatalogController.update (tailor-gated, partial).
+  // PUT /catalogs/:catalog, CatalogController.update (tailor-gated, partial).
   update: (id: string, input: Partial<CreateCatalogInput>) =>
     alova.Put<Catalog, ApiResponse<Catalog>>(`/catalogs/${id}`, input, {
       name: 'catalogs:mutate',
       transform: (res) => res.data,
     }),
 
-  // GET /catalogs/:catalog — `show`. CatalogResource returns the Catalog only
+  // GET /catalogs/:catalog, `show`. CatalogResource returns the Catalog only
   // (it exposes `providerId` but does NOT embed the full `tailor`), so we
   // reshape the unwrapped Catalog into the existing `{ catalog, tailor }`
   // contract. `tailor` cannot be supplied from this route.

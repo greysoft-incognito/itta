@@ -91,7 +91,7 @@ function bookingsCountFor(itemId: string): number {
       v-if="!myItems.length"
       icon="orders"
       title="No rental items yet"
-      body="Tap + up top to list your first piece. Tiaras, veils, gowns — all the bridal essentials."
+      body="Tap + up top to list your first piece. Tiaras, veils, gowns, all the bridal essentials."
     />
 
     <section v-else class="py-2 bg-white">

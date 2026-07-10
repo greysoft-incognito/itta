@@ -1,4 +1,4 @@
-// Profile-management delegations (Phase 15D) — the owner side. A tailor profile's
+// Profile-management delegations (Phase 15D), the owner side. A tailor profile's
 // owner delegates management to a curator (by the curator's shared curation code)
 // and revokes it. Wired to itta-api (commerce/ProfileManagerController) via Alova.
 
@@ -21,19 +21,19 @@ export interface DelegatePayload {
 }
 
 export const managersApi = {
-  // GET /me/tailor/managers — curators managing my active tailor profile.
+  // GET /me/tailor/managers, curators managing my active tailor profile.
   list: () =>
     alova.Get<ManagerGrant[], ApiResponse<ManagerGrant[]>>('/me/tailor/managers', {
       transform: (res) => res.data,
     }),
 
-  // POST /me/tailor/managers — delegate my active tailor profile to a curator.
+  // POST /me/tailor/managers, delegate my active tailor profile to a curator.
   delegate: (payload: DelegatePayload) =>
     alova.Post<ManagerGrant, ApiResponse<ManagerGrant>>('/me/tailor/managers', payload, {
       transform: (res) => res.data,
     }),
 
-  // DELETE /me/tailor/managers/:manager — revoke a curator's delegation (by user id).
+  // DELETE /me/tailor/managers/:manager, revoke a curator's delegation (by user id).
   revoke: (managerUserId: string) =>
     alova.Delete<unknown, ApiResponse<unknown>>(`/me/tailor/managers/${managerUserId}`),
 };

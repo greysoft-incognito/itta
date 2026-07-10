@@ -2,7 +2,7 @@
 // Client profile as a stat-first dashboard. Surfaces live activity (orders,
 // wishlist, sew posts, measurements, rewards, recent activity) and links out
 // to deep surfaces. Editable profile fields + sign-out live under
-// /settings/profile and /settings — this page is read-only.
+// /settings/profile and /settings, this page is read-only.
 defineOptions({ name: 'ClientProfilePage' });
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
@@ -42,7 +42,7 @@ import type { ActivityEvent, Client, Order, SewPost } from '@/types/domain';
 const auth = useAuthStore();
 const router = useRouter();
 
-// Follows drawer (Following | Followers) — opened from the hero stats.
+// Follows drawer (Following | Followers), opened from the hero stats.
 const followsOpen = ref(false);
 const followsTab = ref<FollowsTab>('following');
 function openFollows(tab: FollowsTab) {
@@ -69,7 +69,7 @@ const activeRentalsCount = computed(() =>
       ).length,
 );
 
-// Marketplace purchases — feeds the "My orders" strip counts so the
+// Marketplace purchases, feeds the "My orders" strip counts so the
 // badges cover the same three kinds the /client/orders?status= filter
 // spans (tailoring + shop + rental).
 const { data: myPurchasesRes } = useRequest(() => marketplaceOrdersApi.mine({ perPage: 50 }), {
@@ -106,7 +106,7 @@ const { data: shortlistedBids } = useRequest(() => bidsApi.shortlistedForClient(
 });
 
 // Trending designs feed the "Recommended for you" grid at the bottom of the
-// dashboard — mirrors AliExpress's "More to love" tail. Fall back to a
+// dashboard, mirrors AliExpress's "More to love" tail. Fall back to a
 // general designs list if trending is empty (cold-start / fresh accounts),
 // so the section is rarely blank.
 const { data: trendingRes, loading: loadingTrending } = useRequest(() => designsApi.trending(), {
@@ -149,7 +149,7 @@ const claimableCount = computed(() =>
 // tile links to /client/orders?status=<bucket>; the hub filters ALL
 // THREE kinds (tailoring + shop + rental) with the shared mappers in
 // utils/order-buckets.ts, so the badges count across the same three
-// sources with the same mappers — a badge's number must equal the rows
+// sources with the same mappers, a badge's number must equal the rows
 // the tap reveals. Delivered/To-review partition tailoring's completed
 // set (reviewed vs not); a row is in exactly one bucket.
 const stageBuckets = computed(() => {
@@ -171,7 +171,7 @@ const toReviewCount = computed(() => stageBuckets.value.toReview);
 const disputedCount = computed(() => stageBuckets.value.disputed);
 const completedCount = computed(() => stageBuckets.value.delivered);
 
-// Gating banners. Both check the active account's state — KYC is per-profile,
+// Gating banners. Both check the active account's state, KYC is per-profile,
 // plusSubscriber lives on the Client shape. Skip rendering when the answer
 // to the nudge has already happened.
 // Suppressed for the demo account so the screenshot reads as a polished,
@@ -220,7 +220,7 @@ const claimableDisplay = useCountUp(
     />
   </section>
 
-  <!-- Transient nudges (verify identity / Itta Plus) — own strip so they
+  <!-- Transient nudges (verify identity / Itta Plus), own strip so they
        can appear and disappear without reshaping the sections around them. -->
   <section v-if="needsKycNudge || needsPlusUpsell" class="page-section">
     <ClientProfileBanners

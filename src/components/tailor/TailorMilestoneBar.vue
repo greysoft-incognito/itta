@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import type { Order } from '@/types/domain';
 
-// Slim milestone readout for list rows — a 4px indigo fill plus (optionally)
+// Slim milestone readout for list rows, a 4px indigo fill plus (optionally)
 // the current stage's label. The full stepped tracker belongs to the job
 // detail page; rows only need "how far along, at a glance".
 interface Props {

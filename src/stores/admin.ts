@@ -5,7 +5,7 @@ import { adminApi } from '@/services/api/admin';
 /**
  * Admin access state. Loads the caller's effective permissions from `/admin/me`
  * (empty when off the admin host or not an admin) and exposes `can()` so the
- * shell renders only the surfaces the operator may use. Not persisted — always
+ * shell renders only the surfaces the operator may use. Not persisted, always
  * resolved fresh against the server.
  */
 export const useAdminStore = defineStore('admin', () => {
