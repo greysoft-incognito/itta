@@ -36,6 +36,19 @@ function readsHuman(msg: string): boolean {
 }
 
 /**
+ * fetch() network failures are TypeErrors with WELL-KNOWN messages
+ * (per browser). Any OTHER TypeError is a code bug (an undefined read
+ * somewhere) — that's ours, not the user's connection, and telling them
+ * to "check your connection" would be a lie.
+ */
+function isNetworkError(err: unknown): boolean {
+  return (
+    err instanceof TypeError &&
+    /failed to fetch|networkerror|load failed|network request failed/i.test(err.message)
+  );
+}
+
+/**
  * Map any thrown value to the message the USER should read.
  * `fallback` lets call sites keep their context-specific phrasing
  * ("Could not remove that card.") for errors that carry nothing human.
@@ -48,8 +61,10 @@ export function userErrorMessage(err: unknown, fallback = SERVER_ERROR_MSG): str
     // pass the server's words through when they read like a sentence.
     return err.message && readsHuman(err.message) ? err.message : fallback;
   }
-  // fetch() network failures surface as TypeError.
-  if (err instanceof TypeError) return NETWORK_ERROR_MSG;
+  if (isNetworkError(err)) return NETWORK_ERROR_MSG;
+  // A non-network TypeError is a plain code bug — generic copy only
+  // (the tagged console.error carries the real detail for us).
+  if (err instanceof TypeError) return fallback;
   // Locally-thrown Errors are OUR copy (already written for users).
   if (err instanceof Error && err.message && readsHuman(err.message)) return err.message;
   return fallback;

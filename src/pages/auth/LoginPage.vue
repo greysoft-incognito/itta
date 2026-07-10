@@ -46,6 +46,12 @@ const { form, send, loading, error, onSuccess } = useForm(
 
 const shownError = computed(() => localError.value ?? error.value);
 
+// The demo buttons promise a SPECIFIC side of the shared demo account
+// ("Client demo" / "Tailor demo") — but the server session comes back
+// with whatever role that account used last. Remember which side was
+// asked for so onSuccess can switch to the matching linked profile.
+const requestedDemoRole = ref<UserRole | null>(null);
+
 onSuccess(async ({ data }) => {
   const envelope = data as AuthEnvelope;
   if (envelope.requiresTwoFactor || !envelope.token) {
@@ -53,6 +59,19 @@ onSuccess(async ({ data }) => {
     return;
   }
   auth.setSession(await sessionFromAuth(envelope));
+  const want = requestedDemoRole.value;
+  requestedDemoRole.value = null;
+  if (want && auth.role !== want) {
+    const target = auth.authUser?.profiles.find((p) => p.role === want);
+    if (target) {
+      try {
+        await auth.switchAccount(target.id);
+      } catch {
+        // Session stands as whatever the server returned — the user can
+        // still switch manually; don't block the login on this.
+      }
+    }
+  }
   const redirect = (route.query.redirect as string) || auth.dashboardPath();
   await router.replace(redirect);
 });
@@ -65,6 +84,10 @@ async function loginAsDemo(account: {
   if (demoLoading.value || loading.value) return;
   demoLoading.value = account.role;
   localError.value = null;
+  requestedDemoRole.value =
+    account.role === 'client' || account.role === 'tailor' || account.role === 'seller'
+      ? account.role
+      : null;
 
   form.value.email = account.email;
   form.value.password = account.password;
