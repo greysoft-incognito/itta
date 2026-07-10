@@ -47,7 +47,10 @@ const iconFor: Record<string, string> = {
           :key="t.id"
           :class="[
             'flex items-center gap-2 shadow-lift pointer-events-auto w-fit max-w-[85vw]',
-            t.type === 'error'
+            // Long copy wraps, and wrapped text inside a fully-rounded pill
+            // reads badly, so errors AND any long message take the card
+            // shape; short acknowledgements stay pills.
+            t.type === 'error' || t.message.length > 64
               ? 'px-4 py-3 rounded-card'
               : 'pl-3.5 pr-4 py-2.5 rounded-full',
             toneClass[t.type ?? 'info'],
