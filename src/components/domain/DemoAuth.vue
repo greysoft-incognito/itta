@@ -1,7 +1,7 @@
 <template>
   <!-- Demo quick-login, quiet row, two pills. -->
   <section class="px-5 pt-5 pb-1">
-    <div class="flex items-center gap-2 mb-2 px-1">
+    <div class="flex items-center gap-2 px-1 mb-2">
       <span
         class="text-[10px] leading-4 font-medium tracking-[0.2em] text-cui-accent-deep bg-cui-accent/10 px-2 py-0.5 rounded-md"
       >
@@ -11,10 +11,10 @@
     </div>
     <div class="grid grid-cols-5 gap-2">
       <button
+        v-for="account in accounts"
+        :key="account.email"
         type="button"
         :disabled="!!demoLoading || loading"
-        :key="account.email"
-        v-for="account in accounts"
         :class="[
           'px-2 py-3 rounded-btn text-xs font-bold border border-cui-accent bg-cui-accent/10 text-cui-accent-deep hover:bg-cui-accent hover:text-white transition-colors flex items-center justify-center gap-1',
           demoLoading === account.role && 'opacity-60',

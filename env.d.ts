@@ -11,7 +11,7 @@ interface ImportMetaEnv {
   readonly VITE_API_URL?: string;
   readonly VITE_DEV_API_URL?: string;
   readonly VITE_PROD_API_URL?: string;
-  readonly API_ENV?: 'dev' | 'stagging' | 'prod';
+  readonly API_ENV?: 'development' | 'stagging' | 'production';
 }
 
 interface ImportMeta {

@@ -13,6 +13,7 @@ import { authApi, type AuthEnvelope } from '@/services/api/auth';
 import { sessionFromAuth } from '@/services/session';
 import type { UserRole } from '@/types/domain';
 import DemoAuth from '@/components/domain/DemoAuth.vue';
+import { env } from '@/utils/system';
 
 const router = useRouter();
 const route = useRoute();
@@ -126,17 +127,22 @@ async function loginAsDemo(account: {
         <div class="relative z-10 text-center">
           <div class="text-xs font-medium tracking-[0.22em] text-white/80">WELCOME BACK</div>
           <h1 class="font-display text-4xl font-bold mt-2 leading-[1.05]">Log in to Itta.</h1>
-          <p class="text-sm text-white/70 mt-3 max-w-xs mx-auto leading-relaxed">
+          <p class="max-w-xs mx-auto mt-3 text-sm leading-relaxed text-white/70">
             Pick up where you left off, your tailors, orders, and measurements are waiting.
           </p>
         </div>
       </section>
 
       <!-- Demo Auth -->
-      <DemoAuth :loading="loading" :demo-loading="demoLoading" @login="loginAsDemo" />
+      <DemoAuth
+        v-if="env('VITE_APP_ENV') !== 'production'"
+        :loading="loading"
+        :demo-loading="demoLoading"
+        @login="loginAsDemo"
+      />
 
       <!-- Form -->
-      <form class="px-5 pb-6 grid gap-4" @submit.prevent="send">
+      <form class="grid gap-4 px-5 pb-6" @submit.prevent="send">
         <div>
           <AppInput
             v-model="form.email"
@@ -231,7 +237,7 @@ async function loginAsDemo(account: {
 
       <!-- Footer -->
       <div
-        class="mt-auto bg-white border-t border-cui-line py-5 text-center"
+        class="py-5 mt-auto text-center bg-white border-t border-cui-line"
         style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom))"
       >
         <span class="text-xs text-cui-mute">No account yet?</span>
