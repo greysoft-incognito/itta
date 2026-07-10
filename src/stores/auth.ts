@@ -75,6 +75,44 @@ export const useAuthStore = defineStore(
       return currentAccount.value?.identity ?? null;
     });
 
+    /**
+     * PERSON-level identity: the same human owns every linked profile, so
+     * identity fields verified on ANY owned profile describe the person.
+     * Active profile's fields win; siblings fill the gaps. Used to prefill
+     * KYC when a newly-linked profile starts at tier 0, the person should
+     * never retype who they are (scoping rule; backend carry-over is
+     * BACKEND_TODO §8.w).
+     */
+    const personIdentity = computed<PersonIdentity | null>(() => {
+      const owned = (authUser.value?.profiles ?? []).filter((p) => !p.managed);
+      const ordered = currentAccount.value
+        ? [currentAccount.value, ...owned.filter((p) => p.id !== currentAccount.value!.id)]
+        : owned;
+      const merged: Record<string, unknown> = {};
+      for (const a of ordered) {
+        for (const [k, v] of Object.entries(a.identity ?? {})) {
+          if (v != null && merged[k] == null) merged[k] = v;
+        }
+      }
+      return Object.keys(merged).length ? (merged as PersonIdentity) : null;
+    });
+
+    /**
+     * The person's BEST verified KYC across owned profiles, with the role
+     * it was earned on. Lets a fresh profile's verification surfaces say
+     * "you already verified as a Client" instead of pretending the person
+     * is a stranger.
+     */
+    const personKyc = computed<{ kyc: AccountKyc; role: UserRole } | null>(() => {
+      let best: { kyc: AccountKyc; role: UserRole } | null = null;
+      for (const p of (authUser.value?.profiles ?? []).filter((x) => !x.managed)) {
+        if (p.kyc?.status === 'verified' && (!best || p.kyc.tier > best.kyc.tier)) {
+          best = { kyc: p.kyc, role: p.role };
+        }
+      }
+      return best;
+    });
+
     const isClient = computed<boolean>(() => {
       return role.value === 'client';
     });
@@ -251,28 +289,33 @@ export const useAuthStore = defineStore(
 
       if (!target || !token.value) return;
 
-      // Switching is now client-side (Phase 15A): set the active profile id so the
-      // `X-Itta-Profile` header rides the refetch, then re-pull the session as that
-      // profile. No server-side role mutation, different devices stay independent.
+      // ORDER MATTERS. The backend validates the X-Itta-Profile header
+      // against ITS active role (/auth/me 409s "Profile does not match
+      // account role"), so:
+      //   1. commit the switch server-side FIRST, while the header still
+      //      names the CURRENT (matching) profile;
+      //   2. only then flip the local ids so subsequent requests ride the
+      //      new profile's header;
+      //   3. drop the old profile's cached responses and re-pull the
+      //      session as the new profile.
+      // Flipping before step 1 would send the switch request itself with
+      // a header the server considers mismatched, the exact 409 this
+      // sequence exists to prevent.
+      await profilesApi.switch(target.role);
+
       const prevProfileId = activeProfileId.value;
       const prevRole = activeRole.value;
       activeProfileId.value = accountId;
       activeRole.value = target.role;
 
       try {
-        // The backend validates the requested profile against the account's
-        // SERVER-SIDE active role (/auth/me 409s "Profile does not match
-        // account role" otherwise), so the switch must be committed
-        // server-side first. The old purely-client-side header approach was
-        // the intermittent 409 the user hit. Then drop the previous
-        // profile's cached responses and re-pull the session as the new
-        // profile.
-        await profilesApi.switch(target.role);
         await invalidateCache();
         setSession(await currentSession());
       } catch (err) {
-        // Roll the optimistic flip back, a half-switched UI (new role,
-        // old session data) is worse than a switch that visibly failed.
+        // Roll the local flip back, a half-switched UI (new role, old
+        // session data) is worse than a switch that visibly failed. The
+        // server may now be on the new role; the next successful switch
+        // or session pull reconciles it.
         activeProfileId.value = prevProfileId;
         activeRole.value = prevRole;
         throw err;
@@ -297,7 +340,18 @@ export const useAuthStore = defineStore(
         specialisms: draft.specialisms,
       });
 
-      // Make the newly created profile active via the header, then refetch.
+      // Commit the switch server-side BEFORE flipping the header, same
+      // ordering as switchAccount: the backend validates X-Itta-Profile
+      // against ITS active role, so refetching as the new profile without
+      // telling the server first 409s (/auth/me "Profile does not match
+      // account role"). Best-effort: if the backend auto-activates newly
+      // created profiles this is a harmless no-op.
+      try {
+        await profilesApi.switch(role);
+      } catch {
+        /* backend may auto-activate on create; proceed and let the
+           session pull tell the truth */
+      }
       activeProfileId.value = created.data.id;
       activeRole.value = role;
 
@@ -320,6 +374,8 @@ export const useAuthStore = defineStore(
       user,
       role,
       kyc,
+      personIdentity,
+      personKyc,
       identity,
       isClient,
       isTailor,

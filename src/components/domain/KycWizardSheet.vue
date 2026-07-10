@@ -52,17 +52,37 @@ const stateRegion = ref('');
 watch(open, (isOpen) => {
   if (!isOpen) return;
   step.value = 0;
-  legalName.value = auth.identity?.legalName ?? '';
-  dateOfBirth.value = auth.identity?.dateOfBirth ?? '';
-  nin.value = auth.identity?.nin ?? '';
-  phone.value = auth.identity?.phone ?? '';
-  selfie.value = auth.identity?.selfieUrl ? [auth.identity.selfieUrl] : [];
+  // Prefill from the PERSON's identity (merged across owned profiles), a
+  // client who already verified shouldn't retype who they are just
+  // because a freshly-linked tailor profile starts at tier 0. Backend
+  // carry-over of the verified tier itself is BACKEND_TODO §8.w.
+  const who = auth.personIdentity ?? auth.identity;
+  legalName.value = who?.legalName ?? '';
+  dateOfBirth.value = who?.dateOfBirth ?? '';
+  nin.value = who?.nin ?? '';
+  phone.value = who?.phone ?? '';
+  selfie.value = who?.selfieUrl ? [who.selfieUrl] : [];
   bvn.value = auth.kyc?.bvn ?? '';
   businessAddress.value = auth.kyc?.businessAddress ?? '';
-  addressLine1.value = auth.identity?.addressLine1 ?? '';
-  city.value = auth.identity?.city ?? '';
-  stateRegion.value = auth.identity?.state ?? '';
+  addressLine1.value = who?.addressLine1 ?? '';
+  city.value = who?.city ?? '';
+  stateRegion.value = who?.state ?? '';
 });
+
+// A sibling profile already verified this person, say so instead of
+// treating them like a stranger.
+const siblingVerified = computed(() => {
+  const best = auth.personKyc;
+  if (!best) return null;
+  if (auth.kyc?.status === 'verified' && auth.kyc.tier >= best.kyc.tier) return null;
+  return best;
+});
+const ROLE_LABEL: Record<string, string> = {
+  client: 'Client',
+  tailor: 'Tailor',
+  seller: 'Seller',
+  curator: 'Curator',
+};
 
 const totalSteps = computed(() => (props.tier === 1 ? 4 : 3));
 
@@ -173,6 +193,18 @@ const stepTitle = computed(() => {
     :title="props.tier === 1 ? 'Get Basic verified' : 'Get Pro verified'"
     :sub="`Step ${step + 1} of ${totalSteps} · ${stepTitle}`"
   >
+    <!-- Already verified on a sibling profile: same person, don't act
+         like a stranger. Details below are prefilled from that profile;
+         automatic tier carry-over is a backend contract (§8.w). -->
+    <div
+      v-if="siblingVerified && step === 0"
+      class="mb-3 px-3.5 py-2.5 rounded-card bg-cui-ok/10 border border-cui-ok/25 text-xs text-cui-body leading-relaxed"
+    >
+      You're already verified as a
+      <span class="font-bold text-cui-ink">{{ ROLE_LABEL[siblingVerified.role] }}</span
+      >, so we've prefilled your details. Review and submit to verify this profile too.
+    </div>
+
     <!-- Tier 1 · step 0: legal info -->
     <div v-if="props.tier === 1 && step === 0" class="grid gap-3">
       <AppInput

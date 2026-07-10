@@ -382,6 +382,50 @@ replaced by the scoped endpoints when they ship. Related: audit EVERY
 gamification, measurements are candidates; payment methods, addresses,
 KYC identity are legitimately user-level).
 
+### 8.w KYC + identity are PERSON-level, not profile-level (new — 2026-07-10) ⚠ PRIORITY
+
+Scoping rule from the product owner: IDENTITY belongs to the person and
+carries across linked profiles; only ACTIVITY is per-profile. Today KYC
+and PersonIdentity live on the PROFILE ("the backend owns KYC on the
+profile, not the auth user"), so a verified Client who links a Tailor
+profile lands at tier 0 and is asked to re-verify the same NIN/selfie —
+needless friction and duplicate provider spend.
+
+Requested model:
+1. `PersonIdentity` (legal name, DOB, NIN, selfie, phone) moves to the
+   auth USER — one identity per human.
+2. A verified tier carries over automatically when a new profile is
+   linked (same person, same documents). Profile-specific extras stay
+   per-profile (e.g. Tier-2 business address for Tailors) — the tier-2
+   submission for a second role should only ask for the DELTA.
+3. `/me/kyc` keeps returning the active profile's view, but derives
+   status/tier from the person + per-profile extras.
+
+Frontend meanwhile: KYC forms prefill from the person's merged identity
+across owned profiles, and the wizard tells an already-verified person
+so ("You're already verified as a Client") instead of treating them as
+a stranger. Remove that mitigation copy when carry-over ships.
+
+**PERSON-vs-PROFILE scoping map** (the frontend sends `X-Itta-Profile`
+on EVERY request — Phase 15A — so each controller must consciously use
+or ignore it; please confirm each row):
+
+| Resource | Scope | Backend must… |
+| --- | --- | --- |
+| KYC tier + PersonIdentity | PERSON | carry over on profile link (this section) |
+| Payment methods (/me/payment-methods) | PERSON | ignore the profile header — one vault per human |
+| Addresses (/me/addresses) | PERSON | ignore the profile header |
+| Measurements | PERSON | body data follows the human (tailors read via orders) |
+| Account security (email/password/2FA/phone) | PERSON | already user-level ✓ |
+| Notifications | PROFILE | scope stream + read-all + unread-count (§8.v) |
+| Cart (/me/cart) | PROFILE (client activity) | confirm keying (local-only today; client-role UI) |
+| Wishlist/hearts + follows | PROFILE | confirm attribution uses the header — the frontend mirror is now bucketed per profile |
+| Recent-design views | PROFILE | local-only today; frontend now bucketed per profile |
+| Sew orders (GET /orders) | PROFILE ⚠ HIGH RISK | ONE path serves BOTH the client's orders page and the tailor's jobs list — confirm the X-Itta-Profile header (not just the auth user) decides which side's orders return, this is the same shape that broke notifications |
+| Rentals / payouts / rental-items | PROFILE | paths are role-namespaced (/me/rentals, /me/tailor/*, /me/seller/*) ✓ verified clean |
+| Sew posts (mine) | PROFILE | listByClient(clientId) is explicitly id-scoped ✓ verified clean |
+| Gamification (coins/streak/quests) | PROFILE by default | confirm keying — flag if product wants one shared balance |
+
 ### 8.c Marketplace cart (new — 2026-06-24)
 
 The frontend ships a local-only cart at `src/stores/cart.ts` (localStorage-persisted) backing `/cart` (review page) and the cart icon in the marketplace header. Every line carries `{ productId, variantId?, qty, snapshot }`. Checkout reuses `POST /checkout` with the full line list — the existing endpoint already supports multi-line bodies and creates one order per seller, so no new endpoint is strictly required for the demo.
