@@ -4,8 +4,7 @@ import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
 
 import App from './App.vue';
 import router, { installAuthGuard } from './router';
-import { useUiStore } from '@/stores/ui';
-import { toastUserError } from '@/utils/user-error';
+import { handleAuthExpiry } from '@/utils/user-error';
 
 import 'remixicon/fonts/remixicon.css';
 import './styles/index.css';
@@ -25,8 +24,9 @@ app.use(router);
 
 // Global error safety net, anything that escapes a component without
 // being handled (Vue render error, unawaited promise rejection, sync
-// throw outside Vue) now logs AND surfaces a toast so the user gets
-// real feedback instead of a frozen-looking screen.
+// throw outside Vue) logs to the console for developers, redirects to
+// sign-in when the cause is an expired session, and otherwise stays
+// SILENT toward the user.
 //
 // Skip a small allow-list of benign noise the browser itself emits:
 //  - "ResizeObserver loop completed with undelivered notifications" -
@@ -43,37 +43,30 @@ function isIgnorableError(err: unknown): boolean {
   );
 }
 
-function toastError(err: unknown, source: string) {
+function onEscapedError(err: unknown, source: string) {
   if (isIgnorableError(err)) return;
-  // Lazy-resolve the ui store, pinia is mounted by this point but
-  // calling useUiStore() at module-init time would fail because the
-  // pinia instance is installed via app.use() above.
-  //
-  // toastUserError is the app-wide standard: the raw error (uuids,
-  // codes, backend phrasing) goes to the console for developers; the
-  // USER reads a relatable message, and identical messages within a few
-  // seconds collapse into one toast instead of stacking. This handler
-  // used to pipe err.message straight to the user, the main source of
-  // the "wall of red technical toasts" complaint.
-  try {
-    const ui = useUiStore();
-    toastUserError(ui, err, 'Something went wrong, please try again.', source);
-  } catch {
-    /* ui store not ready, error happened before mount, nothing to do */
-    console.error(`[itta:${source}]`, err);
-  }
+  console.error(`[itta:${source}]`, err);
+  // Session expiry: when the token dies, EVERY in-flight request 401s
+  // at once, redirect to sign-in ONCE instead of surfacing anything.
+  if (handleAuthExpiry(err)) return;
+  // Everything else stays CONSOLE-ONLY. An error that escaped to a
+  // global handler has no user context, and a wall of "Something went
+  // wrong" toasts makes the app look broken (user complaint,
+  // 2026-07-10: "block all unnecessary toasts"). Actions the user
+  // actually took have their own catch handlers with meaningful,
+  // deduped copy (toastUserError), those are the only toasters.
 }
 
 app.config.errorHandler = (err, _instance, info) => {
-  toastError(err, `vue:${info}`);
+  onEscapedError(err, `vue:${info}`);
 };
 
 window.addEventListener('error', (event) => {
-  toastError(event.error ?? event.message, 'window');
+  onEscapedError(event.error ?? event.message, 'window');
 });
 
 window.addEventListener('unhandledrejection', (event) => {
-  toastError(event.reason, 'promise');
+  onEscapedError(event.reason, 'promise');
 });
 
 app.mount('#app');

@@ -81,6 +81,42 @@ interface UiLike {
 const recentToasts = new Map<string, number>();
 const DEDUPE_WINDOW_MS = 4000;
 
+// ── Session expiry ───────────────────────────────────────────────────────
+// When the token dies, EVERY in-flight request 401s at once. Toasting any
+// of them (let alone all) reads as "the app broke", the correct UX is a
+// single, silent redirect to sign-in that returns the user to where they
+// were. `redirecting` gates the burst down to one navigation.
+let redirecting = false;
+
+export function isAuthExpiry(err: unknown): boolean {
+  return err instanceof RequestException && err.statusCode === 401;
+}
+
+/**
+ * If this error is an expired/invalid session, redirect to sign-in
+ * (once, full navigation so all in-memory state resets) and return
+ * true. Callers should stop, no toast, no further handling.
+ */
+export function handleAuthExpiry(err: unknown): boolean {
+  if (!isAuthExpiry(err)) return false;
+  if (redirecting) return true;
+  const path = window.location.pathname;
+  // Already on an auth screen, nothing to do (login failures are the
+  // auth pages' own business).
+  if (path.startsWith('/auth')) return true;
+  redirecting = true;
+  // Drop the DEAD persisted session before navigating: the router guard
+  // treats any present token as "authenticated" and would bounce
+  // /auth/login straight back to the dashboard, which 401s again, an
+  // infinite ping-pong of full page loads. Other itta.* state (cart,
+  // wishlist) survives, expiry is not sign-out; the same person is
+  // expected back.
+  localStorage.removeItem('itta.auth.v5'); // keep in sync with stores/auth persist key
+  const back = encodeURIComponent(path + window.location.search);
+  window.location.assign(`/auth/login?redirect=${back}`);
+  return true;
+}
+
 /**
  * Standard error surface: technical detail to the console (for us),
  * one deduped, human message to the user. Use for USER-INITIATED
@@ -94,6 +130,9 @@ export function toastUserError(
   context?: string,
 ): void {
   console.error(context ? `[itta:${context}]` : '[itta]', err);
+  // An expired session is not an error the user should read about, it's
+  // a redirect to sign-in (exactly once, however many requests 401).
+  if (handleAuthExpiry(err)) return;
   const msg = userErrorMessage(err, fallback);
   const now = Date.now();
   if (now - (recentToasts.get(msg) ?? 0) < DEDUPE_WINDOW_MS) return;
