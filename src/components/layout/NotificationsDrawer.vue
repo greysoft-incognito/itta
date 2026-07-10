@@ -23,7 +23,7 @@ const scrollBodyEl = ref<HTMLDivElement | null>(null);
 // Same paginator the route-page version uses. Lives at the app root so
 // list state survives drawer open/close; only `reload()` re-fetches. The drawer
 // is always mounted (even on public/auth pages), so the initial fetch is gated
-// on auth — otherwise it would hit /notifications and 401 while logged out.
+// on auth, otherwise it would hit /notifications and 401 while logged out.
 const {
   data: items,
   loading,
@@ -42,7 +42,7 @@ const {
   },
 );
 
-// Load (or refresh) once the user is authenticated — covers logging in after the
+// Load (or refresh) once the user is authenticated, covers logging in after the
 // drawer has already mounted on a public page.
 watch(
   () => auth.isAuthenticated,
@@ -61,20 +61,40 @@ const {
   onSuccess: onMarkReadSuccess,
   onError: onMarkReadError,
 } = useRequest((id: string) => notificationsApi.markRead(id), { immediate: false });
-const {
-  send: doMarkAll,
-  onSuccess: onMarkAllSuccess,
-  onError: onMarkAllError,
-} = useRequest(() => notificationsApi.markAllRead(), { immediate: false });
-
-onMarkAllSuccess(() => reload());
-onMarkAllError(() => ui.toast('Could not mark all as read', 'error'));
 
 onMarkReadSuccess(({ args }) => {
   const navigated = args[1];
   if (!navigated) reload();
 });
 onMarkReadError(() => ui.toast('Could not mark that notification as read', 'error'));
+
+// ── Profile scoping ──────────────────────────────────────────────────────
+// The backend stores ONE notification stream per authenticated user, so
+// the raw list mixes every linked profile's notifications (client bids
+// next to tailor requests) and the server's read-all wipes ACROSS
+// profiles, clearing as the tailor used to clear the client's too.
+// Until the backend scopes the stream (BACKEND_TODO §8.v), the drawer
+// scopes CLIENT-SIDE: only the active role's notifications render, and
+// "mark all read" loops the visible ids instead of calling read-all.
+const visible = computed(() =>
+  items.value.filter((n) => !auth.role || n.recipientRole === auth.role),
+);
+
+const markingAll = ref(false);
+async function markAll() {
+  if (markingAll.value) return;
+  const ids = visible.value.filter((n) => !n.read).map((n) => n.id);
+  if (!ids.length) return;
+  markingAll.value = true;
+  try {
+    await Promise.all(ids.map((id) => notificationsApi.markRead(id)));
+    reload();
+  } catch {
+    ui.toast('Could not mark all as read', 'error');
+  } finally {
+    markingAll.value = false;
+  }
+}
 
 function open(n: Notification) {
   const navigated = !!n.href;
@@ -85,11 +105,7 @@ function open(n: Notification) {
   }
 }
 
-function markAll() {
-  void doMarkAll();
-}
-
-const unreadCount = computed(() => items.value.filter((n) => !n.read).length);
+const unreadCount = computed(() => visible.value.filter((n) => !n.read).length);
 
 type CategoryKey = 'orders' | 'bids' | 'requests' | 'messages' | 'system';
 const CATEGORY_LABEL: Record<CategoryKey, string> = {
@@ -129,7 +145,7 @@ interface DrawerRow {
 
 const groups = computed(() => {
   const buckets = new Map<CategoryKey, Notification[]>();
-  for (const n of items.value) {
+  for (const n of visible.value) {
     const key = categoryOf(n);
     const bucket = buckets.get(key) ?? [];
     bucket.push(n);
@@ -206,7 +222,7 @@ const iconFor = (kind: Notification['kind']): string => {
   }
 };
 
-// Freeze the page behind the drawer while it's open (full body lock —
+// Freeze the page behind the drawer while it's open (full body lock -
 // see useBodyScrollLock for why overflow:hidden alone isn't enough).
 useBodyScrollLock(notificationsOpen);
 
@@ -319,7 +335,7 @@ const NotifIcon = defineComponent({
           title="Mark all as read"
           @click="markAll"
         >
-          <!-- Double-check glyph: universal "all read" symbol — same shape
+          <!-- Double-check glyph: universal "all read" symbol, same shape
                used by WhatsApp / iMessage read receipts. Reads cleaner
                than the previous paint-brush at this size. -->
           <svg
@@ -344,7 +360,7 @@ const NotifIcon = defineComponent({
            PullToRefresh checks `scrollBodyEl.scrollTop` so the gesture
            only arms when the drawer body itself is scrolled to the top,
            not whenever the window happens to be at 0 (window always is
-           — the drawer is fixed and locks page scroll). -->
+          , the drawer is fixed and locks page scroll). -->
       <div ref="scrollBodyEl" class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         <PullToRefresh :on-refresh="reload" :scroll-el="scrollBodyEl">
           <section v-if="loading && !items.length" class="page-section">

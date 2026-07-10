@@ -2,14 +2,14 @@
 // Full-list page for one collapsed notification group (e.g. every
 // "sign-in detected" entry from the drawer's rollup row). Lives at the
 // route `/client/notifications/group/:key` and renders as a teleported,
-// fixed-position panel that slides in from the right — same idiom as
+// fixed-position panel that slides in from the right, same idiom as
 // NotificationsDrawer, so when the drawer is already open the page
 // looks like the next page in a book sliding over it. Tapping the back
 // arrow plays the leave slide and then calls router.back().
 //
 // Topic encoding: the drawer joins `kind` + `title` with `::` and
 // URL-encodes the result. We split + filter the paginated notifications
-// list to that exact pair. No dedicated backend endpoint yet — see
+// list to that exact pair. No dedicated backend endpoint yet, see
 // BACKEND_TODO §29.zz.
 import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -20,17 +20,19 @@ import { usePagination, useRequest } from '@/services/alova';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import { formatTimeAgo } from '@/utils/format';
 import { useUiStore } from '@/stores/ui';
+import { useAuthStore } from '@/stores/auth';
 import type { Notification } from '@/types/domain';
 import { defineComponent, h } from 'vue';
 
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
+const auth = useAuthStore();
 
 // Panel visibility drives the slide animation. Start hidden so the
 // enter transition plays on every activation. We use onActivated (not
 // onMounted) because ClientLayout caches every visited route via
-// `<KeepAlive>` — the second time the user visits the same group URL
+// `<KeepAlive>`, the second time the user visits the same group URL
 // the component is restored from cache, onMounted does NOT fire, and
 // `visible` would otherwise still be false from the previous back-press,
 // leaving the panel blank.
@@ -39,7 +41,7 @@ const scrollBodyEl = ref<HTMLDivElement | null>(null);
 
 async function activate() {
   document.documentElement.style.overflow = 'hidden';
-  // Flip the shared flag first — the notifications drawer reads this
+  // Flip the shared flag first, the notifications drawer reads this
   // and starts its left-push transition on the SAME tick the panel
   // starts sliding in, so the two layers move together.
   ui.openNotificationGroup();
@@ -98,12 +100,18 @@ const { sentinel } = useInfiniteScroll(() => {
   page.value += 1;
 }, canLoadMore);
 
-// Filter the paginated stream down to this group. Sorted newest-first
-// so the page mirrors the drawer's reading order.
+// Filter the paginated stream down to this group, scoped to the ACTIVE
+// role (the backend stream mixes every linked profile's notifications;
+// BACKEND_TODO §8.v). Sorted newest-first to mirror the drawer.
 const groupItems = computed(() => {
   const { kind, title } = topic.value;
   return items.value
-    .filter((n) => (!kind || n.kind === kind) && n.title === title)
+    .filter(
+      (n) =>
+        (!auth.role || n.recipientRole === auth.role) &&
+        (!kind || n.kind === kind) &&
+        n.title === title,
+    )
     .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
 });
 

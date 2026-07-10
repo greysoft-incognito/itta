@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Tailor notifications — a native tui PAGE (the client keeps its slide-in
+// Tailor notifications, a native tui PAGE (the client keeps its slide-in
 // drawer; the tailor bell routes here instead). Same category grouping +
 // same-title rollup logic as the drawer, but rollups expand INLINE rather
 // than pushing a client-styled group panel.
@@ -35,7 +35,7 @@ const {
   },
 );
 
-// KeepAlive caches this page — refresh on re-entry so the list reflects
+// KeepAlive caches this page, refresh on re-entry so the list reflects
 // arrivals since the last visit (the drawer did this on open).
 let firstActivation = true;
 onActivated(() => {
@@ -56,15 +56,6 @@ const {
   onSuccess: onMarkReadSuccess,
   onError: onMarkReadError,
 } = useRequest((id: string) => notificationsApi.markRead(id), { immediate: false });
-const {
-  send: doMarkAll,
-  onSuccess: onMarkAllSuccess,
-  onError: onMarkAllError,
-} = useRequest(() => notificationsApi.markAllRead(), { immediate: false });
-
-onMarkAllSuccess(() => reload());
-onMarkAllError(() => ui.toast('Could not mark all as read', 'error'));
-
 onMarkReadSuccess(({ args }) => {
   const navigated = args[1];
   if (!navigated) reload();
@@ -77,11 +68,30 @@ function open(n: Notification) {
   if (navigated) void router.push(n.href!);
 }
 
-function markAll() {
-  void doMarkAll();
+// Profile scoping: the backend stream is per-USER (it mixes every linked
+// profile's notifications) and its read-all wipes ACROSS profiles -
+// clearing here used to clear the Client side too. Until BACKEND_TODO
+// §8.v ships a scoped stream, scope client-side: only tailor-role rows
+// render, and "mark all" loops the visible ids instead of read-all.
+const visible = computed(() => items.value.filter((n) => n.recipientRole === 'tailor'));
+
+const markingAll = ref(false);
+async function markAll() {
+  if (markingAll.value) return;
+  const ids = visible.value.filter((n) => !n.read).map((n) => n.id);
+  if (!ids.length) return;
+  markingAll.value = true;
+  try {
+    await Promise.all(ids.map((id) => notificationsApi.markRead(id)));
+    reload();
+  } catch {
+    ui.toast('Could not mark all as read', 'error');
+  } finally {
+    markingAll.value = false;
+  }
 }
 
-const unreadCount = computed(() => items.value.filter((n) => !n.read).length);
+const unreadCount = computed(() => visible.value.filter((n) => !n.read).length);
 
 type CategoryKey = 'orders' | 'bids' | 'requests' | 'messages' | 'system';
 const CATEGORY_LABEL: Record<CategoryKey, string> = {
@@ -121,7 +131,7 @@ interface PageRow {
 
 const groups = computed(() => {
   const buckets = new Map<CategoryKey, Notification[]>();
-  for (const n of items.value) {
+  for (const n of visible.value) {
     const key = categoryOf(n);
     const bucket = buckets.get(key) ?? [];
     bucket.push(n);
@@ -156,7 +166,7 @@ const groups = computed(() => {
   return sortedGroups;
 });
 
-// Inline rollup expansion — replaces the drawer's pushed group panel.
+// Inline rollup expansion, replaces the drawer's pushed group panel.
 const expandedTopic = ref<string | null>(null);
 function openRow(row: PageRow) {
   if (row.count > 1) {

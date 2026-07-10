@@ -24,11 +24,18 @@ const auth = useAuthStore();
 const ui = useUiStore();
 const me = computed(() => auth.user as Seller | null);
 
-const { data: unreadRes } = useRequest(() => notificationsApi.unreadCount(), {
-  immediate: true,
-  initialData: { unread: 0 },
-});
-const unread = computed(() => unreadRes.value?.unread ?? 0);
+// Role-scoped unread: the server's /unread-count is per-USER (it would
+// count the client/tailor sides too, BACKEND_TODO §8.v). Derive from
+// the newest page of the list filtered to seller-role rows.
+const { data: latestNotifs } = useRequest(
+  () => notificationsApi.list(undefined, { page: 1, perPage: 50 }),
+  { immediate: true, initialData: { data: [], meta: { total: 0 } } },
+);
+const unread = computed(
+  () =>
+    (latestNotifs.value?.data ?? []).filter((n) => !n.read && n.recipientRole === 'seller')
+      .length,
+);
 
 const { data: productsRes, loading: loadingProducts } = useRequest(
   () => sellerProductsApi.list({ perPage: 6 }),
@@ -204,7 +211,7 @@ const initials = computed(() =>
     </RouterLink>
   </div>
 
-  <!-- Bridal rentals — parallel revenue stream. Full-width callout below
+  <!-- Bridal rentals, parallel revenue stream. Full-width callout below
        the 4-tile quick-action grid so it reads as its own track rather than
        just another grid cell. -->
   <RouterLink
@@ -231,7 +238,7 @@ const initials = computed(() =>
         <div class="text-[10px] font-bold text-gold-dark tracking-wider">BRIDAL RENTALS</div>
         <div class="text-sm font-bold text-navy-1 mt-0.5">List items to rent by the day</div>
         <div class="text-[10px] text-navy-1/70 mt-0.5">
-          Tiaras, veils, jewellery — deposit-secured returns
+          Tiaras, veils, jewellery, deposit-secured returns
         </div>
       </div>
       <span

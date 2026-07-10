@@ -359,6 +359,29 @@ Add `designReference: DesignReference` to the inbox item (and the
 request detail payload); the frontend already has the resolve+preview
 machinery to render it.
 
+### 8.v Notifications must be PROFILE-scoped (new — 2026-07-10) ⚠ PRIORITY
+
+The notification stream is per-authenticated-USER today: `/notifications`
+mixes every linked profile's notifications, `/notifications/read-all`
+marks read ACROSS profiles (clearing on the Tailor side cleared the
+Client's too — user-reported), and `/notifications/unread-count` counts
+user-wide. Each linked profile needs its own stream view:
+
+```
+GET  /notifications?role=…          (or respect X-Itta-Profile)
+POST /notifications/read-all?role=… (MUST only touch that profile's rows)
+GET  /notifications/unread-count?role=…
+```
+
+Frontend mitigation shipped meanwhile (all surfaces): lists filter
+client-side on `recipientRole`; "mark all read" loops the visible ids
+via per-id PATCH instead of read-all; bells derive their badge from the
+newest 50 filtered rows instead of the user-wide count. These get
+replaced by the scoped endpoints when they ship. Related: audit EVERY
+/me/* resource for user-vs-profile scoping (cart, wishlist/follows,
+gamification, measurements are candidates; payment methods, addresses,
+KYC identity are legitimately user-level).
+
 ### 8.c Marketplace cart (new — 2026-06-24)
 
 The frontend ships a local-only cart at `src/stores/cart.ts` (localStorage-persisted) backing `/cart` (review page) and the cart icon in the marketplace header. Every line carries `{ productId, variantId?, qty, snapshot }`. Checkout reuses `POST /checkout` with the full line list — the existing endpoint already supports multi-line bodies and creates one order per seller, so no new endpoint is strictly required for the demo.
