@@ -48,9 +48,10 @@ const declined = computed(() =>
 const { loading: loadingStatus, send: loadStatus } = useRequest(() => kycApi.status(), {
   immediate: false,
 });
-const { send: openSession } = useRequest((s: 'identity' | 'address') => kycApi.createSession(s), {
-  immediate: false,
-});
+const { send: openSession } = useRequest(
+  (s: 'identity' | 'address', refresh = false) => kycApi.createSession(s, refresh),
+  { immediate: false },
+);
 const { send: reconcile } = useRequest((id: string) => kycApi.reconcileSession(id), {
   immediate: false,
 });
@@ -100,16 +101,24 @@ async function start() {
   }
 }
 
-function runWidget(session: KycStepSession) {
+function runWidget(session: KycStepSession, canRetry = true) {
   return new Promise<void>((resolve) => {
     ArkycWidget.open({
-      token: session.sessionToken as string,
+      token: session.sessionToken!,
       fullscreen: true,
       onComplete: async () => {
         await settle(session.sessionId);
         resolve();
       },
-      onError: (error: unknown) => {
+      onError: async (error: unknown) => {
+        if (canRetry) {
+          const fresh = await openSession(step.value, true).catch(() => null);
+          if (fresh?.sessionToken) {
+            await runWidget(fresh, false);
+            resolve();
+            return;
+          }
+        }
         toastUserError(ui, error, 'Verification could not be completed');
         running.value = false;
         resolve();

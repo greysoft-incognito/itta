@@ -54,12 +54,16 @@ const tier2Unlocks = [
 
   <!-- Current status card -->
   <section class="px-5 pt-4 pb-3 bg-white">
-    <div class="bg-white rounded-card border border-cui-line p-4">
+    <div class="p-4 bg-white border rounded-card border-cui-line">
       <div class="flex items-center gap-3 mb-2">
         <div
           :class="[
             'w-12 h-12 rounded-full grid place-items-center text-white font-bold font-display',
-            currentTier === 0 ? 'bg-cui-mute' : currentTier === 1 ? 'bg-cui-accent' : 'bg-cui-accent-deep',
+            currentTier === 0
+              ? 'bg-cui-mute'
+              : currentTier === 1
+                ? 'bg-cui-accent'
+                : 'bg-cui-accent-deep',
           ]"
         >
           {{ currentTier }}
@@ -99,7 +103,7 @@ const tier2Unlocks = [
       </div>
       <div
         v-if="auth.kyc?.rejectionReason"
-        class="mt-2 text-xs text-cui-err bg-cui-err/10 px-3 py-2 rounded-md"
+        class="px-3 py-2 mt-2 text-xs rounded-md text-cui-err bg-cui-err/10"
       >
         {{ auth.kyc.rejectionReason }}
       </div>
@@ -109,7 +113,7 @@ const tier2Unlocks = [
   <!-- Tier 1 -->
   <section class="mt-4 bg-white">
     <h2 class="px-5 text-[10px] font-bold text-cui-mute tracking-wider mb-2">TIER 1, BASIC</h2>
-    <div class="bg-white border-y border-cui-line px-5 py-4">
+    <div class="px-5 py-4 bg-white border-y border-cui-line">
       <div class="flex items-start gap-3 mb-3">
         <div class="flex-1">
           <div class="text-sm font-bold text-cui-ink">NIN + phone + selfie</div>
@@ -136,7 +140,7 @@ const tier2Unlocks = [
           :key="u"
           class="flex items-start gap-2 text-[12px] text-cui-body"
         >
-          <span class="w-1 h-1 rounded-full bg-ink-3 mt-2 flex-shrink-0" />
+          <span class="flex-shrink-0 w-1 h-1 mt-2 rounded-full bg-ink-3" />
           {{ u }}
         </li>
       </ul>
@@ -146,7 +150,7 @@ const tier2Unlocks = [
   <!-- Tier 2 -->
   <section class="mt-6 bg-white">
     <h2 class="px-5 text-[10px] font-bold text-cui-mute tracking-wider mb-2">TIER 2, PRO</h2>
-    <div class="bg-white border-y border-cui-line px-5 py-4">
+    <div class="px-5 py-4 bg-white border-y border-cui-line">
       <div class="flex items-start gap-3 mb-3">
         <div class="flex-1">
           <div class="text-sm font-bold text-cui-ink">
@@ -155,9 +159,7 @@ const tier2Unlocks = [
           <div class="text-[11px] text-cui-mute mt-0.5">
             Requires Tier 1.
             {{
-              auth.role === 'tailor'
-                ? 'Needed before payouts.'
-                : 'Optional, unlocks higher limits.'
+              auth.role === 'tailor' ? 'Needed before payouts.' : 'Optional, unlocks higher limits.'
             }}
           </div>
         </div>
@@ -188,7 +190,7 @@ const tier2Unlocks = [
           :key="u"
           class="flex items-start gap-2 text-[12px] text-cui-body"
         >
-          <span class="w-1 h-1 rounded-full bg-ink-3 mt-2 flex-shrink-0" />
+          <span class="flex-shrink-0 w-1 h-1 mt-2 rounded-full bg-ink-3" />
           {{ u }}
         </li>
       </ul>

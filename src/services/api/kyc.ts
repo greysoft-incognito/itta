@@ -49,12 +49,13 @@ export const kycApi = {
 
   /**
    * Open (or reuse) a verification session for a step. Returns the session with a
-   * one-time `sessionToken` the Arkyc widget opens with.
+   * one-time `sessionToken` the Arkyc widget opens with. Pass `refresh` to force a
+   * brand-new session (used to recover after Arkyc reports the current one expired).
    */
-  createSession: (step: KycVerificationStep) =>
+  createSession: (step: KycVerificationStep, refresh = false) =>
     alova.Post<KycStepSession, ApiResponse<KycStepSession>>(
       '/me/kyc/sessions',
-      { step },
+      { step, refresh },
       { transform: (res) => res.data },
     ),
 
