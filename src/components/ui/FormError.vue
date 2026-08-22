@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { ValidationException } from '@/Exceptions/ValidationException';
+import { userErrorMessage } from '@/utils/user-error';
 
 /**
  * Renders a single error message from a thrown API error.
@@ -12,6 +13,8 @@ import { ValidationException } from '@/Exceptions/ValidationException';
  *
  * `error` is whatever the request threw (an alova `error` ref): a
  * ValidationException (422, carries field errors) or a RequestException.
+ * Field messages render verbatim (the server wrote them for this input);
+ * the summary message goes through the user-error standard.
  */
 const { field, error } = defineProps<{
   field?: string;
@@ -24,7 +27,10 @@ const message = computed<string | null>(() => {
   if (field) {
     return ValidationException.is(error) ? (error.flat[field] ?? null) : null;
   }
-  if (error instanceof Error) return error.message;
+  // Summary case: never render a raw thrown message. userErrorMessage keeps
+  // real business copy (422 general message, "This post has live bids") and
+  // swaps uuids / codes / backend phrasing for something a person can read.
+  if (error instanceof Error) return userErrorMessage(error, 'Something went wrong. Please try again.');
   return typeof error === 'string' ? error : null;
 });
 </script>

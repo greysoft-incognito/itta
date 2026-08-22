@@ -8,6 +8,7 @@ import AppToggle from '@/components/ui/AppToggle.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { toastUserError } from '@/utils/user-error';
 import { useRequest } from '@/services/alova';
 import { accountApi, type TwoFactorSetup } from '@/services/api/account';
 
@@ -34,10 +35,6 @@ const { send: sendChangeEmail } = useRequest(
 const { send: sendDeletion } = useRequest((pwd: string) => accountApi.requestDeletion(pwd), {
   immediate: false,
 });
-
-function errorMessage(error: unknown): string {
-  return (error as { message?: string })?.message ?? 'Something went wrong';
-}
 
 // ── Save email / password ──
 async function save() {
@@ -69,7 +66,7 @@ async function save() {
     currentPassword.value = '';
     newPassword.value = '';
   } catch (error) {
-    ui.toast(errorMessage(error), 'error');
+    toastUserError(ui, error, 'Could not save those changes.', 'account:save');
   } finally {
     saving.value = false;
   }
@@ -111,7 +108,7 @@ async function onToggle2fa(next: boolean) {
       twofaCode.value = '';
       show2faSetup.value = true;
     } catch (error) {
-      ui.toast(errorMessage(error), 'error');
+      toastUserError(ui, error, 'Could not start two-factor setup.', 'account:2fa-setup');
     } finally {
       twofaBusy.value = false;
     }
@@ -129,7 +126,7 @@ async function confirmEnable2fa() {
     show2faSetup.value = false;
     ui.toast('Two-factor enabled', 'success');
   } catch (error) {
-    ui.toast(errorMessage(error), 'error');
+    toastUserError(ui, error, 'Could not enable two-factor.', 'account:2fa-enable');
   } finally {
     twofaBusy.value = false;
   }
@@ -143,7 +140,7 @@ async function confirmDisable2fa() {
     show2faDisable.value = false;
     ui.toast('Two-factor disabled', 'success');
   } catch (error) {
-    ui.toast(errorMessage(error), 'error');
+    toastUserError(ui, error, 'Could not disable two-factor.', 'account:2fa-disable');
   } finally {
     twofaBusy.value = false;
   }
@@ -162,7 +159,7 @@ async function confirmDelete() {
     ui.toast('Account deletion scheduled, you have 30 days to cancel', 'info');
     await router.replace('/auth/logout');
   } catch (error) {
-    ui.toast(errorMessage(error), 'error');
+    toastUserError(ui, error, 'Could not schedule the deletion.', 'account:delete');
   }
 }
 </script>

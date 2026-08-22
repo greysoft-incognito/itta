@@ -10,6 +10,7 @@ import { useRequest } from '@/services/alova';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
+import { toastUserError } from '@/utils/user-error';
 
 const ui = useUiStore();
 const { track } = useGamificationTracker();
@@ -85,7 +86,9 @@ onReplySuccess(({ data }) => {
   trackResponse(id);
   ui.toast('Questions sent to the client', 'success');
 });
-onReplyError(({ error }) => ui.toast(error.message || 'Could not send your reply', 'error'));
+onReplyError(({ error }) =>
+  toastUserError(ui, error, 'Could not send your reply.', 'tailor-request:reply'),
+);
 
 function accept() {
   if (!item.value || working.value) return;

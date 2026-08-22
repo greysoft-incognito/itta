@@ -1,6 +1,7 @@
 import type { Method } from 'alova';
 import { useRequest } from '@/services/alova';
 import { useUiStore } from '@/stores/ui';
+import { toastUserError } from '@/utils/user-error';
 
 /**
  * An on-demand admin mutation, bound through Alova's `useRequest` (never a bare
@@ -20,7 +21,7 @@ export function useAdminAction<Args extends unknown[]>(
       onDone?.();
     })
     .onError((event) => {
-      ui.toast(event.error?.message ?? 'Action failed', 'error');
+      toastUserError(ui, event.error, 'That action could not be completed.', 'admin:action');
     });
 
   return {

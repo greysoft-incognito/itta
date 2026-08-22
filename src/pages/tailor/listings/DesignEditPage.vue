@@ -13,6 +13,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { defaultTargetGender } from '@/utils/content-pref';
 import type { MediaRef, TargetGender } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
 const router = useRouter();
@@ -68,7 +69,7 @@ onSuccess(async () => {
   ui.toast('Design updated', 'success');
   await router.replace('/tailor/listings');
 });
-onError(({ error }) => ui.toast((error as Error)?.message || 'Could not update design', 'error'));
+onError(({ error }) => toastUserError(ui, error, 'Could not update the design.', 'design:update'));
 
 function submit() {
   if (!title.value.trim() || saving.value) return;

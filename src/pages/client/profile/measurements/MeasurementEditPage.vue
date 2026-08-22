@@ -12,6 +12,7 @@ import ZoneSheet from '@/components/domain/ZoneSheet.vue';
 import { ScanEntryButton } from '@/measurement-scan';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { useUiStore } from '@/stores/ui';
+import { toastUserError } from '@/utils/user-error';
 import { ZONES, ZONES_BY_GROUP, formatLength } from '@/data/measurement-zones';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import type { MeasurementZone } from '@/types/domain';
@@ -79,13 +80,10 @@ async function saveZone(cm: number) {
     const next = ZONES.find((zone) => zone.zone !== z && measured.value[zone.zone] == null);
     activeZone.value = next?.zone ?? null;
   } catch (err) {
-    // ValidationException (422) carries field errors; RequestException
-    // carries a status + message. Either way, show the user-facing
-    // string so we know whether it's a shape mismatch, auth, or 500.
-    const message =
-      err instanceof Error && err.message ? err.message : 'Could not save that value.';
-    ui.toast(message, 'error');
+    // The raw status/shape stays in the console for us; the user reads
+    // plain copy (422 field text still survives the standard's filter).
     console.error('[measurements] setZone failed', { zone: z, cm, err });
+    toastUserError(ui, err, 'Could not save that value.', 'measurements:set-zone');
   }
 }
 
@@ -117,10 +115,8 @@ async function removeZoneValue() {
     sheetOpen.value = false;
     activeZone.value = null;
   } catch (err) {
-    const message =
-      err instanceof Error && err.message ? err.message : 'Could not remove that value.';
-    ui.toast(message, 'error');
     console.error('[measurements] removeZone failed', { zone: z, err });
+    toastUserError(ui, err, 'Could not remove that value.', 'measurements:remove-zone');
   }
 }
 

@@ -12,6 +12,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { defaultTargetGender } from '@/utils/content-pref';
 import type { TargetGender } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const router = useRouter();
 const ui = useUiStore();
@@ -76,7 +77,7 @@ onSuccess(async () => {
 
 onError(({ error }) => {
   // Surfaces 422 ValidationException message (and any other request error).
-  ui.toast((error as Error)?.message || 'Could not publish design', 'error');
+  toastUserError(ui, error, 'Could not publish the design.', 'design:create');
 });
 </script>
 

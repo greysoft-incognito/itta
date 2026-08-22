@@ -95,7 +95,7 @@ onPostReplySuccess(({ data: updated }) => {
   void nextTick(scrollToBottom);
 });
 onPostReplyError(({ error }) => {
-  ui.toast(error.message || 'Could not send reply', 'error');
+  toastUserError(ui, error, 'Could not send your reply.', 'dispute:reply');
 });
 
 // Open-form state

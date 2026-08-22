@@ -6,7 +6,7 @@ import { useForm, usePagination } from '@/services/alova';
 import { supportApi } from '@/services/api/support';
 import type { SupportTicket, SupportTicketKind, SupportTicketStatus } from '@/types/domain';
 import { useUiStore } from '@/stores/ui';
-import { toastUserError } from '@/utils/user-error';
+import { toastUserError, userErrorMessage } from '@/utils/user-error';
 
 const ui = useUiStore();
 
@@ -127,7 +127,9 @@ function summary(t: SupportTicket): string {
       class="w-full bg-white border border-cui-line rounded-card px-3.5 py-2.5 text-sm resize-none focus:outline-none focus:border-cui-accent"
     />
 
-    <p v-if="error" class="text-xs text-cui-err mt-2">{{ error.message }}</p>
+    <p v-if="error" class="text-xs text-cui-err mt-2">
+      {{ userErrorMessage(error, 'Could not send that just now. Please try again.') }}
+    </p>
 
     <button
       type="button"

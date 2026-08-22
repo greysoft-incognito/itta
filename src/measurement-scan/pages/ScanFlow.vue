@@ -29,6 +29,7 @@ import FullScreenStep from '@/components/layout/FullScreenStep.vue';
 import IconX from '@/components/icons/IconX.vue';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { useUiStore } from '@/stores/ui';
+import { toastUserError, userErrorMessage } from '@/utils/user-error';
 import { ZONES, ZONES_BY_GROUP, ZONE_BY_KEY, formatLength } from '@/data/measurement-zones';
 import { validateValues } from '@/utils/measurement-validation';
 import type { MeasurementZone } from '@/types/domain';
@@ -306,10 +307,10 @@ async function runEstimate() {
     // segmenter against a differently-sized bitmap) and only
     // showing a generic toast.
     console.error('[scan-flow] runEstimate failed', err);
-    estimateError.value =
-      err instanceof Error && err.message
-        ? err.message
-        : 'Estimation failed. Check the photo or skip back to manual entry.';
+    estimateError.value = userErrorMessage(
+      err,
+      'Estimation failed. Check the photo or skip back to manual entry.',
+    );
     ui.toast(estimateError.value, 'error');
     progressPct.value = 0;
     scanStatus.value = 'idle';
@@ -387,15 +388,15 @@ async function applyAndExit() {
     resetScanFlow();
     ui.closeScan();
   } catch (err) {
-    // Surface the real backend message so we can spot a 422 / 401 /
-    // schema mismatch instead of toasting a generic line. Logged to
-    // console too in case the user wants to share the trace.
-    const message =
-      err instanceof Error && err.message
-        ? err.message
-        : "Couldn't save those values. Try once more or fall back to manual entry.";
-    ui.toast(message, 'error');
+    // The real backend detail (422 / 401 / schema mismatch) goes to the
+    // console; the user reads copy written for them.
     console.error('[measurement-scan] applyEstimatedZones failed', err);
+    toastUserError(
+      ui,
+      err,
+      "Couldn't save those values. Try once more or fall back to manual entry.",
+      'measurement-scan:apply',
+    );
   } finally {
     saving.value = false;
   }

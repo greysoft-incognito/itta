@@ -48,6 +48,11 @@ function isNetworkError(err: unknown): boolean {
   );
 }
 
+/** True while the user is on a sign-in / sign-up screen. */
+function onAuthScreen(): boolean {
+  return typeof window !== 'undefined' && window.location.pathname.startsWith('/auth');
+}
+
 /**
  * Map any thrown value to the message the USER should read.
  * `fallback` lets call sites keep their context-specific phrasing
@@ -55,7 +60,10 @@ function isNetworkError(err: unknown): boolean {
  */
 export function userErrorMessage(err: unknown, fallback = SERVER_ERROR_MSG): string {
   if (err instanceof RequestException) {
-    if (err.statusCode === 401) return 'Please sign in again to continue.';
+    // A 401 means "your session died" everywhere EXCEPT the auth screens,
+    // where it means "those credentials were wrong". Same rule
+    // handleAuthExpiry() uses to decide it has nothing to redirect.
+    if (err.statusCode === 401 && !onAuthScreen()) return 'Please sign in again to continue.';
     if (isServerGap(err)) return SERVER_ERROR_MSG;
     // Remaining 4xx: business errors the user may act on, but only
     // pass the server's words through when they read like a sentence.

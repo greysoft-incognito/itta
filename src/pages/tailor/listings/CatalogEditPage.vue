@@ -9,6 +9,7 @@ import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { useUiStore } from '@/stores/ui';
 import type { MediaRef } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
 const router = useRouter();
@@ -49,7 +50,7 @@ onSuccess(async () => {
   ui.toast('Catalog updated', 'success');
   await router.replace('/tailor/listings');
 });
-onError(({ error }) => ui.toast((error as Error)?.message || 'Could not update catalog', 'error'));
+onError(({ error }) => toastUserError(ui, error, 'Could not update the catalog.', 'catalog:update'));
 
 function submit() {
   if (!name.value.trim() || saving.value) return;

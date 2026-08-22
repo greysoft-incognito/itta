@@ -18,6 +18,7 @@ import { encodeDemoTag } from '@/utils/demo-visuals';
 import { formatNaira } from '@/utils/format';
 import { defaultTargetGender } from '@/utils/content-pref';
 import type { FashionId, TargetGender } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -269,7 +270,7 @@ onSuccess(async ({ data: post }) => {
 // surface it as a toast (the hook's `error` ref is also available if an
 // inline surface is ever added).
 onError(({ error: err }) => {
-  ui.toast(err?.message || 'Could not post. Please try again.', 'error');
+  toastUserError(ui, err, 'Could not post. Please try again.', 'sew-post:create');
 });
 
 async function submit() {

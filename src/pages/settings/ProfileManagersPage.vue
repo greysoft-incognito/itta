@@ -10,6 +10,7 @@ import TopBar from '@/components/layout/TopBar.vue';
 import { managersApi } from '@/services/api/managers';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { toastUserError } from '@/utils/user-error';
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -48,7 +49,7 @@ const { send: delegate, loading: delegating } = useRequest(
     form.scope = ['catalog', 'orders', 'inbox'];
     await refresh();
   })
-  .onError((e) => ui.toast(e.error?.message ?? 'Could not delegate', 'error'));
+  .onError((e) => toastUserError(ui, e.error, 'Could not delegate that profile.', 'manager:add'));
 
 const { send: revoke } = useRequest((managerUserId: string) => managersApi.revoke(managerUserId), {
   immediate: false,
@@ -57,7 +58,7 @@ const { send: revoke } = useRequest((managerUserId: string) => managersApi.revok
     ui.toast('Delegation revoked', 'success');
     await refresh();
   })
-  .onError((e) => ui.toast(e.error?.message ?? 'Could not revoke', 'error'));
+  .onError((e) => toastUserError(ui, e.error, 'Could not revoke that delegation.', 'manager:revoke'));
 
 async function copyCode(): Promise<void> {
   if (!auth.curationCode) return;
