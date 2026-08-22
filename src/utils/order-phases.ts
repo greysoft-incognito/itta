@@ -4,23 +4,102 @@
 // same phase → step structure through OrderPhaseTimeline.vue; this module
 // owns the per-kind mapping from the backend shapes that exist TODAY
 // (Order.milestones + status, MarketplaceOrder timestamps, Rental status +
-// dates) into that structure. Steps the backend has no event for yet still
-// render, derived from the nearest real signal, the precise events the
-// backend should emit are specced in BACKEND_TODO §8.r.
+// dates) into that structure.
+//
+// RULE (2026-08-22): a step is only rendered when something can actually
+// happen to it. Delivery steps come from real Shipment events (§8.z); when
+// an order has no shipment — self-declared legacy orders — those steps are
+// OMITTED, not derived. The previous behaviour rendered "Dispatched" and
+// "In transit" with nothing behind them, and both flipped to done the
+// instant the tailor ticked delivered.
 //
 // States: done (it happened) · current (happening now) · upcoming (not yet)
 // · blocked (dispute / damage claim / refund / overdue, needs attention).
 
 import type {
+  DeliveryLeg,
   FabricHandling,
   MarketplaceOrder,
   Milestone,
   MilestoneStage,
   Order,
   Rental,
+  Shipment,
+  ShipmentStatus,
 } from '@/types/domain';
+import { STATUS_COPY, stepIndex } from '@/utils/shipments';
 
 export type PhaseState = 'done' | 'current' | 'upcoming' | 'blocked';
+
+/**
+ * Build timeline steps from a shipment's REAL events.
+ *
+ * The rule this enforces: a step only exists if something can actually
+ * happen to it. Previously "Dispatched" and "In transit" were rendered with
+ * nothing behind them and both flipped to done the instant the tailor
+ * declared delivery — a transit pipeline the client could watch but which
+ * was never real.
+ */
+function shipmentSteps(
+  shipment: Shipment,
+  prefix: string,
+  copy: { transit?: string; delivered?: string } = {},
+): PhaseStep[] {
+  const eventAt = (st: ShipmentStatus): string | undefined =>
+    shipment.events?.find((e) => e.status === st)?.at;
+
+  const stopped = shipment.status === 'failed' || shipment.status === 'cancelled';
+
+  // How far the run actually GOT. `failed`/`cancelled` aren't on the track,
+  // so their stepIndex is -1 — reading progress from the status alone marked
+  // even completed steps as blocked. Take the furthest real event instead.
+  const lastEventIdx = (shipment.events ?? []).reduce(
+    (max, e) => Math.max(max, stepIndex(e.status)),
+    -1,
+  );
+  const here = Math.max(stepIndex(shipment.status), lastEventIdx);
+
+  const def: { st: ShipmentStatus; key: string; label: string }[] = [
+    { st: 'assigned', key: 'assigned', label: STATUS_COPY.assigned },
+    { st: 'picked-up', key: 'collected', label: STATUS_COPY['picked-up'] },
+    // The client is not always the recipient — on the fabric leg the item is
+    // going to the TAILOR, so "On the way to you" would be a lie.
+    { st: 'in-transit', key: 'transit', label: copy.transit ?? STATUS_COPY['in-transit'] },
+    { st: 'delivered', key: 'delivered', label: copy.delivered ?? STATUS_COPY.delivered },
+  ];
+
+  return def.map(({ st, key, label }) => {
+    const i = stepIndex(st);
+    let state: PhaseState;
+    if (stopped) {
+      // Whatever genuinely happened stays done; the rest is visibly stalled.
+      state = i <= lastEventIdx ? 'done' : 'blocked';
+    } else if (i < here) {
+      state = 'done';
+    } else if (i === here) {
+      state = st === 'delivered' ? 'done' : 'current';
+    } else {
+      state = 'upcoming';
+    }
+    return {
+      // `run-` namespace: without it the fabric leg's 'transit' key collided
+      // with the Materials phase's own 'fabric-transit' step, giving two
+      // steps the same :key in one list.
+      key: `run-${prefix}-${key}`,
+      label,
+      state,
+      at: eventAt(st),
+      note: stopped && shipment.failureReason && i > lastEventIdx ? shipment.failureReason : undefined,
+    };
+  });
+}
+
+/** The run carrying one leg of this order, if the rider network has one. */
+function legShipment(list: Shipment[] | undefined, leg: DeliveryLeg): Shipment | null {
+  if (!list?.length) return null;
+  // Newest wins: a failed run can be superseded by a re-dispatch.
+  return [...list].reverse().find((s) => s.leg === leg) ?? null;
+}
 
 export interface PhaseStep {
   key: string;
@@ -94,8 +173,16 @@ export interface SewPhaseOptions {
   /** The client's fabric choice (from the SewRequest). Unknown = generic labels. */
   fabricHandling?: FabricHandling;
   /** Where materials sit when the backend has no event yet:
-   *  'preparing' (default) or 'in-transit' (fabric on its way to the tailor). */
+   *  'preparing' (default) or 'in-transit' (fabric on its way to the tailor).
+   *  Ignored once a real `fabric-to-tailor` shipment exists. */
   materialsHint?: 'preparing' | 'in-transit';
+  /**
+   * Shipments attached to this order (§8.z). When present they REPLACE the
+   * previously-decorative transit steps with event-backed ones. When absent
+   * — legacy self-declared orders — those steps are omitted rather than
+   * invented.
+   */
+  shipments?: Shipment[];
 }
 
 export function sewJobPhases(order: Order, opts: SewPhaseOptions = {}): OrderPhase[] {
@@ -152,6 +239,7 @@ export function sewJobPhases(order: Order, opts: SewPhaseOptions = {}): OrderPha
     'tailor-sources': [{ key: 'fabric-sourcing', label: 'Tailor sourcing the fabric' }],
     unknown: [{ key: 'fabric-prep', label: 'Fabric being arranged' }],
   };
+  const fabricRun = legShipment(opts.shipments, 'fabric-to-tailor');
   const preDefs = PRE_STEPS[opts.fabricHandling ?? 'unknown'];
   // Which pre-step is live: without real events, the hint decides, the
   // last pre-step ('in-transit') or the first ('preparing').
@@ -169,36 +257,48 @@ export function sewJobPhases(order: Order, opts: SewPhaseOptions = {}): OrderPha
             : 'upcoming'
         : 'upcoming',
   }));
-  const materialSteps = [...preSteps, receivedStep];
+  // With a real fabric run, drop the hint-driven 'fabric-transit' guess and
+  // splice in the rider's actual events (this is what §8.r asked for).
+  const materialSteps = fabricRun
+    ? [
+        ...preSteps.filter((st) => st.key !== 'fabric-transit'),
+        ...shipmentSteps(fabricRun, 'fabric', {
+          transit: 'On its way to the tailor',
+          delivered: 'Dropped with the tailor',
+        }),
+        receivedStep,
+      ]
+    : [...preSteps, receivedStep];
 
   // Phase 3, Sewing. Finishing/QA has no backend event: it completes when
   // delivery starts (delivered milestone reached).
   const deliveredReached = reached('delivered');
+  // 'Finishing & quality check' used to sit here, flipping to done off
+  // `deliveredReached`. Nothing records a QA step, so it could never read
+  // 'current' — it only ever restated what the neighbouring steps already
+  // said. Removed under the same rule as the dispatch theatre: no event, no
+  // step. If a real finishing stage is wanted, it needs a MilestoneStage
+  // (BACKEND_TODO §8.z knock-ons).
   const sewingSteps: PhaseStep[] = [
     milestoneStep('cutting-started', 'cutting', 'Cutting started'),
     milestoneStep('sewing-in-progress', 'sewing', 'Sewing in progress'),
-    {
-      key: 'finishing',
-      label: 'Finishing & quality check',
-      state: deliveredReached ? 'done' : 'upcoming',
-    },
   ];
 
-  // Phase 4, Delivery. Dispatch/transit have no backend events yet, they
-  // resolve with the delivered milestone (BACKEND_TODO §8.r).
+  // Phase 4, Delivery. Driven by the garment's rider run when there is one.
+  // When there ISN'T (self-declared legacy orders), we show ONLY what the
+  // tailor actually declared — no "Dispatched"/"In transit" theatre.
   const deliveredStep = milestoneStep('delivered', 'delivered', 'Delivered to you');
   const reviewDone = reached('review-rating') || Boolean(order.reviewed);
-  const deliverySteps: PhaseStep[] = [
-    { key: 'dispatched', label: 'Dispatched', state: deliveredReached ? 'done' : 'upcoming' },
-    { key: 'delivery-transit', label: 'In transit', state: deliveredReached ? 'done' : 'upcoming' },
-    { ...deliveredStep, at: deliveredStep.at ?? order.deliveredDate },
-    {
-      key: 'review',
-      label: 'Leave a review',
-      state: reviewDone ? 'done' : deliveredReached && active ? 'current' : 'upcoming',
-      at: byStage.get('review-rating')?.reachedAt,
-    },
-  ];
+  const garmentRun = legShipment(opts.shipments, 'garment-to-client');
+  const reviewStep: PhaseStep = {
+    key: 'review',
+    label: 'Leave a review',
+    state: reviewDone ? 'done' : deliveredReached && active ? 'current' : 'upcoming',
+    at: byStage.get('review-rating')?.reachedAt,
+  };
+  const deliverySteps: PhaseStep[] = garmentRun
+    ? [...shipmentSteps(garmentRun, 'delivery'), reviewStep]
+    : [{ ...deliveredStep, at: deliveredStep.at ?? order.deliveredDate }, reviewStep];
 
   let phases = normalise([
     buildPhase('request', 'Request & agreement', requestSteps),
@@ -271,8 +371,12 @@ export function purchasePhases(o: MarketplaceOrder): OrderPhase[] {
     {
       key: 'dispatched',
       label: 'Dispatched',
+      // Grounded in a real `shippedAt` the seller stamps — unlike the sew
+      // timeline's old dispatch step, which had no event at all. Still their
+      // word rather than a carrier's, so it's attributed.
       state: rank >= 2 || (refunded && o.shippedAt) ? 'done' : 'upcoming',
       at: o.shippedAt ?? undefined,
+      note: rank >= 2 ? 'Marked shipped by the seller' : undefined,
     },
     {
       key: 'transit',
@@ -281,12 +385,17 @@ export function purchasePhases(o: MarketplaceOrder): OrderPhase[] {
     },
   ];
 
+  // Marketplace parcels are the one leg still on `provider: 'self-declared'`
+  // (§8.z) — no rider, no proof of delivery. The seller declares it, so say
+  // so rather than presenting their assertion to the buyer as verified fact.
+  // Drop the note the moment this leg gains rider runs.
   const deliveredSteps: PhaseStep[] = [
     {
       key: 'delivered',
       label: 'Delivered',
       state: rank >= 3 ? 'done' : 'upcoming',
       at: o.deliveredAt ?? undefined,
+      note: rank >= 3 ? 'Marked delivered by the seller' : undefined,
     },
   ];
 
@@ -347,9 +456,21 @@ const RENTAL_RANK: Record<Rental['status'], number> = {
   cancelled: -1,
 };
 
-export function rentalPhases(r: Rental): OrderPhase[] {
+export interface RentalPhaseOptions {
+  /**
+   * Rider runs for this booking (§8.z). `rental-out` carries it to the
+   * renter, `rental-return` brings it back. When present they replace the
+   * renter's self-declared "collected"/"returned" ticks with event-backed
+   * steps, and their proof photos become the deposit evidence.
+   */
+  shipments?: Shipment[];
+}
+
+export function rentalPhases(r: Rental, opts: RentalPhaseOptions = {}): OrderPhase[] {
   const rank = RENTAL_RANK[r.status] ?? 0;
   const cancelled = r.status === 'cancelled';
+  const outRun = legShipment(opts.shipments, 'rental-out');
+  const returnRun = legShipment(opts.shipments, 'rental-return');
 
   const bookingSteps: PhaseStep[] = [
     { key: 'booked', label: 'Booking placed', state: 'done', at: r.createdAt },
@@ -370,20 +491,33 @@ export function rentalPhases(r: Rental): OrderPhase[] {
     },
   ];
 
-  const collectionSteps: PhaseStep[] = [
-    {
-      key: 'ready',
-      label: 'Ready for pickup',
-      state: rank >= 2 ? 'done' : rank === 1 ? 'current' : 'upcoming',
-      note: rank === 1 ? `Your window starts ${r.startDate}` : undefined,
-    },
-    {
-      key: 'collected',
-      label: 'Collected',
-      state: rank >= 2 ? 'done' : 'upcoming',
-      at: r.collectedAt,
-    },
-  ];
+  const collectionSteps: PhaseStep[] = outRun
+    ? [
+        ...shipmentSteps(outRun, 'rental-out', {
+          transit: 'On its way to you',
+          delivered: 'Delivered to you',
+        }).map((st) =>
+          // Condition at handover TO the renter — the "before" half of any
+          // later damage claim, so the photos ride on the timeline.
+          st.key === 'run-rental-out-delivered'
+            ? { ...st, photos: outRun.proofDropoff?.photos, note: 'Condition photos taken at handover' }
+            : st,
+        ),
+      ]
+    : [
+        {
+          key: 'ready',
+          label: 'Ready for pickup',
+          state: rank >= 2 ? 'done' : rank === 1 ? 'current' : 'upcoming',
+          note: rank === 1 ? `Your window starts ${r.startDate}` : undefined,
+        },
+        {
+          key: 'collected',
+          label: 'Collected',
+          state: rank >= 2 ? 'done' : 'upcoming',
+          at: r.collectedAt,
+        },
+      ];
 
   const inUseSteps: PhaseStep[] = [
     {
@@ -407,12 +541,28 @@ export function rentalPhases(r: Rental): OrderPhase[] {
   ];
 
   const returnSteps: PhaseStep[] = [
-    {
-      key: 'returned',
-      label: 'Returned',
-      state: rank >= 3 ? 'done' : 'upcoming',
-      at: r.returnedAt,
-    },
+    ...(returnRun
+      ? shipmentSteps(returnRun, 'rental-return', {
+          transit: 'On its way back',
+          delivered: 'Back with the owner',
+        }).map((st) =>
+          // Condition when collected FROM the renter — the "after" half.
+          st.key === 'run-rental-return-collected'
+            ? {
+                ...st,
+                photos: returnRun.proofPickup?.photos,
+                note: 'Condition photos taken on collection',
+              }
+            : st,
+        )
+      : [
+          {
+            key: 'returned',
+            label: 'Returned',
+            state: (rank >= 3 ? 'done' : 'upcoming') as PhaseState,
+            at: r.returnedAt,
+          },
+        ]),
     {
       key: 'inspection',
       label: 'Vendor inspection',
@@ -446,7 +596,11 @@ export function rentalPhases(r: Rental): OrderPhase[] {
       state: 'blocked',
       at: r.damageClaim?.openedAt,
       note: r.damageClaim
-        ? `Vendor claims ₦${r.damageClaim.amount.toLocaleString()} of your deposit, accept or dispute below`
+        ? `Vendor claims ₦${r.damageClaim.amount.toLocaleString()} of your deposit, accept or dispute below${
+            outRun?.proofDropoff?.photos?.length || returnRun?.proofPickup?.photos?.length
+              ? '. Compare the condition photos above from handover and collection.'
+              : ''
+          }`
         : 'Vendor filed a claim against your deposit, accept or dispute below',
       photos: r.damageClaim?.photoUrls,
     });

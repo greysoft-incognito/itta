@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRequest } from '@/services/alova';
 import { useRoute, RouterLink } from 'vue-router';
 import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
@@ -15,8 +15,10 @@ import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
 import { designImageFor } from '@/utils/images';
-import type { MilestoneStage, Order } from '@/types/domain';
-import { toastUserError } from '@/utils/user-error';
+import type { MilestoneStage, Order, Shipment } from '@/types/domain';
+import { isServerGap, toastUserError } from '@/utils/user-error';
+import { shipmentsApi } from '@/services/api/shipments';
+import { STATUS_COPY } from '@/utils/shipments';
 
 const ui = useUiStore();
 const { track } = useGamificationTracker();
@@ -57,6 +59,62 @@ const stageOrder: MilestoneStage[] = [
   'review-rating',
 ];
 
+// ── Delivery (§8.z) ──────────────────────────────────────────────────────
+// The tailor used to tick 'delivered' themselves, which meant the person who
+// made the garment also certified it arrived. With the rider network the
+// tailor hands over and the RIDER's proof-of-delivery closes the leg.
+//
+// Three states, degrading honestly:
+//   a draft run exists  → "Request pickup" (offers it to the rider pool)
+//   a live run exists   → show its status; the delivered button is withheld
+//   no run at all       → the old self-declared button stays (legacy orders,
+//                         or the endpoints simply aren't live yet)
+const shipments = ref<Shipment[]>([]);
+const deliveryUnavailable = ref(false);
+const requestingPickup = ref(false);
+
+async function loadShipments(): Promise<void> {
+  const id = order.value?.id;
+  if (!id) return;
+  try {
+    shipments.value = await shipmentsApi.forOrder(id);
+    deliveryUnavailable.value = false;
+  } catch (err) {
+    // Background read: never toast. Falling back to self-declaration is the
+    // correct behaviour when the rider network isn't live.
+    if (!isServerGap(err)) console.error('[itta:tailor:shipments]', err);
+    shipments.value = [];
+    deliveryUnavailable.value = true;
+  }
+}
+
+// Load whenever the order resolves, and again after publishing a milestone
+// (the backend mints the garment run at the final sewing stage).
+watch(() => order.value?.id, () => void loadShipments(), { immediate: true });
+
+const garmentRun = computed<Shipment | null>(
+  () => [...shipments.value].reverse().find((sh) => sh.leg === 'garment-to-client') ?? null,
+);
+/** A run exists and is out of the tailor's hands. */
+const garmentRunLive = computed(
+  () => !!garmentRun.value && garmentRun.value.status !== 'draft',
+);
+
+async function requestPickup(): Promise<void> {
+  const run = garmentRun.value;
+  if (!run || requestingPickup.value) return;
+  requestingPickup.value = true;
+  try {
+    const updated = await shipmentsApi.requestPickup(run.id);
+    shipments.value = shipments.value.map((sh) => (sh.id === updated.id ? updated : sh));
+    ui.toast("Pickup requested — we're finding a rider", 'success');
+  } catch (err) {
+    toastUserError(ui, err, "Couldn't request a pickup just now.", 'tailor:request-pickup');
+  } finally {
+    requestingPickup.value = false;
+  }
+}
+
 const nextStage = computed<MilestoneStage | null>(() => {
   if (!order.value) return null;
   const i = stageOrder.indexOf(order.value.currentStage);
@@ -67,6 +125,19 @@ const nextStageLabel = computed(() => {
   if (!nextStage.value) return '';
   return order.value?.milestones.find((m) => m.stage === nextStage.value)?.label ?? '';
 });
+
+/**
+ * The tailor may still post the milestone unless a rider owns the handover.
+ * Once a garment run is live, 'delivered' is the rider's to close — showing
+ * the button would let the tailor mark a delivery that hasn't happened.
+ */
+const canPostNextStage = computed(
+  () => !!nextStage.value && !(nextStage.value === 'delivered' && garmentRunLive.value),
+);
+/** A draft run waiting on the tailor to say the piece is ready to collect. */
+const canRequestPickup = computed(
+  () => nextStage.value === 'delivered' && !!garmentRun.value && !garmentRunLive.value,
+);
 
 function openUpdate() {
   noteInput.value = '';
@@ -95,6 +166,8 @@ async function publishUpdate() {
 
     showUpdate.value = false;
     ui.toast(`${label ?? 'Milestone'} update published`, 'success');
+    // Reaching the last sewing stage is what mints the garment run.
+    void loadShipments();
   } catch (e) {
     toastUserError(ui, e, 'Could not publish update');
   } finally {
@@ -247,7 +320,37 @@ const daysLeftText = computed(() => {
     <!-- ═══ Action station, next move, deadline state, extension ═══ -->
     <section class="px-5 mt-6">
       <div class="tui-card !p-0 overflow-hidden">
-        <div v-if="nextStage" class="p-4 flex items-center gap-3">
+        <!-- A rider is carrying it: the tailor's job on this leg is done. -->
+        <div v-if="garmentRunLive" class="p-4 flex items-center gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="tui-eyebrow">Delivery</div>
+            <div class="tui-h2 mt-1">{{ STATUS_COPY[garmentRun!.status] }}</div>
+            <div class="text-xs text-tui-body mt-1">
+              Handover code <span class="font-bold">{{ garmentRun!.fashionId }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ready to go out: offer it to the rider pool. -->
+        <div v-else-if="canRequestPickup" class="p-4 flex items-center gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="tui-eyebrow">Ready for the client</div>
+            <div class="tui-h2 mt-1">Request a pickup</div>
+            <div class="text-xs text-tui-body mt-1">
+              A rider collects it and confirms delivery.
+            </div>
+          </div>
+          <button
+            type="button"
+            class="tui-btn tui-btn-primary tui-btn-md shrink-0"
+            :disabled="requestingPickup"
+            @click="requestPickup"
+          >
+            {{ requestingPickup ? 'Requesting…' : 'Request pickup' }}
+          </button>
+        </div>
+
+        <div v-else-if="canPostNextStage" class="p-4 flex items-center gap-3">
           <div class="min-w-0 flex-1">
             <div class="tui-eyebrow">Next milestone</div>
             <div class="tui-h2 mt-1">{{ nextStageLabel }}</div>
@@ -260,7 +363,7 @@ const daysLeftText = computed(() => {
             Post update
           </button>
         </div>
-        <div v-else class="p-4 flex items-center gap-2.5">
+        <div v-else-if="!nextStage" class="p-4 flex items-center gap-2.5">
           <span
             class="w-8 h-8 rounded-full bg-tui-ok/10 grid place-items-center text-tui-ok shrink-0"
           >

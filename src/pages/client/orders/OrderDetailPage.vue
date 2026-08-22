@@ -16,6 +16,7 @@ import { directSewRequestsApi } from '@/services/api/direct-sew-requests';
 import { RequestException } from '@/Exceptions/RequestException';
 import { useLiveRefresh } from '@/composables/useLiveRefresh';
 import { sewJobPhases } from '@/utils/order-phases';
+import { shipmentsApi } from '@/services/api/shipments';
 import { useAuthStore } from '@/stores/auth';
 import {
   isDemoEmail,
@@ -26,7 +27,7 @@ import {
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
-import type { FabricHandling, Order } from '@/types/domain';
+import type { FabricHandling, Order, Shipment } from '@/types/domain';
 import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
@@ -89,13 +90,32 @@ watch(
 // Phase → step projection of the order (same milestones data the old flat
 // tracker rendered, notes and photos ride along on their steps). The demo
 // stub carries its own fabric choice + materials position.
+// Delivery runs for this order (§8.z). When the rider network has runs, the
+// Materials and Delivery phases are built from their REAL events; when it
+// doesn't — legacy self-declared orders, or the endpoints not being live —
+// those steps are omitted rather than faked. Background read, so a failure
+// stays silent and the timeline simply falls back.
+const shipments = ref<Shipment[]>([]);
+watch(
+  () => order.value?.id,
+  async (id) => {
+    if (!id || isDemoStub.value) return;
+    try {
+      shipments.value = await shipmentsApi.forOrder(id);
+    } catch {
+      shipments.value = [];
+    }
+  },
+  { immediate: true },
+);
+
 const phases = computed(() => {
   if (!order.value) return [];
   return sewJobPhases(
     order.value,
     isDemoStub.value
       ? { fabricHandling: DEMO_ACTIVE_SEW_FABRIC, materialsHint: DEMO_ACTIVE_SEW_MATERIALS_HINT }
-      : { fabricHandling: fabricHandling.value },
+      : { fabricHandling: fabricHandling.value, shipments: shipments.value },
   );
 });
 

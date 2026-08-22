@@ -15,6 +15,8 @@ import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import DisputeOpenSheet from '@/components/domain/DisputeOpenSheet.vue';
 import OrderPhaseTimeline from '@/components/domain/OrderPhaseTimeline.vue';
 import { rentalPhases } from '@/utils/order-phases';
+import { shipmentsApi } from '@/services/api/shipments';
+import { STATUS_COPY } from '@/utils/shipments';
 import { rentalsApi } from '@/services/api/rentals';
 import { daysBetween } from '@/utils/rentals';
 import { useLiveRefresh } from '@/composables/useLiveRefresh';
@@ -23,8 +25,8 @@ import { useAuthStore } from '@/stores/auth';
 import { isDemoEmail, DEMO_ACTIVE_RENTAL } from '@/utils/demo-account';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
-import type { RentalStatus } from '@/types/domain';
-import { toastUserError } from '@/utils/user-error';
+import type { RentalStatus, Shipment } from '@/types/domain';
+import { isServerGap, toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
 const router = useRouter();
@@ -230,7 +232,55 @@ async function submitDispute(reason: string) {
 // Phase → step projection of the booking (Booking & payment → Collection
 // → In use → Return & inspection → Deposit resolution); claims, disputes
 // and overdue render as blocked states.
-const phases = computed(() => (rental.value ? rentalPhases(rental.value) : []));
+// Rider runs for this booking (§8.z). When they exist the timeline is built
+// from real events and the renter no longer declares their own collection or
+// return — a rider's proof does, which is what a deposit dispute rests on.
+const shipments = ref<Shipment[]>([]);
+const requestingReturn = ref(false);
+
+async function loadShipments(): Promise<void> {
+  const id = rental.value?.id;
+  if (!id || isDemoStub.value) return;
+  try {
+    shipments.value = await shipmentsApi.forRental(id);
+  } catch (err) {
+    // Background read: silent. No runs simply means the old self-declared
+    // buttons stay, which is exactly what shipped before.
+    if (!isServerGap(err)) console.error('[itta:rental:shipments]', err);
+    shipments.value = [];
+  }
+}
+watch(() => rental.value?.id, () => void loadShipments(), { immediate: true });
+
+const outRun = computed(
+  () => [...shipments.value].reverse().find((sh) => sh.leg === 'rental-out') ?? null,
+);
+const returnRun = computed(
+  () => [...shipments.value].reverse().find((sh) => sh.leg === 'rental-return') ?? null,
+);
+/** A rider owns this leg, so the renter has nothing to declare. */
+const outRunLive = computed(() => !!outRun.value && outRun.value.status !== 'draft');
+const returnRunLive = computed(() => !!returnRun.value && returnRun.value.status !== 'draft');
+
+/** Ask for the return leg to be collected from the renter. */
+async function requestReturn(): Promise<void> {
+  const run = returnRun.value;
+  if (!run || requestingReturn.value) return;
+  requestingReturn.value = true;
+  try {
+    const updated = await shipmentsApi.requestPickup(run.id);
+    shipments.value = shipments.value.map((sh) => (sh.id === updated.id ? updated : sh));
+    ui.toast("Return requested — we're finding a rider", 'success');
+  } catch (err) {
+    toastUserError(ui, err, "Couldn't request the return just now.", 'rental:request-return');
+  } finally {
+    requestingReturn.value = false;
+  }
+}
+
+const phases = computed(() =>
+  rental.value ? rentalPhases(rental.value, { shipments: shipments.value }) : [],
+);
 
 // Deposit math for the completed banner, if a damage claim was
 // accepted, only the un-claimed portion came back.
@@ -447,11 +497,38 @@ const depositRefunded = computed(() => {
         </button>
       </div>
     </BottomActionBar>
+    <!-- A rider is bringing it: nothing for the renter to declare. -->
+    <BottomActionBar v-else-if="rental.status === 'confirmed' && outRunLive">
+      <div class="text-center w-full">
+        <div class="text-sm font-bold text-cui-ink">{{ STATUS_COPY[outRun!.status] }}</div>
+        <div class="text-xs text-cui-mute mt-0.5">
+          Handover code {{ outRun!.fashionId }}
+        </div>
+      </div>
+    </BottomActionBar>
     <BottomActionBar
       v-else-if="rental.status === 'confirmed'"
       label="Mark as collected"
       variant="primary"
       @click="markCollected"
+    />
+
+    <!-- Return leg: a rider collects it, so the renter REQUESTS rather than
+         declares. Their word was previously the only record of condition. -->
+    <BottomActionBar v-else-if="rental.status === 'collected' && returnRunLive">
+      <div class="text-center w-full">
+        <div class="text-sm font-bold text-cui-ink">{{ STATUS_COPY[returnRun!.status] }}</div>
+        <div class="text-xs text-cui-mute mt-0.5">
+          Handover code {{ returnRun!.fashionId }}
+        </div>
+      </div>
+    </BottomActionBar>
+    <BottomActionBar
+      v-else-if="rental.status === 'collected' && returnRun"
+      :label="requestingReturn ? 'Requesting…' : 'Request return pickup'"
+      variant="gold"
+      :disabled="requestingReturn"
+      @click="requestReturn"
     />
     <BottomActionBar
       v-else-if="rental.status === 'collected'"

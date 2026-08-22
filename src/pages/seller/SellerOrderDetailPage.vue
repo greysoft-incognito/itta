@@ -1,8 +1,11 @@
 <script setup lang="ts">
 // Fulfilment-side order detail. Advance the order through its stages with a
 // single CTA per step (Mark preparing → Mark shipped → Mark delivered).
+// EXCEPT on the fabric-to-tailor leg once a rider owns it: the shipped and
+// delivered ticks are withheld there, because the rider's proof closes the
+// leg rather than the seller's word (§8.z).
 // Shipped step asks for an optional tracking number.
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
@@ -13,8 +16,10 @@ import AppInput from '@/components/ui/AppInput.vue';
 import { sellerOrdersApi } from '@/services/api/seller-orders';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
-import type { MarketplaceOrderStatus } from '@/types/domain';
-import { toastUserError } from '@/utils/user-error';
+import type { MarketplaceOrderStatus, Shipment } from '@/types/domain';
+import { isServerGap, toastUserError } from '@/utils/user-error';
+import { shipmentsApi } from '@/services/api/shipments';
+import { STATUS_COPY } from '@/utils/shipments';
 
 const route = useRoute();
 const router = useRouter();
@@ -41,8 +46,12 @@ const { send: doAdvance, loading: acting } = useRequest(
 const stageMap: { stage: MarketplaceOrderStatus; label: string; sub: string }[] = [
   { stage: 'paid', label: 'Order paid', sub: 'Funds in escrow, awaiting your action' },
   { stage: 'fulfilling', label: 'Preparing', sub: 'You marked the items as ready' },
-  { stage: 'shipped', label: 'Shipped', sub: 'Tracking number recorded' },
-  { stage: 'delivered', label: 'Delivered', sub: 'Marked received by the Client' },
+  { stage: 'shipped', label: 'Shipped', sub: 'Tracking number recorded (seller-side only)' },
+  // NB: the SELLER advances this stage, not the buyer — there is no
+  // delivery actor in the product (BACKEND_TODO §8.z). Don't word this as
+  // if the Client confirmed it; they have no such control on a
+  // marketplace order today.
+  { stage: 'delivered', label: 'Delivered', sub: 'You marked this order delivered' },
 ];
 
 function stageReached(s: MarketplaceOrderStatus): boolean {
@@ -81,6 +90,50 @@ async function confirmShip() {
   }
 }
 
+// ── Rider handover (§8.z) ───────────────────────────────────────────────
+// An order with `shipToProviderId` is fabric bound for a TAILOR — the
+// `fabric-to-tailor` leg. Where a rider carries it, the seller hands over
+// and the rider's proof moves the order; the seller no longer declares
+// shipment or delivery on that leg.
+const shipments = ref<Shipment[]>([]);
+const requestingPickup = ref(false);
+
+async function loadShipments(): Promise<void> {
+  const id = order.value?.id;
+  if (!id) return;
+  try {
+    shipments.value = await shipmentsApi.forOrder(id);
+  } catch (err) {
+    // Background read: silent. No runs = the existing self-declared flow.
+    if (!isServerGap(err)) console.error('[itta:seller:shipments]', err);
+    shipments.value = [];
+  }
+}
+watch(() => order.value?.id, () => void loadShipments(), { immediate: true });
+
+const fabricRun = computed<Shipment | null>(
+  () => [...shipments.value].reverse().find((sh) => sh.leg === 'fabric-to-tailor') ?? null,
+);
+/** A rider already owns the handover, so the seller has nothing to declare. */
+const fabricRunLive = computed(() => !!fabricRun.value && fabricRun.value.status !== 'draft');
+/** Packed and waiting on the seller to offer it to the rider pool. */
+const canRequestPickup = computed(() => !!fabricRun.value && !fabricRunLive.value);
+
+async function requestPickup(): Promise<void> {
+  const run = fabricRun.value;
+  if (!run || requestingPickup.value) return;
+  requestingPickup.value = true;
+  try {
+    const updated = await shipmentsApi.requestPickup(run.id);
+    shipments.value = shipments.value.map((sh) => (sh.id === updated.id ? updated : sh));
+    ui.toast("Pickup requested — we're finding a rider", 'success');
+  } catch (err) {
+    toastUserError(ui, err, "Couldn't request a pickup just now.", 'seller:request-pickup');
+  } finally {
+    requestingPickup.value = false;
+  }
+}
+
 const nextStage = computed<'fulfilling' | 'shipped' | 'delivered' | null>(() => {
   if (!order.value) return null;
   if (order.value.status === 'paid') return 'fulfilling';
@@ -94,6 +147,17 @@ const ctaLabel = computed(() => {
   if (nextStage.value === 'shipped') return 'Mark as shipped';
   return 'Mark as delivered';
 });
+
+/**
+ * The seller may still advance the order UNLESS a rider owns the handover.
+ * Marking "shipped" or "delivered" yourself while a rider is mid-run would
+ * let the seller certify something they can't see.
+ */
+const canAdvance = computed(
+  () =>
+    !!nextStage.value &&
+    !(fabricRunLive.value && (nextStage.value === 'shipped' || nextStage.value === 'delivered')),
+);
 
 function goDispute() {
   if (!order.value) return;
@@ -212,13 +276,43 @@ function goDispute() {
       </button>
     </section>
 
-    <!-- CTA -->
+    <!-- CTA. A rider mid-run replaces the button entirely: there is nothing
+         for the seller to declare while someone else is carrying it. -->
     <section
-      v-if="nextStage"
+      v-if="fabricRunLive"
+      class="sticky bottom-0 bg-white border-t border-line px-5 py-3 text-center"
+      style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom))"
+    >
+      <div class="text-sm font-bold text-cui-ink">{{ STATUS_COPY[fabricRun!.status] }}</div>
+      <div class="text-xs text-cui-mute mt-0.5">
+        Handover code {{ fabricRun!.fashionId }}
+      </div>
+    </section>
+
+    <section
+      v-else-if="canRequestPickup"
       class="sticky bottom-0 bg-white border-t border-line px-5 py-3"
       style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom))"
     >
-      <AppButton variant="primary" class="w-full" :loading="acting" @click="advance(nextStage)">
+      <AppButton
+        variant="primary"
+        class="w-full"
+        :loading="requestingPickup"
+        @click="requestPickup"
+      >
+        Request pickup
+      </AppButton>
+      <p class="text-[11px] text-cui-mute text-center mt-1.5">
+        A rider collects it and confirms delivery to the tailor.
+      </p>
+    </section>
+
+    <section
+      v-else-if="canAdvance"
+      class="sticky bottom-0 bg-white border-t border-line px-5 py-3"
+      style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom))"
+    >
+      <AppButton variant="primary" class="w-full" :loading="acting" @click="advance(nextStage!)">
         {{ ctaLabel }}
       </AppButton>
     </section>
@@ -227,7 +321,7 @@ function goDispute() {
     <AppBottomSheet
       v-model="showShipSheet"
       title="Mark as shipped"
-      sub="Optional: drop in the tracking number so the Client can follow it."
+      sub="Optional, for your own records. The Client can't see this yet."
     >
       <AppInput
         v-model="trackingNumber"
