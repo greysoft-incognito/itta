@@ -4,6 +4,7 @@ import { useRequest } from '@/services/alova';
 import { marketplaceOrdersApi, type CheckoutBody } from '@/services/api/marketplaceOrders';
 import { usePaystackCheckout } from './usePaystackCheckout';
 import { useUiStore } from '@/stores/ui';
+import { toastUserError } from '@/utils/user-error';
 
 /**
  * Buy from the marketplace: create the pending-payment order(s) via `POST /checkout`,
@@ -48,7 +49,7 @@ export function useMarketCheckout() {
       }
       orderId = orders[0].id;
     } catch (error) {
-      ui.toast((error as { message?: string })?.message ?? 'Checkout failed', 'error');
+      toastUserError(ui, error, 'Could not place your order.', 'checkout:create');
 
       return false;
     } finally {
@@ -62,11 +63,25 @@ export function useMarketCheckout() {
         return { accessCode, reference };
       },
       async (reference) => {
-        const result = await verifyPay(reference);
-        ui.toast(
-          result.paid ? 'Payment confirmed' : 'Payment is processing…',
-          result.paid ? 'success' : 'info',
-        );
+        // The charge already succeeded. Verification is a separate call
+        // that can fail on its own, and when it did we used to toast and
+        // navigate NOWHERE, leaving the buyer on a cart we had already
+        // cleared with no route to the order they just paid for. Land
+        // them on the purchase either way; it carries the live status.
+        try {
+          const result = await verifyPay(reference);
+          ui.toast(
+            result.paid ? 'Payment confirmed' : 'Payment is processing…',
+            result.paid ? 'success' : 'info',
+          );
+        } catch (error) {
+          toastUserError(
+            ui,
+            error,
+            "Your payment went through, we couldn't confirm it yet.",
+            'checkout:verify',
+          );
+        }
         await router.push(`/purchases/${orderId}`);
       },
       {

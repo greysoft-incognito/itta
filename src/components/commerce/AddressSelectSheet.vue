@@ -8,6 +8,7 @@ import { useUiStore } from '@/stores/ui';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppButton from '@/components/ui/AppButton.vue';
+import { toastUserError } from '@/utils/user-error';
 
 const props = defineProps<{ modelValue: boolean }>();
 const emit = defineEmits<{ 'update:modelValue': [v: boolean]; select: [addressId: string] }>();
@@ -25,6 +26,10 @@ const {
 
 const selectedId = ref<string | null>(null);
 const adding = ref(false);
+// Set when the address list itself couldn't be fetched. Without this the
+// sheet rendered empty mid-checkout (no list, no add-form, no message)
+// because the rejection escaped to the console-only global handler.
+const loadFailed = ref(false);
 
 interface AddressForm {
   recipientName: string;
@@ -49,12 +54,38 @@ watch(
   () => props.modelValue,
   async (open) => {
     if (!open) return;
-    await loadAddresses();
+    loadFailed.value = false;
+    try {
+      await loadAddresses();
+    } catch (error) {
+      // Never dead-end the checkout: say what happened, offer a retry, and
+      // still let them type an address in so they can complete the order.
+      console.error('[itta:address:list]', error);
+      loadFailed.value = true;
+      adding.value = true;
+      selectedId.value = null;
+      return;
+    }
     const list = addresses.value;
     adding.value = list.length === 0;
     selectedId.value = (list.find((a) => a.isDefault) ?? list[0])?.id ?? null;
   },
 );
+
+/** Retry the list after a failed load. */
+async function retryLoad(): Promise<void> {
+  loadFailed.value = false;
+  try {
+    await loadAddresses();
+    const list = addresses.value;
+    adding.value = list.length === 0;
+    selectedId.value = (list.find((a) => a.isDefault) ?? list[0])?.id ?? null;
+  } catch (error) {
+    console.error('[itta:address:list]', error);
+    loadFailed.value = true;
+    adding.value = true;
+  }
+}
 
 const { send: createAddress, loading: creating } = useRequest(
   (body: AddressInput) => addressesApi.create(body),
@@ -75,7 +106,7 @@ async function saveNewAddress(): Promise<void> {
     adding.value = false;
     form.value = blank();
   } catch (error) {
-    ui.toast((error as { message?: string })?.message ?? 'Could not save address', 'error');
+    toastUserError(ui, error, 'Could not save that address.', 'address:create');
   }
 }
 
@@ -99,6 +130,25 @@ function confirm(): void {
     <div v-if="loading" class="text-cui-mute text-sm py-4">Loading addresses…</div>
 
     <template v-else>
+      <!-- Couldn't reach the saved addresses: be honest, offer a retry, and
+           fall through to the form so checkout can still be completed. -->
+      <div
+        v-if="loadFailed"
+        class="mb-3 px-3.5 py-3 rounded-card bg-cui-warn/10 border border-cui-warn/25"
+      >
+        <div class="text-xs font-bold text-cui-ink">Couldn't load your saved addresses</div>
+        <p class="text-xs text-cui-body mt-0.5 leading-relaxed">
+          Enter one below to keep going, or try again.
+        </p>
+        <button
+          type="button"
+          class="text-xs font-bold text-cui-accent mt-1.5"
+          @click="retryLoad"
+        >
+          Try again
+        </button>
+      </div>
+
       <!-- Saved addresses -->
       <div v-if="!adding" class="grid gap-2 max-h-[280px] overflow-y-auto pr-1">
         <button
@@ -145,7 +195,7 @@ function confirm(): void {
             {{ creating ? 'Saving…' : 'Save address' }}
           </AppButton>
           <button
-            v-if="addresses.length"
+            v-if="addresses.length && !loadFailed"
             type="button"
             class="itta-btn itta-btn-ghost"
             @click="adding = false"

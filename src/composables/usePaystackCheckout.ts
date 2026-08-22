@@ -1,6 +1,7 @@
 import { ref } from 'vue';
 import PaystackPop from '@paystack/inline-js';
 import { useUiStore } from '@/stores/ui';
+import { toastUserError } from '@/utils/user-error';
 
 interface StartResult {
   accessCode: string;
@@ -50,7 +51,7 @@ export function usePaystackCheckout() {
       });
     } catch (error) {
       busy.value = false;
-      ui.toast((error as { message?: string })?.message ?? 'Could not start payment', 'error');
+      toastUserError(ui, error, 'Could not start payment.', 'paystack:start');
     }
   }
 
@@ -61,7 +62,7 @@ export function usePaystackCheckout() {
     try {
       await confirm(reference);
     } catch (error) {
-      ui.toast((error as { message?: string })?.message ?? 'Could not confirm payment', 'error');
+      toastUserError(ui, error, 'Could not confirm payment.', 'paystack:confirm');
     } finally {
       busy.value = false;
     }

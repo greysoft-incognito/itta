@@ -46,14 +46,14 @@ function lineSubtotal(line: CartLine): string {
 }
 
 function dec(line: CartLine) {
-  cart.updateQty(line.productId, line.variantId, line.qty - 1);
+  cart.updateQty(line.key, line.qty - 1);
 }
 function inc(line: CartLine) {
   if (line.qty >= 99) return;
-  cart.updateQty(line.productId, line.variantId, line.qty + 1);
+  cart.updateQty(line.key, line.qty + 1);
 }
 function remove(line: CartLine) {
-  cart.remove(line.productId, line.variantId);
+  cart.remove(line.key);
 }
 
 function openCheckout() {
@@ -74,7 +74,10 @@ async function startCheckout(addressId: string) {
     items: checkoutable.value.map((l) => ({
       listingId: l.productId,
       quantity: l.qty,
-      variant: l.variantId ? { id: l.variantId } : null,
+      // The line's own variant payload, the same shape the product page
+      // sends on a direct buy. This used to ship the dedupe key, which
+      // handed the server a variant id it had never issued.
+      variant: l.variant,
     })),
     addressId,
   });
@@ -83,7 +86,7 @@ async function startCheckout(addressId: string) {
   // the user's whole cart for nothing.
   if (!placed) return;
   for (const l of [...checkoutable.value]) {
-    cart.remove(l.productId, l.variantId);
+    cart.remove(l.key);
   }
 }
 </script>

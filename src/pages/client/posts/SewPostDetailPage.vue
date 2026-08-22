@@ -29,6 +29,7 @@ import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { useLiveRefresh } from '@/composables/useLiveRefresh';
 import { formatBudgetRange, formatNaira, formatTimeAgo } from '@/utils/format';
 import type { SewPost, Bid } from '@/types/domain';
+import { toastUserError } from '@/utils/user-error';
 
 function resolveDest(v: PostVisual): string {
   // Tagged-style tap-throughs. Until the Fashion-ID resolver page lands,
@@ -175,8 +176,20 @@ const {
 
 onAcceptSuccess(({ data: result }) => {
   pendingBid.value = null;
-  if (!result.order) return;
+  // Always reflect the acceptance, whether or not the server handed back
+  // the order. Bailing out early here left the primary conversion action
+  // looking like it did nothing (stale bid list, no toast, no navigation)
+  // and invited a second tap.
   void reloadBids();
+  void reloadPost();
+  if (!result.order) {
+    // Accepted server-side, but the order isn't in the response. Say so
+    // honestly and send them to the list where it will appear, rather
+    // than pretending nothing happened.
+    ui.toast(`Accepted ${result.bid.providerName}. Setting up your order…`, 'success');
+    void router.push('/orders');
+    return;
+  }
   track('order-placed', {
     forRole: 'client',
     key: `order-placed-${result.order.id}`,
@@ -201,9 +214,7 @@ onReopenSuccess(() => {
   void reloadPost();
   void reloadBids();
 });
-onReopenError(({ error }) =>
-  ui.toast(error?.message || 'Could not reopen the request.', 'error'),
-);
+onReopenError(({ error }) => toastUserError(ui, error, 'Could not reopen the request.', 'post:reopen'));
 
 const {
   loading: deleting,
@@ -224,7 +235,7 @@ onDeleteSuccess(() => {
 });
 onDeleteError(({ error }) => {
   showDeleteConfirm.value = false;
-  ui.toast(error?.message || 'Could not delete the request', 'error');
+  toastUserError(ui, error, 'Could not delete the request.', 'post:delete');
 });
 
 function confirmDelete() {
@@ -286,7 +297,7 @@ onCloseSuccess(({ data: updated }) => {
   ui.toast('Request closed to new bids', 'info');
 });
 onCloseError(({ error }) => {
-  ui.toast(error?.message || 'Could not close the request', 'error');
+  toastUserError(ui, error, 'Could not close the request.', 'post:close');
 });
 
 const showCloseConfirm = ref(false);
@@ -314,8 +325,9 @@ function onActionTriggered(action: SewPostAction) {
       break;
     }
     case 'view-order':
-      // If we ever store the order id on the bid, route here. For
-      // now, route to the orders page.
+      // Nothing links a post/bid to its order id (Bid, SewPost and Order all
+      // lack the field), so this can only land on the orders hub. Contract to
+      // return it is BACKEND_TODO §8.x; the label says "Find order" until then.
       void router.push('/orders');
       break;
   }

@@ -181,13 +181,10 @@ function buyToAddress(addressId: string) {
 
 function addToCart() {
   if (!product.value) return;
-  // Cart line variant key is the chosen variant id (when present), size is
-  // a separate dimension but for cart deduping we fold size into variantId
-  // via a stable composite so "same product, different size" reads as two
-  // lines. Empty string if no variant/size at all.
-  const variantKey =
-    [chosenVariant.value, chosenSize.value].filter(Boolean).join('::') || undefined;
-  cart.add(product.value, quantity.value, variantKey);
+  // Hand the cart the SAME payload a direct buy sends. The store derives its
+  // own dedupe key from it, so "same product, different size" still reads as
+  // two lines without inventing a variant id for the server.
+  cart.add(product.value, quantity.value, variantPayload());
   ui.toast(
     `Added ${quantity.value > 1 ? `${quantity.value} × ` : ''}${product.value.name} to cart`,
     'success',

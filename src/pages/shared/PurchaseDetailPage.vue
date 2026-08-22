@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/auth';
 import { isDemoEmail, DEMO_ACTIVE_PURCHASE } from '@/utils/demo-account';
 import { usePaystackCheckout } from '@/composables/usePaystackCheckout';
 import { useUiStore } from '@/stores/ui';
+import { toastUserError } from '@/utils/user-error';
 import { formatNaira } from '@/utils/format';
 import { marketImageFor } from '@/utils/images';
 import HeroShell from '@/components/layout/HeroShell.vue';
@@ -88,11 +89,22 @@ function payNow(): void {
       return { accessCode, reference };
     },
     async (reference) => {
-      const result = await verifyPay(reference);
-      ui.toast(
-        result.paid ? 'Payment confirmed' : 'Payment is processing…',
-        result.paid ? 'success' : 'info',
-      );
+      // Verification can fail after a successful charge; refresh the order
+      // regardless so the page reflects whatever the server now knows.
+      try {
+        const result = await verifyPay(reference);
+        ui.toast(
+          result.paid ? 'Payment confirmed' : 'Payment is processing…',
+          result.paid ? 'success' : 'info',
+        );
+      } catch (error) {
+        toastUserError(
+          ui,
+          error,
+          "Your payment went through, we couldn't confirm it yet.",
+          'purchase:verify',
+        );
+      }
       await reloadOrder();
     },
   );

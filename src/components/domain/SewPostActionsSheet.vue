@@ -99,9 +99,9 @@ const destructiveWarning = computed(() => {
           </svg>
         </span>
         <span class="flex-1 min-w-0">
-          <span class="block text-sm font-bold text-cui-ink">View order</span>
+          <span class="block text-sm font-bold text-cui-ink">Find order</span>
           <span class="block text-xs text-cui-mute mt-0.5">
-            This request has been awarded. Track the order from here.
+            This request has been awarded. Opens your orders list.
           </span>
         </span>
       </button>

@@ -8,7 +8,9 @@
 //   1. Pick dates (start + end, validated against min/max + booked windows)
 //   2. Review (item snapshot + fee math + deposit explanation)
 //   3. Rental terms (RentalTermsPanel, three required clauses)
-//   4. Confirm & pay (single tap → store.book() + redirect to /client/rentals/:id)
+//   4. Confirm (single tap → store.book() + redirect to /client/rentals/:id,
+//      which is where the Paystack charge is actually taken; this flow only
+//      creates the pending-payment booking)
 defineOptions({ name: 'RentalBookingFlow' });
 import { computed, onActivated, ref } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
@@ -243,7 +245,7 @@ function close() {
               <span class="font-semibold tabular-nums">{{ formatNaira(item.deposit) }}</span>
             </div>
             <div class="flex justify-between pt-1.5 mt-1 border-t border-cui-line">
-              <span class="font-bold text-cui-ink">Total to pay now</span>
+              <span class="font-bold text-cui-ink">Total due</span>
               <span class="font-bold text-cui-ink tabular-nums">{{ formatNaira(grandTotal) }}</span>
             </div>
           </div>
@@ -331,7 +333,7 @@ function close() {
 
         <!-- ── Step 4: Confirm ───────────────────────────────────── -->
         <section v-else class="grid gap-4">
-          <h2 class="font-display text-2xl text-cui-ink leading-tight">Confirm & pay</h2>
+          <h2 class="font-display text-2xl text-cui-ink leading-tight">Confirm your booking</h2>
           <p class="text-sm text-cui-body leading-relaxed">
             You're booking <strong>{{ item.name }}</strong> from <strong>{{ startDate }}</strong> to
             <strong>{{ endDate }}</strong> ({{ days }} day{{ days === 1 ? '' : 's' }}).
@@ -370,7 +372,7 @@ function close() {
       <BottomActionBar
         v-else
         inline
-        label="Confirm & pay"
+        label="Confirm booking"
         variant="gold"
         :loading="submitting"
         @click="submit"

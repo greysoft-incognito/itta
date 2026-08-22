@@ -17,13 +17,34 @@ const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
 
-const role = computed<UserRole>(() => (route.query.role === 'tailor' ? 'tailor' : 'client'));
-const roleLabel = computed(() => (role.value === 'tailor' ? 'Tailor' : 'Client'));
-const roleBlurb = computed(() =>
-  role.value === 'tailor'
-    ? 'You make beautiful clothes. We give you jobs, a portfolio, and a way to manage orders.'
-    : 'You wear beautiful clothes. We save your measurements and connect you with the right tailors.',
-);
+// Every role the picker offers must be registerable here. Anything
+// unrecognised falls back to client (a bare /auth/register with no query).
+const ROLE_COPY: Record<Exclude<UserRole, 'curator' | 'rider'>, { label: string; blurb: string }> = {
+  client: {
+    label: 'Client',
+    blurb:
+      'You wear beautiful clothes. We save your measurements and connect you with the right tailors.',
+  },
+  tailor: {
+    label: 'Tailor',
+    blurb:
+      'You make beautiful clothes. We give you jobs, a portfolio, and a way to manage orders.',
+  },
+  seller: {
+    label: 'Seller',
+    blurb:
+      'You sell fabric and ready-mades. We give you a storefront, listings, and order fulfilment.',
+  },
+};
+
+const role = computed<UserRole>(() => {
+  const q = route.query.role;
+  if (q === 'tailor') return 'tailor';
+  if (q === 'seller') return 'seller';
+  return 'client';
+});
+const roleLabel = computed(() => ROLE_COPY[role.value as keyof typeof ROLE_COPY].label);
+const roleBlurb = computed(() => ROLE_COPY[role.value as keyof typeof ROLE_COPY].blurb);
 
 const localError = ref<unknown>(null);
 
@@ -50,7 +71,8 @@ onSuccess(async ({ data }) => {
     return;
   }
   auth.setSession(await sessionFromAuth(envelope));
-  // New Clients go through onboarding (measurement setup). Tailors → dashboard.
+  // New Clients go through onboarding (measurement setup). Tailors and
+  // Sellers go straight to their dashboard.
   const dest = role.value === 'client' ? '/client/onboarding' : auth.dashboardPath();
   await router.replace(dest);
 });
@@ -103,12 +125,8 @@ const strengthLabel = computed(() => {
         <div
           class="relative z-10 mt-6 bg-white/[0.07] border border-white/15 rounded-card p-3.5 flex items-center gap-3"
         >
-          <span
-            :class="[
-              'w-10 h-10 rounded-[12px] grid place-items-center flex-shrink-0',
-              role === 'client' ? 'bg-cui-accent/10' : 'bg-cui-accent/10',
-            ]"
-          >
+          <span class="w-10 h-10 rounded-[12px] bg-cui-accent/10 grid place-items-center flex-shrink-0">
+            <!-- Client: person -->
             <svg
               v-if="role === 'client'"
               viewBox="0 0 24 24"
@@ -120,6 +138,21 @@ const strengthLabel = computed(() => {
               <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
               <circle cx="12" cy="7" r="4" />
             </svg>
+            <!-- Seller: storefront -->
+            <svg
+              v-else-if="role === 'seller'"
+              viewBox="0 0 24 24"
+              class="w-5 h-5 stroke-cui-accent fill-none"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 9l1.5-5h15L21 9" />
+              <path d="M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0" />
+              <path d="M5 11.5V20h14v-8.5" />
+              <path d="M9.5 20v-5h5v5" />
+            </svg>
+            <!-- Tailor: needle and thread -->
             <svg
               v-else
               viewBox="0 0 24 24"

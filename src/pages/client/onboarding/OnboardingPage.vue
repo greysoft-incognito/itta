@@ -5,10 +5,13 @@ import AppButton from '@/components/ui/AppButton.vue';
 import Icon from '@/components/icons/Icon.vue';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
+import { toastUserError } from '@/utils/user-error';
 
 const router = useRouter();
 const measurements = useMeasurementsStore();
 const auth = useAuthStore();
+const ui = useUiStore();
 
 const step = ref(1);
 const total = 3;
@@ -23,6 +26,11 @@ async function startMeasuring() {
     let p = measurements.defaultProfile;
     if (!p) p = await measurements.create(profileLabel.value || 'Current');
     await router.replace(`/client/profile/measurements/${p.id}`);
+  } catch (err) {
+    // Without this the button just stopped spinning and nothing happened:
+    // the rejection escaped to the global handler, which is console-only.
+    // A user-initiated action must always say what became of it.
+    toastUserError(ui, err, "Couldn't open your measurements. Please try again.", 'onboarding:start');
   } finally {
     creating.value = false;
   }

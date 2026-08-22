@@ -21,6 +21,7 @@ import { useFashionIdLookup } from '@/composables/useFashionIdLookup';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { completionPercent } from '@/utils/measurements';
 import { formatNaira } from '@/utils/format';
+import { toastUserError } from '@/utils/user-error';
 import type {
   Tailor,
   DesignReferenceKind,
@@ -249,9 +250,13 @@ const {
 
 onCreateSuccess(() => {
   ui.toast(`Request sent to ${providerName.value}`, 'success');
-  void router.replace('/client');
+  // Land on the list that now shows it. Dropping the user on the home page
+  // left a just-submitted request with nowhere to be seen.
+  void router.replace('/client/my-requests');
 });
-onCreateError(({ error }) => ui.toast(error.message || 'Could not send your sew request', 'error'));
+onCreateError(({ error }) =>
+  toastUserError(ui, error, 'Could not send your sew request.', 'sew-request:create'),
+);
 
 function submit() {
   if (!tailor.value || submitting.value) return;
