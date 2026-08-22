@@ -3,11 +3,12 @@ import type { FashionId, FashionIdType } from '@/types/domain';
 // Canonical Fashion-ID grammar (frontend mirror of the backend
 // FashionIdController; contract documented in BACKEND_TODO §8.t):
 //   ITT-{TYPE}-{SUFFIX}
-// TYPE ∈ D F C P U R A O (design, fabric, catalog, post, user,
-// ready-made/rental, dual-used today, accessory, order). SUFFIX is a
+// TYPE ∈ D F C P U R A O S (design, fabric, catalog, post, user,
+// ready-made/rental, dual-used today, accessory, order, shipment).
+// SUFFIX is a
 // short server-minted alphanumeric; observed 2–8 chars (4829, 1A2B,
 // DEMO01). Matching is case-insensitive; parse normalises to uppercase.
-const PATTERN = /^ITT-([DFCPUROA])-([A-Z0-9]{2,8})$/;
+const PATTERN = /^ITT-([DFCPUROAS])-([A-Z0-9]{2,8})$/;
 
 function normalise(input: string): string {
   return input.trim().toUpperCase();

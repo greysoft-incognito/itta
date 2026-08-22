@@ -1,7 +1,9 @@
 // Itta domain types. Vocabulary is enforced, never substitute synonyms.
 // See concept/ITTA_System_Prompt.md.
 
-export type UserRole = 'client' | 'tailor' | 'seller' | 'curator';
+// 'rider' and 'curator' are ADMIN-PROVISIONED: neither is self-signup, so
+// both are excluded from the register/link-account role pickers.
+export type UserRole = 'client' | 'tailor' | 'seller' | 'curator' | 'rider';
 
 export type Gender = 'female' | 'male' | 'other';
 
@@ -117,7 +119,7 @@ export interface User {
 // Order (sew job). NOTE: 'R' is doubly used today, ready-made products AND
 // rental bookings both mint ITT-R-… ids; flagged to the backend in
 // BACKEND_TODO §8.t to disambiguate.
-export type FashionIdType = 'D' | 'F' | 'C' | 'P' | 'U' | 'R' | 'A' | 'O';
+export type FashionIdType = 'D' | 'F' | 'C' | 'P' | 'U' | 'R' | 'A' | 'O' | 'S';
 export type FashionId = `ITT-${FashionIdType}-${string}`;
 
 export interface UserProfile {
@@ -497,6 +499,12 @@ export interface Rental {
   /** pricePerDay × days. */
   rentalFee: number;
   deposit: number;
+  /**
+   * Delivery for BOTH rider runs (`rental-out` + `rental-return`), quoted as
+   * one round trip at booking (§8.z). Absent on bookings that predate the
+   * rider network. Not part of `deposit` — this is never refunded.
+   */
+  deliveryFee?: number;
   total: number;
   status: RentalStatus;
   paymentReference?: string;
@@ -543,6 +551,14 @@ export interface Address {
   state: string;
   country: string;
   postalCode: string | null;
+  /**
+   * Optional coordinates for rider routing. Nigerian addresses are often
+   * descriptive rather than geocodable, so a rider must always be able to
+   * work from the text address + phone alone; treat these as a bonus, never
+   * a requirement (BACKEND_TODO §8.z).
+   */
+  lat?: number | null;
+  lng?: number | null;
   isDefault: boolean;
   createdAt: string;
   updatedAt: string;
@@ -711,6 +727,136 @@ export interface Milestone {
 
 export type OrderStatus = 'active' | 'completed' | 'disputed' | 'cancelled';
 
+// ─── Delivery / logistics ────────────────────────────────────────────────────
+//
+// Itta runs its own rider network for LOCAL journeys. Every physical handover
+// is a Shipment: one item, one pickup, one dropoff, one accountable party.
+//
+// Before this existed, each side simply declared its own delivery — the
+// tailor ticked "delivered", the renter ticked "returned" — so nothing could
+// be verified, and the client's "Dispatched / In transit" timeline was
+// decorative (no backend events behind it).
+//
+// `provider` is the seam that keeps this open-ended. v1 carries the four
+// local legs with 'itta-rider' and leaves interstate marketplace parcels on
+// 'self-declared'; a third-party courier drops in later as another provider
+// without re-cutting the order state machine.
+
+/** One physical journey. The first four are rider-carried in v1. */
+export type DeliveryLeg =
+  | 'fabric-to-tailor' // seller → tailor, materials for a sew job
+  | 'garment-to-client' // tailor → client, the finished piece
+  | 'rental-out' // owner → renter
+  | 'rental-return' // renter → owner
+  | 'parcel-to-buyer'; // seller → buyer, marketplace (self-declared in v1)
+
+export type ShipmentProvider = 'itta-rider' | 'self-declared' | 'third-party';
+
+export type ShipmentStatus =
+  | 'draft' // the order exists; the handover isn't offered to riders yet
+  | 'unassigned' // offered to the pool, nobody has accepted
+  | 'assigned' // a rider accepted and is heading to pickup
+  | 'picked-up' // collected, proof captured at origin
+  | 'in-transit'
+  | 'delivered' // proof captured at destination
+  | 'failed' // attempted, could not complete — see failureReason
+  | 'cancelled';
+
+export type RiderVehicle = 'bike' | 'car' | 'van' | 'foot';
+
+/** One end of a shipment: who hands over, or who receives. */
+export interface ShipmentParty {
+  role: 'client' | 'tailor' | 'seller' | 'rider';
+  id: string;
+  name: string;
+  /** Riders need to phone ahead; this is the single most-used field. */
+  phone?: string | null;
+  address?: Address | null;
+  /** Free-text landmark help ("blue gate opposite the mosque"). */
+  directions?: string | null;
+}
+
+/**
+ * Evidence captured at a handover. Rentals need this at BOTH ends: the
+ * deposit and damage-claim window turn on the item's condition when it left
+ * versus when it came back, so photos are required on rental legs.
+ */
+export interface ProofOfDelivery {
+  capturedAt: string;
+  /** Uploaded-media ids. Required on rental legs, optional elsewhere. */
+  photos: string[];
+  recipientName?: string | null;
+  note?: string | null;
+  /** Where the device was, when it allowed it. Never required. */
+  lat?: number | null;
+  lng?: number | null;
+}
+
+/** Append-only audit trail; what the client's timeline actually renders. */
+export interface ShipmentEvent {
+  id: string;
+  status: ShipmentStatus;
+  at: string;
+  note?: string | null;
+  /** Who caused it — a rider action, an ops override, or the system. */
+  byRole?: 'rider' | 'admin' | 'system' | null;
+  byName?: string | null;
+}
+
+export interface Shipment {
+  id: string;
+  /** ITT-S-… — the code a rider and a tailor read to each other at handover. */
+  fashionId: FashionId;
+  leg: DeliveryLeg;
+  provider: ShipmentProvider;
+  status: ShipmentStatus;
+
+  /** Exactly one of these is set, naming what is being moved. */
+  orderId?: string | null; // sew order (fabric-to-tailor, garment-to-client)
+  rentalId?: string | null; // rental booking (rental-out, rental-return)
+  marketplaceOrderId?: string | null; // parcel-to-buyer
+
+  /** What the rider is carrying, in words they can check against. */
+  itemSummary: string;
+
+  pickup: ShipmentParty;
+  dropoff: ShipmentParty;
+  rider?: ShipmentParty | null;
+
+  /** What the rider earns for this run. Distinct from the buyer's shippingFee. */
+  riderFee: number;
+  distanceKm?: number | null;
+
+  requestedAt: string;
+  assignedAt?: string | null;
+  pickedUpAt?: string | null;
+  deliveredAt?: string | null;
+  /** When the run should be completed by; drives the ops board's urgency. */
+  dueBy?: string | null;
+
+  proofPickup?: ProofOfDelivery | null;
+  proofDropoff?: ProofOfDelivery | null;
+
+  failureReason?: string | null;
+  events: ShipmentEvent[];
+}
+
+/** A rider profile. Admin-provisioned; riders never self-register. */
+export interface Rider extends UserProfile {
+  role: 'rider';
+  vehicle: RiderVehicle;
+  plateNumber?: string | null;
+  /** Riders only receive offers while online. */
+  online: boolean;
+  /** A rider carries one run at a time in v1. */
+  activeShipmentId?: string | null;
+  city: string;
+  completedRuns: number;
+  /** 1..5, same shape as tailor ratings. */
+  rating: number;
+  failedRuns: number;
+}
+
 // ─── Disputes ────────────────────────────────────────────────────────────────
 // Direct messaging between Client and Tailor is intentionally not supported.
 // All structured contact about an order goes through a dispute thread, which
@@ -734,7 +880,10 @@ export type DisputeStatus =
   | 'resolved-no-action'
   | 'closed';
 
-export type DisputeParty = 'client' | 'tailor' | 'admin';
+// A delivery dispute can be against the rider or the seller, so both are
+// parties now. Rendering already handles this: partyMeta()'s fallback keys
+// off authorName, not a hardcoded role.
+export type DisputeParty = 'client' | 'tailor' | 'seller' | 'rider' | 'admin';
 
 export interface DisputeMessage {
   id: string;
@@ -775,6 +924,28 @@ export interface Order {
   tailorAvatar?: string | null;
   title: string;
   price: number;
+  /**
+   * Delivery for the `garment-to-client` run, quoted and LOCKED at bid
+   * acceptance and charged to the client (§8.z). Contains the rider's fee
+   * plus Itta's margin — see `utils/delivery-pricing.ts`. Absent on orders
+   * placed before the rider network, which stay self-declared.
+   *
+   * Locked, not live: rate/surge drift between acceptance and pickup is
+   * absorbed by the platform, and a cancellation before shipping refunds
+   * this in full.
+   */
+  deliveryFee?: number;
+  /**
+   * Where the finished piece goes. A sew order carried NO address before the
+   * rider network (the tailor arranged delivery privately), so this is
+   * absent on older orders. Collected in the hard-stop sheet at acceptance.
+   */
+  deliveryAddressId?: string | null;
+  /**
+   * Snapshot of that address as agreed, so the run isn't re-pointed if the
+   * client later edits or deletes the saved address.
+   */
+  deliveryAddress?: Address | null;
   status: OrderStatus;
   currentStage: MilestoneStage;
   /** Whether the client has already left a review (hides the review CTA). */
@@ -932,7 +1103,14 @@ export interface PortfolioItem {
 
 // ─── Notification ────────────────────────────────────────────────────────────
 
-export type NotificationKind = 'milestone' | 'bid' | 'request' | 'message' | 'system' | 'order';
+export type NotificationKind =
+  | 'milestone'
+  | 'bid'
+  | 'request'
+  | 'message'
+  | 'system'
+  | 'order'
+  | 'delivery';
 
 export interface Notification {
   id: string;

@@ -118,7 +118,7 @@ export const useAuthStore = defineStore(
     });
 
     // The role value is still 'tailor' on the wire, the rename to
-    // 'tailor' happens in lockstep with the backend per BACKEND_TODO §8.j.
+    // 'tailor' happens in lockstep with the backend per BACKEND_TODO §2.
     // This getter exposes the renamed name locally.
     const isTailor = computed<boolean>(() => {
       return role.value === 'tailor';
@@ -146,8 +146,8 @@ export const useAuthStore = defineStore(
       // Only owned profiles count against the one-per-type cap (managed grants don't).
       const have = new Set(linkedAccounts.value.filter((a) => !a.managed).map((a) => a.role));
 
-      // Curator is admin-provisioned only, users cannot self-link a curator
-      // account from settings. Only the consumer-facing roles are linkable.
+      // Curator and rider are admin-provisioned only; users cannot self-link
+      // either from settings. Only the consumer-facing roles are linkable.
       const base = (['client', 'tailor', 'seller'] as UserRole[]).filter((r) => !have.has(r));
 
       // A curator may own many tailor profiles, so tailor stays addable for them.
@@ -198,6 +198,8 @@ export const useAuthStore = defineStore(
     function dashboardPath(): string {
       // An explicit selling profile wins; otherwise a curator (capability, not a
       // role) lands on the curation surface; else the client home.
+      // Riders land on their run queue — the app is single-purpose for them.
+      if (role.value === 'rider') return '/rider';
       if (role.value === 'tailor') return '/tailor';
       if (role.value === 'seller') return '/seller';
       if (isCuratorUser.value || role.value === 'curator') return '/curator';

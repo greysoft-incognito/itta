@@ -539,6 +539,35 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
+  // ─── Rider (Itta's own delivery network; admin-provisioned) ────────────────
+  {
+    path: '/rider',
+    component: () => import('@/layouts/RiderLayout.vue'),
+    meta: { requiresAuth: true, role: 'rider' as UserRole },
+    children: [
+      {
+        path: '',
+        name: 'rider.home',
+        component: () => import('@/pages/rider/RiderHomePage.vue'),
+      },
+      {
+        path: 'run',
+        name: 'rider.run',
+        component: () => import('@/pages/rider/RiderRunPage.vue'),
+      },
+      {
+        path: 'earnings',
+        name: 'rider.earnings',
+        component: () => import('@/pages/rider/RiderEarningsPage.vue'),
+      },
+      {
+        path: 'profile',
+        name: 'rider.profile',
+        component: () => import('@/pages/rider/RiderProfilePage.vue'),
+      },
+    ],
+  },
+
   // ─── Fashion-ID deep link: /id/ITT-… resolves and redirects ────────────────
   {
     path: '/id/:fashionId',

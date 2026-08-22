@@ -36,6 +36,8 @@
 </template>
 
 <script setup lang="ts">
+import type { UserRole } from '@/types/domain';
+
 const accounts = [
   { email: 'client@itta.demo.ng', password: 'password', role: 'client', label: 'Client' },
   { email: 'tailor@itta.demo.ng', password: 'password', role: 'tailor', label: 'Tailor' },
@@ -44,9 +46,12 @@ const accounts = [
   { email: 'superadmin@itta.demo.ng', password: 'password', role: 'client', label: 'Admin' },
 ] as const;
 
+// Derived from UserRole rather than re-listing it: the hardcoded union went
+// stale the moment a fifth role landed. 'admin' isn't a UserRole (it's a
+// host-level capability), so it stays spelled out.
 const { loading, demoLoading } = defineProps<{
   loading?: boolean;
-  demoLoading?: 'tailor' | 'client' | 'seller' | 'curator' | 'admin' | null;
+  demoLoading?: UserRole | 'admin' | null;
 }>();
 
 defineEmits<{
