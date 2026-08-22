@@ -31,10 +31,17 @@ interface Props {
    * lifecycle quirk in Vue 3 where the teleported DOM lingers in the
    * body after the host page is deactivated, that's the bug where a
    * product-detail CTA stayed visible on the marketplace browse page
-   * after navigating back. `position: fixed` already anchors the bar
-   * to the viewport, so we don't gain anything from the teleport.
-   * Set `inline={false}` only if you have a transformed ancestor that
-   * breaks the fixed positioning.
+   * after navigating back.
+   *
+   * Inline only works while NO ancestor establishes a containing block
+   * for fixed descendants. `.app-stage` in App.vue used to carry
+   * `will-change: transform`, which does exactly that — and it silently
+   * re-anchored this bar to the bottom of the DOCUMENT, so every CTA on
+   * every detail page sat below the fold until the user scrolled the
+   * whole page (fixed 2026-08-21; see the note in App.vue's <style>).
+   * Keep that element free of transform/will-change/filter/contain.
+   * Set `inline={false}` only if some other transformed ancestor
+   * genuinely breaks the fixed positioning.
    */
   inline?: boolean;
 }

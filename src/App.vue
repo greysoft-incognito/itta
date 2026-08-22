@@ -130,10 +130,18 @@ setAxiosUnauthorizedHandler(handleUnauthorized);
 </template>
 
 <style>
+/* NOTE: do NOT put `will-change: transform` (or a permanent transform,
+   filter, backdrop-filter, perspective or `contain: paint`) on .app-stage.
+   Any of them makes this element the containing block for every
+   `position: fixed` DESCENDANT, which silently re-anchors each page's
+   BottomActionBar to the bottom of the DOCUMENT instead of the viewport —
+   the CTA then sits below the fold and the user has to scroll the whole
+   page to reach it. The transition below animates fine without the hint. */
 .app-stage {
   transition: transform 280ms ease-out;
-  will-change: transform;
 }
+/* The transform here IS a containing block too, but only while a drawer is
+   open, when the page is meant to move as one piece anyway. */
 .app-stage.is-pushed {
   transform: translateX(-32px);
 }
