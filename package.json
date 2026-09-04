@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Itta — fashion. measured. connected.",
+  "description": "Itta \u2014 fashion. measured. connected.",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --build && vite build",
@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,vue,css}\" \"*.{ts,js,json,md}\"",
-    "typecheck": "vue-tsc --build"
+    "typecheck": "vue-tsc --build",
+    "check": "node checks/run.mjs"
   },
   "dependencies": {
     "@alova/adapter-axios": "^2.0.18",
