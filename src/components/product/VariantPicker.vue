@@ -9,7 +9,7 @@ interface Props {
   variants: ProductVariant[];
   label?: string;
 }
-const props = withDefaults(defineProps<Props>(), { label: 'Color' });
+withDefaults(defineProps<Props>(), { label: 'Color' });
 const emit = defineEmits<{ 'update:modelValue': [v: string] }>();
 
 function pick(id: string) {

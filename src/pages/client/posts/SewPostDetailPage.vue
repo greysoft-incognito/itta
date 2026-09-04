@@ -28,7 +28,7 @@ import { buildDemoVisuals, parseDemoCount, stripDemoTags } from '@/utils/demo-vi
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { useLiveRefresh } from '@/composables/useLiveRefresh';
 import { formatBudgetRange, formatNaira, formatTimeAgo } from '@/utils/format';
-import type { SewPost, Bid } from '@/types/domain';
+import type { Bid } from '@/types/domain';
 import { toastUserError } from '@/utils/user-error';
 
 function resolveDest(v: PostVisual): string {

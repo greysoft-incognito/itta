@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRequest } from '@/services/alova';
-import { useRoute, useRouter, RouterLink } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
@@ -27,7 +27,7 @@ import {
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
-import type { FabricHandling, Order, Shipment } from '@/types/domain';
+import type { FabricHandling, Shipment } from '@/types/domain';
 import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();

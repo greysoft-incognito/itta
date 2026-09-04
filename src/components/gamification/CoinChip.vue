@@ -10,7 +10,7 @@ interface Props {
   tone?: 'light' | 'dark';
   size?: 'sm' | 'md';
 }
-const props = withDefaults(defineProps<Props>(), { tone: 'light', size: 'md' });
+withDefaults(defineProps<Props>(), { tone: 'light', size: 'md' });
 
 const game = useGamificationStore();
 const displayed = useCountUp(() => game.coins, 750);

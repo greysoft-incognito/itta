@@ -24,7 +24,7 @@ import { ordersApi } from '@/services/api/orders';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { formatTimeAgo, formatNaira } from '@/utils/format';
-import type { Client, Dispute, DisputeCategory, DisputeMessage, Order } from '@/types/domain';
+import type { Client, DisputeCategory, DisputeMessage, Order } from '@/types/domain';
 import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();

@@ -11,7 +11,7 @@ interface Props {
   disabled?: boolean;
   inputmode?: 'text' | 'email' | 'numeric' | 'decimal' | 'tel' | 'search' | 'url';
 }
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   type: 'text',
   inputmode: 'text',
   required: false,

@@ -30,7 +30,7 @@ import { formatNaira } from '@/utils/format';
 import { copyToClipboard } from '@/utils/clipboard';
 import { designImageFor } from '@/utils/images';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
-import type { Design, Tailor } from '@/types/domain';
+import type { Tailor } from '@/types/domain';
 
 const route = useRoute();
 const router = useRouter();

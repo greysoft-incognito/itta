@@ -9,7 +9,7 @@
 // "Fresh fabrics" rail above it. Tap a card → design detail page.
 
 import { computed } from 'vue';
-import { useRouter, RouterLink } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useRecentDesignsStore } from '@/stores/recent-designs';
 import { formatNaira } from '@/utils/format';
