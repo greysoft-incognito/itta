@@ -1,0 +1,31 @@
+# Normalise line endings.
+#
+# `core.autocrlf=true` is set locally and there was no .gitattributes, so git
+# checked every file out with CRLF while prettier expects LF. Result: ~22,000
+# phantom lint warnings, and the count GREW on every git operation — a branch
+# checkout or merge re-wrote the whole tree and roughly doubled it.
+#
+# `text=auto eol=lf` means: git decides what is text, stores LF in the repo,
+# and checks out LF on every platform. Editors handle LF fine on Windows.
+* text=auto eol=lf
+
+# Binary assets: never touch these, a "normalised" PNG is a corrupted PNG.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.pdf binary
+*.docx binary
+*.mp4 binary
+*.webm binary
+
+# Lockfiles are generated; keep them out of diffs where possible.
+pnpm-lock.yaml -diff
+package-lock.json -diff
