@@ -184,6 +184,9 @@ function canAdvance(): boolean {
     // but unknown code doesn't advance; the status line explains why.
     if (designKind.value === 'fashion-id') return idLookup.value === 'ok';
     if (designKind.value === 'description') return designDescription.value.trim().length > 5;
+    // Choosing the photo path and sending nothing is the empty reference
+    // this flow used to submit silently.
+    if (designKind.value === 'upload') return referencePhotos.value.length > 0;
     return true;
   }
   if (step.value === 2) return !!fabricHandling.value;
@@ -212,6 +215,14 @@ function back() {
   }
 }
 
+// Reference photos for the 'upload' design kind. `refs` carries the uploaded
+// media ids; `referencePhotos` is the url list PhotoUploader v-models.
+const referencePhotos = ref<string[]>([]);
+const referencePhotoRefs = ref<{ id?: string; url: string }[]>([]);
+function onReferenceRefs(refs: { id?: string; url: string }[]): void {
+  referencePhotoRefs.value = refs;
+}
+
 const budgetSpec = computed<BudgetSpec>(() =>
   budgetKind.value === 'open'
     ? { kind: 'open' }
@@ -228,7 +239,16 @@ function buildDesignReference(): DesignReference {
     case 'description':
       return { kind: 'description', description: designDescription.value.trim() };
     case 'upload':
-      return { kind: 'upload' };
+      // Send the uploaded media ids where we have them, falling back to the
+      // urls. Persisting these against the request is BACKEND_TODO §8.u —
+      // until that lands the tailor may not see them, which is why the
+      // review copy below no longer promises that they will.
+      return {
+        kind: 'upload',
+        photos: referencePhotoRefs.value.length
+          ? referencePhotoRefs.value.map((r) => r.id ?? r.url)
+          : referencePhotos.value,
+      };
     case 'catalog':
     default:
       return preselectedDesignId.value
@@ -438,6 +458,19 @@ function submit() {
         label="Describe it"
         placeholder="e.g. modern slim-cut senator, navy, pearl buttons"
       />
+
+      <!-- Picking "Upload reference photos" used to submit an EMPTY
+           reference: there was no upload step anywhere in the flow, and the
+           review screen promised one that never came. Collect them here. -->
+      <PhotoUploader
+        v-if="designKind === 'upload'"
+        v-model="referencePhotos"
+        :max="4"
+        kind="design"
+        label="Reference photos"
+        hint="Pictures of the style you want. Up to 4."
+        @update:refs="onReferenceRefs"
+      />
     </div>
 
     <!-- Step 2 -->
@@ -628,13 +661,15 @@ function submit() {
         <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">DESIGN</div>
         <div class="text-sm text-cui-ink">
           <template v-if="designKind === 'catalog'"
-            >Pick from {{ providerName }}'s catalog (will choose during chat)</template
+            >From {{ providerName }}'s catalog, to agree with them directly</template
           >
           <template v-else-if="designKind === 'fashion-id'"
             >Fashion ID: {{ designIdInput || ', ' }}</template
           >
           <template v-else-if="designKind === 'upload'"
-            >Reference photos (to be uploaded next)</template
+            >{{ referencePhotos.length }} reference photo{{
+              referencePhotos.length === 1 ? '' : 's'
+            }}</template
           >
           <template v-else-if="designKind === 'description'">{{
             designDescription || ', '
