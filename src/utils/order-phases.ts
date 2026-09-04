@@ -60,6 +60,11 @@ function shipmentSteps(
   const here = Math.max(stepIndex(shipment.status), lastEventIdx);
 
   const def: { st: ShipmentStatus; key: string; label: string }[] = [
+    // 'unassigned' earns a step because it is the ONLY thing that changes on
+    // the receiving side when the sender requests a pickup. Without it,
+    // `draft` and `unassigned` rendered identically and the counterparty's
+    // action crossed the seam invisibly.
+    { st: 'unassigned', key: 'finding', label: STATUS_COPY.unassigned },
     { st: 'assigned', key: 'assigned', label: STATUS_COPY.assigned },
     { st: 'picked-up', key: 'collected', label: STATUS_COPY['picked-up'] },
     // The client is not always the recipient — on the fabric leg the item is
@@ -89,6 +94,10 @@ function shipmentSteps(
       label,
       state,
       at: eventAt(st),
+      // Proof-of-delivery belongs to the person who received the item, not
+      // just to ops. Rentals additionally surface the PICKUP proof (see
+      // rentalPhases) because a deposit argument needs both ends.
+      photos: st === 'delivered' ? shipment.proofDropoff?.photos : undefined,
       note: stopped && shipment.failureReason && i > lastEventIdx ? shipment.failureReason : undefined,
     };
   });
@@ -156,14 +165,6 @@ function normalise(phases: OrderPhase[]): OrderPhase[] {
 // milestone + the optional `materialsHint` (the demo stub uses it, and a
 // caller with richer knowledge can too).
 
-const MILESTONE_ORDER: MilestoneStage[] = [
-  'request-accepted',
-  'fabric-received',
-  'cutting-started',
-  'sewing-in-progress',
-  'delivered',
-  'review-rating',
-];
 
 /** Stages that are instantaneous events (done the moment they're reached)
  *  vs durations (in progress while they're the current stage). */
