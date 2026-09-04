@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Curator design submission form. Photo set + title + category + sub-category
 // + designer (existing dropdown or new) + optional moderator notes. Doubles
-// as the edit form for pending submissions when mounted at the edit route
+// as the edit form when mounted at the edit route (pending submissions, and
+// rejected ones being fixed for resubmission)
 // (param :id present): pre-fills from curatorApi.submissionDetail and posts
 // the diff via updateSubmission instead of submit.
 defineOptions({ name: 'CuratorSubmitPage' });
@@ -35,7 +36,9 @@ const ui = useUiStore();
 const auth = useAuthStore();
 
 // Edit mode when the route carries an :id param. The detail page links here
-// for pending submissions via /curator/library/:id/edit.
+// for PENDING submissions (revise before review) and for REJECTED ones,
+// where editing IS the resubmission — see BACKEND_TODO §8.ae on whether a
+// PATCH returns a rejected submission to `pending`.
 const editId = computed<string | undefined>(() => {
   const id = route.params.id;
   return typeof id === 'string' && id ? id : undefined;

@@ -10,6 +10,7 @@ import TopBar from '@/components/layout/TopBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import ImageViewer from '@/components/ui/ImageViewer.vue';
+import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import { curatorApi, CURATOR_STATS_CACHE, CURATOR_SUBMISSIONS_CACHE } from '@/services/api/curator';
 import { useUiStore } from '@/stores/ui';
 import { formatTimeAgo } from '@/utils/format';
@@ -35,9 +36,15 @@ function openViewer(i: number) {
 }
 
 const withdrawing = ref(false);
+const showRemoveConfirm = ref(false);
+
+/** Rejected submissions are removed, not "withdrawn" — nothing is pending. */
+const isRejected = computed(() => submission.value?.status === 'rejected');
+const isPending = computed(() => submission.value?.status === 'pending');
+
 async function withdraw() {
   if (withdrawing.value || !submission.value) return;
-  if (!confirm('Withdraw this submission?')) return;
+  showRemoveConfirm.value = false;
   withdrawing.value = true;
   try {
     await curatorApi.deleteSubmission(submission.value.id);
@@ -131,19 +138,44 @@ function statusTone(s: CuratorSubmission['status']): string {
       <p class="text-[12px] text-ink-2 leading-relaxed">{{ submission.rejectionReason }}</p>
     </section>
 
-    <!-- Actions: pending submissions can be edited or withdrawn until the
-         moderator picks them up. Both actions disabled mid-network. -->
-    <section v-if="submission.status === 'pending'" class="px-5 py-4 grid gap-2 bg-white">
+    <!-- Actions.
+         PENDING: edit or withdraw until the moderator picks it up.
+         REJECTED: this used to render NOTHING — the moderator's feedback sat
+         there with no way to act on it, so the only way to respond was to
+         build a fresh submission and re-upload every image. Editing a
+         rejected one IS the resubmission (BACKEND_TODO §8.ae asks that a
+         PATCH return it to `pending`). -->
+    <section v-if="isPending || isRejected" class="px-5 py-4 grid gap-2 bg-white">
       <RouterLink
         :to="`/curator/library/${submission.id}/edit`"
         class="w-full text-center py-2.5 rounded-btn bg-gold text-navy-1 font-bold text-sm hover:bg-gold/90 transition-colors"
       >
-        Edit submission
+        {{ isRejected ? 'Edit and resubmit' : 'Edit submission' }}
       </RouterLink>
-      <AppButton variant="ghost" class="w-full text-coral" :loading="withdrawing" @click="withdraw">
-        Withdraw submission
+      <AppButton
+        variant="ghost"
+        class="w-full text-coral"
+        :loading="withdrawing"
+        @click="showRemoveConfirm = true"
+      >
+        {{ isRejected ? 'Remove from library' : 'Withdraw submission' }}
       </AppButton>
     </section>
+
+    <ConfirmSheet
+      v-model="showRemoveConfirm"
+      :title="isRejected ? 'Remove this submission?' : 'Withdraw this submission?'"
+      :body="
+        isRejected
+          ? 'It will be deleted from your library. If you want to act on the feedback, use Edit and resubmit instead.'
+          : 'It will be taken out of the moderation queue. You can submit it again later.'
+      "
+      :confirm-label="isRejected ? 'Remove' : 'Withdraw'"
+      variant="danger"
+      :loading="withdrawing"
+      @confirm="withdraw"
+      @cancel="showRemoveConfirm = false"
+    />
 
     <ImageViewer
       v-model="viewerOpen"
