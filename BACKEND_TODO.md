@@ -9,8 +9,9 @@ Pruned as delivered: §4 (fashion-id resolver), §8.c (cart), §8.d + §8.m +
 rental-terms versioning (rentals incl. damage claims), §8.g (demo stub),
 §8.h (gamification), §9–§11 (measurement profiles), §12–§16 + §20 + §24
 (frontend-stance notes, never backend asks), §17–§18 (KYC + gates — now
-Arkyc-driven, see §8.w for what is still owed), §19 + §25 (tailor payouts), §26–§28 (curator + designers).
-**§21–§24 were pruned in error and restored** — see the seller block below.
+Arkyc-driven, see §8.w for what is still owed), §19 + §25 (tailor payouts), §21–§24 (seller pipeline — restored 2026-08-21
+on a stale code comment, then re-pruned 2026-08-22 once the routes were
+probed and found to exist), §26–§28 (curator + designers).
 
 Ordering: 🔴 blockers, then ⚠ priority, then the rest newest-first.
 
@@ -47,87 +48,37 @@ After the fix, restart workers: `php artisan config:clear && php artisan queue:r
 
 ---
 
-## 🔴 Open — Seller pipeline (restored 2026-08-21: DISPUTED status)
+## 📍 Route reality check (probed 2026-08-22)
 
-The 2026-07-09 reconciliation note claimed the API covered "seller/tailor
-payouts", so these were pruned earlier today. The FRONTEND CODE DISAGREES —
-`src/services/api/seller-orders.ts` and `src/services/api/seller-payouts.ts`
-both still carry **"Backend status: endpoints not landed."** Restored here
-until someone confirms against the live API which source is stale. If they
-have shipped, delete this whole block AND the stale comments in those two
-files in the same change.
+An unauthenticated request distinguishes a registered route from a missing
+one without needing credentials: **401 = exists and is auth-gated, 404 =
+not there.** Controls confirmed the method (`/me/cart` 401, a nonsense path
+404). Anyone can re-run it; it is read-only and touches nothing.
 
-### 21. Seller storefront endpoints
+| Route | Status | Meaning |
+|---|---|---|
+| `/me/seller/orders` | 401 | **EXISTS** |
+| `/me/seller/balance` | 401 | **EXISTS** |
+| `/me/seller/payouts` | 401 | **EXISTS** |
+| `/notifications/unread-count` | 401 | exists (user-scoped, see §8.v) |
+| `/designs/:id/archive` | 404 | **MISSING** (all path variants tried) |
+| `/catalogs/:id/archive` | 404 | **MISSING** |
+| `/me/shipments`, `/me/rider`, `/delivery/pricing` | 404 | missing — §8.z unbuilt, as expected |
+| `/orders/:id/measurements` | 404 | missing — §8.aa unbuilt, as expected |
 
-Seller is a **third first-class role** (not a Tailor sub-type). A single Person can hold any combination of Client / Tailor / Seller `Account` rows. Frontend is wired against alova Methods at the URLs below — `src/services/api/sellers.ts` is the canonical shape. Server should publish a public `Seller` resource (the storefront identity) without leaking the underlying account / KYC structure.
+Consequences:
 
-| Endpoint                                                | Purpose                           | Notes                                                                                                  |
-| ------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `GET /sellers?category=&location=&search=&sort=`        | Browse / search sellers           | Paginated. Returns the `Seller` shape (see `src/types/domain.ts`)                                      |
-| `GET /sellers/:id`                                      | Public storefront                 | Include rating, reviewCount, fulfilledCount, avgFulfilmentDays, online, reliabilityScore, verifiedTier |
-| `GET /sellers/by-handle/:handle`                        | Storefront by handle              | Same shape as `:id`; supports vanity URLs (e.g. `/sellers/by-handle/aisha-fabrics`)                    |
-| `GET /sellers/:id/reviews`                              | Reviews + histogram               | Returns `{ items: Review[], summary: { avg, count, histogram: { 1..5 → n } } }`                        |
-| `GET /me/seller/products?kind=&status=`                 | Own product list                  | `kind: 'ready-made' \| 'fabric' \| 'accessory'`; status: `'live' \| 'draft' \| 'delisted'`             |
-| `GET /me/seller/products/:id`                           | Own product detail                | Returns `MarketProduct` w/ `imageIds[]`, `targetGender`, audience tags                                 |
-| `POST /me/seller/products`                              | Create product (KYC Tier 1 gated) | Body: `{ kind, title, price, imageIds[], targetGender, sizes?, description, showSocialProof? }`        |
-| `PATCH /me/seller/products/:id`                         | Update product                    | Same body fields, all optional. `showSocialProof` is a togglable boolean.                              |
-| `DELETE /me/seller/products/:id` _or_ `POST .../delist` | Take product off-store            | Soft delete preferred — orders may still reference it                                                  |
+1. **§21–§24 (seller storefront/fulfilment/payouts/tier) are DELIVERED** and
+   have been pruned again. They were restored on 2026-08-21 because
+   `seller-orders.ts` and `seller-payouts.ts` said "Backend status: endpoints
+   not landed" — those comments were STALE and have now been corrected in
+   the code. The 2026-07-09 reconciliation note was right.
+2. **Tailor listing archive/unarchive do NOT exist**, contrary to that same
+   reconciliation note. See the new §8.ab.
 
-**Server-side gates:**
-
-- `POST /me/seller/products` must reject if the seller's KYC tier < T1 (`tier 0` accounts cannot list).
-- Storefront listing requires `verifiedTier >= 1` to appear in public browse.
-
-**`showSocialProof` field (new — 2026-06-23):**
-
-- Boolean column on the product table, defaults to `true` server-side when omitted on create.
-- When `false`, the public product listing endpoints (`GET /products`, `GET /sellers/:id` storefront, `GET /products/:id`, search results) should **still** return `soldCount` and `rating` (the seller may flip it back on), but the frontend hides the row. The frontend treats `undefined` as visible — return the explicit boolean so the toggle round-trips on edit.
-- The toggle is one switch tied to **both** soldCount + rating display. There is no separate sold-only or rating-only flag — keep it as a single column.
-- **Display rule (frontend):** rating is the anchor — a product with `soldCount > 0` but no `rating` does **not** show the row. The row only renders when `rating` is present AND `showSocialProof !== false`. Sold count inside the row is still optional (hidden when zero/null).
-
----
-
-### 22. Seller order fulfilment
-
-Reuses the existing `MarketplaceOrder` + `MarketplaceOrderLine` shape (no separate "SellerOrder" entity) — fulfilment is the seller-side view of the same orders the Client placed.
-
-| Endpoint                             | Purpose                        | Notes                                                                                                                                |
-| ------------------------------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /me/seller/orders?status=`      | Seller's order queue           | Filter by `'open' \| 'shipped' \| 'delivered' \| 'cancelled'`. Returns `MarketplaceOrder[]` scoped to lines fulfilled by this seller |
-| `GET /me/seller/orders/:id`          | Order detail (fulfilment view) | Includes `lines[]`, shipping address, paid amount, current stage                                                                     |
-| `PATCH /me/seller/orders/:id/status` | Advance stage                  | Body: `{ status: 'shipped' \| 'delivered', trackingNumber?: string }`. `shipped` requires `trackingNumber`                           |
-
-**Notes:**
-
-- Status transitions: `open → shipped → delivered`. Reverse not allowed; cancellation goes through dispute (see existing dispute flow, item #x in the disputes plan).
-- When status transitions to `delivered`, queue a payable-balance entry for the seller (see #23).
-- A single `MarketplaceOrder` may span multiple sellers (cart with mixed-store lines). `/me/seller/orders` returns only orders containing at least one line owned by this seller; the seller advances **their** lines independently.
-
----
-
-### 23. Seller payouts (separate from tailor payouts)
-
-Mirrors the tailor payout mechanic but earnings come from completed marketplace orders, not job milestones.
-
-| Endpoint                  | Purpose             | Notes                                                                                                                     |
-| ------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `GET /me/seller/balance`  | Available + pending | Returns `{ available: number, pending: number, currency: 'NGN', lastPayoutAt?: string }`                                  |
-| `GET /me/seller/payouts`  | Withdrawal history  | Paginated `SellerWithdrawal[]`: `{ id, amount, fee, status, requestedAt, settledAt?, reference? }`                        |
-| `POST /me/seller/payouts` | Request withdrawal  | Body: `{ amount: number }`. Reject if `amount > available`, if KYC tier < T2, or if amount below floor (currently ₦5,000) |
-
-**KYC gate:** Tier 2 required to request a payout (matches existing tailor payout gate — see item #18).
-
-**Disbursement:** Same provider story as tailor payouts (item #19) — Paystack Transfers / NIBSS NIP / Flutterwave Transfers.
-
-**Fees:** Backend owns canonical fee schedule. Frontend currently shows the same 1.5% > ₦50,000 placeholder as tailor payouts.
-
----
-
-### 24. Seller tier projection
-
-Seller has its own gem ladder (stall / vendor / merchant / premier — see `SellerTierKey` in `src/types/domain.ts` and `TIER_DEFS` in `src/data/gamification-mock.ts`). Server should compute tier from the same gamification config endpoint (`/me/gamification/config` + role) — no new endpoint needed, but ensure the seller ladder entries are seeded server-side once gamification leaves mock.
-
----
+⚠ A 401 proves the route is REGISTERED, not that it behaves correctly. These
+rows retire "does it exist"; they say nothing about whether the response
+shape matches what the frontend expects.
 
 ## ⚠ Open — Priority (scoping correctness)
 
@@ -199,6 +150,162 @@ or ignore it; please confirm each row):
 | Gamification (coins/streak/quests) | PROFILE by default | confirm keying — flag if product wants one shared balance |
 
 ## 🟡 Open — Important
+
+### 8.ae Does editing a rejected curator submission resubmit it? (new — 2026-08-22)
+
+The curator loop is: submit -> moderator reviews -> fix -> resubmit. The
+frontend gated edit/withdraw on `status === 'pending'`, so a REJECTED
+submission displayed the moderator's feedback and offered no way to act on
+it — the only recourse was building a fresh submission and re-uploading
+every image. Fixed 2026-08-22: rejected submissions now offer "Edit and
+resubmit" and "Remove from library".
+
+**Confirm the server semantics**, because the frontend cannot:
+
+1. Does `PATCH /me/curator/submissions/:id` ACCEPT a submission whose status
+   is `rejected`, or does it 409/403? If it rejects the edit, the button we
+   just added is a dead end again and we will hide it instead.
+2. If it accepts, does the status return to `pending` and re-enter the
+   moderation queue? If it does NOT, a curator will fix the feedback, save,
+   and sit looking at a submission still marked rejected with no idea
+   whether anyone will look at it again.
+3. Should `rejectionReason` be cleared on resubmission, or kept as history?
+
+Frontend position meanwhile: the success toast says "Submission updated"
+rather than "Resubmitted for review", because we cannot yet promise the
+second. Tighten the copy once (2) is confirmed.
+
+### 8.ad Seller storefront is unreachable from a product (new — 2026-08-22)
+
+The seller endpoints are live and good — `/sellers`, `/sellers/:id`,
+`/sellers/:id/reviews`, `/sellers/handle/:handle` all 200 with real data.
+A public storefront now exists at `/sellers/:id` (built 2026-08-22).
+
+Two gaps stop it being useful:
+
+1. **`MarketProduct` carries no `sellerId`.** The payload has `sellerName`
+   and `sellerLocation` — strings. So a buyer looking at a product cannot be
+   linked to the seller who stocks it, which is the single most valuable
+   route into a storefront. **Add `sellerId` (and `sellerUsername` if you
+   want pretty `/sellers/@handle` links) to the marketplace listing
+   resource.** The page is built and waiting.
+
+2. **`/marketplace` ignores a seller filter.** `?sellerId=` and
+   `?providerId=` both return the unfiltered set (109 of 109, verified
+   2026-08-22), and `MarketFilters` has no such field. So a storefront
+   cannot show the seller's own range. **Add `sellerId` to the marketplace
+   list filters.** The storefront currently says plainly that browsing one
+   seller's range isn't available and points at the marketplace — it does
+   NOT render an empty grid, which would read as "this seller stocks
+   nothing".
+
+Also worth deciding: the seller payload returns `following: false`, but the
+follow graph only covers tailors and clients (`/tailors/:id/follow`,
+`/clients/:id/follow`). Either add `/sellers/:id/follow` or drop the field —
+right now it promises a capability that has no endpoint.
+
+### 8.ab Tailor listing archive / unarchive do not exist (new — 2026-08-22)
+
+The 2026-07-09 reconciliation lists `archived` +
+`POST /{designs,catalogs}/:id/{archive,unarchive}` as shipped. Probed
+2026-08-22: **404 on every variant** — `/designs/:id/archive`,
+`/me/designs/...`, `/tailor/designs/...`, `/me/tailor/designs/...`, and the
+`unarchive` counterpart. `DELETE /designs/:id` could not be probed safely
+(no destructive calls against production), so its status is unknown.
+
+This matters because the tailor UI used to fake it: archive/delete wrote to
+localStorage and toasted "Design deleted" while the listing stayed live in
+the marketplace and returned on any other device.
+
+Fixed frontend-side 2026-08-22 (`useListingLifecycle`): the real endpoint is
+called first, and when it 404s the listing is hidden locally with a WARNING
+toast saying it is hidden on this device only and still visible to clients.
+Honest, but a curated shop window that only exists on one phone is not the
+feature a tailor wants.
+
+**Needed:** `POST /designs/:id/archive` + `/unarchive`, the same for
+catalogs, an `archived` flag on the resources, and confirmation of whether
+`DELETE` is supported. The frontend is already wired and will pick them up
+with no further change.
+
+### 8.ac `GET /designs/:id` 500s on a malformed id (new — 2026-08-22)
+
+Probing with a non-UUID id (`/designs/probe`) returns **500**, not 404. Any
+bad or stale design link therefore reads to the user as "Server error,
+please try again later" instead of "not found" — and the frontend cannot
+tell a genuinely broken server from a bad id, because `isServerGap()`
+treats both as a server gap. Should be a 404. Worth checking the other
+`show` routes for the same pattern.
+
+### 8.aa Tailors cannot see client measurements — the core premise is unbuilt (new — 2026-08-22) 🔴 BLOCKER
+
+The product's promise to clients, verbatim from onboarding:
+
+> "Only **your booked tailor** sees your measurements."
+
+No such path exists. Not partially — at all:
+
+- `TailorInboxItem` carries `measurementProfileLabel` (a name) and
+  `measurementCompletion` (a PERCENTAGE). Never a value.
+- `Order` has no measurement field of any kind.
+- `measurementsApi` is entirely self-scoped (`GET /measurements`) and is
+  called only by the client's own `stores/measurements.ts`. A tailor hitting
+  it would get their OWN measurements.
+- `TailorJobDetailPage` — the screen a tailor actually sews from — does not
+  mention measurements once.
+
+So a tailor accepts a bespoke commission and has no way to learn the body
+they are sewing for. "Measure once, sew anywhere" is the pitch; today the
+measurements reach nobody but the client.
+
+#### What is needed
+
+A provider-scoped read, authorised by the working relationship rather than
+by ownership:
+
+```
+GET /orders/:order/measurements          # the tailor on THIS order
+GET /tailor/inbox/:request/measurements  # optional, see Q1 below
+->  { profileLabel, unit: 'cm'|'in', completion,
+      zones: [{ category, values: { [zone]: number } }],
+      capturedAt, estimatedZones?: MeasurementZone[] }
+```
+
+Authorisation must be the relationship, not the role: the tailor assigned to
+that order, and nobody else. A tailor must never be able to enumerate a
+client's profiles, only read the one attached to work they hold.
+
+Reuse the existing 26-zone grouped shape from `PATCH /measurements/:id/zones`
+so the frontend can render it with the components that already exist.
+
+Flag which zones came from the photo-estimate flow rather than a tape
+(`estimatedZones`) — a tailor cutting expensive cloth should know which
+numbers were estimated. Related: §8.n.
+
+#### ⚠ BLOCKED — four product decisions the user owns
+
+These change the contract, so nothing is built until they are answered:
+
+1. **When is the profile released?** On ACCEPT (safest for the client), or at
+   REQUEST time so the tailor can judge feasibility before committing? The
+   second needs a second endpoint and a much narrower authorisation window.
+2. **How much?** The full 26-zone set, or only zones relevant to the garment?
+   Garment-scoped needs a garment→zone mapping that does not exist yet.
+3. **What happens on an incomplete profile?** Today the tailor sees only a
+   percentage. Should a partial profile be released, blocked, or released
+   with the gaps marked?
+4. **Does the client get visibility or revocation?** "Only your booked tailor
+   sees your measurements" implies a bounded audience. Should the client see
+   who currently holds their measurements, and be able to revoke on
+   completion or cancellation?
+
+#### Frontend position meanwhile (shipped 2026-08-22)
+
+The tailor UI now says plainly that measurement VALUES are not available in
+the app yet, on both the request and the job screens, instead of showing a
+ruler icon and a "Complete" chip that imply the numbers are in hand. No
+fabricated values, no placeholder zones. The moment the endpoint exists the
+notices are replaced by the real read.
 
 ### 8.x Awarded sew post should name its order (new — 2026-08-21)
 
@@ -505,6 +612,33 @@ it can't render the resolved style chip the client saw when composing.
 Add `designReference: DesignReference` to the inbox item (and the
 request detail payload); the frontend already has the resolve+preview
 machinery to render it.
+
+**Widened 2026-08-22 — this is not just a missing chip. Auditing the
+direct-request seam found the whole channel loses what it collects:**
+
+1. **Reference photos were never collected at all.** The client picks
+   "Upload reference photos", the review screen said "(to be uploaded
+   next)" — and there was no next step. `buildDesignReference()` returned
+   `{ kind: 'upload' }` with no photos. FIXED frontend-side: the flow now
+   uploads them and sends `designReference.photos` (media ids). **The
+   backend must persist them on the request and expose them on the inbox
+   item**, or a client's reference pictures still die at the boundary.
+2. **The catalog path still has no design.** Choosing a catalog without a
+   preselected design submits `{ kind: 'catalog' }` with no `designId`, and
+   the copy used to say "will choose during chat" — but pre-acceptance chat
+   is explicitly not supported anywhere in the product. Copy corrected to
+   say they'll agree it directly. If this path is meant to be usable, it
+   needs either a catalog picker in the flow or a real pre-acceptance
+   channel — a product decision, not a bug fix.
+3. **The tailor's reply reaches nobody.** `PATCH /tailor/inbox/:id/reply`
+   stores `replyMessage` and the tailor UI used to toast "Questions sent to
+   the client". `SewRequest` has NO reply field and the client has no
+   surface for it, so the message is recorded and shown back to the tailor
+   only. Copy corrected to "Questions saved to this request".
+   **Needed:** surface the tailor's reply on the client's `SewRequest`
+   (e.g. `providerReply` + `providerRepliedAt`) so the Direct tab can show
+   it, and notify the client. Without this, the one pre-acceptance
+   communication channel in the product is one-way into a void.
 
 ### 8.r Order timeline events — materials & dispatch (new — 2026-07-09)
 
@@ -884,4 +1018,4 @@ on the frontend:
 - Each item should have: symptom (what we saw), why (root cause when known), and a concrete fix suggestion.
 - **Backend dev** deletes the item (or replies inline) once it ships — don't grow a ✅ Done list here again, git history is the record.
 - Keep entries terse but specific enough that a backend engineer who hasn't read the conversation can act on them.
-- New items get the next free §8.<letter>. Taken: n(photo-estimate), o, p, q, r, s, t, u, v, w, x, y, z. Next: §8.aa.
+- New items get the next free §8.<letter>. Taken: n(photo-estimate), o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ac, ad, ae. Next: §8.af.
