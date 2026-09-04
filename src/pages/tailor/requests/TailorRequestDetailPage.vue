@@ -84,7 +84,11 @@ onReplySuccess(({ data }) => {
   showReply.value = false;
   replyMessage.value = '';
   trackResponse(id);
-  ui.toast('Questions sent to the client', 'success');
+  // NOT "sent to the client": `SewRequest` has no reply field and the client
+  // has no surface for it, so this is recorded against the request and shown
+  // back to the tailor only. Delivering it is BACKEND_TODO §8.u. Say what is
+  // actually true so the tailor knows to reach them another way.
+  ui.toast('Questions saved to this request', 'success');
 });
 onReplyError(({ error }) =>
   toastUserError(ui, error, 'Could not send your reply.', 'tailor-request:reply'),
@@ -240,6 +244,16 @@ const FABRIC_DETAIL: Record<TailorInboxItem['fabricHandling'], string> = {
             {{ item.measurementCompletion >= 100 ? 'Complete' : `${item.measurementCompletion}%` }}
           </span>
         </div>
+
+        <!-- The chip above says how COMPLETE the client's profile is, which
+             reads as "you have these". You don't: there is no endpoint that
+             releases the values to a tailor yet (BACKEND_TODO §8.aa). Say so
+             rather than letting a ruler icon imply otherwise. -->
+        <p class="tui-cap text-tui-mute mt-2 leading-relaxed">
+          Measurement values aren't available in the app yet — this shows only how
+          complete the client's profile is. Agree the numbers with them directly
+          before you cut.
+        </p>
       </div>
     </section>
 

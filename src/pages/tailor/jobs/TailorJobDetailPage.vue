@@ -15,7 +15,7 @@ import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
 import { designImageFor } from '@/utils/images';
-import type { MilestoneStage, Order, Shipment } from '@/types/domain';
+import type { ExtensionRequest, MilestoneStage, Order, Shipment } from '@/types/domain';
 import { isServerGap, toastUserError } from '@/utils/user-error';
 import { shipmentsApi } from '@/services/api/shipments';
 import { STATUS_COPY } from '@/utils/shipments';
@@ -180,6 +180,26 @@ const showExtension = ref(false);
 const pendingExtension = computed(
   () => order.value?.extensions?.find((e) => e.status === 'pending') ?? null,
 );
+
+/**
+ * The most recent DECIDED extension. Without this the tailor never learns
+ * the outcome of their own request — the pending prompt simply returns and
+ * the client's note is discarded on the way through.
+ */
+const lastDecidedExtension = computed<ExtensionRequest | null>(() => {
+  const all = order.value?.extensions ?? [];
+  const decided = all.filter((e) => e.status === 'approved' || e.status === 'denied');
+  if (!decided.length) return null;
+  // Newest by response time, falling back to request order.
+  return [...decided].sort((a, b) =>
+    (b.respondedAt ?? b.requestedAt).localeCompare(a.respondedAt ?? a.requestedAt),
+  )[0]!;
+});
+
+function shortDate(iso?: string | null): string {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' });
+}
 const canRequestExtension = computed(() => {
   if (!order.value || !deadline.value) return false;
   if (pendingExtension.value) return false;
@@ -317,6 +337,29 @@ const daysLeftText = computed(() => {
       </div>
     </section>
 
+    <!-- ═══ Measurements ═══
+         This screen is what a tailor sews from and it said NOTHING about
+         measurements, while the client was promised "only your booked tailor
+         sees your measurements". There is no endpoint releasing the values to
+         a provider yet (BACKEND_TODO §8.aa), so state that plainly instead of
+         leaving them hunting for a screen that doesn't exist. -->
+    <section class="px-5 mt-6">
+      <div class="tui-card flex items-start gap-3">
+        <span
+          class="w-10 h-10 rounded-xl bg-tui-warn/10 grid place-items-center text-tui-warn shrink-0"
+        >
+          <TIcon name="ruler" :size="20" />
+        </span>
+        <div class="min-w-0">
+          <div class="text-sm leading-5 font-semibold text-tui-ink">Measurements</div>
+          <p class="tui-cap text-tui-mute mt-1 leading-relaxed">
+            Not available in the app yet. Confirm the client's measurements with them
+            directly before cutting — don't assume a saved profile has reached you.
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- ═══ Action station, next move, deadline state, extension ═══ -->
     <section class="px-5 mt-6">
       <div class="tui-card !p-0 overflow-hidden">
@@ -426,8 +469,55 @@ const daysLeftText = computed(() => {
             <span class="tui-cap block">Awaiting the client’s response.</span>
           </div>
         </div>
+        <!-- The client's decision on the last request. Shown ABOVE the
+             "request another" prompt so the tailor reads the outcome before
+             being invited to ask again. -->
+        <div
+          v-else-if="lastDecidedExtension"
+          class="px-4 py-3 border-t border-tui-line flex items-start gap-3"
+        >
+          <span
+            :class="[
+              'w-8 h-8 rounded-full grid place-items-center shrink-0',
+              lastDecidedExtension.status === 'approved'
+                ? 'bg-tui-ok/10 text-tui-ok'
+                : 'bg-tui-err/10 text-tui-err',
+            ]"
+          >
+            <TIcon :name="lastDecidedExtension.status === 'approved' ? 'check' : 'x'" :size="16" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <span class="text-sm leading-5 font-semibold text-tui-ink">
+              {{
+                lastDecidedExtension.status === 'approved'
+                  ? 'Extension approved'
+                  : 'Extension declined'
+              }}
+              <span v-if="lastDecidedExtension.respondedAt" class="text-tui-mute font-normal">
+                · {{ shortDate(lastDecidedExtension.respondedAt) }}
+              </span>
+            </span>
+            <span v-if="lastDecidedExtension.status === 'approved'" class="tui-cap block mt-0.5">
+              New delivery date {{ shortDate(lastDecidedExtension.toPromisedDate) }}<template
+                v-if="lastDecidedExtension.newHardStopDate"
+              >
+                · hard stop moved to {{ shortDate(lastDecidedExtension.newHardStopDate) }}</template
+              >
+            </span>
+            <span v-else class="tui-cap block mt-0.5">
+              The original deadline still stands.
+            </span>
+            <p
+              v-if="lastDecidedExtension.sewerNote"
+              class="tui-cap block mt-1.5 text-tui-body leading-relaxed"
+            >
+              &ldquo;{{ lastDecidedExtension.sewerNote }}&rdquo;
+            </p>
+          </div>
+        </div>
+
         <button
-          v-else-if="canRequestExtension"
+          v-if="!pendingExtension && canRequestExtension"
           type="button"
           class="w-full px-4 py-3 border-t border-tui-line flex items-center gap-3 text-left hover:bg-tui-panel transition-colors"
           @click="showExtension = true"

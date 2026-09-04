@@ -15,6 +15,9 @@ import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbo
 import { ordersApi } from '@/services/api/orders';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { tailorPayoutsApi } from '@/services/api/tailor-payouts';
+import { designsApi } from '@/services/api/designs';
+import { catalogsApi } from '@/services/api/catalogs';
+import TailorSetupChecklist from '@/components/tailor/TailorSetupChecklist.vue';
 import { useAuthStore } from '@/stores/auth';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { designImageFor } from '@/utils/images';
@@ -24,7 +27,7 @@ import {
   DEMO_TAILOR_JOBS,
   DEMO_TAILOR_REQUESTS,
 } from '@/utils/demo-account';
-import type { Order, SewPost } from '@/types/domain';
+import type { Order, SewPost, Tailor } from '@/types/domain';
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -45,6 +48,22 @@ const { data: posts, loading: loadingPosts } = useRequest(() => sewPostsApi.prev
   initialData: [] as SewPost[],
 });
 const { data: balance } = useRequest(() => tailorPayoutsApi.balance(), { immediate: true });
+
+// Setup-checklist inputs. Counts only — perPage 1 keeps these cheap; we just
+// need to know whether the tailor has published anything at all.
+const { data: myDesigns } = useRequest(
+  () => designsApi.list({ providerId: auth.authUser?.id, perPage: 1 }),
+  { immediate: true },
+);
+const { data: myCatalogs } = useRequest(
+  () => catalogsApi.list({ providerId: auth.authUser?.id, perPage: 1 }),
+  { immediate: true },
+);
+const listingCount = computed(
+  () => (myDesigns.value?.meta?.total ?? 0) + (myCatalogs.value?.meta?.total ?? 0),
+);
+const hasPayoutAccount = computed(() => Boolean(balance.value?.payoutAccount?.recipientSet));
+const tailorProfile = computed(() => (auth.isTailor ? (auth.user as Tailor | null) : null));
 
 // DEMO-ONLY: seed figures + lists for the screenshot account.
 const isDemo = computed(() => isDemoEmail(auth.authUser?.email));
@@ -178,6 +197,15 @@ const QUICK_ACTIONS: { label: string; to: string; icon: TIconName }[] = [
       <span class="tui-cap text-center">{{ a.label }}</span>
     </RouterLink>
   </div>
+
+  <!-- Setup checklist. Sits above the feeds because an unfinished shop is
+       the most useful thing a new tailor can act on; it removes itself once
+       every step is done. -->
+  <TailorSetupChecklist
+    :tailor="tailorProfile"
+    :has-payout-account="hasPayoutAccount"
+    :listing-count="listingCount"
+  />
 
   <!-- ═══ New requests ═══ -->
   <section v-if="loadingInbox || newRequests.length">
