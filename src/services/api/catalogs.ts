@@ -36,6 +36,23 @@ export const catalogsApi = {
       transform: (res) => res.data,
     }),
 
+  /** Archive / unarchive / delete a catalog (owner only). See designsApi
+   *  for why these are new and how callers must degrade. */
+  archive: (id: string) =>
+    alova.Post<Catalog, ApiResponse<Catalog>>(`/catalogs/${id}/archive`, undefined, {
+      name: 'catalogs:mutate',
+      transform: (res) => res.data,
+    }),
+
+  unarchive: (id: string) =>
+    alova.Post<Catalog, ApiResponse<Catalog>>(`/catalogs/${id}/unarchive`, undefined, {
+      name: 'catalogs:mutate',
+      transform: (res) => res.data,
+    }),
+
+  remove: (id: string) =>
+    alova.Delete<unknown>(`/catalogs/${id}`, undefined, { name: 'catalogs:mutate' }),
+
   // GET /catalogs/:catalog, `show`. CatalogResource returns the Catalog only
   // (it exposes `providerId` but does NOT embed the full `tailor`), so we
   // reshape the unwrapped Catalog into the existing `{ catalog, tailor }`

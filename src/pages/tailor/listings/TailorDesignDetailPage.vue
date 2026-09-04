@@ -16,7 +16,7 @@ import TailorSheet from '@/components/tailor/TailorSheet.vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
-import { useUiStore } from '@/stores/ui';
+import { useListingLifecycle } from '@/composables/useListingLifecycle';
 import { useTailorListingsLocal } from '@/stores/tailor-listings-local';
 import { isDemoEmail, DEMO_TAILOR_DESIGNS } from '@/utils/demo-account';
 import { designImage } from '@/utils/images';
@@ -25,7 +25,6 @@ import { formatCount, formatNaira } from '@/utils/format';
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
-const ui = useUiStore();
 const local = useTailorListingsLocal();
 
 const id = computed(() => String(route.params.id ?? ''));
@@ -81,19 +80,22 @@ const showDeleteConfirm = ref(false);
 function editDesign() {
   void router.push(`/tailor/listings/designs/${id.value}/edit`);
 }
+// Lifecycle now hits the real endpoints and degrades honestly when they
+// aren't there (see useListingLifecycle) — this used to toast "Design
+// deleted" while only writing to localStorage.
+const lifecycle = useListingLifecycle();
+
 function archiveDesign() {
-  local.archive('design', id.value);
-  ui.toast('Design archived', 'success');
+  void lifecycle.archive('design', id.value);
 }
 function unarchiveDesign() {
-  local.unarchive('design', id.value);
-  ui.toast('Design restored', 'success');
+  void lifecycle.unarchive('design', id.value);
 }
-function confirmDelete() {
-  local.remove('design', id.value);
+async function confirmDelete() {
+  const done = await lifecycle.remove('design', id.value);
   showDeleteConfirm.value = false;
-  ui.toast('Design deleted', 'success');
-  router.back();
+  // Only leave the page if the delete actually took effect.
+  if (done) router.back();
 }
 </script>
 

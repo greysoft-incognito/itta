@@ -5,11 +5,14 @@ export type ListingKind = 'catalog' | 'design';
 
 const keyOf = (kind: ListingKind, id: string) => `${kind}:${id}`;
 
-// Archive/delete for the tailor's own listings are FRONTEND-ONLY for now:
-// the backend has no archive or delete endpoints for catalogs/designs
-// (BACKEND_TODO: listing archive + delete). State persists locally so a
-// curated shop window survives reloads; when real endpoints land these sets
-// become an optimistic cache instead of the source of truth.
+// Optimistic cache for archive/delete on the tailor's own listings.
+//
+// This used to BE the source of truth: the UI wrote here and toasted
+// "deleted" while the listing stayed live in the marketplace and reappeared
+// on any other device. Since 2026-08-22 `useListingLifecycle` calls the real
+// endpoints first and only mirrors here, so these sets exist to keep the
+// list responsive between fetches — and, when the server routes are absent,
+// to keep a locally curated shop window while SAYING that is all it is.
 export const useTailorListingsLocal = defineStore(
   'tailor-listings-local',
   () => {

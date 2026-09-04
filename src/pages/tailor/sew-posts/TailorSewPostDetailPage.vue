@@ -11,6 +11,7 @@ import { bidsApi } from '@/services/api/bids';
 import { tailorsApi } from '@/services/api/tailors';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { toastUserError } from '@/utils/user-error';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { tailorEligibility } from '@/utils/discovery';
 import { isTierMet } from '@/services/api/kyc';
@@ -136,26 +137,57 @@ function openBidSheet() {
   showBidSheet.value = true;
 }
 
+/**
+ * A bid is only submittable with a POSITIVE amount and duration. `!bidAmount`
+ * alone isn't enough: "0" is a non-empty string, so it left the button
+ * enabled and then hit a silent `return` inside placeBid.
+ */
+const bidAmountValue = computed(() => Number(bidAmount.value));
+const bidDaysValue = computed(() => Number(bidDays.value));
+const canSubmitBid = computed(
+  () =>
+    bidAmountValue.value > 0 &&
+    bidDaysValue.value > 0 &&
+    bidMessage.value.trim().length > 0 &&
+    !submitting.value,
+);
+
 async function placeBid() {
   if (!post.value || !me.value || submitting.value) return;
-  const amount = Number(bidAmount.value);
-  const days = Number(bidDays.value);
-  if (!(amount > 0) || !(days > 0) || !bidMessage.value.trim()) return;
-  const bid = await doPlaceBid({
-    postId: post.value.id,
-    providerId: me.value.id,
-    providerName: me.value.name,
-    providerRating: me.value.rating,
-    providerProSubscriber: me.value.proSubscriber,
-    providerAvatarSwatch: 'linear-gradient(135deg,#D4C4A8,#E8DCC8,#FAF0D8)',
-    amount,
-    estimatedDays: days,
-    message: bidMessage.value.trim(),
-  });
-  await reloadBids();
-  showBidSheet.value = false;
-  track('bid-placed', { forRole: 'tailor', key: `bid-${bid.id}` });
-  ui.toast('Bid placed, the Client will be notified', 'success');
+  const amount = bidAmountValue.value;
+  const days = bidDaysValue.value;
+  // Reachable if the guard above is ever loosened; say why rather than
+  // returning into silence.
+  if (!(amount > 0) || !(days > 0) || !bidMessage.value.trim()) {
+    ui.toast('Enter an amount, a delivery time and a message first.', 'error');
+    return;
+  }
+  try {
+    const bid = await doPlaceBid({
+      postId: post.value.id,
+      providerId: me.value.id,
+      providerName: me.value.name,
+      providerRating: me.value.rating,
+      providerProSubscriber: me.value.proSubscriber,
+      providerAvatarSwatch: 'linear-gradient(135deg,#D4C4A8,#E8DCC8,#FAF0D8)',
+      amount,
+      estimatedDays: days,
+      message: bidMessage.value.trim(),
+    });
+    await reloadBids();
+    showBidSheet.value = false;
+    track('bid-placed', { forRole: 'tailor', key: `bid-${bid.id}` });
+    ui.toast('Bid placed, the Client will be notified', 'success');
+  } catch (err) {
+    // Without this the whole success path was skipped and the rejection
+    // escaped to the console-only global handler: the sheet just sat there.
+    // The likeliest real failure is a 409 because the post closed or was
+    // awarded while they were typing — a business message the standard
+    // passes through — so the sheet STAYS OPEN with their input intact and
+    // the bid list refreshes so it stops showing a post they can still bid on.
+    toastUserError(ui, err, 'Could not place your bid. Please try again.', 'tailor:bid');
+    await reloadBids().catch(() => {});
+  }
 }
 
 void auth; // intentional, keeps store loaded for future user-context use
@@ -434,7 +466,7 @@ void auth; // intentional, keeps store loaded for future user-context use
       <button
         type="button"
         class="tui-btn tui-btn-primary tui-btn-lg w-full mt-6"
-        :disabled="!bidAmount || !bidDays || !bidMessage.trim() || submitting"
+        :disabled="!canSubmitBid"
         @click="placeBid"
       >
         <span v-if="submitting" class="tui-spin" />

@@ -59,6 +59,31 @@ export const designsApi = {
       transform: (res) => res.data,
     }),
 
+  /**
+   * Archive / unarchive / delete a listing (owner only).
+   *
+   * These existed on the backend since 2026-07-09 but were never wired: the
+   * tailor UI mutated a localStorage store instead, so a "deleted" design
+   * vanished on that device while staying live in the marketplace, and came
+   * back on another one. Callers must degrade via `isServerGap` — if the
+   * routes turn out not to be there, fall back to hiding locally and SAY SO
+   * rather than claiming the listing was deleted.
+   */
+  archive: (id: string) =>
+    alova.Post<Design, ApiResponse<Design>>(`/designs/${id}/archive`, undefined, {
+      name: 'designs:mutate',
+      transform: (res) => res.data,
+    }),
+
+  unarchive: (id: string) =>
+    alova.Post<Design, ApiResponse<Design>>(`/designs/${id}/unarchive`, undefined, {
+      name: 'designs:mutate',
+      transform: (res) => res.data,
+    }),
+
+  remove: (id: string) =>
+    alova.Delete<unknown>(`/designs/${id}`, undefined, { name: 'designs:mutate' }),
+
   // GET /designs/trending, trending discovery rail, ranked by engagement.
   // Flat (non-paginated) collection.
   trending: () =>

@@ -16,7 +16,7 @@ import TailorSheet from '@/components/tailor/TailorSheet.vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { useAuthStore } from '@/stores/auth';
-import { useUiStore } from '@/stores/ui';
+import { useListingLifecycle } from '@/composables/useListingLifecycle';
 import { useTailorListingsLocal } from '@/stores/tailor-listings-local';
 import { isDemoEmail, DEMO_TAILOR_CATALOGS } from '@/utils/demo-account';
 import { designImage } from '@/utils/images';
@@ -25,7 +25,6 @@ import { formatCount } from '@/utils/format';
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
-const ui = useUiStore();
 const local = useTailorListingsLocal();
 
 const id = computed(() => String(route.params.id ?? ''));
@@ -91,19 +90,18 @@ const showDeleteConfirm = ref(false);
 function editCatalog() {
   void router.push(`/tailor/listings/catalogs/${id.value}/edit`);
 }
+const lifecycle = useListingLifecycle();
+
 function archiveCatalog() {
-  local.archive('catalog', id.value);
-  ui.toast('Catalog archived', 'success');
+  void lifecycle.archive('catalog', id.value);
 }
 function unarchiveCatalog() {
-  local.unarchive('catalog', id.value);
-  ui.toast('Catalog restored', 'success');
+  void lifecycle.unarchive('catalog', id.value);
 }
-function confirmDelete() {
-  local.remove('catalog', id.value);
+async function confirmDelete() {
+  const done = await lifecycle.remove('catalog', id.value);
   showDeleteConfirm.value = false;
-  ui.toast('Catalog deleted', 'success');
-  router.back();
+  if (done) router.back();
 }
 </script>
 

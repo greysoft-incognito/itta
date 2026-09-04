@@ -12,14 +12,13 @@ import TailorDesignTile from '@/components/tailor/TailorDesignTile.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
-import { useUiStore } from '@/stores/ui';
+import { useListingLifecycle } from '@/composables/useListingLifecycle';
 import { useTailorListingsLocal, type ListingKind } from '@/stores/tailor-listings-local';
 import { isDemoEmail, DEMO_TAILOR_CATALOGS, DEMO_TAILOR_DESIGNS } from '@/utils/demo-account';
 import type { Catalog, Design } from '@/types/domain';
 
 const router = useRouter();
 const auth = useAuthStore();
-const ui = useUiStore();
 const local = useTailorListingsLocal();
 const tab = ref<'catalogs' | 'designs'>('catalogs');
 const showCreate = ref(false);
@@ -97,22 +96,21 @@ function editItem(kind: ListingKind, id: string) {
       : `/tailor/listings/designs/${id}/edit`,
   );
 }
+const lifecycle = useListingLifecycle();
+
 function archiveItem(kind: ListingKind, id: string) {
-  local.archive(kind, id);
-  ui.toast(kind === 'catalog' ? 'Catalog archived' : 'Design archived', 'success');
+  void lifecycle.archive(kind, id);
 }
 function unarchiveItem(kind: ListingKind, id: string) {
-  local.unarchive(kind, id);
-  ui.toast(kind === 'catalog' ? 'Catalog restored' : 'Design restored', 'success');
+  void lifecycle.unarchive(kind, id);
 }
 
 const pendingDelete = ref<{ kind: ListingKind; id: string; name: string } | null>(null);
-function confirmDelete() {
+async function confirmDelete() {
   const p = pendingDelete.value;
   if (!p) return;
-  local.remove(p.kind, p.id);
+  await lifecycle.remove(p.kind, p.id);
   pendingDelete.value = null;
-  ui.toast(p.kind === 'catalog' ? 'Catalog deleted' : 'Design deleted', 'success');
 }
 
 const TABS = [
