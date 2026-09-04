@@ -25,6 +25,8 @@ interface Props {
   /** `danger` paints the confirm button error-red; `default` paints it accent-indigo. */
   variant?: 'danger' | 'default';
   loading?: boolean;
+  /** Block confirmation until slot content is valid (e.g. a required reason). */
+  confirmDisabled?: boolean;
 }
 const props = withDefaults(defineProps<Props>(), {
   body: undefined,
@@ -32,6 +34,7 @@ const props = withDefaults(defineProps<Props>(), {
   cancelLabel: 'Cancel',
   variant: 'default',
   loading: false,
+  confirmDisabled: false,
 });
 
 const emit = defineEmits<{
@@ -59,6 +62,11 @@ function onConfirm() {
   >
     <p v-if="body" class="text-sm text-cui-body leading-relaxed">{{ body }}</p>
 
+    <!-- Optional extra input. Some confirmations need to CAPTURE something
+         (a suspension reason, say) rather than just ask yes/no, and the
+         alternative was every caller hand-rolling its own bottom sheet. -->
+    <slot />
+
     <div class="mt-5 flex gap-2.5">
       <button
         type="button"
@@ -76,7 +84,7 @@ function onConfirm() {
             ? 'bg-cui-err hover:bg-cui-err/90'
             : 'bg-cui-accent hover:bg-cui-accent-deep',
         ]"
-        :disabled="loading"
+        :disabled="loading || confirmDisabled"
         @click="onConfirm"
       >
         <span

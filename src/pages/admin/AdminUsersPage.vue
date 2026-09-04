@@ -4,6 +4,7 @@ import { RouterLink, useRouter } from 'vue-router';
 import { usePagination } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
+import AdminSuspendSheet from '@/components/admin/AdminSuspendSheet.vue';
 import AdminPagination from '@/components/admin/AdminPagination.vue';
 import AdminAvatar from '@/components/admin/AdminAvatar.vue';
 
@@ -36,8 +37,22 @@ const {
   },
 );
 
+// Reason was hardcoded here too, so list-level suspensions were just as
+// unaccountable as the ones from the detail page.
+const pendingSuspend = ref<{ id: string; name: string } | null>(null);
+
+function askSuspend(id: string, name: string): void {
+  pendingSuspend.value = { id, name };
+}
+
+function doSuspend(reason: string): void {
+  const p = pendingSuspend.value;
+  pendingSuspend.value = null;
+  if (p) suspend({ id: p.id, reason });
+}
+
 const { run: suspend } = useAdminAction(
-  (id: string) => adminApi.suspendUser(id, 'Admin action'),
+  (payload: { id: string; reason: string }) => adminApi.suspendUser(payload.id, payload.reason),
   'Account suspended',
   reload,
 );
@@ -119,7 +134,7 @@ function open(id: string): void {
               <button
                 v-if="!u.suspendedAt"
                 class="inline-flex items-center gap-1 text-xs font-bold text-coral"
-                @click="suspend(u.id)"
+                @click="askSuspend(u.id, u.name)"
               >
                 <i class="ri-forbid-2-line" /> Suspend
               </button>
@@ -153,4 +168,11 @@ function open(id: string): void {
       :disabled="fetching"
     />
   </section>
+
+    <AdminSuspendSheet
+      :model-value="pendingSuspend !== null"
+      :subject-name="pendingSuspend?.name"
+      @update:model-value="pendingSuspend = null"
+      @confirm="doSuspend"
+    />
 </template>

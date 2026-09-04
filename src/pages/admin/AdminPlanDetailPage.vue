@@ -9,6 +9,7 @@ import {
   type AdminPlanInput,
 } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
+import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 
 const route = useRoute();
@@ -174,10 +175,18 @@ function removeFeature(index: number): void {
   form.features.splice(index, 1);
 }
 
+// Last native confirm() in the app. Admin runs on desktop where window.confirm
+// still works, but it bypasses the design system and can't show what is being
+// deleted — which matters most on a destructive admin action.
+const showDeleteConfirm = ref(false);
+
 function confirmDelete(): void {
-  if (window.confirm('Delete this plan? This cannot be undone.')) {
-    remove(undefined);
-  }
+  showDeleteConfirm.value = true;
+}
+
+function doDelete(): void {
+  showDeleteConfirm.value = false;
+  remove(undefined);
 }
 </script>
 
@@ -373,4 +382,14 @@ function confirmDelete(): void {
       </div>
     </template>
   </section>
+
+    <ConfirmSheet
+      v-model="showDeleteConfirm"
+      title="Delete this plan?"
+      :body="`${form.name || 'This plan'} will be removed. Subscribers on it are not migrated automatically. This cannot be undone.`"
+      confirm-label="Delete plan"
+      variant="danger"
+      @confirm="doDelete"
+      @cancel="showDeleteConfirm = false"
+    />
 </template>

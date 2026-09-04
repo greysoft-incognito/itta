@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { useRequest } from '@/services/alova';
 import { adminApi, type UserAccess } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
+import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 
 const { data: roles } = useRequest(() => adminApi.roles(), { immediate: true, initialData: [] });
 const { data: permissions } = useRequest(() => adminApi.permissions(), {
@@ -49,15 +50,27 @@ const { run: revokeRole } = useAdminAction(
   refreshAccess,
 );
 
+// Granting is additive and cheap to undo. REVOKING can lock a colleague out
+// of the surface they need — including, on the wrong record, admin itself —
+// so only that direction asks.
+const pendingRevoke = ref<string | null>(null);
+
 function toggleRole(roleKey: string): void {
   if (!access.value) {
     return;
   }
-  const payload = { userId: access.value.userId, role: roleKey };
   if (access.value.roles.includes(roleKey)) {
-    revokeRole(payload);
-  } else {
-    assignRole(payload);
+    pendingRevoke.value = roleKey;
+    return;
+  }
+  assignRole({ userId: access.value.userId, role: roleKey });
+}
+
+function confirmRevoke(): void {
+  const role = pendingRevoke.value;
+  pendingRevoke.value = null;
+  if (role && access.value) {
+    revokeRole({ userId: access.value.userId, role });
   }
 }
 </script>
@@ -133,4 +146,15 @@ function toggleRole(roleKey: string): void {
       </div>
     </div>
   </section>
+
+    <ConfirmSheet
+      :model-value="pendingRevoke !== null"
+      title="Revoke this role?"
+      :body="`They lose every permission the ${pendingRevoke ?? ''} role grants, immediately. Revoking your own admin role will lock you out of this console.`"
+      confirm-label="Revoke"
+      variant="danger"
+      @update:model-value="pendingRevoke = null"
+      @confirm="confirmRevoke"
+      @cancel="pendingRevoke = null"
+    />
 </template>

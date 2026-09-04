@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useRequest, usePagination } from '@/services/alova';
 import { invalidateCache } from 'alova';
 import { adminApi } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
+import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
+import AdminSuspendSheet from '@/components/admin/AdminSuspendSheet.vue';
 import { useUiStore } from '@/stores/ui';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import { formatNaira } from '@/utils/format';
@@ -40,8 +42,39 @@ async function reload(): Promise<void> {
 
 const suspended = computed(() => !!user.value?.suspendedAt);
 
+// Suspension reason was hardcoded to 'Admin action'. Uses the SHARED sheet
+// so this page and the users list can't drift apart on copy or validation.
+const showSuspendConfirm = ref(false);
+const suspendReason = ref('');
+
+function doSuspend(reason: string): void {
+  suspendReason.value = reason;
+  showSuspendConfirm.value = false;
+  suspend(undefined);
+}
+
+// Confirmations for the remaining destructive actions on this page. All
+// three fired straight from their buttons.
+const showLogoutConfirm = ref(false);
+const showRevokeCuratorConfirm = ref(false);
+const pendingRevokeManaged = ref<string | null>(null);
+
+function doLogout(): void {
+  showLogoutConfirm.value = false;
+  logout(undefined);
+}
+function doRevokeCurator(): void {
+  showRevokeCuratorConfirm.value = false;
+  revokeCurator(undefined);
+}
+function doRevokeManaged(): void {
+  const pid = pendingRevokeManaged.value;
+  pendingRevokeManaged.value = null;
+  if (pid) revokeManaged(pid);
+}
+
 const { run: suspend } = useAdminAction(
-  () => adminApi.suspendUser(id, 'Admin action'),
+  () => adminApi.suspendUser(id, suspendReason.value.trim()),
   'Account suspended',
   reload,
 );
@@ -132,7 +165,7 @@ function date(iso: string): string {
           <button
             v-if="!suspended"
             class="inline-flex items-center gap-1.5 bg-coral-light text-coral text-sm font-bold px-3 py-2 rounded-btn hover:bg-coral/20"
-            @click="suspend(undefined)"
+            @click="((suspendReason = ''), (showSuspendConfirm = true))"
           >
             <i class="ri-forbid-2-line" /> Suspend
           </button>
@@ -145,7 +178,7 @@ function date(iso: string): string {
           </button>
           <button
             class="inline-flex items-center gap-1.5 border border-line bg-white text-ink-2 text-sm font-bold px-3 py-2 rounded-btn hover:bg-warm"
-            @click="logout(undefined)"
+            @click="showLogoutConfirm = true"
           >
             <i class="ri-logout-circle-line" /> Log out
           </button>
@@ -217,7 +250,7 @@ function date(iso: string): string {
           <button
             v-else
             class="inline-flex items-center gap-1.5 border border-line bg-white text-ink-2 text-sm font-bold px-3 py-2 rounded-btn hover:bg-warm"
-            @click="revokeCurator(undefined)"
+            @click="showRevokeCuratorConfirm = true"
           >
             <i class="ri-close-line" /> Revoke curator
           </button>
@@ -266,7 +299,7 @@ function date(iso: string): string {
               <button
                 class="text-coral hover:text-coral/80 shrink-0"
                 title="Revoke"
-                @click="revokeManaged(m.profileId)"
+                @click="pendingRevokeManaged = m.profileId"
               >
                 <i class="ri-delete-bin-line" />
               </button>
@@ -441,4 +474,41 @@ function date(iso: string): string {
       </div>
     </template>
   </section>
+
+    <AdminSuspendSheet
+      v-model="showSuspendConfirm"
+      :subject-name="user?.name"
+      @confirm="doSuspend"
+    />
+
+    <ConfirmSheet
+      v-model="showLogoutConfirm"
+      title="Sign this user out everywhere?"
+      body="Every active session ends immediately. They can sign back in — this does not suspend the account."
+      confirm-label="Sign out everywhere"
+      variant="danger"
+      @confirm="doLogout"
+      @cancel="showLogoutConfirm = false"
+    />
+
+    <ConfirmSheet
+      v-model="showRevokeCuratorConfirm"
+      title="Revoke curator access?"
+      body="They lose the curation surface and can no longer manage the tailor profiles delegated to them. The profiles themselves are unaffected."
+      confirm-label="Revoke"
+      variant="danger"
+      @confirm="doRevokeCurator"
+      @cancel="showRevokeCuratorConfirm = false"
+    />
+
+    <ConfirmSheet
+      :model-value="pendingRevokeManaged !== null"
+      title="Revoke this delegation?"
+      body="The curator loses access to this tailor profile. The profile and its work are unaffected."
+      confirm-label="Revoke"
+      variant="danger"
+      @update:model-value="pendingRevokeManaged = null"
+      @confirm="doRevokeManaged"
+      @cancel="pendingRevokeManaged = null"
+    />
 </template>

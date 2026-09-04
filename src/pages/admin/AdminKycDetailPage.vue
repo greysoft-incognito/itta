@@ -5,6 +5,7 @@ import { useRequest } from '@/services/alova';
 import { invalidateCache } from 'alova';
 import { adminApi } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
+import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 
 const route = useRoute();
@@ -31,8 +32,21 @@ const { run: reject } = useAdminAction(
   reload,
 );
 
+const showApproveConfirm = ref(false);
+
 function doReject(): void {
   if (reason.value.trim()) reject(undefined);
+}
+
+/**
+ * Approve fired straight from the button. Granting a verification tier is an
+ * identity-trust decision — it unlocks bidding and high-value orders — and a
+ * misclick on the wrong record hands that to an unverified person. Name the
+ * person and the tier before it happens.
+ */
+function doApprove(): void {
+  showApproveConfirm.value = false;
+  approve(undefined);
 }
 
 function fmt(iso: string | null): string {
@@ -128,7 +142,7 @@ function fmt(iso: string | null): string {
           </label>
           <button
             class="inline-flex items-center gap-1.5 bg-teal text-white text-sm font-bold px-4 py-2 rounded-btn"
-            @click="approve(undefined)"
+            @click="showApproveConfirm = true"
           >
             <i class="ri-shield-check-line" /> Approve
           </button>
@@ -151,4 +165,14 @@ function fmt(iso: string | null): string {
       </div>
     </template>
   </section>
+
+    <ConfirmSheet
+      v-model="showApproveConfirm"
+      title="Approve this verification?"
+      :body="`${kyc?.legalName || 'This person'} will be verified at Tier ${tier}, unlocking the features that tier gates. Approve only if the documents above check out.`"
+      confirm-label="Approve"
+      variant="default"
+      @confirm="doApprove"
+      @cancel="showApproveConfirm = false"
+    />
 </template>

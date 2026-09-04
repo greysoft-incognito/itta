@@ -7,6 +7,7 @@ import { adminApi } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
 import { formatNaira } from '@/utils/format';
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
+import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import AdminChatThread, { type ChatMessage } from '@/components/admin/AdminChatThread.vue';
 
 const route = useRoute();
@@ -56,8 +57,46 @@ const { run: resolve } = useAdminAction(
   reload,
 );
 
+const showResolveConfirm = ref(false);
+
+/** Parsed refund, or null for "blank = full refund". */
+const refundValue = computed<number | null>(() => {
+  const raw = form.value.refundAmount.trim();
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : NaN;
+});
+
+/**
+ * `min="0"` on the input is an HTML hint the form never enforced — a pasted
+ * or typed negative went straight through to the API.
+ */
+const refundInvalid = computed(
+  () => form.value.outcome === 'refund' && refundValue.value !== null && !(refundValue.value > 0),
+);
+
+const canResolve = computed(() => Boolean(form.value.notes.trim()) && !refundInvalid.value);
+
+/** Spell out the exact consequence before it happens. */
+const resolveSummary = computed(() => {
+  if (form.value.outcome !== 'refund') {
+    return 'No refund will be issued. The dispute will be closed with your notes attached.';
+  }
+  const amount =
+    refundValue.value === null
+      ? 'The FULL disputed amount'
+      : `${formatNaira(refundValue.value)}`;
+  return `${amount} will be refunded. This moves money and cannot be undone from here.`;
+});
+
 function submit(): void {
-  if (form.value.notes.trim()) resolve(undefined);
+  if (!canResolve.value) return;
+  showResolveConfirm.value = true;
+}
+
+function confirmResolve(): void {
+  showResolveConfirm.value = false;
+  resolve(undefined);
 }
 </script>
 
@@ -123,6 +162,9 @@ function submit(): void {
               class="w-full bg-white border border-line rounded-btn px-3 py-2 text-sm"
             />
           </label>
+          <p v-if="refundInvalid" class="text-xs font-semibold text-coral">
+            Enter a refund amount greater than zero, or leave it blank for a full refund.
+          </p>
           <label class="block">
             <span class="block text-xs font-bold text-ink-2 mb-1">Resolution notes</span>
             <textarea
@@ -133,7 +175,7 @@ function submit(): void {
           </label>
           <div>
             <button
-              :disabled="!form.notes.trim()"
+              :disabled="!canResolve"
               class="inline-flex items-center gap-1.5 bg-teal text-white text-sm font-bold px-4 py-2 rounded-btn disabled:opacity-50"
               @click="submit"
             >
@@ -144,4 +186,14 @@ function submit(): void {
       </div>
     </template>
   </section>
+
+    <ConfirmSheet
+      v-model="showResolveConfirm"
+      title="Resolve this dispute?"
+      :body="resolveSummary"
+      confirm-label="Resolve"
+      :variant="form.outcome === 'refund' ? 'danger' : 'default'"
+      @confirm="confirmResolve"
+      @cancel="showResolveConfirm = false"
+    />
 </template>

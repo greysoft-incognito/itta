@@ -7,6 +7,7 @@
 import { computed, ref } from 'vue';
 import { ridersApi, type CreateRiderInput } from '@/services/api/riders';
 import { useUiStore } from '@/stores/ui';
+import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import { isServerGap, toastUserError } from '@/utils/user-error';
 import type { Rider, RiderVehicle } from '@/types/domain';
 
@@ -80,6 +81,14 @@ async function create(): Promise<void> {
   } finally {
     creating.value = false;
   }
+}
+
+const pendingSuspend = ref<Rider | null>(null);
+
+function confirmSuspend(): void {
+  const r = pendingSuspend.value;
+  pendingSuspend.value = null;
+  if (r) void setActive(r, false);
 }
 
 async function setActive(r: Rider, active: boolean): Promise<void> {
@@ -241,7 +250,7 @@ async function setActive(r: Rider, active: boolean): Promise<void> {
                   type="button"
                   class="text-xs font-bold text-cui-err"
                   :disabled="busyId === r.id"
-                  @click="setActive(r, false)"
+                  @click="pendingSuspend = r"
                 >
                   Suspend
                 </button>
@@ -252,4 +261,15 @@ async function setActive(r: Rider, active: boolean): Promise<void> {
       </div>
     </template>
   </section>
+
+    <ConfirmSheet
+      :model-value="pendingSuspend !== null"
+      title="Suspend this rider?"
+      :body="`${pendingSuspend?.name ?? 'They'} stops receiving run offers immediately. Their run history is kept — suspending is not deleting.`"
+      confirm-label="Suspend"
+      variant="danger"
+      @update:model-value="pendingSuspend = null"
+      @confirm="confirmSuspend"
+      @cancel="pendingSuspend = null"
+    />
 </template>
