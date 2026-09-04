@@ -448,7 +448,14 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'products/new',
         name: 'seller.products.new',
-        component: () => import('@/pages/seller/SellerProductCreatePage.vue'),
+        component: () => import('@/pages/seller/SellerProductEditorPage.vue'),
+      },
+      {
+        // Editing was unreachable: sellerProductsApi.update existed with no
+        // route and no caller, so a wrong price was permanent.
+        path: 'products/:id/edit',
+        name: 'seller.products.edit',
+        component: () => import('@/pages/seller/SellerProductEditorPage.vue'),
       },
       {
         path: 'orders',
@@ -564,6 +571,33 @@ const routes: RouteRecordRaw[] = [
         path: 'profile',
         name: 'rider.profile',
         component: () => import('@/pages/rider/RiderProfilePage.vue'),
+      },
+    ],
+  },
+
+  // ─── Public seller storefronts ─────────────────────────────────────────────
+  // Sellers had no public presence at all: sellersApi.list/detail/reviews
+  // existed with zero callers and no routes, so a buyer saw the seller's name
+  // as plain text with nowhere to go.
+  {
+    path: '/sellers',
+    component: () => import('@/layouts/SharedLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: 'sellers',
+        component: () => import('@/pages/sellers/SellersListPage.vue'),
+      },
+      {
+        path: '@:handle',
+        name: 'seller-storefront-handle',
+        component: () => import('@/pages/sellers/SellerStorefrontPage.vue'),
+      },
+      {
+        path: ':id',
+        name: 'seller-storefront',
+        component: () => import('@/pages/sellers/SellerStorefrontPage.vue'),
       },
     ],
   },

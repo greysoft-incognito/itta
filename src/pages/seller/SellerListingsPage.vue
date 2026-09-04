@@ -3,7 +3,8 @@
 // "+ New listing" button in the header.
 defineOptions({ name: 'SellerListingsPage' });
 import { computed, ref } from 'vue';
-import { RouterLink, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
+import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import { useRequest } from '@/services/alova';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -12,7 +13,7 @@ import { sellerProductsApi } from '@/services/api/sellers';
 import { useUiStore } from '@/stores/ui';
 import { formatNaira } from '@/utils/format';
 import { marketImageFor } from '@/utils/images';
-import type { MarketKind, MarketProduct } from '@/types/domain';
+import type { MarketProduct } from '@/types/domain';
 import { toastUserError } from '@/utils/user-error';
 
 const router = useRouter();
@@ -41,8 +42,33 @@ const { send: doDelist } = useRequest((id: string) => sellerProductsApi.delist(i
   immediate: false,
 });
 
-async function delist(id: string) {
-  if (!confirm("Delist this product? Buyers won't see it any more.")) return;
+// Delisting goes through the in-app ConfirmSheet like every other
+// destructive action in the app; the native confirm() this replaced is
+// blocked or styled inconsistently on mobile browsers.
+const pendingDelist = ref<{ id: string; name: string } | null>(null);
+const delisting = ref(false);
+
+function askDelist(id: string, name: string) {
+  pendingDelist.value = { id, name };
+}
+
+function editProduct(id: string) {
+  void router.push(`/seller/products/${id}/edit`);
+}
+
+async function confirmDelist() {
+  const p = pendingDelist.value;
+  if (!p || delisting.value) return;
+  delisting.value = true;
+  try {
+    await runDelist(p.id);
+  } finally {
+    delisting.value = false;
+    pendingDelist.value = null;
+  }
+}
+
+async function runDelist(id: string) {
   try {
     await doDelist(id);
     ui.toast('Product delisted', 'info');
@@ -143,13 +169,34 @@ function openCreate() {
           }}<span v-if="p.unit" class="text-[10px] text-ink-3 font-normal">/{{ p.unit }}</span>
         </div>
       </div>
-      <button
-        type="button"
-        class="text-[11px] font-bold text-coral hover:underline flex-shrink-0"
-        @click="delist(p.id)"
-      >
-        Delist
-      </button>
+      <div class="flex flex-col items-end gap-1.5 flex-shrink-0">
+        <button
+          type="button"
+          class="text-[11px] font-bold text-navy-1 hover:underline"
+          @click="editProduct(p.id)"
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          class="text-[11px] font-bold text-coral hover:underline"
+          @click="askDelist(p.id, p.name)"
+        >
+          Delist
+        </button>
+      </div>
     </article>
   </section>
+
+  <ConfirmSheet
+    :model-value="pendingDelist !== null"
+    title="Delist this product?"
+    :body="`Buyers won't see ${pendingDelist?.name ?? 'it'} in the marketplace any more. You can relist it later.`"
+    confirm-label="Delist"
+    variant="danger"
+    :loading="delisting"
+    @update:model-value="pendingDelist = null"
+    @confirm="confirmDelist"
+    @cancel="pendingDelist = null"
+  />
 </template>

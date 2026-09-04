@@ -1,7 +1,9 @@
 // Seller payouts, balance + withdrawal queue. Mirrors the eventual
 // tailor-payouts shape; both should consolidate on a shared backend later.
 //
-// Backend status: endpoints not landed.
+// Backend status: LIVE. `/me/seller/balance` and `/me/seller/payouts`
+// probed 2026-08-22, both 401 (registered, auth-gated). The previous
+// "endpoints not landed" note was stale.
 
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';

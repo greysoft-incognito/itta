@@ -1,9 +1,13 @@
 <script setup lang="ts">
-// Seller product create flow. Cropper-driven photo step (1:1 market spec
+// Seller product editor — handles BOTH new and edit, the same way
+// SellerRentalEditorPage does. Cropper-driven photo step (1:1 market spec
 // from media-spec), pricing + size rows, KYC Tier 1 gate before publish.
+//
+// Edit mode existed nowhere before 2026-08-22: `sellerProductsApi.detail`
+// and `.update` were written and never called, and there was no route. A
+// seller who published a wrong price could only delist and start again.
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { useRequest } from '@/services/alova';
+import { useRoute, useRouter } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
@@ -18,9 +22,17 @@ import { defaultTargetGender } from '@/utils/content-pref';
 import type { MarketKind, TargetGender } from '@/types/domain';
 import { toastUserError } from '@/utils/user-error';
 
+const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
+
+/** Present => editing an existing listing. */
+const productId = computed(() => (route.params.id as string | undefined) ?? null);
+const isEdit = computed(() => Boolean(productId.value));
+const loading = ref(false);
+/** The listing exists but couldn't be loaded — never show an empty form as if it were the listing. */
+const loadFailed = ref(false);
 
 const kind = ref<MarketKind>('ready-made');
 const name = ref('');
@@ -37,22 +49,60 @@ const showSocialProof = ref(true);
 
 const kycGate = ref(false);
 
+// Hydrate the form when editing. A failure here must NOT leave a blank form
+// that would overwrite the real listing with empty values on save.
+async function loadExisting(): Promise<void> {
+  const id = productId.value;
+  if (!id) return;
+  loading.value = true;
+  try {
+    const p = await sellerProductsApi.detail(id);
+    kind.value = p.kind;
+    name.value = p.name ?? '';
+    category.value = p.category ?? '';
+    priceInput.value = p.price != null ? String(p.price) : '';
+    unit.value = p.unit ?? '';
+    sizesInput.value = (p.sizes ?? []).join(', ');
+    targetGender.value = p.targetGender ?? targetGender.value;
+    showSocialProof.value = p.showSocialProof ?? true;
+    const urls = p.images?.length ? p.images : p.imageUrl ? [p.imageUrl] : [];
+    photos.value = [...urls];
+    // Existing images already live server-side; keep their urls so an
+    // untouched photo set round-trips instead of being wiped.
+    photoRefs.value = urls.map((url) => ({ url }));
+    loadFailed.value = false;
+  } catch (err) {
+    loadFailed.value = true;
+    toastUserError(ui, err, "Couldn't load that listing.", 'seller:product-load');
+  } finally {
+    loading.value = false;
+  }
+}
+void loadExisting();
+
 const price = computed(() => Number(priceInput.value) || 0);
 const photoIds = computed(() =>
   photoRefs.value.map((r) => r.id).filter((id): id is string => Boolean(id)),
 );
+/**
+ * On create every photo is freshly uploaded, so `imageIds` is the whole set.
+ * On edit, photos already on the listing have no upload id — they came back
+ * as urls — so requiring ids would block saving a listing whose photos were
+ * left alone. Fall back to the urls we hold.
+ */
+const imagePayload = computed(() => (photoIds.value.length ? photoIds.value : photos.value));
 const canSave = computed(
   () =>
     name.value.trim().length > 1 &&
     category.value.trim().length > 1 &&
     price.value > 0 &&
-    photoIds.value.length > 0,
+    imagePayload.value.length > 0 &&
+    !loadFailed.value,
 );
 const isAccessory = computed(() => kind.value === 'accessory');
 
-const { send: doCreate, loading: saving } = useRequest(
-  () =>
-    sellerProductsApi.create({
+function buildPayload() {
+  return {
       kind: kind.value,
       category: category.value.trim(),
       name: name.value.trim(),
@@ -65,12 +115,13 @@ const { send: doCreate, loading: saving } = useRequest(
               .map((s) => s.trim())
               .filter(Boolean)
           : undefined,
-      imageIds: photoIds.value,
-      targetGender: targetGender.value,
-      showSocialProof: showSocialProof.value,
-    }),
-  { immediate: false },
-);
+    imageIds: imagePayload.value,
+    targetGender: targetGender.value,
+    showSocialProof: showSocialProof.value,
+  };
+}
+
+const saving = ref(false);
 
 async function save() {
   if (!isTierMet(auth.kyc, 1)) {
@@ -78,20 +129,42 @@ async function save() {
     return;
   }
   if (!canSave.value || saving.value) return;
+  saving.value = true;
   try {
-    await doCreate();
-    ui.toast('Listing published', 'success');
+    const id = productId.value;
+    if (id) {
+      await sellerProductsApi.update(id, buildPayload());
+      ui.toast('Listing updated', 'success');
+    } else {
+      await sellerProductsApi.create(buildPayload());
+      ui.toast('Listing published', 'success');
+    }
     await router.replace('/seller/products');
   } catch (err) {
-    toastUserError(ui, err, 'Could not publish');
+    toastUserError(ui, err, isEdit.value ? 'Could not save changes' : 'Could not publish');
+  } finally {
+    saving.value = false;
   }
 }
 </script>
 
 <template>
-  <TopBar title="New listing" back-fallback="/seller/products" />
+  <TopBar :title="isEdit ? 'Edit listing' : 'New listing'" back-fallback="/seller/products" />
 
-  <section class="px-5 py-5 grid gap-5 bg-white">
+  <p v-if="loading" class="px-5 py-6 text-sm text-ink-3">Loading listing…</p>
+
+  <!-- Never render the form over a failed load: saving would overwrite the
+       real listing with blank values. -->
+  <section v-else-if="loadFailed" class="px-5 py-6">
+    <div class="bg-white border border-cui-err/30 rounded-card px-4 py-4 text-sm">
+      <div class="font-bold text-cui-err mb-1">Couldn't load this listing</div>
+      <p class="text-ink-2 leading-relaxed">
+        Editing is unavailable until it loads. Go back and try again.
+      </p>
+    </div>
+  </section>
+
+  <section v-else class="px-5 py-5 grid gap-5 bg-white">
     <!-- Kind -->
     <div>
       <span class="block text-xs font-bold text-ink-2 mb-1.5">Listing type</span>
@@ -176,12 +249,17 @@ async function save() {
   </section>
 
   <BottomActionBar
-    label="Publish listing"
+    v-if="!loading && !loadFailed"
+    :label="isEdit ? 'Save changes' : 'Publish listing'"
     variant="primary"
     :disabled="!canSave"
     :loading="saving"
     @click="save"
   />
 
-  <KycGateModal v-model="kycGate" :required="1" action="list a product" />
+  <KycGateModal
+    v-model="kycGate"
+    :required="1"
+    :action="isEdit ? 'edit a listing' : 'list a product'"
+  />
 </template>

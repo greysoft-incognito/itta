@@ -134,19 +134,34 @@ const { send: sendDelete } = useRequest((id: string) => rentalsApi.deleteItem(id
   immediate: false,
 });
 
-async function deleteItem() {
+// This page already used ConfirmSheet for the clean-return flow; the delete
+// was still on a native confirm(), which mobile browsers block or restyle.
+const showDeleteConfirm = ref(false);
+const deleting = ref(false);
+
+function askDelete() {
   if (!item.value) return;
+  // Blocking reason first — do not open a confirm sheet for something that
+  // cannot proceed.
   if (bookings.value.some((r) => r.status === 'confirmed' || r.status === 'collected')) {
     ui.toast('Cannot delete, active bookings exist. Wait for them to complete.', 'error');
     return;
   }
-  if (!confirm(`Delete "${item.value.name}"? This can't be undone.`)) return;
+  showDeleteConfirm.value = true;
+}
+
+async function deleteItem() {
+  if (!item.value || deleting.value) return;
+  deleting.value = true;
   try {
     await sendDelete(item.value.id);
+    showDeleteConfirm.value = false;
     ui.toast('Rental item deleted', 'info');
     void router.replace('/seller/rentals');
   } catch (err) {
     toastUserError(ui, err, 'Could not delete.');
+  } finally {
+    deleting.value = false;
   }
 }
 </script>
@@ -229,7 +244,7 @@ async function deleteItem() {
       <button
         type="button"
         class="text-sm font-bold text-coral bg-coral-light/50 px-4 py-2.5 rounded-card hover:bg-coral-light transition-colors"
-        @click="deleteItem"
+        @click="askDelete"
       >
         Delete
       </button>
@@ -334,13 +349,30 @@ async function deleteItem() {
           </template>
           <template v-else> Resolved · deposit refunded in full. </template>
         </div>
-        <div v-else-if="r.status === 'disputed'" class="text-[11px] text-coral font-bold">
-          Disputed by renter · awaiting Itta resolution.
+        <!-- The renter's grounds were on the wire (`damageDispute.reason`) and
+             never rendered, so the owner knew their claim was contested but
+             not why — leaving them nothing to reconsider or respond to. -->
+        <div v-else-if="r.status === 'disputed'" class="text-[11px]">
+          <div class="text-coral font-bold">Disputed by renter · awaiting Itta resolution.</div>
+          <p v-if="r.damageDispute?.reason" class="text-ink-2 font-normal mt-1 leading-relaxed">
+            Their reason: &ldquo;{{ r.damageDispute.reason }}&rdquo;
+          </p>
         </div>
       </article>
     </section>
 
     <!-- Clean-return confirm -->
+    <ConfirmSheet
+      v-model="showDeleteConfirm"
+      title="Delete this rental item?"
+      :body="`&quot;${item?.name ?? 'This item'}&quot; will be removed from your listings. This can't be undone.`"
+      confirm-label="Delete"
+      variant="danger"
+      :loading="deleting"
+      @confirm="deleteItem"
+      @cancel="showDeleteConfirm = false"
+    />
+
     <ConfirmSheet
       v-model="showCleanConfirm"
       title="Confirm a clean return?"

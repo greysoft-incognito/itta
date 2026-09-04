@@ -2,8 +2,10 @@
 // (a buyer purchase). From the seller's perspective the same record is the
 // thing they need to fulfil (mark preparing → shipped → delivered).
 //
-// Backend status: endpoints not landed. Mirrors shape from tailor-side
-// ordersApi.
+// Backend status: LIVE. `/me/seller/orders` probed 2026-08-22 and returns
+// 401 (registered, auth-gated). The previous "endpoints not landed" note was
+// stale and sent an audit down the wrong path — see the route-reality table
+// in BACKEND_TODO. Shape mirrors the tailor-side ordersApi.
 
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
