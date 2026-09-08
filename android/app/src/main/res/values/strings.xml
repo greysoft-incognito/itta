@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Itta</string>
+    <string name="title_activity_main">Itta</string>
+    <string name="package_name">com.greysoft.itta.app</string>
+    <string name="custom_url_scheme">com.greysoft.itta.app</string>
+</resources>

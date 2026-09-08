@@ -1,5 +1,7 @@
 allowBuilds:
   esbuild: true
+  # sharp powers @capacitor/assets' icon/splash generation.
+  sharp: true
 
 # pnpm settings (pnpm 11 reads these from here, not .npmrc — kept in sync
 # with the pnpm-related options in .npmrc for older pnpm versions).
