@@ -64,7 +64,7 @@ not there.** Controls confirmed the method (`/me/cart` 401, a nonsense path
 | `/designs/:id/archive` | 404 | **MISSING** (all path variants tried) |
 | `/catalogs/:id/archive` | 404 | **MISSING** |
 | `/me/shipments`, `/me/rider`, `/delivery/pricing` | 404 | missing — §8.z unbuilt, as expected |
-| `/orders/:id/measurements` | 404 | missing — §8.aa unbuilt, as expected |
+| `/orders/:id/measurements` | 401 | **EXISTS** as of 2026-09-08 (§8.aa built) |
 
 Consequences:
 
@@ -204,7 +204,7 @@ follow graph only covers tailors and clients (`/tailors/:id/follow`,
 `/clients/:id/follow`). Either add `/sellers/:id/follow` or drop the field —
 right now it promises a capability that has no endpoint.
 
-### 8.ab Tailor listing archive / unarchive do not exist (new — 2026-08-22)
+### 8.ab Tailor listing archive / unarchive — ⚠ NOT A CODE GAP, A DEPLOY GAP (2026-09-08)
 
 The 2026-07-09 reconciliation lists `archived` +
 `POST /{designs,catalogs}/:id/{archive,unarchive}` as shipped. Probed
@@ -228,7 +228,16 @@ catalogs, an `archived` flag on the resources, and confirmation of whether
 `DELETE` is supported. The frontend is already wired and will pick them up
 with no further change.
 
-### 8.ac `GET /designs/:id` 500s on a malformed id (new — 2026-08-22)
+**Correction (2026-09-08): these routes exist and are on `main`.** All four are
+registered in `src/routes/marketplace.ts` (`/designs/:design/archive`,
+`/unarchive`, and the `catalogs` pair), added by `28a67d6` on 2026-07-09 —
+which is an ancestor of `origin/main`, so the code is pushed. The 404s probed on
+2026-08-22 mean **the deployed environment is running a build older than
+2026-07-09**, not that the endpoints were never written. Nothing to build here:
+**deploy, then re-probe.** Worth re-probing the rest of this file's 404s for the
+same reason before anyone builds against them.
+
+### 8.ac `GET /designs/:id` 500s on a malformed id — ✅ FIXED (2026-09-08)
 
 Probing with a non-UUID id (`/designs/probe`) returns **500**, not 404. Any
 bad or stale design link therefore reads to the user as "Server error,
@@ -237,7 +246,15 @@ tell a genuinely broken server from a bad id, because `isServerGap()`
 treats both as a server gap. Should be a 404. Worth checking the other
 `show` routes for the same pattern.
 
-### 8.aa Tailors cannot see client measurements — the core premise is unbuilt (new — 2026-08-22) 🔴 BLOCKER
+**Fixed 2026-09-08.** Ids are uuids, so a non-uuid segment made Postgres raise
+22P02 (`invalid_text_representation`) rather than match no row, and that
+rendered as 500. Handled once in `src/core/invalid-id.ts`, registered between
+the router and the framework's error handler — so **every** `show` route is
+covered, not just designs. (`after` middleware could not do it: it is applied
+before the routes are bound, so an error handler there never fires.) Covered by
+`tests/malformed-id-http.test.ts`.
+
+### 8.aa Tailors cannot see client measurements — ✅ BUILT (2026-09-08)
 
 The product's promise to clients, verbatim from onboarding:
 
@@ -282,30 +299,45 @@ Flag which zones came from the photo-estimate flow rather than a tape
 (`estimatedZones`) — a tailor cutting expensive cloth should know which
 numbers were estimated. Related: §8.n.
 
-#### ⚠ BLOCKED — four product decisions the user owns
+#### ✅ Answered 2026-09-08, and shipped
 
-These change the contract, so nothing is built until they are answered:
+1. **When?** On ACCEPT, plus a coverage summary at request time.
+2. **How much?** The full 26-zone set. Garment-scoped was rejected — the
+   garment→zone mapping does not exist and a tailor wants adjacent zones.
+3. **Incomplete profile?** Released with gaps marked, estimated values flagged.
+4. **Client control?** Visibility plus auto-expiry. No manual revoke: revoking
+   mid-commission strands a tailor who has already cut cloth.
 
-1. **When is the profile released?** On ACCEPT (safest for the client), or at
-   REQUEST time so the tailor can judge feasibility before committing? The
-   second needs a second endpoint and a much narrower authorisation window.
-2. **How much?** The full 26-zone set, or only zones relevant to the garment?
-   Garment-scoped needs a garment→zone mapping that does not exist yet.
-3. **What happens on an incomplete profile?** Today the tailor sees only a
-   percentage. Should a partial profile be released, blocked, or released
-   with the gaps marked?
-4. **Does the client get visibility or revocation?** "Only your booked tailor
-   sees your measurements" implies a bounded audience. Should the client see
-   who currently holds their measurements, and be able to revoke on
-   completion or cancellation?
+#### What shipped
+
+```
+GET /orders/:job/measurements                              # full, on accept
+GET /tailor/inbox/:directSewRequest/measurements/summary   # coverage, no values
+GET /me/measurements/access                                # who holds mine
+```
+
+The full read returns `{ profileLabel, unit, completion, source, capturedAt,
+zones: [{ category, values }], missingZones, estimatedZones }`. `source` is
+`snapshot` when the order came from a direct request (the immutable copy taken
+at request time, which is what both sides agreed) and `live` otherwise.
+
+Authorisation is the working relationship, not the role: only the order's
+`providerId`, and only while the order is `active` or `disputed`. **That is the
+auto-expiry** — access is derived from order state, so there is no grant to
+revoke and none can outlive the work. The client is refused this route too; they
+already own `/measurements`.
+
+See API_ROADMAP Phase 19 for the full rationale.
 
 #### Frontend position meanwhile (shipped 2026-08-22)
 
 The tailor UI now says plainly that measurement VALUES are not available in
 the app yet, on both the request and the job screens, instead of showing a
 ruler icon and a "Complete" chip that imply the numbers are in hand. No
-fabricated values, no placeholder zones. The moment the endpoint exists the
-notices are replaced by the real read.
+fabricated values, no placeholder zones.
+
+**⚠ These notices are now STALE (2026-09-08)** — the endpoints above exist.
+Replacing them with the real read is the remaining frontend work.
 
 ### 8.x Awarded sew post should name its order (new — 2026-08-21)
 
@@ -340,7 +372,17 @@ callers — a client could commission a tailor and the request then vanished
 from their view entirely. That surface now exists, so the payload gap is
 user-visible.
 
-### 8.z Delivery infrastructure — Itta rider network (new — 2026-08-21) ⚠ BUILD
+### 8.z Delivery infrastructure — Itta rider network — ✅ BUILT, ⚠ UNPUSHED (2026-09-08)
+
+**Status 2026-09-08.** The whole P18 rider/delivery domain is built in
+`itta-api` — `src/routes/delivery.ts` carries the rider surface
+(`/me/rider`, availability, offers, active, history, earnings) and the shipment
+commands (`accept`, `decline`, `pickup`, `deliver`, `fail`). It is **8 commits
+ahead of `origin/main` and unpushed**, so nothing is deployed and the frontend's
+delivery surfaces — which ARE on `origin/master` — are running against an API
+that exists on one machine. Pushing `itta-api` is the highest-value next action
+in this file.
+
 
 **Product decision (2026-08-21):** Itta operates its OWN riders for local
 journeys. Scope for v1 is every LOCAL leg — the sew job and the rental round
