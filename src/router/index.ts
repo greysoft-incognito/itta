@@ -10,11 +10,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/PublicLayout.vue'),
     meta: { public: true },
     children: [
-      { path: '', name: 'landing', component: () => import('@/pages/landing/LandingPage.vue') },
       {
-        // Public on purpose and deliberately NOT under /settings: app stores
-        // require a policy URL that resolves for someone with no account, and
-        // the register screen links here before one exists.
+        path: '',
+        name: 'landing',
+        component: () => import('@/pages/landing/LandingPage.vue'),
+      },
+      {
         path: 'privacy',
         name: 'legal.privacy',
         component: () => import('@/pages/legal/PrivacyPolicyPage.vue'),
