@@ -11,7 +11,7 @@ const router = useRouter();
 const links: { label: string; sub: string; to?: string }[] = [
   { label: 'Help center', sub: 'FAQs and guides', to: '/settings/faq' },
   { label: 'Contact support', sub: 'We reply within a day', to: '/settings/support' },
-  { label: 'Terms of service', sub: '' },
+  { label: 'Terms of service', sub: 'The agreement you use Itta under', to: '/terms' },
   { label: 'Privacy policy', sub: 'How we handle your data', to: '/privacy' },
   { label: 'Community guidelines', sub: '' },
 ];

@@ -44,11 +44,11 @@ onBeforeMount(async () => {
 // unless the path is in EXEMPT_PATHS. /admin is desktop-only by design; the
 // auth pages stay accessible so admins can sign in on their way to /admin
 // and so anyone hitting the URL on the wrong device can still log out.
-// /privacy is exempt because a privacy notice is the one page that MUST render
-// for someone who is not a user on a phone: an app-store reviewer opening the
-// listing's policy URL on a desktop, and anyone who prints it or forwards it to
-// a lawyer. Gating it behind "come back on mobile" would fail review.
-const EXEMPT_PATHS = ['/admin', '/auth', '/logout', '/privacy'];
+// /privacy and /terms are exempt because the legal pages are the ones that MUST
+// render for someone who is not a user on a phone: an app-store reviewer opening
+// the listing's policy URL on a desktop, and anyone who prints them or forwards
+// them to a lawyer. Gating them behind "come back on mobile" would fail review.
+const EXEMPT_PATHS = ['/admin', '/auth', '/logout', '/privacy', '/terms'];
 const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 0);
 function onViewportResize() {
   viewportWidth.value = window.innerWidth;

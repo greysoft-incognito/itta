@@ -21,6 +21,11 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/pages/legal/PrivacyPolicyPage.vue'),
       },
       {
+        path: 'terms',
+        name: 'legal.terms',
+        component: () => import('@/pages/legal/TermsOfServicePage.vue'),
+      },
+      {
         path: 'auth',
         component: () => import('@/pages/auth/AuthLayout.vue'),
         children: [

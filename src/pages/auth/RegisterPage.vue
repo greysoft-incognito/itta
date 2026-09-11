@@ -255,7 +255,7 @@ const strengthLabel = computed(() => {
 
         <p class="text-[11px] text-cui-mute leading-relaxed text-center px-2">
           By creating an account you agree to Itta's
-          <span class="text-cui-accent font-bold">Terms</span> and
+          <RouterLink to="/terms" class="text-cui-accent font-bold">Terms</RouterLink> and
           <RouterLink to="/privacy" class="text-cui-accent font-bold">Privacy Policy</RouterLink>.
         </p>
       </form>
