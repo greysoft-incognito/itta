@@ -7,6 +7,8 @@ import TailorSheet from '@/components/tailor/TailorSheet.vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
 import { useRequest } from '@/services/alova';
+import { measurementsApi } from '@/services/api/measurements';
+import { ZONE_GROUP_LABELS } from '@/data/measurement-zones';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
@@ -19,6 +21,21 @@ const route = useRoute();
 const router = useRouter();
 
 const id = route.params.id as string;
+
+// §8.aa: before accepting, a tailor gets COVERAGE — how much of the body is
+// recorded, per region — but not the values. That is the deliberate line: it is
+// enough to judge whether the commission is workable, without handing the
+// client's profile to a tailor who may decline. Values arrive on accept.
+const { data: coverage } = useRequest(() => measurementsApi.coverageForRequest(id), {
+  immediate: true,
+});
+
+const coverageRows = computed(() =>
+  (coverage.value?.coverage ?? []).map((row) => ({
+    ...row,
+    label: ZONE_GROUP_LABELS[row.category] ?? row.category,
+  })),
+);
 
 const { data: item, loading } = useRequest(() => tailorInboxApi.detail(id), {
   immediate: true,
@@ -245,14 +262,36 @@ const FABRIC_DETAIL: Record<TailorInboxItem['fabricHandling'], string> = {
           </span>
         </div>
 
-        <!-- The chip above says how COMPLETE the client's profile is, which
-             reads as "you have these". You don't: there is no endpoint that
-             releases the values to a tailor yet (BACKEND_TODO §8.aa). Say so
-             rather than letting a ruler icon imply otherwise. -->
+        <!-- Coverage per body region, no values. The chip above alone reads as
+             "you have these numbers" — you don't have them YET, and which
+             regions are recorded is what actually tells you whether the piece
+             is workable (§8.aa). -->
+        <div v-if="coverageRows.length" class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
+          <div
+            v-for="row in coverageRows"
+            :key="row.category"
+            class="flex items-baseline justify-between gap-2"
+          >
+            <span class="tui-cap text-tui-mute truncate">{{ row.label }}</span>
+            <span
+              :class="[
+                'text-xs font-semibold tabular-nums shrink-0',
+                row.populated === row.total ? 'text-tui-ok' : 'text-tui-warn',
+              ]"
+            >
+              {{ row.populated }}/{{ row.total }}
+            </span>
+          </div>
+        </div>
+
         <p class="tui-cap text-tui-mute mt-2 leading-relaxed">
-          Measurement values aren't available in the app yet — this shows only how
-          complete the client's profile is. Agree the numbers with them directly
-          before you cut.
+          The measurements themselves become available on this screen's job once you
+          accept — the client is told only their booked tailor can read them.
+          <span v-if="coverage?.estimatedCount">
+            {{ coverage.estimatedCount }} value{{ coverage.estimatedCount === 1 ? '' : 's' }}
+            {{ coverage.estimatedCount === 1 ? 'is a photo estimate' : 'are photo estimates' }}
+            rather than tape measurements.
+          </span>
         </p>
       </div>
     </section>

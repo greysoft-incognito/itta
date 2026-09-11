@@ -27,6 +27,52 @@ export interface MeasurementCategoryPayload {
   values: Partial<Record<MeasurementZone, number>>;
 }
 
+/**
+ * A client's measurements as released to the tailor sewing for them
+ * (BACKEND_TODO §8.aa). The tailor never reads `/measurements` — that is
+ * self-scoped and would return their OWN body. This comes from the order.
+ */
+export interface ReleasedMeasurements {
+  profileLabel: string | null;
+  unit: 'cm' | 'in';
+  completion: number;
+  /**
+   * `snapshot` — the immutable copy taken when the client sent the request, so
+   * these are the numbers both sides agreed to. `live` — the client's current
+   * default profile, on the bid path where nothing is captured at accept time.
+   */
+  source: 'snapshot' | 'live';
+  capturedAt: string | null;
+  zones: { category: ZoneGroup; values: Partial<Record<MeasurementZone, number>> }[];
+  /** Zones with no value at all, named so the tailor can chase them. */
+  missingZones: { key: MeasurementZone; label: string; category: ZoneGroup }[];
+  /** Zones whose number came from the photo estimator rather than a tape. */
+  estimatedZones: MeasurementZone[];
+  /** How much the estimator trusted each of those — `low` is a real warning. */
+  estimatedConfidence: Partial<Record<MeasurementZone, 'high' | 'low'>>;
+}
+
+/** Coverage without values, for a tailor still deciding whether to accept. */
+export interface MeasurementCoverage {
+  profileLabel: string | null;
+  completion: number;
+  unit: 'cm' | 'in';
+  coverage: { category: ZoneGroup; populated: number; total: number }[];
+  complete: boolean;
+  estimatedCount: number;
+}
+
+/** One tailor currently able to read the signed-in client's measurements. */
+export interface MeasurementHolder {
+  orderId: string;
+  orderTitle: string | null;
+  orderStatus: string;
+  tailorProfileId: string | null;
+  tailorName: string | null;
+  expiresWhen: string;
+  since: string | null;
+}
+
 export const measurementsApi = {
   list: () =>
     alova.Get<MeasurementProfile[], ApiResponse<MeasurementProfile[]>>('/measurements', {
@@ -76,6 +122,32 @@ export const measurementsApi = {
       `/measurements/${id}/zones`,
       estimated && Object.keys(estimated).length ? { measurements, estimated } : { measurements },
       { name: 'measurements:mutate', transform: (res) => res.data },
+    ),
+
+  // ─── §8.aa: the release path ────────────────────────────────────────────
+  // Authorised by the working relationship, not the role. The server answers
+  // only for the tailor on THIS order, and only while it is in progress — so a
+  // 403 here is a normal, expected state (order closed), not a bug.
+
+  /** Full profile for the tailor on this order. */
+  forOrder: (orderId: string) =>
+    alova.Get<ReleasedMeasurements, ApiResponse<ReleasedMeasurements>>(
+      `/orders/${orderId}/measurements`,
+      { transform: (res) => res.data },
+    ),
+
+  /** Coverage only, no values — for a tailor deciding whether to accept. */
+  coverageForRequest: (requestId: string) =>
+    alova.Get<MeasurementCoverage, ApiResponse<MeasurementCoverage>>(
+      `/tailor/inbox/${requestId}/measurements/summary`,
+      { transform: (res) => res.data },
+    ),
+
+  /** Who currently holds the signed-in client's measurements. */
+  access: () =>
+    alova.Get<{ holders: MeasurementHolder[] }, ApiResponse<{ holders: MeasurementHolder[] }>>(
+      '/me/measurements/access',
+      { transform: (res) => res.data },
     ),
 
   setUnit: (id: string, unit: 'cm' | 'in') =>

@@ -6,9 +6,11 @@ import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
 import TailorSheet from '@/components/tailor/TailorSheet.vue';
 import TailorMilestoneTimeline from '@/components/tailor/TailorMilestoneTimeline.vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
+import TailorMeasurementPanel from '@/components/tailor/TailorMeasurementPanel.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import TailorExtensionSheet from '@/components/tailor/TailorExtensionSheet.vue';
 import { ordersApi } from '@/services/api/orders';
+import { measurementsApi } from '@/services/api/measurements';
 import { extensionsApi } from '@/services/api/extensions';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
@@ -26,6 +28,29 @@ const { track } = useGamificationTracker();
 const route = useRoute();
 const { data: order, loading } = useRequest(() => ordersApi.detail(route.params.id as string), {
   immediate: true,
+});
+
+// §8.aa: the client's measurements, released because this tailor holds this
+// order. A 403 is an ordinary outcome here — access lapses when the order
+// completes or is cancelled — so it is rendered as a reason, not an error toast.
+const measurementsUnavailable = ref<string | null>(null);
+const {
+  data: measurements,
+  loading: measurementsLoading,
+  onError: onMeasurementsError,
+} = useRequest(() => measurementsApi.forOrder(route.params.id as string), { immediate: true });
+
+onMeasurementsError(({ error }) => {
+  // The server's message is the useful one: it names WHY (order completed,
+  // cancelled, or not this tailor's) rather than a generic failure.
+  const status =
+    (error as { status?: number; code?: number })?.status ??
+    (error as { code?: number })?.code;
+  const message = (error as { message?: string })?.message;
+  measurementsUnavailable.value =
+    status === 403 && message
+      ? message
+      : "Couldn't load the client's measurements. Confirm them directly before cutting.";
 });
 
 const deadline = computed(() => (order.value ? orderDeadline(order.value) : null));
@@ -338,27 +363,15 @@ const daysLeftText = computed(() => {
     </section>
 
     <!-- ═══ Measurements ═══
-         This screen is what a tailor sews from and it said NOTHING about
-         measurements, while the client was promised "only your booked tailor
-         sees your measurements". There is no endpoint releasing the values to
-         a provider yet (BACKEND_TODO §8.aa), so state that plainly instead of
-         leaving them hunting for a screen that doesn't exist. -->
-    <section class="px-5 mt-6">
-      <div class="tui-card flex items-start gap-3">
-        <span
-          class="w-10 h-10 rounded-xl bg-tui-warn/10 grid place-items-center text-tui-warn shrink-0"
-        >
-          <TIcon name="ruler" :size="20" />
-        </span>
-        <div class="min-w-0">
-          <div class="text-sm leading-5 font-semibold text-tui-ink">Measurements</div>
-          <p class="tui-cap text-tui-mute mt-1 leading-relaxed">
-            Not available in the app yet. Confirm the client's measurements with them
-            directly before cutting — don't assume a saved profile has reached you.
-          </p>
-        </div>
-      </div>
-    </section>
+         The client's saved profile, released to this tailor because they hold
+         this order (§8.aa). This screen is what a tailor sews from, so the
+         panel is deliberately explicit about estimated values and unmeasured
+         zones rather than reducing both to a completion percentage. -->
+    <TailorMeasurementPanel
+      :data="measurements"
+      :loading="measurementsLoading"
+      :unavailable-reason="measurementsUnavailable"
+    />
 
     <!-- ═══ Action station, next move, deadline state, extension ═══ -->
     <section class="px-5 mt-6">

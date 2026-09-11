@@ -336,8 +336,19 @@ the app yet, on both the request and the job screens, instead of showing a
 ruler icon and a "Complete" chip that imply the numbers are in hand. No
 fabricated values, no placeholder zones.
 
-**⚠ These notices are now STALE (2026-09-08)** — the endpoints above exist.
-Replacing them with the real read is the remaining frontend work.
+**Resolved 2026-09-08.** Both notices are gone. The job screen renders the real
+values through `TailorMeasurementPanel.vue` — grouped by region, `est` badges on
+estimated numbers, and a named list of unmeasured zones rather than a bare
+percentage. The request screen shows per-region coverage and says the values
+arrive on accept.
+
+One correction worth recording: the frontend had been sending
+`estimated: { zone: 'high' | 'low' }` on zone writes all along. The first cut of
+the backend specified `estimated: string[]` and would have silently dropped it —
+the backend was corrected to the frontend's shape, not the other way round, and
+the confidence now reaches the tailor (a `low` estimate is a stronger warning
+than a `high` one to someone about to cut). §8.n storage is therefore complete,
+not awaiting a frontend change.
 
 ### 8.x Awarded sew post should name its order (new — 2026-08-21)
 

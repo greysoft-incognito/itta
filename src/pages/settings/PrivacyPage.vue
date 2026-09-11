@@ -129,15 +129,15 @@ function exportData() {
     </button>
   </section>
 
-  <section class="bg-white border-b border-cui-line mt-4">
-    <div class="px-5 py-4 border-t border-cui-line flex items-center justify-between">
+  <section class="mt-4 bg-white border-b border-cui-line">
+    <div class="flex items-center justify-between px-5 py-4 border-t border-cui-line">
       <div class="pr-4">
         <div class="text-sm font-bold text-cui-ink">Show measurements on requests</div>
         <div class="text-[12px] text-cui-mute mt-0.5">Only the booked tailor ever sees these</div>
       </div>
       <AppToggle v-model="showMeasurements" />
     </div>
-    <div class="px-5 py-4 border-t border-cui-line flex items-center justify-between">
+    <div class="flex items-center justify-between px-5 py-4 border-t border-cui-line">
       <div class="pr-4">
         <div class="text-sm font-bold text-cui-ink">Allow direct messages</div>
         <div class="text-[12px] text-cui-mute mt-0.5">From tailors you haven't booked yet</div>
@@ -159,7 +159,9 @@ function exportData() {
     <span class="text-lg text-cui-mute">›</span>
   </button>
 
-  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-cui-mute tracking-wider">BLOCKED ACCOUNTS</div>
+  <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-cui-mute tracking-wider">
+    BLOCKED ACCOUNTS
+  </div>
   <section class="bg-white border-y border-cui-line">
     <div v-if="!blocked.length" class="px-5 py-3.5 text-[13px] text-cui-mute">
       You haven't blocked anyone.
@@ -167,9 +169,12 @@ function exportData() {
     <div
       v-for="(b, i) in blocked"
       :key="b.id"
-      :class="['flex items-center justify-between px-5 py-3.5', i > 0 && 'border-t border-cui-line']"
+      :class="[
+        'flex items-center justify-between px-5 py-3.5',
+        i > 0 && 'border-t border-cui-line',
+      ]"
     >
-      <span class="text-sm font-semibold text-cui-ink truncate pr-3">{{ b.name }}</span>
+      <span class="pr-3 text-sm font-semibold truncate text-cui-ink">{{ b.name }}</span>
       <button
         type="button"
         class="text-xs font-bold text-cui-ok shrink-0 tap-press"
