@@ -5,7 +5,7 @@ export function getApiUrl(defaultValue: string): string {
 
   const DEFAULT = import.meta.env.VITE_API_URL || defaultValue || 'http://localhost:3000/api';
 
-  if (import.meta.env.PROD) {
+  if (import.meta.env.PROD && apiEnv !== 'staging') {
     return import.meta.env.VITE_PROD_API_URL || DEFAULT;
   }
 
