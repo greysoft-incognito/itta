@@ -55,7 +55,7 @@ function onViewportResize() {
 }
 onMounted(() => window.addEventListener('resize', onViewportResize));
 onUnmounted(() => window.removeEventListener('resize', onViewportResize));
-const isMobileViewport = computed(() => viewportWidth.value > 0 && viewportWidth.value < 768);
+const isMobileViewport = computed(() => viewportWidth.value > 0 && viewportWidth.value <= 768);
 const isExemptPath = computed(() =>
   EXEMPT_PATHS.some((p) => route.path === p || route.path.startsWith(`${p}/`)),
 );
