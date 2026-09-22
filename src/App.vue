@@ -40,7 +40,7 @@ onBeforeMount(async () => {
 });
 
 // Platform gate. Itta v1 is mobile-only; the desktop client isn't built yet.
-// Anything at or above 768px (Tailwind md) sees the ComingSoonDesktop screen
+// Anything at or above 1024px (Tailwind md) sees the ComingSoonDesktop screen
 // unless the path is in EXEMPT_PATHS. /admin is desktop-only by design; the
 // auth pages stay accessible so admins can sign in on their way to /admin
 // and so anyone hitting the URL on the wrong device can still log out.
@@ -55,7 +55,7 @@ function onViewportResize() {
 }
 onMounted(() => window.addEventListener('resize', onViewportResize));
 onUnmounted(() => window.removeEventListener('resize', onViewportResize));
-const isMobileViewport = computed(() => viewportWidth.value > 0 && viewportWidth.value <= 768);
+const isMobileViewport = computed(() => viewportWidth.value > 0 && viewportWidth.value <= 1024);
 const isExemptPath = computed(() =>
   EXEMPT_PATHS.some((p) => route.path === p || route.path.startsWith(`${p}/`)),
 );

@@ -13,10 +13,10 @@ function onResize() {
 onMounted(() => window.addEventListener('resize', onResize));
 onUnmounted(() => window.removeEventListener('resize', onResize));
 
-// 768 = Tailwind's md breakpoint. We treat anything at or above as
+// 1024 = Tailwind's md breakpoint. We treat anything at or above as
 // non-mobile (tablet + desktop). The hint copy below the illustration uses
 // the same threshold.
-const distanceToMobile = computed(() => Math.max(0, width.value - 767));
+const distanceToMobile = computed(() => Math.max(0, width.value - 1023));
 </script>
 
 <template>
@@ -36,7 +36,7 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
     <div class="bokeh bokeh-2" />
     <div class="bokeh bokeh-3" />
 
-    <div class="relative z-10 min-h-full flex flex-col items-center justify-center px-8 py-10">
+    <div class="relative z-10 flex flex-col items-center justify-center min-h-full px-8 py-10">
       <!-- Animated phone illustration with a "tailoring in progress" shimmer
            and a swinging tape-measure ribbon. Inline SVG so it scales sharp
            at every viewport. -->
@@ -133,18 +133,18 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
       >
         Crafted for mobile first.
       </h1>
-      <p class="mt-3 text-center text-sm md:text-base text-white/70 leading-relaxed max-w-sm">
+      <p class="max-w-sm mt-3 text-sm leading-relaxed text-center md:text-base text-white/70">
         Itta's desktop experience is still being tailored. Open us on your phone for the full thing,
         or resize this window narrower than
-        <span class="font-bold text-white">768px</span> to preview.
+        <span class="font-bold text-white">1024px</span> to preview.
       </p>
 
       <!-- Live width indicator gives instant feedback while the user resizes -->
       <div
-        class="mt-7 inline-flex items-center gap-3 text-xs text-white/55 font-medium tracking-wider"
+        class="inline-flex items-center gap-3 text-xs font-medium tracking-wider mt-7 text-white/55"
       >
         <span>VIEWPORT</span>
-        <span class="font-display text-base text-white tabular-nums">{{ width }}px</span>
+        <span class="text-base text-white font-display tabular-nums">{{ width }}px</span>
         <span v-if="distanceToMobile > 0" class="text-white/80">
           ← shrink {{ distanceToMobile }}px
         </span>
@@ -152,7 +152,7 @@ const distanceToMobile = computed(() => Math.max(0, width.value - 767));
       </div>
 
       <!-- QR placeholder + footer logo -->
-      <div class="mt-12 flex items-center gap-3 opacity-70">
+      <div class="flex items-center gap-3 mt-12 opacity-70">
         <AppLogo tone="light" :height="22" />
       </div>
     </div>

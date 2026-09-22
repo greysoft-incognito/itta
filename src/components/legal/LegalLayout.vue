@@ -8,7 +8,7 @@
  *
  * The responsive behaviour is the reason this exists at all: the rest of the
  * app is a mobile shell with no `md:`/`lg:` breakpoints, and is gated behind a
- * "come back on mobile" screen above 768px. A legal document is the one surface
+ * "come back on mobile" screen above 1024px. A legal document is the one surface
  * people open on a laptop, print, and forward to a lawyer, so it gets a real
  * desktop layout — a reading column held to a sane measure, and a sticky
  * contents rail once there is room for one.
@@ -60,7 +60,7 @@ onUnmounted(() => observer?.disconnect());
     <!-- Deliberately not the app chrome: someone arriving from an app-store
          listing or a lawyer's inbox has no account and no bottom nav. -->
     <header class="border-b border-cui-line">
-      <div class="mx-auto max-w-6xl px-5 md:px-8 py-5 flex items-center justify-between gap-4">
+      <div class="flex items-center justify-between max-w-6xl gap-4 px-5 py-5 mx-auto md:px-8">
         <RouterLink to="/" class="flex items-center gap-2 shrink-0">
           <AppLogo :height="30" />
           <span class="sr-only">Itta home</span>
@@ -73,9 +73,9 @@ onUnmounted(() => observer?.disconnect());
       </div>
     </header>
 
-    <div class="mx-auto max-w-6xl px-5 md:px-8">
-      <div class="pt-10 pb-8 md:pt-14 md:pb-10 border-b border-cui-line">
-        <h1 class="text-3xl md:text-5xl font-bold text-cui-ink tracking-tight">{{ title }}</h1>
+    <div class="max-w-6xl px-5 mx-auto md:px-8">
+      <div class="pt-10 pb-8 border-b md:pt-14 md:pb-10 border-cui-line">
+        <h1 class="text-3xl font-bold tracking-tight md:text-5xl text-cui-ink">{{ title }}</h1>
         <p class="mt-3 text-sm md:text-base text-cui-mute">
           Effective {{ effective }} · {{ scope }}
         </p>
@@ -85,7 +85,7 @@ onUnmounted(() => observer?.disconnect());
            a table of contents sitting above a long document is an obstacle on a
            phone, not a convenience. -->
       <div class="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
-        <nav aria-label="Contents" class="hidden lg:block py-10">
+        <nav aria-label="Contents" class="hidden py-10 lg:block">
           <div class="sticky top-10">
             <div class="text-[11px] font-bold uppercase tracking-wider text-cui-mute mb-3">
               Contents
@@ -117,9 +117,9 @@ onUnmounted(() => observer?.disconnect());
       </div>
     </div>
 
-    <footer class="border-t border-cui-line mt-8">
+    <footer class="mt-8 border-t border-cui-line">
       <div
-        class="mx-auto max-w-6xl px-5 md:px-8 py-6 flex flex-wrap items-center justify-between gap-3"
+        class="flex flex-wrap items-center justify-between max-w-6xl gap-3 px-5 py-6 mx-auto md:px-8"
       >
         <span class="text-[12px] text-cui-mute">
           &copy; {{ new Date().getFullYear() }} {{ LEGAL_ENTITY.legalName }}
@@ -223,7 +223,7 @@ onUnmounted(() => observer?.disconnect());
   margin-top: 0;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .policy :deep(h2) {
     font-size: 1.5rem;
     line-height: 2rem;
