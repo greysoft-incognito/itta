@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // KYC hub. Shows current tier card + what each tier unlocks + CTA to upgrade.
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import TopBar from '@/components/layout/TopBar.vue';
 import KycWizardSheet from '@/components/domain/KycWizardSheet.vue';
 import { useAuthStore } from '@/stores/auth';
-import { tierLabel } from '@/services/api/kyc';
+import { kycApi, tierLabel } from '@/services/api/kyc';
+import type { AccountKyc, KycVerificationStep } from '@/types/domain';
 import { formatNaira } from '@/utils/format';
 
 const auth = useAuthStore();
@@ -13,8 +14,91 @@ const currentTier = computed(() => auth.kyc?.tier ?? 0);
 const status = computed(() => auth.kyc?.status ?? 'unverified');
 const verifiedAt = computed(() => auth.kyc?.verifiedAt);
 
+// The live status, with each step's session: a session under review or being
+// checked only shows here (the account stays unverified until it's decided).
+const kyc = ref<AccountKyc | null>(null);
+
+async function refresh() {
+  const fresh = await kycApi.status().catch(() => null);
+  if (!fresh) return;
+  kyc.value = fresh;
+  auth.setActiveKyc(fresh);
+}
+
+type StepState = 'done' | 'checking' | 'review' | 'retry' | 'start';
+
+function stepState(step: KycVerificationStep, tier: 1 | 2): StepState {
+  if (currentTier.value >= tier && status.value === 'verified') return 'done';
+
+  const session = kyc.value?.steps?.[step];
+  if (session?.status === 'in_review') return 'review';
+  if (session?.status === 'in_progress' && session.processing) return 'checking';
+  if (session && ['declined', 'failed', 'abandoned', 'expired'].includes(session.status)) {
+    return 'retry';
+  }
+
+  return 'start';
+}
+
+const identityState = computed(() => stepState('identity', 1));
+const addressState = computed(() => stepState('address', 2));
+const awaitingDecision = computed(() =>
+  [identityState.value, addressState.value].some((s) => s === 'review' || s === 'checking'),
+);
+
+const STATE_LABEL: Record<Exclude<StepState, 'done'>, string> = {
+  checking: 'Checking…',
+  review: 'In review',
+  retry: 'Try again',
+  start: 'Start',
+};
+
+const identityLabel = computed(() =>
+  identityState.value === 'done' ? '' : STATE_LABEL[identityState.value],
+);
+const addressLabel = computed(() => {
+  if (currentTier.value < 1) return 'Locked';
+  if (addressState.value === 'done') return '';
+
+  return addressState.value === 'start' ? 'Upgrade' : STATE_LABEL[addressState.value];
+});
+
+// While a decision is pending, keep checking so an approval shows without a
+// reload: every 15s, and as soon as the person comes back to the tab.
+const POLL_MS = 15_000;
+let poll: ReturnType<typeof setInterval> | null = null;
+const onVisible = () => {
+  if (document.visibilityState === 'visible') void refresh();
+};
+
+watch(
+  awaitingDecision,
+  (waiting) => {
+    if (waiting && !poll) poll = setInterval(() => void refresh(), POLL_MS);
+    if (!waiting && poll) {
+      clearInterval(poll);
+      poll = null;
+    }
+  },
+  { immediate: true },
+);
+
+onMounted(() => {
+  void refresh();
+  document.addEventListener('visibilitychange', onVisible);
+});
+onBeforeUnmount(() => {
+  if (poll) clearInterval(poll);
+  document.removeEventListener('visibilitychange', onVisible);
+});
+
 const showWizard = ref(false);
 const wizardTier = ref<1 | 2>(1);
+
+// The sheet may have started, finished or abandoned a session: re-read on close.
+watch(showWizard, (open) => {
+  if (!open) void refresh();
+});
 
 function startTier1() {
   wizardTier.value = 1;
@@ -26,10 +110,10 @@ function startTier2() {
 }
 
 const statusTone = computed(() => {
+  if (awaitingDecision.value)
+    return { bg: 'bg-cui-warn/10', text: 'text-cui-warn', label: 'In review' };
   if (status.value === 'verified')
     return { bg: 'bg-cui-ok/10', text: 'text-cui-ok', label: 'Verified' };
-  if (status.value === 'pending')
-    return { bg: 'bg-cui-warn/10', text: 'text-cui-warn', label: 'Pending review' };
   if (status.value === 'rejected')
     return { bg: 'bg-cui-err/10', text: 'text-cui-err', label: 'Rejected' };
   return { bg: 'bg-cui-panel', text: 'text-cui-mute', label: 'Not started' };
@@ -116,11 +200,13 @@ const tier2Unlocks = [
     <div class="px-5 py-4 bg-white border-y border-cui-line">
       <div class="flex items-start gap-3 mb-3">
         <div class="flex-1">
-          <div class="text-sm font-bold text-cui-ink">NIN + phone + selfie</div>
-          <div class="text-[11px] text-cui-mute mt-0.5">~2 minutes. Auto-verifies in seconds.</div>
+          <div class="text-sm font-bold text-cui-ink">Government ID + selfie</div>
+          <div class="text-[11px] text-cui-mute mt-0.5">
+            About 2 minutes. Usually decided within a minute.
+          </div>
         </div>
         <span
-          v-if="currentTier >= 1 && status === 'verified'"
+          v-if="identityState === 'done'"
           class="text-[9px] font-bold bg-cui-ok/10 text-cui-ok px-2 py-1 rounded-md tracking-wider"
           >DONE</span
         >
@@ -128,10 +214,10 @@ const tier2Unlocks = [
           v-else
           type="button"
           class="text-xs font-bold bg-cui-accent text-white px-3.5 py-2 rounded-lg hover:bg-cui-accent-deep transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          :disabled="status === 'pending'"
+          :disabled="identityState === 'review' || identityState === 'checking'"
           @click="startTier1"
         >
-          {{ status === 'pending' && currentTier === 1 ? 'Submitted' : 'Start' }}
+          {{ identityLabel }}
         </button>
       </div>
       <ul class="grid gap-1.5">
@@ -154,7 +240,7 @@ const tier2Unlocks = [
       <div class="flex items-start gap-3 mb-3">
         <div class="flex-1">
           <div class="text-sm font-bold text-cui-ink">
-            BVN + {{ auth.role === 'tailor' ? 'business' : 'home' }} address
+            Your {{ auth.role === 'tailor' ? 'business' : 'home' }} address
           </div>
           <div class="text-[11px] text-cui-mute mt-0.5">
             Requires Tier 1.
@@ -164,7 +250,7 @@ const tier2Unlocks = [
           </div>
         </div>
         <span
-          v-if="currentTier >= 2 && status === 'verified'"
+          v-if="addressState === 'done'"
           class="text-[10px] leading-4 font-medium bg-cui-accent/10 text-cui-accent-deep px-2 py-1 rounded-md tracking-wide"
           >DONE</span
         >
@@ -172,16 +258,10 @@ const tier2Unlocks = [
           v-else
           type="button"
           class="text-xs font-bold bg-cui-accent text-white px-3.5 py-2 rounded-lg hover:bg-cui-accent-deep transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          :disabled="currentTier < 1 || (status === 'pending' && currentTier === 2)"
+          :disabled="currentTier < 1 || addressState === 'review' || addressState === 'checking'"
           @click="startTier2"
         >
-          {{
-            currentTier < 1
-              ? 'Locked'
-              : status === 'pending' && currentTier === 2
-                ? 'Submitted'
-                : 'Upgrade'
-          }}
+          {{ addressLabel }}
         </button>
       </div>
       <ul class="grid gap-1.5">
@@ -207,5 +287,5 @@ const tier2Unlocks = [
     <code class="font-mono">20000</code> simulate a rejection for testing the failure flow.
   </p>
 
-  <KycWizardSheet v-model="showWizard" :tier="wizardTier" />
+  <KycWizardSheet v-model="showWizard" :tier="wizardTier" @updated="kyc = $event" />
 </template>
