@@ -53,6 +53,7 @@ export interface KycStepSession {
   provider: string;
   status: KycSessionStatus;
   sessionId: string;
+  /** Single-use client token (Arkyc v2): claimed by the first browser that opens it. */
   sessionToken: string | null;
   verificationUrl: string | null;
   canRetry: boolean;
@@ -74,8 +75,6 @@ export interface AccountKyc {
   businessAddress?: string; // Tailor-only
   /** Active KYC provider (e.g. `arkyc`, `local`), from GET /me/kyc. */
   provider?: string;
-  /** Hosted widget origin for the active provider. */
-  widgetUrl?: string;
   /** Latest provider session per step, when present. */
   steps?: Partial<Record<KycVerificationStep, KycStepSession | null>>;
 }

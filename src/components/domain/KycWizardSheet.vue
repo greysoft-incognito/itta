@@ -5,7 +5,7 @@
 // document/liveness/address capture, so there are no manual NIN/BVN/selfie fields.
 import { computed, ref, watch } from 'vue';
 import { useRequest } from 'alova/client';
-import { ArkycWidget } from '@arkyc/widget';
+import { ArkycWidget, WidgetApiError } from '@arkyc/widget';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
@@ -87,10 +87,26 @@ const blurb = computed(() =>
 );
 const ctaLabel = computed(() => (declined.value ? 'Try again' : 'Start verification'));
 
+// Arkyc error keys that mean "this session's token can't be used here", which a
+// fresh session fixes: it expired, or (v2 tokens are single-use) another browser or
+// device already claimed it.
+const RECOVERABLE_ERRORS = ['session_expired', 'client_token_used', 'invalid_client_token'];
+
+function isRecoverable(error: unknown): boolean {
+  return error instanceof WidgetApiError && RECOVERABLE_ERRORS.includes(error.error ?? '');
+}
+
 async function start() {
   running.value = true;
   try {
     const session = await openSession(step.value);
+
+    // The built-in demo provider has no widget: its session settles on reconcile.
+    if (session?.provider === 'local') {
+      await settle(session.sessionId);
+      return;
+    }
+
     if (!session?.sessionToken) {
       throw new Error('Verification is temporarily unavailable. Please try again shortly.');
     }
@@ -103,27 +119,40 @@ async function start() {
 
 function runWidget(session: KycStepSession, canRetry = true) {
   return new Promise<void>((resolve) => {
-    ArkycWidget.open({
+    // Set while we tear this widget down to replace it, so its onClose is ignored.
+    let replacing = false;
+
+    const handle = ArkycWidget.open({
       token: session.sessionToken!,
       fullscreen: true,
       onComplete: async () => {
         await settle(session.sessionId);
         resolve();
       },
-      onError: async (error: unknown) => {
-        if (canRetry) {
+      onError: async (error) => {
+        // The widget raises onError as soon as it shows its error screen. A dead
+        // token is recovered transparently: close this widget and reopen on a
+        // fresh session (once). Anything else stays on the widget's own error
+        // screen for the user to read and dismiss.
+        if (canRetry && isRecoverable(error)) {
+          replacing = true;
+          handle.close();
+
           const fresh = await openSession(step.value, true).catch(() => null);
           if (fresh?.sessionToken) {
             await runWidget(fresh, false);
             resolve();
             return;
           }
+          toastUserError(ui, error, 'Verification could not be started');
         }
-        toastUserError(ui, error, 'Verification could not be completed');
+
         running.value = false;
+        status.value = await loadStatus().catch(() => status.value);
         resolve();
       },
       onClose: () => {
+        if (replacing) return;
         running.value = false;
         resolve();
       },
