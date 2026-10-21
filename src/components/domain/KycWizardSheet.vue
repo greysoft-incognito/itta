@@ -11,7 +11,7 @@ import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
-import { kycApi, tierLabel, stepForTier } from '@/services/api/kyc';
+import { KYC_DEFAULT_COUNTRY, kycApi, tierLabel, stepForTier } from '@/services/api/kyc';
 import type { AccountKyc, KycStepSession, KycTier } from '@/types/domain';
 import { toastUserError } from '@/utils/user-error';
 
@@ -40,6 +40,13 @@ const stepSession = computed<KycStepSession | null>(
   () => status.value?.steps?.[step.value] ?? null,
 );
 const inReview = computed(() => stepSession.value?.status === 'in_review');
+// Set while we wait for the provider's decision after the capture.
+const checking = ref(false);
+const awaitingDecision = computed(
+  () =>
+    checking.value ||
+    (stepSession.value?.status === 'in_progress' && Boolean(stepSession.value?.processing)),
+);
 const declined = computed(() =>
   ['declined', 'failed', 'abandoned', 'expired'].includes(stepSession.value?.status ?? ''),
 );
@@ -60,6 +67,9 @@ watch(open, async (isOpen) => {
   if (!isOpen) return;
   running.value = false;
   status.value = await loadStatus().catch(() => null);
+
+  // Reopened while the provider is still deciding: keep waiting for it here.
+  if (awaitingDecision.value) await awaitDecision();
 });
 
 // A sibling profile already verified this person: say so rather than treating them
@@ -125,6 +135,7 @@ function runWidget(session: KycStepSession, canRetry = true) {
     const handle = ArkycWidget.open({
       token: session.sessionToken!,
       fullscreen: true,
+      defaultCountry: KYC_DEFAULT_COUNTRY,
       onComplete: async () => {
         await settle(session.sessionId);
         resolve();
@@ -166,16 +177,48 @@ async function settle(sessionId: string) {
   } catch {
     // The provider webhook still settles it server-side; fall through to a fresh read.
   }
-  const fresh = await loadStatus().catch(() => null);
-  status.value = fresh;
-  if (fresh) auth.setActiveKyc(fresh);
+  await awaitDecision();
+}
+
+// The provider takes a few seconds to decide after the capture, longer when the
+// document read is slow. Show "Checking your documents" and re-read the status
+// until a decision lands, instead of falling back to "Start verification".
+const DECISION_POLL_MS = 3000;
+const DECISION_WAIT_MS = 120_000;
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function awaitDecision() {
+  checking.value = true;
   running.value = false;
 
-  if (fresh && fresh.tier >= props.tier && fresh.status === 'verified') {
+  const deadline = Date.now() + DECISION_WAIT_MS;
+  let fresh = await loadStatus().catch(() => null);
+  while (
+    open.value &&
+    fresh?.steps?.[step.value]?.status === 'in_progress' &&
+    Date.now() < deadline
+  ) {
+    status.value = fresh;
+    await wait(DECISION_POLL_MS);
+    fresh = await loadStatus().catch(() => fresh);
+  }
+
+  checking.value = false;
+  if (!fresh) return;
+  status.value = fresh;
+  auth.setActiveKyc(fresh);
+  if (!open.value) return;
+
+  const outcome = fresh.steps?.[step.value]?.status;
+  if (fresh.tier >= props.tier && fresh.status === 'verified') {
     ui.toast(`${tierLabel(props.tier as KycTier)} verification complete`, 'success');
     open.value = false;
-  } else if (fresh?.steps?.[step.value]?.status === 'in_review') {
+  } else if (outcome === 'in_review') {
     ui.toast('Submitted, we will let you know once review completes', 'success');
+    open.value = false;
+  } else if (outcome === 'in_progress') {
+    ui.toast("We're still checking your documents. Your status will update once it's done.");
     open.value = false;
   }
   // Otherwise (declined) the sheet stays open showing the retry state.
@@ -195,9 +238,24 @@ async function settle(sessionId: string) {
         >. This carries over, so verifying here should be quick.
       </div>
 
-      <!-- Under review: the provider is deciding, nothing to do. -->
+      <!-- Capture done, the provider is deciding: nothing to do but wait. -->
       <div
-        v-if="inReview"
+        v-if="awaitingDecision"
+        class="px-3.5 py-3 rounded-card bg-cui-panel border border-cui-line text-xs text-cui-body leading-relaxed"
+      >
+        <div class="mb-1 flex items-center gap-2 font-bold text-cui-ink">
+          <span
+            class="w-3.5 h-3.5 rounded-full border-2 border-cui-accent border-t-transparent animate-spin"
+          />
+          Checking your documents
+        </div>
+        This usually takes less than a minute. You can close this, and your status will update once
+        it's done.
+      </div>
+
+      <!-- Under review: a person is checking it, nothing to do. -->
+      <div
+        v-else-if="inReview"
         class="px-3.5 py-3 rounded-card bg-cui-panel border border-cui-line text-xs text-cui-body leading-relaxed"
       >
         <div class="mb-1 font-bold text-cui-ink">Under review</div>
@@ -235,7 +293,7 @@ async function settle(sessionId: string) {
       </p>
 
       <AppButton
-        v-if="!inReview"
+        v-if="!inReview && !awaitingDecision"
         variant="primary"
         class="w-full mt-1"
         :loading="running || loadingStatus"

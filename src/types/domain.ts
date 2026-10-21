@@ -57,6 +57,8 @@ export interface KycStepSession {
   sessionToken: string | null;
   verificationUrl: string | null;
   canRetry: boolean;
+  /** The capture is done and the provider is deciding; nothing left for the person to do. */
+  processing?: boolean;
   reason?: string | null;
   submittedAt?: string | null;
   decidedAt?: string | null;

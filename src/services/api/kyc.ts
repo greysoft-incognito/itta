@@ -36,6 +36,9 @@ export function isTierMet(kyc: AccountKyc | null | undefined, required: KycTier)
 }
 
 /** The verification step that grants a given tier. */
+/** Country preselected on the verification widget's country screen: Itta's users are in Nigeria. */
+export const KYC_DEFAULT_COUNTRY = 'NG';
+
 export function stepForTier(tier: 1 | 2): KycVerificationStep {
   return tier === 1 ? 'identity' : 'address';
 }
