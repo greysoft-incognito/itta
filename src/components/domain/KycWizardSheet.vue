@@ -21,7 +21,10 @@ interface Props {
   tier: 1 | 2;
 }
 const props = defineProps<Props>();
-const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean];
+  updated: [value: AccountKyc];
+}>();
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -136,6 +139,10 @@ function runWidget(session: KycStepSession, canRetry = true) {
       token: session.sessionToken!,
       fullscreen: true,
       defaultCountry: KYC_DEFAULT_COUNTRY,
+      onEvent: (event) => {
+        if (event.name === 'session.transition')
+          void onTransition(session.sessionId, event.data.status);
+      },
       onComplete: async () => {
         await settle(session.sessionId);
         resolve();
@@ -159,7 +166,8 @@ function runWidget(session: KycStepSession, canRetry = true) {
         }
 
         running.value = false;
-        status.value = await loadStatus().catch(() => status.value);
+        const fresh = await loadStatus().catch(() => null);
+        if (fresh) applyStatus(fresh);
         resolve();
       },
       onClose: () => {
@@ -188,6 +196,41 @@ const DECISION_WAIT_MS = 120_000;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Keep the sheet, the account and the page behind it on the same fresh status. */
+function applyStatus(fresh: AccountKyc) {
+  status.value = fresh;
+  auth.setActiveKyc(fresh);
+  emit('updated', fresh);
+}
+
+// Provider statuses that settle a session (a decision, or the session ended).
+const SETTLED_STATUSES = ['approved', 'rejected', 'requires_review', 'expired', 'cancelled'];
+
+/**
+ * A live `session.transition` from the widget. Once the provider starts
+ * processing the capture is done, so the step shows as checking; once it
+ * settles, reconcile now so the tier (or review) shows the moment it's decided.
+ */
+async function onTransition(sessionId: string, providerStatus: string) {
+  const current = status.value?.steps?.[step.value];
+
+  if (providerStatus === 'processing' && status.value && current) {
+    applyStatus({
+      ...status.value,
+      steps: {
+        ...status.value.steps,
+        [step.value]: { ...current, status: 'in_progress', processing: true },
+      },
+    });
+    return;
+  }
+
+  if (!SETTLED_STATUSES.includes(providerStatus)) return;
+  await reconcile(sessionId).catch(() => null);
+  const fresh = await loadStatus().catch(() => null);
+  if (fresh) applyStatus(fresh);
+}
+
 async function awaitDecision() {
   checking.value = true;
   running.value = false;
@@ -199,15 +242,14 @@ async function awaitDecision() {
     fresh?.steps?.[step.value]?.status === 'in_progress' &&
     Date.now() < deadline
   ) {
-    status.value = fresh;
+    applyStatus(fresh);
     await wait(DECISION_POLL_MS);
     fresh = await loadStatus().catch(() => fresh);
   }
 
   checking.value = false;
   if (!fresh) return;
-  status.value = fresh;
-  auth.setActiveKyc(fresh);
+  applyStatus(fresh);
   if (!open.value) return;
 
   const outcome = fresh.steps?.[step.value]?.status;
@@ -243,7 +285,7 @@ async function awaitDecision() {
         v-if="awaitingDecision"
         class="px-3.5 py-3 rounded-card bg-cui-panel border border-cui-line text-xs text-cui-body leading-relaxed"
       >
-        <div class="mb-1 flex items-center gap-2 font-bold text-cui-ink">
+        <div class="flex items-center gap-2 mb-1 font-bold text-cui-ink">
           <span
             class="w-3.5 h-3.5 rounded-full border-2 border-cui-accent border-t-transparent animate-spin"
           />
