@@ -37,7 +37,11 @@ const localError = ref<unknown>(null);
 const { form, send, loading, error, onSuccess } = useForm(
   (data: { email: string; password: string }) => authApi.login(data),
   {
-    initialForm: { email: '', password: '' },
+    // Prefilled after a password reset (/auth/login?email=…).
+    initialForm: {
+      email: typeof route.query.email === 'string' ? route.query.email : '',
+      password: '',
+    },
     middleware(_, send) {
       localError.value = null;
       return send();
@@ -164,6 +168,12 @@ async function loginAsDemo(account: {
             required
           />
           <FormError field="password" :error="shownError" />
+          <RouterLink
+            :to="{ path: '/auth/forgot-password', query: form.email ? { email: form.email } : {} }"
+            class="mt-2 inline-block text-xs font-bold text-cui-accent"
+          >
+            Forgot password?
+          </RouterLink>
         </div>
         <AppButton type="submit" variant="primary" :loading="loading" class="mt-1">
           Log in

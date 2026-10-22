@@ -67,6 +67,21 @@ export const authApi = {
 
   me: () => alova.Get<AuthEnvelope>('/auth/me'),
 
+  // Password reset: request a 6-digit code (emailed), check it, then set the
+  // new password. Unauthenticated; `handle401: 'local'` keeps any 401 in-page.
+  requestPasswordReset: (email: string) =>
+    alova.Post<AuthEnvelope>('/auth/forgot', { email }, { meta: { handle401: 'local' } }),
+
+  checkResetCode: (code: string) =>
+    alova.Get<AuthEnvelope>(`/auth/forgot/${code}`, { meta: { handle401: 'local' } }),
+
+  resetPassword: (code: string, password: string) =>
+    alova.Put<AuthEnvelope>(
+      `/auth/forgot/${code}`,
+      { password, password_confirmation: password },
+      { meta: { handle401: 'local' } },
+    ),
+
   // handle401: 'local' so an expired-token 401 on the logout call doesn't
   // trigger the global handler mid-page (which would itself try to redirect
   // and fight with the LogoutPage's own finish-and-redirect flow).

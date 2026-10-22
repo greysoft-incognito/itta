@@ -45,6 +45,17 @@ const routes: RouteRecordRaw[] = [
             name: 'auth.role',
             component: () => import('@/pages/auth/RoleSelectPage.vue'),
           },
+          {
+            path: 'forgot-password',
+            name: 'auth.forgot-password',
+            component: () => import('@/pages/auth/ForgotPasswordPage.vue'),
+          },
+          {
+            // Also the email link's target: /auth/reset-password?token=…
+            path: 'reset-password',
+            name: 'auth.reset-password',
+            component: () => import('@/pages/auth/ResetPasswordPage.vue'),
+          },
         ],
       },
       {
