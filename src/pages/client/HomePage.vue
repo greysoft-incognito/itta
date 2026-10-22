@@ -197,7 +197,10 @@ const flashSaleProducts = computed<FlashSaleProduct[]>(() =>
 
 // Hero carousel slides, admin-managed (GET /carousel). Hidden while there are none.
 const { data: heroSlidesData } = useRequest(() => carouselApi.slides(), { immediate: true });
-const heroSlides = computed<CarouselSlide[]>(() => heroSlidesData.value ?? []);
+// A slide whose image is gone (no signed URL) is skipped rather than shown blank.
+const heroSlides = computed<CarouselSlide[]>(() =>
+  (heroSlidesData.value ?? []).filter((slide) => slide.imageUrl),
+);
 
 // The flash sale is whichever published collection is still counting down (an
 // `expiresAt` in the future), soonest-ending first. Admins create it; with none

@@ -147,7 +147,7 @@ function linkAttrs(slide: CarouselSlide) {
       >
         <!-- The custom-designed banner, edge to edge. -->
         <img
-          :src="slide.imageUrl"
+          :src="slide.imageUrl ?? undefined"
           :alt="slide.title ?? ''"
           loading="lazy"
           class="absolute inset-0 w-full h-full object-cover"

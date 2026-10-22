@@ -200,7 +200,8 @@ export interface AdminCarouselSlide {
   subtitle: string | null;
   tagLabel: string | null;
   tagTone: AdminCarouselTagTone | null;
-  imageUrl: string;
+  imageMediaId: string;
+  imageUrl: string | null;
   linkType: AdminCarouselLinkType;
   linkTarget: string | null;
   /** The resolved destination (`/c/:slug`, the path / URL), or null. */
@@ -219,7 +220,7 @@ export interface AdminCarouselSlideInput {
   subtitle?: string | null;
   tagLabel?: string | null;
   tagTone?: AdminCarouselTagTone | null;
-  imageUrl?: string;
+  imageMediaId?: string;
   linkType?: AdminCarouselLinkType;
   linkTarget?: string | null;
   active?: boolean;

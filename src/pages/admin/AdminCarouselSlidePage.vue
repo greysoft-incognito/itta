@@ -38,7 +38,8 @@ interface SlideForm {
   subtitle: string;
   tagLabel: string;
   tagTone: AdminCarouselTagTone | '';
-  imageUrl: string;
+  imageMediaId: string;
+  previewUrl: string;
   linkType: AdminCarouselLinkType;
   linkTarget: string;
   active: boolean;
@@ -51,7 +52,8 @@ const form = reactive<SlideForm>({
   subtitle: '',
   tagLabel: '',
   tagTone: '',
-  imageUrl: '',
+  imageMediaId: '',
+  previewUrl: '',
   linkType: 'collection',
   linkTarget: '',
   active: true,
@@ -101,7 +103,8 @@ watch(slide, (value) => {
   form.subtitle = value.subtitle ?? '';
   form.tagLabel = value.tagLabel ?? '';
   form.tagTone = value.tagTone ?? '';
-  form.imageUrl = value.imageUrl;
+  form.imageMediaId = value.imageMediaId;
+  form.previewUrl = value.imageUrl ?? '';
   form.linkType = value.linkType;
   form.linkTarget = value.linkTarget ?? '';
   form.active = value.active;
@@ -133,7 +136,7 @@ function payload(): AdminCarouselSlideInput {
     subtitle: form.subtitle.trim() || null,
     tagLabel: tagLabel || null,
     tagTone: tagLabel && form.tagTone ? form.tagTone : null,
-    imageUrl: form.imageUrl,
+    imageMediaId: form.imageMediaId,
     linkType: form.linkType,
     linkTarget: form.linkType === 'none' ? null : form.linkTarget.trim(),
     active: form.active,
@@ -162,7 +165,7 @@ const { send: saveSlide, loading: saving } = useRequest(
 
 /** Client-side checks that mirror the API, so obvious gaps don't round-trip. */
 function validationError(): string {
-  if (!form.imageUrl) {
+  if (!form.imageMediaId) {
     return 'Upload a slide image';
   }
 
@@ -209,14 +212,18 @@ function doDelete(): void {
 // ── Image upload ──
 
 const fileInput = ref<HTMLInputElement | null>(null);
+// The preview before the current upload attempt, restored if it fails.
+let previousPreview = '';
 
 const { send: upload, loading: uploading } = useRequest((file: File) => uploadsApi.image(file), {
   immediate: false,
 })
   .onSuccess((event) => {
-    form.imageUrl = event.data.url;
+    form.imageMediaId = event.data.id;
   })
   .onError((event) => {
+    // Back to the image the slide had before this attempt.
+    form.previewUrl = previousPreview;
     toastUserError(ui, event.error, 'The image could not be uploaded.', 'admin:carousel-upload');
   });
 
@@ -230,14 +237,17 @@ function onFileChosen(event: Event): void {
   input.value = '';
 
   if (file) {
+    // Preview the chosen file locally: upload URLs may not load from a private bucket.
+    previousPreview = form.previewUrl;
+    form.previewUrl = URL.createObjectURL(file);
     void upload(file);
   }
 }
 </script>
 
 <template>
-  <section class="px-8 py-6 max-w-5xl mx-auto">
-    <div v-if="loading && !isNew" class="text-ink-3 text-sm py-10">Loading…</div>
+  <section class="max-w-5xl px-8 py-6 mx-auto">
+    <div v-if="loading && !isNew" class="py-10 text-sm text-ink-3">Loading…</div>
 
     <div v-else-if="loadError && !isNew" class="py-10">
       <AdminPageHeader title="Slide not found" back="/admin/carousel" />
@@ -253,13 +263,13 @@ function onFileChosen(event: Event): void {
         <template #actions>
           <button
             v-if="!isNew"
-            class="text-sm font-bold text-coral px-3 py-2"
+            class="px-3 py-2 text-sm font-bold text-coral"
             @click="showDeleteConfirm = true"
           >
             Delete
           </button>
           <button
-            class="bg-navy-1 text-white text-sm font-bold px-4 py-2 rounded-btn disabled:opacity-50"
+            class="px-4 py-2 text-sm font-bold text-white bg-navy-1 rounded-btn disabled:opacity-50"
             :disabled="saving || uploading"
             @click="save"
           >
@@ -270,17 +280,17 @@ function onFileChosen(event: Event): void {
 
       <p
         v-if="formError"
-        class="mb-4 text-sm font-semibold text-coral bg-coral/10 border border-coral/30 rounded-btn px-3 py-2"
+        class="px-3 py-2 mb-4 text-sm font-semibold border text-coral bg-coral/10 border-coral/30 rounded-btn"
       >
         {{ formError }}
       </p>
 
       <div class="grid gap-6">
         <!-- Image -->
-        <div class="bg-white border border-line rounded-card p-5">
+        <div class="p-5 bg-white border border-line rounded-card">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h2 class="text-ink-3 text-xs font-semibold uppercase tracking-wider">Image</h2>
+              <h2 class="text-xs font-semibold tracking-wider uppercase text-ink-3">Image</h2>
               <p class="text-[11px] text-ink-3 mt-0.5">Wide banner, e.g. 1600×700.</p>
             </div>
             <button
@@ -289,17 +299,17 @@ function onFileChosen(event: Event): void {
               :disabled="uploading"
               @click="pickImage"
             >
-              {{ uploading ? 'Uploading…' : form.imageUrl ? 'Replace image' : 'Upload image' }}
+              {{ uploading ? 'Uploading…' : form.previewUrl ? 'Replace image' : 'Upload image' }}
             </button>
           </div>
           <div
             class="aspect-[16/7] w-full rounded-card border border-dashed border-line bg-warm overflow-hidden grid place-items-center"
           >
             <img
-              v-if="form.imageUrl"
-              :src="form.imageUrl"
+              v-if="form.previewUrl"
+              :src="form.previewUrl"
               alt="Slide preview"
-              class="w-full h-full object-cover"
+              class="object-cover w-full h-full"
             />
             <button
               v-else
@@ -321,15 +331,15 @@ function onFileChosen(event: Event): void {
         </div>
 
         <!-- Copy & tag -->
-        <div class="bg-white border border-line rounded-card p-5 grid gap-4">
-          <h2 class="text-ink-3 text-xs font-semibold uppercase tracking-wider">Content</h2>
+        <div class="grid gap-4 p-5 bg-white border border-line rounded-card">
+          <h2 class="text-xs font-semibold tracking-wider uppercase text-ink-3">Content</h2>
 
           <label class="grid gap-1 text-sm">
             <span class="text-xs font-bold text-ink-2">Title</span>
             <input
               v-model="form.title"
               maxlength="120"
-              class="bg-white border border-line rounded-btn px-3 py-2 text-sm"
+              class="px-3 py-2 text-sm bg-white border border-line rounded-btn"
             />
           </label>
 
@@ -339,7 +349,7 @@ function onFileChosen(event: Event): void {
               v-model="form.subtitle"
               maxlength="300"
               rows="2"
-              class="bg-white border border-line rounded-btn px-3 py-2 text-sm"
+              class="px-3 py-2 text-sm bg-white border border-line rounded-btn"
             />
           </label>
 
@@ -350,11 +360,11 @@ function onFileChosen(event: Event): void {
                 v-model="form.tagLabel"
                 maxlength="40"
                 placeholder="e.g. Spotlight"
-                class="bg-white border border-line rounded-btn px-3 py-2 text-sm"
+                class="px-3 py-2 text-sm bg-white border border-line rounded-btn"
               />
             </label>
             <div>
-              <span class="block text-xs font-bold text-ink-2 mb-1">Tone</span>
+              <span class="block mb-1 text-xs font-bold text-ink-2">Tone</span>
               <div class="flex gap-1.5 pb-1">
                 <button
                   v-for="option in TONES"
@@ -376,12 +386,12 @@ function onFileChosen(event: Event): void {
         </div>
 
         <!-- Link -->
-        <div class="bg-white border border-line rounded-card p-5 grid gap-3">
-          <h2 class="text-ink-3 text-xs font-semibold uppercase tracking-wider">Links to</h2>
+        <div class="grid gap-3 p-5 bg-white border border-line rounded-card">
+          <h2 class="text-xs font-semibold tracking-wider uppercase text-ink-3">Links to</h2>
 
           <select
             :value="form.linkType"
-            class="bg-white border border-line rounded-btn px-3 py-2 text-sm max-w-xs"
+            class="max-w-xs px-3 py-2 text-sm bg-white border border-line rounded-btn"
             @change="
               setLinkType(($event.target as HTMLSelectElement).value as AdminCarouselLinkType)
             "
@@ -397,7 +407,7 @@ function onFileChosen(event: Event): void {
             <input
               v-model="form.linkTarget"
               placeholder="/marketplace or https://…"
-              class="w-full bg-white border border-line rounded-btn px-3 py-2 text-sm"
+              class="w-full px-3 py-2 text-sm bg-white border border-line rounded-btn"
             />
             <span class="block text-[11px] text-ink-3 mt-1">
               An app page starting with "/", or a full http(s) URL.
@@ -408,8 +418,8 @@ function onFileChosen(event: Event): void {
         </div>
 
         <!-- Visibility -->
-        <div class="bg-white border border-line rounded-card p-5 grid gap-4">
-          <h2 class="text-ink-3 text-xs font-semibold uppercase tracking-wider">Visibility</h2>
+        <div class="grid gap-4 p-5 bg-white border border-line rounded-card">
+          <h2 class="text-xs font-semibold tracking-wider uppercase text-ink-3">Visibility</h2>
 
           <div class="flex items-center justify-between">
             <div>
@@ -424,13 +434,13 @@ function onFileChosen(event: Event): void {
             <span class="block text-[11px] text-ink-3 mb-2">
               Leave blank to show it as soon as it's active, with no end.
             </span>
-            <div class="grid grid-cols-2 gap-4 max-w-lg">
+            <div class="grid max-w-lg grid-cols-2 gap-4">
               <label class="grid gap-1">
                 <span class="text-[11px] text-ink-3">Starts</span>
                 <input
                   v-model="form.startsAt"
                   type="datetime-local"
-                  class="bg-white border border-line rounded-btn px-2 py-2 text-sm"
+                  class="px-2 py-2 text-sm bg-white border border-line rounded-btn"
                 />
               </label>
               <label class="grid gap-1">
@@ -438,7 +448,7 @@ function onFileChosen(event: Event): void {
                 <input
                   v-model="form.endsAt"
                   type="datetime-local"
-                  class="bg-white border border-line rounded-btn px-2 py-2 text-sm"
+                  class="px-2 py-2 text-sm bg-white border border-line rounded-btn"
                 />
               </label>
             </div>

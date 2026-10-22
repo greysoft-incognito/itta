@@ -178,7 +178,7 @@ function doDelete(): void {
             <td class="px-4 py-3">
               <div class="flex items-center gap-3">
                 <img
-                  :src="slide.imageUrl"
+                  :src="slide.imageUrl ?? undefined"
                   alt=""
                   class="w-32 h-14 object-cover rounded-md border border-line bg-warm shrink-0"
                 />
