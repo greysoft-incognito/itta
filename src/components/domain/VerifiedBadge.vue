@@ -9,11 +9,15 @@ interface Props {
   /** When viewing your own profile. */
   kyc?: AccountKyc | null;
   /** Server-projected tier for public profiles. */
-  tier?: KycTier;
+  tier?: KycTier | null;
   /** Icon size in px. */
   size?: number;
 }
-const props = withDefaults(defineProps<Props>(), { size: 16 });
+const props = withDefaults(defineProps<Props>(), {
+  kyc: null,
+  tier: null,
+  size: 16,
+});
 
 const resolvedTier = computed<KycTier>(() => {
   if (props.tier != null) return props.tier;

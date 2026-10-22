@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router';
 import { useForm, useRequest } from '@/services/alova';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
 import IconX from '@/components/icons/IconX.vue';
-import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import TargetGenderPicker from '@/components/ui/TargetGenderPicker.vue';

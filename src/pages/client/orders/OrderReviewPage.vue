@@ -8,7 +8,6 @@ import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import NotFoundState from '@/components/ui/NotFoundState.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
-import AppButton from '@/components/ui/AppButton.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import FormError from '@/components/ui/FormError.vue';
 import { ordersApi } from '@/services/api/orders';

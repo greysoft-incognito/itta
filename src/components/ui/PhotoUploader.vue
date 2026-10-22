@@ -14,15 +14,15 @@ interface Props {
   modelValue: string[];
   max?: number;
   label?: string;
-  hint?: string;
+  hint?: string | null;
   /**
    * Uploads one file and resolves to the stored media `{ id, url }`. Defaults to
    * the generic image-upload endpoint; pass a custom one (e.g. the avatar endpoint)
    * to route the file elsewhere. Images are ALWAYS uploaded, never data URLs.
    */
-  uploader?: (file: File) => Promise<UploadedImage>;
+  uploader?: ((file: File) => Promise<UploadedImage>) | null;
   /** Known { id, url } for pre-existing images (edit screens) so their ids survive. */
-  initialRefs?: { id?: string; url: string }[];
+  initialRefs?: { id?: string; url: string }[] | null;
   /** Media spec to enforce (aspect, min dimensions, output quality). Defaults to 'design'. */
   kind?: MediaKind;
   /**
@@ -33,7 +33,15 @@ interface Props {
    */
   tone?: 'client' | 'tui';
 }
-const props = withDefaults(defineProps<Props>(), { max: 4, kind: 'design', tone: 'client' });
+const props = withDefaults(defineProps<Props>(), {
+  max: 4,
+  label: '',
+  hint: null,
+  uploader: null,
+  initialRefs: null,
+  kind: 'design',
+  tone: 'client',
+});
 const emit = defineEmits<{
   'update:modelValue': [v: string[]];
   // Aligned media references for callers that submit ids (e.g. review photos).

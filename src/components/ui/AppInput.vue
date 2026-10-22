@@ -13,6 +13,11 @@ interface Props {
 }
 withDefaults(defineProps<Props>(), {
   type: 'text',
+  placeholder: '',
+  label: '',
+  hint: '',
+  error: '',
+  autocomplete: '',
   inputmode: 'text',
   required: false,
   disabled: false,
@@ -29,9 +34,9 @@ function onInput(e: Event) {
     <input
       :value="modelValue"
       :type="type"
-      :placeholder="placeholder"
+      :placeholder="placeholder || undefined"
       :inputmode="inputmode"
-      :autocomplete="autocomplete"
+      :autocomplete="autocomplete || undefined"
       :required="required"
       :disabled="disabled"
       class="w-full h-12 px-4 bg-white border border-cui-line rounded-btn text-base text-cui-ink font-medium placeholder:text-cui-mute focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20 disabled:opacity-60 disabled:bg-cui-panel"

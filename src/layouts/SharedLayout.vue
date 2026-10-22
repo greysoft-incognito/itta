@@ -41,9 +41,9 @@ const isRoot = computed(() => items.value.some((i) => i.to === route.path));
     <!-- Cache every visited URL, see ClientLayout for rationale. Fade
          transition only when the destination is a root tab (e.g.
          /marketplace), detail pages mount instantly. -->
-    <RouterView v-slot="{ Component, route }">
+    <RouterView v-slot="{ Component, route: slotRoute }">
       <KeepAlive :max="20">
-        <component :is="Component" :key="route.fullPath" />
+        <component :is="Component" :key="slotRoute.fullPath" />
       </KeepAlive>
     </RouterView>
     <BottomNav v-if="isRoot" :items="items" />

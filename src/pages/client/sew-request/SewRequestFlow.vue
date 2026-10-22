@@ -5,7 +5,6 @@ import { useRequest } from '@/services/alova';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
-import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import { tailorsApi } from '@/services/api/tailors';

@@ -27,7 +27,10 @@ interface Props {
    */
   tone?: 'client' | 'tui';
 }
-const props = withDefaults(defineProps<Props>(), { tone: 'client' });
+const props = withDefaults(defineProps<Props>(), {
+  filename: null,
+  tone: 'client',
+});
 
 const sheetComponent = computed(() => (props.tone === 'tui' ? TailorSheet : AppBottomSheet));
 const emit = defineEmits<{

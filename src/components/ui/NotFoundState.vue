@@ -28,7 +28,7 @@ interface Props {
    * dashboard (role-aware via `auth.dashboardPath()`). Pass a string
    * like `/marketplace` to land somewhere specific.
    */
-  primary?: { label: string; to: string };
+  primary?: { label: string; to: string } | null;
   /** Hide the "Go back" secondary CTA. Defaults to false (back is shown). */
   hideBack?: boolean;
 }
@@ -36,6 +36,7 @@ const props = withDefaults(defineProps<Props>(), {
   icon: 'generic',
   title: "We couldn't find that",
   body: 'The link might be old, or this item may have been removed. Here are a few ways back.',
+  primary: null,
   hideBack: false,
 });
 

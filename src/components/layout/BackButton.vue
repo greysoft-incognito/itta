@@ -8,7 +8,7 @@ interface Props {
    * Where to go if there's no browser history to go back to.
    * Defaults to the signed-in user's dashboard (or `/` if not authed).
    */
-  fallback?: string;
+  fallback?: string | null;
   /**
    * `light`, stroke ink for normal white surfaces.
    * `dark` , stroke white for dark (ink) heroes.
@@ -19,7 +19,10 @@ interface Props {
    */
   tone?: 'light' | 'dark' | 'chip';
 }
-const props = withDefaults(defineProps<Props>(), { tone: 'light' });
+const props = withDefaults(defineProps<Props>(), {
+  fallback: null,
+  tone: 'light',
+});
 
 const router = useRouter();
 const auth = useAuthStore();

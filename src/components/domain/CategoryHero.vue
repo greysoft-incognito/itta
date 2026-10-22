@@ -23,11 +23,12 @@ interface Props {
   /** Active sub-category (or `''` for "All"). */
   modelValue: string;
   /** Optional overlay tint per kind. */
-  kind?: MarketKind;
+  kind?: MarketKind | null;
 }
 const props = withDefaults(defineProps<Props>(), {
   caption: '',
   subs: () => [],
+  kind: null,
 });
 const emit = defineEmits<{ 'update:modelValue': [v: string] }>();
 

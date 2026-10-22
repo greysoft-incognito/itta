@@ -3,34 +3,12 @@ import { computed } from 'vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import MilestoneTracker from './MilestoneTracker.vue';
 import { formatNaira } from '@/utils/format';
-import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
 import type { Order } from '@/types/domain';
 
 interface Props {
   order: Order;
 }
 const props = defineProps<Props>();
-
-const deadline = computed(() => orderDeadline(props.order));
-const deadlinePill = computed(() => {
-  const d = deadline.value;
-  const { label, tone } = deadlineStateLabel(d.state);
-  // Deadline states are true status signals: ok / pending / overdue.
-  const toneClass: Record<string, string> = {
-    teal: 'bg-cui-ok/10 text-cui-ok',
-    gold: 'bg-cui-warn/10 text-cui-warn',
-    coral: 'bg-cui-err/10 text-cui-err',
-    navy: 'bg-cui-panel text-cui-body',
-  };
-  // Add a day count for live (undelivered) states
-  let text = label;
-  if (d.state === 'on-track' || d.state === 'due-soon') {
-    text = d.daysLeft <= 0 ? 'Due today' : `${d.daysLeft}d to deadline`;
-  } else if (d.state === 'overdue') {
-    text = `${Math.abs(d.daysLeft)}d overdue`;
-  }
-  return { text, cls: toneClass[tone] ?? toneClass.navy };
-});
 
 const statusTone = computed(() => {
   switch (props.order.currentStage) {

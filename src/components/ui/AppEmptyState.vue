@@ -16,7 +16,11 @@ interface Props {
   /** Vertical padding amount */
   pad?: 'sm' | 'md' | 'lg';
 }
-const props = withDefaults(defineProps<Props>(), { icon: 'generic', pad: 'md' });
+const props = withDefaults(defineProps<Props>(), {
+  icon: 'generic',
+  body: '',
+  pad: 'md',
+});
 const padClass: Record<NonNullable<Props['pad']>, string> = {
   sm: 'py-8',
   md: 'py-14',

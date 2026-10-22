@@ -22,9 +22,9 @@ const isRoot = computed(() => items.some((i) => i.to === route.path));
 
 <template>
   <div class="min-h-screen pb-[88px]">
-    <RouterView v-slot="{ Component, route }">
+    <RouterView v-slot="{ Component, route: slotRoute }">
       <KeepAlive :max="20">
-        <component :is="Component" :key="route.fullPath" />
+        <component :is="Component" :key="slotRoute.fullPath" />
       </KeepAlive>
     </RouterView>
     <BottomNav v-if="isRoot" :items="items" />

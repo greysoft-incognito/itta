@@ -13,6 +13,9 @@ interface Props {
   online?: boolean;
 }
 const props = withDefaults(defineProps<Props>(), {
+  name: '',
+  src: '',
+  initials: '',
   size: 'md',
   shape: 'square',
   tone: 'warm',

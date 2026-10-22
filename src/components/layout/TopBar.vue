@@ -9,6 +9,7 @@ interface Props {
   transparent?: boolean;
 }
 withDefaults(defineProps<Props>(), {
+  title: '',
   tone: 'light',
   showBack: true,
   backFallback: '/',

@@ -5,6 +5,8 @@ import { computed } from 'vue';
 const props = withDefaults(
   defineProps<{ name?: string | null; src?: string | null; size?: number }>(),
   {
+    name: null,
+    src: null,
     size: 36,
   },
 );

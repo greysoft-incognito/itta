@@ -8,11 +8,15 @@ import type { ProductReview } from '@/types/domain';
 
 interface Props {
   reviews: ProductReview[];
-  averageRating?: number; // optional override (e.g. from the product record)
-  reviewCount?: number;
+  averageRating?: number | null; // optional override (e.g. from the product record)
+  reviewCount?: number | null;
   initialCount?: number;
 }
-const props = withDefaults(defineProps<Props>(), { initialCount: 3 });
+const props = withDefaults(defineProps<Props>(), {
+  averageRating: null,
+  reviewCount: null,
+  initialCount: 3,
+});
 
 const expanded = ref(false);
 

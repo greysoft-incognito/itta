@@ -28,6 +28,6 @@ export class RequestException extends Error {
   }
 
   private isAxiosHeader(header: unknown): header is RawAxiosResponseHeaders | AxiosResponseHeaders {
-    return !!this.headers && typeof this.headers === 'object';
+    return !!header && typeof header === 'object';
   }
 }

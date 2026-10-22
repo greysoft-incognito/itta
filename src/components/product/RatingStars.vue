@@ -4,11 +4,15 @@ import { computed } from 'vue';
 
 interface Props {
   value: number; // 0–5
-  count?: number;
+  count?: number | null;
   size?: 'sm' | 'md';
   showValue?: boolean;
 }
-const props = withDefaults(defineProps<Props>(), { size: 'sm', showValue: true });
+const props = withDefaults(defineProps<Props>(), {
+  count: null,
+  size: 'sm',
+  showValue: true,
+});
 
 const stars = computed(() => {
   const v = Math.max(0, Math.min(5, props.value));

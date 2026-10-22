@@ -20,15 +20,15 @@ const isRoot = computed(() => items.some((i) => i.to === route.path));
 <template>
   <div class="min-h-screen pb-[88px]">
     <!-- Cache every visited URL so navigating away and back preserves scroll,
-         fetched lists, and form state. Keyed by `route.fullPath` so distinct
+         fetched lists, and form state. Keyed by `slotRoute.fullPath` so distinct
          URLs (e.g. /client/orders/abc vs /client/orders/xyz) each get their
          own cached instance. Max 20 bounds memory.
          The fade transition only fires for root-tab navigation (Home / Posts
          / Market / Orders / Profile), sub-pages mount instantly with no
          transition, matching native app feel. -->
-    <RouterView v-slot="{ Component, route }">
+    <RouterView v-slot="{ Component, route: slotRoute }">
       <KeepAlive :max="20">
-        <component :is="Component" :key="route.fullPath" />
+        <component :is="Component" :key="slotRoute.fullPath" />
       </KeepAlive>
     </RouterView>
     <BottomNav v-if="isRoot" :items="items" />
