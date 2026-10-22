@@ -84,6 +84,13 @@ const NAV: NavItem[] = [
     permission: 'marketplace.manage',
   },
   {
+    label: 'Carousel',
+    description: 'Home hero slides',
+    icon: 'ri-slideshow-3-line',
+    to: '/admin/carousel',
+    permission: 'marketplace.manage',
+  },
+  {
     label: 'Dispatch',
     description: 'Delivery runs & riders',
     icon: 'ri-e-bike-2-line',

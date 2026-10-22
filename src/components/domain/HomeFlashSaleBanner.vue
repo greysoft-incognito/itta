@@ -55,7 +55,8 @@ export interface FlashSaleProduct {
 }
 
 interface Props {
-  to?: string;
+  /** The flash-sale collection page, `/c/:slug`. */
+  to: string;
   products?: FlashSaleProduct[];
   /**
    * Set true while the parent is fetching products. The strip shows skeleton
@@ -64,8 +65,8 @@ interface Props {
    */
   loading?: boolean;
   /**
-   * ISO datetime when the sale ends. Source of truth is the
-   * `flash-sale-weekend` collection's `expiresAt`. When absent, the banner
+   * ISO datetime when the sale ends. Source of truth is the flash-sale
+   * collection's `expiresAt`. When absent, the banner
    * falls back to `hoursUntilEnd` so it still renders during a backend
    * outage / before the home has fetched the collection.
    */
@@ -74,7 +75,6 @@ interface Props {
   hoursUntilEnd?: number;
 }
 const props = withDefaults(defineProps<Props>(), {
-  to: '/c/flash-sale-weekend',
   products: () => [],
   loading: false,
   expiresAt: undefined,

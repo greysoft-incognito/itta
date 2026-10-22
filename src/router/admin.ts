@@ -145,6 +145,21 @@ export const adminRoutes: RouteRecordRaw = {
       component: () => import('@/pages/admin/AdminPlanDetailPage.vue'),
     },
     {
+      path: 'carousel',
+      name: 'admin.carousel',
+      component: () => import('@/pages/admin/AdminCarouselPage.vue'),
+    },
+    {
+      path: 'carousel/new',
+      name: 'admin.carouselSlide.create',
+      component: () => import('@/pages/admin/AdminCarouselSlidePage.vue'),
+    },
+    {
+      path: 'carousel/:id',
+      name: 'admin.carouselSlide',
+      component: () => import('@/pages/admin/AdminCarouselSlidePage.vue'),
+    },
+    {
       path: 'access',
       name: 'admin.access',
       component: () => import('@/pages/admin/AdminAccessPage.vue'),

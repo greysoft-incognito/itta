@@ -20,7 +20,8 @@ import HomeFabricsRail from '@/components/domain/HomeFabricsRail.vue';
 import HomeSewPostsRail from '@/components/domain/HomeSewPostsRail.vue';
 import HomeRecentlyViewedRail from '@/components/domain/HomeRecentlyViewedRail.vue';
 import CategoryHero from '@/components/domain/CategoryHero.vue';
-import { heroSlides, marketSubCategories } from '@/data/landing-content';
+import { marketSubCategories } from '@/data/landing-content';
+import { carouselApi, type CarouselSlide } from '@/services/api/carousel';
 import { bidsApi } from '@/services/api/bids';
 import { tailorsApi } from '@/services/api/tailors';
 import { designsApi } from '@/services/api/designs';
@@ -194,13 +195,24 @@ const flashSaleProducts = computed<FlashSaleProduct[]>(() =>
   })),
 );
 
-// Flash-sale collection metadata, drives the live `expiresAt` on the banner
-// so the home countdown and the destination `/c/flash-sale-weekend` page stay
-// in lockstep.
-const { data: flashSaleCollection } = useRequest(
-  () => collectionsApi.detail('flash-sale-weekend'),
-  { immediate: true },
-);
+// Hero carousel slides, admin-managed (GET /carousel). Hidden while there are none.
+const { data: heroSlidesData } = useRequest(() => carouselApi.slides(), { immediate: true });
+const heroSlides = computed<CarouselSlide[]>(() => heroSlidesData.value ?? []);
+
+// The flash sale is whichever published collection is still counting down (an
+// `expiresAt` in the future), soonest-ending first. Admins create it; with none
+// running the banner hides. Its `expiresAt` drives the banner countdown, so the
+// home banner and its `/c/:slug` page stay in lockstep.
+const { data: collections } = useRequest(() => collectionsApi.list(), { immediate: true });
+
+const flashSaleCollection = computed(() => {
+  const now = Date.now();
+  const running = (collections.value ?? []).filter(
+    (c) => c.expiresAt && new Date(c.expiresAt).getTime() > now,
+  );
+  running.sort((a, b) => new Date(a.expiresAt!).getTime() - new Date(b.expiresAt!).getTime());
+  return running[0] ?? null;
+});
 
 const flashSaleExpiresAt = computed(() => flashSaleCollection.value?.expiresAt);
 
@@ -324,7 +336,7 @@ function switchTab(key: string) {
         <!-- Hero → CTAs → Flash sale: these three stack with NO grey gutter
              between them. Only the flash banner contributes section-gap
              *below* itself to separate this cluster from the rails. -->
-        <HomeHeroCarousel :slides="heroSlides" />
+        <HomeHeroCarousel v-if="heroSlides.length" :slides="heroSlides" />
 
         <HomeQuickNav
           :rewards-count="rewardsCount"
@@ -334,7 +346,8 @@ function switchTab(key: string) {
         />
 
         <HomeFlashSaleBanner
-          to="/c/flash-sale-weekend"
+          v-if="flashSaleCollection"
+          :to="`/c/${flashSaleCollection.slug}`"
           :products="flashSaleProducts"
           :loading="loadingTrending"
           :expires-at="flashSaleExpiresAt"

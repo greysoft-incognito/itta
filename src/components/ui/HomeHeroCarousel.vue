@@ -10,11 +10,10 @@
 // backwards rewind from "last → first".
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
-import { landscapeImage } from '@/utils/images';
-import type { HeroSlide } from '@/data/landing-content';
+import type { CarouselSlide } from '@/services/api/carousel';
 
 interface Props {
-  slides: HeroSlide[];
+  slides: CarouselSlide[];
   intervalMs?: number;
   /**
    * Tailwind class that drives the carousel's aspect ratio. Defaults to
@@ -111,13 +110,19 @@ onUnmounted(() => {
 });
 watch(() => props.slides.length, start);
 
-// Tone names are the caller-facing API (unchanged); the paint maps to the
-// itta system, editorial tags, so no status colors: accent / ink / white.
-const tagToneClass: Record<HeroSlide['tagTone'], string> = {
-  gold: 'bg-cui-accent/90 text-white',
-  coral: 'bg-cui-ink/85 text-white',
-  teal: 'bg-white/90 text-cui-ink',
-};
+// A slide opens an app path in-app, a full URL in a new tab, or nothing.
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+
+function linkTag(slide: CarouselSlide) {
+  if (!slide.href) return 'div';
+  return isExternal(slide.href) ? 'a' : RouterLink;
+}
+
+function linkAttrs(slide: CarouselSlide) {
+  if (!slide.href) return {};
+  if (isExternal(slide.href)) return { href: slide.href, target: '_blank', rel: 'noopener' };
+  return { to: slide.href };
+}
 </script>
 
 <template>
@@ -131,50 +136,23 @@ const tagToneClass: Record<HeroSlide['tagTone'], string> = {
       @pointercancel="start"
       @pointerleave="start"
     >
-      <RouterLink
+      <component
+        :is="linkTag(slide)"
         v-for="(slide, i) in displaySlides"
+        v-bind="linkAttrs(slide)"
         :key="`${slide.id}-${i}`"
-        :to="slide.href"
         class="relative shrink-0 w-full h-full snap-start snap-always block"
         :aria-hidden="i === slides.length ? true : undefined"
-        :aria-label="slide.tag + ': ' + slide.title"
+        :aria-label="slide.title ?? undefined"
       >
-        <!-- Image. When the slide carries a pre-designed `imageUrl`, render
-             that banner edge-to-edge. Otherwise fall back to the
-             deterministic landscape image + colour wash + text. -->
+        <!-- The custom-designed banner, edge to edge. -->
         <img
-          :src="slide.imageUrl ?? landscapeImage(`hero-${slide.id}`)"
-          alt=""
+          :src="slide.imageUrl"
+          :alt="slide.title ?? ''"
           loading="lazy"
           class="absolute inset-0 w-full h-full object-cover"
         />
-
-        <template v-if="!slide.imageUrl">
-          <div
-            class="absolute inset-0 mix-blend-multiply opacity-50"
-            :style="{ background: slide.bg }"
-          />
-          <div
-            class="absolute inset-0 flex flex-col justify-end px-5 pb-5 text-white bg-gradient-to-b from-transparent from-[20%] to-cui-ink/85"
-          >
-            <span
-              :class="[
-                tagToneClass[slide.tagTone],
-                'text-xs font-semibold px-2.5 py-1 rounded-md tracking-wide w-fit mb-2',
-              ]"
-            >
-              {{ slide.tag }}
-            </span>
-            <div
-              class="font-display text-xl font-bold leading-tight mb-1 whitespace-pre-line"
-              style="text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3)"
-            >
-              {{ slide.title }}
-            </div>
-            <div class="text-xs text-white/80 font-medium">{{ slide.sub }}</div>
-          </div>
-        </template>
-      </RouterLink>
+      </component>
     </div>
 
     <!-- Indicator dots, one per real slide; the clone slot doesn't get

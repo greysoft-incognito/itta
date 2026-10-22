@@ -187,6 +187,57 @@ export interface AdminSubscription {
   updatedAt: string;
 }
 
+// ─── Home carousel ───────────────────────────────────────────────────────────
+
+export type AdminCarouselTagTone = 'gold' | 'coral' | 'teal';
+
+/** Where a slide leads: a collection (by slug), an app path / URL, or nowhere. */
+export type AdminCarouselLinkType = 'collection' | 'url' | 'none';
+
+export interface AdminCarouselSlide {
+  id: string;
+  title: string | null;
+  subtitle: string | null;
+  tagLabel: string | null;
+  tagTone: AdminCarouselTagTone | null;
+  imageUrl: string;
+  linkType: AdminCarouselLinkType;
+  linkTarget: string | null;
+  /** The resolved destination (`/c/:slug`, the path / URL), or null. */
+  href: string | null;
+  position: number;
+  active: boolean;
+  startsAt: string | null;
+  endsAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Create/update payload. On update only the sent fields change. */
+export interface AdminCarouselSlideInput {
+  title?: string | null;
+  subtitle?: string | null;
+  tagLabel?: string | null;
+  tagTone?: AdminCarouselTagTone | null;
+  imageUrl?: string;
+  linkType?: AdminCarouselLinkType;
+  linkTarget?: string | null;
+  active?: boolean;
+  /** ISO timestamps; null clears the bound. */
+  startsAt?: string | null;
+  endsAt?: string | null;
+  position?: number;
+}
+
+/** A collection as the admin picker sees it (published or not). */
+export interface AdminCollection {
+  slug: string;
+  title: string;
+  subtitle?: string;
+  heroImageUrl?: string;
+  published: boolean;
+}
+
 // ─── Core ─────────────────────────────────────────────────────────────────────
 
 export interface AdminMe {
@@ -1026,5 +1077,59 @@ export const adminApi = {
       { immediate },
       { transform: unwrap },
     );
+  },
+
+  // ── Home carousel ──
+  carousel() {
+    return alova.Get<AdminCarouselSlide[], ApiResponse<AdminCarouselSlide[]>>('/admin/carousel', {
+      transform: unwrap,
+      cacheFor: 0,
+    });
+  },
+
+  carouselSlide(id: string) {
+    return alova.Get<AdminCarouselSlide, ApiResponse<AdminCarouselSlide>>(`/admin/carousel/${id}`, {
+      transform: unwrap,
+      cacheFor: 0,
+    });
+  },
+
+  createCarouselSlide(body: AdminCarouselSlideInput) {
+    return alova.Post<AdminCarouselSlide, ApiResponse<AdminCarouselSlide>>(
+      '/admin/carousel',
+      body,
+      { transform: unwrap },
+    );
+  },
+
+  updateCarouselSlide(id: string, body: AdminCarouselSlideInput) {
+    return alova.Patch<AdminCarouselSlide, ApiResponse<AdminCarouselSlide>>(
+      `/admin/carousel/${id}`,
+      body,
+      { transform: unwrap },
+    );
+  },
+
+  deleteCarouselSlide(id: string) {
+    return alova.Delete<unknown, ApiResponse<unknown>>(`/admin/carousel/${id}`, undefined, {
+      transform: unwrap,
+    });
+  },
+
+  /** Persist a new display order; returns the full ordered list. */
+  reorderCarousel(order: string[]) {
+    return alova.Patch<AdminCarouselSlide[], ApiResponse<AdminCarouselSlide[]>>(
+      '/admin/carousel/reorder',
+      { order },
+      { transform: unwrap },
+    );
+  },
+
+  /** Every collection (incl. unpublished), searchable by title or slug. */
+  collections(params: Params) {
+    return alova.Get<Paginated<AdminCollection>>('/admin/collections', {
+      params,
+      cacheFor: 0,
+    });
   },
 };
