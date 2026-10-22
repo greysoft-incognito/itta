@@ -120,6 +120,11 @@ export const adminRoutes: RouteRecordRaw = {
       component: () => import('@/pages/admin/AdminRidersPage.vue'),
     },
     {
+      path: 'riders/:id',
+      name: 'admin.rider',
+      component: () => import('@/pages/admin/AdminRiderDetailPage.vue'),
+    },
+    {
       path: 'disputes',
       name: 'admin.disputes',
       component: () => import('@/pages/admin/AdminDisputesPage.vue'),

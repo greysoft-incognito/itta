@@ -5,11 +5,11 @@
 // interstate marketplace parcels stay 'self-declared' until a courier
 // integration lands.
 //
-// Backend status: NOT LANDED. Every endpoint below is specced in §8.z and
-// does not exist yet. Consumers must treat a server gap (404/405/5xx, via
-// `isServerGap`) as "delivery tracking isn't live yet" and fall back to the
-// existing self-declared flow — never as an error the user should read.
-// The payment-methods page is the reference pattern for that degradation.
+// Backend: live in itta-api (src/routes/delivery.ts for parties and riders,
+// /admin/shipments + /admin/riders for ops, gated by `delivery.manage`).
+// Consumers still treat a server gap (404/405/5xx, via `isServerGap`) as
+// "delivery tracking isn't live" and fall back to the self-declared flow,
+// for an API deployed without it.
 
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';

@@ -7,9 +7,10 @@
 // Backend status: NOT LANDED. Specced in §8.z; consumers degrade via
 // `isServerGap` rather than surfacing an error.
 
+import type { ApiResponse, PageParams, Paginated } from '@/services/alova';
+import type { Rider, RiderVehicle, Shipment } from '@/types/domain';
+
 import { alova } from '@/services/alova';
-import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import type { Rider, RiderVehicle } from '@/types/domain';
 
 export interface RiderEarnings {
   /** Minor-unit totals, same convention as payouts. */
@@ -21,6 +22,19 @@ export interface RiderEarnings {
   pendingPayout: number;
   completedRuns: number;
   failedRuns: number;
+}
+
+/** A rider as the admin console sees them: contact details and earnings included. */
+export interface AdminRider extends Omit<Rider, 'email'> {
+  active: boolean;
+  email: string | null;
+  phone: string | null;
+  earnings?: {
+    currency: string;
+    totalEarned: number;
+    completedRuns: number;
+    failedRuns: number;
+  };
 }
 
 export interface CreateRiderInput {
@@ -63,9 +77,13 @@ export const ridersApi = {
     alova.Get<Paginated<Rider>>('/admin/riders', { params }),
 
   detail: (id: string) =>
-    alova.Get<Rider, ApiResponse<Rider>>(`/admin/riders/${id}`, {
+    alova.Get<AdminRider, ApiResponse<AdminRider>>(`/admin/riders/${id}`, {
       transform: (res) => res.data,
     }),
+
+  /** A rider's runs, newest first: `active` for the one in hand, `finished` for history. */
+  runs: (id: string, params: PageParams & { status?: 'active' | 'finished' } = {}) =>
+    alova.Get<Paginated<Shipment>>(`/admin/riders/${id}/runs`, { params }),
 
   /** Provision a rider account (admin only; riders never self-register). */
   create: (input: CreateRiderInput) =>

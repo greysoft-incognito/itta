@@ -216,7 +216,12 @@ async function setActive(r: Rider, active: boolean): Promise<void> {
             </tr>
           </thead>
           <tbody class="divide-y divide-line">
-            <tr v-for="r in riders" :key="r.id">
+            <tr
+              v-for="r in riders"
+              :key="r.id"
+              class="hover:bg-warm/40 cursor-pointer"
+              @click="$router.push(`/admin/riders/${r.id}`)"
+            >
               <td class="px-4 py-2.5">
                 <div class="font-bold text-navy-1">{{ r.name }}</div>
                 <div class="text-xs text-ink-3">{{ r.activeShipmentId ? 'On a run' : 'Free' }}</div>
@@ -243,7 +248,7 @@ async function setActive(r: Rider, active: boolean): Promise<void> {
               <td class="px-4 py-2.5 tabular-nums">
                 {{ r.rating ? r.rating.toFixed(1) : '—' }}
               </td>
-              <td class="px-4 py-2.5 text-right">
+              <td class="px-4 py-2.5 text-right" @click.stop>
                 <!-- Suspend, never delete: run history is evidence on real
                      deliveries and disputes. -->
                 <button
@@ -262,14 +267,14 @@ async function setActive(r: Rider, active: boolean): Promise<void> {
     </template>
   </section>
 
-    <ConfirmSheet
-      :model-value="pendingSuspend !== null"
-      title="Suspend this rider?"
-      :body="`${pendingSuspend?.name ?? 'They'} stops receiving run offers immediately. Their run history is kept — suspending is not deleting.`"
-      confirm-label="Suspend"
-      variant="danger"
-      @update:model-value="pendingSuspend = null"
-      @confirm="confirmSuspend"
-      @cancel="pendingSuspend = null"
-    />
+  <ConfirmSheet
+    :model-value="pendingSuspend !== null"
+    title="Suspend this rider?"
+    :body="`${pendingSuspend?.name ?? 'They'} stops receiving run offers immediately. Their run history is kept — suspending is not deleting.`"
+    confirm-label="Suspend"
+    variant="danger"
+    @update:model-value="pendingSuspend = null"
+    @confirm="confirmSuspend"
+    @cancel="pendingSuspend = null"
+  />
 </template>

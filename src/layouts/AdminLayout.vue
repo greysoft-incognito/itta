@@ -88,14 +88,14 @@ const NAV: NavItem[] = [
     description: 'Delivery runs & riders',
     icon: 'ri-e-bike-2-line',
     to: '/admin/dispatch',
-    permission: 'marketplace.manage',
+    permission: 'delivery.manage',
   },
   {
     label: 'Riders',
     description: 'Rider roster',
     icon: 'ri-motorbike-line',
     to: '/admin/riders',
-    permission: 'users.manage',
+    permission: 'delivery.manage',
   },
   {
     label: 'Disputes',
