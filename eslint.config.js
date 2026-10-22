@@ -12,7 +12,7 @@ export default [
     // is why `pnpm lint` always exited 1 and could never gate anything.
     //
     // conference-site and concept are separate projects that happen to live
-    // in this repo; `pnpm lint` means "lint itta". `android` is the generated
+    // in this repo; `pnpm lint` means "lint itta". `android` (now `src-capacitor/android`) is the generated
     // Capacitor project — `**/public/**` already covers the bundle `cap sync`
     // copies into it, but there is nothing in the native project worth linting.
     ignores: [
@@ -23,6 +23,7 @@ export default [
       'conference-site/**',
       'concept/**',
       'android/**',
+      'src-capacitor/**',
     ],
   },
   eslint.configs.recommended,
