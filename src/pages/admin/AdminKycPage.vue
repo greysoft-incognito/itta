@@ -4,28 +4,27 @@ import { usePagination } from '@/services/alova';
 import { adminApi } from '@/services/api/admin';
 import AdminPagination from '@/components/admin/AdminPagination.vue';
 import { useRouter } from 'vue-router';
-import { useAdminAction } from '@/composables/useAdminAction';
-import AdminModal from '@/components/admin/AdminModal.vue';
 
+// One row per person: someone with client and tailor profiles has a KYC record
+// for each, reviewed together on the detail page.
 const status = ref('pending');
 
 const router = useRouter();
-function open(id: string) {
-  void router.push('/admin/kyc/' + id);
+function open(kycId: string) {
+  void router.push('/admin/kyc/' + kycId);
 }
 
 const {
-  data: rows,
+  data: people,
   loading,
   page,
   pageCount,
   total,
   pageSize,
   fetching,
-  reload,
 } = usePagination(
   (page, pageSize) =>
-    adminApi.kycList({
+    adminApi.kycPeople({
       page,
       perPage: pageSize,
       status: status.value || undefined,
@@ -38,35 +37,8 @@ const {
   },
 );
 
-const { run: approve } = useAdminAction(
-  (id: string) => adminApi.approveKyc(id),
-  'KYC approved',
-  reload,
-);
-
-const { run: reject } = useAdminAction(
-  (payload: { id: string; reason: string }) => adminApi.rejectKyc(payload.id, payload.reason),
-  'KYC rejected',
-  reload,
-);
-
-// Reject dialog.
-const rejectingId = ref<string | null>(null);
-const rejectReason = ref('');
-
-function openReject(id: string): void {
-  rejectingId.value = id;
-  rejectReason.value = '';
-}
-
-function confirmReject(): void {
-  const id = rejectingId.value;
-  const reason = rejectReason.value.trim();
-  if (!id || !reason) {
-    return;
-  }
-  reject({ id, reason });
-  rejectingId.value = null;
+function fmt(iso: string | null): string {
+  return iso ? new Date(iso).toLocaleDateString() : '-';
 }
 </script>
 
@@ -75,43 +47,45 @@ function confirmReject(): void {
     <h1 class="font-display text-2xl font-bold text-navy-1 mb-4">KYC review</h1>
 
     <select v-model="status" class="bg-white border border-line rounded-btn px-3 py-2 text-sm mb-4">
-      <option value="pending">Pending</option>
-      <option value="verified">Verified</option>
-      <option value="rejected">Rejected</option>
-      <option value="">All</option>
+      <option value="pending">Has pending</option>
+      <option value="verified">Has verified</option>
+      <option value="rejected">Has rejected</option>
+      <option value="">Everyone</option>
     </select>
 
     <div class="bg-white border border-line rounded-card overflow-hidden">
       <table class="w-full text-sm">
         <thead class="bg-warm text-ink-3 text-[11px] uppercase tracking-wider">
           <tr>
-            <th class="text-left px-4 py-2.5">Name</th>
-            <th class="text-left px-4 py-2.5">Owner</th>
-            <th class="text-left px-4 py-2.5">Tier</th>
-            <th class="text-left px-4 py-2.5">Status</th>
-            <th class="px-4 py-2.5"></th>
+            <th class="text-left px-4 py-2.5">Person</th>
+            <th class="text-left px-4 py-2.5">Records</th>
+            <th class="text-left px-4 py-2.5">Last submitted</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-line">
           <tr
-            v-for="k in rows"
-            :key="k.id"
+            v-for="p in people"
+            :key="p.userId"
             class="hover:bg-warm/40 cursor-pointer"
-            @click="open(k.id)"
+            @click="open(p.kycId)"
           >
-            <td class="px-4 py-2.5 font-semibold text-ink-1">{{ k.legalName ?? '-' }}</td>
-            <td class="px-4 py-2.5 text-[11px] text-ink-3">{{ k.ownerType }}</td>
-            <td class="px-4 py-2.5 text-ink-2">{{ k.tier }}</td>
-            <td class="px-4 py-2.5 text-ink-2">{{ k.status }}</td>
-            <td class="px-4 py-2.5 text-right whitespace-nowrap" @click.stop>
-              <button class="text-xs font-bold text-teal" @click="approve(k.id)">Approve</button>
-              <button class="text-xs font-bold text-coral ml-3" @click="openReject(k.id)">
-                Reject
-              </button>
+            <td class="px-4 py-2.5">
+              <div class="font-semibold text-ink-1">{{ p.name }}</div>
+              <div v-if="p.email" class="text-[11px] text-ink-3">{{ p.email }}</div>
             </td>
+            <td class="px-4 py-2.5 text-ink-2">
+              {{ p.records }}
+              <span
+                v-if="p.pending"
+                class="ml-2 inline-flex items-center rounded-full bg-coral/10 text-coral text-[11px] font-bold px-2 py-0.5"
+              >
+                {{ p.pending }} pending
+              </span>
+            </td>
+            <td class="px-4 py-2.5 text-ink-3">{{ fmt(p.latestSubmittedAt) }}</td>
           </tr>
-          <tr v-if="!rows.length && !loading">
-            <td colspan="5" class="px-4 py-6 text-center text-ink-3">Nothing to review.</td>
+          <tr v-if="!people.length && !loading">
+            <td colspan="3" class="px-4 py-6 text-center text-ink-3">Nothing to review.</td>
           </tr>
         </tbody>
       </table>
@@ -124,31 +98,5 @@ function confirmReject(): void {
       :page-size="pageSize"
       :disabled="fetching"
     />
-
-    <AdminModal
-      :model-value="rejectingId !== null"
-      title="Reject submission"
-      sub="The applicant sees this reason."
-      @update:model-value="rejectingId = null"
-    >
-      <textarea
-        v-model="rejectReason"
-        rows="3"
-        placeholder="Why is this being rejected?"
-        class="w-full bg-white border border-line rounded-btn px-3 py-2 text-sm"
-      />
-      <div class="flex justify-end gap-2 mt-4">
-        <button class="text-sm font-bold text-ink-3 px-3 py-2" @click="rejectingId = null">
-          Cancel
-        </button>
-        <button
-          :disabled="!rejectReason.trim()"
-          class="bg-coral text-white text-sm font-bold px-4 py-2 rounded-btn disabled:opacity-50"
-          @click="confirmReject"
-        >
-          Reject
-        </button>
-      </div>
-    </AdminModal>
   </section>
 </template>

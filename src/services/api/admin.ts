@@ -284,6 +284,52 @@ export interface AdminKycDetail extends AdminKyc {
   city: string | null;
   state: string | null;
   selfieUrl: string | null;
+  /** The owner's verification sessions, newest first. */
+  sessions?: AdminKycSession[];
+  /** All of the owner's KYC records (one per profile), this one included. */
+  records?: AdminKycRecord[];
+  /** The verification images, as links valid now (provider links expire). */
+  media?: {
+    selfie: string | null;
+    documentFront: string | null;
+    documentBack: string | null;
+    proofOfAddress: string | null;
+  };
+}
+
+/** One of a person's KYC records, for switching between them on the detail page. */
+export interface AdminKycRecord {
+  id: string;
+  role: 'client' | 'tailor' | 'seller' | string;
+  tier: number;
+  status: string;
+  submittedAt: string | null;
+  verifiedAt: string | null;
+}
+
+/** A person in the KYC queue, with their records rolled up. */
+export interface AdminKycPerson {
+  userId: string;
+  name: string;
+  email: string | null;
+  records: number;
+  pending: number;
+  latestSubmittedAt: string | null;
+  /** The record to open: the latest pending one, else the latest. */
+  kycId: string;
+}
+
+/** One verification session, with a link to it at the provider when there is one. */
+export interface AdminKycSession {
+  id: string;
+  step: 'identity' | 'address';
+  status: string;
+  provider: string;
+  providerSessionId: string;
+  reason: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+  providerUrl: string | null;
 }
 
 export interface AdminRefund {
@@ -618,6 +664,11 @@ export const adminApi = {
   // ── KYC ──
   kycList(params: Params) {
     return alova.Get<Paginated<AdminKyc>>('/admin/kyc', { params });
+  },
+
+  /** The queue by person: one row per user, with their pending count. */
+  kycPeople(params: Params) {
+    return alova.Get<Paginated<AdminKycPerson>>('/admin/kyc/people', { params });
   },
 
   kyc(id: string) {
