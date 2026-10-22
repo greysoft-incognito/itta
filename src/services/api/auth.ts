@@ -17,6 +17,9 @@ export interface RegisterPayload extends LoginPayload {
   name: string;
 }
 
+/** Where a verification code goes: `email`, or `sms` for the phone number. */
+export type VerifyChannel = 'email' | 'sms';
+
 /** The backend's auth-user payload (`data`), the active profile is embedded. */
 export interface BackendAuthUser {
   id: string;
@@ -66,6 +69,14 @@ export const authApi = {
   },
 
   me: () => alova.Get<AuthEnvelope>('/auth/me'),
+
+  // Email/phone verification for the signed-in account: send a 6-digit code
+  // (email or SMS), then confirm it. Sign-up already sends the email code.
+  sendVerification: (channel: VerifyChannel) =>
+    alova.Post<AuthEnvelope>('/auth/verify', { object: channel }),
+
+  confirmVerification: (channel: VerifyChannel, code: string) =>
+    alova.Put<AuthEnvelope>(`/auth/verify/${channel}`, { code }),
 
   // Password reset: request a 6-digit code (emailed), check it, then set the
   // new password. Unauthenticated; `handle401: 'local'` keeps any 401 in-page.

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { RouterLink } from 'vue-router';
 import { useRouter } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppInput from '@/components/ui/AppInput.vue';
@@ -36,6 +37,15 @@ const { send: sendDeletion } = useRequest((pwd: string) => accountApi.requestDel
   immediate: false,
 });
 
+// ── Verification status ──
+const emailVerified = computed(() => Boolean(auth.authUser?.emailVerifiedAt));
+const phone = computed(() => auth.authUser?.phone ?? '');
+const phoneVerified = computed(() => Boolean(auth.authUser?.phoneVerifiedAt));
+const verifyLink = (channel: 'email' | 'phone') => ({
+  path: `/verify/${channel}`,
+  query: { next: '/settings/account' },
+});
+
 // ── Save email / password ──
 async function save() {
   const emailChanged = email.value.trim() !== (auth.user?.email ?? '');
@@ -58,7 +68,15 @@ async function save() {
     if (emailChanged) {
       await sendChangeEmail(email.value.trim(), currentPassword.value);
       auth.updateEmail(email.value.trim());
-      ui.toast('Email updated, check your inbox to verify it', 'success');
+      ui.toast('Email updated, enter the code we sent to verify it', 'success');
+      // The API already sent a code to the new address.
+      currentPassword.value = '';
+      newPassword.value = '';
+      await router.push({
+        path: '/verify/email',
+        query: { sent: '1', next: '/settings/account' },
+      });
+      return;
     }
     if (wantsPassword && !emailChanged) {
       ui.toast('Password updated', 'success');
@@ -169,6 +187,32 @@ async function confirmDelete() {
 
   <section class="px-5 py-5 bg-white">
     <AppInput v-model="email" type="email" label="Email" autocomplete="email" />
+    <div class="mt-2 flex items-center gap-2 text-[12px]">
+      <span v-if="emailVerified" class="font-bold text-cui-ok">✓ Verified</span>
+      <template v-else>
+        <span class="font-bold text-cui-warn">Not verified</span>
+        <RouterLink :to="verifyLink('email')" class="font-bold text-cui-accent">
+          Verify now →
+        </RouterLink>
+      </template>
+    </div>
+
+    <div v-if="phone" class="mt-4 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-xs font-medium text-cui-body">Phone</div>
+        <div class="text-sm font-semibold text-cui-ink truncate">{{ phone }}</div>
+      </div>
+      <span v-if="phoneVerified" class="text-[12px] font-bold text-cui-ok shrink-0">
+        ✓ Verified
+      </span>
+      <RouterLink
+        v-else
+        :to="verifyLink('phone')"
+        class="text-[12px] font-bold text-cui-accent shrink-0"
+      >
+        Verify →
+      </RouterLink>
+    </div>
   </section>
 
   <section class="px-5 py-4 border-y border-cui-line bg-white">

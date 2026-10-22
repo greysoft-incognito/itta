@@ -76,7 +76,8 @@ onSuccess(async ({ data }) => {
   // New Clients go through onboarding (measurement setup). Tailors and
   // Sellers go straight to their dashboard.
   const dest = role.value === 'client' ? '/client/onboarding' : auth.dashboardPath();
-  await router.replace(dest);
+  // Sign-up already emailed a code: confirm the address first, then continue.
+  await router.replace({ path: '/verify/email', query: { sent: '1', next: dest } });
 });
 
 // Simple password strength heuristic, lights up segments as criteria are met.

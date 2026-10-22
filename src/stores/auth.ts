@@ -259,6 +259,8 @@ export const useAuthStore = defineStore(
       if (!authUser.value) return;
 
       authUser.value.email = email;
+      // A changed email is unverified until its new code is confirmed.
+      authUser.value.emailVerifiedAt = undefined;
       authUser.value.profiles = authUser.value.profiles.map((a) => ({
         ...a,
         user: { ...a.user, email },

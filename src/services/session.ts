@@ -111,6 +111,7 @@ function buildUser(
   return {
     id: me.id,
     email: me.email,
+    emailVerifiedAt: me.emailVerifiedAt ?? undefined,
     phone: me.phone ?? undefined,
     phoneVerifiedAt: me.phoneVerifiedAt ?? undefined,
     activeRole: list.activeRole,

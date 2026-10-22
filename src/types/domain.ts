@@ -121,6 +121,7 @@ export interface Account {
 export interface User {
   id: string;
   email: string;
+  emailVerifiedAt?: string;
   phone?: string;
   phoneVerifiedAt?: string;
   profiles: Account[];

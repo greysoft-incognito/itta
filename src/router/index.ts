@@ -72,6 +72,14 @@ const routes: RouteRecordRaw[] = [
         meta: { public: true, requiresAuth: false },
         component: () => import('@/pages/auth/LogoutPage.vue'),
       },
+      {
+        // Signed-in email/phone verification (outside /auth, which bounces
+        // signed-in users to their dashboard).
+        path: 'verify/:channel(email|phone)',
+        name: 'verify',
+        meta: { requiresAuth: true },
+        component: () => import('@/pages/auth/VerifyContactPage.vue'),
+      },
     ],
   },
 
