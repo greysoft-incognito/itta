@@ -11,6 +11,18 @@ export interface TailorFilters {
   filter?: 'top';
 }
 
+export interface TailorMyStats {
+  activeJobs: number;
+  /** Pending direct requests the tailor hasn't replied to yet. */
+  newRequests: number;
+  designCount: number;
+  catalogCount: number;
+  followerCount: number;
+  rating: number;
+  reviewCount: number;
+  reliabilityScore: number;
+}
+
 export const tailorsApi = {
   // `index` reads `search` (full-text on name) and `filter` (e.g. 'top'); it
   // does NOT filter by `specialism`/`location`/`proOnly`, so those params are
@@ -18,6 +30,13 @@ export const tailorsApi = {
   // `usePagination`.
   list: (filters: TailorFilters & PageParams = {}) =>
     alova.Get<Paginated<Tailor>>('/tailors', { params: filters }),
+
+  // GET /me/tailor/stats, the signed-in tailor's dashboard counts, computed
+  // server-side (no tallying over capped pages).
+  myStats: () =>
+    alova.Get<TailorMyStats, ApiResponse<TailorMyStats>>('/me/tailor/stats', {
+      transform: (res) => res.data,
+    }),
 
   detail: (id: string) =>
     alova.Get<Tailor, ApiResponse<Tailor>>(`/tailors/${id}`, {

@@ -68,26 +68,21 @@ function open(n: Notification) {
   if (navigated) void router.push(n.href!);
 }
 
-// Profile scoping: the backend stream is per-USER (it mixes every linked
-// profile's notifications) and its read-all wipes ACROSS profiles -
-// clearing here used to clear the Client side too. Until BACKEND_TODO
-// §8.v ships a scoped stream, scope client-side: only tailor-role rows
-// render, and "mark all" loops the visible ids instead of read-all.
-const visible = computed(() => items.value.filter((n) => n.recipientRole === 'tailor'));
+// The API scopes the stream and read-all to the active profile (§8.v), so the
+// list is already tailor-only and "mark all" is one request.
+const visible = computed(() => items.value);
 
-const markingAll = ref(false);
+const { send: doMarkAll, loading: markingAll } = useRequest(() => notificationsApi.markAllRead(), {
+  immediate: false,
+});
+
 async function markAll() {
-  if (markingAll.value) return;
-  const ids = visible.value.filter((n) => !n.read).map((n) => n.id);
-  if (!ids.length) return;
-  markingAll.value = true;
+  if (markingAll.value || !visible.value.some((n) => !n.read)) return;
   try {
-    await Promise.all(ids.map((id) => notificationsApi.markRead(id)));
+    await doMarkAll();
     reload();
   } catch {
     ui.toast('Could not mark all as read', 'error');
-  } finally {
-    markingAll.value = false;
   }
 }
 

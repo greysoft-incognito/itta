@@ -3,7 +3,7 @@
 // money, and the four working queues. Editable profile fields + sign-out
 // live in /settings/profile and /settings.
 defineOptions({ name: 'TailorProfileEditorPage' });
-import { computed, onMounted, ref } from 'vue';
+import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import TailorBell from '@/components/tailor/TailorBell.vue';
 import TailorPushedBack from '@/components/tailor/TailorPushedBack.vue';
@@ -13,10 +13,7 @@ import AccountSwitcher from '@/components/domain/AccountSwitcher.vue';
 import VerifiedBadge from '@/components/domain/VerifiedBadge.vue';
 import TierBadge from '@/components/gamification/TierBadge.vue';
 import CoinChip from '@/components/gamification/CoinChip.vue';
-import { ordersApi } from '@/services/api/orders';
-import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
 import { tailorsApi } from '@/services/api/tailors';
-import { designsApi } from '@/services/api/designs';
 import { tailorPayoutsApi } from '@/services/api/tailor-payouts';
 import { useRequest } from '@/services/alova';
 import { reliabilityLabel, effectiveRating } from '@/utils/deadline';
@@ -25,7 +22,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useGamificationStore } from '@/stores/gamification';
 import { formatNaira } from '@/utils/format';
-import type { Tailor, Order, Review } from '@/types/domain';
+import type { Tailor } from '@/types/domain';
 
 const auth = useAuthStore();
 const wishlist = useWishlistStore();
@@ -33,32 +30,10 @@ const game = useGamificationStore();
 
 const me = computed(() => auth.user as Tailor | null);
 
-// The tailor's own designs, fetched server-side. The backend's `providerId`
-// filter maps to the owning USER id, so use the auth user's id, NOT the profile
-// id on `auth.user`/`me`.
-const { data: res } = useRequest(
-  () => designsApi.list({ providerId: auth.authUser?.id, perPage: 50 }),
-  { immediate: !!auth.authUser },
-);
-const designs = computed(() => res.value?.data ?? []);
-
 const { data: balance } = useRequest(() => tailorPayoutsApi.balance(), { immediate: true });
 
-const jobs = ref<Order[]>([]);
-const inbox = ref<TailorInboxItem[]>([]);
-const reviews = ref<Review[]>([]);
-
-onMounted(async () => {
-  if (!me.value) return;
-  const [orders, inboxList, revs] = await Promise.all([
-    ordersApi.list({ perPage: 100 }),
-    tailorInboxApi.list({ perPage: 100 }),
-    tailorsApi.reviews(me.value.id),
-  ]);
-  jobs.value = (orders.data ?? []).filter((o) => o.status === 'active');
-  inbox.value = inboxList.data ?? [];
-  reviews.value = revs;
-});
+// Dashboard counts, computed server-side.
+const { data: stats } = useRequest(() => tailorsApi.myStats(), { immediate: true });
 
 // Performance
 const reliability = computed(() => {
@@ -95,13 +70,13 @@ const earningsClearing = computed(() => balance.value?.pendingClearance ?? 0);
 const earningsLifetime = computed(() => balance.value?.lifetime ?? 0);
 
 // Active work
-const activeJobs = computed(() => jobs.value.length);
-const newRequests = computed(() => inbox.value.filter((i) => i.status === 'new').length);
-const catalogCount = computed(() => me.value?.catalogs?.length ?? 0);
-const designCount = computed(() => designs.value.length);
+const activeJobs = computed(() => stats.value?.activeJobs ?? 0);
+const newRequests = computed(() => stats.value?.newRequests ?? 0);
+const catalogCount = computed(() => stats.value?.catalogCount ?? 0);
+const designCount = computed(() => stats.value?.designCount ?? 0);
 
 // Follow stats
-const followerCount = computed(() => me.value?.followerCount ?? 0);
+const followerCount = computed(() => stats.value?.followerCount ?? me.value?.followerCount ?? 0);
 const followingCount = computed(() => wishlist.followingCount);
 
 // Visibility, composite discovery score → tier label + concrete advice.
