@@ -40,9 +40,9 @@ function goVerify() {
 const headline = computed(() => `Verify to ${props.action}`);
 const body = computed(() => {
   if (props.required === 1) {
-    return "We need to confirm it's really you before this can go live. NIN + selfie, takes about two minutes.";
+    return "We need to confirm it's really you first. A government ID and a quick selfie, about two minutes.";
   }
-  return 'This step is reserved for Pro Verified accounts. Add your BVN to complete Pro verification.';
+  return 'This needs a verified address. Confirm your address to get Pro Verified, about two minutes.';
 });
 
 // Tone → class/style map. Both branches paint the same itta system via

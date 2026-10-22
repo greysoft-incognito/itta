@@ -116,7 +116,12 @@ async function ResponseHandler<T>(
       // await persistRateLimitFromResponse(method, headers);
     }
 
-    throw new RequestException(data.message, response.status, response.headers);
+    throw new RequestException(
+      data.message,
+      response.status,
+      response.headers,
+      payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : undefined,
+    );
   }
 
   if (response.status === 204) return { data: undefined as T };

@@ -17,6 +17,15 @@ const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 export const useUiStore = defineStore('ui', () => {
   const toasts = ref<Toast[]>([]);
+  // The verification prompt, opened when the API refuses an action for a KYC tier
+  // the account doesn't hold (`reason: 'kyc_required'`), from any page.
+  const kycGate = ref<{ required: 1 | 2; action: string } | null>(null);
+  function requireKyc(required: 1 | 2, action: string) {
+    kycGate.value = { required, action };
+  }
+  function closeKycGate() {
+    kycGate.value = null;
+  }
   const activeSheet = ref<string | null>(null);
   // Right-slide notifications drawer. Mounted once at the app root and
   // toggled from any page that surfaces the bell.
@@ -135,6 +144,9 @@ export const useUiStore = defineStore('ui', () => {
 
   return {
     toasts,
+    kycGate,
+    requireKyc,
+    closeKycGate,
     activeSheet,
     notificationsOpen,
     searchOpen,

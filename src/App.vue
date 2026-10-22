@@ -2,6 +2,7 @@
 import { computed, onBeforeMount, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterView, useRoute, useRouter } from 'vue-router';
 import AppToastHost from '@/components/ui/AppToastHost.vue';
+import KycGateModal from '@/components/domain/KycGateModal.vue';
 import CoinBurstHost from '@/components/gamification/CoinBurstHost.vue';
 import GamificationHost from '@/components/gamification/GamificationHost.vue';
 import SplashScreen from '@/components/layout/SplashScreen.vue';
@@ -127,6 +128,12 @@ setAxiosUnauthorizedHandler(handleUnauthorized);
     <SearchDrawer />
     <MeasurementScanFlow />
     <AppToastHost />
+    <KycGateModal
+      :model-value="!!ui.kycGate"
+      :required="ui.kycGate?.required ?? 1"
+      :action="ui.kycGate?.action ?? ''"
+      @update:model-value="(open: boolean) => !open && ui.closeKycGate()"
+    />
     <CoinBurstHost />
     <GamificationHost />
     <SplashScreen v-if="showSplash" />

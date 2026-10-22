@@ -84,6 +84,23 @@ export function userErrorMessage(err: unknown, fallback = SERVER_ERROR_MSG): str
 
 interface UiLike {
   toast(message: string, type?: 'info' | 'success' | 'warning' | 'error' | 'coin'): void;
+  /** Open the verification prompt (the ui store provides it). */
+  requireKyc?(required: 1 | 2, action: string): void;
+}
+
+/**
+ * The KYC tier an API refusal asks for (`403` with `reason: 'kyc_required'`), and
+ * what the person was trying to do ("Verify your identity to bid on sew posts." →
+ * "bid on sew posts"), or null for any other error.
+ */
+export function kycRequirement(err: unknown): { required: 1 | 2; action: string } | null {
+  if (!(err instanceof RequestException) || err.statusCode !== 403) return null;
+  if (err.body?.reason !== 'kyc_required') return null;
+
+  const required = err.body.requiredTier === 2 ? 2 : 1;
+  const action = err.message.replace(/^Verify your \w+ to /i, '').replace(/\.$/, '');
+
+  return { required, action: action || 'continue' };
 }
 
 const recentToasts = new Map<string, number>();
@@ -141,6 +158,12 @@ export function toastUserError(
   // An expired session is not an error the user should read about, it's
   // a redirect to sign-in (exactly once, however many requests 401).
   if (handleAuthExpiry(err)) return;
+  // A missing KYC tier gets the verification prompt, not just a message.
+  const kyc = kycRequirement(err);
+  if (kyc && ui.requireKyc) {
+    ui.requireKyc(kyc.required, kyc.action);
+    return;
+  }
   const msg = userErrorMessage(err, fallback);
   const now = Date.now();
   if (now - (recentToasts.get(msg) ?? 0) < DEDUPE_WINDOW_MS) return;
