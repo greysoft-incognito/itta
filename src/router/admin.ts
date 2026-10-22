@@ -1,5 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router';
 import { useAdminStore } from '@/stores/admin';
+import { visibleSystemSections } from '@/utils/admin-system';
 
 /**
  * Admin dashboard routes. Host-restricted by the backend (the `/admin/*` API
@@ -133,6 +134,18 @@ export const adminRoutes: RouteRecordRaw = {
       path: 'disputes/:id',
       name: 'admin.dispute',
       component: () => import('@/pages/admin/AdminDisputeDetailPage.vue'),
+    },
+    {
+      path: 'system',
+      name: 'admin.system',
+      component: () => import('@/pages/admin/AdminSystemPage.vue'),
+      // Only for operators who may open at least one System section (the admin
+      // store is already loaded by the parent route's guard).
+      beforeEnter: () => {
+        const admin = useAdminStore();
+
+        return visibleSystemSections(admin.can).length ? true : '/admin';
+      },
     },
     {
       path: 'plans',

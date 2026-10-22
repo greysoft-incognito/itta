@@ -920,8 +920,11 @@ export const adminApi = {
   },
 
   userAccess(userId: string) {
+    // Not cached: the Access page refetches right after assigning or revoking a
+    // role, and a cached response would show the roles from before the change.
     return alova.Get<UserAccess, ApiResponse<UserAccess>>(`/admin/users/${userId}/access`, {
       transform: unwrap,
+      cacheFor: 0,
     });
   },
 

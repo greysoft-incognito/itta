@@ -1,9 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import { adminApi, type UserAccess } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
+import { useAdminStore } from '@/stores/admin';
+import AdminUserPicker from '@/components/admin/AdminUserPicker.vue';
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
+
+const route = useRoute();
+const router = useRouter();
+const admin = useAdminStore();
 
 const { data: roles } = useRequest(() => adminApi.roles(), { immediate: true, initialData: [] });
 const { data: permissions } = useRequest(() => adminApi.permissions(), {
@@ -11,9 +18,16 @@ const { data: permissions } = useRequest(() => adminApi.permissions(), {
   initialData: [],
 });
 
-// Per-user access lookup.
-const userId = ref('');
+// Per-user access lookup. The chosen user lives in `?user=` so the page can be
+// linked to (and survives a reload) with a user already selected.
+const initialUser = typeof route.query.user === 'string' ? route.query.user : '';
+const selectedUserId = ref<string | null>(initialUser || null);
 const access = ref<UserAccess | null>(null);
+
+// The picker searches the user directory, which needs `users.manage`; without
+// it, fall back to entering a raw user id.
+const canSearchUsers = admin.can('users.manage');
+const userIdInput = ref(initialUser);
 
 const { send: fetchAccess } = useRequest((id: string) => adminApi.userAccess(id), {
   immediate: false,
@@ -25,10 +39,33 @@ const { send: fetchAccess } = useRequest((id: string) => adminApi.userAccess(id)
     access.value = null;
   });
 
+watch(
+  selectedUserId,
+  (id) => {
+    access.value = null;
+
+    if (id) {
+      void fetchAccess(id);
+    }
+
+    if ((route.query.user ?? null) !== id) {
+      void router.replace({ query: { ...route.query, user: id ?? undefined } });
+    }
+  },
+  { immediate: true },
+);
+
 function lookup(): void {
-  const id = userId.value.trim();
-  if (id) {
-    fetchAccess(id);
+  const id = userIdInput.value.trim();
+
+  if (!id) {
+    return;
+  }
+
+  if (id === selectedUserId.value) {
+    void fetchAccess(id);
+  } else {
+    selectedUserId.value = id;
   }
 }
 
@@ -76,10 +113,10 @@ function confirmRevoke(): void {
 </script>
 
 <template>
-  <section class="px-8 py-6 grid gap-8 max-w-4xl">
+  <section class="grid max-w-4xl gap-8 px-8 py-6 mx-auto">
     <div>
-      <h1 class="font-display text-2xl font-bold text-navy-1 mb-4">Roles</h1>
-      <div class="bg-white border border-line rounded-card divide-y divide-line">
+      <h1 class="mb-4 text-2xl font-bold font-display text-navy-1">Roles</h1>
+      <div class="bg-white border divide-y border-line rounded-card divide-line">
         <div v-for="r in roles" :key="r.id" class="px-4 py-3">
           <div class="font-semibold text-ink-1">{{ r.key }}</div>
           <div class="text-xs text-ink-3">{{ r.description ?? '' }}</div>
@@ -90,22 +127,25 @@ function confirmRevoke(): void {
     </div>
 
     <div>
-      <h2 class="font-display text-lg font-bold text-navy-1 mb-3">Manage a user's access</h2>
-      <div class="flex gap-2 mb-4">
+      <h2 class="mb-3 text-lg font-bold font-display text-navy-1">Manage a user's access</h2>
+      <div v-if="canSearchUsers" class="max-w-md mb-4">
+        <AdminUserPicker v-model="selectedUserId" />
+      </div>
+      <div v-else class="flex gap-2 mb-4">
         <input
-          v-model="userId"
+          v-model="userIdInput"
           placeholder="User id…"
-          class="flex-1 max-w-sm bg-white border border-line rounded-btn px-3 py-2 text-sm"
+          class="flex-1 max-w-sm px-3 py-2 text-sm bg-white border border-line rounded-btn"
         />
         <button
-          class="bg-navy-1 text-white text-sm font-bold px-4 py-2 rounded-btn"
+          class="px-4 py-2 text-sm font-bold text-white bg-navy-1 rounded-btn"
           @click="lookup"
         >
           Look up
         </button>
       </div>
 
-      <div v-if="access" class="bg-white border border-line rounded-card p-4 grid gap-3">
+      <div v-if="access" class="grid gap-3 p-4 bg-white border border-line rounded-card">
         <div>
           <div class="text-[11px] uppercase tracking-wider text-ink-3 mb-1">
             Effective permissions
@@ -137,11 +177,11 @@ function confirmRevoke(): void {
     </div>
 
     <div>
-      <h2 class="font-display text-lg font-bold text-navy-1 mb-3">Permission catalog</h2>
-      <div class="bg-white border border-line rounded-card divide-y divide-line">
-        <div v-for="p in permissions" :key="p.key" class="px-4 py-2 flex justify-between text-sm">
+      <h2 class="mb-3 text-lg font-bold font-display text-navy-1">Permission catalog</h2>
+      <div class="bg-white border divide-y border-line rounded-card divide-line">
+        <div v-for="p in permissions" :key="p.key" class="flex justify-between px-4 py-2 text-sm">
           <span class="font-mono text-ink-2">{{ p.key }}</span>
-          <span class="text-ink-3 text-xs">{{ p.description }}</span>
+          <span class="text-xs text-ink-3">{{ p.description }}</span>
         </div>
       </div>
     </div>

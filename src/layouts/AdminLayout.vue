@@ -6,6 +6,12 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAdminStore } from '@/stores/admin';
 import { useAuthStore } from '@/stores/auth';
+import {
+  ADMIN_SYSTEM_PATH,
+  isSystemPath,
+  visibleSystemSections,
+  type AdminSection,
+} from '@/utils/admin-system';
 
 const admin = useAdminStore();
 const auth = useAuthStore();
@@ -19,13 +25,9 @@ onMounted(() => window.addEventListener('resize', onResize));
 onUnmounted(() => window.removeEventListener('resize', onResize));
 const isDesktop = computed(() => width.value >= 1024);
 
-interface NavItem {
-  label: string;
-  description: string;
-  icon: string;
-  to: string;
-  permission: string;
-}
+type NavItem = AdminSection;
+type NavLink = Omit<NavItem, 'permission'>;
+
 const NAV: NavItem[] = [
   {
     label: 'Dashboard',
@@ -84,13 +86,6 @@ const NAV: NavItem[] = [
     permission: 'marketplace.manage',
   },
   {
-    label: 'Carousel',
-    description: 'Home hero slides',
-    icon: 'ri-slideshow-3-line',
-    to: '/admin/carousel',
-    permission: 'marketplace.manage',
-  },
-  {
     label: 'Dispatch',
     description: 'Delivery runs & riders',
     icon: 'ri-e-bike-2-line',
@@ -111,46 +106,37 @@ const NAV: NavItem[] = [
     to: '/admin/disputes',
     permission: 'disputes.resolve',
   },
-  {
-    label: 'Plans',
-    description: 'Subscriptions & pricing',
-    icon: 'ri-price-tag-3-line',
-    to: '/admin/plans',
-    permission: 'plans.manage',
-  },
-  {
-    label: 'Coin ledger',
-    description: 'Manual adjustments',
-    icon: 'ri-coin-line',
-    to: '/admin/ledger',
-    permission: 'gamification.adjust',
-  },
-  {
-    label: 'Maintenance',
-    description: 'Scheduled sweeps',
-    icon: 'ri-tools-line',
-    to: '/admin/maintenance',
-    permission: 'maintenance.run',
-  },
-  {
-    label: 'Access',
-    description: 'Roles & permissions',
-    icon: 'ri-key-2-line',
-    to: '/admin/access',
-    permission: 'admin.manage',
-  },
-  {
-    label: 'Audit',
-    description: 'Action history',
-    icon: 'ri-file-list-3-line',
-    to: '/admin/audit',
-    permission: 'audit.view',
-  },
 ];
-const nav = computed(() => NAV.filter((item) => admin.can(item.permission)));
+
+// Configuration & tooling sections sit behind one "System" entry, last in the
+// list, shown when the operator may open at least one of them.
+const SYSTEM_ITEM: NavLink = {
+  label: 'System',
+  description: 'Configuration & tools',
+  icon: 'ri-settings-3-line',
+  to: ADMIN_SYSTEM_PATH,
+};
+
+const nav = computed<NavLink[]>(() => {
+  const items: NavLink[] = NAV.filter((item) => admin.can(item.permission));
+
+  if (visibleSystemSections(admin.can).length) {
+    items.push(SYSTEM_ITEM);
+  }
+
+  return items;
+});
 
 function isActive(to: string): boolean {
-  return to === '/admin' ? route.path === '/admin' : route.path.startsWith(to);
+  if (to === '/admin') {
+    return route.path === '/admin';
+  }
+
+  if (to === ADMIN_SYSTEM_PATH) {
+    return isSystemPath(route.path);
+  }
+
+  return route.path === to || route.path.startsWith(`${to}/`);
 }
 
 async function signOut() {
