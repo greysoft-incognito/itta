@@ -11,18 +11,49 @@ export interface PlanFeature {
   sortOrder: number;
 }
 
+export type PlanAudience = 'client' | 'tailor' | 'seller';
+export type BillingCycle = 'monthly' | 'yearly';
+export type CommissionKind = 'sew_job' | 'marketplace' | 'fabric' | 'rental';
+
+/** Admin-managed plan. Prices are whole naira; commission is basis points. */
 export interface Plan {
   id: string;
   code: string;
   name: string;
   description: string | null;
-  audience: 'client' | 'tailor';
-  entitlementPlan: 'itta_plus' | 'tailor_pro';
+  audience: PlanAudience;
+  entitlementPlan: string;
+  /** Monthly price. */
   amount: number;
+  /** Yearly price; null when the plan isn't sold yearly. */
+  annualAmount: number | null;
   currency: string;
   interval: 'monthly' | 'quarterly' | 'yearly';
+  /** False: listed (often free during launch) but granted by the team, not bought. */
+  billingEnabled: boolean;
+  /** The role's Free plan. */
+  isDefault: boolean;
+  /** Tier order within the audience; higher is better. */
+  rank: number;
+  /** Commission a provider on this plan pays, per transaction kind (bps). */
+  commissionBps: Partial<Record<CommissionKind, number>> | null;
   status: 'active' | 'inactive';
   features: PlanFeature[];
+}
+
+export interface Allowance {
+  included: boolean;
+  /** Cap or level; null = unlimited. */
+  quota: number | null;
+}
+
+/** The caller's effective plan for an audience (GET /me/plan). */
+export interface MyPlan {
+  audience: PlanAudience;
+  plan: { id: string | null; code: string; name: string; rank: number } | null;
+  allowances: Record<string, Allowance>;
+  /** Commission per kind (bps) for providers; null for clients. */
+  commission: Record<CommissionKind, number> | null;
 }
 
 export interface Subscription {
@@ -70,12 +101,21 @@ export const subscriptionsApi = {
       transform: (res) => res.data,
     }),
 
+  // GET /me/plan, the caller's effective plan, its allowances and commission.
+  // Uncached so an upgrade shows on the next visit.
+  myPlan: (audience?: PlanAudience) =>
+    alova.Get<MyPlan, ApiResponse<MyPlan>>('/me/plan', {
+      params: audience ? { audience } : {},
+      transform: (res) => res.data,
+      cacheFor: 0,
+    }),
+
   // POST /subscriptions, start a subscription; returns the Paystack redirect URL.
   // `callbackUrl` is where Paystack returns the user after payment (to verify).
-  subscribe: (planId: string, callbackUrl?: string) =>
+  subscribe: (planId: string, billingCycle: BillingCycle = 'monthly', callbackUrl?: string) =>
     alova.Post<SubscribeResult, ApiResponse<SubscribeResult>>(
       '/subscriptions',
-      { planId, callbackUrl },
+      { planId, billingCycle, callbackUrl },
       { transform: (res) => res.data },
     ),
 

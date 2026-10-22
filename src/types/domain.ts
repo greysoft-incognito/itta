@@ -18,6 +18,15 @@ export type TargetGender = 'female' | 'male' | 'unisex';
 export type KycTier = 0 | 1 | 2;
 export type KycStatus = 'unverified' | 'pending' | 'verified' | 'rejected';
 
+/** A profile's paid plan as the API summarises it. */
+export interface PlanSummary {
+  code: string;
+  name: string;
+  rank: number;
+  /** The plan shows a badge on the profile. */
+  badge: boolean;
+}
+
 /** Person-level identity. Shared across every account the same person owns. */
 export interface PersonIdentity {
   legalName?: string;
@@ -150,6 +159,8 @@ export interface Client extends UserProfile {
   /** What the Client wants to see in design / market / post feeds. Defaults to 'all'. */
   contentGender?: ContentGenderPref;
   plusSubscriber?: boolean;
+  /** The paid plan this profile is on (admin-managed name), or null on Free. */
+  plan?: PlanSummary | null;
 }
 
 /** What a tailor is, distinct from their `specialisms` (what they make). */
@@ -169,6 +180,8 @@ export interface Tailor extends UserProfile {
   avgTurnaroundDays: number;
   startingPrice: number;
   proSubscriber: boolean;
+  /** The paid plan this profile is on (admin-managed name), or null on Free. */
+  plan?: PlanSummary | null;
   online?: boolean;
   /** On-time delivery reliability, 0–100. Docks effective rating when low. */
   reliabilityScore?: number;
@@ -199,6 +212,8 @@ export interface Seller extends UserProfile {
   /** Average days from order to shipment. */
   avgFulfilmentDays: number;
   proSubscriber: boolean;
+  /** The paid plan this profile is on (admin-managed name), or null on Free. */
+  plan?: PlanSummary | null;
   online?: boolean;
   /** On-time fulfilment reliability, 0..100. */
   reliabilityScore?: number;
@@ -336,11 +351,13 @@ export interface Design {
   /** Selectable variants, typically colour for designs. */
   variants?: ProductVariant[];
   isPremium?: boolean;
-  /** Server-set: a premium design the viewer can't fully access (no Itta Plus). */
+  /** Server-set: a premium design the viewer can't fully access (not on Premium). */
   locked?: boolean;
   bookmarked?: boolean;
   /** Audience tag, drives Client content-gender filtering. Unset = unisex (always shows). */
   targetGender?: TargetGender;
+  /** A promotion (plan promoted slot) is running for this design. */
+  promoted?: boolean;
 }
 
 export interface Fabric {

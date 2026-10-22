@@ -85,8 +85,8 @@ const ROWS: SettingsRow[] = [
   },
   {
     icon: 'sparkle',
-    label: 'Itta Plus / Pro',
-    sub: 'Subscription & billing',
+    label: 'Plans',
+    sub: 'Your plan, upgrades & billing',
     to: '/settings/subscription',
     group: 'payments',
     roles: ['client', 'tailor', 'seller'],

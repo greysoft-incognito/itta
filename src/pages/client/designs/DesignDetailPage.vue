@@ -261,8 +261,8 @@ function viewTailor() {
             <span class="text-sm font-bold text-cui-ink truncate">{{ tailor.name }}</span>
             <span
               v-if="tailor.proSubscriber"
-              class="text-xs font-medium bg-cui-accent/10 text-cui-accent-deep px-1.5 py-0.5 rounded-md tracking-wide"
-              >PRO</span
+              class="text-xs font-medium bg-cui-accent/10 text-cui-accent-deep px-1.5 py-0.5 rounded-md tracking-wide uppercase"
+              >{{ tailor.plan?.name ?? 'Pro' }}</span
             >
           </div>
           <div class="text-xs text-cui-mute mt-0.5">
@@ -300,11 +300,11 @@ function viewTailor() {
       variant="primary"
       @click="requestThis"
     />
-    <BottomActionBar v-else label="Unlock with Itta Plus" variant="gold" />
+    <BottomActionBar v-else label="Unlock with Premium" variant="gold" />
   </template>
 
   <!-- 404 fallback. The most common reason a design id 404s is that it's an
-       Itta Plus premium design the viewer doesn't have access to (the
+       Premium-only design the viewer doesn't have access to (the
        backend gates /designs/:id by subscription rather than returning a
        locked-but-visible record). Surface a friendly upsell instead of a
        dead-end "Design not found", and keep an escape hatch back to the
@@ -319,7 +319,7 @@ function viewTailor() {
       </span>
       <h1 class="font-display text-xl font-bold text-cui-ink">Premium design</h1>
       <p class="text-sm text-cui-mute mt-2 max-w-xs leading-relaxed">
-        This design lives behind Itta Plus. Subscribe to unlock the gallery and place a sew request
+        This design is for Premium members. Subscribe to unlock the gallery and place a sew request
         with the tailor.
       </p>
       <div class="mt-6 grid gap-2 w-full max-w-xs">
@@ -327,7 +327,7 @@ function viewTailor() {
           to="/settings/subscription"
           class="bg-cui-accent text-white text-sm font-bold py-2.5 rounded-btn hover:bg-cui-accent-deep transition-colors"
         >
-          Try Itta Plus
+          Try Premium
         </RouterLink>
         <RouterLink
           to="/client"

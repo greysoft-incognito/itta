@@ -229,7 +229,10 @@ function stars(n: number) {
         {{ tailor.location }}
       </div>
       <div class="relative z-10 text-xs text-white/80 font-medium mt-1.5">
-        {{ specStr }}<span v-if="tailor.proSubscriber"> · PRO</span>
+        {{ specStr
+        }}<span v-if="tailor.proSubscriber" class="uppercase">
+          · {{ tailor.plan?.name ?? 'Pro' }}</span
+        >
       </div>
       <div v-if="reliability" class="relative z-10 mt-2">
         <span

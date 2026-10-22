@@ -86,6 +86,15 @@ interface UiLike {
   toast(message: string, type?: 'info' | 'success' | 'warning' | 'error' | 'coin'): void;
   /** Open the verification prompt (the ui store provides it). */
   requireKyc?(required: 1 | 2, action: string): void;
+  /** Open the upgrade prompt (the ui store provides it). */
+  requirePlan?(message: string): void;
+}
+
+/** True for an API refusal over a plan limit (`403` with `reason: 'plan_limit'`). */
+export function isPlanLimit(err: unknown): boolean {
+  return (
+    err instanceof RequestException && err.statusCode === 403 && err.body?.reason === 'plan_limit'
+  );
 }
 
 /**
@@ -162,6 +171,11 @@ export function toastUserError(
   const kyc = kycRequirement(err);
   if (kyc && ui.requireKyc) {
     ui.requireKyc(kyc.required, kyc.action);
+    return;
+  }
+  // A plan limit gets the upgrade prompt.
+  if (isPlanLimit(err) && ui.requirePlan) {
+    ui.requirePlan((err as RequestException).message);
     return;
   }
   const msg = userErrorMessage(err, fallback);

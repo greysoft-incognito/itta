@@ -78,7 +78,7 @@ const imageSrc = computed(() => designImageFor(props.design));
       <div class="flex items-center justify-between mt-1.5 gap-2">
         <span class="text-[13px] font-bold font-display text-white truncate">
           <template v-if="design.isPremium">
-            <span class="text-white">Itta Plus</span>
+            <span class="text-white">Premium</span>
           </template>
           <template v-else>{{ formatNaira(design.price) }}</template>
         </span>

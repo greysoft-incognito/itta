@@ -147,12 +147,12 @@ function goToTailor(id: string) {
 }
 function goToDesign(d: Design) {
   // Premium designs are access-gated server-side: the backend returns 404 on
-  // /designs/:id when the viewer isn't an Itta Plus subscriber, which would
+  // /designs/:id when the viewer isn't on Premium, which would
   // dump them on the page's "Design not found" fallback. Catch it here and
   // route to the subscription upsell instead.
   const client = auth.user as Client | null;
   if (d.isPremium && !client?.plusSubscriber) {
-    ui.toast('This design is for Itta Plus members', 'info');
+    ui.toast('This design is for Premium members', 'info');
     void router.push('/settings/subscription');
     return;
   }

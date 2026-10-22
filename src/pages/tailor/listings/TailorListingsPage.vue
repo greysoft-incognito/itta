@@ -89,6 +89,11 @@ function openCatalog(c: Catalog) {
 function openDesign(d: Design) {
   void router.push(`/tailor/listings/designs/${d.id}`);
 }
+
+// Designs carry a server-set `promoted` flag while a promotion window is live.
+function isPromoted(d: Design): boolean {
+  return Boolean(d.promoted);
+}
 function editItem(kind: ListingKind, id: string) {
   void router.push(
     kind === 'catalog'
@@ -270,7 +275,15 @@ const TABS = [
       <!-- Tiles are action-free: design management (edit/archive/delete)
            lives on the design detail page's ⋯ menu. -->
       <div class="grid grid-cols-2 gap-4">
-        <TailorDesignTile v-for="d in myDesigns" :key="d.id" :design="d" @click="openDesign(d)" />
+        <div v-for="d in myDesigns" :key="d.id" class="relative">
+          <TailorDesignTile :design="d" @click="openDesign(d)" />
+          <span
+            v-if="isPromoted(d)"
+            class="tui-chip tui-chip-ok absolute top-2 left-2 pointer-events-none"
+          >
+            Promoted
+          </span>
+        </div>
       </div>
       <template v-if="archivedDesigns.length">
         <p class="tui-eyebrow pt-6 pb-3">Archived</p>

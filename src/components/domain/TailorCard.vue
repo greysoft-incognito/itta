@@ -12,6 +12,7 @@ interface Props {
     | 'rating'
     | 'reviewCount'
     | 'proSubscriber'
+    | 'plan'
     | 'online'
     | 'avatarUrl'
     | 'reliabilityScore'
@@ -63,8 +64,8 @@ const oftenLate = computed(
         </span>
         <span
           v-if="tailor.proSubscriber"
-          class="ml-auto text-xs font-medium text-cui-accent-deep bg-cui-accent/10 px-1.5 py-0.5 rounded tracking-wide"
-          >PRO</span
+          class="ml-auto text-xs font-medium text-cui-accent-deep bg-cui-accent/10 px-1.5 py-0.5 rounded tracking-wide uppercase"
+          >{{ tailor.plan?.name ?? 'Pro' }}</span
         >
       </div>
       <div

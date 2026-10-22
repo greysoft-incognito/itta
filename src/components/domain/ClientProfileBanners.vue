@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Conditional dashboard banners: KYC nudge, Itta Plus upsell, active rentals
+// Conditional dashboard banners: KYC nudge, Premium upsell, active rentals
 // quick-link, shortlisted bids. Each renders only when its trigger condition
 // is met; the parent passes those flags as props so this stays presentational.
 import { RouterLink } from 'vue-router';
@@ -54,7 +54,7 @@ const has = (k: BannerKind) => props.include.includes(k);
       <span class="text-xs font-bold text-cui-warn">›</span>
     </RouterLink>
 
-    <!-- Itta Plus upsell. Accent so it reads as a perk, not a warning. -->
+    <!-- Premium upsell. Accent so it reads as a perk, not a warning. -->
     <RouterLink
       v-if="has('plus') && needsPlusUpsell"
       to="/settings/subscription"
@@ -66,7 +66,7 @@ const has = (k: BannerKind) => props.include.includes(k);
         </svg>
       </span>
       <div class="flex-1 min-w-0">
-        <div class="text-sm font-bold text-cui-ink">Try Itta Plus</div>
+        <div class="text-sm font-bold text-cui-ink">Try Premium</div>
         <div class="text-xs text-cui-mute mt-0.5">
           Premium designs, priority tailors, lower fees.
         </div>

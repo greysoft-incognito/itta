@@ -151,7 +151,10 @@ export function tailorEligibility(tailor: Tailor, post: SewPost): EligibilityRes
       }
     }
     if (gates.proOnly && !tailor.proSubscriber) {
-      return { eligible: false, reason: 'PRO-only post. Upgrade to Itta Pro to bid.' };
+      return {
+        eligible: false,
+        reason: 'Open to upgraded tailors only. Upgrade your plan to bid.',
+      };
     }
     if (gates.specialismMatchRequired) {
       const realTags = stripDemoTags(post.tags);

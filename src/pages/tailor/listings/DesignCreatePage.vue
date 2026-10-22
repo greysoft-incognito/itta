@@ -110,7 +110,7 @@ onError(({ error }) => {
         <input v-model="price" type="text" inputmode="numeric" placeholder="45000" />
       </span>
       <span v-if="isPremium" class="tui-cap block mt-2">
-        Premium catalog, shown as “Itta Plus” to non-subscribers.
+        Premium catalog, unlocked for Premium clients.
       </span>
     </label>
 

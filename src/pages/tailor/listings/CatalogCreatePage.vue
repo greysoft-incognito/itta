@@ -68,10 +68,10 @@ function save() {
         </TailorOptionCard>
         <TailorOptionCard :selected="visibility === 'premium'" @select="visibility = 'premium'">
           <template #title>
-            Premium <span class="tui-chip tui-chip-accent ml-1 align-middle">Itta Plus</span>
+            Premium <span class="tui-chip tui-chip-accent ml-1 align-middle">Premium</span>
           </template>
           <template #sub>
-            Only Itta Plus subscribers see full designs. Non-subscribers see blurred previews.
+            Only Premium clients see full designs. Non-subscribers see blurred previews.
           </template>
         </TailorOptionCard>
       </div>

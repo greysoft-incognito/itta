@@ -288,7 +288,7 @@ const QUEUES = computed<
       </div>
     </section>
 
-    <!-- ═══ Portfolio, what clients see first on the public profile ═══ -->
+    <!-- ═══ Portfolio (what clients see first) + analytics ═══ -->
     <section class="px-5 mt-6">
       <RouterLink
         to="/tailor/portfolio"
@@ -298,6 +298,17 @@ const QUEUES = computed<
         <div class="flex-1 min-w-0">
           <div class="text-sm leading-5 font-semibold text-tui-ink">Portfolio</div>
           <div class="tui-cap">Add and arrange the pieces on your public profile</div>
+        </div>
+        <TIcon name="chevron-right" :size="16" class="text-tui-mute" />
+      </RouterLink>
+      <RouterLink
+        to="/tailor/analytics"
+        class="tui-card flex items-center gap-3 hover:bg-tui-panel transition-colors mt-3"
+      >
+        <TIcon name="eye" :size="20" class="text-tui-accent" />
+        <div class="flex-1 min-w-0">
+          <div class="text-sm leading-5 font-semibold text-tui-ink">Analytics</div>
+          <div class="tui-cap">Views, conversion and earnings over time</div>
         </div>
         <TIcon name="chevron-right" :size="16" class="text-tui-mute" />
       </RouterLink>

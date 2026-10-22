@@ -441,6 +441,11 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/pages/tailor/profile/TailorPortfolioPage.vue'),
       },
       {
+        path: 'analytics',
+        name: 'tailor.analytics',
+        component: () => import('@/pages/tailor/analytics/TailorAnalyticsPage.vue'),
+      },
+      {
         path: 'payouts',
         name: 'tailor.payouts',
         component: () => import('@/pages/tailor/payouts/TailorPayoutsPage.vue'),

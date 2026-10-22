@@ -65,16 +65,52 @@ export interface AdminPlanFeature {
   sortOrder: number;
 }
 
+export type AdminPlanAudience = 'client' | 'tailor' | 'seller';
+
+/** A commission kind, a provider's cut taken by Itta on that kind of sale. */
+export type AdminCommissionKind = 'sew_job' | 'marketplace' | 'fabric' | 'rental';
+
+/** Per-kind commission in basis points (1% = 100). A missing kind uses the global default. */
+export type AdminCommissionBps = Partial<Record<AdminCommissionKind, number>>;
+
+/** Commission kinds in display order, with their admin-facing labels. */
+export const ADMIN_COMMISSION_KINDS: Array<{ kind: AdminCommissionKind; label: string }> = [
+  { kind: 'sew_job', label: 'Sew job' },
+  { kind: 'marketplace', label: 'Marketplace' },
+  { kind: 'fabric', label: 'Fabric' },
+  { kind: 'rental', label: 'Rental' },
+];
+
+/** Basis points → percent for display/editing (1250 → 12.5). */
+export function bpsToPercent(bps: number): number {
+  return bps / 100;
+}
+
+/** Percent → basis points for the API (12.5 → 1250). */
+export function percentToBps(percent: number): number {
+  return Math.round(percent * 100);
+}
+
 export interface AdminPlan {
   id: string;
   code: string;
   name: string;
   description: string | null;
-  audience: 'client' | 'tailor';
-  entitlementPlan: 'itta_plus' | 'tailor_pro';
+  audience: AdminPlanAudience;
+  entitlementPlan: string;
+  /** Monthly price, whole naira. */
   amount: number;
+  /** Yearly price, whole naira; null = not sold yearly. */
+  annualAmount: number | null;
   currency: string;
   interval: 'monthly' | 'quarterly' | 'yearly';
+  /** false = listed but not purchasable (granted by the team). */
+  billingEnabled: boolean;
+  /** The audience's Free plan (one per audience). */
+  isDefault: boolean;
+  /** Tier order, higher = better. */
+  rank: number;
+  commissionBps: AdminCommissionBps | null;
   status: 'active' | 'inactive';
   sortOrder: number;
   features: AdminPlanFeature[];
@@ -87,7 +123,11 @@ export interface AdminFeatureCatalogEntry {
   key: string;
   label: string;
   description: string;
-  audience: 'client' | 'tailor';
+  audience: AdminPlanAudience | 'any';
+  /** false = a service benefit shown on the pricing page, not enforced in the app. */
+  enforced: boolean;
+  /** How the quota is read: a max count, a level, or not applicable. */
+  quota: 'limit' | 'level' | null;
 }
 
 /** Create/update payload, `features`, when present, replaces the plan's feature set. */
@@ -95,14 +135,30 @@ export interface AdminPlanInput {
   code?: string;
   name?: string;
   description?: string | null;
-  audience?: 'client' | 'tailor';
-  entitlementPlan?: 'itta_plus' | 'tailor_pro';
+  audience?: AdminPlanAudience;
+  entitlementPlan?: string;
   amount?: number;
+  annualAmount?: number | null;
   currency?: string;
   interval?: 'monthly' | 'quarterly' | 'yearly';
+  billingEnabled?: boolean;
+  isDefault?: boolean;
+  rank?: number;
+  commissionBps?: AdminCommissionBps | null;
   status?: 'active' | 'inactive';
   sortOrder?: number;
   features?: Array<Partial<AdminPlanFeature> & { key: string; label: string }>;
+}
+
+/** Global commission defaults and per-account buyer fees, all in basis points. */
+export interface AdminCommissionSettings {
+  defaults: Record<AdminCommissionKind, number>;
+  buyerFees: Record<'client' | 'tailor' | 'seller' | 'curator', number>;
+}
+
+export interface AdminCommissionSettingsInput {
+  defaults?: Partial<AdminCommissionSettings['defaults']>;
+  buyerFees?: Partial<AdminCommissionSettings['buyerFees']>;
 }
 
 export interface AdminSubscription {
@@ -900,7 +956,10 @@ export const adminApi = {
 
   // ── Plans & subscriptions ──
   plans() {
-    return alova.Get<AdminPlan[], ApiResponse<AdminPlan[]>>('/admin/plans', { transform: unwrap });
+    return alova.Get<AdminPlan[], ApiResponse<AdminPlan[]>>('/admin/plans', {
+      transform: unwrap,
+      cacheFor: 0,
+    });
   },
 
   featureCatalog() {
@@ -913,6 +972,7 @@ export const adminApi = {
   plan(id: string) {
     return alova.Get<AdminPlan, ApiResponse<AdminPlan>>(`/admin/plans/${id}`, {
       transform: unwrap,
+      cacheFor: 0,
     });
   },
 
@@ -932,6 +992,21 @@ export const adminApi = {
     return alova.Delete<unknown, ApiResponse<unknown>>(`/admin/plans/${id}`, undefined, {
       transform: unwrap,
     });
+  },
+
+  commissionSettings() {
+    return alova.Get<AdminCommissionSettings, ApiResponse<AdminCommissionSettings>>(
+      '/admin/settings/commissions',
+      { transform: unwrap, cacheFor: 0 },
+    );
+  },
+
+  updateCommissionSettings(body: AdminCommissionSettingsInput) {
+    return alova.Put<AdminCommissionSettings, ApiResponse<AdminCommissionSettings>>(
+      '/admin/settings/commissions',
+      body,
+      { transform: unwrap },
+    );
   },
 
   subscriptions(params: Params) {

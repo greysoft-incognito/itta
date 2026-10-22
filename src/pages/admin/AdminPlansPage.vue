@@ -1,11 +1,19 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRequest, usePagination } from '@/services/alova';
-import { adminApi, type AdminSubscription } from '@/services/api/admin';
+import {
+  adminApi,
+  bpsToPercent,
+  type AdminCommissionKind,
+  type AdminPlan,
+  type AdminPlanAudience,
+  type AdminSubscription,
+} from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
 import { formatNaira } from '@/utils/format';
 import AdminPagination from '@/components/admin/AdminPagination.vue';
+import AdminCommissionDefaults from '@/components/admin/AdminCommissionDefaults.vue';
 
 const router = useRouter();
 
@@ -13,6 +21,32 @@ const { data: plans, loading } = useRequest(() => adminApi.plans(), {
   immediate: true,
   initialData: [],
 });
+
+const AUDIENCES: Array<{ audience: AdminPlanAudience; label: string }> = [
+  { audience: 'client', label: 'Client plans' },
+  { audience: 'tailor', label: 'Tailor plans' },
+  { audience: 'seller', label: 'Seller plans' },
+];
+
+// Plans grouped by audience (the API already sorts by sortOrder). Empty
+// audiences still render so the team can see a role has no plans yet.
+const plansByAudience = computed(() => {
+  return AUDIENCES.map((group) => ({
+    ...group,
+    plans: plans.value.filter((plan) => plan.audience === group.audience),
+  }));
+});
+
+// The plan's own rate for a kind, or null when it falls back to the global default.
+function commissionPercent(plan: AdminPlan, kind: AdminCommissionKind): number | null {
+  const bps = plan.commissionBps?.[kind];
+
+  if (bps === undefined || bps === null) {
+    return null;
+  }
+
+  return bpsToPercent(bps);
+}
 
 const status = ref('');
 const {
@@ -66,51 +100,103 @@ function memberName(sub: AdminSubscription): string {
         </button>
       </div>
 
-      <div class="bg-white border border-line rounded-card overflow-hidden">
-        <table class="w-full text-sm">
-          <thead class="bg-warm text-ink-3 text-[11px] uppercase tracking-wider">
-            <tr>
-              <th class="text-left px-4 py-2.5">Plan</th>
-              <th class="text-left px-4 py-2.5">Audience</th>
-              <th class="text-left px-4 py-2.5">Price</th>
-              <th class="text-left px-4 py-2.5">Features</th>
-              <th class="text-left px-4 py-2.5">Status</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-line">
-            <tr
-              v-for="plan in plans"
-              :key="plan.id"
-              class="hover:bg-warm/40 cursor-pointer"
-              @click="openPlan(plan.id)"
-            >
-              <td class="px-4 py-3">
-                <div class="font-semibold text-ink-1">{{ plan.name }}</div>
-                <div class="text-[11px] font-mono text-ink-3">{{ plan.code }}</div>
-              </td>
-              <td class="px-4 py-3 capitalize">{{ plan.audience }}</td>
-              <td class="px-4 py-3">
-                {{ formatNaira(plan.amount) }}<span class="text-ink-3">/{{ plan.interval }}</span>
-              </td>
-              <td class="px-4 py-3">{{ plan.features.length }}</td>
-              <td class="px-4 py-3">
-                <span
-                  :class="[
-                    'text-[11px] font-bold px-2 py-0.5 rounded-md',
-                    plan.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-line text-ink-3',
-                  ]"
+      <div v-if="loading && !plans.length" class="text-ink-3 text-sm py-6">Loading…</div>
+
+      <div v-else class="grid gap-6">
+        <div v-for="group in plansByAudience" :key="group.audience">
+          <h2 class="text-ink-3 text-xs font-semibold uppercase tracking-wider mb-2">
+            {{ group.label }}
+          </h2>
+
+          <div class="bg-white border border-line rounded-card overflow-hidden">
+            <table class="w-full text-sm">
+              <thead class="bg-warm text-ink-3 text-[11px] uppercase tracking-wider">
+                <tr>
+                  <th class="text-left px-4 py-2.5">Plan</th>
+                  <th class="text-left px-4 py-2.5">Monthly</th>
+                  <th class="text-left px-4 py-2.5">Annual</th>
+                  <th class="text-left px-4 py-2.5">Billing</th>
+                  <th class="text-left px-4 py-2.5">Sew</th>
+                  <th class="text-left px-4 py-2.5">Market</th>
+                  <th class="text-left px-4 py-2.5">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line">
+                <tr
+                  v-for="plan in group.plans"
+                  :key="plan.id"
+                  class="hover:bg-warm/40 cursor-pointer"
+                  @click="openPlan(plan.id)"
                 >
-                  {{ plan.status }}
-                </span>
-              </td>
-            </tr>
-            <tr v-if="!loading && !plans.length">
-              <td colspan="5" class="px-4 py-4 text-sm text-ink-3">No plans yet.</td>
-            </tr>
-          </tbody>
-        </table>
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-2">
+                      <span class="font-semibold text-ink-1">{{ plan.name }}</span>
+                      <span
+                        v-if="plan.isDefault"
+                        class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-navy-1 text-white"
+                      >
+                        Default
+                      </span>
+                    </div>
+                    <div class="text-[11px] font-mono text-ink-3">
+                      {{ plan.code }} · rank {{ plan.rank }}
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">{{ formatNaira(plan.amount) }}</td>
+                  <td class="px-4 py-3">
+                    <span v-if="plan.annualAmount !== null">
+                      {{ formatNaira(plan.annualAmount) }}
+                    </span>
+                    <span v-else class="text-ink-3">—</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span
+                      :class="[
+                        'text-[11px] font-bold px-2 py-0.5 rounded-md',
+                        plan.billingEnabled ? 'bg-green-100 text-green-700' : 'bg-line text-ink-3',
+                      ]"
+                    >
+                      {{ plan.billingEnabled ? 'On' : 'Off' }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span v-if="commissionPercent(plan, 'sew_job') !== null">
+                      {{ commissionPercent(plan, 'sew_job') }}%
+                    </span>
+                    <span v-else class="text-ink-3">default</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span v-if="commissionPercent(plan, 'marketplace') !== null">
+                      {{ commissionPercent(plan, 'marketplace') }}%
+                    </span>
+                    <span v-else class="text-ink-3">default</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span
+                      :class="[
+                        'text-[11px] font-bold px-2 py-0.5 rounded-md',
+                        plan.status === 'active'
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-line text-ink-3',
+                      ]"
+                    >
+                      {{ plan.status }}
+                    </span>
+                  </td>
+                </tr>
+                <tr v-if="!group.plans.length">
+                  <td colspan="7" class="px-4 py-4 text-sm text-ink-3">
+                    No plans for this audience yet.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
+
+    <AdminCommissionDefaults />
 
     <!-- Subscriptions oversight -->
     <div>

@@ -6,7 +6,7 @@
 // actions live in the ⋯ menu; Edit keeps its own page.
 defineOptions({ name: 'TailorDesignDetailPage' });
 import { computed, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TailorListingMenu from '@/components/tailor/TailorListingMenu.vue';
 import TailorImageCarousel, {
@@ -15,16 +15,20 @@ import TailorImageCarousel, {
 import TailorSheet from '@/components/tailor/TailorSheet.vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import { designsApi } from '@/services/api/designs';
+import { promotionsApi } from '@/services/api/promotions';
 import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
 import { useListingLifecycle } from '@/composables/useListingLifecycle';
 import { useTailorListingsLocal } from '@/stores/tailor-listings-local';
 import { isDemoEmail, DEMO_TAILOR_DESIGNS } from '@/utils/demo-account';
 import { designImage } from '@/utils/images';
 import { formatCount, formatNaira } from '@/utils/format';
+import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
+const ui = useUiStore();
 const local = useTailorListingsLocal();
 
 const id = computed(() => String(route.params.id ?? ''));
@@ -91,6 +95,95 @@ function archiveDesign() {
 function unarchiveDesign() {
   void lifecycle.unarchive('design', id.value);
 }
+// ─── Promotion ─────────────────────────────────────────────────────
+// A 7-day boost from the plan's monthly slots (limit null = unlimited,
+// 0 = the plan has none). The list covers this calendar month only.
+const { data: promotionsData, send: refreshPromotions } = useRequest(() => promotionsApi.mine(), {
+  immediate: !isDemo,
+});
+
+const slots = computed(() => promotionsData.value?.slots ?? null);
+const activePromotion = computed(() => {
+  const list = promotionsData.value?.promotions ?? [];
+
+  return list.find((p) => p.promotableId === id.value && p.active) ?? null;
+});
+// The design resource also flags `promoted` (covers a promotion started
+// last month, which /me/promotions doesn't list).
+const promoted = computed(() => {
+  if (activePromotion.value) {
+    return true;
+  }
+  return Boolean(design.value?.promoted);
+});
+const noSlotsOnPlan = computed(() => slots.value?.limit === 0);
+const slotsLeft = computed(() => {
+  const s = slots.value;
+  if (!s) {
+    return false;
+  }
+
+  return s.limit === null || s.used < s.limit;
+});
+const slotsLabel = computed(() => {
+  const s = slots.value;
+  if (!s) {
+    return '';
+  }
+  if (s.limit === null) {
+    return `${s.used} used this month · Unlimited`;
+  }
+
+  return `${s.used} of ${s.limit} slots used this month`;
+});
+const promotionEnds = computed(() => {
+  const ends = activePromotion.value?.endsAt;
+  if (!ends) {
+    return '';
+  }
+
+  return new Date(ends).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+});
+
+const { send: doPromote, loading: promoting } = useRequest(
+  (designId: string) => promotionsApi.create(designId),
+  { immediate: false },
+);
+const { send: doEndPromotion, loading: endingPromotion } = useRequest(
+  (promotionId: string) => promotionsApi.end(promotionId),
+  { immediate: false },
+);
+
+async function promoteDesign() {
+  if (promoting.value) {
+    return;
+  }
+  try {
+    await doPromote(id.value);
+    ui.toast('Promoted for 7 days', 'success');
+  } catch (err) {
+    toastUserError(ui, err, 'Could not promote this design');
+  }
+  await refreshPromotions();
+}
+
+async function endPromotion() {
+  const promotion = activePromotion.value;
+  if (!promotion || endingPromotion.value) {
+    return;
+  }
+  if (!window.confirm('End this promotion now? The slot stays used for this month.')) {
+    return;
+  }
+  try {
+    await doEndPromotion(promotion.id);
+    ui.toast('Promotion ended', 'success');
+  } catch (err) {
+    toastUserError(ui, err, 'Could not end the promotion');
+  }
+  await refreshPromotions();
+}
+
 async function confirmDelete() {
   const done = await lifecycle.remove('design', id.value);
   showDeleteConfirm.value = false;
@@ -170,6 +263,7 @@ async function confirmDelete() {
         {{ design.isPremium ? 'Premium' : 'Public' }}
       </span>
       <span v-if="archived" class="tui-chip tui-chip-neutral shrink-0">Archived</span>
+      <span v-if="promoted" class="tui-chip tui-chip-ok shrink-0">Promoted</span>
     </header>
     <div class="px-5 mt-1 flex items-center gap-3">
       <span class="tui-h2 tabular-nums">{{ formatNaira(design.price) }}</span>
@@ -213,6 +307,69 @@ async function confirmDelete() {
         </div>
       </div>
     </div>
+
+    <!-- Promotion: a 7-day boost to the top of discovery -->
+    <section v-if="!isDemo && slots" class="px-5 pt-4">
+      <div class="tui-card">
+        <div class="flex items-center gap-3">
+          <span
+            class="w-10 h-10 rounded-xl bg-tui-accent/5 grid place-items-center text-tui-accent shrink-0"
+          >
+            <TIcon name="megaphone" :size="20" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm leading-5 font-semibold text-tui-ink">
+              {{ promoted ? 'Promoted' : 'Promote this design' }}
+            </div>
+            <div class="tui-cap tabular-nums">
+              <template v-if="activePromotion">Until {{ promotionEnds }} · </template>
+              {{ slotsLabel }}
+            </div>
+          </div>
+        </div>
+
+        <button
+          v-if="activePromotion"
+          type="button"
+          class="tui-btn tui-btn-secondary tui-btn-md w-full mt-3"
+          :disabled="endingPromotion"
+          @click="endPromotion"
+        >
+          <span v-if="endingPromotion" class="tui-spin" />
+          <template v-else>End promotion</template>
+        </button>
+        <p v-else-if="promoted" class="tui-cap mt-3">
+          This design is in an active promotion window.
+        </p>
+        <p v-else-if="noSlotsOnPlan" class="tui-cap mt-3">
+          Promotions put a design at the top of discovery for a week. Your plan doesn’t include
+          promotion slots,
+          <RouterLink to="/settings/subscription" class="font-semibold text-tui-accent">
+            see plans
+          </RouterLink>
+          to add them.
+        </p>
+        <template v-else>
+          <button
+            type="button"
+            class="tui-btn tui-btn-primary tui-btn-md w-full mt-3"
+            :disabled="!slotsLeft || archived || promoting"
+            @click="promoteDesign"
+          >
+            <span v-if="promoting" class="tui-spin" />
+            <template v-else>Promote for 7 days</template>
+          </button>
+          <p v-if="archived" class="tui-cap mt-2">Unarchive the design to promote it.</p>
+          <p v-else-if="!slotsLeft" class="tui-cap mt-2">
+            You’ve used this month’s slots.
+            <RouterLink to="/settings/subscription" class="font-semibold text-tui-accent">
+              Upgrade
+            </RouterLink>
+            for more.
+          </p>
+        </template>
+      </div>
+    </section>
 
     <!-- Description -->
     <section class="px-5 pt-6 pb-8">

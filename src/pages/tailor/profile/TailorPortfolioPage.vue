@@ -3,6 +3,7 @@
 // profile. Add, edit, reorder (move up / down) and remove pieces.
 defineOptions({ name: 'TailorPortfolioPage' });
 import { computed, ref } from 'vue';
+import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
 import TailorSheet from '@/components/tailor/TailorSheet.vue';
@@ -10,6 +11,7 @@ import TIcon from '@/components/tailor/icons/TIcon.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { tailorsApi } from '@/services/api/tailors';
 import { portfolioApi, type PortfolioPieceInput } from '@/services/api/portfolio';
+import { subscriptionsApi } from '@/services/api/subscriptions';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { toastUserError } from '@/utils/user-error';
@@ -30,6 +32,36 @@ const {
 });
 const pieces = computed<PortfolioItem[]>(() => piecesData.value ?? []);
 
+// ─── Plan allowance (portfolio_items) ───
+// quota null = unlimited. The API enforces the cap too (403 plan_limit).
+const { data: myPlan } = useRequest(() => subscriptionsApi.myPlan('tailor'), { immediate: true });
+const allowance = computed(() => myPlan.value?.allowances.portfolio_items ?? null);
+const pieceLimit = computed<number | null>(() => {
+  const a = allowance.value;
+  if (!a) {
+    return null;
+  }
+
+  return a.included ? a.quota : 0;
+});
+const atCap = computed(() => {
+  if (pieceLimit.value === null) {
+    return false;
+  }
+
+  return pieces.value.length >= pieceLimit.value;
+});
+const allowanceLabel = computed(() => {
+  if (!allowance.value) {
+    return '';
+  }
+  if (pieceLimit.value === null) {
+    return `${pieces.value.length} pieces · Unlimited`;
+  }
+
+  return `${pieces.value.length} of ${pieceLimit.value} pieces`;
+});
+
 // ─── Add / edit sheet ───
 const showSheet = ref(false);
 const editing = ref<PortfolioItem | null>(null);
@@ -48,6 +80,9 @@ const { send: doUpdate, loading: updating } = useRequest(
 const saving = computed(() => creating.value || updating.value);
 
 function openAdd() {
+  if (atCap.value) {
+    return;
+  }
   editing.value = null;
   photos.value = [];
   garmentTag.value = '';
@@ -131,10 +166,23 @@ async function remove(piece: PortfolioItem) {
     <p class="tui-body">
       Your best work, shown first on your public profile. The first piece leads.
     </p>
-    <button type="button" class="tui-btn tui-btn-primary tui-btn-lg w-full mt-4" @click="openAdd">
+    <p v-if="allowanceLabel" class="tui-cap tabular-nums mt-4">{{ allowanceLabel }}</p>
+    <button
+      type="button"
+      :class="['tui-btn tui-btn-primary tui-btn-lg w-full', allowanceLabel ? 'mt-2' : 'mt-4']"
+      :disabled="atCap"
+      @click="openAdd"
+    >
       <TIcon name="plus" :size="18" />
       Add a piece
     </button>
+    <p v-if="atCap" class="tui-cap mt-2">
+      You’ve reached your plan’s portfolio limit.
+      <RouterLink to="/settings/subscription" class="font-semibold text-tui-accent">
+        Upgrade
+      </RouterLink>
+      for more pieces, or remove one to add another.
+    </p>
   </section>
 
   <section class="px-5 pb-10">

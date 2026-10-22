@@ -139,11 +139,11 @@ function viewTailor() {
         <div class="flex-1">
           <div class="text-sm font-bold text-cui-ink">Premium catalog</div>
           <div class="text-xs text-cui-body mt-0.5 leading-relaxed">
-            Designs in this catalog are gated behind <strong>Itta Plus</strong>. Subscribe to unlock
+            Designs in this catalog are gated behind <strong>Premium</strong>. Subscribe to unlock
             full design previews and pricing.
           </div>
           <button type="button" class="mt-2.5 text-xs font-bold text-cui-accent underline">
-            Learn about Itta Plus →
+            See Premium →
           </button>
         </div>
       </div>

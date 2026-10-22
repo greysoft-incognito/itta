@@ -26,6 +26,15 @@ export const useUiStore = defineStore('ui', () => {
   function closeKycGate() {
     kycGate.value = null;
   }
+  // The upgrade prompt, opened when the API refuses an action for a plan limit
+  // (`reason: 'plan_limit'`), from any page.
+  const planGate = ref<{ message: string } | null>(null);
+  function requirePlan(message: string) {
+    planGate.value = { message };
+  }
+  function closePlanGate() {
+    planGate.value = null;
+  }
   const activeSheet = ref<string | null>(null);
   // Right-slide notifications drawer. Mounted once at the app root and
   // toggled from any page that surfaces the bell.
@@ -147,6 +156,9 @@ export const useUiStore = defineStore('ui', () => {
     kycGate,
     requireKyc,
     closeKycGate,
+    planGate,
+    requirePlan,
+    closePlanGate,
     activeSheet,
     notificationsOpen,
     searchOpen,

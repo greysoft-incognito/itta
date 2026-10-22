@@ -219,7 +219,7 @@ const claimableDisplay = useCountUp(
     />
   </section>
 
-  <!-- Transient nudges (verify identity / Itta Plus), own strip so they
+  <!-- Transient nudges (verify identity / Premium), own strip so they
        can appear and disappear without reshaping the sections around them. -->
   <section v-if="needsKycNudge || needsPlusUpsell" class="page-section">
     <ClientProfileBanners

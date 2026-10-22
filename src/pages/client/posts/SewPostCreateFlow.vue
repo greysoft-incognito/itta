@@ -700,7 +700,7 @@ const budgetLabel = computed(() =>
           >
             <input v-model="gateProOnly" type="checkbox" class="accent-cui-accent w-4 h-4" />
             <div class="flex-1">
-              <div class="text-sm font-bold text-cui-ink">Itta Pro only</div>
+              <div class="text-sm font-bold text-cui-ink">Upgraded tailors only</div>
               <div class="text-xs text-cui-mute">Only verified subscribers can bid.</div>
             </div>
           </label>
