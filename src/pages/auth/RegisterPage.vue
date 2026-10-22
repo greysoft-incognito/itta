@@ -254,6 +254,7 @@ const strengthLabel = computed(() => {
           </div>
         </div>
 
+        <FormError :error="shownError" :except="['name', 'email', 'password']" />
         <AppButton type="submit" variant="primary" :loading="loading" class="mt-1">
           Create account
         </AppButton>

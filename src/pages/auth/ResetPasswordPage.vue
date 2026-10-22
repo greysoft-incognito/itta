@@ -1,7 +1,5 @@
 <script setup lang="ts">
-// Step 2 of the password reset: enter the 6-digit code (prefilled when opened
-// from the email link) and a new password.
-import { computed, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -9,7 +7,6 @@ import AppInput from '@/components/ui/AppInput.vue';
 import FormError from '@/components/ui/FormError.vue';
 import AuthShell from '@/components/auth/AuthShell.vue';
 import { authApi } from '@/services/api/auth';
-import { ValidationException } from '@/Exceptions/ValidationException';
 import { useUiStore } from '@/stores/ui';
 
 const route = useRoute();
@@ -32,73 +29,64 @@ function codeFromLinkToken(token: unknown): string {
   }
 }
 
-const email = computed(() => (typeof route.query.email === 'string' ? route.query.email : ''));
+const email = typeof route.query.email === 'string' ? route.query.email : '';
 const code = ref(codeFromLinkToken(route.query.token));
-const password = ref('');
-const confirmation = ref('');
-const localError = ref('');
 
 const {
-  send: doReset,
-  loading,
+  send: doCheck,
+  loading: checking,
   error,
-} = useRequest((token: string, next: string) => authApi.resetPassword(token, next), {
-  immediate: false,
-});
+} = useRequest((value: string) => authApi.checkResetCode(value), { immediate: false });
 const { send: doResend, loading: resending } = useRequest(
   (address: string) => authApi.requestPasswordReset(address),
   { immediate: false },
 );
 
-// Field errors render under their inputs; this line is for everything else.
-const generalError = computed(() => (ValidationException.is(error.value) ? null : error.value));
-
-async function submit() {
-  if (loading.value) return;
-  localError.value = '';
+async function verify() {
+  if (checking.value) return;
   if (!/^\d{6}$/.test(code.value.trim())) {
-    localError.value = 'Enter the 6-digit code from your email.';
-    return;
-  }
-  if (password.value.length < 8) {
-    localError.value = 'Use at least 8 characters for your new password.';
-    return;
-  }
-  if (password.value !== confirmation.value) {
-    localError.value = 'The passwords don’t match.';
+    ui.toast('Enter the 6-digit code from your email', 'error');
     return;
   }
   try {
-    await doReset(code.value.trim(), password.value);
-    ui.toast('Password updated. Log in with your new password.', 'success');
-    await router.replace({ path: '/auth/login', query: email.value ? { email: email.value } : {} });
+    await doCheck(code.value.trim());
+    await router.push({
+      path: '/auth/new-password',
+      query: email ? { email } : {},
+      state: { resetCode: code.value.trim() },
+    });
   } catch {
     // Shown by FormError below.
   }
 }
 
 async function resend() {
-  if (!email.value || resending.value) return;
+  if (!email || resending.value) return;
   try {
-    await doResend(email.value);
+    await doResend(email);
     ui.toast('We sent you a new code', 'success');
   } catch (err) {
     ui.toast(err instanceof Error ? err.message : 'Could not send a new code', 'error');
   }
 }
+
+// From the email link the code is already known: check it right away.
+onMounted(() => {
+  if (code.value) void verify();
+});
 </script>
 
 <template>
   <AuthShell
     eyebrow="RESET PASSWORD"
-    title="Choose a new password."
+    title="Enter your code."
     :lead="
       email
-        ? `Enter the 6-digit code we sent to ${email}. It expires in 5 minutes.`
+        ? `We sent a 6-digit code to ${email}. It expires in 5 minutes.`
         : 'Enter the 6-digit code from your email. It expires in 5 minutes.'
     "
   >
-    <form class="grid gap-4 px-5 py-6" @submit.prevent="submit">
+    <form class="grid gap-4 px-5 py-6" @submit.prevent="verify">
       <div>
         <AppInput
           v-model="code"
@@ -111,30 +99,8 @@ async function resend() {
         />
         <FormError field="token" :error="error" />
       </div>
-      <div>
-        <AppInput
-          v-model="password"
-          type="password"
-          label="New password"
-          placeholder="At least 8 characters"
-          autocomplete="new-password"
-          required
-        />
-        <FormError field="password" :error="error" />
-      </div>
-      <AppInput
-        v-model="confirmation"
-        type="password"
-        label="Confirm new password"
-        placeholder="••••••••"
-        autocomplete="new-password"
-        required
-      />
-      <p v-if="localError" role="alert" class="text-xs font-medium text-cui-err">
-        {{ localError }}
-      </p>
-      <FormError :error="generalError" />
-      <AppButton type="submit" variant="primary" :loading="loading">Update password</AppButton>
+      <FormError :error="error" :except="['token']" />
+      <AppButton type="submit" variant="primary" :loading="checking">Continue</AppButton>
       <button
         v-if="email"
         type="button"
@@ -149,7 +115,7 @@ async function resend() {
     <template #footer>
       <RouterLink
         :to="{ path: '/auth/forgot-password', query: email ? { email } : {} }"
-        class="text-xs text-cui-accent font-bold"
+        class="text-xs font-bold text-cui-accent"
       >
         Use a different email
       </RouterLink>

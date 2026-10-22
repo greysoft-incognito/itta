@@ -56,6 +56,12 @@ const routes: RouteRecordRaw[] = [
             name: 'auth.reset-password',
             component: () => import('@/pages/auth/ResetPasswordPage.vue'),
           },
+          {
+            // Reached from reset-password once the code checks out.
+            path: 'new-password',
+            name: 'auth.new-password',
+            component: () => import('@/pages/auth/NewPasswordPage.vue'),
+          },
         ],
       },
       {

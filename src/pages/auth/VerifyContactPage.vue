@@ -8,7 +8,6 @@ import FormError from '@/components/ui/FormError.vue';
 import AuthShell from '@/components/auth/AuthShell.vue';
 import { authApi, type VerifyChannel } from '@/services/api/auth';
 import { currentSession } from '@/services/session';
-import { ValidationException } from '@/Exceptions/ValidationException';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { toastUserError } from '@/utils/user-error';
@@ -46,9 +45,6 @@ const {
 } = useRequest((via: VerifyChannel, value: string) => authApi.confirmVerification(via, value), {
   immediate: false,
 });
-
-// Field errors render under the input; this line is for everything else.
-const generalError = computed(() => (ValidationException.is(error.value) ? null : error.value));
 
 async function sendCode() {
   if (sending.value) return;
@@ -118,7 +114,7 @@ onMounted(() => {
         />
         <FormError field="code" :error="error" />
       </div>
-      <FormError :error="generalError" />
+      <FormError :error="error" :except="['code']" />
       <AppButton type="submit" variant="primary" :loading="confirming">Verify</AppButton>
       <button
         type="button"

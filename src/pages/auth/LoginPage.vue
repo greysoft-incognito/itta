@@ -175,6 +175,7 @@ async function loginAsDemo(account: {
             Forgot password?
           </RouterLink>
         </div>
+        <FormError :error="shownError" :except="['email', 'password']" />
         <AppButton type="submit" variant="primary" :loading="loading" class="mt-1">
           Log in
         </AppButton>

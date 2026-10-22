@@ -15,10 +15,15 @@ import { userErrorMessage } from '@/utils/user-error';
  * ValidationException (422, carries field errors) or a RequestException.
  * Field messages render verbatim (the server wrote them for this input);
  * the summary message goes through the user-error standard.
+ *
+ * - With `except` (summary mode): the fields already shown under their inputs.
+ *   The summary then shows only what those don't: a non-validation error, or a
+ *   validation error on some other field. Use it so a form never hides an error.
  */
-const { field, error } = defineProps<{
+const { field, error, except } = defineProps<{
   field?: string;
   error?: unknown;
+  except?: string[];
 }>();
 
 const message = computed<string | null>(() => {
@@ -26,6 +31,10 @@ const message = computed<string | null>(() => {
 
   if (field) {
     return ValidationException.is(error) ? (error.flat[field] ?? null) : null;
+  }
+  if (except && ValidationException.is(error)) {
+    const unshown = Object.keys(error.flat).find((key) => !except.includes(key));
+    return unshown ? (error.flat[unshown] ?? null) : null;
   }
   // Summary case: never render a raw thrown message. userErrorMessage keeps
   // real business copy (422 general message, "This post has live bids") and

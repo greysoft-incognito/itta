@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Step 1 of the password reset: send a 6-digit code to the account's email,
 // then continue to the reset page.
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -9,7 +9,6 @@ import AppInput from '@/components/ui/AppInput.vue';
 import FormError from '@/components/ui/FormError.vue';
 import AuthShell from '@/components/auth/AuthShell.vue';
 import { authApi } from '@/services/api/auth';
-import { ValidationException } from '@/Exceptions/ValidationException';
 
 const route = useRoute();
 const router = useRouter();
@@ -22,10 +21,6 @@ const { send, loading, error } = useRequest(
     immediate: false,
   },
 );
-
-// Field errors render under their input; this line is for everything else
-// (e.g. "please wait before requesting another code").
-const generalError = computed(() => (ValidationException.is(error.value) ? null : error.value));
 
 async function submit() {
   if (loading.value || !email.value.trim()) return;
@@ -56,7 +51,7 @@ async function submit() {
         />
         <FormError field="email" :error="error" />
       </div>
-      <FormError :error="generalError" />
+      <FormError :error="error" :except="['email']" />
       <AppButton type="submit" variant="primary" :loading="loading">Send reset code</AppButton>
     </form>
 
