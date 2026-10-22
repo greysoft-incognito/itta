@@ -1099,6 +1099,10 @@ export interface PortfolioItem {
   id: string;
   providerId: string;
   swatch: string; // gradient or image
+  /** Uploaded photo of the piece; falls back to the swatch when absent. */
+  imageUrl?: string | null;
+  /** Display order on the profile (ascending). */
+  position?: number;
   caption?: string;
   garmentTag?: string;
   postedAt: string;

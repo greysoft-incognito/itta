@@ -70,7 +70,35 @@ const { loading: submitting, send: doPlaceBid } = useRequest(
   { immediate: false },
 );
 
-const myBid = computed(() => bids.value.find((b) => b.providerId === me.value?.id));
+// The tailor's live bid if any, else their latest one. A withdrawn bid comes
+// back `declined` and frees them to bid again.
+const myBids = computed(() => bids.value.filter((b) => b.providerId === me.value?.id));
+const myBid = computed(
+  () => myBids.value.find((b) => b.status !== 'declined') ?? myBids.value[myBids.value.length - 1],
+);
+const canBid = computed(() => !myBid.value || myBid.value.status === 'declined');
+const canWithdrawBid = computed(
+  () => myBid.value?.status === 'pending' || myBid.value?.status === 'shortlisted',
+);
+
+const { loading: withdrawingBid, send: doWithdrawBid } = useRequest(
+  (bidId: string) => bidsApi.withdraw(bidId),
+  { immediate: false },
+);
+
+async function withdrawBid() {
+  if (!myBid.value || withdrawingBid.value) return;
+  if (!window.confirm('Withdraw your bid? You can place a new one while the post is open.')) {
+    return;
+  }
+  try {
+    await doWithdrawBid(myBid.value.id);
+    ui.toast('Bid withdrawn', 'success');
+    await reloadBids();
+  } catch (err) {
+    toastUserError(ui, err, 'Could not withdraw the bid');
+  }
+}
 const otherBids = computed(() => bids.value.filter((b) => b.providerId !== me.value?.id));
 
 // Server visuals ∪ demo placeholders from the post's `__demo:N` tag, same
@@ -395,7 +423,7 @@ void auth; // intentional, keeps store loaded for future user-context use
     <div v-else class="pb-6" />
 
     <!-- ═══ Ineligibility notice ═══ -->
-    <section v-if="!myBid && !eligibility.eligible" class="px-5 pb-6">
+    <section v-if="canBid && !eligibility.eligible" class="px-5 pb-6">
       <div class="rounded-2xl bg-tui-err/5 p-4 flex gap-3">
         <TIcon name="shield" :size="18" class="text-tui-err shrink-0 mt-0.5" />
         <div class="min-w-0">
@@ -408,23 +436,24 @@ void auth; // intentional, keeps store loaded for future user-context use
     </section>
 
     <!-- ═══ Pinned bid bar ═══ -->
-    <div class="tui-action-bar">
+    <div v-if="canBid || canWithdrawBid" class="tui-action-bar">
       <button
-        v-if="!myBid"
+        v-if="canBid"
         type="button"
         class="tui-btn tui-btn-primary tui-btn-lg w-full"
         :disabled="!eligibility.eligible"
         @click="openBidSheet"
       >
-        Place a bid
+        {{ myBid ? 'Place a new bid' : 'Place a bid' }}
       </button>
       <button
-        v-else
+        v-else-if="canWithdrawBid"
         type="button"
         class="tui-btn tui-btn-secondary tui-btn-lg w-full"
-        @click="openBidSheet"
+        :disabled="withdrawingBid"
+        @click="withdrawBid"
       >
-        Update bid
+        Withdraw bid
       </button>
     </div>
 
@@ -470,7 +499,7 @@ void auth; // intentional, keeps store loaded for future user-context use
         @click="placeBid"
       >
         <span v-if="submitting" class="tui-spin" />
-        <template v-else>{{ myBid ? 'Update bid' : 'Submit bid' }}</template>
+        <template v-else>Submit bid</template>
       </button>
     </TailorSheet>
 

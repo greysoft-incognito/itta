@@ -60,8 +60,7 @@ const showAllGenders = computed({
 });
 const showAllToggleDisabled = computed(() => !gender.value || gender.value === 'other');
 
-// Seller-only (bio below is shared with tailors)
-const businessName = ref('');
+// Public handle (tailors and sellers): /tailors/@handle or /sellers/@handle.
 const handle = ref('');
 const categoriesInput = ref('');
 const handleError = computed(() =>
@@ -69,6 +68,9 @@ const handleError = computed(() =>
     ? '3–30 lowercase letters, numbers, dots, dashes or underscores'
     : '',
 );
+
+// Seller-only (bio below is shared with tailors)
+const businessName = ref('');
 
 // Tailor-only
 const bio = ref('');
@@ -100,6 +102,7 @@ onMounted(() => {
     startingPrice.value = String(f.startingPrice ?? '');
     specialismsInput.value = f.specialisms.join(', ');
     tailorType.value = f.tailorType ?? '';
+    handle.value = f.username ?? '';
   }
   if (isSeller.value) {
     const s = auth.user as Seller;
@@ -116,8 +119,8 @@ function markDirty() {
 
 async function save() {
   if (!auth.user || saving.value) return;
-  if (isSeller.value && handleError.value) {
-    ui.toast('Fix your store handle first', 'error');
+  if ((isTailor.value || isSeller.value) && handleError.value) {
+    ui.toast('Fix your handle first', 'error');
     return;
   }
   saving.value = true;
@@ -136,8 +139,10 @@ async function save() {
     if (isTailor.value) {
       payload.bio = bio.value;
       if (tailorType.value) payload.tailorType = tailorType.value;
+      payload.username = handle.value.trim() || undefined;
+      // Empty clears the starting price; otherwise send the number.
       const n = Number(startingPrice.value);
-      if (n > 0) payload.startingPrice = n;
+      payload.startingPrice = startingPrice.value.trim() && n > 0 ? n : null;
       payload.specialisms = specialismsInput.value
         .split(',')
         .map((s) => s.trim())
@@ -328,6 +333,18 @@ const startingPriceHint = computed(() => {
           @input="markDirty"
         />
       </label>
+
+      <AppInput
+        v-model="handle"
+        label="Profile handle"
+        placeholder="yourname"
+        :hint="handle ? `Your profile lives at /tailors/@${handle}` : undefined"
+        :error="handleError"
+        @update:model-value="
+          handle = $event.toLowerCase();
+          markDirty();
+        "
+      />
 
       <AppInput
         v-model="specialismsInput"

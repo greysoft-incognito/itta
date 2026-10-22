@@ -21,6 +21,10 @@ export interface ApproveExtensionInput {
   newHardStopDate?: string;
   sewerNote?: string;
 }
+export interface WithdrawExtensionInput {
+  orderId: string;
+  extensionId: string;
+}
 export interface DenyExtensionInput {
   orderId: string;
   extensionId: string;
@@ -46,6 +50,14 @@ export const extensionsApi = {
     alova.Patch<Order, ApiResponse<Order>>(
       `/orders/${input.orderId}/extensions/${input.extensionId}/deny`,
       { sewerNote: input.sewerNote },
+      { transform: (res) => res.data },
+    ),
+
+  // The assigned tailor takes back their own pending request.
+  withdraw: (input: WithdrawExtensionInput) =>
+    alova.Patch<Order, ApiResponse<Order>>(
+      `/orders/${input.orderId}/extensions/${input.extensionId}/withdraw`,
+      undefined,
       { transform: (res) => res.data },
     ),
 };

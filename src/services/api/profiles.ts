@@ -67,11 +67,12 @@ export interface UpdateProfilePayload {
   specialisms?: string[];
   tailorType?: 'tailor' | 'designer' | 'seller' | 'stylist' | 'fabric-vendor';
   bio?: string;
-  startingPrice?: number;
+  /** null clears it. */
+  startingPrice?: number | null;
+  /** Public handle (/tailors/@handle, /sellers/@handle); lowercase, unique. Tailors + sellers. */
+  username?: string;
   // seller-only (bio is shared with tailors)
   businessName?: string;
-  /** Storefront handle (/sellers/@handle); lowercase, unique. */
-  username?: string;
   categories?: string[];
   // client-only
   gender?: 'female' | 'male' | 'other';

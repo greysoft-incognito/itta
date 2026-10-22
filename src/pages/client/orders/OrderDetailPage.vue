@@ -13,7 +13,6 @@ import IconStar from '@/components/icons/IconStar.vue';
 import { ordersApi } from '@/services/api/orders';
 import { extensionsApi } from '@/services/api/extensions';
 import { directSewRequestsApi } from '@/services/api/direct-sew-requests';
-import { RequestException } from '@/Exceptions/RequestException';
 import { useLiveRefresh } from '@/composables/useLiveRefresh';
 import { sewJobPhases } from '@/utils/order-phases';
 import { shipmentsApi } from '@/services/api/shipments';
@@ -200,7 +199,10 @@ function goReview() {
   if (!order.value) return;
   void router.push(`/client/orders/${order.value.id}/review`);
 }
-const confirming = ref(false);
+const { send: doConfirmReceived, loading: confirming } = useRequest(
+  (orderId: string) => ordersApi.confirmReceived(orderId),
+  { immediate: false },
+);
 async function confirmReceived() {
   if (!order.value || confirming.value) return;
   // Demo stub is client-side only, transition it locally like the other
@@ -211,24 +213,12 @@ async function confirmReceived() {
     goReview();
     return;
   }
-  confirming.value = true;
   try {
-    order.value = await ordersApi.confirmReceived(order.value.id);
+    order.value = await doConfirmReceived(order.value.id);
     ui.toast('Marked as received, leave a review when ready', 'success');
     goReview();
   } catch (err) {
-    if (err instanceof RequestException && (err.statusCode === 404 || err.statusCode === 405)) {
-      // Endpoint not shipped yet (BACKEND_TODO §8.s). The REVIEW is the
-      // real server action that closes an order today, walk the user
-      // there, and move the local CTA state along so they aren't stuck.
-      order.value = { ...order.value, status: 'completed', currentStage: 'review-rating' };
-      ui.toast('Leave a review to close this order', 'info');
-      goReview();
-    } else {
-      toastUserError(ui, err, 'Could not confirm receipt');
-    }
-  } finally {
-    confirming.value = false;
+    toastUserError(ui, err, 'Could not confirm receipt');
   }
 }
 

@@ -259,6 +259,44 @@ function submitExtension(payload: { toPromisedDate: string; reason: string }) {
   });
 }
 
+const { send: doWithdrawExtension, loading: withdrawingExtension } = useRequest(
+  (input: { orderId: string; extensionId: string }) => extensionsApi.withdraw(input),
+  { immediate: false },
+);
+
+async function withdrawExtension() {
+  if (!order.value || !pendingExtension.value || withdrawingExtension.value) return;
+  try {
+    order.value = await doWithdrawExtension({
+      orderId: order.value.id,
+      extensionId: pendingExtension.value.id,
+    });
+    ui.toast('Extension request withdrawn', 'success');
+  } catch (err) {
+    toastUserError(ui, err, 'Could not withdraw the request');
+  }
+}
+
+// ─── Cancel job ────────────────────────────────────────────────────────────
+const { send: doCancel, loading: cancelling } = useRequest(
+  (orderId: string) => ordersApi.cancel(orderId),
+  { immediate: false },
+);
+
+async function cancelJob() {
+  if (!order.value || cancelling.value) return;
+  const ok = window.confirm(
+    'Cancel this job? The client is notified and the order stops here. This can’t be undone.',
+  );
+  if (!ok) return;
+  try {
+    order.value = await doCancel(order.value.id);
+    ui.toast('Job cancelled', 'success');
+  } catch (err) {
+    toastUserError(ui, err, 'Could not cancel the job');
+  }
+}
+
 // Header status chip, same semantic language as the jobs list.
 const STAGE_LABEL: Record<MilestoneStage, string> = {
   'request-accepted': 'Accepted',
@@ -480,6 +518,14 @@ const daysLeftText = computed(() => {
             </span>
             <span class="tui-cap block">Awaiting the client’s response.</span>
           </div>
+          <button
+            type="button"
+            class="tui-btn tui-btn-ghost tui-btn-sm shrink-0"
+            :disabled="withdrawingExtension"
+            @click="withdrawExtension"
+          >
+            Withdraw
+          </button>
         </div>
         <!-- The client's decision on the last request. Shown ABOVE the
              "request another" prompt so the tailor reads the outcome before
@@ -544,6 +590,15 @@ const daysLeftText = computed(() => {
     <section class="px-5 mt-8 pb-8">
       <h2 class="tui-h2 mb-4">Milestones</h2>
       <TailorMilestoneTimeline :milestones="order.milestones" :current-stage="order.currentStage" />
+      <button
+        v-if="order.status === 'active'"
+        type="button"
+        class="mt-6 text-xs leading-4 font-semibold text-tui-err underline-offset-2 hover:underline disabled:opacity-50"
+        :disabled="cancelling"
+        @click="cancelJob"
+      >
+        Cancel this job
+      </button>
     </section>
 
     <!-- ═══ Pinned bar, dispute is admin-mediated (no direct messaging) ═══ -->

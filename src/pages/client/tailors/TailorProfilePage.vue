@@ -344,12 +344,13 @@ function stars(n: number) {
           class="aspect-square rounded-[14px] relative overflow-hidden cursor-pointer hover:scale-[1.02] transition-transform bg-cui-panel"
         >
           <img
-            :src="squareImage(`portfolio-${p.id}`)"
+            :src="p.imageUrl || squareImage(`portfolio-${p.id}`)"
             :alt="p.garmentTag ?? ''"
             loading="lazy"
             class="absolute inset-0 w-full h-full object-cover"
           />
           <div
+            v-if="!p.imageUrl"
             class="absolute inset-0 mix-blend-multiply opacity-30"
             :style="{ background: p.swatch }"
           />

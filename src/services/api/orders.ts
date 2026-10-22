@@ -43,12 +43,18 @@ export const ordersApi = {
       transform: (res) => res.data,
     }),
 
-  // PATCH /orders/:job/confirm-received, CLIENT confirms the delivered
-  // garment arrived (completes the order, opens the review window). Spec'd
-  // in BACKEND_TODO §8.s; the detail page degrades gracefully until it
-  // ships.
+  // PATCH /orders/:job/cancel, either participant cancels an ACTIVE order;
+  // the other side is notified.
+  cancel: (orderId: string) =>
+    alova.Patch<Order, ApiResponse<Order>>(`/orders/${orderId}/cancel`, undefined, {
+      name: 'orders:mutate',
+      transform: (res) => res.data,
+    }),
+
+  // PATCH /orders/:job/received, CLIENT confirms the delivered garment
+  // arrived (completes the order, opens the review window).
   confirmReceived: (orderId: string) =>
-    alova.Patch<Order, ApiResponse<Order>>(`/orders/${orderId}/confirm-received`, undefined, {
+    alova.Patch<Order, ApiResponse<Order>>(`/orders/${orderId}/received`, undefined, {
       name: 'orders:mutate',
       transform: (res) => res.data,
     }),

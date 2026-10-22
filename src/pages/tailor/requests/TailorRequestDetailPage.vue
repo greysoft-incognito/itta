@@ -101,11 +101,8 @@ onReplySuccess(({ data }) => {
   showReply.value = false;
   replyMessage.value = '';
   trackResponse(id);
-  // NOT "sent to the client": `SewRequest` has no reply field and the client
-  // has no surface for it, so this is recorded against the request and shown
-  // back to the tailor only. Delivering it is BACKEND_TODO §8.u. Say what is
-  // actually true so the tailor knows to reach them another way.
-  ui.toast('Questions saved to this request', 'success');
+  // Saved on the request; the client gets a "Tailor replied" notification.
+  ui.toast('Sent to the client', 'success');
 });
 onReplyError(({ error }) =>
   toastUserError(ui, error, 'Could not send your reply.', 'tailor-request:reply'),

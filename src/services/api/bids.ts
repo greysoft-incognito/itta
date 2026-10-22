@@ -51,4 +51,10 @@ export const bidsApi = {
         transform: (res) => res.data,
       },
     ),
+  // PATCH /bids/:bid/withdraw, the bidding tailor pulls a pending or
+  // shortlisted bid. A withdrawn bid frees them to bid again.
+  withdraw: (bidId: string) =>
+    alova.Patch<Bid, ApiResponse<Bid>>(`/bids/${bidId}/withdraw`, undefined, {
+      transform: (res) => res.data,
+    }),
 };
