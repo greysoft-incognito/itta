@@ -42,6 +42,23 @@ function stepState(step: KycVerificationStep, tier: 1 | 2): StepState {
 
 const identityState = computed(() => stepState('identity', 1));
 const addressState = computed(() => stepState('address', 2));
+// What was verified, shown back to the person.
+const verified = computed(() => kyc.value ?? auth.kyc);
+const birthDate = computed(() => {
+  const dob = verified.value?.dateOfBirth;
+  if (!dob) return null;
+  const date = new Date(dob);
+  if (Number.isNaN(date.getTime())) return null;
+
+  return date.toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' });
+});
+const verifiedAddress = computed(() => {
+  const address = verified.value?.address;
+  if (!address) return null;
+
+  return [address.line1, address.city, address.state].filter(Boolean).join(', ') || null;
+});
+
 const awaitingDecision = computed(() =>
   [identityState.value, addressState.value].some((s) => s === 'review' || s === 'checking'),
 );
@@ -185,6 +202,19 @@ const tier2Unlocks = [
           })
         }}
       </div>
+      <dl
+        v-if="currentTier >= 1 && (verified?.legalName || birthDate)"
+        class="grid gap-1 mt-3 pt-3 border-t border-cui-line text-[12px]"
+      >
+        <div v-if="verified?.legalName" class="flex justify-between gap-3">
+          <dt class="text-cui-mute">Legal name</dt>
+          <dd class="font-semibold text-cui-ink text-right">{{ verified.legalName }}</dd>
+        </div>
+        <div v-if="birthDate" class="flex justify-between gap-3">
+          <dt class="text-cui-mute">Date of birth</dt>
+          <dd class="text-cui-ink text-right">{{ birthDate }}</dd>
+        </div>
+      </dl>
       <div
         v-if="auth.kyc?.rejectionReason"
         class="px-3 py-2 mt-2 text-xs rounded-md text-cui-err bg-cui-err/10"
@@ -242,7 +272,13 @@ const tier2Unlocks = [
           <div class="text-sm font-bold text-cui-ink">
             Your {{ auth.role === 'tailor' ? 'business' : 'home' }} address
           </div>
-          <div class="text-[11px] text-cui-mute mt-0.5">
+          <div
+            v-if="addressState === 'done' && verifiedAddress"
+            class="text-[11px] text-cui-body mt-0.5"
+          >
+            Verified: {{ verifiedAddress }}
+          </div>
+          <div v-else class="text-[11px] text-cui-mute mt-0.5">
             Requires Tier 1.
             {{
               auth.role === 'tailor' ? 'Needed before payouts.' : 'Optional, unlocks higher limits.'

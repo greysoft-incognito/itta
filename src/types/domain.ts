@@ -79,6 +79,10 @@ export interface AccountKyc {
   provider?: string;
   /** Latest provider session per step, when present. */
   steps?: Partial<Record<KycVerificationStep, KycStepSession | null>>;
+  /** What was verified, shown back to the person. */
+  legalName?: string | null;
+  dateOfBirth?: string | null;
+  address?: { line1: string | null; city: string | null; state: string | null } | null;
 }
 
 /**
