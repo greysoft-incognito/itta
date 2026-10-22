@@ -81,10 +81,9 @@ const chosenTailorId = ref<string | null>(null);
 
 // Tailors list for the fabric ship-to sheet; only sent on demand.
 // `tailorsApi.list()` returns `Paginated<Tailor>`, unwrap `.data` for the template.
-const { data: tailorsRes, send: loadTailors } = useRequest(
-  () => tailorsApi.list({ perPage: 50 }),
-  { immediate: false },
-);
+const { data: tailorsRes, send: loadTailors } = useRequest(() => tailorsApi.list({ perPage: 50 }), {
+  immediate: false,
+});
 const tailors = computed(() => tailorsRes.value?.data ?? []);
 
 // Derive view state once the product resolves.
@@ -273,7 +272,8 @@ function confirmShip() {
           <IconCopy :size="11" class="text-cui-accent" />
         </button>
         <span v-if="product.soldCount">
-          · <span class="font-bold text-cui-ink">{{ product.soldCount.toLocaleString() }}</span> sold
+          ·
+          <span class="font-bold text-cui-ink">{{ product.soldCount.toLocaleString() }}</span> sold
         </span>
       </div>
       <div class="mt-3 flex items-baseline gap-1.5">
@@ -327,14 +327,20 @@ function confirmShip() {
     <!-- Quantity + total -->
     <section class="px-5 py-4 border-t border-cui-line bg-white">
       <div class="flex items-center justify-between mb-3">
-        <div class="text-xs font-medium text-cui-body capitalize">Quantity ({{ quantityLabel }})</div>
+        <div class="text-xs font-medium text-cui-body capitalize">
+          Quantity ({{ quantityLabel }})
+        </div>
         <div class="flex items-center gap-3">
           <button
             type="button"
             class="w-9 h-9 rounded-full bg-cui-panel grid place-items-center"
             @click="dec"
           >
-            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-cui-ink fill-none" stroke-width="2.5">
+            <svg
+              viewBox="0 0 24 24"
+              class="w-3.5 h-3.5 stroke-cui-ink fill-none"
+              stroke-width="2.5"
+            >
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
           </button>

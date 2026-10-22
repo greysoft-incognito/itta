@@ -5,10 +5,7 @@ import { RouterLink } from 'vue-router';
 <template>
   <!-- Service shortcuts, spread evenly across the row. Easy to re-flow
        later if we add more items than fit (swap to overflow-x-auto). -->
-  <nav
-    class="px-5 py-4 mt-2 flex justify-between bg-white"
-    aria-label="Account services"
-  >
+  <nav class="px-5 py-4 mt-2 flex justify-between bg-white" aria-label="Account services">
     <RouterLink to="/settings/payment-methods" class="service-link">
       <span class="service-link-icon">
         <svg

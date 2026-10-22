@@ -51,10 +51,9 @@ onBeforeUnmount(() => {
 
 // Top picks, trending designs from the API. Image-led horizontal cards;
 // tap → design detail.
-const { data: trendingRes, loading: loadingTrending } = useRequest(
-  () => designsApi.trending(),
-  { immediate: true },
-);
+const { data: trendingRes, loading: loadingTrending } = useRequest(() => designsApi.trending(), {
+  immediate: true,
+});
 
 const topPicks = computed(() => (trendingRes.value ?? []).slice(0, 10));
 
@@ -141,12 +140,7 @@ function goToSearch() {
     @click="createNew"
     @keydown.enter="createNew"
   >
-    <AppAvatar
-      :name="auth.user?.name"
-      :src="auth.user?.avatarUrl"
-      size="md"
-      shape="circle"
-    />
+    <AppAvatar :name="auth.user?.name" :src="auth.user?.avatarUrl" size="md" shape="circle" />
     <div class="flex-1 min-w-0 h-6 overflow-hidden relative">
       <Transition name="composer-rise" mode="out-in">
         <span
@@ -185,8 +179,8 @@ function goToSearch() {
         </article>
       </template>
       <article
-        v-else
         v-for="d in topPicks"
+        v-else
         :key="d.id"
         class="w-[120px] shrink-0 cursor-pointer"
         @click="openDesign(d.id)"

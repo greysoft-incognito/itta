@@ -48,9 +48,7 @@ function open() {
     type="button"
     :class="[
       'relative w-9 h-9 grid place-items-center transition-colors',
-      tone === 'dark'
-        ? 'text-white hover:text-white/70'
-        : 'text-cui-ink hover:text-cui-accent',
+      tone === 'dark' ? 'text-white hover:text-white/70' : 'text-cui-ink hover:text-cui-accent',
     ]"
     aria-label="Notifications"
     @click="open"

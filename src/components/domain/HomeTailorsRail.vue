@@ -27,8 +27,8 @@ defineEmits<{
         <TailorCardSkeleton v-for="i in 4" :key="`cs-${i}`" />
       </template>
       <TailorCard
-        v-else
         v-for="f in tailors"
+        v-else
         :key="f.id"
         :tailor="f"
         @click="$emit('select', f.id)"

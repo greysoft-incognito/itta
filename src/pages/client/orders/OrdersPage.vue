@@ -37,13 +37,7 @@ import { tailoringBucket, shopBucket, rentalBucket } from '@/utils/order-buckets
 import type { OrderStageBucket } from '@/utils/order-buckets';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { designImageFor, marketImageFor } from '@/utils/images';
-import type {
-  Order,
-  MarketplaceOrder,
-  Rental,
-  Milestone,
-  MilestoneStage,
-} from '@/types/domain';
+import type { Order, MarketplaceOrder, Rental, Milestone, MilestoneStage } from '@/types/domain';
 
 type Kind = 'tailoring' | 'shop' | 'rental';
 type TabKey = 'all' | Kind;
@@ -308,7 +302,11 @@ const STAGE_LABELS_UI: Record<Stage, string> = {
 };
 const stageFilter = ref<Stage | null>(readStage(route.query.status));
 function readStage(v: unknown): Stage | null {
-  return v === 'in-progress' || v === 'delivered' || v === 'to-review' || v === 'disputed' || v === 'closed'
+  return v === 'in-progress' ||
+    v === 'delivered' ||
+    v === 'to-review' ||
+    v === 'disputed' ||
+    v === 'closed'
     ? v
     : null;
 }

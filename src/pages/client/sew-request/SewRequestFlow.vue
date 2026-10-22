@@ -316,7 +316,9 @@ function submit() {
 
   <FullScreenStep :current="step" :total="total" :label="`STEP ${step} OF ${total}`">
     <template #title>
-      <h1 v-if="step === 1" class="font-display text-2xl text-cui-ink mb-3.5">What should we sew?</h1>
+      <h1 v-if="step === 1" class="font-display text-2xl text-cui-ink mb-3.5">
+        What should we sew?
+      </h1>
       <h1 v-else-if="step === 2" class="font-display text-2xl text-cui-ink mb-3.5">
         How will fabric be handled?
       </h1>
@@ -436,9 +438,7 @@ function submit() {
         </div>
 
         <!-- Lookup status, says exactly why the step can't advance yet. -->
-        <p v-if="idLookup === 'checking'" class="mt-1.5 text-xs text-cui-mute">
-          Checking that ID…
-        </p>
+        <p v-if="idLookup === 'checking'" class="mt-1.5 text-xs text-cui-mute">Checking that ID…</p>
         <p v-else-if="idLookup === 'invalid'" class="mt-1.5 text-xs text-cui-warn">
           That doesn't look like a Fashion ID, codes read like ITT-D-4829.
         </p>
@@ -447,7 +447,11 @@ function submit() {
         </p>
         <p v-else-if="idLookup === 'error'" class="mt-1.5 text-xs text-cui-body">
           Couldn't check that ID right now.
-          <button type="button" class="font-bold text-cui-accent underline-offset-2 underline" @click="retryIdLookup">
+          <button
+            type="button"
+            class="font-bold text-cui-accent underline-offset-2 underline"
+            @click="retryIdLookup"
+          >
             Retry
           </button>
         </p>
@@ -488,7 +492,9 @@ function submit() {
           </svg>
           <span class="text-xs text-cui-accent-deep font-medium flex-1 min-w-0 truncate">
             Measurement attached · {{ attachedProfile.label }}
-            <span v-if="attachedComplete < 100" class="text-cui-warn">({{ attachedComplete }}%)</span>
+            <span v-if="attachedComplete < 100" class="text-cui-warn"
+              >({{ attachedComplete }}%)</span
+            >
             <span v-else>✓</span>
           </span>
           <button
@@ -690,10 +696,14 @@ function submit() {
             {{ attachedComplete }}% complete
           </span>
         </div>
-        <div v-else class="text-sm text-cui-err">No profile attached, set one up before sending.</div>
+        <div v-else class="text-sm text-cui-err">
+          No profile attached, set one up before sending.
+        </div>
       </div>
       <div class="itta-card p-4">
-        <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">BUDGET &amp; TIMELINE</div>
+        <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">
+          BUDGET &amp; TIMELINE
+        </div>
         <div class="text-sm text-cui-ink">
           {{ budgetKind === 'open' ? 'Open to quote' : formatNaira(Number(budgetAmount) || 0) }}
           <span v-if="deliveryDate"> · by {{ deliveryDate }}</span>

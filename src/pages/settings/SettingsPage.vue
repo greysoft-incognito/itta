@@ -176,72 +176,72 @@ const roleLabel = computed(() => {
             stroke-linecap="round"
             stroke-linejoin="round"
           >
-          <template v-if="row.icon === 'user'">
-            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </template>
-          <template v-else-if="row.icon === 'bell'">
-            <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
-            <path d="M13.73 21a2 2 0 01-3.46 0" />
-          </template>
-          <template v-else-if="row.icon === 'sparkle'">
-            <polygon points="12 2 15 9 22 10 17 15 18 22 12 19 6 22 7 15 2 10 9 9 12 2" />
-          </template>
-          <template v-else-if="row.icon === 'globe'">
-            <circle cx="12" cy="12" r="10" />
-            <line x1="2" y1="12" x2="22" y2="12" />
-            <path
-              d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"
-            />
-          </template>
-          <template v-else-if="row.icon === 'shield'">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          </template>
-          <template v-else-if="row.icon === 'pencil'">
-            <path d="M12 20h9" />
-            <path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4z" />
-          </template>
-          <template v-else-if="row.icon === 'switch'">
-            <polyline points="17 1 21 5 17 9" />
-            <path d="M3 11V9a4 4 0 014-4h14" />
-            <polyline points="7 23 3 19 7 15" />
-            <path d="M21 13v2a4 4 0 01-4 4H3" />
-          </template>
-          <template v-else-if="row.icon === 'check'">
-            <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
-            <polyline points="22 4 12 14.01 9 11.01" />
-          </template>
-          <template v-else-if="row.icon === 'card'">
-            <rect x="2" y="6" width="20" height="13" rx="2" />
-            <line x1="2" y1="11" x2="22" y2="11" />
-            <line x1="6" y1="15" x2="10" y2="15" />
-          </template>
-          <template v-else-if="row.icon === 'bag'">
-            <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <path d="M16 10a4 4 0 01-8 0" />
-          </template>
-          <template v-else>
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="16" x2="12" y2="12" />
-            <line x1="12" y1="8" x2="12.01" y2="8" />
-          </template>
+            <template v-if="row.icon === 'user'">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </template>
+            <template v-else-if="row.icon === 'bell'">
+              <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 01-3.46 0" />
+            </template>
+            <template v-else-if="row.icon === 'sparkle'">
+              <polygon points="12 2 15 9 22 10 17 15 18 22 12 19 6 22 7 15 2 10 9 9 12 2" />
+            </template>
+            <template v-else-if="row.icon === 'globe'">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path
+                d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"
+              />
+            </template>
+            <template v-else-if="row.icon === 'shield'">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </template>
+            <template v-else-if="row.icon === 'pencil'">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4z" />
+            </template>
+            <template v-else-if="row.icon === 'switch'">
+              <polyline points="17 1 21 5 17 9" />
+              <path d="M3 11V9a4 4 0 014-4h14" />
+              <polyline points="7 23 3 19 7 15" />
+              <path d="M21 13v2a4 4 0 01-4 4H3" />
+            </template>
+            <template v-else-if="row.icon === 'check'">
+              <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </template>
+            <template v-else-if="row.icon === 'card'">
+              <rect x="2" y="6" width="20" height="13" rx="2" />
+              <line x1="2" y1="11" x2="22" y2="11" />
+              <line x1="6" y1="15" x2="10" y2="15" />
+            </template>
+            <template v-else-if="row.icon === 'bag'">
+              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 01-8 0" />
+            </template>
+            <template v-else>
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </template>
+          </svg>
+        </span>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-bold text-cui-ink">{{ row.label }}</div>
+          <div class="text-[11px] text-cui-mute mt-0.5">{{ row.sub }}</div>
+        </div>
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-cui-mute fill-none shrink-0"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="9 18 15 12 9 6" />
         </svg>
-      </span>
-      <div class="flex-1 min-w-0">
-        <div class="text-sm font-bold text-cui-ink">{{ row.label }}</div>
-        <div class="text-[11px] text-cui-mute mt-0.5">{{ row.sub }}</div>
-      </div>
-      <svg
-        viewBox="0 0 24 24"
-        class="w-4 h-4 stroke-cui-mute fill-none shrink-0"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <polyline points="9 18 15 12 9 6" />
-      </svg>
       </RouterLink>
     </nav>
   </section>

@@ -30,9 +30,7 @@ const containerRef = ref<HTMLElement | null>(null);
 const { pullDistance, isRefreshing, attach } = usePullToRefresh({
   onRefresh: props.onRefresh,
   threshold: props.threshold,
-  getScrollTop: props.scrollEl
-    ? () => props.scrollEl?.scrollTop ?? 0
-    : undefined,
+  getScrollTop: props.scrollEl ? () => props.scrollEl?.scrollTop ?? 0 : undefined,
 });
 
 onMounted(() => {
@@ -54,8 +52,18 @@ onMounted(() => {
     >
       <div class="ptr-spinner-wrap" :style="{ opacity: Math.min(1, pullDistance / 30) }">
         <div class="lds-spinner">
-          <div /><div /><div /><div /><div /><div />
-          <div /><div /><div /><div /><div /><div />
+          <div />
+          <div />
+          <div />
+          <div />
+          <div />
+          <div />
+          <div />
+          <div />
+          <div />
+          <div />
+          <div />
+          <div />
         </div>
       </div>
     </div>

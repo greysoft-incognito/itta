@@ -109,7 +109,11 @@ async function loadShipments(): Promise<void> {
     shipments.value = [];
   }
 }
-watch(() => order.value?.id, () => void loadShipments(), { immediate: true });
+watch(
+  () => order.value?.id,
+  () => void loadShipments(),
+  { immediate: true },
+);
 
 const fabricRun = computed<Shipment | null>(
   () => [...shipments.value].reverse().find((sh) => sh.leg === 'fabric-to-tailor') ?? null,
@@ -284,9 +288,7 @@ function goDispute() {
       style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom))"
     >
       <div class="text-sm font-bold text-cui-ink">{{ STATUS_COPY[fabricRun!.status] }}</div>
-      <div class="text-xs text-cui-mute mt-0.5">
-        Handover code {{ fabricRun!.fashionId }}
-      </div>
+      <div class="text-xs text-cui-mute mt-0.5">Handover code {{ fabricRun!.fashionId }}</div>
     </section>
 
     <section

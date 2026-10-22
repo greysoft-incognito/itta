@@ -63,10 +63,10 @@ const { data: bids, send: reloadBids } = useRequest(
 // websockets the page has to refresh itself. Activation/focus refresh for
 // everyone (KeepAlive re-entry showed stale bids forever); a gentle poll
 // only for the owner actively watching their own request.
-useLiveRefresh(
-  () => Promise.all([reloadBids(), reloadPost()]),
-  { intervalMs: 20_000, pollWhen: () => isOwner.value },
-);
+useLiveRefresh(() => Promise.all([reloadBids(), reloadPost()]), {
+  intervalMs: 20_000,
+  pollWhen: () => isOwner.value,
+});
 
 // ── Related requests rail ─────────────────────────────────────────
 // Pulls a handful of other open sew requests to surface as a "people
@@ -80,9 +80,7 @@ const { data: relatedRequestsRes, loading: loadingRelated } = useRequest(
 );
 const relatedRequests = computed(() => {
   const all = relatedRequestsRes.value?.data ?? [];
-  return all
-    .filter((p) => p.id !== route.params.id)
-    .slice(0, 5);
+  return all.filter((p) => p.id !== route.params.id).slice(0, 5);
 });
 
 // ── More to love (trending designs) ──────────────────────────────
@@ -214,7 +212,9 @@ onReopenSuccess(() => {
   void reloadPost();
   void reloadBids();
 });
-onReopenError(({ error }) => toastUserError(ui, error, 'Could not reopen the request.', 'post:reopen'));
+onReopenError(({ error }) =>
+  toastUserError(ui, error, 'Could not reopen the request.', 'post:reopen'),
+);
 
 const {
   loading: deleting,
@@ -354,11 +354,7 @@ function onActionTriggered(action: SewPostAction) {
         aria-label="Request actions"
         @click="openActionsSheet"
       >
-        <svg
-          viewBox="0 0 24 24"
-          class="w-5 h-5 fill-current"
-          aria-hidden="true"
-        >
+        <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true">
           <circle cx="12" cy="5" r="2" />
           <circle cx="12" cy="12" r="2" />
           <circle cx="12" cy="19" r="2" />
@@ -377,12 +373,7 @@ function onActionTriggered(action: SewPostAction) {
           :to="`/clients/${post.clientId}`"
           class="flex items-center gap-3 min-w-0 flex-1 hover:opacity-90"
         >
-          <AppAvatar
-            :src="post.clientAvatarUrl"
-            :name="post.clientName"
-            size="sm"
-            tone="warm"
-          />
+          <AppAvatar :src="post.clientAvatarUrl" :name="post.clientName" size="sm" tone="warm" />
           <div class="min-w-0">
             <div class="text-sm font-bold text-cui-ink truncate">{{ post.clientName }}</div>
             <div class="text-xs text-cui-mute">
@@ -663,8 +654,8 @@ function onActionTriggered(action: SewPostAction) {
           />
         </template>
         <RouterLink
-          v-else
           v-for="r in relatedRequests"
+          v-else
           :key="r.id"
           :to="`/client/posts/${r.id}`"
           class="w-[150px] flex-shrink-0 bg-white border border-cui-line rounded-card overflow-hidden hover:border-cui-accent transition-colors block"

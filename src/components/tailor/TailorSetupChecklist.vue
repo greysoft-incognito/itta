@@ -68,9 +68,7 @@ const showChecklist = computed(() => remaining.value > 0);
     <div class="tui-card">
       <div class="flex items-center justify-between gap-3 mb-1">
         <h2 class="tui-h2">Set up your shop</h2>
-        <span class="tui-chip tui-chip-warn shrink-0 tabular-nums">
-          {{ remaining }} left
-        </span>
+        <span class="tui-chip tui-chip-warn shrink-0 tabular-nums"> {{ remaining }} left </span>
       </div>
       <p class="tui-cap text-tui-mute leading-relaxed mb-3">
         Finish these and clients can find you, judge your work, and pay you.

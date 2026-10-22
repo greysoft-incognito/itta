@@ -154,9 +154,7 @@ const destructiveWarning = computed(() => {
         </span>
         <span class="flex-1 min-w-0">
           <span class="block text-sm font-bold text-cui-ink">Reopen for bids</span>
-          <span class="block text-xs text-cui-mute mt-0.5">
-            Tailors can bid again.
-          </span>
+          <span class="block text-xs text-cui-mute mt-0.5"> Tailors can bid again. </span>
         </span>
       </button>
 
@@ -166,7 +164,9 @@ const destructiveWarning = computed(() => {
         class="flex items-center gap-3 px-4 py-3.5 rounded-btn hover:bg-cui-err/5 transition-colors text-left"
         @click="trigger('delete')"
       >
-        <span class="w-9 h-9 rounded-full bg-cui-err/10 text-cui-err grid place-items-center shrink-0">
+        <span
+          class="w-9 h-9 rounded-full bg-cui-err/10 text-cui-err grid place-items-center shrink-0"
+        >
           <svg
             viewBox="0 0 24 24"
             class="w-4 h-4 fill-none stroke-current"

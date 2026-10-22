@@ -35,8 +35,7 @@ function statusTone(s: CuratorSubmission['status']): string {
   >
     <div class="flex items-center gap-2">
       <AppLogo tone="dark" :height="28" />
-      <span
-        class="text-[9px] font-bold tracking-[0.2em] text-ink-3 bg-warm px-1.5 py-0.5 rounded"
+      <span class="text-[9px] font-bold tracking-[0.2em] text-ink-3 bg-warm px-1.5 py-0.5 rounded"
         >CURATOR</span
       >
     </div>

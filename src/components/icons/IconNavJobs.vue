@@ -6,13 +6,7 @@ withDefaults(defineProps<{ size?: number | string; filled?: boolean }>(), {
 });
 </script>
 <template>
-  <svg
-    v-if="filled"
-    :width="size"
-    :height="size"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-  >
+  <svg v-if="filled" :width="size" :height="size" viewBox="0 0 24 24" fill="currentColor">
     <path
       d="M9.5 2.5h5a3 3 0 0 1 3 3V7h-2V5.5a1 1 0 0 0-1-1h-5a1 1 0 0 0-1 1V7h-2V5.5a3 3 0 0 1 3-3Z"
     />

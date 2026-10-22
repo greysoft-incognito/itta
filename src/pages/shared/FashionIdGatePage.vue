@@ -59,8 +59,9 @@ function searchIt() {
       </h1>
       <p class="text-sm text-cui-body mt-2 leading-relaxed">
         <template v-if="state === 'invalid'">
-          Fashion ID links look like <span class="font-bold tabular-nums">itta.ng/id/ITT-D-4829</span>.
-          Double-check the link you were sent.
+          Fashion ID links look like
+          <span class="font-bold tabular-nums">itta.ng/id/ITT-D-4829</span>. Double-check the link
+          you were sent.
         </template>
         <template v-else>
           <span class="font-bold tabular-nums text-cui-ink">{{ canonical }}</span> doesn't match

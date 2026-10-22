@@ -95,9 +95,7 @@ const proofs = computed<{ label: string; hint: string; proof: ProofOfDelivery | 
       <div class="flex items-start justify-between mb-4">
         <div>
           <h1 class="font-display text-2xl font-bold text-navy-1">{{ run.fashionId }}</h1>
-          <p class="text-sm text-ink-3">
-            {{ LEG_COPY[run.leg].label }} · {{ run.itemSummary }}
-          </p>
+          <p class="text-sm text-ink-3">{{ LEG_COPY[run.leg].label }} · {{ run.itemSummary }}</p>
         </div>
         <span
           :class="['text-xs font-bold px-2.5 py-1 rounded-btn', toneClass[statusTone(run.status)]]"
@@ -133,7 +131,11 @@ const proofs = computed<{ label: string; hint: string; proof: ProofOfDelivery | 
       <!-- Proof: the before/after that settles a damage claim. -->
       <h2 class="font-bold text-navy-1 mb-2">Proof of condition</h2>
       <div class="grid grid-cols-2 gap-4 mb-6">
-        <div v-for="p in proofs" :key="p.label" class="bg-white border border-line rounded-card p-4">
+        <div
+          v-for="p in proofs"
+          :key="p.label"
+          class="bg-white border border-line rounded-card p-4"
+        >
           <div class="text-[11px] uppercase tracking-wider text-ink-3">{{ p.label }}</div>
           <div class="text-xs text-ink-3 mb-2">{{ p.hint }}</div>
           <template v-if="p.proof">

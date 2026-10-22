@@ -37,7 +37,9 @@ function loadHistory() {
     if (!raw) return;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      history.value = parsed.filter((x): x is string => typeof x === 'string').slice(0, MAX_HISTORY);
+      history.value = parsed
+        .filter((x): x is string => typeof x === 'string')
+        .slice(0, MAX_HISTORY);
     }
   } catch {
     /* corrupted storage entry, ignore */
@@ -95,7 +97,17 @@ function close() {
 interface DiscoverTile {
   label: string;
   meta?: string;
-  icon: 'tailors' | 'fabric' | 'agbada' | 'gown' | 'suit' | 'iro' | 'kaftan' | 'aso-oke' | 'accessory' | 'rental';
+  icon:
+    | 'tailors'
+    | 'fabric'
+    | 'agbada'
+    | 'gown'
+    | 'suit'
+    | 'iro'
+    | 'kaftan'
+    | 'aso-oke'
+    | 'accessory'
+    | 'rental';
 }
 const DISCOVER: DiscoverTile[] = [
   { label: 'Tailors near you', meta: 'Find a sewing pro', icon: 'tailors' },
@@ -203,7 +215,9 @@ const showHistory = computed(() => history.value.length > 0);
               stroke-linecap="round"
               stroke-linejoin="round"
             >
-              <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
+              <path
+                d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"
+              />
               <circle cx="12" cy="13" r="4" />
             </svg>
           </span>

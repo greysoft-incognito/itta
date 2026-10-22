@@ -98,7 +98,8 @@ function shipmentSteps(
       // just to ops. Rentals additionally surface the PICKUP proof (see
       // rentalPhases) because a deposit argument needs both ends.
       photos: st === 'delivered' ? shipment.proofDropoff?.photos : undefined,
-      note: stopped && shipment.failureReason && i > lastEventIdx ? shipment.failureReason : undefined,
+      note:
+        stopped && shipment.failureReason && i > lastEventIdx ? shipment.failureReason : undefined,
     };
   });
 }
@@ -165,10 +166,13 @@ function normalise(phases: OrderPhase[]): OrderPhase[] {
 // milestone + the optional `materialsHint` (the demo stub uses it, and a
 // caller with richer knowledge can too).
 
-
 /** Stages that are instantaneous events (done the moment they're reached)
  *  vs durations (in progress while they're the current stage). */
-const INSTANT_STAGES = new Set<MilestoneStage>(['request-accepted', 'fabric-received', 'delivered']);
+const INSTANT_STAGES = new Set<MilestoneStage>([
+  'request-accepted',
+  'fabric-received',
+  'delivered',
+]);
 
 export interface SewPhaseOptions {
   /** The client's fabric choice (from the SewRequest). Unknown = generic labels. */
@@ -225,7 +229,11 @@ export function sewJobPhases(order: Order, opts: SewPhaseOptions = {}): OrderPha
   ];
 
   // Phase 2, Materials, shaped by the fabric-handling choice.
-  const receivedStep = milestoneStep('fabric-received', 'fabric-received', 'Fabric received by tailor');
+  const receivedStep = milestoneStep(
+    'fabric-received',
+    'fabric-received',
+    'Fabric received by tailor',
+  );
   const fabricDone = receivedStep.state === 'done';
   const requestDone = requestSteps.every((s) => s.state === 'done');
   const PRE_STEPS: Record<string, { key: string; label: string }[]> = {
@@ -501,7 +509,11 @@ export function rentalPhases(r: Rental, opts: RentalPhaseOptions = {}): OrderPha
           // Condition at handover TO the renter — the "before" half of any
           // later damage claim, so the photos ride on the timeline.
           st.key === 'run-rental-out-delivered'
-            ? { ...st, photos: outRun.proofDropoff?.photos, note: 'Condition photos taken at handover' }
+            ? {
+                ...st,
+                photos: outRun.proofDropoff?.photos,
+                note: 'Condition photos taken at handover',
+              }
             : st,
         ),
       ]
@@ -567,7 +579,12 @@ export function rentalPhases(r: Rental, opts: RentalPhaseOptions = {}): OrderPha
     {
       key: 'inspection',
       label: 'Vendor inspection',
-      state: rank >= 5 || r.status === 'completed' ? 'done' : r.status === 'inspecting' ? 'current' : 'upcoming',
+      state:
+        rank >= 5 || r.status === 'completed'
+          ? 'done'
+          : r.status === 'inspecting'
+            ? 'current'
+            : 'upcoming',
     },
   ];
 

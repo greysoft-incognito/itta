@@ -21,7 +21,10 @@ const ui = useUiStore();
 
 async function copy() {
   const ok = await copyToClipboard(props.id);
-  ui.toast(ok ? 'Fashion ID copied' : 'Copy failed, long-press to copy manually', ok ? 'success' : 'info');
+  ui.toast(
+    ok ? 'Fashion ID copied' : 'Copy failed, long-press to copy manually',
+    ok ? 'success' : 'info',
+  );
 }
 </script>
 

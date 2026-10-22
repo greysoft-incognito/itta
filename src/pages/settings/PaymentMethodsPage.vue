@@ -216,7 +216,9 @@ async function confirmRemove() {
   <ConfirmSheet
     v-model="showRemoveConfirm"
     title="Remove this card?"
-    :body="removeTarget ? `•••• ${removeTarget.last4} will no longer be available at checkout.` : ''"
+    :body="
+      removeTarget ? `•••• ${removeTarget.last4} will no longer be available at checkout.` : ''
+    "
     confirm-label="Remove card"
     variant="danger"
     :loading="removing"

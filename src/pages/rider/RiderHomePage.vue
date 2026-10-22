@@ -129,7 +129,9 @@ const firstName = computed(() => (auth.user?.name ?? 'there').split(' ')[0]);
       <div class="flex-1 min-w-0">
         <div class="text-sm font-bold text-cui-ink">{{ online ? 'On duty' : 'Off duty' }}</div>
         <div class="text-xs text-cui-body mt-0.5">
-          {{ online ? 'You can be offered runs in your area.' : 'Go on duty to start receiving runs.' }}
+          {{
+            online ? 'You can be offered runs in your area.' : 'Go on duty to start receiving runs.'
+          }}
         </div>
       </div>
       <AppToggle

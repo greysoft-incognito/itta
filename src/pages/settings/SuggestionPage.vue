@@ -85,7 +85,7 @@ function submit() {
       <RouterLink to="/settings/support" class="font-semibold text-cui-accent">
         Help center
       </RouterLink>
-     , tickets there get support responses.
+      , tickets there get support responses.
     </p>
   </section>
 </template>

@@ -39,11 +39,13 @@ export const paymentMethodsApi = {
   // (₦50–₦100, refunded/voided server-side) whose success yields a reusable
   // authorization.
   initialize: () =>
-    alova.Post<{ accessCode: string; reference: string }, ApiResponse<{ accessCode: string; reference: string }>>(
-      '/me/payment-methods/initialize',
-      undefined,
-      { name: MUTATION, transform: (res) => res.data },
-    ),
+    alova.Post<
+      { accessCode: string; reference: string },
+      ApiResponse<{ accessCode: string; reference: string }>
+    >('/me/payment-methods/initialize', undefined, {
+      name: MUTATION,
+      transform: (res) => res.data,
+    }),
 
   verify: (reference: string) =>
     alova.Post<PaymentMethod, ApiResponse<PaymentMethod>>(

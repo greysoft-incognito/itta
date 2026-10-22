@@ -30,7 +30,8 @@ const message = computed<string | null>(() => {
   // Summary case: never render a raw thrown message. userErrorMessage keeps
   // real business copy (422 general message, "This post has live bids") and
   // swaps uuids / codes / backend phrasing for something a person can read.
-  if (error instanceof Error) return userErrorMessage(error, 'Something went wrong. Please try again.');
+  if (error instanceof Error)
+    return userErrorMessage(error, 'Something went wrong. Please try again.');
   return typeof error === 'string' ? error : null;
 });
 </script>

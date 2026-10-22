@@ -55,16 +55,16 @@ one without needing credentials: **401 = exists and is auth-gated, 404 =
 not there.** Controls confirmed the method (`/me/cart` 401, a nonsense path
 404). Anyone can re-run it; it is read-only and touches nothing.
 
-| Route | Status | Meaning |
-|---|---|---|
-| `/me/seller/orders` | 401 | **EXISTS** |
-| `/me/seller/balance` | 401 | **EXISTS** |
-| `/me/seller/payouts` | 401 | **EXISTS** |
-| `/notifications/unread-count` | 401 | exists (user-scoped, see §8.v) |
-| `/designs/:id/archive` | 404 | **MISSING** (all path variants tried) |
-| `/catalogs/:id/archive` | 404 | **MISSING** |
-| `/me/shipments`, `/me/rider`, `/delivery/pricing` | 404 | missing — §8.z unbuilt, as expected |
-| `/orders/:id/measurements` | 401 | **EXISTS** as of 2026-09-08 (§8.aa built) |
+| Route                                             | Status | Meaning                                   |
+| ------------------------------------------------- | ------ | ----------------------------------------- |
+| `/me/seller/orders`                               | 401    | **EXISTS**                                |
+| `/me/seller/balance`                              | 401    | **EXISTS**                                |
+| `/me/seller/payouts`                              | 401    | **EXISTS**                                |
+| `/notifications/unread-count`                     | 401    | exists (user-scoped, see §8.v)            |
+| `/designs/:id/archive`                            | 404    | **MISSING** (all path variants tried)     |
+| `/catalogs/:id/archive`                           | 404    | **MISSING**                               |
+| `/me/shipments`, `/me/rider`, `/delivery/pricing` | 404    | missing — §8.z unbuilt, as expected       |
+| `/orders/:id/measurements`                        | 401    | **EXISTS** as of 2026-09-08 (§8.aa built) |
 
 Consequences:
 
@@ -101,7 +101,7 @@ client-side on `recipientRole`; "mark all read" loops the visible ids
 via per-id PATCH instead of read-all; bells derive their badge from the
 newest 50 filtered rows instead of the user-wide count. These get
 replaced by the scoped endpoints when they ship. Related: audit EVERY
-/me/* resource for user-vs-profile scoping (cart, wishlist/follows,
+/me/\* resource for user-vs-profile scoping (cart, wishlist/follows,
 gamification, measurements are candidates; payment methods, addresses,
 KYC identity are legitimately user-level).
 
@@ -115,6 +115,7 @@ profile lands at tier 0 and is asked to re-verify the same NIN/selfie —
 needless friction and duplicate provider spend.
 
 Requested model:
+
 1. `PersonIdentity` (legal name, DOB, NIN, selfie, phone) moves to the
    auth USER — one identity per human.
 2. A verified tier carries over automatically when a new profile is
@@ -133,21 +134,21 @@ a stranger. Remove that mitigation copy when carry-over ships.
 on EVERY request — Phase 15A — so each controller must consciously use
 or ignore it; please confirm each row):
 
-| Resource | Scope | Backend must… |
-| --- | --- | --- |
-| KYC tier + PersonIdentity | PERSON | carry over on profile link (this section) |
-| Payment methods (/me/payment-methods) | PERSON | ignore the profile header — one vault per human |
-| Addresses (/me/addresses) | PERSON | ignore the profile header |
-| Measurements | PERSON | body data follows the human (tailors read via orders) |
-| Account security (email/password/2FA/phone) | PERSON | already user-level ✓ |
-| Notifications | PROFILE | scope stream + read-all + unread-count (§8.v) |
-| Cart (/me/cart) | PROFILE (client activity) | confirm keying (local-only today; client-role UI) |
-| Wishlist/hearts + follows | PROFILE | confirm attribution uses the header — the frontend mirror is now bucketed per profile |
-| Recent-design views | PROFILE | local-only today; frontend now bucketed per profile |
-| Sew orders (GET /orders) | PROFILE ⚠ HIGH RISK | ONE path serves BOTH the client's orders page and the tailor's jobs list — confirm the X-Itta-Profile header (not just the auth user) decides which side's orders return, this is the same shape that broke notifications |
-| Rentals / payouts / rental-items | PROFILE | paths are role-namespaced (/me/rentals, /me/tailor/*, /me/seller/*) ✓ verified clean |
-| Sew posts (mine) | PROFILE | listByClient(clientId) is explicitly id-scoped ✓ verified clean |
-| Gamification (coins/streak/quests) | PROFILE by default | confirm keying — flag if product wants one shared balance |
+| Resource                                    | Scope                     | Backend must…                                                                                                                                                                                                             |
+| ------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| KYC tier + PersonIdentity                   | PERSON                    | carry over on profile link (this section)                                                                                                                                                                                 |
+| Payment methods (/me/payment-methods)       | PERSON                    | ignore the profile header — one vault per human                                                                                                                                                                           |
+| Addresses (/me/addresses)                   | PERSON                    | ignore the profile header                                                                                                                                                                                                 |
+| Measurements                                | PERSON                    | body data follows the human (tailors read via orders)                                                                                                                                                                     |
+| Account security (email/password/2FA/phone) | PERSON                    | already user-level ✓                                                                                                                                                                                                      |
+| Notifications                               | PROFILE                   | scope stream + read-all + unread-count (§8.v)                                                                                                                                                                             |
+| Cart (/me/cart)                             | PROFILE (client activity) | confirm keying (local-only today; client-role UI)                                                                                                                                                                         |
+| Wishlist/hearts + follows                   | PROFILE                   | confirm attribution uses the header — the frontend mirror is now bucketed per profile                                                                                                                                     |
+| Recent-design views                         | PROFILE                   | local-only today; frontend now bucketed per profile                                                                                                                                                                       |
+| Sew orders (GET /orders)                    | PROFILE ⚠ HIGH RISK       | ONE path serves BOTH the client's orders page and the tailor's jobs list — confirm the X-Itta-Profile header (not just the auth user) decides which side's orders return, this is the same shape that broke notifications |
+| Rentals / payouts / rental-items            | PROFILE                   | paths are role-namespaced (/me/rentals, /me/tailor/_, /me/seller/_) ✓ verified clean                                                                                                                                      |
+| Sew posts (mine)                            | PROFILE                   | listByClient(clientId) is explicitly id-scoped ✓ verified clean                                                                                                                                                           |
+| Gamification (coins/streak/quests)          | PROFILE by default        | confirm keying — flag if product wants one shared balance                                                                                                                                                                 |
 
 ## 🟡 Open — Important
 
@@ -394,7 +395,6 @@ delivery surfaces — which ARE on `origin/master` — are running against an AP
 that exists on one machine. Pushing `itta-api` is the highest-value next action
 in this file.
 
-
 **Product decision (2026-08-21):** Itta operates its OWN riders for local
 journeys. Scope for v1 is every LOCAL leg — the sew job and the rental round
 trip. Interstate marketplace parcels stay self-declared for now.
@@ -433,13 +433,13 @@ third provider, NOT a re-cut of the order state machine. Please keep it.
 
 #### Who creates a shipment, and when
 
-| Leg | Created when | Offered to riders by |
-|---|---|---|
-| `fabric-to-tailor` | marketplace checkout sets `shipToProviderId` | seller, once packed |
-| `garment-to-client` | order reaches the final sewing milestone | tailor, when ready |
-| `rental-out` | rental booking is paid | owner |
-| `rental-return` | rental end date reached | renter |
-| `parcel-to-buyer` | marketplace checkout with `addressId` | n/a — self-declared in v1 |
+| Leg                 | Created when                                 | Offered to riders by      |
+| ------------------- | -------------------------------------------- | ------------------------- |
+| `fabric-to-tailor`  | marketplace checkout sets `shipToProviderId` | seller, once packed       |
+| `garment-to-client` | order reaches the final sewing milestone     | tailor, when ready        |
+| `rental-out`        | rental booking is paid                       | owner                     |
+| `rental-return`     | rental end date reached                      | renter                    |
+| `parcel-to-buyer`   | marketplace checkout with `addressId`        | n/a — self-declared in v1 |
 
 Create them in `draft` and let the holding party call `request-pickup`. Do NOT
 auto-offer: the item is often not physically ready when the record is.
@@ -447,6 +447,7 @@ auto-offer: the item is often not physically ready when the record is.
 #### Endpoints needed
 
 Counterparty-facing:
+
 - `GET  /me/shipments` — profile-scoped, filters `status|leg|city`, paginated
 - `GET  /shipments/:id` — both counterparties + the assigned rider only
 - `GET  /orders/:order/shipments`, `GET /me/rentals/:rental/shipments`
@@ -454,6 +455,7 @@ Counterparty-facing:
 - `PATCH /shipments/:id/cancel` — only before `picked-up`
 
 Rider-facing:
+
 - `GET  /me/rider` · `PATCH /me/rider/availability` `{online}`
 - `GET  /me/rider/offers` — online riders only, matched on city + vehicle
 - `GET  /me/rider/active` — the one run they hold, or null
@@ -466,6 +468,7 @@ Rider-facing:
 - `POST /shipments/:id/fail` `{reason,photos[]}`
 
 Ops/admin:
+
 - `GET  /admin/shipments` — the dispatch board, `unassignedOnly` filter
 - `POST /admin/shipments/:id/assign` `{riderId}` · `.../unassign` `{reason}`
 - `GET  /admin/riders` · `GET /admin/riders/:id`
@@ -530,6 +533,7 @@ squeezed under a single-run ceiling.
 
 **RATES ARE SERVER-OWNED.** They vary by city and must change without a
 frontend deploy, so:
+
 - `GET  /delivery/pricing` → the rate card for the caller's city
   (`DeliveryPricingConfig`: baseFare, includedKm, perKmRate, zoneKm,
   sizeSurcharge, surgeMultiplier, min/maxRiderFee, platformRate,
@@ -549,22 +553,22 @@ must always be quotable, even with no coordinates at all.
 
 Sanity check against the placeholder rates (real values are yours to set):
 
-| Scenario | Rider | Itta | Customer |
-|---|---|---|---|
-| Same area, small (2km) | ₦600 | ₦150 | ₦750 |
-| Cross-town, small (8km) | ₦1,220 | ₦244 | ₦1,500 |
-| Cross-town, large (8km) | ₦1,720 | ₦344 | ₦2,100 |
-| Outskirts, small (18km) | ₦2,420 | ₦484 | ₦2,950 |
-| Rental round trip, cross-town medium | ₦2,840 | ₦568 | ₦3,450 |
+| Scenario                             | Rider  | Itta | Customer |
+| ------------------------------------ | ------ | ---- | -------- |
+| Same area, small (2km)               | ₦600   | ₦150 | ₦750     |
+| Cross-town, small (8km)              | ₦1,220 | ₦244 | ₦1,500   |
+| Cross-town, large (8km)              | ₦1,720 | ₦344 | ₦2,100   |
+| Outskirts, small (18km)              | ₦2,420 | ₦484 | ₦2,950   |
+| Rental round trip, cross-town medium | ₦2,840 | ₦568 | ₦3,450   |
 
 #### Who pays for each leg — TWO LEGS HAVE NO PAYER TODAY
 
-| Leg | Payer | Field | Status |
-|---|---|---|---|
-| `fabric-to-tailor` | buyer, at marketplace checkout | `MarketplaceOrder.shippingFee` | exists |
-| `parcel-to-buyer` | buyer, at marketplace checkout | `MarketplaceOrder.shippingFee` | exists |
-| `garment-to-client` | client, quoted+locked at bid acceptance | **`Order.deliveryFee` + `Order.deliveryAddressId` (NEW)** | added FE-side, needs backend |
-| `rental-out` + `rental-return` | renter, one round-trip charge | **`Rental.deliveryFee` (NEW)** | added FE-side, needs backend |
+| Leg                            | Payer                                   | Field                                                     | Status                       |
+| ------------------------------ | --------------------------------------- | --------------------------------------------------------- | ---------------------------- |
+| `fabric-to-tailor`             | buyer, at marketplace checkout          | `MarketplaceOrder.shippingFee`                            | exists                       |
+| `parcel-to-buyer`              | buyer, at marketplace checkout          | `MarketplaceOrder.shippingFee`                            | exists                       |
+| `garment-to-client`            | client, quoted+locked at bid acceptance | **`Order.deliveryFee` + `Order.deliveryAddressId` (NEW)** | added FE-side, needs backend |
+| `rental-out` + `rental-return` | renter, one round-trip charge           | **`Rental.deliveryFee` (NEW)**                            | added FE-side, needs backend |
 
 `Rental.deliveryFee` is NOT part of `deposit` — it is never refunded, and it
 covers both runs as a single round-trip quote.
@@ -604,11 +608,12 @@ Rules that follow from locking the price:
    This is separate from any dispute over the sewing fee itself.
 
 Rejected alternatives, recorded so they don't come back:
-- *Quote at pickup:* a surprise bill weeks later, on a card that may have
+
+- _Quote at pickup:_ a surprise bill weeks later, on a card that may have
   since failed — leaving a finished bespoke garment with the tailor, a rider
   on site, and no payment. Worst failure mode in the system, and it lands on
   the tailor.
-- *Flat allowance inside the bid:* tailors would price delivery before
+- _Flat allowance inside the bid:_ tailors would price delivery before
   knowing the destination, so they pad it and lose bids; and it makes the
   tailor pay the rider out of their sewing fee, which is a direct incentive
   to bypass the rider network entirely.
@@ -707,7 +712,7 @@ milestone lands). To make them real:
    sew post at acceptance). Post-born orders have NO way to know the
    fabric choice today — the frontend falls back to a generic "Fabric
    being arranged" label. Field: `fabricHandling: 'market-purchase' |
-   'own-fabric' | 'tailor-sources'`.
+'own-fabric' | 'tailor-sources'`.
 2. **Material events** (extend `Order.milestones` or a parallel
    `materialEvents[]`, each `{ stage, at, note?, photos? }`):
    `fabric-ordered` (market purchase placed) · `fabric-shipped` (client
@@ -912,12 +917,12 @@ interface Collection {
   title: string;
   subtitle?: string;
   heroImageUrl?: string;
-  heroBg?: string;            // CSS gradient fallback
-  tagLabel?: string;          // "Spotlight" / "Flash Sale" / "Editor's Pick"
+  heroBg?: string; // CSS gradient fallback
+  tagLabel?: string; // "Spotlight" / "Flash Sale" / "Editor's Pick"
   tagTone?: 'gold' | 'coral' | 'teal';
   items: CollectionItemRef[];
-  relatedSlugs?: string[];    // sister collections
-  expiresAt?: string;         // ISO; when set the page renders a countdown
+  relatedSlugs?: string[]; // sister collections
+  expiresAt?: string; // ISO; when set the page renders a countdown
 }
 ```
 
@@ -926,6 +931,7 @@ interface Collection {
 **Hero images.** Today the 6 spotlight banner PNGs live in `public/banners/spotlight (N).png` (frontend asset). When `heroImageUrl` is server-curated these can move to S3 / CDN and the public/ copies can be deleted.
 
 **Optional later:**
+
 - `GET /collections` — admin index of all collections.
 - `expiresAt` enforcement (return 404 once expired, or expose an `endedAt` and let the page show "Ended").
 - Inline `preview` denormalisation on the items so the page doesn't need per-kind detail calls; or skip and let the page hydrate on demand.
@@ -936,9 +942,9 @@ interface Collection {
 
 Homepage Explore tab carries a `Picked for you` rail (between the Flash sale banner cluster and the "See what people are asking for" section). It's currently stubbed on the frontend — it just reuses the trending designs list reversed + sliced. Need a proper endpoint.
 
-| Endpoint              | Purpose                          | Notes                                                                                                                                          |
-| --------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /me/picks`       | Personalised marketplace rail    | Returns up to ~12 items mixing `Design[]` and/or `MarketProduct[]`. Same envelope `{ data: T[] }`. Server picks the mix per signals below.    |
+| Endpoint        | Purpose                       | Notes                                                                                                                                      |
+| --------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /me/picks` | Personalised marketplace rail | Returns up to ~12 items mixing `Design[]` and/or `MarketProduct[]`. Same envelope `{ data: T[] }`. Server picks the mix per signals below. |
 
 **Signals the server should weight (rough priority order):**
 
@@ -961,6 +967,7 @@ Homepage Explore tab carries a `Picked for you` rail (between the Flash sale ban
 The reward-store catalog (`/rewards/store`) is a hard-coded frontend fixture at [src/data/store-catalog.ts](src/data/store-catalog.ts). Consumed by `RewardStorePage.vue` and `SpendModal.vue`. The shape is `StoreItem { id, category: 'boost' | 'cosmetic' | 'utility' | 'subscription', name, description, price (coins), icon: IconName, role?, available?, cosmeticSlot? }`.
 
 Request: stand up `GET /rewards/store` returning `StoreItem[]`. Authoritative data lives server-side so the team can:
+
 - price-tune without a frontend deploy,
 - soft-launch items via `available: false` ("Coming soon" UI is already wired),
 - gate items by role (`role: 'client' | 'tailor' | 'seller'`) without leaking the catalog to the wrong audience,
@@ -991,10 +998,12 @@ Per system prompt: "Premium content gating is enforced server-side. The client n
 ### 7. Real-time push (order timeline + notifications) — updated 2026-06-25
 
 **Need:** a push transport (WebSocket / Server-Sent Events) so two surfaces stop relying on manual refresh:
+
 - **Order detail** — new milestones / photos / status flips should propagate to whichever client is viewing the order without a refresh.
 - **Notifications surface** — `/client/notifications` + the header bell badge should tick in as events land server-side (new bid on my post, dispute reply, payout settled, rental status change, etc.).
 
 Laravel Echo + Pusher / Reverb is the team's stated direction. Channel layout suggestion:
+
 - `private-order.{orderId}` — milestone + photo events, scoped to the order's participants.
 - `private-user.{userId}` — notification stream for everything else (folds in marketplace, rentals, gamification claimable, dispute updates).
 
@@ -1004,8 +1013,8 @@ Frontend wiring (not yet started): an Alova-level adapter that hydrates `useRequ
 
 ### 29. Admin-side user provisioning
 
-| Endpoint            | Purpose                             | Notes                                                                                                                                              |
-| ------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Endpoint            | Purpose                             | Notes                                                                                                                                             |
+| ------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST /admin/users` | Provision a new account of any role | Body: `{ name, email, role: 'client'\|'tailor'\|'seller'\|'curator', location?, notes? }`. Returns `AdminUser`. Sends a temporary-password email. |
 
 This is the only way a `curator` row gets created. The admin UI is at `/admin/users/new`; the role picker exposes all four roles. Backend should:

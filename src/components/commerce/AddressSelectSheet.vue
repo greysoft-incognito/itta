@@ -140,11 +140,7 @@ function confirm(): void {
         <p class="text-xs text-cui-body mt-0.5 leading-relaxed">
           Enter one below to keep going, or try again.
         </p>
-        <button
-          type="button"
-          class="text-xs font-bold text-cui-accent mt-1.5"
-          @click="retryLoad"
-        >
+        <button type="button" class="text-xs font-bold text-cui-accent mt-1.5" @click="retryLoad">
           Try again
         </button>
       </div>
@@ -165,11 +161,13 @@ function confirm(): void {
         >
           <div class="text-sm font-bold text-cui-ink">
             {{ a.label || a.recipientName || 'Address' }}
-            <span v-if="a.isDefault" class="text-[10px] leading-4 font-medium text-cui-accent-deep bg-cui-accent/10 px-1.5 rounded ml-1">DEFAULT</span>
+            <span
+              v-if="a.isDefault"
+              class="text-[10px] leading-4 font-medium text-cui-accent-deep bg-cui-accent/10 px-1.5 rounded ml-1"
+              >DEFAULT</span
+            >
           </div>
-          <div class="text-xs text-cui-body mt-0.5">
-            {{ a.line1 }}, {{ a.city }}, {{ a.state }}
-          </div>
+          <div class="text-xs text-cui-body mt-0.5">{{ a.line1 }}, {{ a.city }}, {{ a.state }}</div>
         </button>
 
         <button

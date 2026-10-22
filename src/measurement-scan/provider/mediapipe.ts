@@ -33,8 +33,7 @@ import type {
 
 // CDN paths. Google publishes these alongside the npm package; pinning
 // to "latest" gives us automatic patch fixes without re-deploying.
-const VISION_WASM_PATH =
-  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm';
+const VISION_WASM_PATH = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm';
 const POSE_MODEL_URL =
   'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 const SEGMENTER_MODEL_URL =
@@ -88,10 +87,7 @@ async function init(): Promise<void> {
  * sized image), tear down the singleton and recreate it before
  * retrying once. After that we propagate the failure.
  */
-async function runWithRecovery<T>(
-  taskName: 'pose' | 'segmenter',
-  fn: () => T,
-): Promise<T> {
+async function runWithRecovery<T>(taskName: 'pose' | 'segmenter', fn: () => T): Promise<T> {
   try {
     return fn();
   } catch (err) {
@@ -177,7 +173,7 @@ function polylineDist(...pts: Px[]): number {
 function ellipseCircumference(widthCm: number, depthRatio = 0.6): number {
   const a = widthCm / 2;
   const b = a * depthRatio;
-  const h = ((a - b) ** 2) / ((a + b) ** 2 || 1);
+  const h = (a - b) ** 2 / ((a + b) ** 2 || 1);
   return Math.PI * (a + b) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
 }
 
@@ -203,12 +199,7 @@ function circleCircumference(diameterCm: number): number {
  * (~600×800 px, ~10ms on a phone for r=2). Used to build the edge band
  * mask: dilated XOR original = a thin ring tracing the silhouette.
  */
-function dilateMask(
-  mask: Uint8Array,
-  width: number,
-  height: number,
-  radius: number,
-): Uint8Array {
+function dilateMask(mask: Uint8Array, width: number, height: number, radius: number): Uint8Array {
   const out = new Uint8Array(mask.length);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -232,12 +223,7 @@ function dilateMask(
  * Edge band: pixels that are inside the dilated mask but outside the
  * original mask. Forms a thin ring tracing the silhouette's outline.
  */
-function buildEdgeMask(
-  mask: Uint8Array,
-  width: number,
-  height: number,
-  radius = 2,
-): Uint8Array {
+function buildEdgeMask(mask: Uint8Array, width: number, height: number, radius = 2): Uint8Array {
   const dilated = dilateMask(mask, width, height, radius);
   const edge = new Uint8Array(mask.length);
   for (let i = 0; i < mask.length; i++) {
@@ -246,11 +232,7 @@ function buildEdgeMask(
   return edge;
 }
 
-function maskToDataUrl(
-  mask: Uint8Array,
-  width: number,
-  height: number,
-): string {
+function maskToDataUrl(mask: Uint8Array, width: number, height: number): string {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -300,11 +282,7 @@ function maskVerticalExtent(
 /** Horizontal scan of the mask at a given y, returns the width in
  *  pixels of the person at that row, or 0 if the row has no person.
  *  Used to derive bust/waist/hip/limb widths. */
-function maskWidthAtRow(
-  mask: Uint8Array,
-  width: number,
-  y: number,
-): number {
+function maskWidthAtRow(mask: Uint8Array, width: number, y: number): number {
   if (y < 0 || y >= mask.length / width) return 0;
   let left = -1;
   let right = -1;
@@ -564,9 +542,7 @@ function deriveMeasurements(inputs: DerivationInputs): MeasurementEstimate {
     const earY = Math.round((lEar.y + rEar.y) / 2);
     const headWidthPx = avgMaskWidth(mask, width, height, earY, 2);
     if (headWidthPx > 0) {
-      measurements['head-circumference'] = round1(
-        ellipseCircumference(px2cm(headWidthPx), 0.85),
-      );
+      measurements['head-circumference'] = round1(ellipseCircumference(px2cm(headWidthPx), 0.85));
       confidence['head-circumference'] = 'low';
     }
   }
@@ -613,9 +589,8 @@ export function createMediaPipeProvider(): MeasurementProvider {
         // differ from the previous one (stale internal texture
         // binding). The wrapper retries once after recreating the
         // task; transparent to the caller.
-        const segResult: ImageSegmenterResult = await runWithRecovery(
-          'segmenter',
-          () => imageSegmenter!.segment(bitmap),
+        const segResult: ImageSegmenterResult = await runWithRecovery('segmenter', () =>
+          imageSegmenter!.segment(bitmap),
         );
         const categoryMask = segResult.categoryMask;
         let mask: Uint8Array | null = null;
@@ -648,9 +623,8 @@ export function createMediaPipeProvider(): MeasurementProvider {
         // segmenter, landmarker is just as susceptible to the
         // GPU-texture-binding crash on re-use against a new image
         // size.
-        const pose: PoseLandmarkerResult = await runWithRecovery(
-          'pose',
-          () => poseLandmarker!.detect(bitmap),
+        const pose: PoseLandmarkerResult = await runWithRecovery('pose', () =>
+          poseLandmarker!.detect(bitmap),
         );
         onProgress?.({ stage: 'pose-done' });
         // Hold so the "Measuring" stage gets its own beat before

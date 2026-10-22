@@ -72,7 +72,8 @@ const imageSrc = computed(() => designImageFor(props.design));
         {{ design.title }}
       </h3>
       <div class="text-xs text-white/80 mt-0.5 truncate">
-        by {{ design.providerName }}<span v-if="design.rating"> · ★ {{ design.rating.toFixed(1) }}</span>
+        by {{ design.providerName
+        }}<span v-if="design.rating"> · ★ {{ design.rating.toFixed(1) }}</span>
       </div>
       <div class="flex items-center justify-between mt-1.5 gap-2">
         <span class="text-[13px] font-bold font-display text-white truncate">
@@ -81,7 +82,9 @@ const imageSrc = computed(() => designImageFor(props.design));
           </template>
           <template v-else>{{ formatNaira(design.price) }}</template>
         </span>
-        <span class="text-xs font-medium text-white/70 bg-cui-ink/40 px-2 py-0.5 rounded-md tracking-wide shrink-0">
+        <span
+          class="text-xs font-medium text-white/70 bg-cui-ink/40 px-2 py-0.5 rounded-md tracking-wide shrink-0"
+        >
           {{ design.fashionId }}
         </span>
       </div>

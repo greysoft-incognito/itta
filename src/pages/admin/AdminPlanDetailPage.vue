@@ -383,13 +383,13 @@ function doDelete(): void {
     </template>
   </section>
 
-    <ConfirmSheet
-      v-model="showDeleteConfirm"
-      title="Delete this plan?"
-      :body="`${form.name || 'This plan'} will be removed. Subscribers on it are not migrated automatically. This cannot be undone.`"
-      confirm-label="Delete plan"
-      variant="danger"
-      @confirm="doDelete"
-      @cancel="showDeleteConfirm = false"
-    />
+  <ConfirmSheet
+    v-model="showDeleteConfirm"
+    title="Delete this plan?"
+    :body="`${form.name || 'This plan'} will be removed. Subscribers on it are not migrated automatically. This cannot be undone.`"
+    confirm-label="Delete plan"
+    variant="danger"
+    @confirm="doDelete"
+    @cancel="showDeleteConfirm = false"
+  />
 </template>

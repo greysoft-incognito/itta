@@ -32,7 +32,9 @@ function close() {
         @click="open"
       >
         <!-- Coin ring keeps the gamification gold identity. -->
-        <span class="w-8 h-8 rounded-full bg-gold grid place-items-center flex-shrink-0 text-cui-ink">
+        <span
+          class="w-8 h-8 rounded-full bg-gold grid place-items-center flex-shrink-0 text-cui-ink"
+        >
           <Icon name="coin" :size="16" />
         </span>
         <div class="flex-1 min-w-0">

@@ -69,7 +69,11 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
     <!-- Bids section header + 2 row placeholders. -->
     <section class="px-5 py-4 grid gap-2.5">
       <AppSkeleton w="w-32" h="h-4" class="mb-1" />
-      <div v-for="i in 2" :key="`b-${i}`" class="rounded-card border border-cui-line p-4 grid gap-2">
+      <div
+        v-for="i in 2"
+        :key="`b-${i}`"
+        class="rounded-card border border-cui-line p-4 grid gap-2"
+      >
         <div class="flex items-center gap-3">
           <AppSkeleton w="w-9" h="h-9" rounded="full" />
           <div class="flex-1 min-w-0">
@@ -111,11 +115,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
         <AppSkeleton w="w-14" h="h-3" />
       </div>
       <div class="flex gap-3 px-5 overflow-hidden">
-        <article
-          v-for="i in 4"
-          :key="`d-${i}`"
-          class="w-[140px] flex-shrink-0"
-        >
+        <article v-for="i in 4" :key="`d-${i}`" class="w-[140px] flex-shrink-0">
           <AppSkeleton w="w-full" h="aspect-[3/4]" rounded="lg" />
           <AppSkeleton w="w-3/4" h="h-3" class="mt-2" />
           <AppSkeleton w="w-1/2" h="h-2.5" class="mt-1" />

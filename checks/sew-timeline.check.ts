@@ -56,56 +56,105 @@ function show(label: string, phases: ReturnType<typeof sewJobPhases>) {
 
 let ok = true;
 function check(cond: boolean, msg: string) {
-  if (!cond) { console.log('  FAIL: ' + msg); ok = false; }
+  if (!cond) {
+    console.log('  FAIL: ' + msg);
+    ok = false;
+  }
 }
 
 // 1. Legacy order, no shipments: the fake steps must be GONE.
-const legacy = sewJobPhases(baseOrder('sewing-in-progress', ['request-accepted', 'fabric-received', 'cutting-started']), {});
+const legacy = sewJobPhases(
+  baseOrder('sewing-in-progress', ['request-accepted', 'fabric-received', 'cutting-started']),
+  {},
+);
 show('1. No shipment (legacy, mid-sew)', legacy);
-check(!delivery(legacy).steps.some((s) => /dispatch|transit/i.test(s.label)),
-  'legacy order must NOT render Dispatched / In transit');
+check(
+  !delivery(legacy).steps.some((s) => /dispatch|transit/i.test(s.label)),
+  'legacy order must NOT render Dispatched / In transit',
+);
 
 // 2. Rider run in transit: real steps, correct states.
 const inTransit = sewJobPhases(
-  baseOrder('sewing-in-progress', ['request-accepted', 'fabric-received', 'cutting-started', 'sewing-in-progress']),
-  { shipments: [shipment('garment-to-client', 'in-transit', ['unassigned', 'assigned', 'picked-up', 'in-transit'])] },
+  baseOrder('sewing-in-progress', [
+    'request-accepted',
+    'fabric-received',
+    'cutting-started',
+    'sewing-in-progress',
+  ]),
+  {
+    shipments: [
+      shipment('garment-to-client', 'in-transit', [
+        'unassigned',
+        'assigned',
+        'picked-up',
+        'in-transit',
+      ]),
+    ],
+  },
 );
 show('2. Garment run IN TRANSIT', inTransit);
 {
   const steps = delivery(inTransit).steps;
-  check(steps.find((s) => s.key === 'run-delivery-collected')?.state === 'done', 'collected should be done');
-  check(steps.find((s) => s.key === 'run-delivery-transit')?.state === 'current', 'transit should be current');
-  check(steps.find((s) => s.key === 'run-delivery-delivered')?.state === 'upcoming', 'delivered should be upcoming');
+  check(
+    steps.find((s) => s.key === 'run-delivery-collected')?.state === 'done',
+    'collected should be done',
+  );
+  check(
+    steps.find((s) => s.key === 'run-delivery-transit')?.state === 'current',
+    'transit should be current',
+  );
+  check(
+    steps.find((s) => s.key === 'run-delivery-delivered')?.state === 'upcoming',
+    'delivered should be upcoming',
+  );
   // A step can be legitimately done without its own timestamp — a later
   // event proves it happened even if the backend skipped emitting that one.
   // What must hold: where an event EXISTS, its timestamp is surfaced.
-  check(steps.filter((s) => s.state === 'done' && s.key.startsWith('run-')).every((s) => !!s.at),
-    'run steps backed by an event must surface its timestamp');
+  check(
+    steps.filter((s) => s.state === 'done' && s.key.startsWith('run-')).every((s) => !!s.at),
+    'run steps backed by an event must surface its timestamp',
+  );
 }
 
 // 3. Failed run must BLOCK, not sit pretending to be in progress.
 const failed = sewJobPhases(
-  baseOrder('sewing-in-progress', ['request-accepted', 'fabric-received', 'cutting-started', 'sewing-in-progress']),
+  baseOrder('sewing-in-progress', [
+    'request-accepted',
+    'fabric-received',
+    'cutting-started',
+    'sewing-in-progress',
+  ]),
   { shipments: [shipment('garment-to-client', 'failed', ['unassigned', 'assigned', 'picked-up'])] },
 );
 show('3. Garment run FAILED', failed);
-check(delivery(failed).steps.some((s) => s.state === 'blocked'), 'a failed run must block');
+check(
+  delivery(failed).steps.some((s) => s.state === 'blocked'),
+  'a failed run must block',
+);
 
 // 4. Fabric run replaces the hint-driven guess in Materials.
-const withFabric = sewJobPhases(
-  baseOrder('fabric-received', ['request-accepted']),
-  {
-    fabricHandling: 'market-purchase',
-    materialsHint: 'in-transit',
-    shipments: [shipment('fabric-to-tailor', 'in-transit', ['unassigned', 'assigned', 'picked-up', 'in-transit'])],
-  },
-);
+const withFabric = sewJobPhases(baseOrder('fabric-received', ['request-accepted']), {
+  fabricHandling: 'market-purchase',
+  materialsHint: 'in-transit',
+  shipments: [
+    shipment('fabric-to-tailor', 'in-transit', [
+      'unassigned',
+      'assigned',
+      'picked-up',
+      'in-transit',
+    ]),
+  ],
+});
 const mats = withFabric.find((p) => p.key === 'materials')!;
 console.log('\n4. Materials WITH a real fabric run');
 for (const st of mats.steps) console.log(`    ${st.state.padEnd(9)} ${st.label}`);
-check(!mats.steps.some((s) => s.key === 'fabric-transit'),
-  'hint-driven fabric-transit must be replaced by real events');
-check(mats.steps.some((s) => s.key.startsWith('run-fabric-')),
-  'real fabric steps must be present');
+check(
+  !mats.steps.some((s) => s.key === 'fabric-transit'),
+  'hint-driven fabric-transit must be replaced by real events',
+);
+check(
+  mats.steps.some((s) => s.key.startsWith('run-fabric-')),
+  'real fabric steps must be present',
+);
 
 console.log(ok ? '\nCHECK: PASS' : '\nCHECK: FAIL');

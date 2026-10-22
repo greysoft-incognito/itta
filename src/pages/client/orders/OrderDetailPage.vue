@@ -365,9 +365,7 @@ const statusLabel = computed((): string => {
 
     <!-- Pending extension request, Client approves or denies (flat warn strip) -->
     <section v-if="pendingExtension" class="px-5 py-4 bg-cui-warn/10 border-b border-cui-warn/25">
-      <div class="text-xs font-medium text-cui-warn tracking-wide mb-1">
-        EXTENSION REQUESTED
-      </div>
+      <div class="text-xs font-medium text-cui-warn tracking-wide mb-1">EXTENSION REQUESTED</div>
       <div class="text-sm text-cui-ink leading-snug">
         <span class="font-bold">{{ order.providerName }}</span> needs until
         <span class="font-bold">{{ fmtDate(pendingExtension.toPromisedDate) }}</span>

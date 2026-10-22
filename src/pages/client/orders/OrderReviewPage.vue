@@ -100,7 +100,12 @@ void error;
 
     <!-- Tailor row -->
     <section class="px-5 py-4 border-b border-cui-line flex items-center gap-3 bg-white">
-      <AppAvatar :src="order.tailorAvatar ?? undefined" :name="order.providerName" size="md" tone="navy" />
+      <AppAvatar
+        :src="order.tailorAvatar ?? undefined"
+        :name="order.providerName"
+        size="md"
+        tone="navy"
+      />
       <div class="min-w-0 flex-1">
         <div class="text-sm font-bold text-cui-ink truncate">{{ order.providerName }}</div>
         <div class="text-xs text-cui-mute">{{ order.title }} · {{ order.fashionId }}</div>
@@ -146,7 +151,9 @@ void error;
     <!-- Body -->
     <section class="px-5 pb-4 grid gap-4 bg-white">
       <label class="block">
-        <span class="block text-xs font-medium text-cui-body mb-1.5">Tell other Clients about it</span>
+        <span class="block text-xs font-medium text-cui-body mb-1.5"
+          >Tell other Clients about it</span
+        >
         <textarea
           v-model="body"
           rows="5"

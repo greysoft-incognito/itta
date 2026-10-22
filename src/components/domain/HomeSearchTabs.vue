@@ -29,9 +29,7 @@ const emit = defineEmits<{
         class="mx-5 border border-cui-line rounded-[14px] pl-3.5 pr-0.5 py-0.5 flex items-center gap-1.5 cursor-pointer transition-colors hover:border-cui-accent"
         @click="emit('search')"
       >
-        <span class="text-xs text-cui-mute flex-1 truncate"
-          >Search tailors, designs, fabrics…</span
-        >
+        <span class="text-xs text-cui-mute flex-1 truncate">Search tailors, designs, fabrics…</span>
         <span
           class="text-xs font-medium text-cui-accent-deep bg-cui-accent/10 px-2 py-0.5 rounded-md tracking-wide"
           >FASHION ID</span

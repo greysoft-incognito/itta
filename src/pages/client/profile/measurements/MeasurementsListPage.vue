@@ -126,11 +126,7 @@ async function createProfile() {
   </section>
 
   <section v-if="store.loading && !store.profiles.length" class="bg-white divide-y divide-cui-line">
-    <div
-      v-for="i in 2"
-      :key="`sk-${i}`"
-      class="px-5 py-4"
-    >
+    <div v-for="i in 2" :key="`sk-${i}`" class="px-5 py-4">
       <AppSkeleton w="w-1/3" h="h-4" />
       <AppSkeleton w="w-full" h="h-1" class="mt-3" />
       <AppSkeleton w="w-1/2" h="h-3" class="mt-2.5" />
@@ -194,15 +190,26 @@ async function createProfile() {
         class="flex items-center gap-3 px-4 py-3.5 rounded-btn bg-cui-panel hover:bg-cui-line/60 transition-colors text-left"
         @click="startRename"
       >
-        <span class="w-9 h-9 rounded-full bg-cui-accent/10 text-cui-accent grid place-items-center shrink-0">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <span
+          class="w-9 h-9 rounded-full bg-cui-accent/10 text-cui-accent grid place-items-center shrink-0"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 fill-none stroke-current"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
             <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
           </svg>
         </span>
         <span class="flex-1 min-w-0">
           <span class="block text-sm font-bold text-cui-ink">Rename</span>
-          <span class="block text-xs text-cui-mute mt-0.5">Change how this profile is labelled.</span>
+          <span class="block text-xs text-cui-mute mt-0.5"
+            >Change how this profile is labelled.</span
+          >
         </span>
       </button>
 
@@ -212,14 +219,27 @@ async function createProfile() {
         class="flex items-center gap-3 px-4 py-3.5 rounded-btn bg-cui-panel hover:bg-cui-line/60 transition-colors text-left"
         @click="actionSetDefault"
       >
-        <span class="w-9 h-9 rounded-full bg-cui-accent/10 text-cui-accent grid place-items-center shrink-0">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        <span
+          class="w-9 h-9 rounded-full bg-cui-accent/10 text-cui-accent grid place-items-center shrink-0"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 fill-none stroke-current"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+            />
           </svg>
         </span>
         <span class="flex-1 min-w-0">
           <span class="block text-sm font-bold text-cui-ink">Set as default</span>
-          <span class="block text-xs text-cui-mute mt-0.5">Auto-attach this profile to sew requests.</span>
+          <span class="block text-xs text-cui-mute mt-0.5"
+            >Auto-attach this profile to sew requests.</span
+          >
         </span>
       </button>
 
@@ -228,8 +248,17 @@ async function createProfile() {
         class="flex items-center gap-3 px-4 py-3.5 rounded-btn hover:bg-cui-err/5 transition-colors text-left"
         @click="startDelete"
       >
-        <span class="w-9 h-9 rounded-full bg-cui-err/10 text-cui-err grid place-items-center shrink-0">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <span
+          class="w-9 h-9 rounded-full bg-cui-err/10 text-cui-err grid place-items-center shrink-0"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 fill-none stroke-current"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
             <polyline points="3 6 5 6 21 6" />
             <path d="M19 6l-2 14a2 2 0 01-2 2H9a2 2 0 01-2-2L5 6" />
             <path d="M10 11v6M14 11v6" />
@@ -237,7 +266,9 @@ async function createProfile() {
         </span>
         <span class="flex-1 min-w-0">
           <span class="block text-sm font-bold text-cui-err">Delete profile</span>
-          <span class="block text-xs text-cui-mute mt-0.5">Removes every measurement in it. Can't be undone.</span>
+          <span class="block text-xs text-cui-mute mt-0.5"
+            >Removes every measurement in it. Can't be undone.</span
+          >
         </span>
       </button>
     </div>

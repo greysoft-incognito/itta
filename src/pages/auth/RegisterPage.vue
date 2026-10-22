@@ -19,7 +19,10 @@ const auth = useAuthStore();
 
 // Every role the picker offers must be registerable here. Anything
 // unrecognised falls back to client (a bare /auth/register with no query).
-const ROLE_COPY: Record<Exclude<UserRole, 'curator' | 'rider'>, { label: string; blurb: string }> = {
+const ROLE_COPY: Record<
+  Exclude<UserRole, 'curator' | 'rider'>,
+  { label: string; blurb: string }
+> = {
   client: {
     label: 'Client',
     blurb:
@@ -27,8 +30,7 @@ const ROLE_COPY: Record<Exclude<UserRole, 'curator' | 'rider'>, { label: string;
   },
   tailor: {
     label: 'Tailor',
-    blurb:
-      'You make beautiful clothes. We give you jobs, a portfolio, and a way to manage orders.',
+    blurb: 'You make beautiful clothes. We give you jobs, a portfolio, and a way to manage orders.',
   },
   seller: {
     label: 'Seller',
@@ -125,7 +127,9 @@ const strengthLabel = computed(() => {
         <div
           class="relative z-10 mt-6 bg-white/[0.07] border border-white/15 rounded-card p-3.5 flex items-center gap-3"
         >
-          <span class="w-10 h-10 rounded-[12px] bg-cui-accent/10 grid place-items-center flex-shrink-0">
+          <span
+            class="w-10 h-10 rounded-[12px] bg-cui-accent/10 grid place-items-center flex-shrink-0"
+          >
             <!-- Client: person -->
             <svg
               v-if="role === 'client'"

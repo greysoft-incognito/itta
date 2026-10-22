@@ -24,12 +24,18 @@ withDefaults(defineProps<Props>(), {
   <section class="px-5 pt-5 pb-1 bg-white">
     <div class="flex items-center justify-between mb-2.5">
       <h2 class="text-sm font-bold text-cui-ink">My orders</h2>
-      <RouterLink to="/client/orders" class="text-xs font-medium text-cui-accent hover:text-cui-accent-deep">
+      <RouterLink
+        to="/client/orders"
+        class="text-xs font-medium text-cui-accent hover:text-cui-accent-deep"
+      >
         View all ›
       </RouterLink>
     </div>
     <div class="grid grid-cols-4 gap-1">
-      <RouterLink :to="{ path: '/client/orders', query: { status: 'in-progress' } }" class="order-status">
+      <RouterLink
+        :to="{ path: '/client/orders', query: { status: 'in-progress' } }"
+        class="order-status"
+      >
         <span class="order-status-icon">
           <svg
             viewBox="0 0 24 24"
@@ -47,7 +53,10 @@ withDefaults(defineProps<Props>(), {
         </span>
         <span class="order-status-label">In progress</span>
       </RouterLink>
-      <RouterLink :to="{ path: '/client/orders', query: { status: 'delivered' } }" class="order-status">
+      <RouterLink
+        :to="{ path: '/client/orders', query: { status: 'delivered' } }"
+        class="order-status"
+      >
         <span class="order-status-icon">
           <svg
             viewBox="0 0 24 24"
@@ -63,7 +72,10 @@ withDefaults(defineProps<Props>(), {
         </span>
         <span class="order-status-label">Delivered</span>
       </RouterLink>
-      <RouterLink :to="{ path: '/client/orders', query: { status: 'to-review' } }" class="order-status">
+      <RouterLink
+        :to="{ path: '/client/orders', query: { status: 'to-review' } }"
+        class="order-status"
+      >
         <span class="order-status-icon">
           <svg
             viewBox="0 0 24 24"
@@ -76,13 +88,14 @@ withDefaults(defineProps<Props>(), {
               points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
             />
           </svg>
-          <span v-if="toReviewCount" class="order-status-badge">{{
-            toReviewCount
-          }}</span>
+          <span v-if="toReviewCount" class="order-status-badge">{{ toReviewCount }}</span>
         </span>
         <span class="order-status-label">To review</span>
       </RouterLink>
-      <RouterLink :to="{ path: '/client/orders', query: { status: 'disputed' } }" class="order-status">
+      <RouterLink
+        :to="{ path: '/client/orders', query: { status: 'disputed' } }"
+        class="order-status"
+      >
         <span class="order-status-icon">
           <svg
             viewBox="0 0 24 24"

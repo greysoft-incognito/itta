@@ -73,7 +73,9 @@ function openItem(id: string) {
         placeholder="Search gowns, suits, accessories…"
         class="flex-1 min-w-0 bg-transparent text-xs text-cui-ink placeholder:text-cui-mute focus:outline-none"
       />
-      <span class="w-8 h-8 rounded-[10px] bg-cui-accent text-white grid place-items-center shrink-0">
+      <span
+        class="w-8 h-8 rounded-[10px] bg-cui-accent text-white grid place-items-center shrink-0"
+      >
         <IconSearch :size="14" />
       </span>
     </div>

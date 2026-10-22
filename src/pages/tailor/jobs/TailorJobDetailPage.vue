@@ -44,8 +44,7 @@ onMeasurementsError(({ error }) => {
   // The server's message is the useful one: it names WHY (order completed,
   // cancelled, or not this tailor's) rather than a generic failure.
   const status =
-    (error as { status?: number; code?: number })?.status ??
-    (error as { code?: number })?.code;
+    (error as { status?: number; code?: number })?.status ?? (error as { code?: number })?.code;
   const message = (error as { message?: string })?.message;
   measurementsUnavailable.value =
     status === 403 && message
@@ -115,15 +114,17 @@ async function loadShipments(): Promise<void> {
 
 // Load whenever the order resolves, and again after publishing a milestone
 // (the backend mints the garment run at the final sewing stage).
-watch(() => order.value?.id, () => void loadShipments(), { immediate: true });
+watch(
+  () => order.value?.id,
+  () => void loadShipments(),
+  { immediate: true },
+);
 
 const garmentRun = computed<Shipment | null>(
   () => [...shipments.value].reverse().find((sh) => sh.leg === 'garment-to-client') ?? null,
 );
 /** A run exists and is out of the tailor's hands. */
-const garmentRunLive = computed(
-  () => !!garmentRun.value && garmentRun.value.status !== 'draft',
-);
+const garmentRunLive = computed(() => !!garmentRun.value && garmentRun.value.status !== 'draft');
 
 async function requestPickup(): Promise<void> {
   const run = garmentRun.value;
@@ -392,9 +393,7 @@ const daysLeftText = computed(() => {
           <div class="min-w-0 flex-1">
             <div class="tui-eyebrow">Ready for the client</div>
             <div class="tui-h2 mt-1">Request a pickup</div>
-            <div class="text-xs text-tui-body mt-1">
-              A rider collects it and confirms delivery.
-            </div>
+            <div class="text-xs text-tui-body mt-1">A rider collects it and confirms delivery.</div>
           </div>
           <button
             type="button"
@@ -511,15 +510,12 @@ const daysLeftText = computed(() => {
               </span>
             </span>
             <span v-if="lastDecidedExtension.status === 'approved'" class="tui-cap block mt-0.5">
-              New delivery date {{ shortDate(lastDecidedExtension.toPromisedDate) }}<template
-                v-if="lastDecidedExtension.newHardStopDate"
-              >
+              New delivery date {{ shortDate(lastDecidedExtension.toPromisedDate)
+              }}<template v-if="lastDecidedExtension.newHardStopDate">
                 · hard stop moved to {{ shortDate(lastDecidedExtension.newHardStopDate) }}</template
               >
             </span>
-            <span v-else class="tui-cap block mt-0.5">
-              The original deadline still stands.
-            </span>
+            <span v-else class="tui-cap block mt-0.5"> The original deadline still stands. </span>
             <p
               v-if="lastDecidedExtension.sewerNote"
               class="tui-cap block mt-1.5 text-tui-body leading-relaxed"

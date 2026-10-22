@@ -86,12 +86,7 @@ const etaText = computed(() => {
         </div>
       </div>
       <div class="flex flex-col items-end gap-1 flex-shrink-0">
-        <span
-          :class="[
-            'text-xs font-medium px-2.5 py-0.5 rounded-2xl tracking-wide',
-            statusTone,
-          ]"
-        >
+        <span :class="['text-xs font-medium px-2.5 py-0.5 rounded-2xl tracking-wide', statusTone]">
           {{ statusLabel }}
         </span>
         <span class="text-sm font-bold text-cui-ink font-display leading-none">{{

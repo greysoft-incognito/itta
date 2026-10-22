@@ -164,9 +164,7 @@ const groups = computed(() => {
     }
     const rows: DrawerRow[] = [];
     for (const [topic, arr] of subBuckets) {
-      const sorted = [...arr].sort(
-        (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt),
-      );
+      const sorted = [...arr].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
       rows.push({
         topic,
         latest: sorted[0]!,
@@ -301,167 +299,167 @@ const NotifIcon = defineComponent({
            drawer itself. The aside's own slide animation runs on the
            outer element; this transform is independent. -->
       <div :class="['drawer-stage absolute inset-0 flex flex-col', groupPanelOpen && 'is-pushed']">
-      <!-- Header. Sticky inside the drawer, same mark-all affordance as
+        <!-- Header. Sticky inside the drawer, same mark-all affordance as
            the route page. Back arrow on the left. -->
-      <header
-        class="bg-white/95 backdrop-blur-md px-5 pt-3.5 pb-3 flex items-center justify-between shrink-0"
-        style="padding-top: max(0.875rem, env(safe-area-inset-top))"
-      >
-        <button
-          type="button"
-          class="w-9 h-9 grid place-items-center text-cui-body hover:text-cui-ink transition-colors"
-          aria-label="Back"
-          @click="close"
+        <header
+          class="bg-white/95 backdrop-blur-md px-5 pt-3.5 pb-3 flex items-center justify-between shrink-0"
+          style="padding-top: max(0.875rem, env(safe-area-inset-top))"
         >
-          <svg
-            viewBox="0 0 24 24"
-            class="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
+          <button
+            type="button"
+            class="w-9 h-9 grid place-items-center text-cui-body hover:text-cui-ink transition-colors"
+            aria-label="Back"
+            @click="close"
           >
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
-        <h1 class="text-base font-bold text-cui-ink">Notifications</h1>
-        <button
-          type="button"
-          class="w-9 h-9 rounded-full grid place-items-center transition-colors text-cui-body hover:text-cui-ink hover:bg-cui-panel disabled:opacity-30 disabled:cursor-not-allowed"
-          :disabled="!unreadCount"
-          aria-label="Mark all as read"
-          title="Mark all as read"
-          @click="markAll"
-        >
-          <!-- Double-check glyph: universal "all read" symbol, same shape
+            <svg
+              viewBox="0 0 24 24"
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+          <h1 class="text-base font-bold text-cui-ink">Notifications</h1>
+          <button
+            type="button"
+            class="w-9 h-9 rounded-full grid place-items-center transition-colors text-cui-body hover:text-cui-ink hover:bg-cui-panel disabled:opacity-30 disabled:cursor-not-allowed"
+            :disabled="!unreadCount"
+            aria-label="Mark all as read"
+            title="Mark all as read"
+            @click="markAll"
+          >
+            <!-- Double-check glyph: universal "all read" symbol, same shape
                used by WhatsApp / iMessage read receipts. Reads cleaner
                than the previous paint-brush at this size. -->
-          <svg
-            viewBox="0 0 24 24"
-            class="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <polyline points="2 12 7 17 14 8" />
-            <polyline points="10 17 15 17 22 8" />
-          </svg>
-        </button>
-      </header>
+            <svg
+              viewBox="0 0 24 24"
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="2 12 7 17 14 8" />
+              <polyline points="10 17 15 17 22 8" />
+            </svg>
+          </button>
+        </header>
 
-      <!-- Body. Scroll-y; everything below the sticky header. Pull-to-
+        <!-- Body. Scroll-y; everything below the sticky header. Pull-to-
            refresh wraps the scroll region so a drag-down at the top
            triggers reload() with the same spinner the home page uses.
            PullToRefresh checks `scrollBodyEl.scrollTop` so the gesture
            only arms when the drawer body itself is scrolled to the top,
            not whenever the window happens to be at 0 (window always is
           , the drawer is fixed and locks page scroll). -->
-      <div ref="scrollBodyEl" class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-        <PullToRefresh :on-refresh="reload" :scroll-el="scrollBodyEl">
-          <section v-if="loading && !items.length" class="page-section">
-            <ul class="divide-y divide-cui-line">
-              <li v-for="i in 5" :key="`sk-${i}`" class="px-5 py-3.5">
-                <div class="flex gap-3">
-                  <AppSkeleton w="w-10" h="h-10" rounded="lg" />
-                  <div class="flex-1 min-w-0">
-                    <AppSkeleton w="w-2/3" h="h-3.5" />
-                    <AppSkeleton w="w-5/6" h="h-3" class="mt-1.5" />
-                    <AppSkeleton w="w-16" h="h-2.5" class="mt-2" />
+        <div ref="scrollBodyEl" class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+          <PullToRefresh :on-refresh="reload" :scroll-el="scrollBodyEl">
+            <section v-if="loading && !items.length" class="page-section">
+              <ul class="divide-y divide-cui-line">
+                <li v-for="i in 5" :key="`sk-${i}`" class="px-5 py-3.5">
+                  <div class="flex gap-3">
+                    <AppSkeleton w="w-10" h="h-10" rounded="lg" />
+                    <div class="flex-1 min-w-0">
+                      <AppSkeleton w="w-2/3" h="h-3.5" />
+                      <AppSkeleton w="w-5/6" h="h-3" class="mt-1.5" />
+                      <AppSkeleton w="w-16" h="h-2.5" class="mt-2" />
+                    </div>
                   </div>
-                </div>
-              </li>
-            </ul>
-          </section>
-
-          <div v-else-if="!items.length" class="text-center text-cui-mute text-sm py-12 px-6">
-            No notifications yet. We'll let you know when there's news on your orders, bids,
-            or posts.
-          </div>
-
-          <template v-else>
-            <section class="page-section">
-              <template v-for="g in groups" :key="g.key">
-                <div class="text-xs font-medium text-cui-mute tracking-wider px-5 pt-4 pb-1">
-                  {{ g.label }}
-                </div>
-                <ul class="fade-divide-y">
-                  <li
-                    v-for="row in g.rows"
-                    :key="row.topic"
-                    :class="[
-                      'px-5 py-3.5 cursor-pointer hover:bg-cui-panel transition-colors',
-                      row.unreadCount === 0 ? 'opacity-80' : '',
-                    ]"
-                    @click="openRow(row)"
-                  >
-                    <article class="flex gap-3">
-                      <span
-                        :class="[
-                          'w-10 h-10 rounded-[14px] grid place-items-center flex-shrink-0 relative',
-                          toneClass[row.latest.iconTone ?? 'navy'],
-                        ]"
-                      >
-                        <NotifIcon :kind="iconFor(row.latest.kind)" />
-                        <!-- Unread marker rides the icon's top-right
-                             corner so the right column is reserved for
-                             the date + count chip stack. -->
-                        <span
-                          v-if="row.unreadCount > 0"
-                          class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-cui-err border border-white"
-                        />
-                      </span>
-                      <div class="flex-1 min-w-0">
-                        <span
-                          :class="[
-                            'block text-sm text-cui-ink truncate',
-                            row.unreadCount > 0 ? 'font-bold' : 'font-semibold',
-                          ]"
-                        >
-                          {{ row.latest.title }}
-                        </span>
-                        <p
-                          :class="[
-                            'text-xs leading-relaxed mt-0.5 line-clamp-2',
-                            row.unreadCount > 0 ? 'text-cui-body' : 'text-cui-mute',
-                          ]"
-                        >
-                          {{ row.latest.body }}
-                        </p>
-                        <div v-if="row.count > 1" class="text-xs text-cui-mute mt-1.5">
-                          View all {{ row.count }} ›
-                        </div>
-                      </div>
-                      <!-- Right gutter: timestamp above, count chip
-                           below. Both right-aligned vertically. -->
-                      <div class="shrink-0 flex flex-col items-end gap-1 pt-0.5">
-                        <span class="text-xs text-cui-mute whitespace-nowrap">
-                          {{ formatTimeAgo(row.latest.createdAt) }}
-                        </span>
-                        <span
-                          v-if="row.count > 1"
-                          class="text-xs font-medium text-white bg-cui-err rounded-full px-1.5 leading-4 min-w-5 text-center tabular-nums"
-                        >
-                          {{ row.count > 20 ? '20+' : row.count }}
-                        </span>
-                      </div>
-                    </article>
-                  </li>
-                </ul>
-              </template>
+                </li>
+              </ul>
             </section>
 
-            <div v-if="fetching && items.length" class="py-4 text-center text-xs text-cui-mute">
-              Loading more…
+            <div v-else-if="!items.length" class="text-center text-cui-mute text-sm py-12 px-6">
+              No notifications yet. We'll let you know when there's news on your orders, bids, or
+              posts.
             </div>
-            <div ref="sentinel" class="h-px" />
-          </template>
-        </PullToRefresh>
-      </div>
+
+            <template v-else>
+              <section class="page-section">
+                <template v-for="g in groups" :key="g.key">
+                  <div class="text-xs font-medium text-cui-mute tracking-wider px-5 pt-4 pb-1">
+                    {{ g.label }}
+                  </div>
+                  <ul class="fade-divide-y">
+                    <li
+                      v-for="row in g.rows"
+                      :key="row.topic"
+                      :class="[
+                        'px-5 py-3.5 cursor-pointer hover:bg-cui-panel transition-colors',
+                        row.unreadCount === 0 ? 'opacity-80' : '',
+                      ]"
+                      @click="openRow(row)"
+                    >
+                      <article class="flex gap-3">
+                        <span
+                          :class="[
+                            'w-10 h-10 rounded-[14px] grid place-items-center flex-shrink-0 relative',
+                            toneClass[row.latest.iconTone ?? 'navy'],
+                          ]"
+                        >
+                          <NotifIcon :kind="iconFor(row.latest.kind)" />
+                          <!-- Unread marker rides the icon's top-right
+                             corner so the right column is reserved for
+                             the date + count chip stack. -->
+                          <span
+                            v-if="row.unreadCount > 0"
+                            class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-cui-err border border-white"
+                          />
+                        </span>
+                        <div class="flex-1 min-w-0">
+                          <span
+                            :class="[
+                              'block text-sm text-cui-ink truncate',
+                              row.unreadCount > 0 ? 'font-bold' : 'font-semibold',
+                            ]"
+                          >
+                            {{ row.latest.title }}
+                          </span>
+                          <p
+                            :class="[
+                              'text-xs leading-relaxed mt-0.5 line-clamp-2',
+                              row.unreadCount > 0 ? 'text-cui-body' : 'text-cui-mute',
+                            ]"
+                          >
+                            {{ row.latest.body }}
+                          </p>
+                          <div v-if="row.count > 1" class="text-xs text-cui-mute mt-1.5">
+                            View all {{ row.count }} ›
+                          </div>
+                        </div>
+                        <!-- Right gutter: timestamp above, count chip
+                           below. Both right-aligned vertically. -->
+                        <div class="shrink-0 flex flex-col items-end gap-1 pt-0.5">
+                          <span class="text-xs text-cui-mute whitespace-nowrap">
+                            {{ formatTimeAgo(row.latest.createdAt) }}
+                          </span>
+                          <span
+                            v-if="row.count > 1"
+                            class="text-xs font-medium text-white bg-cui-err rounded-full px-1.5 leading-4 min-w-5 text-center tabular-nums"
+                          >
+                            {{ row.count > 20 ? '20+' : row.count }}
+                          </span>
+                        </div>
+                      </article>
+                    </li>
+                  </ul>
+                </template>
+              </section>
+
+              <div v-if="fetching && items.length" class="py-4 text-center text-xs text-cui-mute">
+                Loading more…
+              </div>
+              <div ref="sentinel" class="h-px" />
+            </template>
+          </PullToRefresh>
+        </div>
       </div>
     </aside>
   </Transition>

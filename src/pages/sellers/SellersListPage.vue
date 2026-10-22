@@ -23,7 +23,9 @@ const search = ref('');
 async function load(): Promise<void> {
   loading.value = true;
   try {
-    sellers.value = (await sellersApi.list({ perPage: 50, search: search.value || undefined })).data;
+    sellers.value = (
+      await sellersApi.list({ perPage: 50, search: search.value || undefined })
+    ).data;
     unavailable.value = false;
   } catch (err) {
     if (isServerGap(err)) {

@@ -136,9 +136,7 @@ const backFallback = computed(() => auth.dashboardPath());
           {{ isFollowing ? 'Following' : 'Follow' }}
         </button>
       </div>
-      <div v-else class="mt-4 text-center text-xs text-white/55">
-        This is your public profile.
-      </div>
+      <div v-else class="mt-4 text-center text-xs text-white/55">This is your public profile.</div>
     </HeroShell>
 
     <!-- Public posts -->

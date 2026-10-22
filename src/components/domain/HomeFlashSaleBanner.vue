@@ -85,9 +85,7 @@ const props = withDefaults(defineProps<Props>(), {
 const headlines = ['shop-now', 'worry-free', 'style-day'] as const;
 type Headline = (typeof headlines)[number];
 const headlineIdx = ref(0);
-const currentHeadline = computed<Headline>(
-  () => headlines[headlineIdx.value % headlines.length]!,
-);
+const currentHeadline = computed<Headline>(() => headlines[headlineIdx.value % headlines.length]!);
 let headlineTimer = 0;
 onMounted(() => {
   headlineTimer = window.setInterval(() => {
@@ -197,9 +195,7 @@ const saleEndsLabel = computed(() => {
           <!-- Subtle highlight line across the top. -->
           <div class="absolute top-2.5 inset-x-3 h-px bg-cui-ink/10 rounded-full" />
           <!-- Mini caption + lightning bolt. -->
-          <div class="text-xs font-medium tracking-[0.18em] mt-2" style="color: #4f46e5">
-            FLASH
-          </div>
+          <div class="text-xs font-medium tracking-[0.18em] mt-2" style="color: #4f46e5">FLASH</div>
           <svg
             class="mt-1.5 w-8 h-10"
             viewBox="0 0 24 24"
@@ -214,7 +210,19 @@ const saleEndsLabel = computed(() => {
         <!-- Accent sparkle, one element, intentional. -->
         <div
           class="absolute -top-1 right-16 w-2 h-2 rotate-45"
-          style="background: rgba(255, 255, 255, 0.85); clip-path: polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)"
+          style="
+            background: rgba(255, 255, 255, 0.85);
+            clip-path: polygon(
+              50% 0,
+              60% 40%,
+              100% 50%,
+              60% 60%,
+              50% 100%,
+              40% 60%,
+              0 50%,
+              40% 40%
+            );
+          "
         />
       </div>
 
@@ -222,9 +230,7 @@ const saleEndsLabel = computed(() => {
            Two-part layout puts the "when" on the left and a white pulse
            chip with the live time on the right of the same line. -->
       <div class="relative z-10 flex items-center gap-2">
-        <span class="text-xs font-semibold text-white/95">
-          Sale ends · {{ saleEndsLabel }}
-        </span>
+        <span class="text-xs font-semibold text-white/95"> Sale ends · {{ saleEndsLabel }} </span>
         <span
           v-if="!isEnded"
           class="text-xs font-medium tracking-[0.12em] uppercase px-1.5 py-0.5 rounded-md tabular-nums flash-pulse bg-white/[0.18] text-white"

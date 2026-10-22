@@ -83,9 +83,7 @@ const resolveSummary = computed(() => {
     return 'No refund will be issued. The dispute will be closed with your notes attached.';
   }
   const amount =
-    refundValue.value === null
-      ? 'The FULL disputed amount'
-      : `${formatNaira(refundValue.value)}`;
+    refundValue.value === null ? 'The FULL disputed amount' : `${formatNaira(refundValue.value)}`;
   return `${amount} will be refunded. This moves money and cannot be undone from here.`;
 });
 
@@ -187,13 +185,13 @@ function confirmResolve(): void {
     </template>
   </section>
 
-    <ConfirmSheet
-      v-model="showResolveConfirm"
-      title="Resolve this dispute?"
-      :body="resolveSummary"
-      confirm-label="Resolve"
-      :variant="form.outcome === 'refund' ? 'danger' : 'default'"
-      @confirm="confirmResolve"
-      @cancel="showResolveConfirm = false"
-    />
+  <ConfirmSheet
+    v-model="showResolveConfirm"
+    title="Resolve this dispute?"
+    :body="resolveSummary"
+    confirm-label="Resolve"
+    :variant="form.outcome === 'refund' ? 'danger' : 'default'"
+    @confirm="confirmResolve"
+    @cancel="showResolveConfirm = false"
+  />
 </template>

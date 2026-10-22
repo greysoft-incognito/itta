@@ -285,8 +285,8 @@ const FABRIC_DETAIL: Record<TailorInboxItem['fabricHandling'], string> = {
         </div>
 
         <p class="tui-cap text-tui-mute mt-2 leading-relaxed">
-          The measurements themselves become available on this screen's job once you
-          accept — the client is told only their booked tailor can read them.
+          The measurements themselves become available on this screen's job once you accept — the
+          client is told only their booked tailor can read them.
           <span v-if="coverage?.estimatedCount">
             {{ coverage.estimatedCount }} value{{ coverage.estimatedCount === 1 ? '' : 's' }}
             {{ coverage.estimatedCount === 1 ? 'is a photo estimate' : 'are photo estimates' }}

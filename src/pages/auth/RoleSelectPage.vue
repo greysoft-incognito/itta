@@ -142,7 +142,9 @@ function next() {
           <span
             :class="[
               'w-7 h-7 rounded-full grid place-items-center flex-shrink-0 transition-colors',
-              selected === opt.role ? 'bg-white text-cui-accent' : 'text-cui-mute group-hover:text-cui-body',
+              selected === opt.role
+                ? 'bg-white text-cui-accent'
+                : 'text-cui-mute group-hover:text-cui-body',
             ]"
             aria-hidden="true"
           >

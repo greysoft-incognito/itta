@@ -18,15 +18,7 @@ interface Props {
    * Built-in glyph for the empty illustration. Picks the icon that
    * best matches the resource type so the page reads at a glance.
    */
-  icon?:
-    | 'orders'
-    | 'posts'
-    | 'market'
-    | 'design'
-    | 'tailor'
-    | 'rental'
-    | 'collection'
-    | 'generic';
+  icon?: 'orders' | 'posts' | 'market' | 'design' | 'tailor' | 'rental' | 'collection' | 'generic';
   /** Big-text headline. Defaults to a generic "Not found". */
   title?: string;
   /** Supporting copy. Defaults to a generic recovery hint. */
@@ -42,8 +34,8 @@ interface Props {
 }
 const props = withDefaults(defineProps<Props>(), {
   icon: 'generic',
-  title: 'We couldn\'t find that',
-  body: "The link might be old, or this item may have been removed. Here are a few ways back.",
+  title: "We couldn't find that",
+  body: 'The link might be old, or this item may have been removed. Here are a few ways back.',
   hideBack: false,
 });
 
@@ -83,9 +75,7 @@ function goBack() {
             <circle cx="34" cy="30" r="3" />
           </template>
           <template v-else-if="icon === 'posts'">
-            <path
-              d="M42 30 a4 4 0 0 1 -4 4 H14 l-8 8 V10 a4 4 0 0 1 4 -4 h28 a4 4 0 0 1 4 4 z"
-            />
+            <path d="M42 30 a4 4 0 0 1 -4 4 H14 l-8 8 V10 a4 4 0 0 1 4 -4 h28 a4 4 0 0 1 4 4 z" />
             <line x1="14" y1="16" x2="34" y2="16" />
             <line x1="14" y1="24" x2="28" y2="24" />
           </template>
@@ -94,7 +84,9 @@ function goBack() {
             <path d="M16 14 a8 8 0 0 1 16 0" />
           </template>
           <template v-else-if="icon === 'design'">
-            <path d="M14 6 L34 6 L42 16 V42 a4 4 0 0 1 -4 4 H10 a4 4 0 0 1 -4 -4 V10 a4 4 0 0 1 4 -4 z" />
+            <path
+              d="M14 6 L34 6 L42 16 V42 a4 4 0 0 1 -4 4 H10 a4 4 0 0 1 -4 -4 V10 a4 4 0 0 1 4 -4 z"
+            />
             <circle cx="24" cy="26" r="6" />
           </template>
           <template v-else-if="icon === 'tailor'">

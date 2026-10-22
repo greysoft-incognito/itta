@@ -121,7 +121,9 @@ function homePath(): string {
           <span>
             <span class="font-semibold text-cui-ink">{{ xp.toLocaleString() }}</span> XP
           </span>
-          <span v-if="nextTier">{{ nextTier.xpFloor.toLocaleString() }} XP unlocks {{ nextTier.label }}</span>
+          <span v-if="nextTier"
+            >{{ nextTier.xpFloor.toLocaleString() }} XP unlocks {{ nextTier.label }}</span
+          >
         </div>
       </div>
 
@@ -271,11 +273,7 @@ function homePath(): string {
       </div>
 
       <div class="fade-divide-y">
-        <div
-          v-for="q in questsByTab"
-          :key="q.def.id"
-          class="px-5 py-3.5 flex items-center gap-3.5"
-        >
+        <div v-for="q in questsByTab" :key="q.def.id" class="px-5 py-3.5 flex items-center gap-3.5">
           <!-- Progress ring -->
           <span class="relative w-10 h-10 shrink-0 grid place-items-center">
             <svg viewBox="0 0 32 32" class="w-10 h-10 -rotate-90" aria-hidden="true">

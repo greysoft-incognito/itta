@@ -78,7 +78,10 @@ const trackStroke = computed(() =>
       </div>
       <div
         v-if="next"
-        :class="['text-[10px] leading-4 mt-0.5', tone === 'dark' ? 'text-white/55' : 'text-cui-mute']"
+        :class="[
+          'text-[10px] leading-4 mt-0.5',
+          tone === 'dark' ? 'text-white/55' : 'text-cui-mute',
+        ]"
       >
         {{ xpPct }}% to
         <span :class="['font-bold', tone === 'dark' ? 'text-white' : 'text-cui-accent-deep']">{{

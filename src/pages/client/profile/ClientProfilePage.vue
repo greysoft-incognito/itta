@@ -138,12 +138,11 @@ const followerCount = computed(() => auth.user?.followerCount ?? 0);
 const followingCount = computed(() =>
   isDemo.value ? DEMO_CLIENT.followingCount : wishlist.followingCount,
 );
+const client = computed(() => auth.user as Client | null);
 const wishlistCount = computed(() =>
   isDemo.value ? DEMO_CLIENT.wishlistCount : wishlist.totalCount,
 );
-const claimableCount = computed(() =>
-  isDemo.value ? DEMO_CLIENT.claimable : game.claimableCount,
-);
+const claimableCount = computed(() => (isDemo.value ? DEMO_CLIENT.claimable : game.claimableCount));
 
 // Per-stage order counters for the AliExpress-style status strip. Each
 // tile links to /client/orders?status=<bucket>; the hub filters ALL
@@ -199,7 +198,7 @@ const claimableDisplay = useCountUp(
   <!-- ── Section 1: Profile (identity + stats) ─────────────────────── -->
   <section class="page-section">
     <ClientProfileHero
-      :user="(auth.user as Client | null)"
+      :user="client"
       :kyc="auth.kyc"
       :tier-def="game.tierDef"
       :follower-count="followerCount"

@@ -147,14 +147,14 @@ function confirmRevoke(): void {
     </div>
   </section>
 
-    <ConfirmSheet
-      :model-value="pendingRevoke !== null"
-      title="Revoke this role?"
-      :body="`They lose every permission the ${pendingRevoke ?? ''} role grants, immediately. Revoking your own admin role will lock you out of this console.`"
-      confirm-label="Revoke"
-      variant="danger"
-      @update:model-value="pendingRevoke = null"
-      @confirm="confirmRevoke"
-      @cancel="pendingRevoke = null"
-    />
+  <ConfirmSheet
+    :model-value="pendingRevoke !== null"
+    title="Revoke this role?"
+    :body="`They lose every permission the ${pendingRevoke ?? ''} role grants, immediately. Revoking your own admin role will lock you out of this console.`"
+    confirm-label="Revoke"
+    variant="danger"
+    @update:model-value="pendingRevoke = null"
+    @confirm="confirmRevoke"
+    @cancel="pendingRevoke = null"
+  />
 </template>

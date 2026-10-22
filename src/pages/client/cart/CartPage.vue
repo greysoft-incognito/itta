@@ -96,10 +96,7 @@ async function startCheckout(addressId: string) {
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-5 py-3 flex items-center">
     <BackButton fallback="/marketplace" />
     <h1 class="flex-1 text-center text-base font-bold text-cui-ink">Cart</h1>
-    <span
-      v-if="cart.count > 0"
-      class="text-xs font-medium text-cui-mute tabular-nums"
-    >
+    <span v-if="cart.count > 0" class="text-xs font-medium text-cui-mute tabular-nums">
       {{ cart.count }} item{{ cart.count === 1 ? '' : 's' }}
     </span>
     <span v-else class="w-9 h-9" />
@@ -125,11 +122,7 @@ async function startCheckout(addressId: string) {
   <template v-else>
     <section class="bg-white">
       <ul class="fade-divide-y">
-        <li
-          v-for="line in cart.lines"
-          :key="line.key"
-          class="px-5 py-3.5 flex items-start gap-3"
-        >
+        <li v-for="line in cart.lines" :key="line.key" class="px-5 py-3.5 flex items-start gap-3">
           <button
             type="button"
             class="w-16 h-16 rounded-lg overflow-hidden bg-cui-panel shrink-0 relative cursor-pointer"
@@ -156,7 +149,8 @@ async function startCheckout(addressId: string) {
               {{ line.snapshot.sellerName }}
             </div>
             <div class="text-xs text-cui-mute mt-px">
-              {{ formatNaira(line.snapshot.price) }}<span v-if="line.snapshot.unit"> / {{ line.snapshot.unit }}</span>
+              {{ formatNaira(line.snapshot.price)
+              }}<span v-if="line.snapshot.unit"> / {{ line.snapshot.unit }}</span>
             </div>
 
             <!-- Qty stepper + line total + remove -->
@@ -200,10 +194,7 @@ async function startCheckout(addressId: string) {
 
     <!-- Fabric hint. The cart can't bulk-checkout fabrics because the
          per-line "ship to tailor" choice isn't sensible inline. -->
-    <section
-      v-if="fabricLines.length"
-      class="bg-cui-warn/10 px-5 py-3 mt-2 flex items-start gap-3"
-    >
+    <section v-if="fabricLines.length" class="bg-cui-warn/10 px-5 py-3 mt-2 flex items-start gap-3">
       <svg
         viewBox="0 0 24 24"
         class="w-5 h-5 stroke-cui-warn fill-none flex-shrink-0 mt-0.5"
@@ -217,9 +208,9 @@ async function startCheckout(addressId: string) {
         <line x1="12" y1="16" x2="12.01" y2="16" />
       </svg>
       <div class="text-xs text-cui-body leading-snug">
-        {{ fabricLines.length }} fabric item{{ fabricLines.length === 1 ? '' : 's' }} need to
-        ship to a tailor. Open the product page to choose your tailor and pay separately -
-        these won't be included in the bulk checkout below.
+        {{ fabricLines.length }} fabric item{{ fabricLines.length === 1 ? '' : 's' }} need to ship
+        to a tailor. Open the product page to choose your tailor and pay separately - these won't be
+        included in the bulk checkout below.
       </div>
     </section>
 
@@ -229,7 +220,10 @@ async function startCheckout(addressId: string) {
       <dl class="grid gap-1.5 text-sm">
         <div class="flex justify-between text-cui-body">
           <dt>
-            Subtotal <span class="text-xs text-cui-mute">({{ checkoutable.length }} item{{ checkoutable.length === 1 ? '' : 's' }})</span>
+            Subtotal
+            <span class="text-xs text-cui-mute"
+              >({{ checkoutable.length }} item{{ checkoutable.length === 1 ? '' : 's' }})</span
+            >
           </dt>
           <dd class="font-semibold tabular-nums">{{ formatNaira(checkoutableSubtotal) }}</dd>
         </div>

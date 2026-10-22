@@ -150,13 +150,10 @@ const stats = computed(() => {
     <section class="px-5 py-4 bg-white border-b border-cui-line">
       <h2 class="text-sm font-bold text-cui-ink">Their range</h2>
       <p class="text-xs text-cui-body mt-1 leading-relaxed">
-        Browsing a single seller's full range isn't available yet. Their items appear
-        in the marketplace alongside everyone else's.
+        Browsing a single seller's full range isn't available yet. Their items appear in the
+        marketplace alongside everyone else's.
       </p>
-      <RouterLink
-        to="/marketplace"
-        class="inline-block text-xs font-bold text-cui-accent mt-2"
-      >
+      <RouterLink to="/marketplace" class="inline-block text-xs font-bold text-cui-accent mt-2">
         Browse the marketplace →
       </RouterLink>
     </section>

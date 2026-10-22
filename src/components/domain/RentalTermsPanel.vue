@@ -64,9 +64,13 @@ function toggle(id: string) {
       </p>
       <div class="text-xs text-cui-mute mt-3 pt-3 border-t border-cui-line">
         Version {{ terms.version }} · published
-        {{ new Date(terms.publishedAt).toLocaleDateString('en-NG', {
-          year: 'numeric', month: 'short', day: 'numeric'
-        }) }}
+        {{
+          new Date(terms.publishedAt).toLocaleDateString('en-NG', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+          })
+        }}
       </div>
     </div>
 

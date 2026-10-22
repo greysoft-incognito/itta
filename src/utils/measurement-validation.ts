@@ -34,13 +34,34 @@ export function validateZoneValue(zone: MeasurementZone, cm: number): ZoneValida
   const meta = ZONE_BY_KEY[zone];
   if (!meta) return { zone, label: zone, cm, reason: 'unknown-zone' };
   if (typeof cm !== 'number' || !Number.isFinite(cm) || cm <= 0) {
-    return { zone, label: meta.label, cm, reason: 'not-a-number', minCm: meta.minCm, maxCm: meta.maxCm };
+    return {
+      zone,
+      label: meta.label,
+      cm,
+      reason: 'not-a-number',
+      minCm: meta.minCm,
+      maxCm: meta.maxCm,
+    };
   }
   if (cm < meta.minCm) {
-    return { zone, label: meta.label, cm, reason: 'below-min', minCm: meta.minCm, maxCm: meta.maxCm };
+    return {
+      zone,
+      label: meta.label,
+      cm,
+      reason: 'below-min',
+      minCm: meta.minCm,
+      maxCm: meta.maxCm,
+    };
   }
   if (cm > meta.maxCm) {
-    return { zone, label: meta.label, cm, reason: 'above-max', minCm: meta.minCm, maxCm: meta.maxCm };
+    return {
+      zone,
+      label: meta.label,
+      cm,
+      reason: 'above-max',
+      minCm: meta.minCm,
+      maxCm: meta.maxCm,
+    };
   }
   return null;
 }

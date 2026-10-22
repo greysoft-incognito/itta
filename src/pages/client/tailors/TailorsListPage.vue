@@ -20,15 +20,12 @@ const {
   page,
   isLastPage,
   fetching,
-} = usePagination(
-  (page, pageSize) => tailorsApi.list({ filter: 'top', page, perPage: pageSize }),
-  {
-    data: (r) => r.data,
-    total: (r) => r.meta.total,
-    append: true,
-    initialPageSize: 20,
-  },
-);
+} = usePagination((page, pageSize) => tailorsApi.list({ filter: 'top', page, perPage: pageSize }), {
+  data: (r) => r.data,
+  total: (r) => r.meta.total,
+  append: true,
+  initialPageSize: 20,
+});
 
 const canLoadMore = computed(() => !isLastPage.value && !fetching.value);
 const { sentinel } = useInfiniteScroll(() => {
@@ -69,8 +66,8 @@ function open(id: string) {
         v-for="c in tailors"
         :key="c.id"
         :tailor="c"
-        @click="open(c.id)"
         class="w-full h-full"
+        @click="open(c.id)"
       />
     </div>
 

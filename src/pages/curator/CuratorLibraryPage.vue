@@ -105,10 +105,7 @@ function statusTone(s: CuratorSubmission['status']): string {
         <div class="text-[10px] text-ink-3 mt-0.5">{{ formatTimeAgo(s.createdAt) }}</div>
       </div>
       <span
-        :class="[
-          'text-[9px] font-bold px-2 py-1 rounded-md tracking-wider',
-          statusTone(s.status),
-        ]"
+        :class="['text-[9px] font-bold px-2 py-1 rounded-md tracking-wider', statusTone(s.status)]"
       >
         {{ s.status.toUpperCase() }}
       </span>

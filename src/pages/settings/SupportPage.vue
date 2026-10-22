@@ -162,7 +162,11 @@ function summary(t: SupportTicket): string {
       No messages yet.
     </div>
     <ul v-else class="grid gap-2.5">
-      <li v-for="t in tickets" :key="t.id" class="bg-white border border-cui-line rounded-card p-3.5">
+      <li
+        v-for="t in tickets"
+        :key="t.id"
+        class="bg-white border border-cui-line rounded-card p-3.5"
+      >
         <div class="flex items-center justify-between gap-2 mb-1">
           <span class="text-[10px] font-bold uppercase tracking-wider text-cui-mute">{{
             t.kind

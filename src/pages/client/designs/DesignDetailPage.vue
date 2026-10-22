@@ -44,10 +44,9 @@ const id = computed(() => route.params.id as string);
 // sibling designs). detail() now throws on 404: on a fresh mount `data` starts
 // null so the template's `v-else` not-found branch covers it; `onError` also
 // clears any stale design when navigating param-to-param into a missing id.
-const {
-  data: design,
-  loading,
-} = useWatcher(() => designsApi.detail(id.value), [id], { immediate: true });
+const { data: design, loading } = useWatcher(() => designsApi.detail(id.value), [id], {
+  immediate: true,
+});
 
 const tailor = ref<Tailor | null>(null);
 const selectedVariant = ref<string | null>(null);
@@ -102,9 +101,7 @@ watch(
     // is v-if-gated, so a miss just hides it.
     {
       try {
-        tailor.value = d.tailorUsername
-          ? await tailorsApi.detailByHandle(d.tailorUsername)
-          : null;
+        tailor.value = d.tailorUsername ? await tailorsApi.detailByHandle(d.tailorUsername) : null;
       } catch {
         tailor.value = null;
       }
@@ -322,8 +319,8 @@ function viewTailor() {
       </span>
       <h1 class="font-display text-xl font-bold text-cui-ink">Premium design</h1>
       <p class="text-sm text-cui-mute mt-2 max-w-xs leading-relaxed">
-        This design lives behind Itta Plus. Subscribe to unlock the gallery
-        and place a sew request with the tailor.
+        This design lives behind Itta Plus. Subscribe to unlock the gallery and place a sew request
+        with the tailor.
       </p>
       <div class="mt-6 grid gap-2 w-full max-w-xs">
         <RouterLink
@@ -332,7 +329,10 @@ function viewTailor() {
         >
           Try Itta Plus
         </RouterLink>
-        <RouterLink to="/client" class="text-xs text-cui-mute font-semibold py-2 hover:text-cui-ink">
+        <RouterLink
+          to="/client"
+          class="text-xs text-cui-mute font-semibold py-2 hover:text-cui-ink"
+        >
           Back to home
         </RouterLink>
       </div>

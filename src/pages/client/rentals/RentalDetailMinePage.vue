@@ -64,8 +64,7 @@ watch(
 const SETTLED = new Set<RentalStatus>(['completed', 'cancelled']);
 useLiveRefresh(() => (isDemoStub.value ? undefined : reloadBooking().catch(() => {})), {
   intervalMs: 30_000,
-  pollWhen: () =>
-    !isDemoStub.value && !!rental.value && !SETTLED.has(rental.value.status),
+  pollWhen: () => !isDemoStub.value && !!rental.value && !SETTLED.has(rental.value.status),
 });
 
 // All lifecycle actions return the updated booking; assign it back so the view
@@ -250,7 +249,11 @@ async function loadShipments(): Promise<void> {
     shipments.value = [];
   }
 }
-watch(() => rental.value?.id, () => void loadShipments(), { immediate: true });
+watch(
+  () => rental.value?.id,
+  () => void loadShipments(),
+  { immediate: true },
+);
 
 const outRun = computed(
   () => [...shipments.value].reverse().find((sh) => sh.leg === 'rental-out') ?? null,
@@ -501,9 +504,7 @@ const depositRefunded = computed(() => {
     <BottomActionBar v-else-if="rental.status === 'confirmed' && outRunLive">
       <div class="text-center w-full">
         <div class="text-sm font-bold text-cui-ink">{{ STATUS_COPY[outRun!.status] }}</div>
-        <div class="text-xs text-cui-mute mt-0.5">
-          Handover code {{ outRun!.fashionId }}
-        </div>
+        <div class="text-xs text-cui-mute mt-0.5">Handover code {{ outRun!.fashionId }}</div>
       </div>
     </BottomActionBar>
     <BottomActionBar
@@ -518,9 +519,7 @@ const depositRefunded = computed(() => {
     <BottomActionBar v-else-if="rental.status === 'collected' && returnRunLive">
       <div class="text-center w-full">
         <div class="text-sm font-bold text-cui-ink">{{ STATUS_COPY[returnRun!.status] }}</div>
-        <div class="text-xs text-cui-mute mt-0.5">
-          Handover code {{ returnRun!.fashionId }}
-        </div>
+        <div class="text-xs text-cui-mute mt-0.5">Handover code {{ returnRun!.fashionId }}</div>
       </div>
     </BottomActionBar>
     <BottomActionBar

@@ -62,7 +62,9 @@ async function pick(id: string) {
     Tailor, stock the marketplace as a Seller. Switch any time.
   </p>
 
-  <section :class="['bg-white border-y border-cui-line', switching && 'opacity-50 pointer-events-none']">
+  <section
+    :class="['bg-white border-y border-cui-line', switching && 'opacity-50 pointer-events-none']"
+  >
     <button
       v-for="acc in accounts"
       :key="acc.id"

@@ -17,8 +17,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 // 6 standard measurement zones; show how many are still missing as a badge.
-const measurementsMissing = () =>
-  Math.max(0, 6 - Math.round((props.measurementPct / 100) * 6));
+const measurementsMissing = () => Math.max(0, 6 - Math.round((props.measurementPct / 100) * 6));
 </script>
 
 <template>
@@ -55,11 +54,7 @@ const measurementsMissing = () =>
       </span>
       <span class="home-nav-label">My requests</span>
     </RouterLink>
-    <RouterLink
-      to="/client/profile/measurements"
-      class="home-nav-tile"
-      aria-label="Measurements"
-    >
+    <RouterLink to="/client/profile/measurements" class="home-nav-tile" aria-label="Measurements">
       <span class="home-nav-icon text-cui-accent relative">
         <IconRuler :size="20" />
         <NavCountBadge :count="measurementsMissing()" />

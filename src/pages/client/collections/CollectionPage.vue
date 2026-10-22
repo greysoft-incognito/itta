@@ -35,10 +35,9 @@ const slug = computed(() => route.params.slug as string);
 // to the local fixture", not "the slug doesn't exist". When the endpoint
 // ships and the fallback returns undefined too, we render the not-found
 // branch.
-const {
-  data: collection,
-  loading,
-} = useWatcher(() => collectionsApi.detail(slug.value), [slug], { immediate: true });
+const { data: collection, loading } = useWatcher(() => collectionsApi.detail(slug.value), [slug], {
+  immediate: true,
+});
 
 // "Tag tone" colour for the hero chip. Mirrors HomeHeroCarousel.
 const tagToneClass = (tone: Collection['tagTone']) =>
@@ -168,9 +167,7 @@ const { data: allCollections } = useRequest(() => collectionsApi.list(), { immed
 const relatedCollections = computed(() => {
   const slugs = collection.value?.relatedSlugs ?? [];
   const all = allCollections.value ?? [];
-  return slugs
-    .map((s) => all.find((c) => c.slug === s))
-    .filter((c): c is Collection => Boolean(c));
+  return slugs.map((s) => all.find((c) => c.slug === s)).filter((c): c is Collection => Boolean(c));
 });
 
 // "More to love" tail, generic marketplace items, kind-agnostic. Same
@@ -223,7 +220,11 @@ watch(slug, () => {
          overlay. Mirrors HomeHeroCarousel's no-image fallback layout. -->
     <section
       class="relative w-full aspect-[16/10] overflow-hidden bg-cui-panel"
-      :style="!collection.heroImageUrl && collection.heroBg ? { background: collection.heroBg } : undefined"
+      :style="
+        !collection.heroImageUrl && collection.heroBg
+          ? { background: collection.heroBg }
+          : undefined
+      "
     >
       <img
         v-if="collection.heroImageUrl"
@@ -253,10 +254,7 @@ watch(slug, () => {
         <p v-if="collection.subtitle" class="text-[12px] text-white/85 mt-1">
           {{ collection.subtitle }}
         </p>
-        <p
-          v-if="countdown"
-          class="mt-2 text-xs font-medium text-white/90 tracking-wide"
-        >
+        <p v-if="countdown" class="mt-2 text-xs font-medium text-white/90 tracking-wide">
           {{ countdown }}
         </p>
       </div>
@@ -323,10 +321,7 @@ watch(slug, () => {
     </section>
 
     <!-- Related collections rail. Image-cards linking to sibling slugs. -->
-    <section
-      v-if="relatedCollections.length"
-      class="px-5 pt-6 bg-white"
-    >
+    <section v-if="relatedCollections.length" class="px-5 pt-6 bg-white">
       <h2 class="text-sm font-bold text-cui-ink mb-3">More collections</h2>
       <div class="flex gap-2.5 overflow-x-auto no-scrollbar -mx-5 px-5 pb-1">
         <RouterLink
@@ -372,12 +367,7 @@ watch(slug, () => {
     <div :class="isFlashSale ? 'pb-24' : 'pb-8'" />
 
     <!-- Flash-sale CTA. Spotlights don't carry one, taps happen on items. -->
-    <BottomActionBar
-      v-if="isFlashSale"
-      label="Shop the sale"
-      variant="gold"
-      @click="shopTheSale"
-    />
+    <BottomActionBar v-if="isFlashSale" label="Shop the sale" variant="gold" @click="shopTheSale" />
   </template>
 
   <!-- Not-found branch: slug doesn't exist locally and the backend 404'd. -->

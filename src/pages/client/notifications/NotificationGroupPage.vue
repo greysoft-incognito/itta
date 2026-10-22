@@ -359,7 +359,9 @@ const NotifIcon = defineComponent({
                         {{ n.body }}
                       </p>
                     </div>
-                    <span class="shrink-0 text-[10px] leading-4 text-cui-mute whitespace-nowrap pt-0.5">
+                    <span
+                      class="shrink-0 text-[10px] leading-4 text-cui-mute whitespace-nowrap pt-0.5"
+                    >
                       {{ formatTimeAgo(n.createdAt) }}
                     </span>
                   </article>

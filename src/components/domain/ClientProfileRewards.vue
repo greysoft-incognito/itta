@@ -31,9 +31,7 @@ withDefaults(defineProps<Props>(), {
       <div class="flex items-center gap-2 mb-2">
         <TierBadge :tier="tierDef" size="sm" />
         <div class="min-w-0">
-          <div
-            class="text-[10px] leading-4 font-medium tracking-wide uppercase text-cui-mute"
-          >
+          <div class="text-[10px] leading-4 font-medium tracking-wide uppercase text-cui-mute">
             Tier
           </div>
           <div class="text-sm font-bold text-cui-ink leading-tight mt-0.5 truncate">
@@ -73,9 +71,7 @@ withDefaults(defineProps<Props>(), {
           <CoinGlyph :size="22" />
         </span>
         <div class="min-w-0">
-          <div
-            class="text-[10px] leading-4 font-medium tracking-wide uppercase text-cui-mute"
-          >
+          <div class="text-[10px] leading-4 font-medium tracking-wide uppercase text-cui-mute">
             Coins
           </div>
           <div

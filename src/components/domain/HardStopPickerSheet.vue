@@ -98,10 +98,10 @@ function confirm() {
         </div>
       </div>
 
-      <div
-        class="bg-cui-accent/5 border border-cui-accent/30 rounded-card p-3.5"
-      >
-        <div class="text-xs font-medium text-cui-accent-deep tracking-wide mb-1">YOUR HARD-STOP</div>
+      <div class="bg-cui-accent/5 border border-cui-accent/30 rounded-card p-3.5">
+        <div class="text-xs font-medium text-cui-accent-deep tracking-wide mb-1">
+          YOUR HARD-STOP
+        </div>
         <div class="font-display text-xl font-bold text-cui-ink">{{ hardStopFmt }}</div>
         <p class="text-xs text-cui-body mt-1.5 leading-snug">
           Delivery after this counts as breach, it hurts {{ providerName }}'s reliability score and

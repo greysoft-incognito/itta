@@ -29,9 +29,7 @@ const discount = computed(() => discountFor(props.product.id));
 const urgency = computed(() => urgencyFor(props.product.id));
 const finalPrice = computed(() => discountedPrice(props.product.price, discount.value));
 const priceParts = computed(() => formatNairaParts(finalPrice.value));
-const savings = computed(() =>
-  discount.value ? props.product.price - finalPrice.value : 0,
-);
+const savings = computed(() => (discount.value ? props.product.price - finalPrice.value : 0));
 
 function open() {
   void router.push(props.to ?? `/marketplace/${props.product.id}`);
@@ -85,7 +83,9 @@ function open() {
            20px-tall numeric. -->
       <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
         <span class="inline-flex items-baseline gap-[2px] shrink-0">
-          <span class="text-[13px] font-bold text-cui-ink leading-none">{{ priceParts.symbol }}</span>
+          <span class="text-[13px] font-bold text-cui-ink leading-none">{{
+            priceParts.symbol
+          }}</span>
           <span class="text-[20px] font-bold text-cui-ink tabular-nums leading-none">
             {{ priceParts.amount }}
           </span>

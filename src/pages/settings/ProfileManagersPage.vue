@@ -58,7 +58,9 @@ const { send: revoke } = useRequest((managerUserId: string) => managersApi.revok
     ui.toast('Delegation revoked', 'success');
     await refresh();
   })
-  .onError((e) => toastUserError(ui, e.error, 'Could not revoke that delegation.', 'manager:revoke'));
+  .onError((e) =>
+    toastUserError(ui, e.error, 'Could not revoke that delegation.', 'manager:revoke'),
+  );
 
 async function copyCode(): Promise<void> {
   if (!auth.curationCode) return;

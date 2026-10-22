@@ -414,9 +414,15 @@ function stars(n: number) {
         </div>
       </div>
 
-      <div v-if="!reviews.length" class="text-center text-cui-mute text-sm py-10">No reviews yet.</div>
+      <div v-if="!reviews.length" class="text-center text-cui-mute text-sm py-10">
+        No reviews yet.
+      </div>
       <ul v-else class="grid gap-3">
-        <li v-for="r in reviews" :key="r.id" class="bg-white border border-cui-line rounded-card p-4">
+        <li
+          v-for="r in reviews"
+          :key="r.id"
+          class="bg-white border border-cui-line rounded-card p-4"
+        >
           <header class="flex items-center gap-2.5 mb-2">
             <div
               class="w-9 h-9 rounded-full bg-cui-panel grid place-items-center text-xs font-bold text-cui-slate"

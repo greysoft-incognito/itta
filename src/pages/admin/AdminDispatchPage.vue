@@ -130,8 +130,8 @@ async function cancelRun(shipment: Shipment): Promise<void> {
   <section class="px-8 py-6">
     <h1 class="font-display text-2xl font-bold text-navy-1 mb-1">Dispatch</h1>
     <p class="text-sm text-ink-3 mb-4">
-      Runs nobody has accepted come first — a rider network fails quietly, and an
-      unclaimed run is what the client feels as a late delivery.
+      Runs nobody has accepted come first — a rider network fails quietly, and an unclaimed run is
+      what the client feels as a late delivery.
     </p>
 
     <div
@@ -139,8 +139,7 @@ async function cancelRun(shipment: Shipment): Promise<void> {
       class="bg-white border border-line rounded-card px-5 py-6 text-sm text-ink-2"
     >
       <div class="font-bold text-navy-1 mb-1">Deliveries aren't live yet</div>
-      The rider endpoints (§8.z) haven't shipped. This board fills in as soon as
-      they do.
+      The rider endpoints (§8.z) haven't shipped. This board fills in as soon as they do.
     </div>
 
     <template v-else>
@@ -201,9 +200,7 @@ async function cancelRun(shipment: Shipment): Promise<void> {
                 </td>
                 <td class="px-4 py-2.5">{{ LEG_COPY[s.leg].label }}</td>
                 <td class="px-4 py-2.5">{{ s.itemSummary }}</td>
-                <td class="px-4 py-2.5 text-ink-3">
-                  {{ s.pickup.name }} → {{ s.dropoff.name }}
-                </td>
+                <td class="px-4 py-2.5 text-ink-3">{{ s.pickup.name }} → {{ s.dropoff.name }}</td>
                 <td :class="['px-4 py-2.5 tabular-nums', waitTone(waitingMinutes(s))]">
                   {{ waitingMinutes(s) }}m
                 </td>
@@ -240,7 +237,9 @@ async function cancelRun(shipment: Shipment): Promise<void> {
                     </RouterLink>
                   </td>
                   <td class="px-4 py-2.5">{{ s.itemSummary }}</td>
-                  <td class="px-4 py-2.5 text-cui-err">{{ s.failureReason ?? 'No reason given' }}</td>
+                  <td class="px-4 py-2.5 text-cui-err">
+                    {{ s.failureReason ?? 'No reason given' }}
+                  </td>
                   <td class="px-4 py-2.5 text-right">
                     <button
                       type="button"

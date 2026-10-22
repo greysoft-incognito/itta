@@ -475,40 +475,36 @@ function date(iso: string): string {
     </template>
   </section>
 
-    <AdminSuspendSheet
-      v-model="showSuspendConfirm"
-      :subject-name="user?.name"
-      @confirm="doSuspend"
-    />
+  <AdminSuspendSheet v-model="showSuspendConfirm" :subject-name="user?.name" @confirm="doSuspend" />
 
-    <ConfirmSheet
-      v-model="showLogoutConfirm"
-      title="Sign this user out everywhere?"
-      body="Every active session ends immediately. They can sign back in — this does not suspend the account."
-      confirm-label="Sign out everywhere"
-      variant="danger"
-      @confirm="doLogout"
-      @cancel="showLogoutConfirm = false"
-    />
+  <ConfirmSheet
+    v-model="showLogoutConfirm"
+    title="Sign this user out everywhere?"
+    body="Every active session ends immediately. They can sign back in — this does not suspend the account."
+    confirm-label="Sign out everywhere"
+    variant="danger"
+    @confirm="doLogout"
+    @cancel="showLogoutConfirm = false"
+  />
 
-    <ConfirmSheet
-      v-model="showRevokeCuratorConfirm"
-      title="Revoke curator access?"
-      body="They lose the curation surface and can no longer manage the tailor profiles delegated to them. The profiles themselves are unaffected."
-      confirm-label="Revoke"
-      variant="danger"
-      @confirm="doRevokeCurator"
-      @cancel="showRevokeCuratorConfirm = false"
-    />
+  <ConfirmSheet
+    v-model="showRevokeCuratorConfirm"
+    title="Revoke curator access?"
+    body="They lose the curation surface and can no longer manage the tailor profiles delegated to them. The profiles themselves are unaffected."
+    confirm-label="Revoke"
+    variant="danger"
+    @confirm="doRevokeCurator"
+    @cancel="showRevokeCuratorConfirm = false"
+  />
 
-    <ConfirmSheet
-      :model-value="pendingRevokeManaged !== null"
-      title="Revoke this delegation?"
-      body="The curator loses access to this tailor profile. The profile and its work are unaffected."
-      confirm-label="Revoke"
-      variant="danger"
-      @update:model-value="pendingRevokeManaged = null"
-      @confirm="doRevokeManaged"
-      @cancel="pendingRevokeManaged = null"
-    />
+  <ConfirmSheet
+    :model-value="pendingRevokeManaged !== null"
+    title="Revoke this delegation?"
+    body="The curator loses access to this tailor profile. The profile and its work are unaffected."
+    confirm-label="Revoke"
+    variant="danger"
+    @update:model-value="pendingRevokeManaged = null"
+    @confirm="doRevokeManaged"
+    @cancel="pendingRevokeManaged = null"
+  />
 </template>

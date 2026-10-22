@@ -6,7 +6,13 @@ const rental = (status: string, extra: Record<string, unknown> = {}): Rental =>
     id: 'r1',
     fashionId: 'ITT-R-0001',
     itemId: 'i1',
-    itemSnapshot: { name: 'Bridal gown', swatch: '', pricePerDay: 7_500, deposit: 25_000, category: 'bridal' },
+    itemSnapshot: {
+      name: 'Bridal gown',
+      swatch: '',
+      pricePerDay: 7_500,
+      deposit: 25_000,
+      category: 'bridal',
+    },
     clientId: 'c1',
     startDate: '2026-08-20',
     endDate: '2026-08-24',
@@ -18,7 +24,12 @@ const rental = (status: string, extra: Record<string, unknown> = {}): Rental =>
     ...extra,
   }) as unknown as Rental;
 
-const run = (leg: string, status: string, events: string[], proof: Record<string, unknown> = {}): Shipment =>
+const run = (
+  leg: string,
+  status: string,
+  events: string[],
+  proof: Record<string, unknown> = {},
+): Shipment =>
   ({
     id: `s-${leg}`,
     fashionId: 'ITT-S-0002',
@@ -35,7 +46,12 @@ const run = (leg: string, status: string, events: string[], proof: Record<string
   }) as unknown as Shipment;
 
 let ok = true;
-const check = (c: boolean, m: string) => { if (!c) { console.log('  FAIL: ' + m); ok = false; } };
+const check = (c: boolean, m: string) => {
+  if (!c) {
+    console.log('  FAIL: ' + m);
+    ok = false;
+  }
+};
 const phase = (ps: ReturnType<typeof rentalPhases>, k: string) => ps.find((p) => p.key === k);
 
 function dump(label: string, ps: ReturnType<typeof rentalPhases>) {
@@ -52,8 +68,10 @@ function dump(label: string, ps: ReturnType<typeof rentalPhases>) {
 // 1. No rider runs — legacy self-declared booking must look exactly as before.
 const legacy = rentalPhases(rental('collected', { collectedAt: '2026-08-20T09:00:00Z' }));
 dump('1. Legacy (no rider runs)', legacy);
-check(!!phase(legacy, 'collection')?.steps.some((s) => s.key === 'collected'),
-  'legacy must keep its self-declared Collected step');
+check(
+  !!phase(legacy, 'collection')?.steps.some((s) => s.key === 'collected'),
+  'legacy must keep its self-declared Collected step',
+);
 
 // 2. Rider delivered it, with condition photos at handover.
 const withOut = rentalPhases(rental('collected', { collectedAt: '2026-08-20T09:00:00Z' }), {
@@ -76,12 +94,20 @@ const disputed = rentalPhases(
   rental('damage_claimed', {
     collectedAt: '2026-08-20T09:00:00Z',
     returnedAt: '2026-08-24T09:00:00Z',
-    damageClaim: { amount: 8_000, reason: 'Hem torn', photoUrls: ['claim.jpg'], openedAt: '2026-08-24T12:00:00Z' },
+    damageClaim: {
+      amount: 8_000,
+      reason: 'Hem torn',
+      photoUrls: ['claim.jpg'],
+      openedAt: '2026-08-24T12:00:00Z',
+    },
   }),
   {
     shipments: [
       run('rental-out', 'delivered', ['assigned', 'picked-up', 'in-transit', 'delivered'], {
-        proofDropoff: { capturedAt: '2026-08-20T09:00:00Z', photos: ['before1.jpg', 'before2.jpg'] },
+        proofDropoff: {
+          capturedAt: '2026-08-20T09:00:00Z',
+          photos: ['before1.jpg', 'before2.jpg'],
+        },
       }),
       run('rental-return', 'delivered', ['assigned', 'picked-up', 'in-transit', 'delivered'], {
         proofPickup: { capturedAt: '2026-08-24T09:00:00Z', photos: ['after1.jpg'] },
@@ -91,13 +117,19 @@ const disputed = rentalPhases(
 );
 dump('3. Round trip + damage claim', disputed);
 {
-  const before = phase(disputed, 'collection')!.steps.find((s) => s.key === 'run-rental-out-delivered');
-  const after = phase(disputed, 'return')!.steps.find((s) => s.key === 'run-rental-return-collected');
+  const before = phase(disputed, 'collection')!.steps.find(
+    (s) => s.key === 'run-rental-out-delivered',
+  );
+  const after = phase(disputed, 'return')!.steps.find(
+    (s) => s.key === 'run-rental-return-collected',
+  );
   check(!!before?.photos?.length, 'BEFORE evidence must be on the timeline');
   check(!!after?.photos?.length, 'AFTER evidence must be on the timeline');
   const claimStep = disputed.flatMap((p) => p.steps).find((s) => s.key === 'claim');
-  check(/condition photos/i.test(claimStep?.note ?? ''),
-    'the claim should point the renter at the evidence');
+  check(
+    /condition photos/i.test(claimStep?.note ?? ''),
+    'the claim should point the renter at the evidence',
+  );
 }
 
 console.log(ok ? '\nCHECK: PASS' : '\nCHECK: FAIL');

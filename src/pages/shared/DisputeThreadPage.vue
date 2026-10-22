@@ -55,8 +55,7 @@ const {
   loading: disputeLoading,
   send: fetchDispute,
 } = useRequest(
-  () =>
-    byDisputeId.value ? disputesApi.byId(routeId.value) : disputesApi.forOrder(routeId.value),
+  () => (byDisputeId.value ? disputesApi.byId(routeId.value) : disputesApi.forOrder(routeId.value)),
   { immediate: true },
 );
 
@@ -231,7 +230,9 @@ const backFallback = computed(() => {
   // Dispute-id threads are reached from a rental detail page; with no
   // history to pop, the orders hub is the safe landing.
   if (byDisputeId.value) return '/orders';
-  return role.value === 'tailor' ? `/tailor/jobs/${routeId.value}` : `/client/orders/${routeId.value}`;
+  return role.value === 'tailor'
+    ? `/tailor/jobs/${routeId.value}`
+    : `/client/orders/${routeId.value}`;
 });
 
 // Not-found handling differs per mode: order mode needs the order (the open
@@ -443,7 +444,11 @@ function goBack() {
       >
         Open dispute
       </AppButton>
-      <button type="button" class="w-full mt-2 text-xs font-bold text-cui-mute py-2" @click="goBack">
+      <button
+        type="button"
+        class="w-full mt-2 text-xs font-bold text-cui-mute py-2"
+        @click="goBack"
+      >
         Cancel
       </button>
     </section>

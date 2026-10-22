@@ -61,11 +61,7 @@ function open(id: string): void {
 
   <main class="px-5 py-4 bg-white">
     <ul v-if="loading && !orders.length" class="grid gap-3">
-      <li
-        v-for="i in 4"
-        :key="`sk-${i}`"
-        class="bg-white border border-line rounded-card p-4"
-      >
+      <li v-for="i in 4" :key="`sk-${i}`" class="bg-white border border-line rounded-card p-4">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0 flex-1">
             <AppSkeleton w="w-3/4" h="h-4" />

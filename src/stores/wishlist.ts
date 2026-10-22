@@ -90,7 +90,9 @@ export const useWishlistStore = defineStore(
     });
 
     const totalCount = computed<number>(() => {
-      return active.value.designs.length + active.value.fabrics.length + active.value.tailors.length;
+      return (
+        active.value.designs.length + active.value.fabrics.length + active.value.tailors.length
+      );
     });
 
     /** Remove-or-add helpers shared by the four optimistic toggles. */

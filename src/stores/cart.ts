@@ -114,7 +114,12 @@ export const useCartStore = defineStore(
         .then(applyServer)
         .catch((err) => {
           if (opts.silent) return;
-          toastUserError(useUiStore(), err, opts.copy ?? 'Could not update your cart.', 'cart:sync');
+          toastUserError(
+            useUiStore(),
+            err,
+            opts.copy ?? 'Could not update your cart.',
+            'cart:sync',
+          );
           // Reconcile: whatever the server actually holds becomes local truth.
           Promise.resolve(cartApi.get())
             .then(applyServer)

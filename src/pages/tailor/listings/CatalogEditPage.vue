@@ -50,7 +50,9 @@ onSuccess(async () => {
   ui.toast('Catalog updated', 'success');
   await router.replace('/tailor/listings');
 });
-onError(({ error }) => toastUserError(ui, error, 'Could not update the catalog.', 'catalog:update'));
+onError(({ error }) =>
+  toastUserError(ui, error, 'Could not update the catalog.', 'catalog:update'),
+);
 
 function submit() {
   if (!name.value.trim() || saving.value) return;

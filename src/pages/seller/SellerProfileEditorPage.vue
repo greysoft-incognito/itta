@@ -92,9 +92,7 @@ const reliability = computed(() => {
     <!-- Performance strip -->
     <section class="grid grid-cols-3 bg-white border-y border-line/50 divide-x divide-line/50">
       <div class="px-3 py-3 text-center">
-        <div class="text-base font-bold font-display text-ink-1">
-          ★ {{ me.rating.toFixed(1) }}
-        </div>
+        <div class="text-base font-bold font-display text-ink-1">★ {{ me.rating.toFixed(1) }}</div>
         <div class="text-[9px] text-ink-3 font-semibold tracking-wider">RATING</div>
       </div>
       <div class="px-3 py-3 text-center">

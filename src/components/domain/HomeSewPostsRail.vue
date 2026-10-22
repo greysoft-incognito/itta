@@ -32,8 +32,8 @@ defineEmits<{
         </div>
       </template>
       <div
-        v-else
         v-for="p in posts"
+        v-else
         :key="p.id"
         class="w-[85%] shrink-0"
         @click="$emit('select', p.id)"

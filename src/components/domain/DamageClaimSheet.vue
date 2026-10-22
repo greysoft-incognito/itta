@@ -96,9 +96,7 @@ function submit() {
       <label class="block">
         <span class="block text-xs font-medium text-cui-body mb-1.5">Claim amount</span>
         <div class="relative">
-          <span
-            class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-cui-mute"
-          >
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-cui-mute">
             ₦
           </span>
           <input
@@ -134,11 +132,7 @@ function submit() {
       <!-- Photos -->
       <div>
         <span class="block text-xs font-medium text-cui-body mb-1.5">Evidence photos</span>
-        <PhotoUploader
-          v-model="photoUrls"
-          kind="dispute"
-          :max="6"
-        />
+        <PhotoUploader v-model="photoUrls" kind="dispute" :max="6" />
         <p class="text-xs text-cui-mute mt-1">At least 1 photo required.</p>
       </div>
 
@@ -167,8 +161,8 @@ function submit() {
           </svg>
         </span>
         <span class="text-xs text-cui-ink leading-snug">
-          I confirm the damage and evidence above are accurate. False claims may
-          result in account suspension.
+          I confirm the damage and evidence above are accurate. False claims may result in account
+          suspension.
         </span>
       </label>
 

@@ -106,9 +106,7 @@ onMounted(() => {
 });
 
 // Counts that hang on the home nav tiles.
-const rewardsCount = computed(() =>
-  isDemo.value ? DEMO_CLIENT.claimable : game.claimableCount,
-);
+const rewardsCount = computed(() => (isDemo.value ? DEMO_CLIENT.claimable : game.claimableCount));
 const wishlistCount = computed(() =>
   isDemo.value ? DEMO_CLIENT.wishlistCount : wishlist.totalCount,
 );

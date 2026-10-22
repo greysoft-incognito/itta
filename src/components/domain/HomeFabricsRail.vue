@@ -31,8 +31,8 @@ defineEmits<{
         </article>
       </template>
       <FabricMiniCard
-        v-else
         v-for="f in fabrics"
+        v-else
         :key="f.id"
         :fabric="f"
         @click="$emit('select', f.listingId)"

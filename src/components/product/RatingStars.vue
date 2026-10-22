@@ -52,8 +52,6 @@ const px = computed(() => (props.size === 'md' ? 16 : 12));
     >
       {{ value.toFixed(1) }}
     </span>
-    <span v-if="count != null" :class="['text-cui-mute', 'text-xs']">
-      ({{ count }})
-    </span>
+    <span v-if="count != null" :class="['text-cui-mute', 'text-xs']"> ({{ count }}) </span>
   </span>
 </template>

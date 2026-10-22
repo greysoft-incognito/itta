@@ -273,7 +273,9 @@ function close() {
         <section v-else-if="step === 2" class="grid gap-4">
           <h2 class="font-display text-2xl text-cui-ink leading-tight">Review your booking</h2>
 
-          <article class="flex items-start gap-3 bg-cui-panel border border-cui-line rounded-card p-3">
+          <article
+            class="flex items-start gap-3 bg-cui-panel border border-cui-line rounded-card p-3"
+          >
             <div class="w-20 h-24 rounded-[10px] overflow-hidden bg-cui-line/40 shrink-0 relative">
               <img
                 v-if="item.imageUrl"

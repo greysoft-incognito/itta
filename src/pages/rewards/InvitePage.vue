@@ -79,8 +79,8 @@ async function shareNative() {
       <h2 class="font-display text-lg font-bold text-cui-ink">Earn coins together</h2>
       <p class="text-xs text-cui-body mt-1.5 leading-relaxed">
         Share your Fashion ID. When they sign up you get
-        <b class="text-cui-accent-deep">+50 coins</b>; when they place their first paid order you both
-        earn <b class="text-cui-accent-deep">+200 coins</b>.
+        <b class="text-cui-accent-deep">+50 coins</b>; when they place their first paid order you
+        both earn <b class="text-cui-accent-deep">+200 coins</b>.
       </p>
       <button
         type="button"
@@ -123,7 +123,9 @@ async function shareNative() {
       <div class="text-lg font-bold text-cui-accent-deep font-display tabular-nums">
         {{ stats.coinsEarned }}
       </div>
-      <div class="text-[10px] leading-4 font-medium text-cui-accent-deep tracking-wide">COINS EARNED</div>
+      <div class="text-[10px] leading-4 font-medium text-cui-accent-deep tracking-wide">
+        COINS EARNED
+      </div>
     </div>
   </section>
 

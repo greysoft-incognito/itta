@@ -33,8 +33,7 @@ const { data: latestNotifs } = useRequest(
 );
 const unread = computed(
   () =>
-    (latestNotifs.value?.data ?? []).filter((n) => !n.read && n.recipientRole === 'seller')
-      .length,
+    (latestNotifs.value?.data ?? []).filter((n) => !n.read && n.recipientRole === 'seller').length,
 );
 
 const { data: productsRes, loading: loadingProducts } = useRequest(

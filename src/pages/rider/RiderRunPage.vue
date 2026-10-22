@@ -68,7 +68,8 @@ const currentParty = computed<ShipmentParty | null>(() => {
 const nextAction = computed<{ mode: ProofMode; label: string } | null>(() => {
   const s = run.value?.status;
   if (s === 'assigned') return { mode: 'pickup', label: 'Confirm pickup' };
-  if (s === 'picked-up' || s === 'in-transit') return { mode: 'dropoff', label: 'Confirm delivery' };
+  if (s === 'picked-up' || s === 'in-transit')
+    return { mode: 'dropoff', label: 'Confirm delivery' };
   return null;
 });
 
@@ -109,7 +110,11 @@ async function submitProof(): Promise<void> {
       run.value = await riderRunApi.confirmDelivery(run.value.id, proof);
       ui.toast('Delivered — nice work', 'success');
     } else {
-      run.value = await riderRunApi.reportFailure(run.value.id, failReason.value.trim(), photoIds.value);
+      run.value = await riderRunApi.reportFailure(
+        run.value.id,
+        failReason.value.trim(),
+        photoIds.value,
+      );
       ui.toast('Reported. Ops will pick this up.', 'info');
     }
     proofMode.value = null;
@@ -165,8 +170,9 @@ const legLabel = computed(() => (run.value ? LEG_COPY[run.value.leg].label : 'Ru
       </div>
       <div class="text-base font-bold text-cui-ink mt-1">{{ currentParty.name }}</div>
       <p v-if="currentParty.address" class="text-sm text-cui-body mt-0.5 leading-relaxed">
-        {{ currentParty.address.line1 }}<span v-if="currentParty.address.line2">, {{ currentParty.address.line2 }}</span>,
-        {{ currentParty.address.city }}, {{ currentParty.address.state }}
+        {{ currentParty.address.line1
+        }}<span v-if="currentParty.address.line2">, {{ currentParty.address.line2 }}</span
+        >, {{ currentParty.address.city }}, {{ currentParty.address.state }}
       </p>
       <p v-if="currentParty.directions" class="text-xs text-cui-mute mt-1 leading-relaxed">
         {{ currentParty.directions }}
@@ -181,7 +187,9 @@ const legLabel = computed(() => (run.value ? LEG_COPY[run.value.leg].label : 'Ru
     </section>
 
     <section v-if="photosRequired" class="px-5 py-3">
-      <div class="px-3.5 py-2.5 rounded-card bg-cui-warn/10 border border-cui-warn/25 text-xs text-cui-body leading-relaxed">
+      <div
+        class="px-3.5 py-2.5 rounded-card bg-cui-warn/10 border border-cui-warn/25 text-xs text-cui-body leading-relaxed"
+      >
         This is a rental. Photograph the item at
         <strong class="text-cui-ink">both</strong> pickup and delivery — the deposit depends on
         showing what condition it was in.
@@ -189,11 +197,7 @@ const legLabel = computed(() => (run.value ? LEG_COPY[run.value.leg].label : 'Ru
     </section>
 
     <section class="px-5 py-4">
-      <button
-        type="button"
-        class="text-xs font-bold text-cui-err"
-        @click="openProof('fail')"
-      >
+      <button type="button" class="text-xs font-bold text-cui-err" @click="openProof('fail')">
         Can't complete this run
       </button>
     </section>
@@ -253,7 +257,10 @@ const legLabel = computed(() => (run.value ? LEG_COPY[run.value.leg].label : 'Ru
 
       <AppInput v-if="proofMode !== 'fail'" v-model="note" label="Note" placeholder="Optional" />
 
-      <p v-if="photosRequired && !photoIds.length && proofMode !== 'fail'" class="text-xs text-cui-warn">
+      <p
+        v-if="photosRequired && !photoIds.length && proofMode !== 'fail'"
+        class="text-xs text-cui-warn"
+      >
         Add at least one photo to continue.
       </p>
 

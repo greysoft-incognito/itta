@@ -90,8 +90,8 @@ async function run(kind: SweepKind): Promise<void> {
   <section class="px-8 py-6">
     <h1 class="font-display text-2xl font-bold text-navy-1 mb-1">Maintenance</h1>
     <p class="text-sm text-ink-3 mb-5">
-      Trigger scheduled jobs manually. Each is safe to re-run — but the ones
-      marked below DELETE data, and running them once cannot be undone.
+      Trigger scheduled jobs manually. Each is safe to re-run — but the ones marked below DELETE
+      data, and running them once cannot be undone.
     </p>
 
     <div class="grid grid-cols-2 gap-4 max-w-3xl mx-auto">
@@ -131,14 +131,14 @@ async function run(kind: SweepKind): Promise<void> {
     </div>
   </section>
 
-    <ConfirmSheet
-      :model-value="pendingSweep !== null"
-      :title="`Run the ${pendingSweep?.label ?? ''} sweep?`"
-      :body="pendingSweep?.consequence ?? ''"
-      confirm-label="Run sweep"
-      variant="danger"
-      @update:model-value="pendingSweep = null"
-      @confirm="confirmSweep"
-      @cancel="pendingSweep = null"
-    />
+  <ConfirmSheet
+    :model-value="pendingSweep !== null"
+    :title="`Run the ${pendingSweep?.label ?? ''} sweep?`"
+    :body="pendingSweep?.consequence ?? ''"
+    confirm-label="Run sweep"
+    variant="danger"
+    @update:model-value="pendingSweep = null"
+    @confirm="confirmSweep"
+    @cancel="pendingSweep = null"
+  />
 </template>

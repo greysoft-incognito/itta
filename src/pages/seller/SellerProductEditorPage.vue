@@ -103,18 +103,18 @@ const isAccessory = computed(() => kind.value === 'accessory');
 
 function buildPayload() {
   return {
-      kind: kind.value,
-      category: category.value.trim(),
-      name: name.value.trim(),
-      price: price.value,
-      unit: unit.value.trim() || undefined,
-      sizes:
-        kind.value === 'ready-made'
-          ? sizesInput.value
-              .split(',')
-              .map((s) => s.trim())
-              .filter(Boolean)
-          : undefined,
+    kind: kind.value,
+    category: category.value.trim(),
+    name: name.value.trim(),
+    price: price.value,
+    unit: unit.value.trim() || undefined,
+    sizes:
+      kind.value === 'ready-made'
+        ? sizesInput.value
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : undefined,
     imageIds: imagePayload.value,
     targetGender: targetGender.value,
     showSocialProof: showSocialProof.value,

@@ -196,7 +196,8 @@ const statusLabel = computed(() => {
 });
 
 const zoneList = computed(() => {
-  if (!estimate.value) return [] as { zone: MeasurementZone; label: string; cm: number; confidence: 'high' | 'low' }[];
+  if (!estimate.value)
+    return [] as { zone: MeasurementZone; label: string; cm: number; confidence: 'high' | 'low' }[];
   return ZONES.filter((z) => estimate.value!.measurements[z.zone] != null).map((z) => ({
     zone: z.zone,
     label: z.label,
@@ -211,9 +212,7 @@ const zoneList = computed(() => {
 // the scan actually filled, plus a count chip per tab.
 const resultGroups = computed(() =>
   ZONES_BY_GROUP.map((section) => {
-    const rows = zoneList.value.filter((row) =>
-      section.zones.some((z) => z.zone === row.zone),
-    );
+    const rows = zoneList.value.filter((row) => section.zones.some((z) => z.zone === row.zone));
     return { group: section.group, label: section.label, rows };
   }).filter((g) => g.rows.length > 0),
 );
@@ -227,8 +226,7 @@ watch(estimate, (next) => {
   }
 });
 const activeResultRows = computed(
-  () =>
-    resultGroups.value.find((g) => g.group === activeResultGroup.value)?.rows ?? [],
+  () => resultGroups.value.find((g) => g.group === activeResultGroup.value)?.rows ?? [],
 );
 
 // Confidence summary across the whole result set. Drives the retake
@@ -276,7 +274,8 @@ async function runEstimate() {
       onProviderProgress,
     );
     if (!Object.keys(result.measurements).length) {
-      estimateError.value = "We couldn't pick out a full body in that photo. Try again with a plainer background.";
+      estimateError.value =
+        "We couldn't pick out a full body in that photo. Try again with a plainer background.";
       ui.toast(estimateError.value, 'error');
       progressPct.value = 0;
       scanStatus.value = 'idle';
@@ -369,7 +368,7 @@ async function applyAndExit() {
     const savedCount = Object.keys(inRange).length - failedZones.length;
     if (savedCount === 0) {
       ui.toast(
-        "None of the estimates were usable, the photo may be off. Retake it or enter values manually.",
+        'None of the estimates were usable, the photo may be off. Retake it or enter values manually.',
         'error',
       );
       return; // stay in the flow so the user can retake or bail out
@@ -499,416 +498,177 @@ onBeforeUnmount(() => {
        unmounts. The slide-up / slide-down is owned by Vue Transition
        and the .scan-modal keyframes below. -->
   <Transition name="scan-modal">
-    <div
-      v-if="scanOpen"
-      class="scan-modal bg-white fixed inset-0 z-[100] overflow-y-auto"
-    >
-    <header
-      class="px-5 pb-3 sticky top-0 z-50 bg-white flex items-center justify-between"
-      style="padding-top: max(0.75rem, env(safe-area-inset-top))"
-    >
-      <button
-        type="button"
-        class="w-9 h-9 rounded-full grid place-items-center text-cui-ink hover:bg-cui-panel transition-colors"
-        aria-label="Close"
-        @click="close"
+    <div v-if="scanOpen" class="scan-modal bg-white fixed inset-0 z-[100] overflow-y-auto">
+      <header
+        class="px-5 pb-3 sticky top-0 z-50 bg-white flex items-center justify-between"
+        style="padding-top: max(0.75rem, env(safe-area-inset-top))"
       >
-        <IconX :size="18" />
-      </button>
-      <h1 class="text-base font-bold text-cui-ink">Scan measurements</h1>
-      <!-- Back-to-step nav hides once results land. Going back would
+        <button
+          type="button"
+          class="w-9 h-9 rounded-full grid place-items-center text-cui-ink hover:bg-cui-panel transition-colors"
+          aria-label="Close"
+          @click="close"
+        >
+          <IconX :size="18" />
+        </button>
+        <h1 class="text-base font-bold text-cui-ink">Scan measurements</h1>
+        <!-- Back-to-step nav hides once results land. Going back would
            drop the estimate; the user can't undo that without re-running
            the scan, so we remove the option from the chrome. They can
            still bail via the X (with a warning) or tap "Re-scan" inside
            the result panel for an explicit reset. -->
-      <button
-        v-if="step > 1 && !estimate"
-        type="button"
-        class="w-9 h-9 rounded-full grid place-items-center text-cui-ink hover:bg-cui-panel transition-colors"
-        aria-label="Previous step"
-        @click="back"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          class="w-4 h-4 stroke-current fill-none"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
+        <button
+          v-if="step > 1 && !estimate"
+          type="button"
+          class="w-9 h-9 rounded-full grid place-items-center text-cui-ink hover:bg-cui-panel transition-colors"
+          aria-label="Previous step"
+          @click="back"
         >
-          <polyline points="15 18 9 12 15 6" />
-        </svg>
-      </button>
-      <span v-else class="w-9 h-9" />
-    </header>
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 stroke-current fill-none"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span v-else class="w-9 h-9" />
+      </header>
 
-    <!-- Drop the STEP X OF Y caption, the progress bar above the title
+      <!-- Drop the STEP X OF Y caption, the progress bar above the title
          already conveys that. Titles tightened to text-base + bold; the
          display-font 2xl was overkill for a modal heading. -->
-    <FullScreenStep :current="step" :total="TOTAL_STEPS">
-      <template #title>
-        <h1 v-if="step === 1" class="text-base font-bold text-cui-ink mb-3 text-center">
-          How tall are you?
-        </h1>
-        <h1
-          v-else-if="step === 2 && !estimate"
-          class="text-base font-bold text-cui-ink mb-3 text-center"
-        >
-          Snap a full-body photo
-        </h1>
-        <h1 v-else class="text-base font-bold text-cui-ink mb-3 text-center">
-          Verify the estimates
-        </h1>
-      </template>
+      <FullScreenStep :current="step" :total="TOTAL_STEPS">
+        <template #title>
+          <h1 v-if="step === 1" class="text-base font-bold text-cui-ink mb-3 text-center">
+            How tall are you?
+          </h1>
+          <h1
+            v-else-if="step === 2 && !estimate"
+            class="text-base font-bold text-cui-ink mb-3 text-center"
+          >
+            Snap a full-body photo
+          </h1>
+          <h1 v-else class="text-base font-bold text-cui-ink mb-3 text-center">
+            Verify the estimates
+          </h1>
+        </template>
 
-      <!-- ─── Step 1: height (redesigned entry) ─── -->
-      <div v-if="step === 1" class="grid gap-5">
-        <!-- Hero stat. Big number, big label. Tapping anywhere on the
+        <!-- ─── Step 1: height (redesigned entry) ─── -->
+        <div v-if="step === 1" class="grid gap-5">
+          <!-- Hero stat. Big number, big label. Tapping anywhere on the
              card focuses the input below; the input renders compact but
              the user reads the BIG number as they type. -->
-        <label
-          class="block bg-cui-ink text-white rounded-card px-5 py-6 relative overflow-hidden cursor-text"
-          @click="heightInputEl?.focus()"
-        >
-          <!-- Title row. "Your height" left, unit + switch icon right
+          <label
+            class="block bg-cui-ink text-white rounded-card px-5 py-6 relative overflow-hidden cursor-text"
+            @click="heightInputEl?.focus()"
+          >
+            <!-- Title row. "Your height" left, unit + switch icon right
                (text-only, no background pill, no chip). Tap the row
                (text or icon) to swap units. -->
-          <div class="flex items-center justify-between gap-3">
-            <span class="text-[10px] font-bold tracking-[0.25em] uppercase text-white/55">
-              Your height
-            </span>
-            <button
-              type="button"
-              class="inline-flex items-center gap-1.5 text-white/85 hover:text-white transition-colors leading-none"
-              :aria-label="`Switch to ${unit === 'cm' ? 'inches' : 'centimetres'}`"
-              @click.stop="toggleUnit"
-            >
-              <span class="text-xs font-bold uppercase tracking-wider leading-none">{{ unit }}</span>
-              <svg
-                viewBox="0 0 24 24"
-                class="w-3.5 h-3.5 fill-none stroke-current block"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <!-- Symmetric two-way arrow: tracks centered on y=12,
-                     so the glyph's visual centre matches the text
-                     baseline cleanly. -->
-                <polyline points="17 3 21 7 17 11" />
-                <path d="M3 7h18" />
-                <polyline points="7 13 3 17 7 21" />
-                <path d="M21 17H3" />
-              </svg>
-            </button>
-          </div>
-
-          <!-- Number row. Big input on the left, ↑ and ↓ stacked on
-               the right. No pill backgrounds, just filled triangle
-               glyphs. -->
-          <div class="flex items-center gap-3 mt-3">
-            <input
-              ref="heightInputEl"
-              v-model="heightInput"
-              type="number"
-              :placeholder="unit === 'cm' ? '170' : '67'"
-              inputmode="decimal"
-              class="bg-transparent text-white font-display text-5xl font-bold tabular-nums flex-1 min-w-0 focus:outline-none placeholder:text-white/25 caret-white"
-              :aria-label="`Height in ${unit === 'cm' ? 'centimetres' : 'inches'}`"
-            />
-            <div class="flex flex-col shrink-0">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-[10px] font-bold tracking-[0.25em] uppercase text-white/55">
+                Your height
+              </span>
               <button
                 type="button"
-                class="w-8 h-8 grid place-items-center text-white/85 hover:text-white transition-colors active:scale-90"
-                :aria-label="`Increase by ${HEIGHT_STEP} ${unit}`"
-                @click.stop="nudgeHeight(HEIGHT_STEP)"
+                class="inline-flex items-center gap-1.5 text-white/85 hover:text-white transition-colors leading-none"
+                :aria-label="`Switch to ${unit === 'cm' ? 'inches' : 'centimetres'}`"
+                @click.stop="toggleUnit"
               >
-                <!-- Filled up triangle -->
-                <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true">
-                  <path d="M12 6 4 18h16z" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                class="w-8 h-8 grid place-items-center text-white/85 hover:text-white transition-colors active:scale-90"
-                :aria-label="`Decrease by ${HEIGHT_STEP} ${unit}`"
-                @click.stop="nudgeHeight(-HEIGHT_STEP)"
-              >
-                <!-- Filled down triangle -->
-                <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true">
-                  <path d="M12 18 4 6h16z" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <span class="text-[11px] text-white/55 mt-3 block">
-            We use this to scale every measurement from your photo.
-          </span>
-
-          <!-- Doodle: subtle ruler-tick pattern on the right edge to
-               sell the measurement theme without competing with the
-               number. White at low opacity. -->
-          <svg
-            class="absolute -right-2 top-0 bottom-0 h-full w-12 text-white/10 pointer-events-none"
-            viewBox="0 0 48 200"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <g stroke="currentColor" stroke-width="1.5">
-              <line v-for="i in 20" :key="`t-${i}`" :x1="20 + (i % 2 ? 0 : 8)" :y1="i * 10" x2="48" :y2="i * 10" />
-            </g>
-          </svg>
-        </label>
-
-        <span
-          v-if="heightInput && !heightValid"
-          class="text-xs text-cui-err font-medium flex items-center gap-1.5"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            class="w-4 h-4 fill-none stroke-current"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="9" />
-            <line x1="12" y1="8" x2="12" y2="13" />
-            <circle cx="12" cy="17" r="0.5" fill="currentColor" />
-          </svg>
-          Use a realistic height ({{ unit === 'cm' ? '100–230 cm' : '39–91 in' }}).
-        </span>
-
-        <!-- What-to-expect: three quick beats so the user knows what's
-             coming. Pulled out of the previous wall-of-text. -->
-        <div class="grid gap-2.5">
-          <div class="flex items-start gap-3">
-            <span class="w-7 h-7 rounded-full bg-cui-panel grid place-items-center text-xs font-bold text-cui-ink shrink-0">1</span>
-            <div class="text-[12px] text-cui-body leading-snug pt-0.5">
-              <span class="font-bold text-cui-ink">Height + photo.</span> Snap a
-              full-body shot or pick one from your camera roll.
-            </div>
-          </div>
-          <div class="flex items-start gap-3">
-            <span class="w-7 h-7 rounded-full bg-cui-panel grid place-items-center text-xs font-bold text-cui-ink shrink-0">2</span>
-            <div class="text-[12px] text-cui-body leading-snug pt-0.5">
-              <span class="font-bold text-cui-ink">We scan it on device.</span>
-              No upload. The photo never leaves your phone.
-            </div>
-          </div>
-          <div class="flex items-start gap-3">
-            <span class="w-7 h-7 rounded-full bg-cui-panel grid place-items-center text-xs font-bold text-cui-ink shrink-0">3</span>
-            <div class="text-[12px] text-cui-body leading-snug pt-0.5">
-              <span class="font-bold text-cui-ink">Review + save.</span> Every
-              value lands editable, so you can verify before tailors see it.
-            </div>
-          </div>
-        </div>
-
-        <!-- Soft privacy reassurance. Smaller now since the body-step
-             illustrates the same point. -->
-        <div class="flex items-center gap-2 text-[11px] text-cui-mute">
-          <svg
-            viewBox="0 0 24 24"
-            class="w-3.5 h-3.5 fill-none stroke-current"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V8a4 4 0 018 0v3" />
-          </svg>
-          <span>Photo stays on your device. Only the measurements are saved.</span>
-        </div>
-      </div>
-
-      <!-- ─── Step 2: image ─── -->
-      <div v-else-if="step === 2" class="grid gap-4">
-        <!-- Hidden file input lives outside the empty / preview
-             branches so it stays mounted regardless of which state is
-             showing. The swap button on the preview re-uses the same
-             input to open the system picker; onFile replaces the
-             current image cleanly. -->
-        <input
-          ref="fileInput"
-          type="file"
-          accept="image/*"
-          class="hidden"
-          @change="onFile"
-        />
-        <div v-if="!imageUrl" class="grid gap-3">
-          <!-- Compact picker tile. Used to be a full 3:4 dropzone that
-               dominated the viewport before the user had even chosen a
-               photo; now it's a short ~150px row that lets the
-               guidance card below breathe. Sized to read as a CTA, not
-               as a placeholder for a hero. -->
-          <button
-            type="button"
-            class="w-full h-[148px] bg-cui-panel hover:bg-cui-panel rounded-card border-2 border-dashed border-cui-line grid place-items-center text-center px-6 transition-colors"
-            @click="pickFile"
-          >
-            <div>
-              <div class="w-11 h-11 mx-auto rounded-full bg-cui-ink text-white grid place-items-center mb-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider leading-none">{{
+                  unit
+                }}</span>
                 <svg
                   viewBox="0 0 24 24"
-                  class="w-5 h-5 fill-none stroke-current"
+                  class="w-3.5 h-3.5 fill-none stroke-current block"
                   stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   aria-hidden="true"
                 >
-                  <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
-                  <circle cx="12" cy="13" r="4" />
+                  <!-- Symmetric two-way arrow: tracks centered on y=12,
+                     so the glyph's visual centre matches the text
+                     baseline cleanly. -->
+                  <polyline points="17 3 21 7 17 11" />
+                  <path d="M3 7h18" />
+                  <polyline points="7 13 3 17 7 21" />
+                  <path d="M21 17H3" />
                 </svg>
-              </div>
-              <div class="text-sm font-bold text-cui-ink">Pick or shoot a photo</div>
-              <div class="text-[11px] text-cui-mute mt-1">JPG or PNG, full body in frame</div>
+              </button>
             </div>
-          </button>
-          <!-- No `capture` attribute on the input above. On iOS,
-               including `capture` (even with `capture="user"`)
-               collapses the picker straight to the camera with no
-               option to choose an existing photo. Omitting it gives
-               the standard "Photo Library / Take Photo / Choose File"
-               action sheet, what we want, since the user often wants
-               to pick a pre-shot photo where the lighting + pose are
-               right, not retake on the spot. -->
-        </div>
 
-        <!-- Image card. Sizes to the natural aspect ratio of the photo
-             (`width: fit-content` + `mx-auto`) so the overlays sit on
-             the actual image bounds, not the full-width column. Without
-             that, the silhouette mask stretched across any side
-             padding and the edge highlight drifted off the body. -->
-        <div
-          v-else
-          class="scan-canvas relative bg-cui-panel rounded-card overflow-hidden mx-auto"
-          :class="{ 'is-complete': !!estimate }"
-          style="width: fit-content; max-width: 100%;"
-        >
-          <img
-            :src="imageUrl"
-            alt="Your scan photo"
-            class="block max-w-full scan-canvas-img"
-          />
-
-          <!-- Scanning overlay. Plays only while the estimator runs.
-               Once the segmenter has produced a mask, the inner
-               .scan-clip layer applies it as a CSS mask-image, so the
-               scan line, glow, and grid visually hug the body
-               silhouette ("chromakey" effect) instead of filling the
-               rectangle. Wrapped in a Vue Transition so the overlay
-               fades out on completion instead of snapping off mid-
-               shrink. -->
-          <!-- HUD variant (the original cyan-grid + sweep-line + corner
-               reticles look). Kept around so we can A/B against the
-               soft variant by flipping the SCAN_EFFECT constant. -->
-          <Transition v-if="SCAN_EFFECT === 'hud'" name="scan-overlay-fade">
-            <div
-              v-if="estimating"
-              class="absolute inset-0 pointer-events-none scan-overlay"
-              :class="{ 'has-mask': !!maskDataUrl, 'is-complete': scanStatus === 'complete' }"
-              aria-hidden="true"
-            >
-              <div
-                class="absolute inset-0 scan-clip"
-                :style="
-                  maskDataUrl
-                    ? {
-                        '--scan-mask': `url(${maskDataUrl})`,
-                      }
-                    : undefined
-                "
-              >
-                <div class="scan-grid" />
-                <div class="scan-glow" />
-                <div class="scan-line" />
-              </div>
-              <span class="scan-corner scan-corner--tl" />
-              <span class="scan-corner scan-corner--tr" />
-              <span class="scan-corner scan-corner--bl" />
-              <span class="scan-corner scan-corner--br" />
-            </div>
-          </Transition>
-
-          <!-- Soft variant. A single soft indigo glow that stays put
-               over the silhouette and gently breathes, no slide,
-               no grid, no scan-line. A subtle inner highlight
-               breathes on a counter-rhythm so the motion reads as
-               living rather than mechanical, but neither layer
-               travels. Reads as "we're looking at you" through
-               quiet presence, not motion. -->
-          <Transition v-else name="scan-overlay-fade">
-            <div
-              v-if="estimating"
-              class="absolute inset-0 pointer-events-none scan-soft-overlay"
-              :class="{ 'has-mask': !!maskDataUrl }"
-              aria-hidden="true"
-            >
-              <div
-                class="absolute inset-0 scan-soft-clip"
-                :style="
-                  maskDataUrl
-                    ? { '--scan-mask': `url(${maskDataUrl})` }
-                    : undefined
-                "
-              >
-                <div class="scan-soft-wash" />
-                <div class="scan-soft-core" />
+            <!-- Number row. Big input on the left, ↑ and ↓ stacked on
+               the right. No pill backgrounds, just filled triangle
+               glyphs. -->
+            <div class="flex items-center gap-3 mt-3">
+              <input
+                ref="heightInputEl"
+                v-model="heightInput"
+                type="number"
+                :placeholder="unit === 'cm' ? '170' : '67'"
+                inputmode="decimal"
+                class="bg-transparent text-white font-display text-5xl font-bold tabular-nums flex-1 min-w-0 focus:outline-none placeholder:text-white/25 caret-white"
+                :aria-label="`Height in ${unit === 'cm' ? 'centimetres' : 'inches'}`"
+              />
+              <div class="flex flex-col shrink-0">
+                <button
+                  type="button"
+                  class="w-8 h-8 grid place-items-center text-white/85 hover:text-white transition-colors active:scale-90"
+                  :aria-label="`Increase by ${HEIGHT_STEP} ${unit}`"
+                  @click.stop="nudgeHeight(HEIGHT_STEP)"
+                >
+                  <!-- Filled up triangle -->
+                  <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true">
+                    <path d="M12 6 4 18h16z" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="w-8 h-8 grid place-items-center text-white/85 hover:text-white transition-colors active:scale-90"
+                  :aria-label="`Decrease by ${HEIGHT_STEP} ${unit}`"
+                  @click.stop="nudgeHeight(-HEIGHT_STEP)"
+                >
+                  <!-- Filled down triangle -->
+                  <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true">
+                    <path d="M12 18 4 6h16z" />
+                  </svg>
+                </button>
               </div>
             </div>
-          </Transition>
 
-          <!-- Persistent subject highlight, EDGE ONLY, static.
-               A thin cyan outline along the silhouette via SVG
-               feMorphology + feComposite (dilate by 1px, subtract
-               original → edge band, recolour cyan). No rotating
-               sweep, that was a per-frame conic-gradient + mask +
-               drop-shadow composite that pinned the GPU on mobile
-               after the scan finished. The static outline alone
-               already reads as "we locked on" without the lag. -->
-          <Transition name="scan-highlight-fade">
-            <div
-              v-if="estimate && maskDataUrl"
-              class="absolute inset-0 pointer-events-none scan-highlight"
+            <span class="text-[11px] text-white/55 mt-3 block">
+              We use this to scale every measurement from your photo.
+            </span>
+
+            <!-- Doodle: subtle ruler-tick pattern on the right edge to
+               sell the measurement theme without competing with the
+               number. White at low opacity. -->
+            <svg
+              class="absolute -right-2 top-0 bottom-0 h-full w-12 text-white/10 pointer-events-none"
+              viewBox="0 0 48 200"
+              preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <svg
-                class="absolute inset-0 w-full h-full"
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <filter id="scan-edge-filter" x="-10%" y="-10%" width="120%" height="120%">
-                    <feMorphology operator="dilate" radius="1" in="SourceGraphic" result="dilated" />
-                    <feComposite in="dilated" in2="SourceGraphic" operator="out" result="edgeBand" />
-                    <feGaussianBlur in="edgeBand" stdDeviation="0.5" result="softBand" />
-                    <feFlood flood-color="#00E5FF" flood-opacity="0.95" result="cyan" />
-                    <feComposite in="cyan" in2="softBand" operator="in" />
-                  </filter>
-                </defs>
-                <image
-                  :href="maskDataUrl"
-                  width="100%"
-                  height="100%"
-                  preserveAspectRatio="none"
-                  filter="url(#scan-edge-filter)"
+              <g stroke="currentColor" stroke-width="1.5">
+                <line
+                  v-for="i in 20"
+                  :key="`t-${i}`"
+                  :x1="20 + (i % 2 ? 0 : 8)"
+                  :y1="i * 10"
+                  x2="48"
+                  :y2="i * 10"
                 />
-              </svg>
-            </div>
-          </Transition>
+              </g>
+            </svg>
+          </label>
 
-          <button
-            v-if="!estimating && !estimate"
-            type="button"
-            class="absolute top-3 right-3 w-8 h-8 rounded-full bg-ink-1/80 text-white grid place-items-center"
-            aria-label="Swap photo"
-            @click="pickFile"
+          <span
+            v-if="heightInput && !heightValid"
+            class="text-xs text-cui-err font-medium flex items-center gap-1.5"
           >
-            <!-- Two-way arrow icon, signals "swap / pick a different
-                 photo" rather than "delete", which is what the X read
-                 as. The action is the same (clears the current image
-                 so the picker tile renders again). -->
             <svg
               viewBox="0 0 24 24"
               class="w-4 h-4 fill-none stroke-current"
@@ -917,277 +677,528 @@ onBeforeUnmount(() => {
               stroke-linejoin="round"
               aria-hidden="true"
             >
-              <polyline points="17 1 21 5 17 9" />
-              <path d="M3 11V9a4 4 0 014-4h14" />
-              <polyline points="7 23 3 19 7 15" />
-              <path d="M21 13v2a4 4 0 01-4 4H3" />
+              <circle cx="12" cy="12" r="9" />
+              <line x1="12" y1="8" x2="12" y2="13" />
+              <circle cx="12" cy="17" r="0.5" fill="currentColor" />
             </svg>
-          </button>
-        </div>
+            Use a realistic height ({{ unit === 'cm' ? '100–230 cm' : '39–91 in' }}).
+          </span>
 
-        <!-- Progress section. Visible the moment a scan kicks off and
-             stays through the post-scan beat (so the user sees the bar
-             land at 100% and turn green before the canvas shrinks). -->
-        <div v-if="estimating || estimate" class="grid gap-2">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="font-bold text-cui-body">
-              {{ statusLabel }}
-            </span>
-            <span class="text-cui-mute font-bold tabular-nums">{{ progressPct }}%</span>
+          <!-- What-to-expect: three quick beats so the user knows what's
+             coming. Pulled out of the previous wall-of-text. -->
+          <div class="grid gap-2.5">
+            <div class="flex items-start gap-3">
+              <span
+                class="w-7 h-7 rounded-full bg-cui-panel grid place-items-center text-xs font-bold text-cui-ink shrink-0"
+                >1</span
+              >
+              <div class="text-[12px] text-cui-body leading-snug pt-0.5">
+                <span class="font-bold text-cui-ink">Height + photo.</span> Snap a full-body shot or
+                pick one from your camera roll.
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span
+                class="w-7 h-7 rounded-full bg-cui-panel grid place-items-center text-xs font-bold text-cui-ink shrink-0"
+                >2</span
+              >
+              <div class="text-[12px] text-cui-body leading-snug pt-0.5">
+                <span class="font-bold text-cui-ink">We scan it on device.</span>
+                No upload. The photo never leaves your phone.
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span
+                class="w-7 h-7 rounded-full bg-cui-panel grid place-items-center text-xs font-bold text-cui-ink shrink-0"
+                >3</span
+              >
+              <div class="text-[12px] text-cui-body leading-snug pt-0.5">
+                <span class="font-bold text-cui-ink">Review + save.</span> Every value lands
+                editable, so you can verify before tailors see it.
+              </div>
+            </div>
           </div>
-          <div class="h-1.5 bg-cui-line rounded-full overflow-hidden">
-            <div
-              class="h-full rounded-full transition-all duration-500 ease-out"
-              :class="estimate ? 'bg-cui-ok scan-progress-complete' : 'bg-cui-accent'"
-              :style="{ width: `${progressPct}%` }"
-            />
-          </div>
-        </div>
 
-        <!-- Capture guidance. Hidden once the scan completes, the
-             review list takes that space. -->
-        <!-- Capture hint. Pre-decision guidance only, once a photo
-             is picked, this block hides so the screen focuses on the
-             actual image + estimate CTA. If the scan comes back rough,
-             the retake-advice callout further down spells out the
-             same tips. -->
-        <div
-          v-if="!imageUrl && !estimating && !estimate"
-          class="bg-cui-panel rounded-btn px-4 py-3 grid gap-1.5 text-[12px] text-cui-body leading-relaxed"
-        >
-          <span class="font-bold text-cui-ink">For a clean read</span>
-          <span>• Full body in frame, head to feet</span>
-          <span>• Facing the camera, arms slightly out</span>
-          <span>• Fitted clothing, plain background, good light</span>
-        </div>
-
-        <!-- Scan failed. Bold red card with an icon and a retry CTA,
-             so the user sees an unmistakable "something went wrong,
-             here's what to do" instead of a quiet footnote that
-             could be mistaken for a tip. -->
-        <div
-          v-if="estimateError"
-          class="bg-red-50 border border-red-200 rounded-card px-4 py-3.5 grid gap-3"
-          role="alert"
-        >
-          <div class="flex items-start gap-2.5">
+          <!-- Soft privacy reassurance. Smaller now since the body-step
+             illustrates the same point. -->
+          <div class="flex items-center gap-2 text-[11px] text-cui-mute">
             <svg
               viewBox="0 0 24 24"
-              class="w-5 h-5 fill-none stroke-red-600 mt-0.5 shrink-0"
+              class="w-3.5 h-3.5 fill-none stroke-current"
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
               aria-hidden="true"
             >
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V8a4 4 0 018 0v3" />
             </svg>
-            <div class="flex-1 min-w-0">
-              <p class="text-[13px] font-bold text-red-700">Scan failed</p>
-              <p class="text-[12px] text-red-700/90 mt-1 leading-snug">
-                {{ estimateError }}
-              </p>
-            </div>
-          </div>
-          <div class="flex gap-2 pl-7">
-            <button
-              type="button"
-              class="text-[12px] font-bold text-red-700 hover:text-red-800 transition-colors underline underline-offset-2"
-              @click="
-                estimateError = null;
-                if (imageFile) void runEstimate();
-              "
-            >
-              Try again
-            </button>
-            <button
-              type="button"
-              class="text-[12px] font-bold text-cui-mute hover:text-cui-body transition-colors underline underline-offset-2"
-              @click="pickFile"
-            >
-              Use a different photo
-            </button>
+            <span>Photo stays on your device. Only the measurements are saved.</span>
           </div>
         </div>
 
-        <!-- Result list. Drops in below the shrunk canvas via Vue
+        <!-- ─── Step 2: image ─── -->
+        <div v-else-if="step === 2" class="grid gap-4">
+          <!-- Hidden file input lives outside the empty / preview
+             branches so it stays mounted regardless of which state is
+             showing. The swap button on the preview re-uses the same
+             input to open the system picker; onFile replaces the
+             current image cleanly. -->
+          <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onFile" />
+          <div v-if="!imageUrl" class="grid gap-3">
+            <!-- Compact picker tile. Used to be a full 3:4 dropzone that
+               dominated the viewport before the user had even chosen a
+               photo; now it's a short ~150px row that lets the
+               guidance card below breathe. Sized to read as a CTA, not
+               as a placeholder for a hero. -->
+            <button
+              type="button"
+              class="w-full h-[148px] bg-cui-panel hover:bg-cui-panel rounded-card border-2 border-dashed border-cui-line grid place-items-center text-center px-6 transition-colors"
+              @click="pickFile"
+            >
+              <div>
+                <div
+                  class="w-11 h-11 mx-auto rounded-full bg-cui-ink text-white grid place-items-center mb-2.5"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="w-5 h-5 fill-none stroke-current"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"
+                    />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                </div>
+                <div class="text-sm font-bold text-cui-ink">Pick or shoot a photo</div>
+                <div class="text-[11px] text-cui-mute mt-1">JPG or PNG, full body in frame</div>
+              </div>
+            </button>
+            <!-- No `capture` attribute on the input above. On iOS,
+               including `capture` (even with `capture="user"`)
+               collapses the picker straight to the camera with no
+               option to choose an existing photo. Omitting it gives
+               the standard "Photo Library / Take Photo / Choose File"
+               action sheet, what we want, since the user often wants
+               to pick a pre-shot photo where the lighting + pose are
+               right, not retake on the spot. -->
+          </div>
+
+          <!-- Image card. Sizes to the natural aspect ratio of the photo
+             (`width: fit-content` + `mx-auto`) so the overlays sit on
+             the actual image bounds, not the full-width column. Without
+             that, the silhouette mask stretched across any side
+             padding and the edge highlight drifted off the body. -->
+          <div
+            v-else
+            class="scan-canvas relative bg-cui-panel rounded-card overflow-hidden mx-auto"
+            :class="{ 'is-complete': !!estimate }"
+            style="width: fit-content; max-width: 100%"
+          >
+            <img :src="imageUrl" alt="Your scan photo" class="block max-w-full scan-canvas-img" />
+
+            <!-- Scanning overlay. Plays only while the estimator runs.
+               Once the segmenter has produced a mask, the inner
+               .scan-clip layer applies it as a CSS mask-image, so the
+               scan line, glow, and grid visually hug the body
+               silhouette ("chromakey" effect) instead of filling the
+               rectangle. Wrapped in a Vue Transition so the overlay
+               fades out on completion instead of snapping off mid-
+               shrink. -->
+            <!-- HUD variant (the original cyan-grid + sweep-line + corner
+               reticles look). Kept around so we can A/B against the
+               soft variant by flipping the SCAN_EFFECT constant. -->
+            <Transition v-if="SCAN_EFFECT === 'hud'" name="scan-overlay-fade">
+              <div
+                v-if="estimating"
+                class="absolute inset-0 pointer-events-none scan-overlay"
+                :class="{ 'has-mask': !!maskDataUrl, 'is-complete': scanStatus === 'complete' }"
+                aria-hidden="true"
+              >
+                <div
+                  class="absolute inset-0 scan-clip"
+                  :style="
+                    maskDataUrl
+                      ? {
+                          '--scan-mask': `url(${maskDataUrl})`,
+                        }
+                      : undefined
+                  "
+                >
+                  <div class="scan-grid" />
+                  <div class="scan-glow" />
+                  <div class="scan-line" />
+                </div>
+                <span class="scan-corner scan-corner--tl" />
+                <span class="scan-corner scan-corner--tr" />
+                <span class="scan-corner scan-corner--bl" />
+                <span class="scan-corner scan-corner--br" />
+              </div>
+            </Transition>
+
+            <!-- Soft variant. A single soft indigo glow that stays put
+               over the silhouette and gently breathes, no slide,
+               no grid, no scan-line. A subtle inner highlight
+               breathes on a counter-rhythm so the motion reads as
+               living rather than mechanical, but neither layer
+               travels. Reads as "we're looking at you" through
+               quiet presence, not motion. -->
+            <Transition v-else name="scan-overlay-fade">
+              <div
+                v-if="estimating"
+                class="absolute inset-0 pointer-events-none scan-soft-overlay"
+                :class="{ 'has-mask': !!maskDataUrl }"
+                aria-hidden="true"
+              >
+                <div
+                  class="absolute inset-0 scan-soft-clip"
+                  :style="maskDataUrl ? { '--scan-mask': `url(${maskDataUrl})` } : undefined"
+                >
+                  <div class="scan-soft-wash" />
+                  <div class="scan-soft-core" />
+                </div>
+              </div>
+            </Transition>
+
+            <!-- Persistent subject highlight, EDGE ONLY, static.
+               A thin cyan outline along the silhouette via SVG
+               feMorphology + feComposite (dilate by 1px, subtract
+               original → edge band, recolour cyan). No rotating
+               sweep, that was a per-frame conic-gradient + mask +
+               drop-shadow composite that pinned the GPU on mobile
+               after the scan finished. The static outline alone
+               already reads as "we locked on" without the lag. -->
+            <Transition name="scan-highlight-fade">
+              <div
+                v-if="estimate && maskDataUrl"
+                class="absolute inset-0 pointer-events-none scan-highlight"
+                aria-hidden="true"
+              >
+                <svg class="absolute inset-0 w-full h-full" preserveAspectRatio="none">
+                  <defs>
+                    <filter id="scan-edge-filter" x="-10%" y="-10%" width="120%" height="120%">
+                      <feMorphology
+                        operator="dilate"
+                        radius="1"
+                        in="SourceGraphic"
+                        result="dilated"
+                      />
+                      <feComposite
+                        in="dilated"
+                        in2="SourceGraphic"
+                        operator="out"
+                        result="edgeBand"
+                      />
+                      <feGaussianBlur in="edgeBand" stdDeviation="0.5" result="softBand" />
+                      <feFlood flood-color="#00E5FF" flood-opacity="0.95" result="cyan" />
+                      <feComposite in="cyan" in2="softBand" operator="in" />
+                    </filter>
+                  </defs>
+                  <image
+                    :href="maskDataUrl"
+                    width="100%"
+                    height="100%"
+                    preserveAspectRatio="none"
+                    filter="url(#scan-edge-filter)"
+                  />
+                </svg>
+              </div>
+            </Transition>
+
+            <button
+              v-if="!estimating && !estimate"
+              type="button"
+              class="absolute top-3 right-3 w-8 h-8 rounded-full bg-ink-1/80 text-white grid place-items-center"
+              aria-label="Swap photo"
+              @click="pickFile"
+            >
+              <!-- Two-way arrow icon, signals "swap / pick a different
+                 photo" rather than "delete", which is what the X read
+                 as. The action is the same (clears the current image
+                 so the picker tile renders again). -->
+              <svg
+                viewBox="0 0 24 24"
+                class="w-4 h-4 fill-none stroke-current"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="17 1 21 5 17 9" />
+                <path d="M3 11V9a4 4 0 014-4h14" />
+                <polyline points="7 23 3 19 7 15" />
+                <path d="M21 13v2a4 4 0 01-4 4H3" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Progress section. Visible the moment a scan kicks off and
+             stays through the post-scan beat (so the user sees the bar
+             land at 100% and turn green before the canvas shrinks). -->
+          <div v-if="estimating || estimate" class="grid gap-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-cui-body">
+                {{ statusLabel }}
+              </span>
+              <span class="text-cui-mute font-bold tabular-nums">{{ progressPct }}%</span>
+            </div>
+            <div class="h-1.5 bg-cui-line rounded-full overflow-hidden">
+              <div
+                class="h-full rounded-full transition-all duration-500 ease-out"
+                :class="estimate ? 'bg-cui-ok scan-progress-complete' : 'bg-cui-accent'"
+                :style="{ width: `${progressPct}%` }"
+              />
+            </div>
+          </div>
+
+          <!-- Capture guidance. Hidden once the scan completes, the
+             review list takes that space. -->
+          <!-- Capture hint. Pre-decision guidance only, once a photo
+             is picked, this block hides so the screen focuses on the
+             actual image + estimate CTA. If the scan comes back rough,
+             the retake-advice callout further down spells out the
+             same tips. -->
+          <div
+            v-if="!imageUrl && !estimating && !estimate"
+            class="bg-cui-panel rounded-btn px-4 py-3 grid gap-1.5 text-[12px] text-cui-body leading-relaxed"
+          >
+            <span class="font-bold text-cui-ink">For a clean read</span>
+            <span>• Full body in frame, head to feet</span>
+            <span>• Facing the camera, arms slightly out</span>
+            <span>• Fitted clothing, plain background, good light</span>
+          </div>
+
+          <!-- Scan failed. Bold red card with an icon and a retry CTA,
+             so the user sees an unmistakable "something went wrong,
+             here's what to do" instead of a quiet footnote that
+             could be mistaken for a tip. -->
+          <div
+            v-if="estimateError"
+            class="bg-red-50 border border-red-200 rounded-card px-4 py-3.5 grid gap-3"
+            role="alert"
+          >
+            <div class="flex items-start gap-2.5">
+              <svg
+                viewBox="0 0 24 24"
+                class="w-5 h-5 fill-none stroke-red-600 mt-0.5 shrink-0"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <div class="flex-1 min-w-0">
+                <p class="text-[13px] font-bold text-red-700">Scan failed</p>
+                <p class="text-[12px] text-red-700/90 mt-1 leading-snug">
+                  {{ estimateError }}
+                </p>
+              </div>
+            </div>
+            <div class="flex gap-2 pl-7">
+              <button
+                type="button"
+                class="text-[12px] font-bold text-red-700 hover:text-red-800 transition-colors underline underline-offset-2"
+                @click="
+                  estimateError = null;
+                  if (imageFile) void runEstimate();
+                "
+              >
+                Try again
+              </button>
+              <button
+                type="button"
+                class="text-[12px] font-bold text-cui-mute hover:text-cui-body transition-colors underline underline-offset-2"
+                @click="pickFile"
+              >
+                Use a different photo
+              </button>
+            </div>
+          </div>
+
+          <!-- Result list. Drops in below the shrunk canvas via Vue
              Transition, fade + slide-up so it reads as "results
              arriving" rather than "a new screen swapped in." Grouped
              into body-region tabs that mirror the manual measurement
              edit page, so the user moves between the two surfaces
              without re-learning anything. -->
-        <Transition name="results-drop">
-          <div v-if="estimate" class="grid gap-3">
-            <div class="flex items-center justify-between">
-              <p class="text-[13px] text-cui-body leading-relaxed flex-1 pr-3">
-                <span class="font-bold text-cui-ink">{{ zoneList.length }} values detected.</span>
-                Verify each before saving.
-              </p>
-              <button
-                type="button"
-                class="text-xs font-semibold text-cui-accent hover:text-cui-accent-deep transition-colors shrink-0 underline underline-offset-2"
-                @click="rescan"
-              >
-                Re-scan
-              </button>
-            </div>
+          <Transition name="results-drop">
+            <div v-if="estimate" class="grid gap-3">
+              <div class="flex items-center justify-between">
+                <p class="text-[13px] text-cui-body leading-relaxed flex-1 pr-3">
+                  <span class="font-bold text-cui-ink">{{ zoneList.length }} values detected.</span>
+                  Verify each before saving.
+                </p>
+                <button
+                  type="button"
+                  class="text-xs font-semibold text-cui-accent hover:text-cui-accent-deep transition-colors shrink-0 underline underline-offset-2"
+                  @click="rescan"
+                >
+                  Re-scan
+                </button>
+              </div>
 
-            <!-- Retake advice. Surfaces when more than half the
+              <!-- Retake advice. Surfaces when more than half the
                  detected zones came back low-confidence, the photo
                  or pose is usually the limiter. Coral-tinted card so
                  it reads as a soft warning, with a direct "swap
                  photo" CTA that re-opens the picker without nuking
                  the whole flow. -->
-            <div
-              v-if="shouldAdviseRetake"
-              class="bg-cui-err/5 border border-cui-err/30 rounded-card px-4 py-3 grid gap-2"
-            >
-              <div class="flex items-start gap-2">
-                <svg
-                  viewBox="0 0 24 24"
-                  class="w-4 h-4 fill-none stroke-cui-err mt-0.5 shrink-0"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <line x1="12" y1="8" x2="12" y2="13" />
-                  <circle cx="12" cy="17" r="0.5" fill="currentColor" />
-                </svg>
-                <div class="flex-1 min-w-0">
-                  <p class="text-xs font-bold text-cui-err">
-                    {{ lowConfidenceCount }} of {{ zoneList.length }} values are
-                    low-confidence
-                  </p>
-                  <p class="text-[11.5px] text-cui-body leading-snug mt-1">
-                    For tighter numbers, retake with a plain background, full body in
-                    frame, arms slightly out, and good even lighting.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                class="self-start text-xs font-semibold text-cui-err hover:text-cui-err/80 transition-colors underline underline-offset-2"
-                @click="pickFile"
+              <div
+                v-if="shouldAdviseRetake"
+                class="bg-cui-err/5 border border-cui-err/30 rounded-card px-4 py-3 grid gap-2"
               >
-                Swap photo and re-scan
-              </button>
-            </div>
+                <div class="flex items-start gap-2">
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="w-4 h-4 fill-none stroke-cui-err mt-0.5 shrink-0"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <line x1="12" y1="8" x2="12" y2="13" />
+                    <circle cx="12" cy="17" r="0.5" fill="currentColor" />
+                  </svg>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-xs font-bold text-cui-err">
+                      {{ lowConfidenceCount }} of {{ zoneList.length }} values are low-confidence
+                    </p>
+                    <p class="text-[11.5px] text-cui-body leading-snug mt-1">
+                      For tighter numbers, retake with a plain background, full body in frame, arms
+                      slightly out, and good even lighting.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="self-start text-xs font-semibold text-cui-err hover:text-cui-err/80 transition-colors underline underline-offset-2"
+                  @click="pickFile"
+                >
+                  Swap photo and re-scan
+                </button>
+              </div>
 
-            <!-- Body-region tabs. Same pattern + visual treatment as
+              <!-- Body-region tabs. Same pattern + visual treatment as
                  the manual measurement page so the surfaces feel
                  unified. Tab strip is horizontally scrollable so
                  every region label fits. -->
-            <nav
-              class="bg-white border-b border-cui-line flex gap-1.5 overflow-x-auto no-scrollbar -mx-5 px-5"
-              aria-label="Body region"
-            >
-              <button
-                v-for="g in resultGroups"
-                :key="g.group"
-                type="button"
-                :class="[
-                  'shrink-0 px-3 py-2.5 text-[12px] font-bold whitespace-nowrap border-b-2 transition-colors',
-                  activeResultGroup === g.group
-                    ? 'border-cui-accent text-cui-accent'
-                    : 'border-transparent text-cui-mute hover:text-cui-body',
-                ]"
-                @click="activeResultGroup = g.group"
+              <nav
+                class="bg-white border-b border-cui-line flex gap-1.5 overflow-x-auto no-scrollbar -mx-5 px-5"
+                aria-label="Body region"
               >
-                {{ g.label }}
-                <span class="text-[10px] text-cui-mute font-normal ml-1 tabular-nums">
-                  {{ g.rows.length }}
-                </span>
-              </button>
-            </nav>
-
-            <ul class="bg-white rounded-card border border-cui-line divide-y divide-cui-line/60">
-              <li
-                v-for="row in activeResultRows"
-                :key="row.zone"
-                class="px-4 py-3 flex items-center gap-3"
-              >
-                <span
+                <button
+                  v-for="g in resultGroups"
+                  :key="g.group"
+                  type="button"
                   :class="[
-                    'w-1.5 h-1.5 rounded-full shrink-0',
-                    row.confidence === 'high' ? 'bg-cui-ok' : 'bg-cui-warn',
+                    'shrink-0 px-3 py-2.5 text-[12px] font-bold whitespace-nowrap border-b-2 transition-colors',
+                    activeResultGroup === g.group
+                      ? 'border-cui-accent text-cui-accent'
+                      : 'border-transparent text-cui-mute hover:text-cui-body',
                   ]"
-                />
-                <span class="flex-1 text-sm text-cui-ink truncate">{{ row.label }}</span>
-                <span class="text-sm font-bold text-cui-ink tabular-nums">
-                  {{ formatLength(row.cm, unit) }}
-                </span>
-                <span
-                  v-if="row.confidence === 'low'"
-                  class="text-[10px] leading-4 font-medium text-cui-warn bg-cui-warn/10 px-1.5 py-0.5 rounded uppercase tracking-wide"
-                >Verify</span>
-              </li>
-            </ul>
-            <p class="text-[11px] text-cui-mute leading-relaxed">
-              Low-confidence values are flagged with a verify badge. They're rough,
-              a tape measure beats a photo for these.
-            </p>
-          </div>
-        </Transition>
-      </div>
-    </FullScreenStep>
+                  @click="activeResultGroup = g.group"
+                >
+                  {{ g.label }}
+                  <span class="text-[10px] text-cui-mute font-normal ml-1 tabular-nums">
+                    {{ g.rows.length }}
+                  </span>
+                </button>
+              </nav>
 
-    <!-- CTA. Plain filled navy button at the bottom of the modal flow.
+              <ul class="bg-white rounded-card border border-cui-line divide-y divide-cui-line/60">
+                <li
+                  v-for="row in activeResultRows"
+                  :key="row.zone"
+                  class="px-4 py-3 flex items-center gap-3"
+                >
+                  <span
+                    :class="[
+                      'w-1.5 h-1.5 rounded-full shrink-0',
+                      row.confidence === 'high' ? 'bg-cui-ok' : 'bg-cui-warn',
+                    ]"
+                  />
+                  <span class="flex-1 text-sm text-cui-ink truncate">{{ row.label }}</span>
+                  <span class="text-sm font-bold text-cui-ink tabular-nums">
+                    {{ formatLength(row.cm, unit) }}
+                  </span>
+                  <span
+                    v-if="row.confidence === 'low'"
+                    class="text-[10px] leading-4 font-medium text-cui-warn bg-cui-warn/10 px-1.5 py-0.5 rounded uppercase tracking-wide"
+                    >Verify</span
+                  >
+                </li>
+              </ul>
+              <p class="text-[11px] text-cui-mute leading-relaxed">
+                Low-confidence values are flagged with a verify badge. They're rough, a tape measure
+                beats a photo for these.
+              </p>
+            </div>
+          </Transition>
+        </div>
+      </FullScreenStep>
+
+      <!-- CTA. Plain filled navy button at the bottom of the modal flow.
          BottomActionBar was the wrong primitive here, its default is a
          gold-bordered pill that's `position: fixed`, so it floated free
          of the modal and overlay'd other components. This button lives
          in the modal's own scroll surface and dismisses cleanly when
          the modal slides down. -->
-    <div
-      class="px-5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] bg-white border-t border-cui-line"
-    >
-      <button
-        type="button"
-        class="w-full bg-cui-accent text-white text-sm font-bold rounded-btn px-5 py-3.5 hover:bg-cui-accent-deep transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        :disabled="ctaDisabled"
-        @click="onCta"
+      <div
+        class="px-5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] bg-white border-t border-cui-line"
       >
-        {{ ctaLabel }}
-      </button>
-    </div>
+        <button
+          type="button"
+          class="w-full bg-cui-accent text-white text-sm font-bold rounded-btn px-5 py-3.5 hover:bg-cui-accent-deep transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          :disabled="ctaDisabled"
+          @click="onCta"
+        >
+          {{ ctaLabel }}
+        </button>
+      </div>
 
-    <!-- Unsaved-scan warning. Inline overlay (not AppBottomSheet) so
+      <!-- Unsaved-scan warning. Inline overlay (not AppBottomSheet) so
          it stacks ABOVE the scan modal, the bottom-sheet primitive
          uses z-[60]/[61] which would sit BEHIND the scan modal
          (z-[100]) and never be visible to the user. -->
-    <div
-      v-if="showLeaveConfirm"
-      class="fixed inset-0 z-[110] bg-ink-1/55 flex items-end sm:items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      @click.self="showLeaveConfirm = false"
-    >
-      <div class="bg-white rounded-card w-full max-w-sm p-5">
-        <h2 class="text-base font-bold text-cui-ink">Leave without saving?</h2>
-        <p class="text-sm text-cui-body leading-relaxed mt-2">
-          Your scanned measurements will be lost if you close this now. Apply
-          them to your profile, or close to discard.
-        </p>
-        <div class="mt-5 flex gap-2.5">
-          <button
-            type="button"
-            class="flex-1 py-3 rounded-full border border-cui-line text-sm font-bold text-cui-body hover:border-ink-2 hover:text-cui-ink transition-colors"
-            @click="showLeaveConfirm = false"
-          >
-            Stay
-          </button>
-          <button
-            type="button"
-            class="flex-1 py-3 rounded-full text-sm font-bold text-white bg-red-600 hover:bg-red-700 transition-colors"
-            @click="confirmLeave"
-          >
-            Discard scan
-          </button>
+      <div
+        v-if="showLeaveConfirm"
+        class="fixed inset-0 z-[110] bg-ink-1/55 flex items-end sm:items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        @click.self="showLeaveConfirm = false"
+      >
+        <div class="bg-white rounded-card w-full max-w-sm p-5">
+          <h2 class="text-base font-bold text-cui-ink">Leave without saving?</h2>
+          <p class="text-sm text-cui-body leading-relaxed mt-2">
+            Your scanned measurements will be lost if you close this now. Apply them to your
+            profile, or close to discard.
+          </p>
+          <div class="mt-5 flex gap-2.5">
+            <button
+              type="button"
+              class="flex-1 py-3 rounded-full border border-cui-line text-sm font-bold text-cui-body hover:border-ink-2 hover:text-cui-ink transition-colors"
+              @click="showLeaveConfirm = false"
+            >
+              Stay
+            </button>
+            <button
+              type="button"
+              class="flex-1 py-3 rounded-full text-sm font-bold text-white bg-red-600 hover:bg-red-700 transition-colors"
+              @click="confirmLeave"
+            >
+              Discard scan
+            </button>
+          </div>
         </div>
       </div>
-    </div>
     </div>
   </Transition>
 </template>
@@ -1226,7 +1237,7 @@ onBeforeUnmount(() => {
      intent on the whole canvas. */
   touch-action: manipulation;
   -webkit-user-select: none;
-          user-select: none;
+  user-select: none;
 }
 .scan-canvas-img {
   max-height: 60vh;
@@ -1255,9 +1266,15 @@ onBeforeUnmount(() => {
   animation: scan-progress-pulse 900ms ease-out;
 }
 @keyframes scan-progress-pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(29, 158, 117, 0.55); }
-  60%  { box-shadow: 0 0 0 8px rgba(29, 158, 117, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(29, 158, 117, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(29, 158, 117, 0.55);
+  }
+  60% {
+    box-shadow: 0 0 0 8px rgba(29, 158, 117, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(29, 158, 117, 0);
+  }
 }
 
 /* Result-list drop-in: fade + slide up 12px after the canvas finishes
@@ -1306,29 +1323,30 @@ onBeforeUnmount(() => {
    reads dramatically rather than subtly. */
 .scan-clip {
   -webkit-mask-image: var(--scan-mask, none);
-          mask-image: var(--scan-mask, none);
+  mask-image: var(--scan-mask, none);
   -webkit-mask-repeat: no-repeat;
-          mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
   -webkit-mask-size: 100% 100%;
-          mask-size: 100% 100%;
+  mask-size: 100% 100%;
 }
 .scan-overlay.has-mask .scan-clip {
   animation: scan-lockon 600ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 .scan-overlay.has-mask .scan-line {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(220, 255, 255, 1) 50%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg, transparent 0%, rgba(220, 255, 255, 1) 50%, transparent 100%);
   box-shadow:
     0 0 28px rgba(0, 229, 255, 1),
     0 0 56px rgba(0, 229, 255, 0.9);
 }
 @keyframes scan-lockon {
-  0%   { filter: brightness(1.8) saturate(1.6); transform: scale(1.02); }
-  100% { filter: brightness(1) saturate(1); transform: scale(1); }
+  0% {
+    filter: brightness(1.8) saturate(1.6);
+    transform: scale(1.02);
+  }
+  100% {
+    filter: brightness(1) saturate(1);
+    transform: scale(1);
+  }
 }
 
 /* Overlay fade-out on completion. Without this, the corner reticles +
@@ -1399,12 +1417,7 @@ onBeforeUnmount(() => {
   right: 0;
   top: 0;
   height: 2.5px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(220, 250, 255, 1) 50%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg, transparent 0%, rgba(220, 250, 255, 1) 50%, transparent 100%);
   box-shadow:
     0 0 22px rgba(0, 229, 255, 1),
     0 0 44px rgba(0, 229, 255, 0.8);
@@ -1432,23 +1445,31 @@ onBeforeUnmount(() => {
   , small enough that the L still reads as a corner mark, big
    enough to read as a deliberate soft arc. */
 .scan-corner--tl {
-  top: 12px; left: 12px;
-  border-top-width: 2px; border-left-width: 2px;
+  top: 12px;
+  left: 12px;
+  border-top-width: 2px;
+  border-left-width: 2px;
   border-top-left-radius: 12px;
 }
 .scan-corner--tr {
-  top: 12px; right: 12px;
-  border-top-width: 2px; border-right-width: 2px;
+  top: 12px;
+  right: 12px;
+  border-top-width: 2px;
+  border-right-width: 2px;
   border-top-right-radius: 12px;
 }
 .scan-corner--bl {
-  bottom: 12px; left: 12px;
-  border-bottom-width: 2px; border-left-width: 2px;
+  bottom: 12px;
+  left: 12px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
   border-bottom-left-radius: 12px;
 }
 .scan-corner--br {
-  bottom: 12px; right: 12px;
-  border-bottom-width: 2px; border-right-width: 2px;
+  bottom: 12px;
+  right: 12px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
   border-bottom-right-radius: 12px;
 }
 
@@ -1457,22 +1478,44 @@ onBeforeUnmount(() => {
      (cqh) so the line stops at the actual bottom edge regardless
      of how tall the image is. translate keeps the line + its
      box-shadow on a GPU layer (no per-frame repaint). */
-  0%   { transform: translate3d(0, 0, 0); }
-  50%  { transform: translate3d(0, calc(100cqh - 2.5px), 0); }
-  100% { transform: translate3d(0, 0, 0); }
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, calc(100cqh - 2.5px), 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
 }
 @keyframes scan-glow-sweep {
-  0%   { background-position: 0% 0%; }
-  50%  { background-position: 0% 100%; }
-  100% { background-position: 0% 0%; }
+  0% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 0% 100%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
 }
 @keyframes scan-grid-fade {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 0.55; }
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.55;
+  }
 }
 @keyframes scan-corner-pulse {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 /* ── Soft scan variant ────────────────────────────────────────────────
@@ -1490,21 +1533,17 @@ onBeforeUnmount(() => {
   /* Subtle warm bloom over the whole photo. Strengthens once the
      mask is in by the clipped layers; before that, this stays as
      ambient seasoning so the run reads as "something's happening". */
-  background: linear-gradient(
-    180deg,
-    rgba(129, 140, 248, 0.06),
-    rgba(129, 140, 248, 0)
-  );
+  background: linear-gradient(180deg, rgba(129, 140, 248, 0.06), rgba(129, 140, 248, 0));
   mix-blend-mode: screen;
 }
 
 .scan-soft-clip {
   -webkit-mask-image: var(--scan-mask, none);
-          mask-image: var(--scan-mask, none);
+  mask-image: var(--scan-mask, none);
   -webkit-mask-repeat: no-repeat;
-          mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
   -webkit-mask-size: 100% 100%;
-          mask-size: 100% 100%;
+  mask-size: 100% 100%;
 }
 
 /* Ambient warm-wash that breathes in and out over ~3.5s. Radial
@@ -1551,7 +1590,8 @@ onBeforeUnmount(() => {
 }
 
 @keyframes scan-soft-breathe {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.55;
     transform: scale(0.94);
   }
@@ -1562,7 +1602,8 @@ onBeforeUnmount(() => {
 }
 
 @keyframes scan-soft-core-pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.4;
     transform: scale(0.9);
   }

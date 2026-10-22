@@ -133,11 +133,7 @@ async function cancelDirect(r: SewRequest): Promise<void> {
     />
 
     <section v-else class="bg-white">
-      <article
-        v-for="r in directRequests"
-        :key="r.id"
-        class="px-5 py-4 border-b border-cui-line"
-      >
+      <article v-for="r in directRequests" :key="r.id" class="px-5 py-4 border-b border-cui-line">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <div class="text-sm font-bold text-cui-ink truncate">{{ designSummary(r) }}</div>
@@ -157,10 +153,7 @@ async function cancelDirect(r: SewRequest): Promise<void> {
         </div>
 
         <div class="flex items-center gap-3 mt-2.5">
-          <RouterLink
-            :to="`/tailors/${r.providerId}`"
-            class="text-xs font-bold text-cui-accent"
-          >
+          <RouterLink :to="`/tailors/${r.providerId}`" class="text-xs font-bold text-cui-accent">
             View tailor
           </RouterLink>
           <button

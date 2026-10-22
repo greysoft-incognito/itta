@@ -29,9 +29,7 @@ watch(
   },
 );
 
-const canSubmit = computed(
-  () => reason.value.trim().length >= 20 && !submitting.value,
-);
+const canSubmit = computed(() => reason.value.trim().length >= 20 && !submitting.value);
 
 function close() {
   if (submitting.value) return;
@@ -54,9 +52,9 @@ function submit() {
   >
     <div class="grid gap-4">
       <p class="text-sm text-cui-body leading-relaxed">
-        Tell Itta why you're contesting the seller's claim. Be specific -
-        what's the disagreement, and what evidence do you have? Itta reviews
-        the photos, your message, and the seller's record before deciding.
+        Tell Itta why you're contesting the seller's claim. Be specific - what's the disagreement,
+        and what evidence do you have? Itta reviews the photos, your message, and the seller's
+        record before deciding.
       </p>
 
       <label class="block">

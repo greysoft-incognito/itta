@@ -34,9 +34,7 @@ const props = withDefaults(defineProps<Props>(), {
 const idx = ref(0);
 // Index against the real slide list (clone counted as the first slide).
 // Used for the indicator dots so the clone never lights a dot of its own.
-const realIdx = computed(() =>
-  props.slides.length > 0 ? idx.value % props.slides.length : 0,
-);
+const realIdx = computed(() => (props.slides.length > 0 ? idx.value % props.slides.length : 0));
 // Rendered list = real slides + a clone of slide 0 (only when looping
 // matters, i.e. more than one slide).
 const displaySlides = computed(() => {
@@ -170,7 +168,9 @@ const tagToneClass: Record<HeroSlide['tagTone'], string> = {
             <div
               class="font-display text-xl font-bold leading-tight mb-1 whitespace-pre-line"
               style="text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3)"
-            >{{ slide.title }}</div>
+            >
+              {{ slide.title }}
+            </div>
             <div class="text-xs text-white/80 font-medium">{{ slide.sub }}</div>
           </div>
         </template>

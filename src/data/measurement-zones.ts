@@ -157,8 +157,7 @@ export const ZONES: ZoneMeta[] = [
     label: 'Upper arm (bicep)',
     short: 'Upper arm',
     sub: 'Around the bicep',
-    guide:
-      'Around the widest part of the upper arm with the arm relaxed at the side. Don’t flex.',
+    guide: 'Around the widest part of the upper arm with the arm relaxed at the side. Don’t flex.',
     minCm: 18,
     maxCm: 60,
   },
@@ -168,8 +167,7 @@ export const ZONES: ZoneMeta[] = [
     label: 'Forearm',
     short: 'Forearm',
     sub: 'Around widest part',
-    guide:
-      'Around the widest part of the forearm (just below the elbow), arm relaxed.',
+    guide: 'Around the widest part of the forearm (just below the elbow), arm relaxed.',
     minCm: 18,
     maxCm: 45,
   },
@@ -179,8 +177,7 @@ export const ZONES: ZoneMeta[] = [
     label: 'Wrist',
     short: 'Wrist',
     sub: 'Just past the wrist bone',
-    guide:
-      'Around the wrist, snug against the wrist bone. Where a watch or cuff would sit.',
+    guide: 'Around the wrist, snug against the wrist bone. Where a watch or cuff would sit.',
     minCm: 12,
     maxCm: 28,
   },
@@ -201,8 +198,7 @@ export const ZONES: ZoneMeta[] = [
     label: 'Hand circumference',
     short: 'Hand circ.',
     sub: 'Around the knuckles',
-    guide:
-      'Around the knuckles with the hand flat (no thumb). Used for glove + cuff sizing.',
+    guide: 'Around the knuckles with the hand flat (no thumb). Used for glove + cuff sizing.',
     minCm: 15,
     maxCm: 30,
   },
@@ -214,8 +210,7 @@ export const ZONES: ZoneMeta[] = [
     label: 'Outseam',
     short: 'Outseam',
     sub: 'Waist to ankle (outside)',
-    guide:
-      'Stand straight. From the natural waist down the outside of the leg to the ankle bone.',
+    guide: 'Stand straight. From the natural waist down the outside of the leg to the ankle bone.',
     minCm: 70,
     maxCm: 130,
   },
@@ -225,8 +220,7 @@ export const ZONES: ZoneMeta[] = [
     label: 'Inseam',
     short: 'Inseam',
     sub: 'Crotch to ankle (inside)',
-    guide:
-      'From the inner crotch straight down the inside of the leg to the ankle bone.',
+    guide: 'From the inner crotch straight down the inside of the leg to the ankle bone.',
     minCm: 50,
     maxCm: 110,
   },
@@ -247,8 +241,7 @@ export const ZONES: ZoneMeta[] = [
     label: 'Thigh',
     short: 'Thigh',
     sub: 'Fullest part of thigh',
-    guide:
-      'Around the fullest part of the thigh (just below the crotch), standing relaxed.',
+    guide: 'Around the fullest part of the thigh (just below the crotch), standing relaxed.',
     minCm: 35,
     maxCm: 90,
   },
@@ -258,8 +251,7 @@ export const ZONES: ZoneMeta[] = [
     label: 'Knee',
     short: 'Knee',
     sub: 'Around the kneecap',
-    guide:
-      'Around the kneecap with the leg straight and relaxed.',
+    guide: 'Around the kneecap with the leg straight and relaxed.',
     minCm: 28,
     maxCm: 60,
   },
@@ -269,8 +261,7 @@ export const ZONES: ZoneMeta[] = [
     label: 'Lower-leg length',
     short: 'Lower leg',
     sub: 'Knee to ankle',
-    guide:
-      'From the centre of the kneecap straight down to the ankle bone, leg straight.',
+    guide: 'From the centre of the kneecap straight down to the ankle bone, leg straight.',
     minCm: 30,
     maxCm: 60,
   },
@@ -280,8 +271,7 @@ export const ZONES: ZoneMeta[] = [
     label: 'Calf',
     short: 'Calf',
     sub: 'Around widest part',
-    guide:
-      'Around the widest part of the calf muscle, leg relaxed and weight on both feet.',
+    guide: 'Around the widest part of the calf muscle, leg relaxed and weight on both feet.',
     minCm: 25,
     maxCm: 60,
   },
@@ -291,8 +281,7 @@ export const ZONES: ZoneMeta[] = [
     label: 'Ankle',
     short: 'Ankle',
     sub: 'Above the ankle bone',
-    guide:
-      'Around the narrowest part of the ankle, just above the ankle bone.',
+    guide: 'Around the narrowest part of the ankle, just above the ankle bone.',
     minCm: 18,
     maxCm: 40,
   },

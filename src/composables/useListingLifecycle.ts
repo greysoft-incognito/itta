@@ -80,7 +80,12 @@ export function useListingLifecycle() {
         ui.toast(COPY[action].localOnly(noun), 'warning');
         return true;
       }
-      toastUserError(ui, err, `Could not ${action} that ${noun.toLowerCase()}.`, `listing:${action}`);
+      toastUserError(
+        ui,
+        err,
+        `Could not ${action} that ${noun.toLowerCase()}.`,
+        `listing:${action}`,
+      );
       return false;
     } finally {
       busy.value = false;

@@ -37,8 +37,8 @@ defineEmits<{
         <DesignCardSkeleton v-for="i in 4" :key="`${keyPrefix}-sk-${i}`" />
       </template>
       <DesignCard
-        v-else
         v-for="d in designs"
+        v-else
         :key="`${keyPrefix}-${d.id}`"
         :design="d"
         :show-heart="false"

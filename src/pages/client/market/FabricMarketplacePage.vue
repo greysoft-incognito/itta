@@ -264,10 +264,7 @@ function openProduct(id: string) {
                   class="w-full h-full object-cover"
                 />
               </div>
-              <div
-                class="text-xs text-cui-ink leading-4 truncate mt-1"
-                :title="p.name"
-              >
+              <div class="text-xs text-cui-ink leading-4 truncate mt-1" :title="p.name">
                 {{ p.name }}
               </div>
               <div class="text-xs font-bold text-cui-ink tabular-nums mt-px">
@@ -300,12 +297,7 @@ function openProduct(id: string) {
             >
               <!-- Placeholder garment-tag icon. Swap for designed PNGs
                    per sub-cat by replacing this <svg> with an <img>. -->
-              <svg
-                viewBox="0 0 24 24"
-                class="w-12 h-12"
-                fill="currentColor"
-                aria-hidden="true"
-              >
+              <svg viewBox="0 0 24 24" class="w-12 h-12" fill="currentColor" aria-hidden="true">
                 <path
                   d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Zm-13.5-7.66a1.5 1.5 0 1 0 1.5 1.5 1.5 1.5 0 0 0-1.5-1.5Z"
                   opacity="0.85"
@@ -430,5 +422,4 @@ function openProduct(id: string) {
   will-change: transform;
   -webkit-overflow-scrolling: touch;
 }
-
 </style>

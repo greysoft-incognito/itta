@@ -49,12 +49,7 @@ const emit = defineEmits<{
     style="padding-top: max(0.875rem, env(safe-area-inset-top))"
   >
     <div v-if="user" class="flex items-center gap-2.5 min-w-0 flex-1">
-      <AppAvatar
-        :src="user.avatarUrl"
-        :name="user.name"
-        size="sm"
-        tone="gold"
-      />
+      <AppAvatar :src="user.avatarUrl" :name="user.name" size="sm" tone="gold" />
       <div class="min-w-0 flex-1 flex items-center gap-1.5">
         <span class="text-[15px] font-bold text-cui-ink truncate">
           {{ user.name }}

@@ -30,7 +30,12 @@ async function startMeasuring() {
     // Without this the button just stopped spinning and nothing happened:
     // the rejection escaped to the global handler, which is console-only.
     // A user-initiated action must always say what became of it.
-    toastUserError(ui, err, "Couldn't open your measurements. Please try again.", 'onboarding:start');
+    toastUserError(
+      ui,
+      err,
+      "Couldn't open your measurements. Please try again.",
+      'onboarding:start',
+    );
   } finally {
     creating.value = false;
   }
@@ -67,7 +72,9 @@ async function skipForNow() {
 
       <div class="grid gap-3 mt-8">
         <article class="itta-card p-4 flex items-start gap-3">
-          <div class="w-10 h-10 rounded-[14px] bg-cui-accent/10 grid place-items-center flex-shrink-0">
+          <div
+            class="w-10 h-10 rounded-[14px] bg-cui-accent/10 grid place-items-center flex-shrink-0"
+          >
             <svg
               viewBox="0 0 24 24"
               class="w-5 h-5 stroke-cui-accent fill-none"
@@ -84,8 +91,8 @@ async function skipForNow() {
           <div>
             <div class="text-sm font-bold text-cui-ink">Measure once. Sew anywhere.</div>
             <p class="text-[12px] text-cui-mute mt-0.5 leading-relaxed">
-              Save your body, bust, waist, hip, sleeve, inseam, and it auto-attaches to every
-              tailor you book.
+              Save your body, bust, waist, hip, sleeve, inseam, and it auto-attaches to every tailor
+              you book.
             </p>
           </div>
         </article>
@@ -114,7 +121,9 @@ async function skipForNow() {
 
     <!-- Step 2: explain measurement system -->
     <section v-else-if="step === 2" class="px-5 pt-10 pb-6 flex-1">
-      <div class="text-xs font-medium text-cui-accent tracking-wide mb-1.5">YOUR BODY, DIGITISED</div>
+      <div class="text-xs font-medium text-cui-accent tracking-wide mb-1.5">
+        YOUR BODY, DIGITISED
+      </div>
       <h1 class="font-display text-3xl text-cui-ink leading-tight">Tap to measure</h1>
       <p class="text-sm text-cui-body mt-3 leading-relaxed">
         On the next screen you'll see a mannequin. Tap any zone, shoulder, bust, waist, hip, sleeve,

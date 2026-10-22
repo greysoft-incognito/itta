@@ -29,11 +29,7 @@ withDefaults(defineProps<Props>(), {
     <div class="px-5 pb-3 grid grid-cols-5 gap-2">
       <RouterLink to="/rewards" class="home-nav-tile" aria-label="Rewards">
         <span class="relative w-14 h-14 grid place-items-center">
-          <img
-            src="/icons/reward_icon_transparent.png"
-            alt=""
-            class="w-14 h-14 object-contain"
-          />
+          <img src="/icons/reward_icon_transparent.png" alt="" class="w-14 h-14 object-contain" />
           <NavCountBadge :count="rewardsCount" />
         </span>
         <span class="home-nav-label">Rewards</span>
@@ -42,11 +38,7 @@ withDefaults(defineProps<Props>(), {
         <!-- Route goes to /rentals (browse / discovery), NOT /client/rentals
              (the user's active rentals); Orders carries the in-flight ones. -->
         <span class="relative w-14 h-14 grid place-items-center">
-          <img
-            src="/icons/rentals_icon_transparent.png"
-            alt=""
-            class="w-14 h-14 object-contain"
-          />
+          <img src="/icons/rentals_icon_transparent.png" alt="" class="w-14 h-14 object-contain" />
         </span>
         <span class="home-nav-label">Rentals</span>
       </RouterLink>
@@ -63,20 +55,12 @@ withDefaults(defineProps<Props>(), {
       </RouterLink>
       <RouterLink to="/client/wishlist" class="home-nav-tile" aria-label="Wishlist">
         <span class="relative w-14 h-14 grid place-items-center">
-          <img
-            src="/icons/wishlist_icon_transparent.png"
-            alt=""
-            class="w-14 h-14 object-contain"
-          />
+          <img src="/icons/wishlist_icon_transparent.png" alt="" class="w-14 h-14 object-contain" />
           <NavCountBadge :count="wishlistCount" />
         </span>
         <span class="home-nav-label">Wishlist</span>
       </RouterLink>
-      <RouterLink
-        to="/client/profile/measurements"
-        class="home-nav-tile"
-        aria-label="Measurements"
-      >
+      <RouterLink to="/client/profile/measurements" class="home-nav-tile" aria-label="Measurements">
         <span class="relative w-14 h-14 grid place-items-center">
           <img
             src="/icons/sizes_icon_transparent_256.png"

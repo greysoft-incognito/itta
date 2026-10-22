@@ -31,5 +31,7 @@ onError(finish);
 </script>
 
 <template>
-  <main class="min-h-screen bg-white grid place-items-center text-cui-mute text-sm">Signing out…</main>
+  <main class="min-h-screen bg-white grid place-items-center text-cui-mute text-sm">
+    Signing out…
+  </main>
 </template>

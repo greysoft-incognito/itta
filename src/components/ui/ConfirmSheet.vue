@@ -55,11 +55,7 @@ function onConfirm() {
 </script>
 
 <template>
-  <AppBottomSheet
-    :model-value="modelValue"
-    :title="title"
-    @update:model-value="onCancel"
-  >
+  <AppBottomSheet :model-value="modelValue" :title="title" @update:model-value="onCancel">
     <p v-if="body" class="text-sm text-cui-body leading-relaxed">{{ body }}</p>
 
     <!-- Optional extra input. Some confirmations need to CAPTURE something

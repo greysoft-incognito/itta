@@ -61,8 +61,8 @@ function useFreeze() {
             Don't break your streak
           </h2>
           <p class="text-sm text-cui-body mt-3 leading-relaxed">
-            You're on a <b class="text-cui-warn">{{ currentStreak }}-day</b> roll. Open the app today
-            to keep your multiplier going.
+            You're on a <b class="text-cui-warn">{{ currentStreak }}-day</b> roll. Open the app
+            today to keep your multiplier going.
           </p>
 
           <!-- Streak strip -->

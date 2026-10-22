@@ -74,7 +74,9 @@ const xpPct = computed(() => game.tierProgressInfo?.xpPct ?? 100);
     <div class="p-4 flex items-center gap-3">
       <TierBadge :tier="game.tierDef" size="sm" />
       <div class="flex-1 min-w-0">
-        <div :class="['text-sm font-bold truncate', tone === 'dark' ? 'text-white' : 'text-cui-ink']">
+        <div
+          :class="['text-sm font-bold truncate', tone === 'dark' ? 'text-white' : 'text-cui-ink']"
+        >
           {{ moment.title }}
         </div>
         <div
@@ -93,7 +95,10 @@ const xpPct = computed(() => game.tierProgressInfo?.xpPct ?? 100);
       ]"
     >
       <div
-        :class="['h-full transition-[width] duration-500 ease-out', tone === 'dark' ? 'bg-white' : 'bg-cui-accent']"
+        :class="[
+          'h-full transition-[width] duration-500 ease-out',
+          tone === 'dark' ? 'bg-white' : 'bg-cui-accent',
+        ]"
         :style="{ width: `${xpPct}%` }"
       />
     </div>

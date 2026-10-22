@@ -169,10 +169,10 @@ function open(id: string): void {
     />
   </section>
 
-    <AdminSuspendSheet
-      :model-value="pendingSuspend !== null"
-      :subject-name="pendingSuspend?.name"
-      @update:model-value="pendingSuspend = null"
-      @confirm="doSuspend"
-    />
+  <AdminSuspendSheet
+    :model-value="pendingSuspend !== null"
+    :subject-name="pendingSuspend?.name"
+    @update:model-value="pendingSuspend = null"
+    @confirm="doSuspend"
+  />
 </template>

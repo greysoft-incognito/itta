@@ -33,9 +33,7 @@ const navBg = props.variant === 'transparent' ? 'bg-transparent' : 'bg-cui-panel
       @click="$emit('update:modelValue', t.key)"
     >
       <span>{{ t.label }}</span>
-      <span v-if="t.badge != null" class="text-xs font-medium text-cui-mute"
-        >({{ t.badge }})</span
-      >
+      <span v-if="t.badge != null" class="text-xs font-medium text-cui-mute">({{ t.badge }})</span>
       <span v-if="t.dot" class="w-1.5 h-1.5 rounded-full bg-cui-accent ml-0.5" />
       <!-- Active indicator: 2px accent bar that covers the nav's bottom border -->
       <span

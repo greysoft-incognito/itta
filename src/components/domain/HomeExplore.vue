@@ -86,7 +86,7 @@ const columns = computed(() => splitByParity(items.value));
 
 const kindLabel = computed(() => {
   if (!props.kind) return 'feed';
-  if (props.kind === 'ready-made') return "ready-mades";
+  if (props.kind === 'ready-made') return 'ready-mades';
   if (props.kind === 'fabric') return 'fabrics';
   if (props.kind === 'accessory') return 'accessories';
   return 'feed';
@@ -100,10 +100,7 @@ const kindLabel = computed(() => {
        shows in the gutter ABOVE/BELOW this section, never between the
        heading and its cards or between two cards inside it. -->
   <section class="page-section">
-    <h2
-      v-if="title"
-      class="px-5 py-3 text-sm font-medium text-cui-mute text-center tracking-wide"
-    >
+    <h2 v-if="title" class="px-5 py-3 text-sm font-medium text-cui-mute text-center tracking-wide">
       {{ title }}
     </h2>
 
@@ -152,10 +149,7 @@ const kindLabel = computed(() => {
     >
       Nothing here yet in {{ kindLabel }}.
     </div>
-    <div
-      v-else-if="!hasMore && items.length"
-      class="text-center text-xs text-cui-mute py-6"
-    >
+    <div v-else-if="!hasMore && items.length" class="text-center text-xs text-cui-mute py-6">
       You've reached the end
     </div>
   </section>

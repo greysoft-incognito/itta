@@ -65,12 +65,7 @@ const quoteBody = computed(() => {
         class="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90"
         @click.stop
       >
-        <AppAvatar
-          :src="post.clientAvatarUrl"
-          :name="post.clientName"
-          size="sm"
-          tone="warm"
-        />
+        <AppAvatar :src="post.clientAvatarUrl" :name="post.clientName" size="sm" tone="warm" />
         <div class="min-w-0">
           <div class="text-xs font-bold text-cui-ink truncate">{{ post.clientName }}</div>
           <div class="text-xs text-cui-mute flex items-center gap-1.5">
@@ -137,10 +132,12 @@ const quoteBody = computed(() => {
       class="float-left mr-3 !rounded-lg"
     />
     <div class="text-sm font-bold text-cui-ink">
-      {{ post.clientName }}<span class="text-xs text-cui-mute font-normal ml-1.5">
+      {{ post.clientName
+      }}<span class="text-xs text-cui-mute font-normal ml-1.5">
         · {{ formatTimeAgo(post.createdAt) }} · {{ post.bidCount }} bid{{
           post.bidCount === 1 ? '' : 's'
-        }}</span>
+        }}</span
+      >
     </div>
     <p class="text-sm text-cui-ink leading-relaxed mt-1.5">{{ quoteBody }}</p>
 
@@ -188,12 +185,7 @@ const quoteBody = computed(() => {
         class="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90"
         @click.stop
       >
-        <AppAvatar
-          :src="post.clientAvatarUrl"
-          :name="post.clientName"
-          size="sm"
-          tone="warm"
-        />
+        <AppAvatar :src="post.clientAvatarUrl" :name="post.clientName" size="sm" tone="warm" />
         <div class="min-w-0">
           <div class="text-xs font-bold text-cui-ink truncate">{{ post.clientName }}</div>
           <div class="text-xs text-cui-mute">{{ formatTimeAgo(post.createdAt) }}</div>
