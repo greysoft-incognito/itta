@@ -68,6 +68,11 @@ export interface UpdateProfilePayload {
   tailorType?: 'tailor' | 'designer' | 'seller' | 'stylist' | 'fabric-vendor';
   bio?: string;
   startingPrice?: number;
+  // seller-only (bio is shared with tailors)
+  businessName?: string;
+  /** Storefront handle (/sellers/@handle); lowercase, unique. */
+  username?: string;
+  categories?: string[];
   // client-only
   gender?: 'female' | 'male' | 'other';
   /** Feed bias for Client: 'female' / 'male' / 'all'. Server may persist + filter. */

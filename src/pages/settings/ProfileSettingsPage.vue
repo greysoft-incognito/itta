@@ -16,7 +16,7 @@ import { avatarApi } from '@/services/api/avatar';
 import { currentSession } from '@/services/session';
 import { formatNaira } from '@/utils/format';
 import { contentPrefFromToggle } from '@/utils/content-pref';
-import type { Tailor, Client, Gender, ContentGenderPref } from '@/types/domain';
+import type { Tailor, Client, Seller, Gender, ContentGenderPref } from '@/types/domain';
 import { toastUserError } from '@/utils/user-error';
 
 const auth = useAuthStore();
@@ -36,6 +36,7 @@ const { send: saveProfile } = useRequest(
 
 const isTailor = computed(() => auth.role === 'tailor');
 const isClient = computed(() => auth.role === 'client');
+const isSeller = computed(() => auth.role === 'seller');
 const dirty = ref(false);
 const saving = ref(false);
 
@@ -58,6 +59,16 @@ const showAllGenders = computed({
   },
 });
 const showAllToggleDisabled = computed(() => !gender.value || gender.value === 'other');
+
+// Seller-only (bio below is shared with tailors)
+const businessName = ref('');
+const handle = ref('');
+const categoriesInput = ref('');
+const handleError = computed(() =>
+  handle.value && !/^[a-z0-9][a-z0-9_.-]{2,29}$/.test(handle.value)
+    ? '3–30 lowercase letters, numbers, dots, dashes or underscores'
+    : '',
+);
 
 // Tailor-only
 const bio = ref('');
@@ -90,6 +101,13 @@ onMounted(() => {
     specialismsInput.value = f.specialisms.join(', ');
     tailorType.value = f.tailorType ?? '';
   }
+  if (isSeller.value) {
+    const s = auth.user as Seller;
+    businessName.value = s.businessName ?? '';
+    handle.value = s.username ?? '';
+    bio.value = s.bio ?? '';
+    categoriesInput.value = (s.categories ?? []).join(', ');
+  }
 });
 
 function markDirty() {
@@ -98,6 +116,10 @@ function markDirty() {
 
 async function save() {
   if (!auth.user || saving.value) return;
+  if (isSeller.value && handleError.value) {
+    ui.toast('Fix your store handle first', 'error');
+    return;
+  }
   saving.value = true;
   try {
     // The avatar is already uploaded on selection (PhotoUploader → /me/avatar);
@@ -117,6 +139,16 @@ async function save() {
       const n = Number(startingPrice.value);
       if (n > 0) payload.startingPrice = n;
       payload.specialisms = specialismsInput.value
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    if (isSeller.value) {
+      payload.businessName = businessName.value.trim() || undefined;
+      payload.username = handle.value.trim() || undefined;
+      payload.bio = bio.value;
+      payload.categories = categoriesInput.value
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
@@ -311,6 +343,46 @@ const startingPriceHint = computed(() => {
         label="Starting price (NGN)"
         placeholder="10000"
         :hint="startingPriceHint"
+        @update:model-value="markDirty"
+      />
+    </template>
+
+    <!-- Seller-only fields -->
+    <template v-if="isSeller">
+      <AppInput
+        v-model="businessName"
+        label="Business name"
+        placeholder="Your store's name"
+        @update:model-value="markDirty"
+      />
+
+      <AppInput
+        v-model="handle"
+        label="Store handle"
+        placeholder="yourstore"
+        :hint="handle ? `Your store lives at /sellers/@${handle}` : undefined"
+        :error="handleError"
+        @update:model-value="
+          handle = $event.toLowerCase();
+          markDirty();
+        "
+      />
+
+      <label class="block">
+        <span class="block text-xs font-bold text-cui-body mb-1.5">Bio</span>
+        <textarea
+          v-model="bio"
+          rows="3"
+          placeholder="Tell shoppers what you sell"
+          class="w-full bg-white border-[1.5px] border-cui-line rounded-btn px-4 py-3 text-sm text-cui-ink placeholder:text-cui-mute focus:border-cui-accent focus:outline-none focus:ring-[3px] focus:ring-cui-accent/20"
+          @input="markDirty"
+        />
+      </label>
+
+      <AppInput
+        v-model="categoriesInput"
+        label="Categories (comma-separated)"
+        placeholder="Fabrics, Accessories, Ready-to-wear"
         @update:model-value="markDirty"
       />
     </template>

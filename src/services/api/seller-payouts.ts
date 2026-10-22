@@ -7,6 +7,11 @@
 
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
+import type {
+  PayoutAccount,
+  PayoutAccountResult,
+  SetPayoutAccountInput,
+} from '@/services/api/tailor-payouts';
 
 export interface SellerBalance {
   /** Cash on hand for the Seller to withdraw, in major NGN units. */
@@ -16,6 +21,8 @@ export interface SellerBalance {
   /** Sum of all completed-order earnings to date. */
   lifetime: number;
   currency: string;
+  /** The saved bank account (masked), or null until the seller adds one. */
+  payoutAccount: PayoutAccount | null;
 }
 
 export interface SellerWithdrawal {
@@ -39,10 +46,17 @@ export const sellerPayoutsApi = {
   listWithdrawals: (params: PageParams = {}) =>
     alova.Get<Paginated<SellerWithdrawal>>('/me/seller/payouts', { params }),
 
-  // POST /me/seller/payouts, request a withdrawal. Bank account is read
-  // from the BVN linkage server-side; client supplies amount only.
+  // POST /me/seller/payouts, request a withdrawal to the saved payout account.
   request: (payload: { amount: number }) =>
     alova.Post<SellerWithdrawal, ApiResponse<SellerWithdrawal>>('/me/seller/payouts', payload, {
       transform: (res) => res.data,
     }),
+
+  // POST /me/seller/payout-account, save bank details (creates the Paystack recipient).
+  setAccount: (payload: SetPayoutAccountInput) =>
+    alova.Post<PayoutAccountResult, ApiResponse<PayoutAccountResult>>(
+      '/me/seller/payout-account',
+      payload,
+      { transform: (res) => res.data },
+    ),
 };

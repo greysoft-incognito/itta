@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Seller payouts. Balance hero + withdraw CTA gated by KYC Tier 2 (BVN +
-// address required for bank payouts). Pending / paid history.
+// Seller payouts. Balance hero, the saved payout account, and a withdraw CTA
+// gated by KYC Tier 2 and a saved account. Pending / paid history.
 defineOptions({ name: 'SellerPayoutsPage' });
 import { computed, ref } from 'vue';
 import { useRequest } from '@/services/alova';
@@ -10,8 +10,11 @@ import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
+import { banksApi } from '@/services/api/banks';
+import type { Bank } from '@/services/api/banks';
 import { sellerPayoutsApi } from '@/services/api/seller-payouts';
 import type { SellerWithdrawal } from '@/services/api/seller-payouts';
+import type { SetPayoutAccountInput } from '@/services/api/tailor-payouts';
 import { isTierMet } from '@/services/api/kyc';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
@@ -43,16 +46,70 @@ const { send: doRequest, loading: submitting } = useRequest(
   { immediate: false },
 );
 
-const maskedBvn = computed(() => {
-  const b = auth.kyc?.bvn;
-  if (!b) return null;
-  return `•••• •••• ${b.slice(-3)}`;
-});
-const bankName = computed(() => 'Bank linked via BVN');
+// ─── Payout account ───
+const { data: banksData } = useRequest(() => banksApi.list(), { immediate: true });
+const banks = computed<Bank[]>(() => banksData.value ?? []);
+function bankNameForCode(code: string | null | undefined): string | null {
+  if (!code) return null;
+  return banks.value.find((b) => b.code === code)?.name ?? null;
+}
+
+const account = computed(() => balance.value?.payoutAccount ?? null);
+const hasAccount = computed(() => Boolean(account.value?.recipientSet));
+const accountBankName = computed(() => bankNameForCode(account.value?.bankCode) ?? 'Bank account');
+
+const showAccountSheet = ref(false);
+const accBankCode = ref('');
+const accNumber = ref('');
+const accName = ref('');
+
+const { send: doSetAccount, loading: savingAccount } = useRequest(
+  (payload: SetPayoutAccountInput) => sellerPayoutsApi.setAccount(payload),
+  { immediate: false },
+);
+
+function openAccountSheet() {
+  accBankCode.value = account.value?.bankCode ?? '';
+  accNumber.value = '';
+  accName.value = account.value?.accountName ?? '';
+  showAccountSheet.value = true;
+}
+
+async function confirmAccount() {
+  if (!accBankCode.value) {
+    ui.toast('Select your bank', 'error');
+    return;
+  }
+  if (!/^\d{10}$/.test(accNumber.value.trim())) {
+    ui.toast('Account number must be 10 digits', 'error');
+    return;
+  }
+  if (!accName.value.trim()) {
+    ui.toast('Enter the account name', 'error');
+    return;
+  }
+  try {
+    await doSetAccount({
+      bankCode: accBankCode.value,
+      accountNumber: accNumber.value.trim(),
+      accountName: accName.value.trim(),
+    });
+    showAccountSheet.value = false;
+    ui.toast('Payout account saved', 'success');
+    await refreshBalance();
+  } catch (err) {
+    toastUserError(ui, err, 'Could not save account');
+  }
+}
 
 function openWithdraw() {
   if (!isTierMet(auth.kyc, 2)) {
     kycGate.value = true;
+    return;
+  }
+  if (!hasAccount.value) {
+    ui.toast('Add your payout account first', 'info');
+    openAccountSheet();
     return;
   }
   amountInput.value = balance.value ? String(Math.floor(balance.value.available)) : '';
@@ -103,9 +160,31 @@ function statusTone(s: SellerWithdrawal['status']): string {
       Withdraw to bank
     </AppButton>
     <p class="text-[11px] text-ink-3 mt-2 leading-relaxed">
-      Delivered-order totals clear to your available balance. Real disbursement runs through your
-      verified bank account; payouts require KYC Tier 2.
+      Delivered-order totals clear to your available balance and are paid to your payout account.
+      Payouts require KYC Tier 2.
     </p>
+  </section>
+
+  <!-- Payout account -->
+  <section class="mt-4 bg-white px-5 py-4">
+    <h2 class="text-[10px] font-bold text-ink-3 tracking-wider mb-2">PAYOUT ACCOUNT</h2>
+    <div class="flex items-center gap-3">
+      <div v-if="account" class="min-w-0 flex-1">
+        <div class="text-sm font-bold text-ink-1 truncate">{{ account.accountName }}</div>
+        <div class="text-[11px] text-ink-3 mt-0.5 tabular-nums">
+          {{ accountBankName }} · {{ account.accountNumberMasked }}
+        </div>
+      </div>
+      <div v-else class="min-w-0 flex-1">
+        <div class="text-sm font-bold text-ink-1">No payout account</div>
+        <div class="text-[11px] text-ink-3 mt-0.5">
+          Add a bank account to receive your earnings.
+        </div>
+      </div>
+      <AppButton variant="ghost" :block="false" @click="openAccountSheet">
+        {{ account ? 'Change' : 'Add' }}
+      </AppButton>
+    </div>
   </section>
 
   <!-- Withdrawals -->
@@ -156,7 +235,7 @@ function statusTone(s: SellerWithdrawal['status']): string {
   <AppBottomSheet
     v-model="showWithdraw"
     title="Withdraw to bank"
-    sub="Funds reach your verified account in 1-3 business days."
+    sub="Funds reach your payout account in 1-3 business days."
   >
     <div class="grid gap-3">
       <AppInput
@@ -169,12 +248,59 @@ function statusTone(s: SellerWithdrawal['status']): string {
       <div
         class="bg-warm/40 border border-line/50 rounded-card px-3 py-2.5 text-[12px] text-ink-2 leading-relaxed"
       >
-        <div class="font-bold text-ink-1">{{ bankName }}</div>
-        <div v-if="maskedBvn" class="tabular-nums">{{ maskedBvn }}</div>
+        <div class="font-bold text-ink-1">{{ account?.accountName }}</div>
+        <div class="tabular-nums">{{ accountBankName }} · {{ account?.accountNumberMasked }}</div>
       </div>
     </div>
     <AppButton variant="primary" class="mt-4" :loading="submitting" @click="submitWithdraw">
       Request withdrawal
+    </AppButton>
+  </AppBottomSheet>
+
+  <!-- Payout account sheet -->
+  <AppBottomSheet
+    v-model="showAccountSheet"
+    title="Payout account"
+    sub="Where we send your earnings. Must match your bank records."
+  >
+    <div class="grid gap-3">
+      <label class="block">
+        <span class="block text-xs font-medium text-cui-body mb-1.5">Bank</span>
+        <select
+          v-model="accBankCode"
+          class="w-full h-12 px-4 bg-white border border-cui-line rounded-btn text-base text-cui-ink font-medium focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
+        >
+          <option value="" disabled>
+            {{ banks.length ? 'Select your bank' : 'Loading banks…' }}
+          </option>
+          <option v-for="b in banks" :key="b.code" :value="b.code">{{ b.name }}</option>
+        </select>
+      </label>
+      <AppInput
+        v-model="accNumber"
+        type="text"
+        inputmode="numeric"
+        label="Account number"
+        placeholder="10-digit NUBAN"
+      />
+      <AppInput
+        v-model="accName"
+        type="text"
+        label="Account name"
+        placeholder="As it appears on your bank account"
+      />
+      <p class="text-[11px] text-ink-3 leading-relaxed">
+        Double-check these details, payouts to a wrong account can’t be reversed.
+      </p>
+    </div>
+    <AppButton
+      variant="primary"
+      class="mt-4"
+      :loading="savingAccount"
+      :disabled="!accBankCode || !accNumber.trim() || !accName.trim()"
+      @click="confirmAccount"
+    >
+      Save account
     </AppButton>
   </AppBottomSheet>
 
