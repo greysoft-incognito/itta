@@ -4,6 +4,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { useRequest, usePagination } from '@/services/alova';
 import { invalidateCache } from 'alova';
 import { adminApi } from '@/services/api/admin';
+import { subscriptionsApi, type Plan } from '@/services/api/subscriptions';
+import { useAdminStore } from '@/stores/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import AdminSuspendSheet from '@/components/admin/AdminSuspendSheet.vue';
@@ -138,6 +140,54 @@ const { run: revokeManaged } = useAdminAction(
   'Assignment revoked',
   reloadManaged,
 );
+
+// ── Plans ──
+// Admins with entitlements.manage give a user any active paid plan (including
+// ones sold with billing off), optionally until a date, and revoke it.
+const admin = useAdminStore();
+const canManagePlans = admin.can('entitlements.manage');
+
+const { data: plans } = useRequest(() => subscriptionsApi.plans(), {
+  immediate: canManagePlans,
+  initialData: [] as Plan[],
+});
+const grantablePlans = computed(() =>
+  plans.value
+    .filter((plan) => !plan.isDefault && plan.status === 'active')
+    .sort((a, b) => a.audience.localeCompare(b.audience) || a.rank - b.rank),
+);
+
+const planForm = reactive({ plan: '', expiresOn: '' });
+
+const { run: grantPlan, loading: grantingPlan } = useAdminAction(
+  () =>
+    adminApi.grantPlan(
+      id,
+      planForm.plan,
+      // End of the chosen day, so "until the 31st" includes the 31st.
+      planForm.expiresOn ? new Date(`${planForm.expiresOn}T23:59:59`).toISOString() : null,
+    ),
+  'Plan assigned',
+  async () => {
+    planForm.plan = '';
+    planForm.expiresOn = '';
+    await reload();
+  },
+);
+
+const pendingRevokePlan = ref<{ plan: string; planName: string } | null>(null);
+
+const { run: revokePlan } = useAdminAction(
+  (plan: string) => adminApi.revokePlan(id, plan),
+  'Plan revoked',
+  reload,
+);
+
+function doRevokePlan(): void {
+  const pending = pendingRevokePlan.value;
+  pendingRevokePlan.value = null;
+  if (pending) revokePlan(pending.plan);
+}
 
 async function copyCode(code: string): Promise<void> {
   try {
@@ -378,26 +428,72 @@ function date(iso: string): string {
         </div>
       </div>
 
-      <!-- Entitlements -->
+      <!-- Plans (entitlements) -->
       <div class="bg-white border border-line rounded-card p-4 mt-4">
-        <div class="text-[11px] font-bold text-ink-3 uppercase tracking-wider mb-3">
-          Entitlements
-        </div>
+        <div class="text-[11px] font-bold text-ink-3 uppercase tracking-wider mb-3">Plans</div>
         <div v-if="!user.entitlements.length" class="text-sm text-ink-3">
-          No active entitlements.
+          On the free plan for every role.
         </div>
         <ul v-else class="grid gap-2">
           <li
-            v-for="(e, i) in user.entitlements"
-            :key="i"
-            class="flex items-center justify-between text-sm border-b border-line last:border-0 pb-2 last:pb-0"
+            v-for="e in user.entitlements"
+            :key="e.id"
+            class="flex items-center gap-3 text-sm border-b border-line last:border-0 pb-2 last:pb-0"
           >
-            <span class="font-semibold capitalize">{{ e.audience }}</span>
-            <span class="text-ink-3"
-              >{{ e.status }}<span v-if="e.expiresAt"> · expires {{ fmt(e.expiresAt) }}</span></span
+            <div class="min-w-0 flex-1">
+              <span class="font-semibold">{{ e.planName }}</span>
+              <span class="text-ink-3 capitalize"> · {{ e.audience }}</span>
+              <div class="text-[11px] text-ink-3">
+                {{ e.active ? 'Active' : e.status === 'revoked' ? 'Revoked' : 'Ended' }}
+                <span v-if="e.source"> · via {{ e.source }}</span>
+                <span v-if="e.activatedAt"> · since {{ fmt(e.activatedAt) }}</span>
+                <span v-if="e.expiresAt"> · until {{ fmt(e.expiresAt) }}</span>
+              </div>
+            </div>
+            <button
+              v-if="canManagePlans && e.active"
+              class="text-xs font-bold text-coral px-2"
+              @click="pendingRevokePlan = { plan: e.plan, planName: e.planName }"
             >
+              Revoke
+            </button>
           </li>
         </ul>
+
+        <form
+          v-if="canManagePlans"
+          class="flex flex-wrap items-end gap-3 mt-4 pt-4 border-t border-line"
+          @submit.prevent="grantPlan()"
+        >
+          <label class="grid gap-1 text-xs font-semibold text-ink-2">
+            Assign a plan
+            <select
+              v-model="planForm.plan"
+              class="h-9 min-w-56 border border-line rounded-btn px-2 text-sm bg-white"
+              required
+            >
+              <option value="" disabled>Choose a plan…</option>
+              <option v-for="p in grantablePlans" :key="p.id" :value="p.entitlementPlan">
+                {{ p.name }} ({{ p.audience }}){{ p.billingEnabled ? '' : ' · free during launch' }}
+              </option>
+            </select>
+          </label>
+          <label class="grid gap-1 text-xs font-semibold text-ink-2">
+            Until (optional)
+            <input
+              v-model="planForm.expiresOn"
+              type="date"
+              class="h-9 border border-line rounded-btn px-2 text-sm"
+            />
+          </label>
+          <button
+            type="submit"
+            class="h-9 px-4 rounded-btn bg-navy-1 text-white text-sm font-bold disabled:opacity-50"
+            :disabled="!planForm.plan || grantingPlan"
+          >
+            Assign
+          </button>
+        </form>
       </div>
 
       <!-- Associated content -->
@@ -495,6 +591,17 @@ function date(iso: string): string {
     variant="danger"
     @confirm="doRevokeCurator"
     @cancel="showRevokeCuratorConfirm = false"
+  />
+
+  <ConfirmSheet
+    :model-value="pendingRevokePlan !== null"
+    :title="`Revoke ${pendingRevokePlan?.planName ?? 'this plan'}?`"
+    body="The user drops back to their free plan straight away, with its limits and commission. Paid subscriptions aren't refunded here."
+    confirm-label="Revoke plan"
+    variant="danger"
+    @update:model-value="pendingRevokePlan = null"
+    @confirm="doRevokePlan"
+    @cancel="pendingRevokePlan = null"
   />
 
   <ConfirmSheet

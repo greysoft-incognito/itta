@@ -311,8 +311,17 @@ export interface AdminUserDetail extends AdminUser {
   profileId: string | null;
   accounts: AdminAccount[];
   entitlements: Array<{
+    id: string;
+    /** Plan code (`Plan.entitlementPlan`). */
+    plan: string;
+    planName: string;
     audience: string;
     status: string;
+    /** Active now: status active, not revoked, not expired. */
+    active: boolean;
+    /** How it was given: admin, billing or promotion. */
+    source: string | null;
+    activatedAt: string | null;
     expiresAt: string | null;
   }>;
   supportTickets: Array<{
@@ -666,6 +675,21 @@ export const adminApi = {
     return alova.Post<AdminUser, ApiResponse<AdminUser>>('/admin/users', payload, {
       transform: unwrap,
     });
+  },
+
+  // ── Plans (entitlements) ──
+  // Grant any active paid plan (by its code); `expiresAt` null = no end date.
+  grantPlan(userId: string, plan: string, expiresAt: string | null) {
+    return alova.Post<unknown, ApiResponse<unknown>>(`/admin/users/${userId}/entitlements`, {
+      plan,
+      expiresAt,
+    });
+  },
+
+  revokePlan(userId: string, plan: string) {
+    return alova.Delete<unknown, ApiResponse<unknown>>(
+      `/admin/users/${userId}/entitlements/${plan}`,
+    );
   },
 
   // ── Curator provisioning + profile-management grants (Phase 15D) ──
