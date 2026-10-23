@@ -12,8 +12,8 @@ importers:
         specifier: ^2.0.18
         version: 2.0.18(alova@3.5.1)(axios@1.18.0)
       '@arkyc/widget':
-        specifier: ^2.4.0
-        version: 2.4.0(vue@3.5.35(typescript@5.9.3))
+        specifier: ^2.5.2
+        version: 2.5.2(vue@3.5.35(typescript@5.9.3))
       '@capacitor/android':
         specifier: ^8.5.1
         version: 8.5.1(@capacitor/core@8.5.1)
@@ -147,11 +147,11 @@ packages:
       vue:
         optional: true
 
-  '@arkyc/types@2.4.0':
-    resolution: {integrity: sha512-qQtorcFCTGvU0F8eLXEU74P1k18xtPo0/OXPCT+NVvxOwWl5/pwmH1wZ11Y0WA1UkukNrtgrS47kSnTZO4wFbw==}
+  '@arkyc/types@2.5.2':
+    resolution: {integrity: sha512-3QnibF+maWXaAtpdEDSMA0udGEXebrSJxCjkknzlj39i+0oHBUWeAMgGQkMu7fYstlUkt53Mall4ONNx7wqIRQ==}
 
-  '@arkyc/widget@2.4.0':
-    resolution: {integrity: sha512-l+s35BAI83wqutUUWLLtz6sdObedk2m33kui9i6YHoK67p97RX6gAmJ+s+MMGGx8Y6JAH/rkfuAlmkbgfCdoMw==}
+  '@arkyc/widget@2.5.2':
+    resolution: {integrity: sha512-YcFX5c/VlOUldVMG8Y3M/5s2miTfHcF1iXo8+nzzhATT8TzLrD9C3nksO9+/b1n8dem7WkGSC1XwTnWLYPjduA==}
     peerDependencies:
       firebase: ^11.0.0
       pusher-js: ^8.0.0
@@ -2482,12 +2482,12 @@ snapshots:
     optionalDependencies:
       vue: 3.5.35(typescript@5.9.3)
 
-  '@arkyc/types@2.4.0': {}
+  '@arkyc/types@2.5.2': {}
 
-  '@arkyc/widget@2.4.0(vue@3.5.35(typescript@5.9.3))':
+  '@arkyc/widget@2.5.2(vue@3.5.35(typescript@5.9.3))':
     dependencies:
       '@arkstack/realtime': 0.19.4(vue@3.5.35(typescript@5.9.3))
-      '@arkyc/types': 2.4.0
+      '@arkyc/types': 2.5.2
       qrcode-generator: 1.5.2
     transitivePeerDependencies:
       - react
