@@ -12,8 +12,8 @@ importers:
         specifier: ^2.0.18
         version: 2.0.18(alova@3.5.1)(axios@1.18.0)
       '@arkyc/widget':
-        specifier: ^2.5.2
-        version: 2.5.2(vue@3.5.35(typescript@5.9.3))
+        specifier: ^2.5.3
+        version: 2.5.3(vue@3.5.35(typescript@5.9.3))
       '@capacitor/android':
         specifier: ^8.5.1
         version: 8.5.1(@capacitor/core@8.5.1)
@@ -130,8 +130,8 @@ packages:
   '@alova/shared@1.3.2':
     resolution: {integrity: sha512-1XvDLWgYpVZ99MmLl1f3Fw4T6S6pPYk5afz5cwRVjuq8JXEGsDn9IygDKfvRyWqkqCBx7Jif07LIct1O+MVEow==}
 
-  '@arkstack/realtime@0.19.4':
-    resolution: {integrity: sha512-Eqax5nddiqH0XWqjS29Jja0fs1WpfoaOWL1lbPRXseAGXZo1XzEkj3f0cZ5l0+QPSS26KXP25nAxgsG421k7Ng==}
+  '@arkstack/realtime@0.20.2':
+    resolution: {integrity: sha512-eCOaMHKh+rgahE5vlCzGfKK1QYT/ko3CEvThNcOZjAC2Wv5ul4tr0dWttd4F2dbJFLcSO/AqILOKzWFc3DwG+w==}
     peerDependencies:
       firebase: ^11.0.0
       pusher-js: ^8.4.0
@@ -147,11 +147,11 @@ packages:
       vue:
         optional: true
 
-  '@arkyc/types@2.5.2':
-    resolution: {integrity: sha512-3QnibF+maWXaAtpdEDSMA0udGEXebrSJxCjkknzlj39i+0oHBUWeAMgGQkMu7fYstlUkt53Mall4ONNx7wqIRQ==}
+  '@arkyc/types@2.5.3':
+    resolution: {integrity: sha512-XMey9xYEVR4q6cDv0AWHrKbFxCBIlivRkGErDcjmrFf7RHFIi3dLj/ns1ljEG4OWQcBAgPT6sU467ddl3iXYMA==}
 
-  '@arkyc/widget@2.5.2':
-    resolution: {integrity: sha512-YcFX5c/VlOUldVMG8Y3M/5s2miTfHcF1iXo8+nzzhATT8TzLrD9C3nksO9+/b1n8dem7WkGSC1XwTnWLYPjduA==}
+  '@arkyc/widget@2.5.3':
+    resolution: {integrity: sha512-4j0cp/z54I+KkvuFvghEQCBWe/JyOKbdqoLLZSDLcqeqGMnuagxZDnxWbxk6P23VTAehq39+yMgvUgpqUmQlWQ==}
     peerDependencies:
       firebase: ^11.0.0
       pusher-js: ^8.0.0
@@ -2478,16 +2478,16 @@ snapshots:
 
   '@alova/shared@1.3.2': {}
 
-  '@arkstack/realtime@0.19.4(vue@3.5.35(typescript@5.9.3))':
+  '@arkstack/realtime@0.20.2(vue@3.5.35(typescript@5.9.3))':
     optionalDependencies:
       vue: 3.5.35(typescript@5.9.3)
 
-  '@arkyc/types@2.5.2': {}
+  '@arkyc/types@2.5.3': {}
 
-  '@arkyc/widget@2.5.2(vue@3.5.35(typescript@5.9.3))':
+  '@arkyc/widget@2.5.3(vue@3.5.35(typescript@5.9.3))':
     dependencies:
-      '@arkstack/realtime': 0.19.4(vue@3.5.35(typescript@5.9.3))
-      '@arkyc/types': 2.5.2
+      '@arkstack/realtime': 0.20.2(vue@3.5.35(typescript@5.9.3))
+      '@arkyc/types': 2.5.3
       qrcode-generator: 1.5.2
     transitivePeerDependencies:
       - react
