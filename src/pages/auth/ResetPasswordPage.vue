@@ -14,29 +14,35 @@ const router = useRouter();
 const ui = useUiStore();
 
 /**
- * The email link carries `token` = base64url("<code>-<random>"); the API takes
- * the 6-digit code itself.
+ * The email link carries `token` = base64url("<code>-<email>"); the API takes
+ * the 6-digit code together with that email.
  */
-function codeFromLinkToken(token: unknown): string {
-  if (typeof token !== 'string' || !token) return '';
+function fromLinkToken(token: unknown): { code: string; email: string } {
+  const none = { code: '', email: '' };
+  if (typeof token !== 'string' || !token) return none;
   try {
     const padded = token.replace(/-/g, '+').replace(/_/g, '/');
     const decoded = atob(padded + '='.repeat((4 - (padded.length % 4)) % 4));
-    const code = decoded.split('-')[0] ?? '';
-    return /^\d{6}$/.test(code) ? code : '';
+    const separator = decoded.indexOf('-');
+    const code = decoded.slice(0, separator);
+    return /^\d{6}$/.test(code) ? { code, email: decoded.slice(separator + 1) } : none;
   } catch {
-    return '';
+    return none;
   }
 }
 
-const email = typeof route.query.email === 'string' ? route.query.email : '';
-const code = ref(codeFromLinkToken(route.query.token));
+const link = fromLinkToken(route.query.token);
+const knownEmail = typeof route.query.email === 'string' ? route.query.email : link.email;
+const email = ref(knownEmail);
+const code = ref(link.code);
 
 const {
   send: doCheck,
   loading: checking,
   error,
-} = useRequest((value: string) => authApi.checkResetCode(value), { immediate: false });
+} = useRequest((value: string, address: string) => authApi.checkResetCode(value, address), {
+  immediate: false,
+});
 const { send: doResend, loading: resending } = useRequest(
   (address: string) => authApi.requestPasswordReset(address),
   { immediate: false },
@@ -48,11 +54,15 @@ async function verify() {
     ui.toast('Enter the 6-digit code from your email', 'error');
     return;
   }
+  if (!email.value.trim()) {
+    ui.toast('Enter the email the code was sent to', 'error');
+    return;
+  }
   try {
-    await doCheck(code.value.trim());
+    await doCheck(code.value.trim(), email.value.trim());
     await router.push({
       path: '/auth/new-password',
-      query: email ? { email } : {},
+      query: { email: email.value.trim() },
       state: { resetCode: code.value.trim() },
     });
   } catch {
@@ -61,9 +71,9 @@ async function verify() {
 }
 
 async function resend() {
-  if (!email || resending.value) return;
+  if (!email.value || resending.value) return;
   try {
-    await doResend(email);
+    await doResend(email.value);
     ui.toast('We sent you a new code', 'success');
   } catch (err) {
     ui.toast(err instanceof Error ? err.message : 'Could not send a new code', 'error');
@@ -87,6 +97,10 @@ onMounted(() => {
     "
   >
     <form class="grid gap-4 px-5 py-6" @submit.prevent="verify">
+      <div v-if="!knownEmail">
+        <AppInput v-model="email" type="email" label="Email" autocomplete="email" required />
+        <FormError field="email" :error="error" />
+      </div>
       <div>
         <AppInput
           v-model="code"
@@ -99,7 +113,7 @@ onMounted(() => {
         />
         <FormError field="token" :error="error" />
       </div>
-      <FormError :error="error" :except="['token']" />
+      <FormError :error="error" :except="['token', 'email']" />
       <AppButton type="submit" variant="primary" :loading="checking">Continue</AppButton>
       <button
         v-if="email"

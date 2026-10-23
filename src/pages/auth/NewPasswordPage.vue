@@ -29,9 +29,10 @@ const {
   send: doReset,
   loading,
   error,
-} = useRequest((code: string, next: string) => authApi.resetPassword(code, next), {
-  immediate: false,
-});
+} = useRequest(
+  (code: string, next: string, address: string) => authApi.resetPassword(code, next, address),
+  { immediate: false },
+);
 
 function backToCode(message?: string) {
   if (message) ui.toast(message, 'error');
@@ -50,7 +51,7 @@ async function submit() {
     return;
   }
   try {
-    await doReset(resetCode, password.value);
+    await doReset(resetCode, password.value, email);
     ui.toast('Password updated. Log in with your new password.', 'success');
     await router.replace({ path: '/auth/login', query: email ? { email } : {} });
   } catch (err) {
@@ -62,7 +63,7 @@ async function submit() {
 }
 
 onMounted(() => {
-  if (!resetCode) backToCode();
+  if (!resetCode || !email) backToCode();
 });
 </script>
 

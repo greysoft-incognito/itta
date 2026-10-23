@@ -83,13 +83,17 @@ export const authApi = {
   requestPasswordReset: (email: string) =>
     alova.Post<AuthEnvelope>('/auth/forgot', { email }, { meta: { handle401: 'local' } }),
 
-  checkResetCode: (code: string) =>
-    alova.Get<AuthEnvelope>(`/auth/forgot/${code}`, { meta: { handle401: 'local' } }),
+  // A code is only accepted together with the email it was sent to.
+  checkResetCode: (code: string, email: string) =>
+    alova.Get<AuthEnvelope>(`/auth/forgot/${code}`, {
+      params: { email },
+      meta: { handle401: 'local' },
+    }),
 
-  resetPassword: (code: string, password: string) =>
+  resetPassword: (code: string, password: string, email: string) =>
     alova.Put<AuthEnvelope>(
       `/auth/forgot/${code}`,
-      { password, password_confirmation: password },
+      { email, password, password_confirmation: password },
       { meta: { handle401: 'local' } },
     ),
 
