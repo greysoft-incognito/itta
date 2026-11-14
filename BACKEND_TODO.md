@@ -631,9 +631,9 @@ Rejected alternatives, recorded so they don't come back:
   self-declared parcel leg (supersedes the write-only field noted earlier).
 - §8.r (materials/dispatch timeline events) is **absorbed by this**: the
   `fabric-to-tailor` shipment IS the materials event source.
-- §8.s (client confirm-received) still matters for the self-declared parcel
-  leg, but a rider-carried `garment-to-client` delivery is evidenced by
-  proof-of-delivery instead.
+- Client confirm-received (`PATCH /orders/:job/received`) still matters for
+  the self-declared parcel leg, but a rider-carried `garment-to-client`
+  delivery is evidenced by proof-of-delivery instead.
 
 #### Please also provision
 
@@ -726,25 +726,6 @@ The frontend already renders all of these steps; each event that ships
 simply replaces a derived state with a real timestamp/note/photo. Nothing
 breaks if they arrive incrementally.
 
-### 8.s Client confirm-received on sew orders (new — 2026-07-09)
-
-The Delivery phase ends with the CLIENT confirming the garment arrived
-(delivered → client confirms → review), but only the tailor-side
-`PATCH /orders/:id/milestones` exists — the old frontend faked the
-confirmation with a local-only state flip that a reload reverted. The
-frontend now calls:
-
-```
-PATCH /orders/:id/confirm-received → Order   (client-auth only;
-  valid only while currentStage === 'delivered'; sets
-  status = 'completed', currentStage = 'review-rating')
-```
-
-Until it ships, the page degrades: on 404/405 it routes the user to the
-review form (the review POST is the real closing action today) with an
-honest "Leave a review to close this order" message instead of claiming
-the confirmation was recorded.
-
 ### 8.p Payment methods / card vault (new — 2026-07-09)
 
 The frontend has a Payment methods page (/settings/payment-methods, also
@@ -792,24 +773,6 @@ see which values are unverified estimates.
    (the FE "Remove this measurement" action relies on this). If the
    controller currently merges instead of replacing, that needs to flip
    (or accept explicit `null` values as deletes — FE can adapt, say which).
-
-### 8.q Dispute lookup by dispute id (new — 2026-07-09)
-
-Rental damage-claim disputes only expose a `disputeId` on the rental
-(`POST /me/rentals/:id/dispute` returns the updated Rental) — there is no
-sew order behind them, so the existing `GET /orders/:id/dispute` lookup
-can't serve their thread. The frontend now has a generic `/disputes/:id`
-route (rental detail links there after opening a dispute and from the
-disputed-state banner) which loads via:
-
-```
-GET /disputes/:id → Dispute   (same shape as GET /orders/:id/dispute)
-```
-
-Auth: only the two parties + admins may read. Until this ships the page
-degrades to a "Dispute not found" empty state with back navigation —
-nothing crashes, but rental dispute threads stay unreadable, so this is
-the highest-priority gap in the rental flow.
 
 ### 3. Missing endpoints (currently mocked on frontend)
 
