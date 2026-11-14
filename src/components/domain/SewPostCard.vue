@@ -13,7 +13,10 @@ interface Props {
 }
 const props = withDefaults(defineProps<Props>(), { variant: 'full' });
 
-const isOpen = computed(() => props.post.budget.kind === 'open');
+// `budget` can be missing on a card whose post is mid-swap (a cached list
+// re-rendering while the route changes). One throw here blanks the whole
+// incoming page, so a missing budget reads as an open bid instead.
+const isOpen = computed(() => !props.post.budget || props.post.budget.kind === 'open');
 // Demo-visual count rides on the post's own tags (`__demo:N`), so every
 // device sees the same placeholders. `displayTags` is the tag list with
 // that marker stripped, used wherever tags surface in the card.
@@ -22,8 +25,8 @@ const budgetText = computed(() =>
   isOpen.value
     ? 'OPEN BID'
     : formatBudgetRange(
-        props.post.budget.amount,
-        props.post.budget.amount && props.post.budget.amount + 20000,
+        props.post.budget?.amount,
+        props.post.budget?.amount && props.post.budget.amount + 20000,
       ),
 );
 // Visuals = server-resolved tiles ∪ demo placeholders derived from the
