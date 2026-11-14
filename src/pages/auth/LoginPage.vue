@@ -8,9 +8,9 @@ import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import FormError from '@/components/ui/FormError.vue';
 import { useAuthStore } from '@/stores/auth';
-import { useUiStore } from '@/stores/ui';
 import { authApi, type AuthEnvelope } from '@/services/api/auth';
 import { sessionFromAuth } from '@/services/session';
+import { socialAuth, type SocialProvider } from '@/services/social-auth';
 import type { UserRole } from '@/types/domain';
 import DemoAuth from '@/components/domain/DemoAuth.vue';
 import { env } from '@/utils/system';
@@ -18,15 +18,26 @@ import { env } from '@/utils/system';
 const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
-const ui = useUiStore();
 
-// Social login is frontend-only for now; the buttons fire a toast until the
-// backend OAuth handshake lands. See BACKEND_TODO for the provider endpoints.
-// Apple ships alongside Google + Facebook because App Store policy requires
-// it the moment any other social option is on iOS.
-function socialLogin(provider: 'google' | 'facebook' | 'apple') {
-  const label = provider === 'apple' ? 'Apple' : provider === 'google' ? 'Google' : 'Facebook';
-  ui.toast(`${label} sign-in is coming soon`, 'info');
+const socialProviders = socialAuth.available();
+const socialLoading = ref<SocialProvider | null>(null);
+const socialError = ref<unknown>(null);
+
+async function socialLogin(provider: SocialProvider) {
+  if (socialLoading.value || loading.value) return;
+  socialLoading.value = provider;
+  socialError.value = null;
+
+  try {
+    const credential = await socialAuth.signIn(provider);
+    if (!credential) return;
+
+    await completeSignIn(await authApi.social(provider, credential));
+  } catch (error) {
+    socialError.value = error;
+  } finally {
+    socialLoading.value = null;
+  }
 }
 
 const demoLoading = ref<UserRole | 'admin' | null>(null);
@@ -57,11 +68,9 @@ const shownError = computed(() => localError.value ?? error.value);
 // asked for so onSuccess can switch to the matching linked profile.
 const requestedDemoRole = ref<UserRole | null>(null);
 
-onSuccess(async ({ data }) => {
-  const envelope = data as AuthEnvelope;
+async function completeSignIn(envelope: AuthEnvelope) {
   if (envelope.requiresTwoFactor || !envelope.token) {
-    localError.value = new Error('Two-factor sign-in is coming soon.');
-    return;
+    throw new Error('Two-factor sign-in is coming soon.');
   }
   auth.setSession(await sessionFromAuth(envelope));
   const want = requestedDemoRole.value;
@@ -79,6 +88,14 @@ onSuccess(async ({ data }) => {
   }
   const redirect = (route.query.redirect as string) || auth.dashboardPath();
   await router.replace(redirect);
+}
+
+onSuccess(async ({ data }) => {
+  try {
+    await completeSignIn(data as AuthEnvelope);
+  } catch (error) {
+    localError.value = error;
+  }
 });
 
 async function loginAsDemo(account: {
@@ -181,19 +198,24 @@ async function loginAsDemo(account: {
         </AppButton>
       </form>
 
-      <!-- Social login: stubs only. Brand colours per each provider's guidelines
-         (Google uses neutral white with multicolour mark; Facebook is its
-         signature blue). On click we toast, real OAuth lands later. -->
-      <div class="px-5 pb-6">
+      <!-- Social login. Brand colours per each provider's guidelines (Google uses
+         neutral white with multicolour mark; Facebook is its signature blue).
+         Only providers configured for this build are shown. -->
+      <div v-if="socialProviders.length" class="px-5 pb-6">
         <div class="flex items-center gap-3 mb-4">
           <div class="flex-1 h-px bg-cui-line" />
           <span class="text-[10px] text-cui-mute font-bold tracking-[0.2em]">OR CONTINUE WITH</span>
           <div class="flex-1 h-px bg-cui-line" />
         </div>
-        <div class="grid grid-cols-3 gap-2">
+        <div
+          class="grid gap-2"
+          :style="{ gridTemplateColumns: `repeat(${socialProviders.length}, minmax(0, 1fr))` }"
+        >
           <button
+            v-if="socialProviders.includes('google')"
             type="button"
-            class="flex items-center justify-center gap-2 py-2.5 rounded-btn border border-cui-line bg-white text-sm font-semibold text-cui-ink hover:bg-cui-panel transition-colors"
+            :disabled="!!socialLoading"
+            class="flex items-center justify-center gap-2 py-2.5 rounded-btn border border-cui-line bg-white text-sm font-semibold text-cui-ink hover:bg-cui-panel transition-colors disabled:opacity-60"
             @click="socialLogin('google')"
           >
             <!-- Google "G" mark, multicolour per brand guidelines. -->
@@ -218,8 +240,10 @@ async function loginAsDemo(account: {
             Google
           </button>
           <button
+            v-if="socialProviders.includes('facebook')"
             type="button"
-            class="flex items-center justify-center gap-2 py-2.5 rounded-btn bg-[#1877F2] text-sm font-semibold text-white hover:bg-[#166FE5] transition-colors"
+            :disabled="!!socialLoading"
+            class="flex items-center justify-center gap-2 py-2.5 rounded-btn bg-[#1877F2] text-sm font-semibold text-white hover:bg-[#166FE5] transition-colors disabled:opacity-60"
             @click="socialLogin('facebook')"
           >
             <!-- Facebook "f" mark, single-colour white on brand blue. -->
@@ -231,8 +255,10 @@ async function loginAsDemo(account: {
             Facebook
           </button>
           <button
+            v-if="socialProviders.includes('apple')"
             type="button"
-            class="flex items-center justify-center gap-2 py-2.5 rounded-btn bg-black text-sm font-semibold text-white hover:bg-ink-1 transition-colors"
+            :disabled="!!socialLoading"
+            class="flex items-center justify-center gap-2 py-2.5 rounded-btn bg-black text-sm font-semibold text-white hover:bg-ink-1 transition-colors disabled:opacity-60"
             @click="socialLogin('apple')"
           >
             <!-- Apple mark, white on black per Sign in with Apple guidelines. -->
@@ -244,6 +270,7 @@ async function loginAsDemo(account: {
             Apple
           </button>
         </div>
+        <FormError :error="socialError" class="mt-3" />
       </div>
 
       <!-- Footer -->
