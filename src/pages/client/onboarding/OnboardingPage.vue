@@ -192,13 +192,7 @@ async function skipForNow() {
       <AppButton v-else variant="gold" :loading="creating" @click="startMeasuring">
         Start measuring →
       </AppButton>
-      <button
-        type="button"
-        class="block w-full text-center text-sm font-bold text-cui-mute mt-3 py-2"
-        @click="skipForNow"
-      >
-        Skip for now
-      </button>
+      <AppButton variant="ghost" class="mt-3" @click="skipForNow">Skip for now</AppButton>
     </div>
   </main>
 </template>

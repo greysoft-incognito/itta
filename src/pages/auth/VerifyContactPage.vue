@@ -116,14 +116,28 @@ onMounted(() => {
       </div>
       <FormError :error="error" :except="['code']" />
       <AppButton type="submit" variant="primary" :loading="confirming">Verify</AppButton>
-      <button
-        type="button"
-        class="text-xs font-bold text-cui-accent disabled:opacity-50"
-        :disabled="sending"
-        @click="sendCode"
-      >
-        {{ sending ? 'Sending…' : sentOnce ? 'Send a new code' : 'Send code' }}
-      </button>
+
+      <!-- Codes don't always arrive, so the way out is a real button with
+           the reassurance next to it, not a faint footer link. -->
+      <div class="grid gap-3 mt-2 pt-5 border-t border-cui-line">
+        <p class="text-sm text-cui-body text-center">
+          Didn't get the code?
+          <button
+            type="button"
+            class="font-bold text-cui-accent disabled:opacity-50"
+            :disabled="sending"
+            @click="sendCode"
+          >
+            {{ sending ? 'Sending…' : sentOnce ? 'Send a new code' : 'Send code' }}
+          </button>
+        </p>
+        <AppButton variant="ghost" @click="skip">
+          Verify {{ isPhone ? 'phone' : 'email' }} later
+        </AppButton>
+        <p class="text-xs text-cui-mute text-center">
+          You can keep using Itta and verify anytime in Settings, under Account &amp; security.
+        </p>
+      </div>
     </form>
 
     <div v-else class="px-5 py-6">
@@ -132,9 +146,11 @@ onMounted(() => {
       </AppButton>
     </div>
 
-    <template #footer>
-      <button type="button" class="text-xs font-bold text-cui-mute" @click="skip">
-        {{ verified ? 'Back' : 'Do this later' }}
+    <!-- Only the no-phone-number state still needs a footer exit; the
+         code form carries its own "verify later" button. -->
+    <template v-if="!verified && !target" #footer>
+      <button type="button" class="text-sm font-bold text-cui-accent" @click="skip">
+        Do this later
       </button>
     </template>
   </AuthShell>
