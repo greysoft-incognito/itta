@@ -9,44 +9,19 @@ Pruned as delivered: §4 (fashion-id resolver), §8.c (cart), §8.d + §8.m +
 rental-terms versioning (rentals incl. damage claims), §8.g (demo stub),
 §8.h (gamification), §9–§11 (measurement profiles), §12–§16 + §20 + §24
 (frontend-stance notes, never backend asks), §17–§18 (KYC + gates — now
-Arkyc-driven, see §8.w for what is still owed), §19 + §25 (tailor payouts), §21–§24 (seller pipeline — restored 2026-08-21
+Arkyc-driven; §8.w carry-over also shipped), §19 + §25 (tailor payouts), §21–§24 (seller pipeline — restored 2026-08-21
 on a stale code comment, then re-pruned 2026-08-22 once the routes were
 probed and found to exist), §26–§28 (curator + designers).
 
-Ordering: 🔴 blockers, then ⚠ priority, then the rest newest-first.
+Pruned 2026-11-14 after checking itta-api `main` (c7a969f): §1 (verification
+mail is queued through `SendNotification`, so a mail outage no longer fails
+registration), §8.v (notifications scoped per profile), §8.w (identity tier is
+person-level; the scoping map below keeps its open rows), §8.x (`orderId` on
+`Bid`, `SewRequest` and the tailor inbox), §8.ab (archive/unarchive routes were
+on `main` all along), §8.k (public `/collections` + admin CRUD), §29.y
+(`imageUrl` on marketplace order lines).
 
-## 🔴 Open — Blockers
-
-### 1. Registration mail driver fails on staging
-
-**Symptom:** `POST /auth/register` returns `connect ECONNREFUSED ::1:1025` after the user row is committed. End result: account _is_ created but the API responds with an error, leaving orphan accounts and a confusing UX (next attempt with the same email returns "already taken").
-
-**Why:** Laravel is configured with `MAIL_MAILER=smtp` pointing at `127.0.0.1:1025` (MailHog default), but no mail server is listening on the staging box.
-
-**Fix options (pick one):**
-
-- **Quick:** set `MAIL_MAILER=log` in staging `.env` — verification emails get written to `storage/logs/laravel.log` instead of sent.
-- **Proper:** configure a real SMTP provider (Mailtrap, Postmark, SES, Resend).
-
-**Also, regardless of which you pick:** wrap the verification notification so a mail outage cannot orphan an account or surface as a registration error.
-
-```php
-// app/Http/Controllers/Auth/RegisterController.php  (or wherever register lives)
-$user = User::create([...]);
-
-rescue(
-    fn () => $user->sendEmailVerificationNotification(),
-    report: true, // log it, but the request still succeeds
-);
-
-return response()->json([...]);
-```
-
-Or dispatch the notification to a queue — same effect.
-
-After the fix, restart workers: `php artisan config:clear && php artisan queue:restart`.
-
----
+Ordering: 🔴 blockers (none open), then ⚠ priority, then the rest newest-first.
 
 ## 📍 Route reality check (probed 2026-08-22)
 
@@ -60,10 +35,10 @@ not there.** Controls confirmed the method (`/me/cart` 401, a nonsense path
 | `/me/seller/orders`                               | 401    | **EXISTS**                                |
 | `/me/seller/balance`                              | 401    | **EXISTS**                                |
 | `/me/seller/payouts`                              | 401    | **EXISTS**                                |
-| `/notifications/unread-count`                     | 401    | exists (user-scoped, see §8.v)            |
-| `/designs/:id/archive`                            | 404    | **MISSING** (all path variants tried)     |
-| `/catalogs/:id/archive`                           | 404    | **MISSING**                               |
-| `/me/shipments`, `/me/rider`, `/delivery/pricing` | 404    | missing — §8.z unbuilt, as expected       |
+| `/notifications/unread-count`                     | 401    | exists (profile-scoped since §8.v)        |
+| `/designs/:id/archive`                            | 404    | stale build; route is on `main` (§8.ab)   |
+| `/catalogs/:id/archive`                           | 404    | stale build; route is on `main` (§8.ab)   |
+| `/me/shipments`, `/me/rider`, `/delivery/pricing` | 404    | stale build; built and deployed (§8.z)    |
 | `/orders/:id/measurements`                        | 401    | **EXISTS** as of 2026-09-08 (§8.aa built) |
 
 Consequences:
@@ -73,75 +48,30 @@ Consequences:
    `seller-orders.ts` and `seller-payouts.ts` said "Backend status: endpoints
    not landed" — those comments were STALE and have now been corrected in
    the code. The 2026-07-09 reconciliation note was right.
-2. **Tailor listing archive/unarchive do NOT exist**, contrary to that same
-   reconciliation note. See the new §8.ab.
+2. The archive and delivery 404s came from a deployed build older than
+   `main`. Staging was redeployed from `main` on 2026-11-14, so re-probe
+   before trusting any 404 in this table.
 
 ⚠ A 401 proves the route is REGISTERED, not that it behaves correctly. These
 rows retire "does it exist"; they say nothing about whether the response
 shape matches what the frontend expects.
 
-## ⚠ Open — Priority (scoping correctness)
+## ⚠ Open — Priority (scoping confirmations)
 
-### 8.v Notifications must be PROFILE-scoped (new — 2026-07-10) ⚠ PRIORITY
+### Person-vs-profile scoping map (carried over from §8.w)
 
-The notification stream is per-authenticated-USER today: `/notifications`
-mixes every linked profile's notifications, `/notifications/read-all`
-marks read ACROSS profiles (clearing on the Tailor side cleared the
-Client's too — user-reported), and `/notifications/unread-count` counts
-user-wide. Each linked profile needs its own stream view:
-
-```
-GET  /notifications?role=…          (or respect X-Itta-Profile)
-POST /notifications/read-all?role=… (MUST only touch that profile's rows)
-GET  /notifications/unread-count?role=…
-```
-
-Frontend mitigation shipped meanwhile (all surfaces): lists filter
-client-side on `recipientRole`; "mark all read" loops the visible ids
-via per-id PATCH instead of read-all; bells derive their badge from the
-newest 50 filtered rows instead of the user-wide count. These get
-replaced by the scoped endpoints when they ship. Related: audit EVERY
-/me/\* resource for user-vs-profile scoping (cart, wishlist/follows,
-gamification, measurements are candidates; payment methods, addresses,
-KYC identity are legitimately user-level).
-
-### 8.w KYC + identity are PERSON-level, not profile-level (new — 2026-07-10) ⚠ PRIORITY
-
-Scoping rule from the product owner: IDENTITY belongs to the person and
-carries across linked profiles; only ACTIVITY is per-profile. Today KYC
-and PersonIdentity live on the PROFILE ("the backend owns KYC on the
-profile, not the auth user"), so a verified Client who links a Tailor
-profile lands at tier 0 and is asked to re-verify the same NIN/selfie —
-needless friction and duplicate provider spend.
-
-Requested model:
-
-1. `PersonIdentity` (legal name, DOB, NIN, selfie, phone) moves to the
-   auth USER — one identity per human.
-2. A verified tier carries over automatically when a new profile is
-   linked (same person, same documents). Profile-specific extras stay
-   per-profile (e.g. Tier-2 business address for Tailors) — the tier-2
-   submission for a second role should only ask for the DELTA.
-3. `/me/kyc` keeps returning the active profile's view, but derives
-   status/tier from the person + per-profile extras.
-
-Frontend meanwhile: KYC forms prefill from the person's merged identity
-across owned profiles, and the wizard tells an already-verified person
-so ("You're already verified as a Client") instead of treating them as
-a stranger. Remove that mitigation copy when carry-over ships.
-
-**PERSON-vs-PROFILE scoping map** (the frontend sends `X-Itta-Profile`
+The frontend sends `X-Itta-Profile`
 on EVERY request — Phase 15A — so each controller must consciously use
 or ignore it; please confirm each row):
 
 | Resource                                    | Scope                     | Backend must…                                                                                                                                                                                                             |
 | ------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| KYC tier + PersonIdentity                   | PERSON                    | carry over on profile link (this section)                                                                                                                                                                                 |
+| KYC tier + PersonIdentity                   | PERSON                    | ✓ built: tier 1 is person-level, tier 2 stays per-profile                                                                                                                                                                 |
 | Payment methods (/me/payment-methods)       | PERSON                    | ignore the profile header — one vault per human                                                                                                                                                                           |
 | Addresses (/me/addresses)                   | PERSON                    | ignore the profile header                                                                                                                                                                                                 |
 | Measurements                                | PERSON                    | body data follows the human (tailors read via orders)                                                                                                                                                                     |
 | Account security (email/password/2FA/phone) | PERSON                    | already user-level ✓                                                                                                                                                                                                      |
-| Notifications                               | PROFILE                   | scope stream + read-all + unread-count (§8.v)                                                                                                                                                                             |
+| Notifications                               | PROFILE                   | ✓ built: stream, read-all and unread-count scope by `?role=` or `X-Itta-Profile`                                                                                                                                          |
 | Cart (/me/cart)                             | PROFILE (client activity) | confirm keying (local-only today; client-role UI)                                                                                                                                                                         |
 | Wishlist/hearts + follows                   | PROFILE                   | confirm attribution uses the header — the frontend mirror is now bucketed per profile                                                                                                                                     |
 | Recent-design views                         | PROFILE                   | local-only today; frontend now bucketed per profile                                                                                                                                                                       |
@@ -204,39 +134,6 @@ Also worth deciding: the seller payload returns `following: false`, but the
 follow graph only covers tailors and clients (`/tailors/:id/follow`,
 `/clients/:id/follow`). Either add `/sellers/:id/follow` or drop the field —
 right now it promises a capability that has no endpoint.
-
-### 8.ab Tailor listing archive / unarchive — ⚠ NOT A CODE GAP, A DEPLOY GAP (2026-09-08)
-
-The 2026-07-09 reconciliation lists `archived` +
-`POST /{designs,catalogs}/:id/{archive,unarchive}` as shipped. Probed
-2026-08-22: **404 on every variant** — `/designs/:id/archive`,
-`/me/designs/...`, `/tailor/designs/...`, `/me/tailor/designs/...`, and the
-`unarchive` counterpart. `DELETE /designs/:id` could not be probed safely
-(no destructive calls against production), so its status is unknown.
-
-This matters because the tailor UI used to fake it: archive/delete wrote to
-localStorage and toasted "Design deleted" while the listing stayed live in
-the marketplace and returned on any other device.
-
-Fixed frontend-side 2026-08-22 (`useListingLifecycle`): the real endpoint is
-called first, and when it 404s the listing is hidden locally with a WARNING
-toast saying it is hidden on this device only and still visible to clients.
-Honest, but a curated shop window that only exists on one phone is not the
-feature a tailor wants.
-
-**Needed:** `POST /designs/:id/archive` + `/unarchive`, the same for
-catalogs, an `archived` flag on the resources, and confirmation of whether
-`DELETE` is supported. The frontend is already wired and will pick them up
-with no further change.
-
-**Correction (2026-09-08): these routes exist and are on `main`.** All four are
-registered in `src/routes/marketplace.ts` (`/designs/:design/archive`,
-`/unarchive`, and the `catalogs` pair), added by `28a67d6` on 2026-07-09 —
-which is an ancestor of `origin/main`, so the code is pushed. The 404s probed on
-2026-08-22 mean **the deployed environment is running a build older than
-2026-07-09**, not that the endpoints were never written. Nothing to build here:
-**deploy, then re-probe.** Worth re-probing the rest of this file's 404s for the
-same reason before anyone builds against them.
 
 ### 8.ac `GET /designs/:id` 500s on a malformed id — ✅ FIXED (2026-09-08)
 
@@ -351,24 +248,6 @@ the confidence now reaches the tailor (a `low` estimate is a stronger warning
 than a `high` one to someone about to cut). §8.n storage is therefore complete,
 not awaiting a frontend change.
 
-### 8.x Awarded sew post should name its order (new — 2026-08-21)
-
-Accepting a bid creates an order, but nothing links back to it: `Bid`,
-`SewPost` and `Order` all lack the other's id (`Order.sewRequestId` is the
-sew-request id, not the post id). So the "awarded" post's action sheet can
-only push the user at `/orders` and let them find it — the button now reads
-"Find order" rather than "View order" because that is the honest label.
-
-Ask: return `orderId` on the accepted `Bid` (and/or `orderId` on a `SewPost`
-once awarded). One field turns a list-and-hunt into a direct link.
-
-Also related: `POST /bids/:bid/accept` is typed `{ bid, order: Order | null }`.
-The frontend used to bail out silently when `order` came back null, which made
-the app's primary conversion action look like it did nothing. It now handles
-the null case honestly, but please confirm whether null is ever legitimate —
-if the order is always created synchronously, tighten the contract to
-non-null and we will simplify.
-
 ### 8.y Direct sew requests need the provider on the payload (new — 2026-08-21)
 
 `GET /sew-requests` (the client's outgoing direct commissions) returns
@@ -384,16 +263,17 @@ callers — a client could commission a tailor and the request then vanished
 from their view entirely. That surface now exists, so the payload gap is
 user-visible.
 
-### 8.z Delivery infrastructure — Itta rider network — ✅ BUILT, ⚠ UNPUSHED (2026-09-08)
+### 8.z Delivery infrastructure — Itta rider network — ✅ BUILT AND DEPLOYED (2026-11-14)
 
-**Status 2026-09-08.** The whole P18 rider/delivery domain is built in
-`itta-api` — `src/routes/delivery.ts` carries the rider surface
-(`/me/rider`, availability, offers, active, history, earnings) and the shipment
-commands (`accept`, `decline`, `pickup`, `deliver`, `fail`). It is **8 commits
-ahead of `origin/main` and unpushed**, so nothing is deployed and the frontend's
-delivery surfaces — which ARE on `origin/master` — are running against an API
-that exists on one machine. Pushing `itta-api` is the highest-value next action
-in this file.
+**Status 2026-11-14.** Pushed to `origin/main` and deployed to staging. The
+rider surface, shipment commands, counterparty reads, `/delivery/pricing` +
+`/delivery/quote`, and the admin dispatch board + rider provisioning are all
+registered (`src/routes/delivery.ts`, `src/routes/admin.ts`), and
+`Order.deliveryFee` / `Rental.deliveryFee` exist. The spec below stays as the
+reference the frontend code cites.
+
+**Still owed:** the demo rider account (`rider@itta.demo.ng`, see "Please also
+provision" at the end of this section). No demo seeder creates one yet.
 
 **Product decision (2026-08-21):** Itta operates its OWN riders for local
 journeys. Scope for v1 is every LOCAL leg — the sew job and the rental round
@@ -631,9 +511,9 @@ Rejected alternatives, recorded so they don't come back:
   self-declared parcel leg (supersedes the write-only field noted earlier).
 - §8.r (materials/dispatch timeline events) is **absorbed by this**: the
   `fabric-to-tailor` shipment IS the materials event source.
-- §8.s (client confirm-received) still matters for the self-declared parcel
-  leg, but a rider-carried `garment-to-client` delivery is evidenced by
-  proof-of-delivery instead.
+- Client confirm-received (`PATCH /orders/:job/received`) still matters for
+  the self-declared parcel leg, but a rider-carried `garment-to-client`
+  delivery is evidenced by proof-of-delivery instead.
 
 #### Please also provision
 
@@ -726,25 +606,6 @@ The frontend already renders all of these steps; each event that ships
 simply replaces a derived state with a real timestamp/note/photo. Nothing
 breaks if they arrive incrementally.
 
-### 8.s Client confirm-received on sew orders (new — 2026-07-09)
-
-The Delivery phase ends with the CLIENT confirming the garment arrived
-(delivered → client confirms → review), but only the tailor-side
-`PATCH /orders/:id/milestones` exists — the old frontend faked the
-confirmation with a local-only state flip that a reload reverted. The
-frontend now calls:
-
-```
-PATCH /orders/:id/confirm-received → Order   (client-auth only;
-  valid only while currentStage === 'delivered'; sets
-  status = 'completed', currentStage = 'review-rating')
-```
-
-Until it ships, the page degrades: on 404/405 it routes the user to the
-review form (the review POST is the real closing action today) with an
-honest "Leave a review to close this order" message instead of claiming
-the confirmation was recorded.
-
 ### 8.p Payment methods / card vault (new — 2026-07-09)
 
 The frontend has a Payment methods page (/settings/payment-methods, also
@@ -792,24 +653,6 @@ see which values are unverified estimates.
    (the FE "Remove this measurement" action relies on this). If the
    controller currently merges instead of replacing, that needs to flip
    (or accept explicit `null` values as deletes — FE can adapt, say which).
-
-### 8.q Dispute lookup by dispute id (new — 2026-07-09)
-
-Rental damage-claim disputes only expose a `disputeId` on the rental
-(`POST /me/rentals/:id/dispute` returns the updated Rental) — there is no
-sew order behind them, so the existing `GET /orders/:id/dispute` lookup
-can't serve their thread. The frontend now has a generic `/disputes/:id`
-route (rental detail links there after opening a dispute and from the
-disputed-state banner) which loads via:
-
-```
-GET /disputes/:id → Dispute   (same shape as GET /orders/:id/dispute)
-```
-
-Auth: only the two parties + admins may read. Until this ships the page
-degrades to a "Dispute not found" empty state with back navigation —
-nothing crashes, but rental dispute threads stay unreadable, so this is
-the highest-priority gap in the rental flow.
 
 ### 3. Missing endpoints (currently mocked on frontend)
 
@@ -897,47 +740,6 @@ endpoints. Followers has NO list endpoint — the drawer currently shows
 (paginated). Bonus: pre-hydrate `/me/following` the same way so the
 frontend can drop its N+1 detail fan-out.
 
-### 8.k Curated collections (spotlights, flash sales, editorial edits) (new — 2026-06-25)
-
-**Frontend posture:** Featured surfaces on the home page (hero carousel spotlights, flash-sale banner) used to dump users on `/marketplace`, breaking the curated context. Frontend now routes those taps to `/c/:slug` — a Collection landing page that mirrors the Shopify / ASOS / Amazon "collection" idiom (hero · curated items · related collections · "more to love" tail). While the backend route is missing, the page falls back to a local fixture (`src/data/collections-mock.ts`) covering the 6 spotlight banners + 1 flash sale — same soft-landing pattern as `findEnkayDesign`.
-
-**Endpoint needed:** `GET /collections/:slug` → `Collection` (shape in `src/types/collection.ts`).
-
-```ts
-type CollectionItemKind = 'design' | 'market' | 'fabric' | 'rental';
-interface CollectionItemRef {
-  kind: CollectionItemKind;
-  id: string;
-  // OPTIONAL inline preview — when present, the page renders without a
-  // per-item detail roundtrip. Backend chooses whether to denormalise.
-  preview?: { title: string; price: number; imageUrl?: string; swatch?: string; rating?: number };
-}
-interface Collection {
-  slug: string;
-  title: string;
-  subtitle?: string;
-  heroImageUrl?: string;
-  heroBg?: string; // CSS gradient fallback
-  tagLabel?: string; // "Spotlight" / "Flash Sale" / "Editor's Pick"
-  tagTone?: 'gold' | 'coral' | 'teal';
-  items: CollectionItemRef[];
-  relatedSlugs?: string[]; // sister collections
-  expiresAt?: string; // ISO; when set the page renders a countdown
-}
-```
-
-**Admin surface:** `POST /admin/collections` / `PATCH /admin/collections/:slug` so an editor can curate slugs without a code release. Seed the 6 banner slugs (`spotlight-1` … `spotlight-6`) + `flash-sale-weekend` on deploy so the live URLs match the homepage banner ordering today.
-
-**Hero images.** Today the 6 spotlight banner PNGs live in `public/banners/spotlight (N).png` (frontend asset). When `heroImageUrl` is server-curated these can move to S3 / CDN and the public/ copies can be deleted.
-
-**Optional later:**
-
-- `GET /collections` — admin index of all collections.
-- `expiresAt` enforcement (return 404 once expired, or expose an `endedAt` and let the page show "Ended").
-- Inline `preview` denormalisation on the items so the page doesn't need per-kind detail calls; or skip and let the page hydrate on demand.
-
----
-
 ### 8.b "Picked for you" personalised rail (new — 2026-06-23)
 
 Homepage Explore tab carries a `Picked for you` rail (between the Flash sale banner cluster and the "See what people are asking for" section). It's currently stubbed on the frontend — it just reuses the trending designs list reversed + sliced. Need a proper endpoint.
@@ -976,14 +778,6 @@ Request: stand up `GET /rewards/store` returning `StoreItem[]`. Authoritative da
 The `icon` field must remain a `IconName` enum the frontend renders via the central Icon dispatcher — server returns the name, frontend draws the SVG. No image URLs needed.
 
 Once the endpoint lands, drop the fixture file and have `rewardsApi.storeCatalog()` hit the real route.
-
----
-
-### 29.y MarketplaceOrderLine should carry an image URL
-
-`MarketplaceOrderLine` (returned on `GET /marketplace-orders/:id`) has `name`, `variant`, `unitPrice` etc. but no `imageUrl` field. The purchase detail page now renders a 56×56 thumbnail per line so buyers can visually confirm what they ordered — without a real URL, the frontend falls back to a deterministic placeholder image keyed on the listing id (see `lineImage()` in `src/pages/shared/PurchaseDetailPage.vue`).
-
-**Action:** Denormalise an `imageUrl` (or `images[]`) onto each line at the time the order is created — the source-of-truth listing image at purchase time, not the live one. Storing it on the line avoids N+1 lookups on order detail and survives if the listing is later delisted or has its image replaced.
 
 ---
 
@@ -1070,22 +864,21 @@ on the frontend:
    currently hides "deleted" listings via a persisted local set
    (`src/stores/tailor-listings-local.ts`); swap to the real endpoints when
    they exist.
-3. **Archive** — no archive/unpublish state on catalogs/designs. Same local
-   shim as delete. An `archived` boolean (hidden from client discovery,
+3. **Archive** — ✅ the archive/unarchive routes exist on `main` (§8.ab,
+   pruned); swap the local shim over once re-probed. Originally: no
+   archive/unpublish state on catalogs/designs. Same local shim as delete. An `archived` boolean (hidden from client discovery,
    visible to the owner) would map 1:1 onto the existing UI.
 
 ### 8.af. `POST /me/uploads`: short-lived media URLs, slow large uploads
 
 Found 2026-11-14 while fixing the sew-post photo step (the cropper was
 opening underneath the flow, a frontend bug, now fixed). Uploads themselves
-work (201). Two things worth a look:
+work (201). Two things worth a look; only the second is still open:
 
-1. **The returned `url` is a presigned R2 link with `X-Amz-Expires=1800`.**
-   The frontend shows that URL as the thumbnail and keeps it in form state,
-   so a user who sits on a form for more than 30 minutes sees broken
-   thumbnails. Posts submit media **ids**, so nothing is lost, it only looks
-   broken. Fix: return a stable public/CDN URL for `purpose: attachment`
-   media, or a much longer expiry.
+1. ✅ **Short-lived URLs: fixed in itta-api `b51d6c1`.** The upload used to
+   return a presigned R2 link that expired after 30 minutes, so thumbnails
+   broke on long forms. Remote-disk media now return a permanent
+   `/api/media/:id` link that redirects to a freshly signed URL on each load.
 2. **Large uploads are slow.** A ~4 MB JPEG took 20 to 29 s end to end
    against api.itta.ng (one test, synthetic worst-case image). The frontend
    now caps the cropped export at 2000px a side. If the endpoint converts to
