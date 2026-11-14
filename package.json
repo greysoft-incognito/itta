@@ -6,6 +6,7 @@
   "description": "Itta — fashion. measured. connected.",
   "scripts": {
     "dev": "vite",
+    "dev:https": "vite --mode https",
     "build": "vue-tsc --build && vite build",
     "build:prod": "VITE_APP_ENV=production VITE_API_ENV=production vue-tsc --build && vite build",
     "build:staging": "VITE_APP_ENV=production VITE_API_ENV=staging vue-tsc --build && vite build",
