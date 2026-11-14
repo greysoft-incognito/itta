@@ -9,6 +9,7 @@
     "dev:https": "vite --mode https",
     "build": "vue-tsc --build && vite build",
     "build:prod": "VITE_APP_ENV=production VITE_API_ENV=production vue-tsc --build && vite build",
+    "build:dev": "vue-tsc --build && NODE_ENV=development vite build --mode development",
     "build:staging": "VITE_APP_ENV=production VITE_API_ENV=staging vue-tsc --build && vite build",
     "cap:sync": "pnpm build:prod && cap sync",
     "ios:open": "cap open ios",

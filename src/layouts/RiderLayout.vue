@@ -4,7 +4,8 @@
 // App.vue's desktop EXEMPT_PATHS, so a desktop viewport gets the
 // ComingSoonDesktop screen, which is the right answer for a courier app.
 import { computed } from 'vue';
-import { RouterView, useRoute } from 'vue-router';
+import { useRoute } from 'vue-router';
+import PageHost from '@/components/layout/PageHost.vue';
 import BottomNav, { type NavItem } from '@/components/layout/BottomNav.vue';
 
 const items: NavItem[] = [
@@ -22,11 +23,7 @@ const isRoot = computed(() => items.some((i) => i.to === route.path));
 
 <template>
   <div class="min-h-screen pb-[88px]">
-    <RouterView v-slot="{ Component, route: slotRoute }">
-      <KeepAlive :max="20">
-        <component :is="Component" :key="slotRoute.fullPath" />
-      </KeepAlive>
-    </RouterView>
+    <PageHost />
     <BottomNav v-if="isRoot" :items="items" />
   </div>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { RouterView, useRoute } from 'vue-router';
+import { useRoute } from 'vue-router';
+import PageHost from '@/components/layout/PageHost.vue';
 import BottomNav, { type NavItem } from '@/components/layout/BottomNav.vue';
 import { useAuthStore } from '@/stores/auth';
 
@@ -41,11 +42,7 @@ const isRoot = computed(() => items.value.some((i) => i.to === route.path));
     <!-- Cache every visited URL, see ClientLayout for rationale. Fade
          transition only when the destination is a root tab (e.g.
          /marketplace), detail pages mount instantly. -->
-    <RouterView v-slot="{ Component, route: slotRoute }">
-      <KeepAlive :max="20">
-        <component :is="Component" :key="slotRoute.fullPath" />
-      </KeepAlive>
-    </RouterView>
+    <PageHost />
     <BottomNav v-if="isRoot" :items="items" />
   </div>
 </template>
