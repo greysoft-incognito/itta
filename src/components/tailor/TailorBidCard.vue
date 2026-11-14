@@ -40,13 +40,13 @@ const extraVisuals = computed(() => Math.max(0, (props.post.visuals?.length ?? 0
       <span
         :class="[
           'tui-chip shrink-0 tabular-nums',
-          post.budget.kind === 'open' ? 'tui-chip-accent' : 'tui-chip-neutral',
+          !post.budget || post.budget.kind === 'open' ? 'tui-chip-accent' : 'tui-chip-neutral',
         ]"
       >
         {{
-          post.budget.kind === 'open'
+          !post.budget || post.budget.kind === 'open'
             ? 'Open bid'
-            : formatNaira(post.budget.amount ?? 0, { compact: true })
+            : formatNaira(post.budget?.amount ?? 0, { compact: true })
         }}
       </span>
     </header>

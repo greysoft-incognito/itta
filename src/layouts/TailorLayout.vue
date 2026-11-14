@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
-import { RouterView, useRoute } from 'vue-router';
+import { useRoute } from 'vue-router';
+import PageHost from '@/components/layout/PageHost.vue';
 import TailorBottomNav from '@/components/tailor/TailorBottomNav.vue';
 import { parentPushed, consumeTabNav, isPushableBack } from '@/components/tailor/tailorShell';
 
@@ -62,11 +63,7 @@ const showNav = computed(() => ROOTS.includes(route.path) && !parentPushed.value
 <template>
   <div class="min-h-screen bg-white pb-[calc(80px+env(safe-area-inset-bottom))]">
     <!-- Cache every visited URL, see ClientLayout for rationale. -->
-    <RouterView v-slot="{ Component, route: r }">
-      <KeepAlive :max="20">
-        <component :is="Component" :key="r.fullPath" />
-      </KeepAlive>
-    </RouterView>
+    <PageHost />
     <TailorBottomNav v-if="showNav" />
   </div>
 </template>
