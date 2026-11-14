@@ -9,6 +9,7 @@ import { computed, ref, watch } from 'vue';
 import { uploadsApi, type UploadedImage } from '@/services/api/uploads';
 import ImageCropperSheet from '@/components/ui/ImageCropperSheet.vue';
 import { MEDIA_SPECS, readAsDataUrl, validateFile, type MediaKind } from '@/utils/media-spec';
+import { userErrorMessage } from '@/utils/user-error';
 
 interface Props {
   modelValue: string[];
@@ -112,8 +113,9 @@ async function onCropped(file: File) {
     const media = await upload(file);
     urlToId.set(media.url, media.id);
     emit('update:modelValue', [...props.modelValue, media.url]);
-  } catch {
-    error.value = 'Could not upload that image, please try again.';
+  } catch (err) {
+    console.error('[itta:upload]', err);
+    error.value = userErrorMessage(err, 'Could not upload that image, please try again.');
   } finally {
     uploading.value -= 1;
     cropperSource.value = null;

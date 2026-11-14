@@ -1074,10 +1074,28 @@ on the frontend:
    shim as delete. An `archived` boolean (hidden from client discovery,
    visible to the owner) would map 1:1 onto the existing UI.
 
+### 8.af. `POST /me/uploads`: short-lived media URLs, slow large uploads
+
+Found 2026-11-14 while fixing the sew-post photo step (the cropper was
+opening underneath the flow, a frontend bug, now fixed). Uploads themselves
+work (201). Two things worth a look:
+
+1. **The returned `url` is a presigned R2 link with `X-Amz-Expires=1800`.**
+   The frontend shows that URL as the thumbnail and keeps it in form state,
+   so a user who sits on a form for more than 30 minutes sees broken
+   thumbnails. Posts submit media **ids**, so nothing is lost, it only looks
+   broken. Fix: return a stable public/CDN URL for `purpose: attachment`
+   media, or a much longer expiry.
+2. **Large uploads are slow.** A ~4 MB JPEG took 20 to 29 s end to end
+   against api.itta.ng (one test, synthetic worst-case image). The frontend
+   now caps the cropped export at 2000px a side. If the endpoint converts to
+   WebP synchronously before responding, consider responding first and
+   converting in the background (the resource already has `status: pending`).
+
 ## How to use this file
 
 - **Frontend dev** adds items here when they discover something the backend doesn't support.
 - Each item should have: symptom (what we saw), why (root cause when known), and a concrete fix suggestion.
 - **Backend dev** deletes the item (or replies inline) once it ships — don't grow a ✅ Done list here again, git history is the record.
 - Keep entries terse but specific enough that a backend engineer who hasn't read the conversation can act on them.
-- New items get the next free §8.<letter>. Taken: n(photo-estimate), o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ac, ad, ae. Next: §8.af.
+- New items get the next free §8.<letter>. Taken: n(photo-estimate), o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ac, ad, ae, af. Next: §8.ag.

@@ -538,14 +538,17 @@
   }
 
   /* ---------- Bottom sheet ---------- */
+  /* Sheets layer ABOVE the full-screen flow modals (.create-modal, z-70):
+     a sheet opened from inside a flow (e.g. the image cropper) must not
+     land underneath it. Still below toasts (80+). */
   .itta-sheet-backdrop {
-    @apply fixed inset-0 bg-cui-ink/55 opacity-0 pointer-events-none transition-opacity duration-300 z-[60];
+    @apply fixed inset-0 bg-cui-ink/55 opacity-0 pointer-events-none transition-opacity duration-300 z-[75];
   }
   .itta-sheet-backdrop.open {
     @apply opacity-100 pointer-events-auto;
   }
   .itta-sheet {
-    @apply fixed inset-x-0 bottom-0 bg-white rounded-t-sheet px-5 pt-2 pb-7 translate-y-full transition-transform duration-300 z-[61];
+    @apply fixed inset-x-0 bottom-0 bg-white rounded-t-sheet px-5 pt-2 pb-7 translate-y-full transition-transform duration-300 z-[76];
   }
   .itta-sheet.open {
     @apply translate-y-0;

@@ -3,7 +3,9 @@
 // shows a draggable / zoomable crop frame at the spec's aspect ratio, and
 // emits the cropped result as a File ready for FormData upload. Caller is
 // responsible for the file picker step; this component owns the crop UX
-// + the canvas → Blob conversion only.
+// + the canvas → Blob conversion only. The export is capped at 2000px a
+// side (above every MediaSpec minimum): a full-resolution phone photo is
+// several MB and takes ~30s to upload on a slow line, for no visible gain.
 import { computed, ref, watch } from 'vue';
 import { Cropper, type CropperResult } from 'vue-advanced-cropper';
 import 'vue-advanced-cropper/dist/style.css';
@@ -124,6 +126,7 @@ async function save() {
           resizable: true,
         }"
         :auto-zoom="true"
+        :canvas="{ maxWidth: 2000, maxHeight: 2000 }"
         :default-boundaries="'fill'"
         background-class="cropper-bg"
       />
