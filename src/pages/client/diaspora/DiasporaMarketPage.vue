@@ -29,6 +29,9 @@ import { splitByParity } from '@/utils/feed-layout';
 import { filterByContentPref } from '@/utils/content-pref';
 import { onlyDiaspora, seasonLabel, type SeasonFilter } from '@/utils/diaspora';
 import type { Client, Design } from '@/types/domain';
+import allHero from '@/assets/diaspora/all-hero.jpeg';
+import winterHero from '@/assets/diaspora/winter-hero.jpeg';
+import summerHero from '@/assets/diaspora/summer-hero.jpeg';
 
 const route = useRoute();
 const router = useRouter();
@@ -43,18 +46,29 @@ const TABS: { key: SeasonFilter; label: string }[] = [
   { key: 'summer', label: 'Summer' },
 ];
 
-const SEASON_COPY: Record<SeasonFilter, { title: string; body: string }> = {
+// Hero copy + photo per tab. `position` keeps the subject in frame when the
+// portrait photo is cropped to the wide hero.
+const SEASON_COPY: Record<
+  SeasonFilter,
+  { title: string; body: string; image: string; position: string }
+> = {
   all: {
     title: 'Made in Nigeria, worn anywhere',
     body: 'Designs our tailors will sew to your measurements and ship abroad.',
+    image: allHero,
+    position: '50% 46%',
   },
   winter: {
     title: 'Winter designs',
     body: 'Lined, layered and heavier fabrics for cold weather.',
+    image: winterHero,
+    position: '50% 55%',
   },
   summer: {
     title: 'Summer designs',
     body: 'Light, breathable pieces for warm weather.',
+    image: summerHero,
+    position: '50% 12%',
   },
 };
 
@@ -169,14 +183,43 @@ function openDesign(d: Design) {
     </div>
   </header>
 
-  <section class="bg-white px-5 pt-3 pb-3">
-    <div class="text-xs font-medium text-cui-accent-deep tracking-wider">DIASPORA MARKET</div>
-    <h1 class="font-display text-2xl text-cui-ink leading-tight mt-0.5">{{ copy.title }}</h1>
-    <p class="text-xs text-cui-mute mt-1 leading-snug">
-      {{ copy.body }} Prices are in naira; your tailor adds shipping to your country when they
-      quote.
-    </p>
+  <!-- Photo hero in the CategoryHero idiom (full-bleed photo, display
+       headline) with an ink fade at the foot so the photo stays clear. The photo swaps with the season tab. -->
+  <section class="relative h-[230px] overflow-hidden bg-cui-ink">
+    <Transition name="hero-fade">
+      <img
+        :key="season"
+        :src="copy.image"
+        alt=""
+        class="absolute inset-0 w-full h-full object-cover"
+        :style="{ objectPosition: copy.position }"
+      />
+    </Transition>
+    <div
+      class="absolute inset-0"
+      style="
+        background: linear-gradient(
+          180deg,
+          rgba(15, 23, 42, 0.1) 0%,
+          rgba(15, 23, 42, 0.3) 42%,
+          rgba(30, 27, 75, 0.92) 100%
+        );
+      "
+    />
+    <div class="absolute inset-0 p-5 flex flex-col justify-end text-white">
+      <span class="text-xs font-medium tracking-[0.22em] uppercase text-white/80 mb-1">
+        Diaspora market
+      </span>
+      <h1 class="font-display text-2xl font-bold leading-[1.05] drop-shadow-sm">
+        {{ copy.title }}
+      </h1>
+      <p class="text-xs text-white/85 mt-1.5 leading-snug max-w-[300px]">{{ copy.body }}</p>
+    </div>
   </section>
+
+  <p class="bg-white px-5 pt-3 pb-3 text-xs text-cui-mute leading-snug">
+    Prices are in naira. Your tailor adds shipping to your country when they quote.
+  </p>
 
   <!-- Season tabs. Same filter-chip pattern as Rentals: panel fill when
        idle, ink when selected. -->
@@ -358,3 +401,14 @@ function openDesign(d: Design) {
     </ol>
   </section>
 </template>
+
+<style scoped>
+.hero-fade-enter-active,
+.hero-fade-leave-active {
+  transition: opacity 350ms ease;
+}
+.hero-fade-enter-from,
+.hero-fade-leave-to {
+  opacity: 0;
+}
+</style>
