@@ -6,6 +6,7 @@
 import type { Client, Tailor, UserRole } from '@/types/domain';
 
 import { alova } from '@/services/alova';
+import type { SocialCredential, SocialProvider } from '@/services/social-auth';
 
 export interface LoginPayload {
   email: string;
@@ -41,6 +42,8 @@ export interface AuthEnvelope {
   role?: UserRole;
   requiresTwoFactor?: boolean;
   twoFactorToken?: string;
+  /** Social sign-in only: whether this sign-in created the account. */
+  isNewUser?: boolean;
   data: BackendAuthUser;
 }
 
@@ -67,6 +70,12 @@ export const authApi = {
       { meta: { handle401: 'local', authRole: 'login' } },
     );
   },
+
+  /** Sign in (or sign up) with a Google, Facebook or Apple token. */
+  social: (provider: SocialProvider, credential: SocialCredential) =>
+    alova.Post<AuthEnvelope>(`/auth/social/${provider}`, credential, {
+      meta: { handle401: 'local', authRole: 'login' },
+    }),
 
   me: () => alova.Get<AuthEnvelope>('/auth/me'),
 

@@ -4,6 +4,7 @@ import { RouterView, useRoute, useRouter } from 'vue-router';
 import AppToastHost from '@/components/ui/AppToastHost.vue';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import PlanLimitModal from '@/components/domain/PlanLimitModal.vue';
+import AppUpdatePrompt from '@/components/domain/AppUpdatePrompt.vue';
 import CoinBurstHost from '@/components/gamification/CoinBurstHost.vue';
 import GamificationHost from '@/components/gamification/GamificationHost.vue';
 import SplashScreen from '@/components/layout/SplashScreen.vue';
@@ -14,6 +15,7 @@ import MeasurementScanFlow from '@/measurement-scan/pages/ScanFlow.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
 import { useUiStore } from '@/stores/ui';
+import { useAppUpdateStore } from '@/stores/app-update';
 import { storeToRefs } from 'pinia';
 import { useGamificationStore } from '@/stores/gamification';
 import { initImages } from './utils/images';
@@ -40,6 +42,9 @@ const route = useRoute();
 onBeforeMount(async () => {
   await initImages();
 });
+
+const appUpdates = useAppUpdateStore();
+onMounted(() => appUpdates.start());
 
 // Platform gate. Itta v1 is mobile-only; the desktop client isn't built yet.
 // Anything at or above 1024px (Tailwind md) sees the ComingSoonDesktop screen
@@ -140,6 +145,7 @@ setAxiosUnauthorizedHandler(handleUnauthorized);
       :message="ui.planGate?.message ?? ''"
       @update:model-value="(open: boolean) => !open && ui.closePlanGate()"
     />
+    <AppUpdatePrompt />
     <CoinBurstHost />
     <GamificationHost />
     <SplashScreen v-if="showSplash" />
