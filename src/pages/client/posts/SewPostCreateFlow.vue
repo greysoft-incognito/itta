@@ -710,10 +710,10 @@ const budgetLabel = computed(() =>
           >
             <input v-model="gateSpecialism" type="checkbox" class="accent-cui-accent w-4 h-4" />
             <div class="flex-1">
-              <div class="text-sm font-bold text-cui-ink">Specialization match required</div>
+              <div class="text-sm font-bold text-cui-ink">Specialisation match required</div>
               <div class="text-xs text-cui-mute">
                 Tailor must list at least one of your tags ({{ tags.join(', ') || 'none yet' }}) as
-                a specialization.
+                a specialisation.
               </div>
             </div>
           </label>

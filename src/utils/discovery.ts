@@ -164,7 +164,7 @@ export function tailorEligibility(tailor: Tailor, post: SewPost): EligibilityRes
       if (!overlap) {
         return {
           eligible: false,
-          reason: `Specialization match required (${realTags.join(', ')}).`,
+          reason: `Specialisation match required (${realTags.join(', ')}).`,
         };
       }
     }

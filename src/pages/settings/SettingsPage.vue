@@ -39,7 +39,7 @@ const ROWS: SettingsRow[] = [
   {
     icon: 'pencil',
     label: 'Profile',
-    sub: 'Name, avatar, bio, specializations',
+    sub: 'Name, avatar, bio, specialisations',
     to: '/settings/profile',
     group: 'account',
   },

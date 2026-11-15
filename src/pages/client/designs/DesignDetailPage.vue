@@ -276,7 +276,7 @@ function viewTailor() {
 
     <!-- Variants -->
     <section v-if="design.variants?.length" class="px-5 py-3 border-t border-cui-line bg-white">
-      <VariantPicker v-model="selectedVariant" :variants="design.variants" label="Color" />
+      <VariantPicker v-model="selectedVariant" :variants="design.variants" label="Colour" />
     </section>
 
     <!-- Tailor card -->
