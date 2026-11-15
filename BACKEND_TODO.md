@@ -975,4 +975,4 @@ work (201). Two things worth a look; only the second is still open:
 - Each item should have: symptom (what we saw), why (root cause when known), and a concrete fix suggestion.
 - **Backend dev** deletes the item (or replies inline) once it ships — don't grow a ✅ Done list here again, git history is the record.
 - Keep entries terse but specific enough that a backend engineer who hasn't read the conversation can act on them.
-- New items get the next free §8.<letter>. Taken: n(photo-estimate), o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ac, ad, ae, af. Next: §8.ag.
+- New items get the next free §8.<letter>. Taken: n(photo-estimate), o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ac, ad, ae, af, ag. Next: §8.ah.
