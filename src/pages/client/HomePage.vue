@@ -17,6 +17,7 @@ import HomeQuickNav from '@/components/domain/HomeQuickNav.vue';
 import HomeTailorsRail from '@/components/domain/HomeTailorsRail.vue';
 import HomeDesignsRail from '@/components/domain/HomeDesignsRail.vue';
 import HomeFabricsRail from '@/components/domain/HomeFabricsRail.vue';
+import HomeDiasporaPromo from '@/components/domain/HomeDiasporaPromo.vue';
 import HomeSewPostsRail from '@/components/domain/HomeSewPostsRail.vue';
 import HomeRecentlyViewedRail from '@/components/domain/HomeRecentlyViewedRail.vue';
 import CategoryHero from '@/components/domain/CategoryHero.vue';
@@ -367,6 +368,10 @@ function switchTab(key: string) {
           :loading="loadingTrending"
           @select="goToDesign"
         />
+
+        <!-- Diaspora market entry: designs tailors sew and ship abroad,
+             with Winter / Summer shortcuts. -->
+        <HomeDiasporaPromo />
 
         <HomeFabricsRail :fabrics="fabrics" :loading="loadingFabrics" @select="goToFabric" />
 

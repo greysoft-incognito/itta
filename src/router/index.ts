@@ -180,6 +180,22 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
+  // Diaspora market: designs tailors will sew and ship abroad, split into
+  // Winter and Summer. Open to everyone; the design page and direct
+  // sew-request flow are the normal ones. See BACKEND_TODO §8.ag.
+  {
+    path: '/diaspora',
+    component: () => import('@/layouts/SharedLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: 'diaspora',
+        component: () => import('@/pages/client/diaspora/DiasporaMarketPage.vue'),
+      },
+    ],
+  },
+
   // Rentals, public browse + per-item detail + slide-up booking modal.
   // Sits alongside marketplace; the user's own rentals (bookings) live
   // under /client/rentals (below).

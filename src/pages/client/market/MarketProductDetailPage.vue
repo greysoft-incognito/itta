@@ -295,7 +295,7 @@ function confirmShip() {
       <VariantPicker
         v-model="chosenVariant"
         :variants="product.variants"
-        :label="product.kind === 'fabric' ? 'Colourway' : 'Color'"
+        :label="product.kind === 'fabric' ? 'Colourway' : 'Colour'"
       />
     </section>
 

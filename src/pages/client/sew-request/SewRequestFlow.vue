@@ -21,6 +21,8 @@ import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { completionPercent } from '@/utils/measurements';
 import { formatNaira } from '@/utils/format';
 import { toastUserError } from '@/utils/user-error';
+import { preferencesApi } from '@/services/api/preferences';
+import { DIASPORA_COUNTRIES, diasporaNoteLine } from '@/utils/diaspora';
 import type {
   Tailor,
   DesignReferenceKind,
@@ -47,6 +49,12 @@ const tailor = ref<Tailor | null>(null);
 // A design can be pre-selected (from a design page's "Request this design"); the
 // flow then skips the "what should we sew" step.
 const preselectedDesignId = ref<string | null>((route.query.design as string) || null);
+
+// Diaspora order: the client came from a Diaspora-market design, so the piece
+// ships abroad. They pick the destination country on step 3 and the tailor
+// quotes shipping against it; the budget stays in NGN. BACKEND_TODO §8.ag.
+const isDiaspora = route.query.diaspora === '1';
+const shipCountry = ref('');
 
 // Form state
 const designKind = ref<DesignReferenceKind | null>('catalog');
@@ -91,6 +99,18 @@ onMounted(async () => {
     step.value = 2;
   }
   await measurements.load();
+  // Pre-fill the destination from the client's saved region when it is
+  // somewhere we ship to. Best-effort: they can always pick it by hand.
+  if (isDiaspora && !shipCountry.value) {
+    try {
+      const country = (await preferencesApi.get()).region.country;
+      if (!shipCountry.value && (DIASPORA_COUNTRIES as readonly string[]).includes(country)) {
+        shipCountry.value = country;
+      }
+    } catch {
+      /* no saved region, leave the picker empty */
+    }
+  }
 });
 
 // Seed measurementProfileId from the user's default once profiles are loaded
@@ -190,6 +210,7 @@ function canAdvance(): boolean {
   }
   if (step.value === 2) return !!fabricHandling.value;
   if (step.value === 3) {
+    if (isDiaspora && !shipCountry.value) return false;
     if (budgetKind.value === 'fixed') return Number(budgetAmount.value) > 0;
     return true;
   }
@@ -293,6 +314,14 @@ function submit() {
     desiredDeliveryDate: deliveryDate.value || undefined,
     notes: notes.value.trim() || undefined,
   };
+  if (isDiaspora && shipCountry.value) {
+    payload.shipping = { international: true, country: shipCountry.value };
+    // The server ignores `shipping` until §8.ag ships, so the destination also
+    // goes in the notes: that is what the tailor can read today.
+    payload.notes = [diasporaNoteLine(payload.shipping), payload.notes]
+      .filter(Boolean)
+      .join('\n\n');
+  }
   void sendCreate(payload);
 }
 </script>
@@ -603,6 +632,23 @@ function submit() {
 
     <!-- Step 3 -->
     <div v-if="step === 3" class="grid gap-4">
+      <label v-if="isDiaspora" class="block">
+        <span class="block text-xs font-medium text-cui-body mb-1.5">Deliver to</span>
+        <select
+          v-model="shipCountry"
+          class="w-full bg-white border border-cui-line rounded-btn px-4 py-3 text-sm text-cui-ink focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
+        >
+          <option value="" disabled>Choose a country</option>
+          <option v-for="c in DIASPORA_COUNTRIES" :key="c" :value="c">{{ c }}</option>
+        </select>
+        <span class="block text-xs text-cui-mute mt-1.5 leading-snug">
+          {{
+            shipCountry === 'Other'
+              ? 'Tell the tailor which country in the notes below.'
+              : 'The tailor adds shipping to this country when they quote.'
+          }}
+        </span>
+      </label>
       <div>
         <div class="text-xs font-medium text-cui-body mb-2">Budget</div>
         <div class="flex gap-2.5">
@@ -708,6 +754,16 @@ function submit() {
           <span v-if="deliveryDate"> · by {{ deliveryDate }}</span>
         </div>
         <div v-if="notes" class="text-xs text-cui-body mt-2 leading-relaxed">{{ notes }}</div>
+      </div>
+      <div v-if="isDiaspora" class="itta-card p-4">
+        <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">DELIVERY</div>
+        <div class="text-sm text-cui-ink">
+          Shipped abroad to
+          {{ shipCountry === 'Other' ? 'the country in your notes' : shipCountry }}
+        </div>
+        <div class="text-xs text-cui-mute mt-1 leading-snug">
+          Your budget is for the outfit. The tailor will add international shipping in their quote.
+        </div>
       </div>
       <div class="text-xs text-cui-mute px-1">
         Your measurement profile is sent automatically. The tailor sees this exactly as shown.

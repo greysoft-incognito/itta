@@ -5,6 +5,7 @@ import { useRequest } from '@/services/alova';
 import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
 import TailorOptionCard from '@/components/tailor/TailorOptionCard.vue';
 import TailorAudiencePicker from '@/components/tailor/TailorAudiencePicker.vue';
+import TailorDiasporaPicker from '@/components/tailor/TailorDiasporaPicker.vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { catalogsApi } from '@/services/api/catalogs';
@@ -12,7 +13,7 @@ import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { defaultTargetGender } from '@/utils/content-pref';
-import type { MediaRef, TargetGender } from '@/types/domain';
+import type { DesignSeason, MediaRef, TargetGender } from '@/types/domain';
 import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
@@ -29,6 +30,10 @@ const photos = ref<string[]>([]);
 const photoRefs = ref<{ id?: string; url: string }[]>([]);
 const initialPhotos = ref<MediaRef[]>([]);
 const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
+// Diaspora market opt-in (BACKEND_TODO §8.ag). Off by default: a tailor has
+// to be willing to ship abroad before a design is offered there.
+const diaspora = ref(false);
+const season = ref<DesignSeason>('all-season');
 
 const { data: design, loading } = useRequest(() => designsApi.detail(id), { immediate: true });
 watch(design, (d) => {
@@ -39,6 +44,8 @@ watch(design, (d) => {
   initialPhotos.value = d.imageMedia ?? [];
   photos.value = initialPhotos.value.map((m) => m.url);
   targetGender.value = d.targetGender ?? defaultTargetGender(auth.user?.gender);
+  diaspora.value = d.diaspora === true;
+  season.value = d.season ?? 'all-season';
 });
 
 const { data: catalogsRes } = useRequest(
@@ -62,11 +69,18 @@ const {
       catalogId: catalogId.value || undefined,
       images: photoRefs.value.map((r) => r.id).filter((x): x is string => Boolean(x)),
       targetGender: targetGender.value,
+      diaspora: diaspora.value,
+      season: diaspora.value ? season.value : null,
     }),
   { immediate: false },
 );
-onSuccess(async () => {
-  ui.toast('Design updated', 'success');
+onSuccess(async ({ data }) => {
+  // See DesignCreatePage: don't claim a Diaspora listing the server dropped.
+  if (diaspora.value && data?.diaspora !== true) {
+    ui.toast('Design updated. Diaspora market listing is not available yet.', 'info');
+  } else {
+    ui.toast('Design updated', 'success');
+  }
   await router.replace('/tailor/listings');
 });
 onError(({ error }) => toastUserError(ui, error, 'Could not update the design.', 'design:update'));
@@ -148,6 +162,8 @@ function submit() {
       </div>
 
       <TailorAudiencePicker v-model="targetGender" label="Audience" />
+
+      <TailorDiasporaPicker v-model:diaspora="diaspora" v-model:season="season" />
     </section>
 
     <!-- ═══ Pinned save bar ═══ -->
