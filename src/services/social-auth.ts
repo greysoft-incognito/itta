@@ -14,13 +14,18 @@ export interface SocialCredential {
   lastname?: string;
 }
 
+/**
+ * Where Apple's web sign-in returns to, on the page's own origin. Each origin the
+ * app is served from must be a Return URL on the Apple Services ID.
+ */
+const APPLE_RETURN_PATH = '/auth/login';
+
 const config = {
   googleWebClientId: import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID as string | undefined,
   googleIosClientId: import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID as string | undefined,
   facebookAppId: import.meta.env.VITE_FACEBOOK_APP_ID as string | undefined,
   facebookClientToken: import.meta.env.VITE_FACEBOOK_CLIENT_TOKEN as string | undefined,
   appleClientId: import.meta.env.VITE_APPLE_CLIENT_ID as string | undefined,
-  appleRedirectUrl: import.meta.env.VITE_APPLE_REDIRECT_URL as string | undefined,
 };
 
 class SocialAuthClient {
@@ -28,12 +33,14 @@ class SocialAuthClient {
 
   /** Providers configured for this build, in display order. */
   available(): SocialProvider[] {
-    const ios = Capacitor.getPlatform() === 'ios';
+    const platform = Capacitor.getPlatform();
+    const ios = platform === 'ios';
     const providers: SocialProvider[] = [];
 
     if (config.googleWebClientId && (!ios || config.googleIosClientId)) providers.push('google');
     if (config.facebookAppId) providers.push('facebook');
-    if (config.appleClientId && (ios || config.appleRedirectUrl)) providers.push('apple');
+    // Android has no web origin Apple accepts as a Return URL.
+    if (config.appleClientId && platform !== 'android') providers.push('apple');
 
     return providers;
   }
@@ -126,7 +133,9 @@ class SocialAuthClient {
     if (config.appleClientId) {
       options.apple = {
         clientId: config.appleClientId,
-        redirectUrl: config.appleRedirectUrl,
+        // Native iOS signs in without a redirect.
+        redirectUrl:
+          Capacitor.getPlatform() === 'ios' ? '' : `${window.location.origin}${APPLE_RETURN_PATH}`,
       };
     }
 
