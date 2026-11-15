@@ -11,6 +11,7 @@ import type {
   BudgetSpec,
   SewRequestShipping,
 } from '@/types/domain';
+import type { SewRequestStyleEvent } from '@/types/style-event';
 
 export interface CreateDirectSewRequestInput {
   providerId: string;
@@ -22,6 +23,8 @@ export interface CreateDirectSewRequestInput {
   notes?: string;
   /** Diaspora orders only: where the finished piece ships (BACKEND_TODO §8.ag). */
   shipping?: SewRequestShipping;
+  /** Style Day orders only: which event style this is (BACKEND_TODO §8.ah). */
+  styleEvent?: SewRequestStyleEvent;
 }
 
 export const directSewRequestsApi = {

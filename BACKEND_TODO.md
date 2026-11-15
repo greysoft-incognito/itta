@@ -82,6 +82,111 @@ or ignore it; please confirm each row):
 
 ## 🟡 Open — Important
 
+### 8.ah Style Day events: timed style discounts with tailor participation (new — 2026-11-15)
+
+**What it is.** An admin posts an event (default name "Style Day") that opens
+one or more styles at a discount for a fixed period. Tailors opt in to sew a
+style at the event price. Clients see a banner at the top of the marketplace
+(one slide per style: price drop, "N tailors participating", live countdown),
+open a style, pick one of the participating tailors and order it through the
+normal direct sew request.
+
+**The whole flow is built on the frontend against a local stub.** Every call
+goes through `src/services/api/style-events.ts`, which today reads and writes
+this browser's localStorage. Each function in that file names the endpoint
+that should replace it; when the endpoints exist, the function bodies are
+swapped for API calls and no page changes. Until then an event an admin posts
+shows on that admin's device only.
+
+**1. Models**
+
+`StyleEvent`
+
+| Field       | Type                               | Notes                                                 |
+| ----------- | ---------------------------------- | ----------------------------------------------------- |
+| `id`        | string                             |                                                       |
+| `title`     | string (max 40)                    | e.g. "Style Day"                                      |
+| `tagline`   | string, null (max 80)              | One line under the title                              |
+| `template`  | `'indigo' \| 'midnight' \| 'gold'` | Banner look, chosen by the admin                      |
+| `startsAt`  | ISO datetime                       |                                                       |
+| `endsAt`    | ISO datetime                       | Must be after `startsAt`                              |
+| `published` | boolean                            | false = draft, never shown                            |
+| `styles`    | `StyleEventStyle[]`                | In display order; one banner slide each; at least one |
+
+Status is derived, not stored: `draft` (unpublished), `scheduled`
+(published, before `startsAt`), `live`, `ended` (after `endsAt`).
+
+`StyleEventStyle`
+
+| Field              | Type           | Notes                                                                                                             |
+| ------------------ | -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `id`               | string         |                                                                                                                   |
+| `designId`         | string, null   | The catalogue design the admin picked                                                                             |
+| `fashionId`        | string, null   | That design's Fashion ID                                                                                          |
+| `title`            | string         | Copied from the design, editable by the admin                                                                     |
+| `imageUrl`         | string         | Copied from the design                                                                                            |
+| `originalPrice`    | integer (NGN)  |                                                                                                                   |
+| `eventPrice`       | integer (NGN)  | Less than `originalPrice`                                                                                         |
+| `participantCount` | integer        | Tailors who opted in                                                                                              |
+| `participants`     | tailor summary | Style detail only: `id` (tailor profile id), `name`, `username`, `avatarUrl`, `location`, `rating`, `reviewCount` |
+| `participating`    | boolean        | Style detail only, for a signed-in tailor                                                                         |
+
+**2. Public endpoints**
+
+| Endpoint                                                  | Purpose                                                                  |
+| --------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `GET /style-events/live`                                  | Events live right now with their styles and counts. Drives the banner.   |
+| `GET /style-events/:event/styles/:style`                  | `{ event, style }` with `participants` and the viewer's `participating`. |
+| `POST /style-events/:event/styles/:style/participation`   | Tailor opts in. Tailor profiles only; event must be live.                |
+| `DELETE /style-events/:event/styles/:style/participation` | Tailor withdraws.                                                        |
+
+**3. Admin endpoints** (permission `marketplace.manage`, same as the carousel)
+
+| Endpoint                            | Purpose                                                                                                     |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `GET /admin/style-events`           | Every event incl. drafts and ended, newest first.                                                           |
+| `GET /admin/style-events/:event`    | One event.                                                                                                  |
+| `POST /admin/style-events`          | Create. Body: the event fields plus `styles[]` (see below).                                                 |
+| `PUT /admin/style-events/:event`    | Replace. A style sent with its existing `id` keeps its participants; a style left out is removed with them. |
+| `DELETE /admin/style-events/:event` | Delete the event.                                                                                           |
+
+Style in a create/update body: `{ id?, designId?, fashionId?, title, imageUrl,
+originalPrice, eventPrice }`.
+
+**4. Ordering: `styleEvent` on direct sew requests**
+
+`POST /sew-requests` for a Style Day order includes:
+
+```json
+"styleEvent": { "eventId": "…", "styleId": "…" }
+```
+
+together with `budget: { kind: "fixed", amount: <eventPrice> }` and a
+`designReference` that is the style's Fashion ID when it has one, else a text
+description. The server must:
+
+- reject it unless the event is live and `providerId` is a participating
+  tailor for that style;
+- set the price from the style's `eventPrice` itself (do not trust the
+  amount the client sends);
+- store `styleEvent` and return it on the client and tailor-inbox payloads.
+
+Stopgap already live: the frontend also prefixes the request `notes` with
+`[<event title>] <style title> at the event price of ₦X.` so the tailor can
+see it today. Tell us when `styleEvent` is returned and we will drop that
+line and show it as a proper field.
+
+**Questions for the backend team**
+
+1. Can a tailor leave a style after clients have already ordered it from
+   them? The frontend lets them leave any time while the event is live.
+2. Should there be a cap on tailors per style, or on orders per tailor?
+3. What happens to a pending Style Day request when the event ends before
+   the tailor accepts: does the event price still hold? The frontend assumes
+   it does (the price is fixed when the request is sent).
+4. Should tailors be notified when a new event is posted, so they can join?
+5. Who can join: any tailor, or only verified / Premium ones?
+
 ### 8.ag Diaspora market: season + diaspora tags on designs, shipping on sew requests (new — 2026-11-15)
 
 **What it is.** A separate market for clients living abroad (`/diaspora` in
@@ -975,4 +1080,4 @@ work (201). Two things worth a look; only the second is still open:
 - Each item should have: symptom (what we saw), why (root cause when known), and a concrete fix suggestion.
 - **Backend dev** deletes the item (or replies inline) once it ships — don't grow a ✅ Done list here again, git history is the record.
 - Keep entries terse but specific enough that a backend engineer who hasn't read the conversation can act on them.
-- New items get the next free §8.<letter>. Taken: n(photo-estimate), o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ac, ad, ae, af, ag. Next: §8.ah.
+- New items get the next free §8.<letter>. Taken: n(photo-estimate), o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ac, ad, ae, af, ag, ah. Next: §8.ai.

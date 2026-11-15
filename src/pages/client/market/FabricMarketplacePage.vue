@@ -16,6 +16,7 @@ import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import ProductCard from '@/components/domain/ProductCard.vue';
+import StyleDayBanner from '@/components/domain/StyleDayBanner.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconBag from '@/components/icons/IconBag.vue';
 import NavCountBadge from '@/components/ui/NavCountBadge.vue';
@@ -200,6 +201,10 @@ function openProduct(id: string) {
       </Transition>
     </div>
   </div>
+
+  <!-- Style Day event banner: discounted styles tailors have opted in to
+       sew, with a live countdown. Renders nothing when no event is live. -->
+  <StyleDayBanner />
 
   <!-- Two-pane body. Left sidebar of main categories is sticky under the
        header (top-[60px] ≈ header height). Right pane scrolls naturally
