@@ -6,7 +6,12 @@
 
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import type { CuratorSubmission, CuratorSubmissionStatus, FashionDesigner } from '@/types/domain';
+import type {
+  CuratorSubmission,
+  CuratorSubmissionStatus,
+  DesignSeason,
+  FashionDesigner,
+} from '@/types/domain';
 
 export interface CuratorSubmissionPayload {
   title: string;
@@ -19,6 +24,9 @@ export interface CuratorSubmissionPayload {
   notes?: string;
   /** Audience tag projected onto the public Design on approval. */
   targetGender?: 'female' | 'male' | 'unisex';
+  /** Diaspora-market tags, projected onto the Design on approval (§8.ag). */
+  diaspora?: boolean;
+  season?: DesignSeason | null;
 }
 
 export interface CuratorStats {

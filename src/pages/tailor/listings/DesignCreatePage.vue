@@ -5,13 +5,14 @@ import { useRequest, useForm } from 'alova/client';
 import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
 import TailorOptionCard from '@/components/tailor/TailorOptionCard.vue';
 import TailorAudiencePicker from '@/components/tailor/TailorAudiencePicker.vue';
+import TailorDiasporaPicker from '@/components/tailor/TailorDiasporaPicker.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { catalogsApi } from '@/services/api/catalogs';
 import { designsApi } from '@/services/api/designs';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { defaultTargetGender } from '@/utils/content-pref';
-import type { TargetGender } from '@/types/domain';
+import type { DesignSeason, TargetGender } from '@/types/domain';
 import { toastUserError } from '@/utils/user-error';
 
 const router = useRouter();
@@ -24,6 +25,10 @@ const catalogId = ref('');
 const photos = ref<string[]>([]);
 const photoRefs = ref<{ id?: string; url: string }[]>([]);
 const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
+// Diaspora market opt-in (BACKEND_TODO §8.ag). Off by default: a tailor has
+// to be willing to ship abroad before a design is offered there.
+const diaspora = ref(false);
+const season = ref<DesignSeason>('all-season');
 
 // The signed-in tailor's own catalogs. /catalogs filters `providerId` by the
 // owning USER id, so use the auth user id (not the profile id).
@@ -59,6 +64,8 @@ const {
       images: photoRefs.value.map((r) => r.id).filter((id): id is string => Boolean(id)),
       imageUrl: photos.value[0],
       targetGender: targetGender.value,
+      diaspora: diaspora.value,
+      season: diaspora.value ? season.value : null,
     }),
   {
     immediate: false,
@@ -70,8 +77,15 @@ const {
   },
 );
 
-onSuccess(async () => {
-  ui.toast('Design published', 'success');
+onSuccess(async ({ data }) => {
+  // The server drops fields it does not know. If we asked for the Diaspora
+  // market and the saved design did not come back tagged, say so instead of
+  // letting the tailor believe it is listed there (BACKEND_TODO §8.ag).
+  if (diaspora.value && data?.diaspora !== true) {
+    ui.toast('Design published. Diaspora market listing is not available yet.', 'info');
+  } else {
+    ui.toast('Design published', 'success');
+  }
   await router.replace('/tailor/listings');
 });
 
@@ -144,6 +158,8 @@ onError(({ error }) => {
     </div>
 
     <TailorAudiencePicker v-model="targetGender" label="Audience" />
+
+    <TailorDiasporaPicker v-model:diaspora="diaspora" v-model:season="season" />
   </section>
 
   <!-- ═══ Pinned publish bar ═══ -->

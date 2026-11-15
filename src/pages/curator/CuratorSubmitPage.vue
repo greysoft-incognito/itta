@@ -17,6 +17,8 @@ import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import TargetGenderPicker from '@/components/ui/TargetGenderPicker.vue';
+import AppToggle from '@/components/ui/AppToggle.vue';
+import { SEASON_OPTIONS } from '@/utils/diaspora';
 import {
   curatorApi,
   designersApi,
@@ -27,7 +29,7 @@ import {
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { defaultTargetGender } from '@/utils/content-pref';
-import type { FashionDesigner, TargetGender } from '@/types/domain';
+import type { DesignSeason, FashionDesigner, TargetGender } from '@/types/domain';
 import { toastUserError } from '@/utils/user-error';
 
 const router = useRouter();
@@ -52,6 +54,10 @@ const subCategory = ref('');
 const designerId = ref<string | undefined>(undefined);
 const designerName = ref('');
 const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
+// Diaspora-market tags (BACKEND_TODO §8.ag): a curator can put a submission
+// forward for the Diaspora market and say which season it suits.
+const diaspora = ref(false);
+const season = ref<DesignSeason>('all-season');
 const notes = ref('');
 
 const submitting = ref(false);
@@ -72,6 +78,8 @@ useRequest(() => curatorApi.submissionDetail(editId.value as string), {
     designerId.value = s.designerId ?? undefined;
     designerName.value = s.designerName;
     targetGender.value = s.targetGender ?? defaultTargetGender(auth.user?.gender);
+    diaspora.value = s.diaspora === true;
+    season.value = s.season ?? 'all-season';
     notes.value = s.notes ?? '';
   })
   .onError(({ error }) => {
@@ -146,6 +154,8 @@ async function submit() {
       designerId: designerId.value,
       designerName: designerName.value.trim(),
       targetGender: targetGender.value,
+      diaspora: diaspora.value,
+      season: diaspora.value ? season.value : null,
       notes: notes.value.trim() || undefined,
     };
     if (isEdit.value && editId.value) {
@@ -269,6 +279,36 @@ async function submit() {
     </div>
 
     <TargetGenderPicker v-model="targetGender" label="Audience" />
+
+    <!-- Diaspora market -->
+    <div>
+      <span class="block text-xs font-medium text-cui-body mb-1.5">Diaspora market</span>
+      <div class="flex items-center gap-3 border border-cui-line rounded-btn px-3.5 py-3">
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-semibold text-cui-ink">Suitable for clients abroad</div>
+          <div class="text-xs text-cui-mute mt-0.5 leading-snug">
+            Shows in the Diaspora market once approved.
+          </div>
+        </div>
+        <AppToggle v-model="diaspora" aria-label="Suitable for clients abroad" />
+      </div>
+      <div v-if="diaspora" class="grid grid-cols-3 gap-2 mt-2">
+        <button
+          v-for="opt in SEASON_OPTIONS"
+          :key="opt.value"
+          type="button"
+          :class="[
+            'py-2.5 rounded-btn border text-xs font-semibold transition-colors',
+            season === opt.value
+              ? 'border-cui-accent bg-cui-accent/10 text-cui-accent-deep'
+              : 'border-cui-line text-cui-body hover:bg-cui-panel',
+          ]"
+          @click="season = opt.value"
+        >
+          {{ opt.label }}
+        </button>
+      </div>
+    </div>
 
     <!-- Notes -->
     <div>

@@ -1,6 +1,6 @@
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import type { Design } from '@/types/domain';
+import type { Design, DesignSeason } from '@/types/domain';
 
 export interface DesignFilters {
   category?: string;
@@ -11,6 +11,10 @@ export interface DesignFilters {
   search?: string;
   location?: string;
   isBookmarked?: boolean;
+  /** Only designs listed in the Diaspora market (BACKEND_TODO §8.ag). */
+  diaspora?: boolean;
+  /** With `diaspora`: `winter` / `summer` also return `all-season` designs. */
+  season?: DesignSeason;
 }
 
 /** Payload for `POST /designs` (DesignController.create). Media are URLs, not files. */
@@ -33,6 +37,10 @@ export interface CreateDesignInput {
   tag?: string;
   description?: string;
   images?: string[];
+  /** List this design in the Diaspora market (BACKEND_TODO §8.ag). */
+  diaspora?: boolean;
+  /** Climate it is made for. Sent as null when `diaspora` is off. */
+  season?: DesignSeason | null;
 }
 
 export const designsApi = {

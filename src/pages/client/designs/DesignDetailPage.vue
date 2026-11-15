@@ -29,6 +29,7 @@ import { useRecentDesignsStore } from '@/stores/recent-designs';
 import { formatNaira } from '@/utils/format';
 import { copyToClipboard } from '@/utils/clipboard';
 import { designImageFor } from '@/utils/images';
+import { seasonLabel } from '@/utils/diaspora';
 import { useHeroScrollProgress } from '@/composables/useHeroScrollProgress';
 import type { Tailor } from '@/types/domain';
 
@@ -150,7 +151,12 @@ function requestThis() {
   void router.push({
     path: '/client/sew-request',
     // `tailor` is the tailor's handle (the flow resolves it); pre-select this design.
-    query: { tailor: design.value.tailorUsername, design: design.value.id },
+    // A Diaspora-market design also flags the request for delivery abroad.
+    query: {
+      tailor: design.value.tailorUsername,
+      design: design.value.id,
+      ...(design.value.diaspora ? { diaspora: '1' } : {}),
+    },
   });
 }
 function viewTailor() {
@@ -245,6 +251,27 @@ function viewTailor() {
         </span>
         <span class="text-xs text-cui-mute">starting price</span>
       </div>
+      <!-- Diaspora-market design: say it ships abroad and which season it suits. -->
+      <RouterLink
+        v-if="design.diaspora"
+        to="/diaspora"
+        class="mt-3 flex items-center gap-2.5 bg-cui-panel rounded-btn px-3 py-2.5"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-cui-accent fill-none shrink-0"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18" />
+        </svg>
+        <span class="flex-1 min-w-0 text-xs text-cui-body leading-snug">
+          <strong class="text-cui-ink">Ships abroad</strong> ·
+          {{ seasonLabel(design.season) }} design. Shipping is added to the tailor's quote.
+        </span>
+      </RouterLink>
     </section>
 
     <!-- Variants -->

@@ -4,7 +4,13 @@
 
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import type { SewRequest, DesignReference, FabricHandling, BudgetSpec } from '@/types/domain';
+import type {
+  SewRequest,
+  DesignReference,
+  FabricHandling,
+  BudgetSpec,
+  SewRequestShipping,
+} from '@/types/domain';
 
 export interface CreateDirectSewRequestInput {
   providerId: string;
@@ -14,6 +20,8 @@ export interface CreateDirectSewRequestInput {
   budget: BudgetSpec;
   desiredDeliveryDate?: string;
   notes?: string;
+  /** Diaspora orders only: where the finished piece ships (BACKEND_TODO §8.ag). */
+  shipping?: SewRequestShipping;
 }
 
 export const directSewRequestsApi = {
