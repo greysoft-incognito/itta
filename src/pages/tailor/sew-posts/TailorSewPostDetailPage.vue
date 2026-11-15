@@ -140,8 +140,8 @@ const gateChips = computed<string[]>(() => {
   if (g.minRating != null) chips.push(`${g.minRating}★+ rating`);
   if (g.minReliability != null) chips.push(`${g.minReliability}+ reliability`);
   if (g.minCompletedJobs != null) chips.push(`${g.minCompletedJobs}+ jobs done`);
-  if (g.proOnly) chips.push('Upgraded tailors only');
-  if (g.specialismMatchRequired) chips.push('Specialism match');
+  if (g.proOnly) chips.push('Premium tailors only');
+  if (g.specialismMatchRequired) chips.push('Specialization match');
   return chips;
 });
 

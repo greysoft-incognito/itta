@@ -169,6 +169,6 @@ async function pick(id: string) {
 
   <p class="px-5 pt-6 pb-10 text-[11px] text-cui-mute leading-relaxed">
     Identity data (legal name, NIN, phone) is shared across your accounts. Account-specific profile
-    fields (display name, specialisms, ratings) stay separate per role.
+    fields (display name, specializations, ratings) stay separate per role.
   </p>
 </template>

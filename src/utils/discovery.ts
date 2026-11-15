@@ -153,7 +153,7 @@ export function tailorEligibility(tailor: Tailor, post: SewPost): EligibilityRes
     if (gates.proOnly && !tailor.proSubscriber) {
       return {
         eligible: false,
-        reason: 'Open to upgraded tailors only. Upgrade your plan to bid.',
+        reason: 'Open to Premium tailors only. Upgrade your plan to bid.',
       };
     }
     if (gates.specialismMatchRequired) {
@@ -164,7 +164,7 @@ export function tailorEligibility(tailor: Tailor, post: SewPost): EligibilityRes
       if (!overlap) {
         return {
           eligible: false,
-          reason: `Specialism match required (${realTags.join(', ')}).`,
+          reason: `Specialization match required (${realTags.join(', ')}).`,
         };
       }
     }

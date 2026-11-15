@@ -348,7 +348,7 @@ const startingPriceHint = computed(() => {
 
       <AppInput
         v-model="specialismsInput"
-        label="Specialisms (comma-separated)"
+        label="Specializations (comma-separated)"
         placeholder="Agbada, Kaftan, Aso-Oke"
         @update:model-value="markDirty"
       />

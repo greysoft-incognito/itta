@@ -95,7 +95,7 @@ async function save() {
     <AppInput
       v-if="role === 'tailor'"
       v-model="specialismsRaw"
-      label="Specialisms"
+      label="Specializations"
       hint="Comma-separated. e.g. Agbada, Aso-Oke, Kaftan"
       placeholder="Agbada, Aso-Oke"
     />
