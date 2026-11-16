@@ -9,10 +9,12 @@
 //      which is exactly what the manual reload was doing);
 //   2. crashes again within the window → show a plain "reload" state
 //      instead of a blank screen.
-// Errors still propagate to the global handler in main.ts, so the
-// technical detail lands in the console as before.
+// The reload state shows the captured error under "Technical details"
+// so a crash can be diagnosed without devtools (e.g. inside the app).
+// Errors still propagate to the global handler in main.ts.
 import { onErrorCaptured, reactive, ref, watch, type ComponentPublicInstance } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
+import { copyToClipboard } from '@/utils/clipboard';
 
 const route = useRoute();
 
@@ -20,6 +22,8 @@ const RETRY_WINDOW_MS = 10_000;
 const retries = reactive<Record<string, number>>({});
 const lastCrashAt: Record<string, number> = {};
 const failed = ref(false);
+const crash = ref<{ message: string; where: string } | null>(null);
+const copied = ref(false);
 
 function pageKey(fullPath: string): string {
   const n = retries[fullPath];
@@ -46,11 +50,22 @@ function inDeactivatedPage(instance: ComponentPublicInstance | null): boolean {
   return false;
 }
 
-onErrorCaptured((_err, instance, info) => {
+function describeCrash(err: unknown, instance: ComponentPublicInstance | null, info: string) {
+  const message = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+  const type = instance?.$.type as { __name?: string; name?: string } | undefined;
+  const component = type?.__name ?? type?.name ?? 'unknown component';
+
+  return { message, where: `${component} (${info}) at ${route.fullPath}` };
+}
+
+onErrorCaptured((err, instance, info) => {
   if (!blanksThePage(info) || inDeactivatedPage(instance)) return;
+
   const path = route.fullPath;
   const now = Date.now();
+
   if (now - (lastCrashAt[path] ?? 0) < RETRY_WINDOW_MS) {
+    crash.value = describeCrash(err, instance, info);
     failed.value = true;
   } else {
     retries[path] = (retries[path] ?? 0) + 1;
@@ -62,11 +77,19 @@ watch(
   () => route.fullPath,
   () => {
     failed.value = false;
+    crash.value = null;
+    copied.value = false;
   },
 );
 
 function reload() {
   window.location.reload();
+}
+
+async function copyDetails() {
+  if (!crash.value) return;
+
+  copied.value = await copyToClipboard(`${crash.value.message}\n${crash.value.where}`);
 }
 </script>
 
@@ -85,6 +108,14 @@ function reload() {
         <button type="button" class="itta-btn itta-btn-primary mt-5" @click="reload">
           Reload page
         </button>
+        <details v-if="crash" class="mt-6 text-left text-xs text-cui-body max-w-sm mx-auto">
+          <summary class="cursor-pointer text-center">Technical details</summary>
+          <p class="mt-2 font-mono break-words text-cui-ink">{{ crash.message }}</p>
+          <p class="mt-1 font-mono break-words">{{ crash.where }}</p>
+          <button type="button" class="mt-2 underline" @click="copyDetails">
+            {{ copied ? 'Copied' : 'Copy details' }}
+          </button>
+        </details>
       </div>
     </main>
     <!-- Cache every visited URL so navigating away and back preserves
