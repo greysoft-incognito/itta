@@ -60,8 +60,8 @@ export function formatCount(n: number): string {
     .toLowerCase();
 }
 
-export function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
+export function initialsOf(name: string | null | undefined): string {
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return '?';
   const first = parts[0]!;
   if (parts.length === 1) return first.slice(0, 2).toUpperCase();
