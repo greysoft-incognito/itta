@@ -166,59 +166,6 @@ Frontend position meanwhile: when a tailor switches the Diaspora option on and
 the saved design comes back without `diaspora: true`, the toast says "Diaspora
 market listing is not available yet" rather than pretending it is listed.
 
-### 8.ae Does editing a rejected curator submission resubmit it? (new — 2026-08-22)
-
-The curator loop is: submit -> moderator reviews -> fix -> resubmit. The
-frontend gated edit/withdraw on `status === 'pending'`, so a REJECTED
-submission displayed the moderator's feedback and offered no way to act on
-it — the only recourse was building a fresh submission and re-uploading
-every image. Fixed 2026-08-22: rejected submissions now offer "Edit and
-resubmit" and "Remove from library".
-
-**Confirm the server semantics**, because the frontend cannot:
-
-1. Does `PATCH /me/curator/submissions/:id` ACCEPT a submission whose status
-   is `rejected`, or does it 409/403? If it rejects the edit, the button we
-   just added is a dead end again and we will hide it instead.
-2. If it accepts, does the status return to `pending` and re-enter the
-   moderation queue? If it does NOT, a curator will fix the feedback, save,
-   and sit looking at a submission still marked rejected with no idea
-   whether anyone will look at it again.
-3. Should `rejectionReason` be cleared on resubmission, or kept as history?
-
-Frontend position meanwhile: the success toast says "Submission updated"
-rather than "Resubmitted for review", because we cannot yet promise the
-second. Tighten the copy once (2) is confirmed.
-
-### 8.ad Seller storefront is unreachable from a product (new — 2026-08-22)
-
-The seller endpoints are live and good — `/sellers`, `/sellers/:id`,
-`/sellers/:id/reviews`, `/sellers/handle/:handle` all 200 with real data.
-A public storefront now exists at `/sellers/:id` (built 2026-08-22).
-
-Two gaps stop it being useful:
-
-1. **`MarketProduct` carries no `sellerId`.** The payload has `sellerName`
-   and `sellerLocation` — strings. So a buyer looking at a product cannot be
-   linked to the seller who stocks it, which is the single most valuable
-   route into a storefront. **Add `sellerId` (and `sellerUsername` if you
-   want pretty `/sellers/@handle` links) to the marketplace listing
-   resource.** The page is built and waiting.
-
-2. **`/marketplace` ignores a seller filter.** `?sellerId=` and
-   `?providerId=` both return the unfiltered set (109 of 109, verified
-   2026-08-22), and `MarketFilters` has no such field. So a storefront
-   cannot show the seller's own range. **Add `sellerId` to the marketplace
-   list filters.** The storefront currently says plainly that browsing one
-   seller's range isn't available and points at the marketplace — it does
-   NOT render an empty grid, which would read as "this seller stocks
-   nothing".
-
-Also worth deciding: the seller payload returns `following: false`, but the
-follow graph only covers tailors and clients (`/tailors/:id/follow`,
-`/clients/:id/follow`). Either add `/sellers/:id/follow` or drop the field —
-right now it promises a capability that has no endpoint.
-
 ### 8.ac `GET /designs/:id` 500s on a malformed id — ✅ FIXED (2026-09-08)
 
 Probing with a non-UUID id (`/designs/probe`) returns **500**, not 404. Any
