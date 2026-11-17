@@ -241,6 +241,8 @@ export interface Seller extends UserProfile {
   categories?: string[];
   /** Server-projected KYC tier for public viewers. */
   verifiedTier?: KycTier;
+  /** Whether the signed-in viewer follows this seller. */
+  following?: boolean;
 }
 
 /**

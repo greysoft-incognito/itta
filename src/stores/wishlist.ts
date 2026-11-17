@@ -6,7 +6,7 @@ import { fabricsApi } from '@/services/api/fabrics';
 import { followsApi } from '@/services/api/follows';
 import { useAuthStore } from '@/stores/auth';
 
-// Saving a design / fabric and following a tailor/client persist server-side
+// Saving a design / fabric and following a tailor/client/seller persist server-side
 // (which also awards the related gamification event, `design-saved`,
 // `tailor-followed`, so the client must NOT track those itself). The local
 // arrays are an optimistic mirror for instant heart/follow state.
@@ -32,6 +32,7 @@ interface WishlistBucket {
   fabrics: string[];
   tailors: string[];
   clients: string[];
+  sellers: string[];
 }
 
 const emptyBucket = (): WishlistBucket => ({
@@ -39,6 +40,7 @@ const emptyBucket = (): WishlistBucket => ({
   fabrics: [],
   tailors: [],
   clients: [],
+  sellers: [],
 });
 
 export const useWishlistStore = defineStore(
@@ -60,6 +62,10 @@ export const useWishlistStore = defineStore(
     function bucket(): WishlistBucket {
       const k = profileKey.value;
       if (!byProfile.value[k]) byProfile.value[k] = emptyBucket();
+
+      // Buckets persisted before seller follows existed have no `sellers` list.
+      byProfile.value[k].sellers ??= [];
+
       return byProfile.value[k];
     }
 
@@ -68,6 +74,7 @@ export const useWishlistStore = defineStore(
     const fabrics = computed(() => active.value.fabrics);
     const tailors = computed(() => active.value.tailors);
     const clients = computed(() => active.value.clients);
+    const sellers = computed(() => active.value.sellers ?? []);
 
     const hasDesign = computed(() => {
       return (id: string): boolean => active.value.designs.includes(id);
@@ -85,8 +92,12 @@ export const useWishlistStore = defineStore(
       return (id: string): boolean => active.value.clients.includes(id);
     });
 
+    const hasSeller = computed(() => {
+      return (id: string): boolean => sellers.value.includes(id);
+    });
+
     const followingCount = computed<number>(() => {
-      return active.value.tailors.length + active.value.clients.length;
+      return active.value.tailors.length + active.value.clients.length + sellers.value.length;
     });
 
     const totalCount = computed<number>(() => {
@@ -148,6 +159,25 @@ export const useWishlistStore = defineStore(
       fire(followsApi.followClient(id), () => drop(b.clients, id));
     }
 
+    function toggleSeller(id: string) {
+      const b = bucket();
+      if (b.sellers.includes(id)) {
+        drop(b.sellers, id);
+        fire(followsApi.unfollowSeller(id), () => put(b.sellers, id));
+        return;
+      }
+      put(b.sellers, id);
+      fire(followsApi.followSeller(id), () => drop(b.sellers, id));
+    }
+
+    /** Mirrors the server's follow state for a seller without calling the API. */
+    function syncSeller(id: string, following: boolean) {
+      const b = bucket();
+
+      if (following) put(b.sellers, id);
+      else drop(b.sellers, id);
+    }
+
     function clear() {
       byProfile.value = {};
     }
@@ -158,11 +188,13 @@ export const useWishlistStore = defineStore(
       fabrics,
       tailors,
       clients,
+      sellers,
 
       hasDesign,
       hasFabric,
       hasTailor,
       hasClient,
+      hasSeller,
       followingCount,
       totalCount,
 
@@ -170,6 +202,8 @@ export const useWishlistStore = defineStore(
       toggleFabric,
       toggleTailor,
       toggleClient,
+      toggleSeller,
+      syncSeller,
       clear,
     };
   },
