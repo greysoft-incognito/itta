@@ -73,31 +73,36 @@ export interface MeasurementHolder {
   since: string | null;
 }
 
+/** Gives a profile an empty `values` map when the server sends none. */
+function toProfile(profile: MeasurementProfile): MeasurementProfile {
+  return { ...profile, values: profile.values ?? {} };
+}
+
 export const measurementsApi = {
   list: () =>
     alova.Get<MeasurementProfile[], ApiResponse<MeasurementProfile[]>>('/measurements', {
       hitSource: 'measurements:mutate',
-      transform: (res) => res.data,
+      transform: (res) => (res.data ?? []).map(toProfile),
     }),
 
   detail: (id: string) =>
     alova.Get<MeasurementProfile, ApiResponse<MeasurementProfile>>(`/measurements/${id}`, {
       hitSource: 'measurements:mutate',
-      transform: (res) => res.data,
+      transform: (res) => toProfile(res.data),
     }),
 
   create: (label: string, unit: 'cm' | 'in' = 'cm') =>
     alova.Post<MeasurementProfile, ApiResponse<MeasurementProfile>>(
       '/measurements',
       { label, unitPreference: unit },
-      { name: 'measurements:mutate', transform: (res) => res.data },
+      { name: 'measurements:mutate', transform: (res) => toProfile(res.data) },
     ),
 
   rename: (id: string, label: string) =>
     alova.Put<MeasurementProfile, ApiResponse<MeasurementProfile>>(
       `/measurements/${id}`,
       { label },
-      { name: 'measurements:mutate', transform: (res) => res.data },
+      { name: 'measurements:mutate', transform: (res) => toProfile(res.data) },
     ),
 
   remove: (id: string) =>
@@ -121,7 +126,7 @@ export const measurementsApi = {
     alova.Patch<MeasurementProfile, ApiResponse<MeasurementProfile>>(
       `/measurements/${id}/zones`,
       estimated && Object.keys(estimated).length ? { measurements, estimated } : { measurements },
-      { name: 'measurements:mutate', transform: (res) => res.data },
+      { name: 'measurements:mutate', transform: (res) => toProfile(res.data) },
     ),
 
   // ─── §8.aa: the release path ────────────────────────────────────────────
@@ -154,13 +159,13 @@ export const measurementsApi = {
     alova.Put<MeasurementProfile, ApiResponse<MeasurementProfile>>(
       `/measurements/${id}`,
       { unitPreference: unit },
-      { name: 'measurements:mutate', transform: (res) => res.data },
+      { name: 'measurements:mutate', transform: (res) => toProfile(res.data) },
     ),
 
   setDefault: (id: string) =>
     alova.Patch<MeasurementProfile, ApiResponse<MeasurementProfile>>(
       `/measurements/${id}/default`,
       undefined,
-      { name: 'measurements:mutate', transform: (res) => res.data },
+      { name: 'measurements:mutate', transform: (res) => toProfile(res.data) },
     ),
 };
