@@ -5,9 +5,7 @@
 //
 // Backend status: LIVE. Probed 2026-08-22 — /sellers 200 (public, real data),
 // /sellers/:id 200, /sellers/:id/reviews 200, /sellers/handle/:handle 200,
-// /me/seller/products 401. The previous "none of these endpoints exist yet"
-// note was stale and left four working methods with zero callers for months.
-// Still missing: a way to list ONE seller's products (see BACKEND_TODO §8.ad).
+// /me/seller/products 401. One seller's range is `marketApi.list({ sellerId })`.
 
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';

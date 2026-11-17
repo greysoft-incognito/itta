@@ -428,6 +428,9 @@ export interface MarketProduct {
   images?: string[];
   /** Selectable colour/material variants. */
   variants?: ProductVariant[];
+  /** Seller-profile id, the key `/sellers/:id` and the marketplace seller filter take. */
+  sellerId?: string | null;
+  sellerUsername?: string | null;
   sellerName: string;
   sellerLocation?: string;
   rating?: number;
