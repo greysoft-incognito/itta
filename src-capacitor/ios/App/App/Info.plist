@@ -43,6 +43,12 @@
 			</array>
 		</dict>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Itta uses the camera to take photos of designs and measurements, and to verify your identity.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Itta uses the microphone during the identity verification liveness check.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Itta uses your photo library so you can upload photos of designs, products and your profile.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
