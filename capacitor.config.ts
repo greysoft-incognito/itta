@@ -23,6 +23,17 @@ const config: CapacitorConfig = {
   server: {
     androidScheme: 'https',
   },
+  plugins: {
+    SocialLogin: {
+      // Facebook sign-in is web only, so its SDK stays out of the app builds.
+      providers: {
+        google: true,
+        facebook: false,
+        apple: true,
+        twitter: false,
+      },
+    },
+  },
 };
 
 export default config;

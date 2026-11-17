@@ -28,6 +28,9 @@ const config = {
   appleClientId: import.meta.env.VITE_APPLE_CLIENT_ID as string | undefined,
 };
 
+/** The app builds ship without the Facebook SDK, so Facebook is offered on the web only. */
+const facebookEnabled = !!config.facebookAppId && !Capacitor.isNativePlatform();
+
 class SocialAuthClient {
   private initialized: Promise<void> | null = null;
 
@@ -38,7 +41,7 @@ class SocialAuthClient {
     const providers: SocialProvider[] = [];
 
     if (config.googleWebClientId && (!ios || config.googleIosClientId)) providers.push('google');
-    if (config.facebookAppId) providers.push('facebook');
+    if (facebookEnabled) providers.push('facebook');
     // Android has no web origin Apple accepts as a Return URL.
     if (config.appleClientId && platform !== 'android') providers.push('apple');
 
@@ -123,7 +126,7 @@ class SocialAuthClient {
       };
     }
 
-    if (config.facebookAppId) {
+    if (facebookEnabled && config.facebookAppId) {
       options.facebook = {
         appId: config.facebookAppId,
         clientToken: config.facebookClientToken,
