@@ -25,7 +25,7 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SocialLogin: {
-      // Facebook sign-in is web only, so its SDK stays out of the app builds.
+      // Bundles only the provider SDKs the app signs in with.
       providers: {
         google: true,
         facebook: false,

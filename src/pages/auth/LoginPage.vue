@@ -199,7 +199,7 @@ async function loginAsDemo(account: {
       </form>
 
       <!-- Social login. Brand colours per each provider's guidelines (Google uses
-         neutral white with multicolour mark; Facebook is its signature blue).
+         neutral white with multicolour mark, Apple is black).
          Only providers configured for this build are shown. -->
       <div v-if="socialProviders.length" class="px-5 pb-6">
         <div class="flex items-center gap-3 mb-4">
@@ -238,21 +238,6 @@ async function loginAsDemo(account: {
               />
             </svg>
             Google
-          </button>
-          <button
-            v-if="socialProviders.includes('facebook')"
-            type="button"
-            :disabled="!!socialLoading"
-            class="flex items-center justify-center gap-2 py-2.5 rounded-btn bg-[#1877F2] text-sm font-semibold text-white hover:bg-[#166FE5] transition-colors disabled:opacity-60"
-            @click="socialLogin('facebook')"
-          >
-            <!-- Facebook "f" mark, single-colour white on brand blue. -->
-            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-white" aria-hidden="true">
-              <path
-                d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07c0 6.02 4.39 11.02 10.13 11.93v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.79-4.68 4.53-4.68 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.88v2.26h3.32l-.53 3.49h-2.79V24c5.74-.91 10.13-5.91 10.13-11.93z"
-              />
-            </svg>
-            Facebook
           </button>
           <button
             v-if="socialProviders.includes('apple')"
