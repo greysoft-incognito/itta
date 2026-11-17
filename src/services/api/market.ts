@@ -10,6 +10,8 @@ export interface MarketFilters {
   kind?: MarketKind | 'all';
   category?: string | 'all';
   search?: string;
+  /** Only this seller's listings (seller-profile id). */
+  sellerId?: string;
 }
 
 /** Fields accepted when a tailor creates a marketplace listing. */

@@ -1,4 +1,4 @@
-// Follow graph, follow/unfollow tailors and clients. Wired to itta-api
+// Follow graph, follow/unfollow tailors, clients and sellers. Wired to itta-api
 // (FollowController) via Alova. The server persists the follow and awards the
 // `tailor-followed` gamification event, so the client never tracks it directly.
 
@@ -19,6 +19,12 @@ export const followsApi = {
     alova.Post<unknown>(`/clients/${clientId}/follow`, undefined, { name: FOLLOW_MUTATION }),
   unfollowClient: (clientId: string) =>
     alova.Delete<unknown>(`/clients/${clientId}/follow`, undefined, { name: FOLLOW_MUTATION }),
+
+  // POST/DELETE /sellers/:seller/follow, :seller is the seller-profile id.
+  followSeller: (sellerId: string) =>
+    alova.Post<unknown>(`/sellers/${sellerId}/follow`, undefined, { name: FOLLOW_MUTATION }),
+  unfollowSeller: (sellerId: string) =>
+    alova.Delete<unknown>(`/sellers/${sellerId}/follow`, undefined, { name: FOLLOW_MUTATION }),
 
   // GET /me/following, the tailors/clients the signed-in user follows.
   following: () =>
