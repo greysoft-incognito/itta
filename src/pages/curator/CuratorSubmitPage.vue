@@ -39,13 +39,13 @@ const auth = useAuthStore();
 
 // Edit mode when the route carries an :id param. The detail page links here
 // for PENDING submissions (revise before review) and for REJECTED ones,
-// where editing IS the resubmission — see BACKEND_TODO §8.ae on whether a
-// PATCH returns a rejected submission to `pending`.
+// where saving the edit sends the submission back to `pending`.
 const editId = computed<string | undefined>(() => {
   const id = route.params.id;
   return typeof id === 'string' && id ? id : undefined;
 });
 const isEdit = computed(() => !!editId.value);
+const resubmitting = ref(false);
 
 const photos = ref<string[]>([]);
 const title = ref('');
@@ -71,6 +71,8 @@ useRequest(() => curatorApi.submissionDetail(editId.value as string), {
 })
   .onSuccess(({ data: s }) => {
     if (!s) return;
+
+    resubmitting.value = s.status === 'rejected';
     photos.value = [...s.images];
     title.value = s.title;
     categoryKey.value = CATEGORY_TREE.find((c) => c.label === s.category)?.key ?? '';
@@ -167,7 +169,7 @@ async function submit() {
         ...alova.snapshots.match(CURATOR_STATS_CACHE),
         curatorApi.submissionDetail(editId.value),
       ]);
-      ui.toast('Submission updated', 'success');
+      ui.toast(resubmitting.value ? 'Resubmitted for review' : 'Submission updated', 'success');
       void router.replace(`/curator/library/${editId.value}`);
     } else {
       await curatorApi.submit(payload);
@@ -325,7 +327,7 @@ async function submit() {
   </section>
 
   <BottomActionBar
-    :label="isEdit ? 'Save changes' : 'Submit for review'"
+    :label="resubmitting ? 'Resubmit for review' : isEdit ? 'Save changes' : 'Submit for review'"
     variant="primary"
     :disabled="!canSubmit"
     :loading="submitting"
