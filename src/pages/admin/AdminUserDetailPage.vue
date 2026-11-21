@@ -3,7 +3,7 @@ import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useRequest, usePagination } from '@/services/alova';
 import { invalidateCache } from 'alova';
-import { adminApi } from '@/services/api/admin';
+import { adminApi, type AdminAccount, type KycTier } from '@/services/api/admin';
 import { subscriptionsApi, type Plan } from '@/services/api/subscriptions';
 import { useAdminStore } from '@/stores/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
@@ -189,6 +189,32 @@ function doRevokePlan(): void {
   if (pending) revokePlan(pending.plan);
 }
 
+// ── KYC level ──
+// Reviewers set a profile's tier directly (Tier 2 also clears Tier 1 gates).
+const canSetKyc = admin.can('kyc.review');
+
+const KYC_TIERS: Array<{ value: KycTier; label: string }> = [
+  { value: 0, label: 'Tier 0 · unverified' },
+  { value: 1, label: 'Tier 1 · identity' },
+  { value: 2, label: 'Tier 2 · full' },
+];
+
+const { run: setKycTier, loading: settingKyc } = useAdminAction(
+  (account: AdminAccount, tier: KycTier) => adminApi.setKycTier(id, account.type, tier),
+  'KYC level updated',
+  reload,
+);
+
+function onKycChange(account: AdminAccount, event: Event): void {
+  const select = event.target as HTMLSelectElement;
+  const tier = Number(select.value) as KycTier;
+
+  // Show the saved tier until the reload confirms the change (or it fails).
+  select.value = String(account.kycTier);
+
+  if (tier !== account.kycTier) setKycTier(account, tier);
+}
+
 async function copyCode(code: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(code);
@@ -270,14 +296,40 @@ function date(iso: string): string {
             <AdminAvatar :name="user.name" :src="a.avatarUrl" :size="40" />
             <div class="min-w-0">
               <div class="font-semibold text-ink-1 capitalize flex items-center gap-1.5">
-                <i :class="a.type === 'tailor' ? 'ri-scissors-cut-line' : 'ri-user-line'" />
+                <i
+                  :class="
+                    a.type === 'tailor'
+                      ? 'ri-scissors-cut-line'
+                      : a.type === 'seller'
+                        ? 'ri-store-2-line'
+                        : 'ri-user-line'
+                  "
+                />
                 {{ a.type }}
+              </div>
+              <div v-if="a.type === 'seller' && a.businessName" class="text-[11px] text-ink-3">
+                {{ a.businessName }}
               </div>
               <div v-if="a.type === 'tailor'" class="text-[11px] text-ink-3">
                 ★ {{ (a.rating ?? 0).toFixed(1)
                 }}<span v-if="a.specialisms?.length"> · {{ a.specialisms.join(', ') }}</span>
               </div>
               <div class="text-[10px] font-mono text-ink-3/70 truncate">{{ a.id }}</div>
+              <select
+                v-if="canSetKyc && a.kycTier !== undefined"
+                class="mt-1.5 h-7 border border-line rounded-btn px-1.5 text-xs bg-white disabled:opacity-50"
+                :value="a.kycTier"
+                :disabled="settingKyc"
+                aria-label="KYC level"
+                @change="onKycChange(a, $event)"
+              >
+                <option v-for="t in KYC_TIERS" :key="t.value" :value="t.value">
+                  {{ t.label }}
+                </option>
+              </select>
+              <div v-else-if="a.kycTier !== undefined" class="text-[11px] text-ink-3 mt-1">
+                KYC tier {{ a.kycTier }}
+              </div>
             </div>
           </div>
         </div>
