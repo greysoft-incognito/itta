@@ -24,6 +24,12 @@
   "vars": {
     "API_URL": "https://api.itta.ng/api",
   },
+  // Preview (non-production branch) builds read their vars from here, not from the top level.
+  "previews": {
+    "vars": {
+      "API_URL": "https://api.itta.ng/api",
+    },
+  },
   "env": {
     "staging": {
       "name": "itta-staging",
