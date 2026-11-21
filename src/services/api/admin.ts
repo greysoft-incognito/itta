@@ -296,12 +296,17 @@ export interface AdminUser {
   createdAt: string;
 }
 
+export type KycTier = 0 | 1 | 2;
+
 export interface AdminAccount {
-  type: 'client' | 'tailor';
+  type: 'client' | 'tailor' | 'seller';
   id: string;
   avatarUrl: string | null;
   rating?: number;
   specialisms?: string[];
+  businessName?: string;
+  /** The profile's effective KYC tier (identity inherits across a person's profiles). */
+  kycTier?: KycTier;
 }
 
 export interface AdminUserDetail extends AdminUser {
@@ -690,6 +695,12 @@ export const adminApi = {
     return alova.Delete<unknown, ApiResponse<unknown>>(
       `/admin/users/${userId}/entitlements/${plan}`,
     );
+  },
+
+  // ── KYC ──
+  // Set one of the user's profiles to a KYC tier without document review.
+  setKycTier(userId: string, role: AdminAccount['type'], tier: KycTier) {
+    return alova.Put<unknown, ApiResponse<unknown>>(`/admin/users/${userId}/kyc`, { role, tier });
   },
 
   // ── Curator provisioning + profile-management grants (Phase 15D) ──
