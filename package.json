@@ -22,8 +22,6 @@
     "build:android": "VITE_API_ENV=staging pnpm cap:sync && npx cap open android",
     "preview": "vite preview",
     "cf:preview": "pnpm build:prod && wrangler dev",
-    "cf:deploy": "pnpm build:prod && wrangler deploy",
-    "cf:deploy:staging": "pnpm build:staging && wrangler deploy --env staging",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,vue,css}\" \"*.{ts,js,json,md}\"",
     "typecheck": "vue-tsc --build",
