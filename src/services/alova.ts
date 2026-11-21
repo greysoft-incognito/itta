@@ -129,6 +129,17 @@ async function ResponseHandler<T>(
   return payload;
 }
 
+/**
+ * alova's `onError` gets the thrown error, not a Response, when the request never
+ * completes (offline, DNS, CORS). Rethrow it as is so callers see the network
+ * error (`userErrorMessage` maps it) instead of a crash on `response.json`.
+ */
+function ErrorHandler(error: unknown, method: Parameters<typeof ResponseHandler>[1]): Promise<any> {
+  if (error instanceof Response) return ResponseHandler(error, method);
+
+  throw error;
+}
+
 const { onAuthRequired, onResponseRefreshToken } = createClientTokenAuthentication({
   // Persist the token from a login/register response (matched by method meta
   // `authRole: 'login'`). Read a clone so `ResponseHandler` can still read the body.
@@ -181,7 +192,7 @@ export const alova = createAlova<
   }),
   responded: onResponseRefreshToken({
     onSuccess: ResponseHandler,
-    onError: ResponseHandler,
+    onError: ErrorHandler,
   }),
 });
 
