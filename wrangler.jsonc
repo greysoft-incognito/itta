@@ -24,6 +24,8 @@
   // API_URL (the API base the link-preview Worker reads) is set in the Cloudflare
   // dashboard; keep_vars stops deploys from wiping dashboard variables.
   "keep_vars": true,
+  // Workers Builds requires this block for preview uploads; preview vars also come from the dashboard.
+  "previews": {},
   "env": {
     "staging": {
       "name": "itta-staging",
