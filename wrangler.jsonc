@@ -21,21 +21,12 @@
       "/c/*",
     ],
   },
-  "vars": {
-    "API_URL": "https://api.itta.ng/api",
-  },
-  // Preview (non-production branch) builds read their vars from here, not from the top level.
-  "previews": {
-    "vars": {
-      "API_URL": "https://api.itta.ng/api",
-    },
-  },
+  // API_URL (the API base the link-preview Worker reads) is set in the Cloudflare
+  // dashboard; keep_vars stops deploys from wiping dashboard variables.
+  "keep_vars": true,
   "env": {
     "staging": {
       "name": "itta-staging",
-      "vars": {
-        "API_URL": "https://itta-api.greysoft.com.ng/api",
-      },
     },
   },
 }
