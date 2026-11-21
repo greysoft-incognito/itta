@@ -1,17 +1,35 @@
-// Serves the built client as a static-assets Worker.
+// Serves the built client as a static-assets Worker. The script in worker/
+// only runs for the paths in `run_worker_first`, to add link-preview tags.
 // VITE_* values are baked in at build time, so set them in the build
 // environment (or .env) before running `pnpm build`.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "itta",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/",
+      "/tailors/*",
+      "/sellers/*",
+      "/marketplace/*",
+      "/designs/*",
+      "/catalogs/*",
+      "/c/*",
+    ],
+  },
+  "vars": {
+    "API_URL": "https://api.itta.ng/api",
   },
   "env": {
     "staging": {
-      "name": "itta-staging"
-    }
-  }
+      "name": "itta-staging",
+      "vars": {
+        "API_URL": "https://itta-api.greysoft.com.ng/api",
+      },
+    },
+  },
 }
