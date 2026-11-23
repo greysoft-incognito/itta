@@ -77,7 +77,6 @@ Turn `publish` off to check a build without touching Play or the repo.
 | `ANDROID_KEY_ALIAS`         | Upload key alias                                          |
 | `ANDROID_KEY_PASSWORD`      | Optional; defaults to the keystore password               |
 | `PLAY_SERVICE_ACCOUNT_JSON` | Play Console service account key with release permissions |
-| `GOOGLE_SERVICES_JSON`      | Optional; `google-services.json` for Firebase push        |
 
 Signing is passed to Gradle as `android.injected.signing.*` properties, so
 `build.gradle` has no signing setup and local builds are unaffected.
