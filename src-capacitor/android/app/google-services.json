@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "170196518639",
-    "project_id": "five-minutes-ng",
-    "storage_bucket": "five-minutes-ng.firebasestorage.app"
+    "project_number": "1016890615926",
+    "project_id": "greysoft-apps",
+    "storage_bucket": "greysoft-apps.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:170196518639:android:a27b0da4dbc9c41a623d1a",
+        "mobilesdk_app_id": "1:1016890615926:android:8af6f3751fce43bb185757",
         "android_client_info": {
           "package_name": "com.greysoft.itta.app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBO3ZWgU1vFKUTuLqImX8PJgrZN59H7RSY"
+          "current_key": "AIzaSyDdAzvi2EhrPkIDvF61sYui2o9u_AxkMxE"
         }
       ],
       "services": {
