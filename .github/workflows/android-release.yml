@@ -22,7 +22,6 @@
 #   PLAY_SERVICE_ACCOUNT_JSON     Play Console service account key (JSON)
 # Optional secrets:
 #   ANDROID_KEY_PASSWORD          upload key password, defaults to ANDROID_KEYSTORE_PASSWORD
-#   GOOGLE_SERVICES_JSON          android/app/google-services.json for Firebase push
 
 name: Android release
 
@@ -112,14 +111,6 @@ jobs:
         run: |
           pnpm build:prod
           pnpm exec cap sync android
-
-      - name: Write google-services.json
-        env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        run: |
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > "$ANDROID_DIR/app/google-services.json"
-          fi
 
       - name: Apply version to the Android build
         run: >
