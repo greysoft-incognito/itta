@@ -3,6 +3,8 @@
 # Runs when a GitHub release is published, or manually with a version.
 # Version name: the release tag (or the `version` input), with any leading "v" dropped.
 # Version code: package.json "baseBuildNumber" + the workflow run number.
+# Both are written into app/build.gradle on the runner only, and signing is passed
+# as Gradle injected properties, so local builds are untouched.
 #
 # Play tracks by version (see scripts/play/release-plan.mjs):
 #   x.y.z           -> production, beta (open), alpha (closed), internal
@@ -118,6 +120,20 @@ jobs:
             printf '%s' "$GOOGLE_SERVICES_JSON" > "$ANDROID_DIR/app/google-services.json"
           fi
 
+      - name: Apply version to the Android build
+        env:
+          VERSION_CODE: ${{ steps.plan.outputs.version_code }}
+          VERSION_NAME: ${{ steps.plan.outputs.version_name }}
+        run: |
+          sed -i -E \
+            -e "s/^(\s*versionCode )[0-9]+/\1$VERSION_CODE/" \
+            -e "s/^(\s*versionName )\"[^\"]*\"/\1\"$VERSION_NAME\"/" \
+            "$ANDROID_DIR/app/build.gradle"
+          grep -q "versionCode $VERSION_CODE" "$ANDROID_DIR/app/build.gradle" || {
+            echo "::error::Could not set versionCode in app/build.gradle."
+            exit 1
+          }
+
       - name: Decode keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -127,18 +143,19 @@ jobs:
             exit 1
           fi
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
-          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
       - name: Build APK and AAB
         working-directory: ${{ env.ANDROID_DIR }}
         env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: >
           ./gradlew --no-daemon assembleRelease bundleRelease
-          -PappVersionCode=${{ steps.plan.outputs.version_code }}
-          -PappVersionName=${{ steps.plan.outputs.version_name }}
+          -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks"
+          -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD"
+          -Pandroid.injected.signing.key.alias="$KEY_ALIAS"
+          -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
 
       - name: Name outputs
         id: files
