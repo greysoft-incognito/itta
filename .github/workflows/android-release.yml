@@ -16,9 +16,9 @@
 #   ANDROID_KEYSTORE_BASE64       base64 of the upload keystore (.jks)
 #   ANDROID_KEYSTORE_PASSWORD     keystore password
 #   ANDROID_KEY_ALIAS             upload key alias
-#   ANDROID_KEY_PASSWORD          upload key password
 #   PLAY_SERVICE_ACCOUNT_JSON     Play Console service account key (JSON)
 # Optional secrets:
+#   ANDROID_KEY_PASSWORD          upload key password, defaults to ANDROID_KEYSTORE_PASSWORD
 #   GOOGLE_SERVICES_JSON          android/app/google-services.json for Firebase push
 
 name: Android release
