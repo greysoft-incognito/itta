@@ -3,8 +3,9 @@
 # Runs when a GitHub release is published, or manually with a version.
 # Version name: the release tag (or the `version` input), with any leading "v" dropped.
 # Version code: package.json "baseBuildNumber" + the workflow run number.
-# Both are written into app/build.gradle on the runner only, and signing is passed
-# as Gradle injected properties, so local builds are untouched.
+# Both are written into app/build.gradle for the build, and after a Play upload
+# they are committed back to the default branch so local builds stay in sync.
+# Signing is passed as Gradle injected properties, so local builds are untouched.
 #
 # Play tracks by version (see scripts/play/release-plan.mjs):
 #   x.y.z           -> production, beta (open), alpha (closed), internal
@@ -121,18 +122,9 @@ jobs:
           fi
 
       - name: Apply version to the Android build
-        env:
-          VERSION_CODE: ${{ steps.plan.outputs.version_code }}
-          VERSION_NAME: ${{ steps.plan.outputs.version_name }}
-        run: |
-          sed -i -E \
-            -e "s/^(\s*versionCode )[0-9]+/\1$VERSION_CODE/" \
-            -e "s/^(\s*versionName )\"[^\"]*\"/\1\"$VERSION_NAME\"/" \
-            "$ANDROID_DIR/app/build.gradle"
-          grep -q "versionCode $VERSION_CODE" "$ANDROID_DIR/app/build.gradle" || {
-            echo "::error::Could not set versionCode in app/build.gradle."
-            exit 1
-          }
+        run: >
+          scripts/play/set-android-version.sh "$ANDROID_DIR/app/build.gradle"
+          "${{ steps.plan.outputs.version_code }}" "${{ steps.plan.outputs.version_name }}"
 
       - name: Decode keystore
         env:
@@ -194,3 +186,41 @@ jobs:
           tracks: ${{ steps.plan.outputs.tracks }}
           status: completed
           whatsNewDirectory: ${{ runner.temp }}/whatsnew
+
+      - name: Commit the released version to the default branch
+        if: github.event_name == 'release' || inputs.publish
+        env:
+          BRANCH: ${{ github.event.repository.default_branch }}
+          VERSION_CODE: ${{ steps.plan.outputs.version_code }}
+          VERSION_NAME: ${{ steps.plan.outputs.version_name }}
+        run: |
+          worktree="$RUNNER_TEMP/version-sync"
+          gradle="$worktree/$ANDROID_DIR/app/build.gradle"
+
+          git config --global user.name "3m1n3nc3"
+          git config --global user.email "52163001+3m1n3nc3@users.noreply.github.com"
+
+          for attempt in 1 2 3; do
+            git fetch origin "$BRANCH"
+            rm -rf "$worktree"
+            git worktree prune
+            git worktree add --detach "$worktree" "origin/$BRANCH"
+
+            scripts/play/set-android-version.sh "$gradle" "$VERSION_CODE" "$VERSION_NAME"
+
+            if git -C "$worktree" diff --quiet; then
+              echo "build.gradle already has $VERSION_NAME ($VERSION_CODE)."
+              exit 0
+            fi
+
+            git -C "$worktree" commit -am "chore(android): set version to $VERSION_NAME ($VERSION_CODE) [skip ci]"
+
+            if git -C "$worktree" push origin "HEAD:$BRANCH"; then
+              exit 0
+            fi
+
+            sleep $((attempt * 5))
+          done
+
+          echo "::error::Could not push the version to $BRANCH."
+          exit 1
