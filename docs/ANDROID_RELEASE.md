@@ -72,7 +72,7 @@ Turn `publish` off to check a build without touching Play or the repo.
 | Secret                      | Value                                                     |
 | --------------------------- | --------------------------------------------------------- |
 | `APP_ENV_FILE`              | Production `.env` contents for the web build              |
-| `ANDROID_KEYSTORE_BASE64`   | `base64 -w0 upload.jks`                                   |
+| `ANDROID_KEYSTORE_BASE64`   | `base64 < upload.jks \| tr -d '\n'`                       |
 | `ANDROID_KEYSTORE_PASSWORD` | Keystore password                                         |
 | `ANDROID_KEY_ALIAS`         | Upload key alias                                          |
 | `ANDROID_KEY_PASSWORD`      | Optional; defaults to the keystore password               |
