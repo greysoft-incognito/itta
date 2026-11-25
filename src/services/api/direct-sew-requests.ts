@@ -19,6 +19,8 @@ export interface CreateDirectSewRequestInput {
   fabricHandling: FabricHandling;
   budget: BudgetSpec;
   desiredDeliveryDate?: string;
+  /** One of the client's saved addresses; the tailor's order quotes delivery to it. */
+  deliveryAddressId?: string;
   notes?: string;
   /** Diaspora orders only: where the finished piece ships (BACKEND_TODO §8.ag). */
   shipping?: SewRequestShipping;

@@ -18,6 +18,8 @@ import { useUiStore } from '@/stores/ui';
 import { isTierMet } from '@/services/api/kyc';
 import { useFashionIdLookup } from '@/composables/useFashionIdLookup';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
+import AddressSelectSheet from '@/components/commerce/AddressSelectSheet.vue';
+import { addressesApi } from '@/services/api/addresses';
 import { completionPercent } from '@/utils/measurements';
 import { formatNaira } from '@/utils/format';
 import { toastUserError } from '@/utils/user-error';
@@ -55,6 +57,39 @@ const preselectedDesignId = ref<string | null>((route.query.design as string) ||
 // quotes shipping against it; the budget stays in NGN. BACKEND_TODO §8.ag.
 const isDiaspora = route.query.diaspora === '1';
 const shipCountry = ref('');
+
+// Local orders: where the finished piece is delivered. Optional, but with it the
+// order the tailor creates comes with a delivery fee quoted to this address.
+const showAddressSheet = ref(false);
+const deliveryAddressId = ref<string | null>(null);
+const { data: addresses, send: loadAddresses } = useRequest(() => addressesApi.list(), {
+  immediate: false,
+  initialData: [],
+});
+const deliveryAddress = computed(
+  () => addresses.value.find((a) => a.id === deliveryAddressId.value) ?? null,
+);
+
+async function loadDeliveryAddresses(): Promise<void> {
+  try {
+    await loadAddresses();
+  } catch (error) {
+    // Not fatal: the request can still go without an address.
+    console.error('[itta:sew-request:addresses]', error);
+    return;
+  }
+  if (!deliveryAddressId.value) {
+    deliveryAddressId.value = addresses.value.find((a) => a.isDefault)?.id ?? null;
+  }
+}
+
+async function pickDeliveryAddress(id: string): Promise<void> {
+  deliveryAddressId.value = id;
+  // The sheet may have just added this address, so refresh the list to show it.
+  await loadDeliveryAddresses();
+}
+
+if (!isDiaspora) void loadDeliveryAddresses();
 
 // Form state
 const designKind = ref<DesignReferenceKind | null>('catalog');
@@ -312,6 +347,7 @@ function submit() {
     fabricHandling: fabricHandling.value as FabricHandling,
     budget: budgetSpec.value,
     desiredDeliveryDate: deliveryDate.value || undefined,
+    deliveryAddressId: (!isDiaspora && deliveryAddressId.value) || undefined,
     notes: notes.value.trim() || undefined,
   };
   if (isDiaspora && shipCountry.value) {
@@ -755,6 +791,25 @@ function submit() {
         </div>
         <div v-if="notes" class="text-xs text-cui-body mt-2 leading-relaxed">{{ notes }}</div>
       </div>
+      <div v-if="!isDiaspora" class="itta-card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-xs font-medium text-cui-accent tracking-wider">DELIVER TO</div>
+          <button
+            type="button"
+            class="text-xs font-bold text-cui-accent"
+            @click="showAddressSheet = true"
+          >
+            {{ deliveryAddress ? 'Change' : 'Add address' }}
+          </button>
+        </div>
+        <div v-if="deliveryAddress" class="text-sm text-cui-ink">
+          <span v-if="deliveryAddress.label" class="font-bold">{{ deliveryAddress.label }} · </span>
+          {{ deliveryAddress.line1 }}, {{ deliveryAddress.city }}, {{ deliveryAddress.state }}
+        </div>
+        <div v-else class="text-sm text-cui-mute">
+          No address yet. Add one so the tailor can include delivery in your order.
+        </div>
+      </div>
       <div v-if="isDiaspora" class="itta-card p-4">
         <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">DELIVERY</div>
         <div class="text-sm text-cui-ink">
@@ -849,4 +904,10 @@ function submit() {
     @click="submit"
   />
   <KycGateModal v-model="showKycGate" :required="1" action="place this order" />
+  <AddressSelectSheet
+    v-if="!isDiaspora"
+    v-model="showAddressSheet"
+    confirm-label="Use this address"
+    @select="pickDeliveryAddress"
+  />
 </template>
