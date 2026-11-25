@@ -5,14 +5,13 @@
 // the profile strip all stay in sync.
 import { computed, ref } from 'vue';
 import { useRequest } from '@/services/alova';
+import { useBanks } from '@/composables/useBanks';
 import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
 import TailorSheet from '@/components/tailor/TailorSheet.vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import { tailorPayoutsApi } from '@/services/api/tailor-payouts';
 import type { SetPayoutAccountInput, TailorWithdrawal } from '@/services/api/tailor-payouts';
-import { banksApi } from '@/services/api/banks';
-import type { Bank } from '@/services/api/banks';
 import { isTierMet } from '@/services/api/kyc';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
@@ -58,12 +57,14 @@ const previewNet = computed(() =>
   Math.max(0, Math.floor(Number(amount.value) || 0) - previewFee.value),
 );
 
-const { data: banksData } = useRequest(() => banksApi.list(), { immediate: true });
-const banks = computed<Bank[]>(() => banksData.value ?? []);
-function bankNameForCode(code: string | null | undefined): string | null {
-  if (!code) return null;
-  return banks.value.find((b) => b.code === code)?.name ?? null;
-}
+const {
+  banks,
+  failed: banksFailed,
+  placeholder: bankPlaceholder,
+  bankNameForCode,
+  reload: reloadBanks,
+  ensureLoaded: ensureBanksLoaded,
+} = useBanks();
 
 const account = computed(() => balance.value?.payoutAccount ?? null);
 const hasAccount = computed(() => Boolean(account.value?.recipientSet));
@@ -80,6 +81,7 @@ const { send: doSetAccount, loading: savingAccount } = useRequest(
 );
 
 function openAccountSheet() {
+  ensureBanksLoaded();
   accBankCode.value = account.value?.bankCode ?? '';
   accNumber.value = '';
   accName.value = account.value?.accountName ?? '';
@@ -301,10 +303,16 @@ function chipFor(s: TailorWithdrawal['status']): { label: string; cls: string } 
         <span class="tui-input">
           <select v-model="accBankCode">
             <option value="" disabled>
-              {{ banks.length ? 'Select your bank' : 'Loading banks…' }}
+              {{ bankPlaceholder }}
             </option>
             <option v-for="b in banks" :key="b.code" :value="b.code">{{ b.name }}</option>
           </select>
+        </span>
+        <span v-if="banksFailed" class="block mt-2 text-xs text-tui-body">
+          We couldn't load the bank list.
+          <button type="button" class="font-semibold text-tui-accent" @click="reloadBanks">
+            Try again
+          </button>
         </span>
       </label>
       <label class="block">
