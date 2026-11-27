@@ -36,6 +36,13 @@ export const ADMIN_SYSTEM_SECTIONS: AdminSection[] = [
     permission: 'gamification.adjust',
   },
   {
+    label: 'Partners',
+    description: 'Measurement API shops',
+    icon: 'ri-ruler-line',
+    to: '/admin/partners',
+    permission: 'partners.manage',
+  },
+  {
     label: 'Maintenance',
     description: 'Scheduled sweeps',
     icon: 'ri-tools-line',
