@@ -196,6 +196,22 @@ async function loginAsDemo(account: {
         <AppButton type="submit" variant="primary" :loading="loading" class="mt-1">
           Log in
         </AppButton>
+
+        <!-- Create account: a full-width button right under Log in, where a
+             new visitor is already looking. It used to be a 12px text link
+             in the page footer, below the social buttons, and people missed
+             it. Outlined so Log in stays the primary action. -->
+        <div class="flex items-center gap-3 mt-1">
+          <div class="flex-1 h-px bg-cui-line" />
+          <span class="text-[10px] text-cui-mute font-bold tracking-[0.2em]">NEW TO ITTA?</span>
+          <div class="flex-1 h-px bg-cui-line" />
+        </div>
+        <RouterLink
+          to="/auth/role"
+          class="itta-btn bg-white border-[1.5px] border-cui-accent text-cui-accent hover:bg-cui-accent/5 active:bg-cui-accent/10"
+        >
+          Create account
+        </RouterLink>
       </form>
 
       <!-- Social login. Brand colours per each provider's guidelines (Google uses
@@ -258,16 +274,9 @@ async function loginAsDemo(account: {
         <FormError :error="socialError" class="mt-3" />
       </div>
 
-      <!-- Footer -->
-      <div
-        class="py-5 mt-auto text-center bg-white border-t border-cui-line"
-        style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom))"
-      >
-        <span class="text-xs text-cui-mute">No account yet?</span>
-        <RouterLink to="/auth/role" class="text-xs text-cui-accent font-bold ml-1.5">
-          Create one →
-        </RouterLink>
-      </div>
+      <!-- Bottom safe-area spacer (the Create account action now sits in the
+           form above, so there is no footer link). -->
+      <div class="mt-auto" style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom))" />
     </div>
   </main>
 </template>
