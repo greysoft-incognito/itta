@@ -2,15 +2,12 @@
 // Style Day events management: every event (drafts, scheduled, live, ended)
 // with its schedule, styles and how many tailors have joined. Creating and
 // editing happen on AdminStyleEventPage (/admin/style-events/new, /:id).
-//
-// ⚠ Backed by the local stub in services/api/style-events.ts until
-// BACKEND_TODO §8.ah ships: events posted here appear in the marketplace on
-// this device only.
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { styleEventsApi } from '@/services/api/style-events';
 import { useUiStore } from '@/stores/ui';
 import { styleEventStatus } from '@/utils/style-event';
+import { toastUserError } from '@/utils/user-error';
 import AppToggle from '@/components/ui/AppToggle.vue';
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import type { StyleEvent, StyleEventStatus } from '@/types/style-event';
@@ -24,8 +21,8 @@ const loading = ref(true);
 async function reload() {
   try {
     events.value = await styleEventsApi.adminList();
-  } catch {
-    ui.toast('Could not load events.', 'error');
+  } catch (err) {
+    toastUserError(ui, err, 'Could not load events.');
   } finally {
     loading.value = false;
   }
@@ -49,11 +46,29 @@ function tailorTotal(event: StyleEvent): number {
 
 async function setPublished(event: StyleEvent, published: boolean) {
   try {
-    await styleEventsApi.adminUpdate(event.id, { ...event, published });
+    // The update replaces the event, so resend it whole with the new flag.
+    // Styles go with their ids so their participating tailors are kept.
+    await styleEventsApi.adminUpdate(event.id, {
+      title: event.title,
+      tagline: event.tagline,
+      template: event.template,
+      startsAt: event.startsAt,
+      endsAt: event.endsAt,
+      published,
+      styles: event.styles.map((s) => ({
+        id: s.id,
+        designId: s.designId,
+        fashionId: s.fashionId,
+        title: s.title,
+        imageUrl: s.imageUrl,
+        originalPrice: s.originalPrice,
+        eventPrice: s.eventPrice,
+      })),
+    });
     ui.toast(published ? 'Event published' : 'Event moved to drafts', 'success');
     await reload();
-  } catch {
-    ui.toast('That action could not be completed.', 'error');
+  } catch (err) {
+    toastUserError(ui, err, 'That action could not be completed.');
   }
 }
 
@@ -73,8 +88,8 @@ async function doDelete() {
     await styleEventsApi.adminRemove(event.id);
     ui.toast('Event deleted', 'success');
     await reload();
-  } catch {
-    ui.toast('That action could not be completed.', 'error');
+  } catch (err) {
+    toastUserError(ui, err, 'That action could not be completed.');
   }
 }
 </script>
@@ -95,14 +110,6 @@ async function doDelete() {
         + New event
       </button>
     </div>
-
-    <p
-      class="px-3 py-2 mb-4 text-xs border text-ink-2 bg-gold/10 border-gold/40 rounded-btn leading-relaxed"
-    >
-      <strong>Preview data.</strong> The server side of Style Day is not built yet, so events are
-      saved in this browser only. What you post here shows in the marketplace on this device, not
-      for other users.
-    </p>
 
     <div v-if="loading" class="text-ink-3 text-sm py-6">Loading…</div>
 

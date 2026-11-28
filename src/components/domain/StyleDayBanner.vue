@@ -4,7 +4,7 @@
 // position dots and a gentle auto-advance. Renders nothing when no event is
 // live, so the marketplace looks exactly as before outside an event.
 //
-// Data: styleEventsApi.live() (stubbed until BACKEND_TODO §8.ah). Re-fetched
+// Data: styleEventsApi.live() (GET /style-events/live). Re-fetched
 // each time the page comes back into view, because the marketplace is kept
 // alive and an event can start, end or gain tailors while it sits cached.
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref } from 'vue';

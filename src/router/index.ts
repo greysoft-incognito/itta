@@ -181,8 +181,7 @@ const routes: RouteRecordRaw[] = [
   },
 
   // Style Day events: a discounted style tailors opt in to sew, reached from
-  // the marketplace banner. Clients order here, tailors join here. Stubbed
-  // until BACKEND_TODO §8.ah.
+  // the marketplace banner. Clients order here, tailors join here.
   {
     path: '/style-day',
     component: () => import('@/layouts/SharedLayout.vue'),
@@ -198,7 +197,7 @@ const routes: RouteRecordRaw[] = [
 
   // Diaspora market: designs tailors will sew and ship abroad, split into
   // Winter and Summer. Open to everyone; the design page and direct
-  // sew-request flow are the normal ones. See BACKEND_TODO §8.ag.
+  // sew-request flow are the normal ones. See itta-api diaspora support, live since 2026-11-17.
   {
     path: '/diaspora',
     component: () => import('@/layouts/SharedLayout.vue'),

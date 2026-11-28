@@ -56,13 +56,14 @@ const preselectedDesignId = ref<string | null>((route.query.design as string) ||
 
 // Diaspora order: the client came from a Diaspora-market design, so the piece
 // ships abroad. They pick the destination country on step 3 and the tailor
-// quotes shipping against it; the budget stays in NGN. BACKEND_TODO §8.ag.
+// quotes shipping against it; the budget stays in NGN. itta-api diaspora support, live since 2026-11-17.
 const isDiaspora = route.query.diaspora === '1';
 const shipCountry = ref('');
 
 // Style Day order: the client came from an event style page, having picked
 // one of the tailors who joined. The style and its event price are fixed, so
-// step 1 is skipped and the budget is locked. BACKEND_TODO §8.ah.
+// step 1 is skipped and the budget is locked. The server sets the price
+// from the style itself, whatever amount is sent.
 const eventQuery = (route.query.event as string) || null;
 const styleQuery = (route.query.style as string) || null;
 const isEventOrder = !!eventQuery && !!styleQuery;
@@ -365,8 +366,8 @@ function submit() {
       return;
     }
     payload.styleEvent = { eventId: event.id, styleId: style.id };
-    // The server ignores `styleEvent` until §8.ah ships, so the event and its
-    // price also go in the notes: that is what the tailor can read today.
+    // The server stores `styleEvent`, but the tailor inbox does not show it as
+    // a field yet, so the event and its price also go in the notes.
     payload.notes = [
       styleDayNoteLine(event.title, style.title, formatNaira(style.eventPrice)),
       payload.notes,
@@ -376,7 +377,7 @@ function submit() {
   }
   if (isDiaspora && shipCountry.value) {
     payload.shipping = { international: true, country: shipCountry.value };
-    // The server ignores `shipping` until §8.ag ships, so the destination also
+    // The server ignores `shipping` on a server without diaspora support, so the destination also
     // goes in the notes: that is what the tailor can read today.
     payload.notes = [diasporaNoteLine(payload.shipping), payload.notes]
       .filter(Boolean)

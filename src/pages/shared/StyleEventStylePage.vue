@@ -9,7 +9,7 @@
 //   them on the list clients choose from. They can leave again while the
 //   event is live.
 //
-// Data: styleEventsApi (stubbed until BACKEND_TODO §8.ah).
+// Data: styleEventsApi (itta-api StyleEventController).
 defineOptions({ name: 'StyleEventStylePage' });
 import { computed, onActivated, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -18,11 +18,12 @@ import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
-import { styleEventsApi, toEventTailor } from '@/services/api/style-events';
+import { styleEventsApi } from '@/services/api/style-events';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { useNow } from '@/composables/useNow';
 import { formatNaira } from '@/utils/format';
+import { toastUserError } from '@/utils/user-error';
 import { countdownParts, discountPercent, tailorCountLabel } from '@/utils/style-event';
 import type { StyleEvent, StyleEventStyle, StyleEventTemplate } from '@/types/style-event';
 import type { Tailor } from '@/types/domain';
@@ -46,7 +47,7 @@ const loading = ref(true);
 async function load(showSkeleton = true) {
   if (showSkeleton) loading.value = true;
   try {
-    const res = await styleEventsApi.style(eventId.value, styleId.value, me.value?.id);
+    const res = await styleEventsApi.style(eventId.value, styleId.value);
     event.value = res.event;
     style.value = res.style;
   } catch {
@@ -111,18 +112,18 @@ async function toggleParticipation() {
   const wasIn = !!style.value.participating;
   working.value = true;
   try {
-    if (wasIn) {
-      await styleEventsApi.leave(eventId.value, styleId.value, me.value.id);
-    } else {
-      await styleEventsApi.join(eventId.value, styleId.value, toEventTailor(me.value));
-    }
-    await load(false);
+    // Both calls answer with the refreshed style, so no second fetch is needed.
+    const res = wasIn
+      ? await styleEventsApi.leave(eventId.value, styleId.value)
+      : await styleEventsApi.join(eventId.value, styleId.value);
+    event.value = res.event;
+    style.value = res.style;
     ui.toast(
       wasIn ? 'You have left this style' : 'You are in. Clients can now order this from you.',
       'success',
     );
-  } catch {
-    ui.toast('Could not update your participation. Try again.', 'error');
+  } catch (err) {
+    toastUserError(ui, err, 'Could not update your participation. Try again.');
   } finally {
     working.value = false;
   }

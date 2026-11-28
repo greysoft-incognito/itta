@@ -4,9 +4,6 @@
 // discount that sets its event price. The preview on the right is the exact
 // slide the marketplace banner renders.
 // `/admin/style-events/new` creates; `/admin/style-events/:id` edits.
-//
-// ⚠ Saves to the local stub (services/api/style-events.ts) until
-// BACKEND_TODO §8.ah ships.
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { styleEventsApi } from '@/services/api/style-events';
@@ -16,6 +13,7 @@ import { useNow } from '@/composables/useNow';
 import { formatNaira } from '@/utils/format';
 import { designImageFor } from '@/utils/images';
 import { discountPercent, priceAfterDiscount } from '@/utils/style-event';
+import { toastUserError, userErrorMessage } from '@/utils/user-error';
 import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import StyleDaySlide from '@/components/domain/StyleDaySlide.vue';
 import AppToggle from '@/components/ui/AppToggle.vue';
@@ -231,8 +229,9 @@ async function save() {
       'success',
     );
     await router.push('/admin/style-events');
-  } catch {
-    formError.value = 'The event could not be saved. Try again.';
+  } catch (err) {
+    // Show the server's reason (e.g. a validation message) when it gives one.
+    formError.value = userErrorMessage(err, 'The event could not be saved. Try again.');
   } finally {
     saving.value = false;
   }
@@ -246,8 +245,8 @@ async function doDelete() {
     await styleEventsApi.adminRemove(id);
     ui.toast('Event deleted', 'success');
     await router.push('/admin/style-events');
-  } catch {
-    ui.toast('That action could not be completed.', 'error');
+  } catch (err) {
+    toastUserError(ui, err, 'That action could not be completed.');
   }
 }
 </script>

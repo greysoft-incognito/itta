@@ -4,7 +4,7 @@
 // The market is a filtered view of the normal design catalogue: a design shows
 // here when its tailor (or a curator) tagged it `diaspora` and gave it a
 // season. Prices stay in NGN; shipping abroad is quoted by the tailor on the
-// sew request. Contract: BACKEND_TODO §8.ag.
+// sew request. Contract: itta-api diaspora support, live since 2026-11-17.
 import type { Design, DesignSeason, SewRequestShipping } from '@/types/domain';
 
 export const SEASON_OPTIONS: { value: DesignSeason; label: string; hint: string }[] = [
@@ -33,7 +33,7 @@ export function matchesSeason(design: Design, filter: SeasonFilter): boolean {
 /**
  * Keep only designs the server marked for the diaspora market, in the chosen
  * season. `GET /designs` ignores query params it does not know, so until
- * §8.ag ships a `?diaspora=true` request returns the whole catalogue; this
+ * diaspora support ships a `?diaspora=true` request returns the whole catalogue; this
  * filter is what stops the market showing home-market designs in the
  * meantime. Once the server filters, it is a no-op.
  */
@@ -63,7 +63,7 @@ export const DIASPORA_COUNTRIES = [
 
 /**
  * The line prefixed to a diaspora request's notes. The structured `shipping`
- * field is dropped by the server until §8.ag ships, so this is how the tailor
+ * field is dropped by the server on a server without diaspora support, so this is how the tailor
  * learns today that the piece is going abroad. Remove once `shipping` is
  * returned on the request.
  */

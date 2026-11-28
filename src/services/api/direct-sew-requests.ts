@@ -21,9 +21,9 @@ export interface CreateDirectSewRequestInput {
   budget: BudgetSpec;
   desiredDeliveryDate?: string;
   notes?: string;
-  /** Diaspora orders only: where the finished piece ships (BACKEND_TODO §8.ag). */
+  /** Diaspora orders only: where the finished piece ships (itta-api diaspora support, live since 2026-11-17). */
   shipping?: SewRequestShipping;
-  /** Style Day orders only: which event style this is (BACKEND_TODO §8.ah). */
+  /** Style Day orders only: which event style this is. The server prices it. */
   styleEvent?: SewRequestStyleEvent;
 }
 

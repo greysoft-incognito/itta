@@ -1,8 +1,7 @@
 // Style Day events: an admin-posted, time-boxed promotion where one or more
 // styles are opened at a discount. Tailors opt in to sew a style at the event
 // price; clients pick a participating tailor and order it before the event
-// ends. Contract: BACKEND_TODO §8.ah. Served from a local stub until then
-// (src/services/api/style-events.ts).
+// ends. Served by itta-api (see src/services/api/style-events.ts).
 
 /** Visual treatment of the marketplace banner, picked by the admin. */
 export type StyleEventTemplate = 'indigo' | 'midnight' | 'gold';
