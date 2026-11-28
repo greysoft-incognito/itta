@@ -25,7 +25,7 @@ const catalogId = ref('');
 const photos = ref<string[]>([]);
 const photoRefs = ref<{ id?: string; url: string }[]>([]);
 const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
-// Diaspora market opt-in (BACKEND_TODO §8.ag). Off by default: a tailor has
+// Diaspora market opt-in (itta-api diaspora support, live since 2026-11-17). Off by default: a tailor has
 // to be willing to ship abroad before a design is offered there.
 const diaspora = ref(false);
 const season = ref<DesignSeason>('all-season');
@@ -80,7 +80,7 @@ const {
 onSuccess(async ({ data }) => {
   // The server drops fields it does not know. If we asked for the Diaspora
   // market and the saved design did not come back tagged, say so instead of
-  // letting the tailor believe it is listed there (BACKEND_TODO §8.ag).
+  // letting the tailor believe it is listed there (itta-api diaspora support, live since 2026-11-17).
   if (diaspora.value && data?.diaspora !== true) {
     ui.toast('Design published. Diaspora market listing is not available yet.', 'info');
   } else {

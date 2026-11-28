@@ -24,7 +24,7 @@ export interface CuratorSubmissionPayload {
   notes?: string;
   /** Audience tag projected onto the public Design on approval. */
   targetGender?: 'female' | 'male' | 'unisex';
-  /** Diaspora-market tags, projected onto the Design on approval (§8.ag). */
+  /** Diaspora-market tags, projected onto the Design on approval (diaspora). */
   diaspora?: boolean;
   season?: DesignSeason | null;
 }

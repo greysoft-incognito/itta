@@ -10,7 +10,7 @@
 // request so the client picks a delivery country and the tailor quotes
 // shipping. Prices are in NGN throughout.
 //
-// Data: GET /designs?diaspora=true&season=… (BACKEND_TODO §8.ag). Until that
+// Data: GET /designs?diaspora=true&season=… (itta-api diaspora support, live since 2026-11-17). Until that
 // ships the server ignores both params, so `onlyDiaspora` filters the response
 // here and the page shows its "coming soon" empty state instead of the whole
 // home-market catalogue.

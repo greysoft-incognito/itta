@@ -686,3 +686,35 @@ export const DEMO_ACTIVE_RENTAL: Rental = {
   termsAcceptedAt: iso(4),
   termsVersion: 'v1',
 };
+
+// ─── Connect a shop (demo) ──────────────────────────────────────────────────
+// The demo account has no server, so the "Connect a shop" flow hands back a
+// fixed code and the access page lists one already-linked shop.
+
+/** A fake one-time link code, valid for the usual 15 minutes. */
+export function demoLinkCode(scopes: ('sizes' | 'measurements')[]) {
+  return {
+    code: 'ITM-7K4Q-2XWD',
+    scopes,
+    expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+  };
+}
+
+/** One linked shop for the demo "Who can see my measurements" page. */
+export function demoMeasurementAccess() {
+  const day = 86_400_000;
+  return {
+    holders: [],
+    partners: [
+      {
+        grantId: 'demo-grant-1',
+        partnerName: 'Demo Fashion Store',
+        scopes: ['sizes' as const],
+        measurementId: null,
+        since: new Date(Date.now() - 12 * day).toISOString(),
+        lastUsedAt: new Date(Date.now() - 2 * day).toISOString(),
+        expiresWhen: 'until you disconnect',
+      },
+    ],
+  };
+}

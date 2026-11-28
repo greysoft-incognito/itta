@@ -11,7 +11,8 @@ rental-terms versioning (rentals incl. damage claims), §8.g (demo stub),
 (frontend-stance notes, never backend asks), §17–§18 (KYC + gates — now
 Arkyc-driven; §8.w carry-over also shipped), §19 + §25 (tailor payouts), §21–§24 (seller pipeline — restored 2026-08-21
 on a stale code comment, then re-pruned 2026-08-22 once the routes were
-probed and found to exist), §26–§28 (curator + designers).
+probed and found to exist), §26–§28 (curator + designers), §8.ag (Diaspora market) and §8.ah (Style Day events), both delivered in
+itta-api on 2026-11-17 and wired in the frontend.
 
 Pruned 2026-11-14 after checking itta-api `main` (c7a969f): §1 (verification
 mail is queued through `SendNotification`, so a mail outage no longer fails
@@ -81,90 +82,6 @@ or ignore it; please confirm each row):
 | Gamification (coins/streak/quests)          | PROFILE by default        | confirm keying — flag if product wants one shared balance                                                                                                                                                                 |
 
 ## 🟡 Open — Important
-
-### 8.ag Diaspora market: season + diaspora tags on designs, shipping on sew requests (new — 2026-11-15)
-
-**What it is.** A separate market for clients living abroad (`/diaspora` in
-the app). It shows only the designs a tailor or curator marked as available
-to the diaspora, split into Winter and Summer sections. The client opens a
-design, taps "Request this design", picks the country to deliver to, and the
-normal direct sew request goes to the tailor. Prices stay in NGN; the tailor
-adds international shipping when they quote. No new payment or currency work.
-
-**The frontend is built and shipped behind this contract.** Nothing breaks
-today (the new fields are ignored), but the market is EMPTY until items 1–3
-land, because the frontend only shows designs the server returns with
-`diaspora: true`.
-
-**1. Two new fields on `Design`**
-
-| Field      | Type                                         | Default | Notes                                    |
-| ---------- | -------------------------------------------- | ------- | ---------------------------------------- |
-| `diaspora` | boolean                                      | `false` | Listed in the Diaspora market.           |
-| `season`   | `'winter' \| 'summer' \| 'all-season'`, null | `null`  | Only meaningful when `diaspora` is true. |
-
-- Accept both on `POST /designs` and `PUT /designs/:design` (add to the
-  validation whitelist — today they are silently dropped). The frontend sends
-  `diaspora: false, season: null` when the tailor switches it off.
-- If `diaspora` is true and `season` is missing, store `'all-season'`.
-- Return both on **every** design payload (`DesignResource`: index, show,
-  trending, related, catalog designs). The design page uses `diaspora` to show
-  "Ships abroad" and to start a diaspora sew request.
-
-**2. Filters on `GET /designs`**
-
-- `?diaspora=true` → only `diaspora = true` designs.
-- `?season=winter` or `?season=summer` (sent together with `diaspora=true`)
-  → that season **plus** `all-season`. No `season` param → every season.
-- Must combine with the existing `search`, `page`, `perPage` and the
-  archived/premium rules. Promoted-first ordering can stay as it is.
-
-The frontend already sends these params. Unknown params are ignored today, so
-the request currently returns the whole catalogue and the frontend filters it
-down to nothing; once the server filters, that client-side filter becomes a
-no-op and can be removed.
-
-**3. Curator submissions carry the same tags**
-
-- Accept `diaspora` (boolean) and `season` (same enum, nullable) on
-  `POST` and `PATCH /me/curator/submissions`, return them on
-  `CuratorSubmissionResource`, and copy them onto the public `Design` when a
-  submission is approved (same as `targetGender` today).
-
-**4. `shipping` on direct sew requests**
-
-`POST /sew-requests` now includes, for diaspora orders only:
-
-```json
-"shipping": { "international": true, "country": "United Kingdom" }
-```
-
-- `country` is a display name from the app's list (United Kingdom, United
-  States, Canada, Ireland, Germany, France, Netherlands, Italy, United Arab
-  Emirates, Australia, South Africa, or `"Other"`). Say if you would rather
-  have ISO codes and we will switch.
-- Store it on the request and return it on both the client payload
-  (`GET /sew-requests`, `GET /sew-requests/:id`) and the tailor inbox payload,
-  so the tailor sees where the piece is going before quoting.
-- Stopgap already live: the frontend also prefixes the request `notes` with
-  a line starting `[Diaspora order] Deliver to <country>.` so tailors can see
-  it today. **Tell us when
-  `shipping` is returned and we will drop the notes line and show it as a
-  proper field in the tailor inbox.**
-
-**Questions for the backend team**
-
-1. Should a diaspora listing need admin approval before it goes live, or is
-   the tailor's own tag enough? The frontend assumes the tag is enough.
-2. Delivery pricing (§8.z) is Nigeria-only. For now the tailor quotes
-   shipping inside their price. Is a proper international shipping quote
-   planned, or should it stay tailor-quoted?
-3. When an order is created from a diaspora request, the delivery address
-   will be outside Nigeria. Does address validation allow that today?
-
-Frontend position meanwhile: when a tailor switches the Diaspora option on and
-the saved design comes back without `diaspora: true`, the toast says "Diaspora
-market listing is not available yet" rather than pretending it is listed.
 
 ### 8.ac `GET /designs/:id` 500s on a malformed id — ✅ FIXED (2026-09-08)
 
@@ -922,4 +839,4 @@ work (201). Two things worth a look; only the second is still open:
 - Each item should have: symptom (what we saw), why (root cause when known), and a concrete fix suggestion.
 - **Backend dev** deletes the item (or replies inline) once it ships — don't grow a ✅ Done list here again, git history is the record.
 - Keep entries terse but specific enough that a backend engineer who hasn't read the conversation can act on them.
-- New items get the next free §8.<letter>. Taken: n(photo-estimate), o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ac, ad, ae, af, ag. Next: §8.ah.
+- New items get the next free §8.<letter>. Taken: n(photo-estimate), o, p, q, r, s, t, u, v, w, x, y, z, aa, ab, ac, ad, ae, af, ag, ah. Next: §8.ai.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { RouterLink, useRouter } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -10,6 +10,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import MeasurementProfileCard from '@/components/domain/MeasurementProfileCard.vue';
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
+import ConnectShopSheet from '@/components/domain/ConnectShopSheet.vue';
 import { useUiStore } from '@/stores/ui';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { toastUserError } from '@/utils/user-error';
@@ -19,6 +20,8 @@ const store = useMeasurementsStore();
 const ui = useUiStore();
 
 const showCreate = ref(false);
+// Connect a shop sheet (FRONTEND_TODO F.1).
+const showConnect = ref(false);
 const newName = ref('Current');
 const newUnit = ref<'cm' | 'in'>('cm');
 const creating = ref(false);
@@ -158,6 +161,74 @@ async function createProfile() {
       @actions="openActions"
     />
   </section>
+
+  <!-- Sharing with partner shops (FRONTEND_TODO F.1). "Connect a shop" needs
+       a profile to share, so both rows sit with the profile list. -->
+  <template v-if="store.profiles.length">
+    <div class="px-5 pt-4 pb-2 text-[10px] font-bold text-cui-mute tracking-wider">SHARING</div>
+    <section class="bg-white divide-y divide-cui-line">
+      <button
+        type="button"
+        class="w-full flex items-center gap-3 px-5 py-3.5 text-left hover:bg-cui-panel transition-colors"
+        @click="showConnect = true"
+      >
+        <span
+          class="w-9 h-9 rounded-full bg-cui-accent/10 text-cui-accent grid place-items-center shrink-0"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 fill-none stroke-current"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5" />
+            <path d="M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5" />
+          </svg>
+        </span>
+        <span class="flex-1 min-w-0">
+          <span class="block text-sm font-bold text-cui-ink">Connect a shop</span>
+          <span class="block text-xs text-cui-mute mt-0.5">
+            Share your sizes so what you browse there is sized for you.
+          </span>
+        </span>
+        <span class="text-lg text-cui-mute">›</span>
+      </button>
+      <RouterLink
+        to="/client/profile/measurements/access"
+        class="w-full flex items-center gap-3 px-5 py-3.5 text-left hover:bg-cui-panel transition-colors"
+      >
+        <span
+          class="w-9 h-9 rounded-full bg-cui-accent/10 text-cui-accent grid place-items-center shrink-0"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="w-4 h-4 fill-none stroke-current"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </span>
+        <span class="flex-1 min-w-0">
+          <span class="block text-sm font-bold text-cui-ink">Who can see my measurements</span>
+          <span class="block text-xs text-cui-mute mt-0.5">
+            Tailors on your orders and the shops you connected.
+          </span>
+        </span>
+        <span class="text-lg text-cui-mute">›</span>
+      </RouterLink>
+    </section>
+  </template>
+
+  <ConnectShopSheet
+    v-model="showConnect"
+    @done="router.push('/client/profile/measurements/access')"
+  />
 
   <!-- Clearance so the fixed bar never covers the last profile row. -->
   <div v-if="!(store.loading && !store.profiles.length)" class="h-24" />
