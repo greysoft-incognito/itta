@@ -377,6 +377,14 @@ const routes: RouteRecordRaw[] = [
         name: 'client.measurements',
         component: () => import('@/pages/client/profile/measurements/MeasurementsListPage.vue'),
       },
+      // Who can read the client's measurements (tailors on active orders and
+      // linked partner shops). Declared before `:id` so "access" is not read
+      // as a profile id.
+      {
+        path: 'profile/measurements/access',
+        name: 'client.measurements.access',
+        component: () => import('@/pages/client/profile/measurements/MeasurementAccessPage.vue'),
+      },
       {
         path: 'profile/measurements/:id',
         name: 'client.measurement',
