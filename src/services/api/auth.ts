@@ -71,7 +71,7 @@ export const authApi = {
     );
   },
 
-  /** Sign in (or sign up) with a Google, Facebook or Apple token. */
+  /** Sign in (or sign up) with a Google or Apple token. */
   social: (provider: SocialProvider, credential: SocialCredential) =>
     alova.Post<AuthEnvelope>(`/auth/social/${provider}`, credential, {
       meta: { handle401: 'local', authRole: 'login' },

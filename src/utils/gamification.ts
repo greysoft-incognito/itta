@@ -9,6 +9,7 @@ import type {
   GamificationStats,
   QuestCadence,
   CoinLedgerEntry,
+  GamificationProfile,
 } from '@/types/domain';
 
 // ─── Config role-filtering ───────────────────────────────────────────────────
@@ -177,4 +178,22 @@ export function coinsEarnedToday(
   return ledger
     .filter((e) => e.capped && e.delta > 0 && dayKey(e.createdAt) === today)
     .reduce((sum, e) => sum + e.delta, 0);
+}
+
+/**
+ * Fills the nested parts of a profile that pages read without guards, so a
+ * profile missing them (older stored rows, stale persisted state) renders
+ * with empty values instead of crashing.
+ */
+export function normalizeProfile(profile: GamificationProfile): GamificationProfile {
+  const stored = profile as Partial<GamificationProfile>;
+
+  return {
+    ...profile,
+    streak: { current: 0, longest: 0, lastOpenDate: '', freezes: 0, ...stored.streak },
+    claimable: stored.claimable ?? [],
+    prompts: stored.prompts ?? [],
+    dismissedPromptIds: stored.dismissedPromptIds ?? [],
+    inventory: { ownedCosmetics: [], activeBoosts: [], ...stored.inventory },
+  };
 }

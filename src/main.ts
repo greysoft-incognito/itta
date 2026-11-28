@@ -5,6 +5,7 @@ import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
 import App from './App.vue';
 import router, { installAuthGuard } from './router';
 import { handleAuthExpiry } from '@/utils/user-error';
+import { StaleChunkRecovery } from '@/utils/stale-chunks';
 
 import 'remixicon/fonts/remixicon.css';
 import './styles/index.css';
@@ -21,6 +22,8 @@ app.use(pinia);
 installAuthGuard(router);
 
 app.use(router);
+
+new StaleChunkRecovery(router).install();
 
 // Global error safety net, anything that escapes a component without
 // being handled (Vue render error, unawaited promise rejection, sync
@@ -39,7 +42,7 @@ function isIgnorableError(err: unknown): boolean {
   return (
     msg.includes('ResizeObserver loop') ||
     msg.includes('Non-Error promise rejection captured') ||
-    msg.startsWith('Loading chunk') /* chunk-loading retries are handled by Vite */
+    msg.startsWith('Loading chunk') /* stale chunks are handled by StaleChunkRecovery */
   );
 }
 

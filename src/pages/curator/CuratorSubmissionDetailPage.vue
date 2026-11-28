@@ -140,11 +140,7 @@ function statusTone(s: CuratorSubmission['status']): string {
 
     <!-- Actions.
          PENDING: edit or withdraw until the moderator picks it up.
-         REJECTED: this used to render NOTHING — the moderator's feedback sat
-         there with no way to act on it, so the only way to respond was to
-         build a fresh submission and re-upload every image. Editing a
-         rejected one IS the resubmission (BACKEND_TODO §8.ae asks that a
-         PATCH return it to `pending`). -->
+         REJECTED: saving an edit sends it back to `pending` for review. -->
     <section v-if="isPending || isRejected" class="px-5 py-4 grid gap-2 bg-white">
       <RouterLink
         :to="`/curator/library/${submission.id}/edit`"

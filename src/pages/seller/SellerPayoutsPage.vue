@@ -4,14 +4,13 @@
 defineOptions({ name: 'SellerPayoutsPage' });
 import { computed, ref } from 'vue';
 import { useRequest } from '@/services/alova';
+import { useBanks } from '@/composables/useBanks';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
-import { banksApi } from '@/services/api/banks';
-import type { Bank } from '@/services/api/banks';
 import { sellerPayoutsApi } from '@/services/api/seller-payouts';
 import type { SellerWithdrawal } from '@/services/api/seller-payouts';
 import type { SetPayoutAccountInput } from '@/services/api/tailor-payouts';
@@ -47,12 +46,14 @@ const { send: doRequest, loading: submitting } = useRequest(
 );
 
 // ─── Payout account ───
-const { data: banksData } = useRequest(() => banksApi.list(), { immediate: true });
-const banks = computed<Bank[]>(() => banksData.value ?? []);
-function bankNameForCode(code: string | null | undefined): string | null {
-  if (!code) return null;
-  return banks.value.find((b) => b.code === code)?.name ?? null;
-}
+const {
+  banks,
+  failed: banksFailed,
+  placeholder: bankPlaceholder,
+  bankNameForCode,
+  reload: reloadBanks,
+  ensureLoaded: ensureBanksLoaded,
+} = useBanks();
 
 const account = computed(() => balance.value?.payoutAccount ?? null);
 const hasAccount = computed(() => Boolean(account.value?.recipientSet));
@@ -69,6 +70,7 @@ const { send: doSetAccount, loading: savingAccount } = useRequest(
 );
 
 function openAccountSheet() {
+  ensureBanksLoaded();
   accBankCode.value = account.value?.bankCode ?? '';
   accNumber.value = '';
   accName.value = account.value?.accountName ?? '';
@@ -271,11 +273,17 @@ function statusTone(s: SellerWithdrawal['status']): string {
           class="w-full h-12 px-4 bg-white border border-cui-line rounded-btn text-base text-cui-ink font-medium focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
         >
           <option value="" disabled>
-            {{ banks.length ? 'Select your bank' : 'Loading banks…' }}
+            {{ bankPlaceholder }}
           </option>
           <option v-for="b in banks" :key="b.code" :value="b.code">{{ b.name }}</option>
         </select>
       </label>
+      <p v-if="banksFailed" class="-mt-1 text-xs text-cui-body">
+        We couldn't load the bank list.
+        <button type="button" class="font-semibold text-cui-accent" @click="reloadBanks">
+          Try again
+        </button>
+      </p>
       <AppInput
         v-model="accNumber"
         type="text"

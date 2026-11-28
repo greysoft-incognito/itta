@@ -1,8 +1,10 @@
 {
   "name": "itta",
   "version": "0.1.0",
+  "baseBuildNumber": 9,
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@10.28.0",
   "description": "Itta — fashion. measured. connected.",
   "scripts": {
     "dev": "vite",
@@ -20,6 +22,7 @@
     "build:ios": "VITE_API_ENV=staging pnpm cap:sync && npx cap open ios",
     "build:android": "VITE_API_ENV=staging pnpm cap:sync && npx cap open android",
     "preview": "vite preview",
+    "cf:preview": "pnpm build:prod && wrangler dev",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,vue,css}\" \"*.{ts,js,json,md}\"",
     "typecheck": "vue-tsc --build",
@@ -49,6 +52,7 @@
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^8.5.1",
+    "@cloudflare/workers-types": "5.20261104.1",
     "@eslint/js": "^9.39.4",
     "@tsconfig/node22": "^22.0.5",
     "@types/node": "^22.19.20",
@@ -65,6 +69,7 @@
     "tailwindcss": "^3.4.19",
     "typescript": "^5.9.3",
     "vite": "^6.4.3",
-    "vue-tsc": "^2.2.12"
+    "vue-tsc": "^2.2.12",
+    "wrangler": "4.157.0"
   }
 }

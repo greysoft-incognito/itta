@@ -1,34 +1,26 @@
 <script setup lang="ts">
-// Public seller storefront.
-//
-// Sellers had no public page at all: `sellersApi.detail`/`.reviews`/
-// `.detailByHandle` were written and never called, there was no route, and a
-// buyer saw "by {sellerName}" as plain text. Their reviews were collected and
-// displayed nowhere, and SellerProfileEditorPage edited a profile no one
-// could view. Tailors have three routes for this; sellers had none.
-//
-// Two things this page deliberately does NOT do, because the backend can't
-// support them yet (BACKEND_TODO §8.ad):
-//   - list the seller's own products: /marketplace ignores sellerId/providerId
-//   - offer a follow button: the follow graph covers tailors and clients only
-// Neither is faked. The products section says plainly that browsing their
-// full range isn't wired yet rather than rendering an empty grid that would
-// read as "this seller has nothing".
+// Public seller storefront: identity, follow, track record, their marketplace
+// range and reviews. Reached by profile id or `/sellers/@handle`.
 defineOptions({ name: 'SellerStorefrontPage' });
 import { computed, ref, watch } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
+import { useRoute } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import NotFoundState from '@/components/ui/NotFoundState.vue';
+import SellerRange from '@/components/domain/SellerRange.vue';
 import { sellersApi, type SellerReviewsSummary } from '@/services/api/sellers';
+import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { useWishlistStore } from '@/stores/wishlist';
 import { isServerGap, toastUserError } from '@/utils/user-error';
 import { formatTimeAgo } from '@/utils/format';
 import type { Seller } from '@/types/domain';
 
 const route = useRoute();
 const ui = useUiStore();
+const auth = useAuthStore();
+const wishlist = useWishlistStore();
 
 const seller = ref<Seller | null>(null);
 const reviews = ref<SellerReviewsSummary | null>(null);
@@ -59,6 +51,7 @@ async function load(): Promise<void> {
     return;
   }
   loading.value = false;
+  wishlist.syncSeller(seller.value.id, seller.value.following === true);
 
   // Reviews are secondary: a failure here must not take the page down.
   try {
@@ -68,6 +61,24 @@ async function load(): Promise<void> {
   }
 }
 watch(() => [route.params.id, route.params.handle], load, { immediate: true });
+
+const isSelf = computed(() => {
+  const id = seller.value?.id;
+  if (!id) return false;
+
+  return auth.linkedAccounts.some((a) => a.id === id || a.user.id === id);
+});
+const isFollowing = computed(() => (seller.value ? wishlist.hasSeller(seller.value.id) : false));
+
+function toggleFollow() {
+  if (!seller.value) return;
+
+  const was = isFollowing.value;
+  const name = seller.value.businessName || seller.value.name;
+
+  wishlist.toggleSeller(seller.value.id);
+  ui.toast(was ? `Unfollowed ${name}` : `Following ${name}`, 'success');
+}
 
 const stats = computed(() => {
   const s = seller.value;
@@ -123,6 +134,20 @@ const stats = computed(() => {
         </div>
       </div>
 
+      <button
+        v-if="auth.isAuthenticated && !isSelf"
+        type="button"
+        class="mt-3 w-full py-2 rounded-btn text-sm font-bold transition-colors"
+        :class="
+          isFollowing
+            ? 'bg-white text-cui-ink border-[1.5px] border-cui-line'
+            : 'bg-cui-ink text-white hover:bg-cui-ink/90'
+        "
+        @click="toggleFollow"
+      >
+        {{ isFollowing ? 'Following' : 'Follow' }}
+      </button>
+
       <p v-if="seller.bio" class="text-sm text-cui-body mt-3 leading-relaxed">{{ seller.bio }}</p>
 
       <div v-if="seller.categories?.length" class="flex flex-wrap gap-1.5 mt-3">
@@ -144,19 +169,7 @@ const stats = computed(() => {
       </div>
     </section>
 
-    <!-- Their range. We cannot filter the marketplace by seller yet
-         (§8.ad), so point at the marketplace instead of rendering an empty
-         grid that would read as "this seller stocks nothing". -->
-    <section class="px-5 py-4 bg-white border-b border-cui-line">
-      <h2 class="text-sm font-bold text-cui-ink">Their range</h2>
-      <p class="text-xs text-cui-body mt-1 leading-relaxed">
-        Browsing a single seller's full range isn't available yet. Their items appear in the
-        marketplace alongside everyone else's.
-      </p>
-      <RouterLink to="/marketplace" class="inline-block text-xs font-bold text-cui-accent mt-2">
-        Browse the marketplace →
-      </RouterLink>
-    </section>
+    <SellerRange :key="seller.id" :seller-id="seller.id" />
 
     <!-- Reviews -->
     <section v-if="reviews?.reviews?.length" class="px-5 py-4 bg-white">

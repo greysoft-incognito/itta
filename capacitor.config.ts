@@ -23,6 +23,17 @@ const config: CapacitorConfig = {
   server: {
     androidScheme: 'https',
   },
+  plugins: {
+    SocialLogin: {
+      // Bundles only the provider SDKs the app signs in with.
+      providers: {
+        google: true,
+        facebook: false,
+        apple: true,
+        twitter: false,
+      },
+    },
+  },
 };
 
 export default config;

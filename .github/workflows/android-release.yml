@@ -1,0 +1,217 @@
+# Builds a signed APK and AAB and publishes the AAB to Google Play.
+#
+# Runs when a GitHub release is published, or manually with a version.
+# Version name: the release tag (or the `version` input), with any leading "v" dropped.
+# Version code: package.json "baseBuildNumber" + the workflow run number.
+# Both are written into app/build.gradle for the build, and after a Play upload
+# they are committed back to the default branch so local builds stay in sync.
+# Signing is passed as Gradle injected properties, so local builds are untouched.
+#
+# Play tracks by version (see scripts/play/release-plan.mjs):
+#   x.y.z           -> production, beta (open), alpha (closed), internal
+#   x.y.z-beta[.n]  -> beta, alpha, internal   (also x.y.z-rc[.n])
+#   x.y.z-alpha[.n] -> alpha, internal
+#   x.y.z-internal  -> internal
+#   Releases marked as pre-release skip production and always include beta.
+#
+# Required secrets:
+#   APP_ENV_FILE                  contents of the production .env used by the web build
+#   ANDROID_KEYSTORE_BASE64       base64 of the upload keystore (.jks)
+#   ANDROID_KEYSTORE_PASSWORD     keystore password
+#   ANDROID_KEY_ALIAS             upload key alias
+#   PLAY_SERVICE_ACCOUNT_JSON     Play Console service account key (JSON)
+# Optional secrets:
+#   ANDROID_KEY_PASSWORD          upload key password, defaults to ANDROID_KEYSTORE_PASSWORD
+
+name: Android release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version name, e.g. 1.2.0, v1.2.0, 1.2.0-beta.1'
+        required: true
+        type: string
+      prerelease:
+        description: 'Treat as a pre-release (skips production, adds open testing)'
+        required: false
+        default: false
+        type: boolean
+      publish:
+        description: 'Upload to Google Play (off builds the APK and AAB only)'
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  ANDROID_DIR: src-capacitor/android
+  PACKAGE_NAME: com.greysoft.itta.app
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+          fetch-depth: 0
+
+      - name: Resolve version and tracks
+        id: plan
+        env:
+          VERSION: ${{ github.event.release.tag_name || inputs.version }}
+          PRERELEASE: ${{ github.event.release.prerelease || inputs.prerelease || false }}
+        run: node scripts/play/release-plan.mjs "$VERSION" "$PRERELEASE" "${{ github.run_number }}"
+
+      - name: Write release notes
+        run: node scripts/play/release-notes.mjs "$RUNNER_TEMP/whatsnew" HEAD en-US
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Write app environment
+        env:
+          APP_ENV_FILE: ${{ secrets.APP_ENV_FILE }}
+        run: |
+          if [ -z "$APP_ENV_FILE" ]; then
+            echo "::error::APP_ENV_FILE secret is not set."
+            exit 1
+          fi
+          printf '%s\n' "$APP_ENV_FILE" > .env.production.local
+
+      - name: Build web app and sync Android
+        run: |
+          pnpm build:prod
+          pnpm exec cap sync android
+
+      - name: Apply version to the Android build
+        run: >
+          scripts/play/set-android-version.sh "$ANDROID_DIR/app/build.gradle"
+          "${{ steps.plan.outputs.version_code }}" "${{ steps.plan.outputs.version_name }}"
+
+      - name: Decode keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 secret is not set."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+
+      - name: Build APK and AAB
+        working-directory: ${{ env.ANDROID_DIR }}
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: >
+          ./gradlew --no-daemon assembleRelease bundleRelease
+          -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks"
+          -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD"
+          -Pandroid.injected.signing.key.alias="$KEY_ALIAS"
+          -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+
+      - name: Name outputs
+        id: files
+        run: |
+          name="itta-${{ steps.plan.outputs.version_name }}-${{ steps.plan.outputs.version_code }}"
+          mkdir -p "$RUNNER_TEMP/out"
+          cp "$ANDROID_DIR/app/build/outputs/apk/release/app-release.apk" "$RUNNER_TEMP/out/$name.apk"
+          cp "$ANDROID_DIR/app/build/outputs/bundle/release/app-release.aab" "$RUNNER_TEMP/out/$name.aab"
+          echo "apk=$RUNNER_TEMP/out/$name.apk" >> "$GITHUB_OUTPUT"
+          echo "aab=$RUNNER_TEMP/out/$name.aab" >> "$GITHUB_OUTPUT"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ steps.plan.outputs.version_name }}-${{ steps.plan.outputs.version_code }}
+          path: |
+            ${{ steps.files.outputs.apk }}
+            ${{ steps.files.outputs.aab }}
+            ${{ runner.temp }}/whatsnew
+
+      - name: Attach APK and AAB to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" "${{ steps.files.outputs.apk }}" "${{ steps.files.outputs.aab }}" --clobber
+
+      - name: Submit to Google Play
+        if: github.event_name == 'release' || inputs.publish
+        uses: r0adkll/upload-google-play@v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: ${{ steps.files.outputs.aab }}
+          releaseName: ${{ steps.plan.outputs.version_name }} (${{ steps.plan.outputs.version_code }})
+          tracks: ${{ steps.plan.outputs.tracks }}
+          status: completed
+          whatsNewDirectory: ${{ runner.temp }}/whatsnew
+
+      - name: Commit the released version to the default branch
+        if: github.event_name == 'release' || inputs.publish
+        env:
+          BRANCH: ${{ github.event.repository.default_branch }}
+          VERSION_CODE: ${{ steps.plan.outputs.version_code }}
+          VERSION_NAME: ${{ steps.plan.outputs.version_name }}
+        run: |
+          worktree="$RUNNER_TEMP/version-sync"
+          gradle="$worktree/$ANDROID_DIR/app/build.gradle"
+
+          git config --global user.name "3m1n3nc3"
+          git config --global user.email "52163001+3m1n3nc3@users.noreply.github.com"
+
+          for attempt in 1 2 3; do
+            git fetch origin "$BRANCH"
+            rm -rf "$worktree"
+            git worktree prune
+            git worktree add --detach "$worktree" "origin/$BRANCH"
+
+            scripts/play/set-android-version.sh "$gradle" "$VERSION_CODE" "$VERSION_NAME"
+
+            if git -C "$worktree" diff --quiet; then
+              echo "build.gradle already has $VERSION_NAME ($VERSION_CODE)."
+              exit 0
+            fi
+
+            git -C "$worktree" commit -am "chore(android): set version to $VERSION_NAME ($VERSION_CODE) [skip ci]"
+
+            if git -C "$worktree" push origin "HEAD:$BRANCH"; then
+              exit 0
+            fi
+
+            sleep $((attempt * 5))
+          done
+
+          echo "::error::Could not push the version to $BRANCH."
+          exit 1

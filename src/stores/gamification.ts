@@ -10,7 +10,13 @@ import type {
 } from '@/types/domain';
 import { gamificationApi, type GamificationConfig } from '@/services/api/gamification';
 import { RequestException } from '@/Exceptions/RequestException';
-import { questsForRole, tierProgress, tiersForRole, type TierProgress } from '@/utils/gamification';
+import {
+  normalizeProfile,
+  questsForRole,
+  tierProgress,
+  tiersForRole,
+  type TierProgress,
+} from '@/utils/gamification';
 
 const DISMISSED_CAP = 50;
 
@@ -128,7 +134,7 @@ export const useGamificationStore = defineStore(
 
       void (async () => {
         try {
-          profile.value = await gamificationApi.show();
+          profile.value = normalizeProfile(await gamificationApi.show());
         } catch {
           /* leave profile as-is; view falls back to its loading state */
         }
@@ -161,11 +167,13 @@ export const useGamificationStore = defineStore(
     function track(type: GamificationEventType, opts: TrackOptions = {}) {
       void (async () => {
         try {
-          profile.value = await gamificationApi.track({
-            type,
-            key: opts.key,
-            meta: opts.meta,
-          });
+          profile.value = normalizeProfile(
+            await gamificationApi.track({
+              type,
+              key: opts.key,
+              meta: opts.meta,
+            }),
+          );
         } catch {
           /* authoritative-event rejection or transient error, ignore */
         }
@@ -179,7 +187,7 @@ export const useGamificationStore = defineStore(
       const before = (profile.value?.coins ?? 0) + (profile.value?.xp ?? 0);
 
       try {
-        const next = await gamificationApi.claim(questId);
+        const next = normalizeProfile(await gamificationApi.claim(questId));
 
         profile.value = next;
 
@@ -200,7 +208,7 @@ export const useGamificationStore = defineStore(
       targetId?: string,
     ): Promise<true | 'insufficient' | 'failed'> {
       try {
-        profile.value = await gamificationApi.spend({ itemId, targetId });
+        profile.value = normalizeProfile(await gamificationApi.spend({ itemId, targetId }));
 
         return true;
       } catch (err) {
@@ -247,7 +255,7 @@ export const useGamificationStore = defineStore(
       }
 
       try {
-        profile.value = await gamificationApi.dismiss(id);
+        profile.value = normalizeProfile(await gamificationApi.dismiss(id));
       } catch {
         /* optimistic removal already applied; ignore transient failures */
       }
@@ -285,6 +293,9 @@ export const useGamificationStore = defineStore(
   {
     persist: {
       key: 'itta.gamification.v2',
+      afterHydrate: ({ store }) => {
+        if (store.profile) store.profile = normalizeProfile(store.profile);
+      },
     },
   },
 );

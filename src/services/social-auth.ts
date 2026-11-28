@@ -1,11 +1,11 @@
-// Native sign-in with Google, Facebook and Apple. The provider SDK proves who the
+// Native sign-in with Google and Apple. The provider SDK proves who the
 // person is; the token it returns goes to `POST /auth/social/:provider`, which
 // verifies it and issues the Itta session.
 
 import { Capacitor } from '@capacitor/core';
 import { SocialLogin, type InitializeOptions } from '@capgo/capacitor-social-login';
 
-export type SocialProvider = 'google' | 'facebook' | 'apple';
+export type SocialProvider = 'google' | 'apple';
 
 /** What the backend needs from a provider sign-in. */
 export interface SocialCredential {
@@ -23,8 +23,6 @@ const APPLE_RETURN_PATH = '/auth/login';
 const config = {
   googleWebClientId: import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID as string | undefined,
   googleIosClientId: import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID as string | undefined,
-  facebookAppId: import.meta.env.VITE_FACEBOOK_APP_ID as string | undefined,
-  facebookClientToken: import.meta.env.VITE_FACEBOOK_CLIENT_TOKEN as string | undefined,
   appleClientId: import.meta.env.VITE_APPLE_CLIENT_ID as string | undefined,
 };
 
@@ -38,7 +36,6 @@ class SocialAuthClient {
     const providers: SocialProvider[] = [];
 
     if (config.googleWebClientId && (!ios || config.googleIosClientId)) providers.push('google');
-    if (config.facebookAppId) providers.push('facebook');
     // Android has no web origin Apple accepts as a Return URL.
     if (config.appleClientId && platform !== 'android') providers.push('apple');
 
@@ -51,7 +48,6 @@ class SocialAuthClient {
 
     try {
       if (provider === 'google') return await this.google();
-      if (provider === 'facebook') return await this.facebook();
 
       return await this.apple();
     } catch (error) {
@@ -71,19 +67,6 @@ class SocialAuthClient {
     }
 
     return { token: result.idToken };
-  }
-
-  // iOS Limited Login returns an ID token instead of a Graph access token.
-  private async facebook(): Promise<SocialCredential> {
-    const { result } = await SocialLogin.login({
-      provider: 'facebook',
-      options: { permissions: ['email', 'public_profile'] },
-    });
-    const token = result.isLimitedLogin ? result.idToken : result.accessToken?.token;
-
-    if (!token) throw new Error('Facebook did not return a sign-in token.');
-
-    return { token };
   }
 
   // Apple shares the name only on the first sign-in, so it travels with the token.
@@ -120,13 +103,6 @@ class SocialAuthClient {
         iOSClientId: config.googleIosClientId,
         iOSServerClientId: config.googleWebClientId,
         mode: 'online',
-      };
-    }
-
-    if (config.facebookAppId) {
-      options.facebook = {
-        appId: config.facebookAppId,
-        clientToken: config.facebookClientToken,
       };
     }
 

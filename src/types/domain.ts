@@ -241,6 +241,8 @@ export interface Seller extends UserProfile {
   categories?: string[];
   /** Server-projected KYC tier for public viewers. */
   verifiedTier?: KycTier;
+  /** Whether the signed-in viewer follows this seller. */
+  following?: boolean;
 }
 
 /**
@@ -428,6 +430,9 @@ export interface MarketProduct {
   images?: string[];
   /** Selectable colour/material variants. */
   variants?: ProductVariant[];
+  /** Seller-profile id, the key `/sellers/:id` and the marketplace seller filter take. */
+  sellerId?: string | null;
+  sellerUsername?: string | null;
   sellerName: string;
   sellerLocation?: string;
   rating?: number;

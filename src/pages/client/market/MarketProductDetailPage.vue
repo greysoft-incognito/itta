@@ -285,7 +285,13 @@ function confirmShip() {
         </span>
       </div>
       <div class="mt-1 text-xs text-cui-mute">
-        by <span class="font-bold text-cui-ink">{{ product.sellerName }}</span
+        by
+        <RouterLink
+          v-if="product.sellerId"
+          :to="`/sellers/${product.sellerId}`"
+          class="font-bold text-cui-ink underline-offset-2 hover:underline"
+          >{{ product.sellerName }}</RouterLink
+        ><span v-else class="font-bold text-cui-ink">{{ product.sellerName }}</span
         ><template v-if="product.sellerLocation"> · {{ product.sellerLocation }}</template>
       </div>
     </section>

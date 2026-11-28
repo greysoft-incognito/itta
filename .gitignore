@@ -52,3 +52,7 @@ body-measurement-feature-system-prompt.md
 
 # Claude Code local loop state (hooks, coverage, audit reports)
 /.claude/
+
+# Cloudflare Wrangler local state
+.wrangler
+.dev.vars*
