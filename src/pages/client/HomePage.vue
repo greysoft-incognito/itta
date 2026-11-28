@@ -231,6 +231,8 @@ interface HomeTab {
 }
 const HOME_TABS: HomeTab[] = [
   { key: 'explore', label: 'Explore' },
+  // Not a filter of this page: opens the Diaspora market (see switchTab).
+  { key: 'diaspora', label: 'Diaspora' },
   { key: 'ready-made', label: 'Ready-made', kind: 'ready-made' },
   { key: 'agbada', label: 'Agbada', category: 'Agbada' },
   { key: 'senator', label: 'Senator', category: 'Senator' },
@@ -291,6 +293,12 @@ const heroForTab = computed(() => {
 const effectiveCategory = computed(() => activeSub.value || activeTabDef.value.category);
 
 function switchTab(key: string) {
+  // The Diaspora tab is a doorway to its own market, kept in the sticky tab
+  // strip so it is always one tap away from the top of the home page.
+  if (key === 'diaspora') {
+    void router.push('/diaspora');
+    return;
+  }
   if (key === activeTab.value) return;
   activeTab.value = key;
   // Reset the sub-pill so the new section opens to "All" rather than
@@ -357,6 +365,11 @@ function switchTab(key: string) {
           :expires-at="flashSaleExpiresAt"
         />
 
+        <!-- Diaspora market entry, high on the page (right under the quick
+             nav and any flash sale) so it is seen without scrolling far:
+             Winter / Summer photo tiles into the market. -->
+        <HomeDiasporaPromo />
+
         <HomeTailorsRail :tailors="tailors" :loading="loadingTailors" @select="goToTailor" />
 
         <HomeDesignsRail
@@ -368,10 +381,6 @@ function switchTab(key: string) {
           :loading="loadingTrending"
           @select="goToDesign"
         />
-
-        <!-- Diaspora market entry: designs tailors sew and ship abroad,
-             with Winter / Summer shortcuts. -->
-        <HomeDiasporaPromo />
 
         <HomeFabricsRail :fabrics="fabrics" :loading="loadingFabrics" @select="goToFabric" />
 

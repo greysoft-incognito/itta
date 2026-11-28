@@ -22,6 +22,13 @@ export const ADMIN_SYSTEM_SECTIONS: AdminSection[] = [
     permission: 'marketplace.manage',
   },
   {
+    label: 'Style Day',
+    description: 'Timed style discounts',
+    icon: 'ri-flashlight-line',
+    to: '/admin/style-events',
+    permission: 'marketplace.manage',
+  },
+  {
     label: 'Plans',
     description: 'Subscriptions & pricing',
     icon: 'ri-price-tag-3-line',

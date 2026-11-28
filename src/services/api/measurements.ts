@@ -73,6 +73,42 @@ export interface MeasurementHolder {
   since: string | null;
 }
 
+/** What a partner shop may read: derived sizes, or every saved number. */
+export type PartnerScope = 'sizes' | 'measurements';
+
+/** A one-time code the client pastes into a partner shop to link it. */
+export interface MeasurementLinkCode {
+  /** `ITM-XXXX-XXXX`. Returned once: never persist or log it. */
+  code: string;
+  scopes: PartnerScope[];
+  /** ISO, 15 minutes after creation. */
+  expiresAt: string;
+}
+
+export interface CreateLinkCodeInput {
+  scopes: PartnerScope[];
+  /** Pin one profile. Omit to follow the client's default profile. */
+  measurementId?: string;
+}
+
+/** One partner shop currently linked to the signed-in client's measurements. */
+export interface MeasurementPartner {
+  grantId: string;
+  partnerName: string | null;
+  scopes: PartnerScope[];
+  /** null = follows the default profile. */
+  measurementId: string | null;
+  since: string | null;
+  lastUsedAt: string | null;
+  expiresWhen: string;
+}
+
+/** Everyone who can currently read the client's measurements. */
+export interface MeasurementAccess {
+  holders: MeasurementHolder[];
+  partners: MeasurementPartner[];
+}
+
 /** Gives a profile an empty `values` map when the server sends none. */
 function toProfile(profile: MeasurementProfile): MeasurementProfile {
   return { ...profile, values: profile.values ?? {} };
@@ -150,10 +186,30 @@ export const measurementsApi = {
 
   /** Who currently holds the signed-in client's measurements. */
   access: () =>
-    alova.Get<{ holders: MeasurementHolder[] }, ApiResponse<{ holders: MeasurementHolder[] }>>(
+    alova.Get<MeasurementAccess, ApiResponse<Partial<MeasurementAccess>>>(
       '/me/measurements/access',
+      {
+        // Never cached: the page must show a shop the moment it links.
+        cacheFor: 0,
+        transform: (res) => ({
+          holders: res.data?.holders ?? [],
+          partners: res.data?.partners ?? [],
+        }),
+      },
+    ),
+
+  // ─── Connect a shop (itta-api docs/PARTNER_API.md) ───────────────────────
+
+  /** Issue a one-time code the client pastes into a partner shop. */
+  createLinkCode: (input: CreateLinkCodeInput) =>
+    alova.Post<MeasurementLinkCode, ApiResponse<MeasurementLinkCode>>(
+      '/measurements/link-codes',
+      input,
       { transform: (res) => res.data },
     ),
+
+  /** Disconnect a partner shop. 204, no body. */
+  revokePartner: (grantId: string) => alova.Delete<unknown>(`/me/measurement-grants/${grantId}`),
 
   setUnit: (id: string, unit: 'cm' | 'in') =>
     alova.Put<MeasurementProfile, ApiResponse<MeasurementProfile>>(

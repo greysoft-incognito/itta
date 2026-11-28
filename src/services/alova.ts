@@ -95,6 +95,10 @@ async function ResponseHandler<T>(
     >
   >,
 ): Promise<any> {
+  // A 204 has no body, so there is nothing to parse: `response.json()` would
+  // throw on it and turn a successful delete into an error.
+  if (response.status === 204) return { data: undefined as T };
+
   const payload = await response.json();
   const data = normaliseErrorPayload(response, payload);
 
@@ -123,8 +127,6 @@ async function ResponseHandler<T>(
       payload && typeof payload === 'object' ? (payload as Record<string, unknown>) : undefined,
     );
   }
-
-  if (response.status === 204) return { data: undefined as T };
 
   return payload;
 }

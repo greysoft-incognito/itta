@@ -183,6 +183,21 @@ export const adminRoutes: RouteRecordRaw = {
       component: () => import('@/pages/admin/AdminCarouselSlidePage.vue'),
     },
     {
+      path: 'style-events',
+      name: 'admin.styleEvents',
+      component: () => import('@/pages/admin/AdminStyleEventsPage.vue'),
+    },
+    {
+      path: 'style-events/new',
+      name: 'admin.styleEvent.create',
+      component: () => import('@/pages/admin/AdminStyleEventPage.vue'),
+    },
+    {
+      path: 'style-events/:id',
+      name: 'admin.styleEvent',
+      component: () => import('@/pages/admin/AdminStyleEventPage.vue'),
+    },
+    {
       path: 'access',
       name: 'admin.access',
       component: () => import('@/pages/admin/AdminAccessPage.vue'),

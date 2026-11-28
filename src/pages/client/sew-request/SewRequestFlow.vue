@@ -23,6 +23,10 @@ import { formatNaira } from '@/utils/format';
 import { toastUserError } from '@/utils/user-error';
 import { preferencesApi } from '@/services/api/preferences';
 import { DIASPORA_COUNTRIES, diasporaNoteLine } from '@/utils/diaspora';
+import { styleEventsApi } from '@/services/api/style-events';
+import { countdownParts, styleDayNoteLine } from '@/utils/style-event';
+import type { StyleEvent, StyleEventStyle } from '@/types/style-event';
+import type { FashionId } from '@/types/domain';
 import type {
   Tailor,
   DesignReferenceKind,
@@ -52,9 +56,18 @@ const preselectedDesignId = ref<string | null>((route.query.design as string) ||
 
 // Diaspora order: the client came from a Diaspora-market design, so the piece
 // ships abroad. They pick the destination country on step 3 and the tailor
-// quotes shipping against it; the budget stays in NGN. BACKEND_TODO §8.ag.
+// quotes shipping against it; the budget stays in NGN. itta-api diaspora support, live since 2026-11-17.
 const isDiaspora = route.query.diaspora === '1';
 const shipCountry = ref('');
+
+// Style Day order: the client came from an event style page, having picked
+// one of the tailors who joined. The style and its event price are fixed, so
+// step 1 is skipped and the budget is locked. The server sets the price
+// from the style itself, whatever amount is sent.
+const eventQuery = (route.query.event as string) || null;
+const styleQuery = (route.query.style as string) || null;
+const isEventOrder = !!eventQuery && !!styleQuery;
+const eventOrder = ref<{ event: StyleEvent; style: StyleEventStyle } | null>(null);
 
 // Form state
 const designKind = ref<DesignReferenceKind | null>('catalog');
@@ -93,10 +106,34 @@ onMounted(async () => {
       tailor.value = null;
     }
   }
+  // `?tailorId=` is the profile id, for a tailor with no handle (Style Day).
+  const tailorId = route.query.tailorId as string | undefined;
+  if (!tailor.value && tailorId) {
+    try {
+      tailor.value = await tailorsApi.detail(tailorId);
+    } catch {
+      tailor.value = null;
+    }
+  }
   // A pre-selected design means step 1 (what to sew) is already answered.
   if (preselectedDesignId.value) {
     designKind.value = 'catalog';
     step.value = 2;
+  }
+  // A Style Day order fixes the style and the price before the flow starts.
+  if (isEventOrder) {
+    try {
+      const res = await styleEventsApi.style(eventQuery!, styleQuery!);
+      if (countdownParts(res.event.endsAt).ended) throw new Error('ended');
+      eventOrder.value = res;
+      budgetKind.value = 'fixed';
+      budgetAmount.value = String(res.style.eventPrice);
+      step.value = 2;
+    } catch {
+      ui.toast('That Style Day event is no longer open.', 'info');
+      void router.replace('/marketplace');
+      return;
+    }
   }
   await measurements.load();
   // Pre-fill the destination from the client's saved region when it is
@@ -226,7 +263,7 @@ function next() {
 }
 function back() {
   // When a design is pre-selected, step 1 is skipped, don't return to it.
-  const minStep = preselectedDesignId.value ? 2 : 1;
+  const minStep = preselectedDesignId.value || isEventOrder ? 2 : 1;
   if (step.value > minStep) {
     step.value -= 1;
     window.scrollTo({ top: 0 });
@@ -252,6 +289,14 @@ const budgetSpec = computed<BudgetSpec>(() =>
 // Build the design reference from the chosen kind, only carrying the
 // kind-specific optional field (designId/photos are omitted server-side).
 function buildDesignReference(): DesignReference {
+  // Style Day: reference the event style by its Fashion ID when it was picked
+  // from the catalogue, else describe it (the event carries the picture).
+  if (eventOrder.value) {
+    const { event, style } = eventOrder.value;
+    return style.fashionId
+      ? { kind: 'fashion-id', fashionId: style.fashionId as FashionId }
+      : { kind: 'description', description: `${event.title}: ${style.title}` };
+  }
   switch (designKind.value) {
     case 'fashion-id':
       // canAdvance guarantees a resolved style; submit the CANONICAL id.
@@ -314,9 +359,25 @@ function submit() {
     desiredDeliveryDate: deliveryDate.value || undefined,
     notes: notes.value.trim() || undefined,
   };
+  if (eventOrder.value) {
+    const { event, style } = eventOrder.value;
+    if (countdownParts(event.endsAt).ended) {
+      ui.toast('This Style Day event has just ended.', 'info');
+      return;
+    }
+    payload.styleEvent = { eventId: event.id, styleId: style.id };
+    // The server stores `styleEvent`, but the tailor inbox does not show it as
+    // a field yet, so the event and its price also go in the notes.
+    payload.notes = [
+      styleDayNoteLine(event.title, style.title, formatNaira(style.eventPrice)),
+      payload.notes,
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+  }
   if (isDiaspora && shipCountry.value) {
     payload.shipping = { international: true, country: shipCountry.value };
-    // The server ignores `shipping` until §8.ag ships, so the destination also
+    // The server ignores `shipping` on a server without diaspora support, so the destination also
     // goes in the notes: that is what the tailor can read today.
     payload.notes = [diasporaNoteLine(payload.shipping), payload.notes]
       .filter(Boolean)
@@ -649,7 +710,27 @@ function submit() {
           }}
         </span>
       </label>
-      <div>
+      <!-- Style Day: the price is the event's, not the client's to set. -->
+      <div v-if="eventOrder" class="itta-card p-4 flex items-center gap-3">
+        <img
+          :src="eventOrder.style.imageUrl"
+          alt=""
+          class="w-14 h-[70px] rounded-[10px] object-cover object-top bg-cui-panel shrink-0"
+        />
+        <div class="min-w-0">
+          <div class="text-xs font-medium text-cui-accent tracking-wider uppercase">
+            {{ eventOrder.event.title }}
+          </div>
+          <div class="text-sm font-bold text-cui-ink truncate">{{ eventOrder.style.title }}</div>
+          <div class="text-sm text-cui-ink mt-0.5">
+            <span class="font-bold tabular-nums">{{
+              formatNaira(eventOrder.style.eventPrice)
+            }}</span>
+            <span class="text-xs text-cui-mute"> event price</span>
+          </div>
+        </div>
+      </div>
+      <div v-else>
         <div class="text-xs font-medium text-cui-body mb-2">Budget</div>
         <div class="flex gap-2.5">
           <button
@@ -711,7 +792,10 @@ function submit() {
       <div class="itta-card p-4">
         <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">DESIGN</div>
         <div class="text-sm text-cui-ink">
-          <template v-if="designKind === 'catalog'"
+          <template v-if="eventOrder"
+            >{{ eventOrder.event.title }}: {{ eventOrder.style.title }}</template
+          >
+          <template v-else-if="designKind === 'catalog'"
             >From {{ providerName }}'s catalog, to agree with them directly</template
           >
           <template v-else-if="designKind === 'fashion-id'"
@@ -751,6 +835,7 @@ function submit() {
         </div>
         <div class="text-sm text-cui-ink">
           {{ budgetKind === 'open' ? 'Open to quote' : formatNaira(Number(budgetAmount) || 0) }}
+          <span v-if="eventOrder" class="text-xs text-cui-mute">(event price)</span>
           <span v-if="deliveryDate"> · by {{ deliveryDate }}</span>
         </div>
         <div v-if="notes" class="text-xs text-cui-body mt-2 leading-relaxed">{{ notes }}</div>
