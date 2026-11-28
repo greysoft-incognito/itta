@@ -16,6 +16,8 @@ import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import ProductCard from '@/components/domain/ProductCard.vue';
+import StyleDayBanner from '@/components/domain/StyleDayBanner.vue';
+import MarketDiasporaSection from '@/components/domain/MarketDiasporaSection.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconBag from '@/components/icons/IconBag.vue';
 import NavCountBadge from '@/components/ui/NavCountBadge.vue';
@@ -55,6 +57,16 @@ const mainCats: { key: MarketKind | 'all'; label: string }[] = [
   { key: 'fabric', label: 'Fabrics' },
   { key: 'accessory', label: 'Accessories' },
 ];
+
+// The Diaspora section: a sidebar entry that swaps the right-hand pane for
+// the designs tailors will sew and ship abroad. It is not a product `kind`
+// (those drive the product feed), so it has its own flag.
+// `/marketplace?section=diaspora` opens straight into it.
+const showDiaspora = ref(route.query.section === 'diaspora');
+function pickKind(key: MarketKind | 'all') {
+  showDiaspora.value = false;
+  kind.value = key;
+}
 
 const subCats = computed(() => marketApi.subCategories(kind.value));
 
@@ -201,6 +213,10 @@ function openProduct(id: string) {
     </div>
   </div>
 
+  <!-- Style Day event banner: discounted styles tailors have opted in to
+       sew, with a live countdown. Renders nothing when no event is live. -->
+  <StyleDayBanner />
+
   <!-- Two-pane body. Left sidebar of main categories is sticky under the
        header (top-[60px] ≈ header height). Right pane scrolls naturally
        and stacks: New arrivals → Sub-categories → Product grid. -->
@@ -224,18 +240,47 @@ function openProduct(id: string) {
         type="button"
         :class="[
           'w-full py-5 px-2 flex flex-col items-center justify-center text-center text-[11px] leading-tight transition-colors',
-          kind === c.key
+          kind === c.key && !showDiaspora
             ? 'bg-white text-cui-accent font-bold'
             : 'text-cui-body font-medium hover:bg-white/50',
         ]"
-        @click="kind = c.key"
+        @click="pickKind(c.key)"
       >
         {{ c.label }}
       </button>
+      <!-- Diaspora: its own section of the marketplace, marked with a globe
+           so it reads as a different kind of entry from the product types. -->
+      <button
+        type="button"
+        :class="[
+          'w-full py-5 px-2 flex flex-col items-center justify-center gap-1 text-center text-[11px] leading-tight transition-colors',
+          showDiaspora
+            ? 'bg-white text-cui-accent font-bold'
+            : 'text-cui-body font-medium hover:bg-white/50',
+        ]"
+        :aria-pressed="showDiaspora"
+        @click="showDiaspora = true"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          class="w-4 h-4 stroke-current fill-none"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18" />
+        </svg>
+        Diaspora
+      </button>
     </aside>
 
-    <!-- Right: scrolling content. -->
-    <div class="flex-1 min-w-0">
+    <!-- Right, Diaspora section. -->
+    <MarketDiasporaSection v-if="showDiaspora" class="flex-1 min-w-0" />
+
+    <!-- Right: scrolling content. Hidden (not unmounted) while the Diaspora
+         section is open, so the product feed keeps its place. -->
+    <div v-show="!showDiaspora" class="flex-1 min-w-0">
       <!-- New arrivals rail. Mini portrait cards, horizontal scroll.
            Hidden entirely when not loading + no items, so the section
            doesn't leave an orphan heading behind when a filter empties

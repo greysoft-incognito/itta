@@ -11,7 +11,7 @@ export interface DesignFilters {
   search?: string;
   location?: string;
   isBookmarked?: boolean;
-  /** Only designs listed in the Diaspora market (BACKEND_TODO §8.ag). */
+  /** Only designs listed in the Diaspora market (itta-api diaspora support, live since 2026-11-17). */
   diaspora?: boolean;
   /** With `diaspora`: `winter` / `summer` also return `all-season` designs. */
   season?: DesignSeason;
@@ -37,7 +37,7 @@ export interface CreateDesignInput {
   tag?: string;
   description?: string;
   images?: string[];
-  /** List this design in the Diaspora market (BACKEND_TODO §8.ag). */
+  /** List this design in the Diaspora market (itta-api diaspora support, live since 2026-11-17). */
   diaspora?: boolean;
   /** Climate it is made for. Sent as null when `diaspora` is off. */
   season?: DesignSeason | null;

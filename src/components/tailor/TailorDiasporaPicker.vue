@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Tui control for listing a design in the Diaspora market: an opt-in switch
 // plus, when on, the season the design is made for. Used on the design
-// create and edit screens. Contract: BACKEND_TODO §8.ag.
+// create and edit screens. Contract: itta-api diaspora support, live since 2026-11-17.
 import { SEASON_OPTIONS } from '@/utils/diaspora';
 import type { DesignSeason } from '@/types/domain';
 

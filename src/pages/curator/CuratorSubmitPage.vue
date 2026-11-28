@@ -54,7 +54,7 @@ const subCategory = ref('');
 const designerId = ref<string | undefined>(undefined);
 const designerName = ref('');
 const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
-// Diaspora-market tags (BACKEND_TODO §8.ag): a curator can put a submission
+// Diaspora-market tags (itta-api diaspora support, live since 2026-11-17): a curator can put a submission
 // forward for the Diaspora market and say which season it suits.
 const diaspora = ref(false);
 const season = ref<DesignSeason>('all-season');

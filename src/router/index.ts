@@ -180,9 +180,24 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
+  // Style Day events: a discounted style tailors opt in to sew, reached from
+  // the marketplace banner. Clients order here, tailors join here.
+  {
+    path: '/style-day',
+    component: () => import('@/layouts/SharedLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: ':eventId/:styleId',
+        name: 'style-day-style',
+        component: () => import('@/pages/shared/StyleEventStylePage.vue'),
+      },
+    ],
+  },
+
   // Diaspora market: designs tailors will sew and ship abroad, split into
   // Winter and Summer. Open to everyone; the design page and direct
-  // sew-request flow are the normal ones. See BACKEND_TODO §8.ag.
+  // sew-request flow are the normal ones. See itta-api diaspora support, live since 2026-11-17.
   {
     path: '/diaspora',
     component: () => import('@/layouts/SharedLayout.vue'),
@@ -360,6 +375,14 @@ const routes: RouteRecordRaw[] = [
         path: 'profile/measurements',
         name: 'client.measurements',
         component: () => import('@/pages/client/profile/measurements/MeasurementsListPage.vue'),
+      },
+      // Who can read the client's measurements (tailors on active orders and
+      // linked partner shops). Declared before `:id` so "access" is not read
+      // as a profile id.
+      {
+        path: 'profile/measurements/access',
+        name: 'client.measurements.access',
+        component: () => import('@/pages/client/profile/measurements/MeasurementAccessPage.vue'),
       },
       {
         path: 'profile/measurements/:id',

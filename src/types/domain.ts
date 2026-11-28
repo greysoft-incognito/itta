@@ -16,7 +16,7 @@ export type TargetGender = 'female' | 'male' | 'unisex';
 /**
  * Climate a design is made for. Drives the Winter / Summer sections of the
  * Diaspora market (`/diaspora`). `all-season` shows under both.
- * BACKEND_TODO §8.ag.
+ * itta-api diaspora support, live since 2026-11-17.
  */
 export type DesignSeason = 'winter' | 'summer' | 'all-season';
 
@@ -24,7 +24,7 @@ export type DesignSeason = 'winter' | 'summer' | 'all-season';
  * Where a diaspora sew request should be delivered. Sent on
  * `POST /sew-requests` as `shipping` when the client orders from the Diaspora
  * market. The tailor quotes international shipping against it (prices stay in
- * NGN). BACKEND_TODO §8.ag.
+ * NGN). itta-api diaspora support, live since 2026-11-17.
  */
 export interface SewRequestShipping {
   international: true;
@@ -282,7 +282,7 @@ export interface CuratorSubmission {
   designerName: string;
   /** Audience tag projected onto the public Design on approval. */
   targetGender?: TargetGender;
-  /** Diaspora-market tags projected onto the public Design on approval (§8.ag). */
+  /** Diaspora-market tags projected onto the public Design on approval (diaspora). */
   diaspora?: boolean;
   season?: DesignSeason;
   /** Optional curator notes for the moderator. */
@@ -383,7 +383,7 @@ export interface Design {
   targetGender?: TargetGender;
   /** A promotion (plan promoted slot) is running for this design. */
   promoted?: boolean;
-  /** Listed in the Diaspora market: the tailor will sew and ship it abroad (§8.ag). */
+  /** Listed in the Diaspora market: the tailor will sew and ship it abroad (diaspora). */
   diaspora?: boolean;
   /** Climate the design is made for; only meaningful when `diaspora` is set. */
   season?: DesignSeason;
@@ -695,7 +695,7 @@ export interface SewRequest {
   budget: BudgetSpec;
   desiredDeliveryDate?: string; // ISO date
   notes?: string;
-  /** Set when the request came from the Diaspora market (§8.ag). */
+  /** Set when the request came from the Diaspora market (diaspora). */
   shipping?: SewRequestShipping;
   status: 'pending' | 'accepted' | 'declined' | 'cancelled';
   createdAt: string;

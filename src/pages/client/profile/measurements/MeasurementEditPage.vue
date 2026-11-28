@@ -9,6 +9,7 @@ import TopBar from '@/components/layout/TopBar.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import ZoneSheet from '@/components/domain/ZoneSheet.vue';
+import ConnectShopSheet from '@/components/domain/ConnectShopSheet.vue';
 import { ScanEntryButton } from '@/measurement-scan';
 import { useMeasurementsStore } from '@/stores/measurements';
 import { useUiStore } from '@/stores/ui';
@@ -37,6 +38,8 @@ const activeSection = computed(
 // Info-bottom-sheet for the longer "how this works" copy. Header
 // shows a short blurb and an `i` button; tapping opens the sheet.
 const infoOpen = ref(false);
+// Connect a shop sheet, opened with this profile pinned (FRONTEND_TODO F.1).
+const showConnect = ref(false);
 
 const measured = computed(() => profile.value?.values ?? {});
 const unit = computed(() => profile.value?.unitPreference ?? 'cm');
@@ -213,6 +216,26 @@ function done() {
          scan button is a shortcut that pre-fills values for the user
          to verify. -->
     <ScanEntryButton :profile-id="profileId" />
+    <!-- Share this profile with a partner shop (FRONTEND_TODO F.1). Opens the
+         Connect a shop sheet with this profile pinned. -->
+    <button
+      type="button"
+      class="w-full mt-2 inline-flex items-center justify-center gap-2 py-2.5 rounded-btn border border-cui-line text-sm font-semibold text-cui-ink hover:bg-cui-panel transition-colors"
+      @click="showConnect = true"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        class="w-4 h-4 fill-none stroke-cui-accent"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5" />
+        <path d="M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5" />
+      </svg>
+      Share this profile with a shop
+    </button>
   </section>
 
   <!-- Body-region tabs. Replaces the four stacked sections so the page
@@ -359,4 +382,10 @@ function done() {
       </p>
     </div>
   </AppBottomSheet>
+
+  <ConnectShopSheet
+    v-model="showConnect"
+    :profile-id="profileId"
+    @done="router.push('/client/profile/measurements/access')"
+  />
 </template>
