@@ -44,6 +44,15 @@ export const marketplaceOrdersApi = {
       { transform: (res) => res.data },
     ),
 
+  // PATCH /me/orders/:order/cancel, the buyer cancels a purchase they haven't
+  // paid for yet (any later status is refused with a 422).
+  cancel: (orderId: string) =>
+    alova.Patch<MarketplaceOrder, ApiResponse<MarketplaceOrder>>(
+      `/me/orders/${orderId}/cancel`,
+      undefined,
+      { transform: (res) => res.data },
+    ),
+
   // GET /payments/:reference/verify, confirm the charge after the popup succeeds.
   verifyPayment: (reference: string) =>
     alova.Get<PayVerify, ApiResponse<PayVerify>>(`/payments/${reference}/verify`, {
