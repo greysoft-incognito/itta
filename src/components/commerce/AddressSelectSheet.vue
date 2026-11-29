@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Pick a delivery address (or add one) before checkout. Emits the chosen
-// address id; the parent runs the actual checkout/payment.
+// Pick a delivery address (or add one). Emits the chosen address id; the parent
+// decides what happens next (checkout, or attaching it to a sew request).
 import { ref, watch } from 'vue';
 import { useRequest } from '@/services/alova';
 import { addressesApi, type AddressInput } from '@/services/api/addresses';
@@ -10,7 +10,9 @@ import AppInput from '@/components/ui/AppInput.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import { toastUserError } from '@/utils/user-error';
 
-const props = defineProps<{ modelValue: boolean }>();
+const props = withDefaults(defineProps<{ modelValue: boolean; confirmLabel?: string }>(), {
+  confirmLabel: 'Continue to payment',
+});
 const emit = defineEmits<{ 'update:modelValue': [v: boolean]; select: [addressId: string] }>();
 
 const ui = useUiStore();
@@ -210,7 +212,7 @@ function confirm(): void {
         :disabled="!selectedId"
         @click="confirm"
       >
-        Continue to payment
+        {{ confirmLabel }}
       </AppButton>
     </template>
   </AppBottomSheet>
