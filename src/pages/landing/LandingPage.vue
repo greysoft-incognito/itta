@@ -59,18 +59,18 @@ function scrollToIndex(i: number) {
 
 function next() {
   if (index.value < slides.length - 1) scrollToIndex(index.value + 1);
-  else finish();
+  else finish('/auth/role');
 }
 function skip() {
   finish();
 }
-function finish() {
+function finish(to = '/auth/login') {
   try {
     window.localStorage.setItem(SEEN_KEY, '1');
   } catch {
     /* private mode etc., just navigate */
   }
-  void router.replace('/auth/login');
+  void router.replace(to);
 }
 
 const isLast = computed(() => index.value === slides.length - 1);
@@ -370,7 +370,7 @@ onMounted(() => {
       <button
         type="button"
         class="text-xs font-bold text-cui-mute hover:text-cui-ink -mt-2"
-        @click="finish"
+        @click="finish()"
       >
         I already have an account
       </button>
