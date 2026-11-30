@@ -112,7 +112,8 @@ watch(
 );
 
 const bookmarked = computed(() => (design.value ? wishlist.hasDesign(design.value.id) : false));
-const isPremium = computed(() => !!design.value?.isPremium);
+/** A premium design this viewer has not unlocked (set by the server). */
+const locked = computed(() => !!design.value?.locked);
 
 // Sticky header fades transparent → white as carousel scrolls past.
 const heroEl = ref<HTMLElement | null>(null);
@@ -227,7 +228,7 @@ function viewTailor() {
           <rect x="3" y="11" width="18" height="11" rx="2" />
           <path d="M7 11V7a5 5 0 0110 0v4" />
         </svg>
-        PLUS PREMIUM
+        PREMIUM
       </span>
       <h2 class="text-[15px] font-medium text-cui-ink leading-snug">
         {{ design.title }}
@@ -246,10 +247,15 @@ function viewTailor() {
         </span>
       </div>
       <div class="mt-3 flex items-baseline gap-1.5">
-        <span class="text-xl font-bold text-cui-ink tabular-nums">
-          {{ isPremium ? ', , ' : formatNaira(design.price) }}
-        </span>
-        <span class="text-xs text-cui-mute">starting price</span>
+        <template v-if="locked">
+          <span class="text-sm font-semibold text-cui-ink">Price shown to Premium members</span>
+        </template>
+        <template v-else>
+          <span class="text-xl font-bold text-cui-ink tabular-nums">
+            {{ formatNaira(design.price) }}
+          </span>
+          <span class="text-xs text-cui-mute">starting price</span>
+        </template>
       </div>
       <!-- Diaspora-market design: say it ships abroad and which season it suits. -->
       <RouterLink
@@ -322,12 +328,17 @@ function viewTailor() {
     <RelatedProductsRail :items="related" title="More from this tailor" />
 
     <BottomActionBar
-      v-if="!isPremium"
+      v-if="!locked"
       label="Request this design"
       variant="primary"
       @click="requestThis"
     />
-    <BottomActionBar v-else label="Unlock with Premium" variant="gold" />
+    <BottomActionBar
+      v-else
+      label="Unlock with Premium"
+      variant="gold"
+      @click="router.push('/settings/subscription')"
+    />
   </template>
 
   <!-- 404 fallback. The most common reason a design id 404s is that it's an
