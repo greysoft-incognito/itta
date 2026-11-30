@@ -113,7 +113,7 @@ const name = computed(() => rider.value?.name ?? auth.user?.name ?? 'Rider');
       to="/logout"
       class="flex items-center justify-between bg-white border border-cui-line rounded-card px-4 py-3.5"
     >
-      <span class="text-sm font-bold text-cui-err">Sign out</span>
+      <span class="text-sm font-bold text-cui-err">Log out</span>
       <span class="text-cui-mute">›</span>
     </RouterLink>
   </section>

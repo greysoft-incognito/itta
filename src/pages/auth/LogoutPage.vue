@@ -32,6 +32,6 @@ onError(finish);
 
 <template>
   <main class="min-h-screen bg-white grid place-items-center text-cui-mute text-sm">
-    Signing out…
+    Logging out…
   </main>
 </template>

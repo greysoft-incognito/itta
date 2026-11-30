@@ -69,7 +69,7 @@ const shownError = computed(() => localError.value ?? error.value);
 onSuccess(async ({ data }) => {
   const envelope = data as AuthEnvelope;
   if (envelope.requiresTwoFactor || !envelope.token) {
-    localError.value = new Error('Could not complete sign-up.');
+    localError.value = new Error('Could not create your account.');
     return;
   }
   auth.setSession(await sessionFromAuth(envelope));
@@ -173,7 +173,9 @@ const strengthLabel = computed(() => {
             </svg>
           </span>
           <div class="flex-1 min-w-0">
-            <div class="text-[10px] font-bold text-white/50 tracking-wider">SIGNING UP AS</div>
+            <div class="text-[10px] font-bold text-white/50 tracking-wider">
+              CREATING ACCOUNT AS
+            </div>
             <div class="text-sm font-bold mt-0.5">{{ roleLabel }}</div>
           </div>
           <RouterLink
