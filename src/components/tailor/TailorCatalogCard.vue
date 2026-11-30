@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { designImage } from '@/utils/images';
 import TailorListingMenu from '@/components/tailor/TailorListingMenu.vue';
 import type { Catalog } from '@/types/domain';
 
@@ -26,13 +25,12 @@ function isImage(value: string | undefined): boolean {
   return !!value && /^https?:|^\/|^data:/.test(value);
 }
 const swatches = computed(() => props.catalog.previewSwatches ?? []);
-const coverImage = computed(() =>
-  isImage(swatches.value[0]) ? swatches.value[0]! : designImage(`cover-${props.catalog.id}`),
-);
-function previewAt(i: number): string {
-  return isImage(swatches.value[i])
-    ? swatches.value[i]!
-    : designImage(`cat-${props.catalog.id}-${i}`);
+// A slot shows the tailor's own upload or nothing. It used to fall back to a
+// stock photo, so a catalog with fewer than five pictures (the cover plus
+// four previews) showed a stranger's outfit among the tailor's work.
+const coverImage = computed(() => (isImage(swatches.value[0]) ? swatches.value[0]! : null));
+function previewAt(i: number): string | null {
+  return isImage(swatches.value[i]) ? swatches.value[i]! : null;
 }
 
 // Premium gate: the first square stays clear, later ones blur/fade harder.
@@ -52,16 +50,33 @@ const moreCount = computed(() => Math.max(0, props.catalog.designCount - 4));
       <!-- Cover, the full first column, all three rows -->
       <div class="row-span-3 relative rounded-xl overflow-hidden bg-tui-panel">
         <img
+          v-if="coverImage"
           :src="coverImage"
           :alt="catalog.name"
           loading="lazy"
           class="absolute inset-0 w-full h-full object-cover"
         />
+        <!-- Legacy gradient swatch, shown on its own. -->
         <div
-          v-if="swatches[0] && !isImage(swatches[0])"
-          class="absolute inset-0 mix-blend-multiply opacity-60"
+          v-else-if="swatches[0]"
+          class="absolute inset-0"
           :style="{ background: swatches[0] }"
         />
+        <!-- No cover yet: a quiet placeholder, never someone else's photo. -->
+        <div v-else class="absolute inset-0 grid place-items-center text-tui-mute">
+          <svg
+            viewBox="0 0 24 24"
+            class="w-6 h-6 fill-none stroke-current"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="M21 15l-5-5L5 21" />
+          </svg>
+        </div>
       </div>
 
       <!-- Title block, merged top row of the two right columns. The ⋯
@@ -104,16 +119,19 @@ const moreCount = computed(() => Math.max(0, props.catalog.designCount - 4));
         class="aspect-square relative rounded-lg overflow-hidden bg-tui-panel"
       >
         <img
-          :src="previewAt(i)"
+          v-if="previewAt(i)"
+          :src="previewAt(i)!"
           alt=""
           loading="lazy"
           class="absolute inset-0 w-full h-full object-cover"
           :style="gateStyle(i)"
+          data-testid="catalog-preview"
         />
+        <!-- Legacy gradient swatch. An unfilled slot stays an empty panel. -->
         <div
-          v-if="swatches[i] && !isImage(swatches[i])"
-          class="absolute inset-0 mix-blend-multiply opacity-50"
-          :style="{ background: swatches[i] }"
+          v-else-if="swatches[i]"
+          class="absolute inset-0"
+          :style="{ background: swatches[i], ...gateStyle(i) }"
         />
         <!-- Overflow count on the last square -->
         <div

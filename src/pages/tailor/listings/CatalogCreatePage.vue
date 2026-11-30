@@ -80,10 +80,10 @@ function save() {
     <PhotoUploader
       v-model="cover"
       tone="tui"
-      :max="4"
+      :max="5"
       kind="design"
       label="Cover & previews"
-      hint="First image is the cover; the rest preview the catalog on its card."
+      hint="Up to 5 photos. The first is the cover; the other four show beside it on the catalog card."
       @update:refs="(refs) => (coverRefs = refs)"
     />
   </section>

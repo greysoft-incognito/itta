@@ -56,14 +56,13 @@ const slides = computed<CarouselSlide[]>(() => {
   if (!c) return [];
   if (c.previewMedia?.length) return c.previewMedia.map((m) => ({ src: m.url }));
   const sw = c.previewSwatches ?? [];
-  const cover: CarouselSlide = isImage(sw[0])
-    ? { src: sw[0]! }
-    : { src: designImage(`cover-${c.id}`), tint: sw[0] };
-  const previews: CarouselSlide[] = Array.from({ length: 4 }, (_, k) => {
-    const i = k + 1;
-    return isImage(sw[i]) ? { src: sw[i]! } : { src: designImage(`cat-${c.id}-${i}`), tint: sw[i] };
-  });
-  return [cover, ...previews];
+  // Only the tailor's own pictures. The carousel used to be padded out to
+  // five slides with stock photos, which put strangers' outfits in the
+  // tailor's catalog.
+  const own: CarouselSlide[] = sw.filter(isImage).map((src) => ({ src }));
+  if (own.length) return own;
+  // Nothing uploaded at all: one placeholder slide so the page keeps its hero.
+  return [{ src: designImage(`cover-${c.id}`), tint: sw[0] }];
 });
 
 // Generic fallback so the description section always reads populated
