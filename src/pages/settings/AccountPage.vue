@@ -122,6 +122,12 @@ onMounted(async () => {
 });
 
 async function onToggle2fa(next: boolean) {
+  // The log in screen has no step to enter a code yet, so an account with
+  // two-factor on cannot sign in again. Turning it off stays possible.
+  if (next) {
+    ui.toast('Two-factor sign-in is not available yet', 'info');
+    return;
+  }
   if (next) {
     twofaBusy.value = true;
     try {
@@ -241,7 +247,11 @@ async function confirmDelete() {
     <div class="pr-4">
       <div class="text-sm font-bold text-cui-ink">Two-factor authentication</div>
       <div class="text-[12px] text-cui-mute mt-0.5 leading-relaxed">
-        Require a code from your phone when signing in on a new device.
+        {{
+          twoFactor
+            ? 'On for this account. Turn it off here.'
+            : 'Coming soon: a code from your phone when signing in on a new device.'
+        }}
       </div>
     </div>
     <AppToggle :model-value="twoFactor" :disabled="twofaBusy" @update:model-value="onToggle2fa" />
