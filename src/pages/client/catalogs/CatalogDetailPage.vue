@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import BackButton from '@/components/layout/BackButton.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
@@ -142,9 +142,12 @@ function viewTailor() {
             Designs in this catalog are gated behind <strong>Premium</strong>. Subscribe to unlock
             full design previews and pricing.
           </div>
-          <button type="button" class="mt-2.5 text-xs font-bold text-cui-accent underline">
+          <RouterLink
+            to="/settings/subscription"
+            class="mt-2.5 inline-block text-xs font-bold text-cui-accent underline"
+          >
             See Premium →
-          </button>
+          </RouterLink>
         </div>
       </div>
     </div>
