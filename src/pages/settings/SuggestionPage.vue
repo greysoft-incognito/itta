@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Suggestion box, a focused feedback form that files a `suggestion`
 // support ticket through the existing supportApi. Split out from the
-// Help center so the profile's "Suggestion" service goes somewhere
+// Help centre so the profile's "Suggestion" service goes somewhere
 // purpose-built instead of a generic page.
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -81,11 +81,10 @@ function submit() {
 
   <section class="page-section px-5 py-4">
     <p class="text-xs text-cui-mute leading-relaxed">
-      Reporting a problem or need help with an order instead? Head to the
+      Reporting a problem or need help with an order instead?
       <RouterLink to="/settings/support" class="font-semibold text-cui-accent">
-        Help center
-      </RouterLink>
-      , tickets there get support responses.
+        Go to the Help centre</RouterLink
+      >. Tickets there get a reply from the support team.
     </p>
   </section>
 </template>
