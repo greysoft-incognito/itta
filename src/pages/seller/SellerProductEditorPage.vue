@@ -41,7 +41,6 @@ const priceInput = ref('');
 const unit = ref('');
 const sizesInput = ref('S, M, L, XL');
 const photos = ref<string[]>([]);
-const photoRefs = ref<{ id?: string; url: string }[]>([]);
 const targetGender = ref<TargetGender>(defaultTargetGender(auth.user?.gender));
 // Public visibility of the sold-count + rating row on the card. The two are
 // tied, one switch, both follow. Defaults on for new listings.
@@ -67,9 +66,6 @@ async function loadExisting(): Promise<void> {
     showSocialProof.value = p.showSocialProof ?? true;
     const urls = p.images?.length ? p.images : p.imageUrl ? [p.imageUrl] : [];
     photos.value = [...urls];
-    // Existing images already live server-side; keep their urls so an
-    // untouched photo set round-trips instead of being wiped.
-    photoRefs.value = urls.map((url) => ({ url }));
     loadFailed.value = false;
   } catch (err) {
     loadFailed.value = true;
@@ -81,22 +77,12 @@ async function loadExisting(): Promise<void> {
 void loadExisting();
 
 const price = computed(() => Number(priceInput.value) || 0);
-const photoIds = computed(() =>
-  photoRefs.value.map((r) => r.id).filter((id): id is string => Boolean(id)),
-);
-/**
- * On create every photo is freshly uploaded, so `imageIds` is the whole set.
- * On edit, photos already on the listing have no upload id — they came back
- * as urls — so requiring ids would block saving a listing whose photos were
- * left alone. Fall back to the urls we hold.
- */
-const imagePayload = computed(() => (photoIds.value.length ? photoIds.value : photos.value));
 const canSave = computed(
   () =>
     name.value.trim().length > 1 &&
     category.value.trim().length > 1 &&
     price.value > 0 &&
-    imagePayload.value.length > 0 &&
+    photos.value.length > 0 &&
     !loadFailed.value,
 );
 const isAccessory = computed(() => kind.value === 'accessory');
@@ -115,7 +101,8 @@ function buildPayload() {
             .map((s) => s.trim())
             .filter(Boolean)
         : undefined,
-    imageIds: imagePayload.value,
+    images: [...photos.value],
+    imageUrl: photos.value[0],
     targetGender: targetGender.value,
     showSocialProof: showSocialProof.value,
   };
@@ -192,7 +179,6 @@ async function save() {
       kind="market-product"
       label="Photos"
       hint="Square photos, first one is the cover. Up to 6."
-      @update:refs="(refs) => (photoRefs = refs)"
     />
 
     <AppInput v-model="name" label="Product name" placeholder="e.g. Royal embroidered agbada" />

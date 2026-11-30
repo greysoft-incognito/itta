@@ -60,8 +60,10 @@ export interface CreateProductPayload {
   price: number;
   unit?: string;
   sizes?: string[];
-  /** Media ids returned by /me/uploads, in display order; first is the cover. */
-  imageIds: string[];
+  /** Photo URLs from /me/uploads, in display order. Always the full set. */
+  images: string[];
+  /** The cover: the first of `images`. */
+  imageUrl?: string;
   variants?: MarketProduct['variants'];
   targetGender?: 'female' | 'male' | 'unisex';
   /**
