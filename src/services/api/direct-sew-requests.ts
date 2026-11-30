@@ -20,6 +20,8 @@ export interface CreateDirectSewRequestInput {
   fabricHandling: FabricHandling;
   budget: BudgetSpec;
   desiredDeliveryDate?: string;
+  /** One of the client's saved addresses; the tailor's order quotes delivery to it. */
+  deliveryAddressId?: string;
   notes?: string;
   /** Diaspora orders only: where the finished piece ships (itta-api diaspora support, live since 2026-11-17). */
   shipping?: SewRequestShipping;

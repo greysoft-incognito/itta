@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A single marketplace purchase: lines, totals, fulfilment timeline, refund state.
-import { computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
 import { marketplaceOrdersApi } from '@/services/api/marketplaceOrders';
@@ -16,6 +16,7 @@ import OrderPhaseTimeline from '@/components/domain/OrderPhaseTimeline.vue';
 import { useLiveRefresh } from '@/composables/useLiveRefresh';
 import { purchasePhases } from '@/utils/order-phases';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
+import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import type { MarketplaceOrderLine } from '@/types/domain';
 
 const route = useRoute();
@@ -110,6 +111,25 @@ function payNow(): void {
   );
 }
 
+// An unpaid order can be cancelled by the buyer (e.g. they changed their mind
+// before paying); once paid, cancelling goes through the seller or support.
+const showCancel = ref(false);
+const { loading: cancelling, send: sendCancel } = useRequest(
+  () => marketplaceOrdersApi.cancel(id),
+  { immediate: false },
+);
+
+async function cancelOrder(): Promise<void> {
+  try {
+    await sendCancel();
+    showCancel.value = false;
+    ui.toast('Order cancelled', 'success');
+    await reloadOrder();
+  } catch (error) {
+    toastUserError(ui, error, 'Could not cancel this order.', 'purchase:cancel');
+  }
+}
+
 // Phase → step projection (Payment → Fulfilment → Shipping → Delivered,
 // plus Refund when one exists), replaces the old flat 3-dot list.
 const phases = computed(() => (order.value ? purchasePhases(order.value) : []));
@@ -156,6 +176,14 @@ const phases = computed(() => (order.value ? purchasePhases(order.value) : []));
           {{ paying ? 'Processing…' : 'Pay now' }}
         </button>
       </div>
+      <button
+        v-if="order.status === 'pending_payment' && !isDemoStub"
+        class="-mt-2 justify-self-start text-xs font-bold text-cui-err px-1"
+        :disabled="cancelling"
+        @click="showCancel = true"
+      >
+        Cancel order
+      </button>
 
       <!-- Refund banner -->
       <div
@@ -227,4 +255,14 @@ const phases = computed(() => (order.value ? purchasePhases(order.value) : []));
       </div>
     </div>
   </main>
+  <ConfirmSheet
+    v-model="showCancel"
+    title="Cancel this order?"
+    body="You haven't paid yet, so nothing is charged. The seller won't receive this order."
+    confirm-label="Cancel order"
+    cancel-label="Keep order"
+    variant="danger"
+    :loading="cancelling"
+    @confirm="cancelOrder"
+  />
 </template>
