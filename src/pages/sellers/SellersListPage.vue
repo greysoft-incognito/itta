@@ -86,8 +86,7 @@ const hasResults = computed(() => sellers.value.length > 0);
           {{ s.businessName || s.name }}
         </div>
         <div class="text-xs text-cui-mute truncate">
-          <span v-if="s.location">{{ s.location }}</span>
-          <span v-if="s.categories?.length"> · {{ s.categories.slice(0, 2).join(', ') }}</span>
+          {{ [s.location, s.categories?.slice(0, 2).join(', ')].filter(Boolean).join(' · ') }}
         </div>
       </div>
       <div class="text-right shrink-0">
