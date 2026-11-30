@@ -94,7 +94,12 @@ async function accept(run: Shipment): Promise<void> {
   } catch (err) {
     // 409 = another rider won the race. That's a real business message, so
     // the standard passes it through; refresh so the list stops lying.
-    toastUserError(ui, err, 'That run was taken. Pull down for fresh ones.', 'rider:accept');
+    toastUserError(
+      ui,
+      err,
+      'Could not accept that run. The list has been refreshed.',
+      'rider:accept',
+    );
     await load();
   } finally {
     acceptingId.value = null;
