@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { env } from '@/utils/system';
 import { computed, onActivated, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useForm, useRequest } from '@/services/alova';
@@ -83,6 +84,8 @@ const MAX_VISUALS = 10;
 // Visuals can be any mix of uploads, tagged styles, and demo
 // placeholders (the existing tagged-style + demo paths still count).
 const MIN_VISUALS = 3;
+/** Placeholder visuals are a testing aid, never offered on a production build. */
+const demoVisualsAllowed = env('VITE_APP_ENV') !== 'production';
 const useDemoFallback = ref(false);
 const demoCount = ref(3);
 
@@ -497,8 +500,7 @@ const budgetLabel = computed(() =>
             Every sew request needs at least
             <strong class="text-cui-ink">{{ MIN_VISUALS }} visuals</strong>
             so tailors can quote with confidence. Upload photos, tag a public style by
-            <strong class="text-cui-ink">Fashion ID</strong>, or use demo placeholders while uploads
-            are being fixed. Max {{ MAX_VISUALS }} total.
+            <strong class="text-cui-ink">Fashion ID</strong>. Max {{ MAX_VISUALS }} total.
           </p>
           <div
             v-if="visualsRemaining > 0"
@@ -588,7 +590,10 @@ const budgetLabel = computed(() =>
           <!-- Demo placeholder opt-in. Local-only stub: the count selected
            here is recorded against the new post id on success so the
            post renders N SVG placeholders wherever it's surfaced. -->
-          <div class="bg-cui-panel border border-cui-line rounded-card p-4">
+          <div
+            v-if="demoVisualsAllowed"
+            class="bg-cui-panel border border-cui-line rounded-card p-4"
+          >
             <label class="flex items-start gap-3 cursor-pointer">
               <input
                 v-model="useDemoFallback"
@@ -598,8 +603,7 @@ const budgetLabel = computed(() =>
               <div class="flex-1 min-w-0">
                 <div class="text-sm font-bold text-cui-ink">Use demo visuals</div>
                 <p class="text-xs text-cui-mute mt-0.5 leading-snug">
-                  Attach SVG placeholders to your post while real uploads are being fixed. Useful
-                  for testing the flow when you don't have photos handy.
+                  Attach placeholder images in place of photos. For testing only.
                 </p>
               </div>
             </label>
