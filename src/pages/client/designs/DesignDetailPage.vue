@@ -342,39 +342,19 @@ function viewTailor() {
     />
   </template>
 
-  <!-- 404 fallback. The most common reason a design id 404s is that it's an
-       Premium-only design the viewer doesn't have access to (the
-       backend gates /designs/:id by subscription rather than returning a
-       locked-but-visible record). Surface a friendly upsell instead of a
-       dead-end "Design not found", and keep an escape hatch back to the
-       home feed. -->
   <template v-else>
     <TopBar title="Design" back-fallback="/client" />
     <section class="min-h-[55vh] flex flex-col items-center justify-center text-center px-8 py-10">
-      <span class="w-16 h-16 rounded-full bg-cui-accent/10 grid place-items-center mb-5">
-        <svg viewBox="0 0 24 24" class="w-8 h-8 fill-cui-accent" aria-hidden="true">
-          <polygon points="12 2 15 9 22 10 17 15 18 22 12 19 6 22 7 15 2 10 9 9 12 2" />
-        </svg>
-      </span>
-      <h1 class="font-display text-xl font-bold text-cui-ink">Premium design</h1>
+      <h1 class="font-display text-xl font-bold text-cui-ink">Design not found</h1>
       <p class="text-sm text-cui-mute mt-2 max-w-xs leading-relaxed">
-        This design is for Premium members. Subscribe to unlock the gallery and place a sew request
-        with the tailor.
+        It may have been removed by the tailor, or the link is out of date.
       </p>
-      <div class="mt-6 grid gap-2 w-full max-w-xs">
-        <RouterLink
-          to="/settings/subscription"
-          class="bg-cui-accent text-white text-sm font-bold py-2.5 rounded-btn hover:bg-cui-accent-deep transition-colors"
-        >
-          Try Premium
-        </RouterLink>
-        <RouterLink
-          to="/client"
-          class="text-xs text-cui-mute font-semibold py-2 hover:text-cui-ink"
-        >
-          Back to home
-        </RouterLink>
-      </div>
+      <RouterLink
+        to="/client"
+        class="mt-6 bg-cui-accent text-white text-sm font-bold py-2.5 px-6 rounded-btn hover:bg-cui-accent-deep transition-colors"
+      >
+        Back to home
+      </RouterLink>
     </section>
   </template>
 </template>
