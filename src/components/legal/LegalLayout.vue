@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * Shared chrome for the public legal documents (`/privacy`, `/terms`).
+ * Shared chrome for the public documents (`/privacy`, `/terms` and the
+ * developer references under `/developers`).
  *
  * These two pages are read as a pair — often one after the other, by the same
  * app-store reviewer — so they share one layout rather than each carrying a
@@ -19,14 +20,19 @@ import { RouterLink } from 'vue-router';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import { LEGAL_ENTITY, type LegalSection } from '@/data/legal-entity';
 
-const props = defineProps<{
-  title: string;
-  /** Human-readable effective date, e.g. "11 September 2026". */
-  effective: string;
-  /** One line under the date saying what the document covers. */
-  scope: string;
-  sections: LegalSection[];
-}>();
+const props = withDefaults(
+  defineProps<{
+    title: string;
+    /** Human-readable effective date, e.g. "11 September 2026". */
+    effective: string;
+    /** The word before the date. Legal documents are "Effective", references "Updated". */
+    dateLabel?: string;
+    /** One line under the date saying what the document covers. */
+    scope: string;
+    sections: LegalSection[];
+  }>(),
+  { dateLabel: 'Effective' },
+);
 
 const active = ref<string>(props.sections[0]?.id ?? '');
 let observer: IntersectionObserver | null = null;
@@ -77,7 +83,7 @@ onUnmounted(() => observer?.disconnect());
       <div class="pt-10 pb-8 border-b md:pt-14 md:pb-10 border-cui-line">
         <h1 class="text-3xl font-bold tracking-tight md:text-5xl text-cui-ink">{{ title }}</h1>
         <p class="mt-3 text-sm md:text-base text-cui-mute">
-          Effective {{ effective }} · {{ scope }}
+          {{ dateLabel }} {{ effective }} · {{ scope }}
         </p>
       </div>
 
@@ -237,6 +243,73 @@ onUnmounted(() => observer?.disconnect());
   .policy :deep(section + section) {
     margin-top: 3rem;
   }
+}
+
+/* Code samples and endpoint tables in the developer references. */
+.policy :deep(code) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  color: #3730a3;
+  background: #eef2ff;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+}
+
+.policy :deep(pre) {
+  margin-top: 0.875rem;
+  padding: 1rem 1.125rem;
+  background: #0f172a;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+}
+
+.policy :deep(pre + *),
+.policy :deep(.table-wrap + *) {
+  margin-top: 0.875rem;
+}
+
+.policy :deep(pre code) {
+  display: block;
+  padding: 0;
+  background: none;
+  color: #e2e8f0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre;
+}
+
+.policy :deep(.table-wrap) {
+  margin-top: 0.875rem;
+  overflow-x: auto;
+}
+
+.policy :deep(table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.policy :deep(th) {
+  text-align: left;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.policy :deep(td) {
+  padding: 0.625rem 0.75rem 0.625rem 0;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+  color: #475569;
+  line-height: 1.55;
+}
+
+.policy :deep(td code) {
+  white-space: nowrap;
 }
 
 /* A legal document gets printed and filed. Drop the furniture, use the page. */

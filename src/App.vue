@@ -55,7 +55,8 @@ onMounted(() => appUpdates.start());
 // render for someone who is not a user on a phone: an app-store reviewer opening
 // the listing's policy URL on a desktop, and anyone who prints them or forwards
 // them to a lawyer. Gating them behind "come back on mobile" would fail review.
-const EXEMPT_PATHS = ['/admin', '/auth', '/logout', '/privacy', '/terms'];
+// /developers holds the public API references partners read on a desktop.
+const EXEMPT_PATHS = ['/admin', '/auth', '/logout', '/privacy', '/terms', '/developers'];
 const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 0);
 function onViewportResize() {
   viewportWidth.value = window.innerWidth;
