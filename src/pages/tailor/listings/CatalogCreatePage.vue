@@ -5,7 +5,7 @@ import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
 import TailorOptionCard from '@/components/tailor/TailorOptionCard.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { useRequest } from '@/services/alova';
-import { catalogsApi } from '@/services/api/catalogs';
+import { catalogsApi, CATALOG_PHOTO_LIMIT } from '@/services/api/catalogs';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 
@@ -80,10 +80,10 @@ function save() {
     <PhotoUploader
       v-model="cover"
       tone="tui"
-      :max="4"
+      :max="CATALOG_PHOTO_LIMIT"
       kind="design"
       label="Cover & previews"
-      hint="First image is the cover; the rest preview the catalog on its card."
+      :hint="`Up to ${CATALOG_PHOTO_LIMIT} photos. The first is the cover, the next four show beside it on the catalog card, and all of them show when the catalog is opened.`"
       @update:refs="(refs) => (coverRefs = refs)"
     />
   </section>

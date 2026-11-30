@@ -6,7 +6,7 @@ import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
 import TailorOptionCard from '@/components/tailor/TailorOptionCard.vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import PhotoUploader from '@/components/ui/PhotoUploader.vue';
-import { catalogsApi } from '@/services/api/catalogs';
+import { catalogsApi, CATALOG_PHOTO_LIMIT } from '@/services/api/catalogs';
 import { useUiStore } from '@/stores/ui';
 import type { MediaRef } from '@/types/domain';
 import { toastUserError } from '@/utils/user-error';
@@ -88,10 +88,10 @@ function submit() {
         v-model="cover"
         tone="tui"
         :initial-refs="initialCover"
-        :max="4"
+        :max="CATALOG_PHOTO_LIMIT"
         kind="design"
         label="Cover & previews"
-        hint="First image is the cover; the rest preview the catalog on its card."
+        :hint="`Up to ${CATALOG_PHOTO_LIMIT} photos. The first is the cover, the next four show beside it on the catalog card, and all of them show when the catalog is opened.`"
         @update:refs="(refs) => (coverRefs = refs)"
       />
 
