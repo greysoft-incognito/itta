@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { copyToClipboard } from '@/utils/clipboard';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
@@ -172,6 +173,21 @@ function openCatalog(id: string) {
 function stars(n: number) {
   return Array.from({ length: 5 }, (_, i) => i < Math.round(n));
 }
+
+async function shareProfile() {
+  const url = window.location.href;
+  const title = tailor.value?.name ?? 'Itta';
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title, url });
+    } catch {
+      /* share sheet dismissed */
+    }
+    return;
+  }
+  const ok = await copyToClipboard(url);
+  ui.toast(ok ? 'Profile link copied' : 'Could not copy the link', ok ? 'success' : 'info');
+}
 </script>
 
 <template>
@@ -184,7 +200,12 @@ function stars(n: number) {
       gradient="linear-gradient(160deg, #0f172a 30%, #3730a3 160%)"
     >
       <template #action>
-        <button class="w-9 h-9 rounded-full bg-white/10 grid place-items-center" aria-label="Share">
+        <button
+          type="button"
+          class="w-9 h-9 rounded-full bg-white/10 grid place-items-center"
+          aria-label="Share"
+          @click="shareProfile"
+        >
           <svg
             viewBox="0 0 24 24"
             class="w-4 h-4 stroke-white fill-none"
@@ -344,7 +365,7 @@ function stars(n: number) {
         <article
           v-for="p in portfolio"
           :key="p.id"
-          class="aspect-square rounded-[14px] relative overflow-hidden cursor-pointer hover:scale-[1.02] transition-transform bg-cui-panel"
+          class="aspect-square rounded-[14px] relative overflow-hidden bg-cui-panel"
         >
           <img
             :src="p.imageUrl || squareImage(`portfolio-${p.id}`)"
