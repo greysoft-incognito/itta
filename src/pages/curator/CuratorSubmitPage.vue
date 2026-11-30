@@ -91,8 +91,9 @@ useRequest(() => curatorApi.submissionDetail(editId.value as string), {
 const selectedCategory = computed(() => CATEGORY_TREE.find((c) => c.key === categoryKey.value));
 const subOptions = computed(() => selectedCategory.value?.subs ?? []);
 
+// A sub-category belongs to its category, so drop one the new category lacks.
 watch(categoryKey, () => {
-  subCategory.value = '';
+  if (!subOptions.value.includes(subCategory.value)) subCategory.value = '';
 });
 
 const canSubmit = computed(
@@ -276,7 +277,7 @@ async function submit() {
         </svg>
       </button>
       <p v-if="designerName && !designerId" class="text-[11px] text-gold-dark mt-1.5">
-        New designer, backend will create on submit.
+        New designer, added when you submit.
       </p>
     </div>
 
