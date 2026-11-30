@@ -22,12 +22,7 @@ const isOpen = computed(() => !props.post.budget || props.post.budget.kind === '
 // that marker stripped, used wherever tags surface in the card.
 const displayTags = computed(() => stripDemoTags(props.post.tags));
 const budgetText = computed(() =>
-  isOpen.value
-    ? 'OPEN BID'
-    : formatBudgetRange(
-        props.post.budget?.amount,
-        props.post.budget?.amount && props.post.budget.amount + 20000,
-      ),
+  isOpen.value ? 'OPEN BID' : formatBudgetRange(props.post.budget?.amount),
 );
 // Visuals = server-resolved tiles ∪ demo placeholders derived from the
 // `__demo:N` tag on the post. Drop the merge once real uploads are wired.
