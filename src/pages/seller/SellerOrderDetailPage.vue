@@ -71,7 +71,7 @@ async function advance(next: 'fulfilling' | 'shipped' | 'delivered') {
   try {
     await doAdvance(next);
     await refresh();
-    ui.toast(`Marked ${next}`, 'success');
+    ui.toast(MARKED_LABEL[next] ?? 'Order updated', 'success');
   } catch (err) {
     toastUserError(ui, err, 'Could not update');
   }
@@ -145,6 +145,11 @@ const nextStage = computed<'fulfilling' | 'shipped' | 'delivered' | null>(() => 
   if (order.value.status === 'shipped') return 'delivered';
   return null;
 });
+const MARKED_LABEL: Record<string, string> = {
+  fulfilling: 'Marked as preparing',
+  shipped: 'Marked as shipped',
+  delivered: 'Marked as delivered',
+};
 const ctaLabel = computed(() => {
   if (!nextStage.value) return 'Completed';
   if (nextStage.value === 'fulfilling') return 'Mark as preparing';
@@ -260,10 +265,10 @@ function goDispute() {
           <div class="font-bold text-sm text-ink-1">{{ s.label }}</div>
           <div class="text-[12px] text-ink-3 mt-0.5">{{ s.sub }}</div>
           <div
-            v-if="s.stage === 'shipped' && order.paymentReference"
+            v-if="s.stage === 'shipped' && order.trackingNumber"
             class="text-[11px] text-ink-2 mt-1"
           >
-            Tracking: <span class="font-mono">{{ order.paymentReference }}</span>
+            Tracking: <span class="font-mono">{{ order.trackingNumber }}</span>
           </div>
         </li>
       </ol>

@@ -36,7 +36,7 @@ import { RouterLink } from 'vue-router';
           <rect x="17" y="14" width="5" height="7" rx="1.5" />
         </svg>
       </span>
-      <span class="service-link-label">Help center</span>
+      <span class="service-link-label">Help centre</span>
     </RouterLink>
     <RouterLink to="/settings/suggestions" class="service-link">
       <span class="service-link-icon">

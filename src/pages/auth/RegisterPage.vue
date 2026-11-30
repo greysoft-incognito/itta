@@ -69,7 +69,7 @@ const shownError = computed(() => localError.value ?? error.value);
 onSuccess(async ({ data }) => {
   const envelope = data as AuthEnvelope;
   if (envelope.requiresTwoFactor || !envelope.token) {
-    localError.value = new Error('Could not complete sign-up.');
+    localError.value = new Error('Could not create your account.');
     return;
   }
   auth.setSession(await sessionFromAuth(envelope));
@@ -83,8 +83,9 @@ onSuccess(async ({ data }) => {
 // Simple password strength heuristic, lights up segments as criteria are met.
 const passwordStrength = computed(() => {
   const p = form.value.password;
-  let score = 0;
-  if (p.length >= 8) score++;
+  // Under the 8-character minimum nothing else counts.
+  if (p.length < 8) return 0;
+  let score = 1;
   if (/[A-Z]/.test(p) && /[a-z]/.test(p)) score++;
   if (/\d/.test(p)) score++;
   if (/[^A-Za-z0-9]/.test(p)) score++;
@@ -172,7 +173,9 @@ const strengthLabel = computed(() => {
             </svg>
           </span>
           <div class="flex-1 min-w-0">
-            <div class="text-[10px] font-bold text-white/50 tracking-wider">SIGNING UP AS</div>
+            <div class="text-[10px] font-bold text-white/50 tracking-wider">
+              CREATING ACCOUNT AS
+            </div>
             <div class="text-sm font-bold mt-0.5">{{ roleLabel }}</div>
           </div>
           <RouterLink
@@ -218,6 +221,7 @@ const strengthLabel = computed(() => {
             label="Password"
             placeholder="At least 8 characters"
             autocomplete="new-password"
+            minlength="8"
             required
           />
           <FormError field="password" :error="shownError" />

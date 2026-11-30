@@ -9,7 +9,7 @@ const router = useRouter();
 // input, not something the frontend can invent), they render disabled
 // with a "Soon" tag rather than as silent no-op buttons.
 const links: { label: string; sub: string; to?: string }[] = [
-  { label: 'Help center', sub: 'FAQs and guides', to: '/settings/faq' },
+  { label: 'Q&A', sub: 'Answers to common questions', to: '/settings/faq' },
   { label: 'Contact support', sub: 'We reply within a day', to: '/settings/support' },
   { label: 'Terms of service', sub: 'The agreement you use Itta under', to: '/terms' },
   { label: 'Privacy policy', sub: 'How we handle your data', to: '/privacy' },
@@ -35,7 +35,7 @@ function open(link: { to?: string }) {
     <p class="text-xs tracking-[2px] font-medium text-cui-accent-deep mt-1">
       FASHION. MEASURED. CONNECTED.
     </p>
-    <p class="text-sm text-cui-mute mt-3">Version 0.1.0 · Prototype build</p>
+    <p class="text-sm text-cui-mute mt-3">Version 0.1.0</p>
   </section>
 
   <section class="bg-white border-y border-cui-line">

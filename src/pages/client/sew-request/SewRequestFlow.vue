@@ -21,6 +21,7 @@ import KycGateModal from '@/components/domain/KycGateModal.vue';
 import AddressSelectSheet from '@/components/commerce/AddressSelectSheet.vue';
 import { addressesApi } from '@/services/api/addresses';
 import { completionPercent } from '@/utils/measurements';
+import { ZONES } from '@/data/measurement-zones';
 import { formatNaira } from '@/utils/format';
 import { toastUserError } from '@/utils/user-error';
 import { preferencesApi } from '@/services/api/preferences';
@@ -835,7 +836,7 @@ function submit() {
             >From {{ providerName }}'s catalog, to agree with them directly</template
           >
           <template v-else-if="designKind === 'fashion-id'"
-            >Fashion ID: {{ designIdInput || ', ' }}</template
+            >Fashion ID: {{ designIdInput || 'not entered' }}</template
           >
           <template v-else-if="designKind === 'upload'"
             >{{ referencePhotos.length }} reference photo{{
@@ -843,7 +844,7 @@ function submit() {
             }}</template
           >
           <template v-else-if="designKind === 'description'">{{
-            designDescription || ', '
+            designDescription || 'No description yet'
           }}</template>
         </div>
       </div>
@@ -943,7 +944,8 @@ function submit() {
             >
           </div>
           <div class="text-xs text-cui-mute mt-0.5">
-            {{ Object.values(p.values).filter((v) => v != null).length }} of 6 measured ·
+            {{ Object.values(p.values).filter((v) => v != null).length }} of
+            {{ ZONES.length }} measured ·
             {{ p.unitPreference }}
           </div>
         </div>

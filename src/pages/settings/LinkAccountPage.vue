@@ -33,7 +33,7 @@ const name = ref(auth.identity?.legalName ?? auth.user?.name ?? '');
 const location = ref(
   auth.identity?.city ? `${auth.identity.city}, Nigeria` : (auth.user?.location ?? ''),
 );
-const specialismsRaw = ref(role.value === 'seller' ? 'Agbada, Kaftan, Fabrics' : 'Agbada, Kaftan');
+const specialismsRaw = ref('');
 
 const saving = ref(false);
 

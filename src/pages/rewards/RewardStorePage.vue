@@ -81,8 +81,8 @@ function isOwned(item: StoreItem): boolean {
 
   <section class="px-5 pt-2 pb-8 bg-white">
     <p class="text-xs text-cui-mute leading-snug mb-4">
-      Spend coins on boosts, cosmetics, and utility unlocks. Earnings stay non-refundable , no
-      real-money equivalents until subscriptions land.
+      Spend coins on boosts, cosmetics, and utility unlocks. Coins cannot be refunded or exchanged
+      for money.
     </p>
 
     <template v-for="[cat, items] in grouped" :key="cat">

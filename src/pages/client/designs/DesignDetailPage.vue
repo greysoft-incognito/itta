@@ -112,7 +112,8 @@ watch(
 );
 
 const bookmarked = computed(() => (design.value ? wishlist.hasDesign(design.value.id) : false));
-const isPremium = computed(() => !!design.value?.isPremium);
+/** A premium design this viewer has not unlocked (set by the server). */
+const locked = computed(() => !!design.value?.locked);
 
 // Sticky header fades transparent → white as carousel scrolls past.
 const heroEl = ref<HTMLElement | null>(null);
@@ -227,7 +228,7 @@ function viewTailor() {
           <rect x="3" y="11" width="18" height="11" rx="2" />
           <path d="M7 11V7a5 5 0 0110 0v4" />
         </svg>
-        PLUS PREMIUM
+        PREMIUM
       </span>
       <h2 class="text-[15px] font-medium text-cui-ink leading-snug">
         {{ design.title }}
@@ -246,10 +247,15 @@ function viewTailor() {
         </span>
       </div>
       <div class="mt-3 flex items-baseline gap-1.5">
-        <span class="text-xl font-bold text-cui-ink tabular-nums">
-          {{ isPremium ? ', , ' : formatNaira(design.price) }}
-        </span>
-        <span class="text-xs text-cui-mute">starting price</span>
+        <template v-if="locked">
+          <span class="text-sm font-semibold text-cui-ink">Price shown to Premium members</span>
+        </template>
+        <template v-else>
+          <span class="text-xl font-bold text-cui-ink tabular-nums">
+            {{ formatNaira(design.price) }}
+          </span>
+          <span class="text-xs text-cui-mute">starting price</span>
+        </template>
       </div>
       <!-- Diaspora-market design: say it ships abroad and which season it suits. -->
       <RouterLink
@@ -305,7 +311,8 @@ function viewTailor() {
     <section class="px-5 py-5 border-t border-cui-line bg-white">
       <h3 class="text-xs font-medium text-cui-mute tracking-wide mb-2">ABOUT THIS DESIGN</h3>
       <p class="text-sm text-cui-body leading-relaxed">
-        Curated piece from <strong class="text-cui-ink">{{ tailor?.name }}</strong
+        Curated piece from
+        <strong class="text-cui-ink">{{ tailor?.name || design.providerName }}</strong
         >. The design is fully bespoke, you'll be measured, fabric selected, and the cut adjusted to
         your body. Use this as a starting point or send the Fashion ID directly to any tailor.
       </p>
@@ -322,47 +329,32 @@ function viewTailor() {
     <RelatedProductsRail :items="related" title="More from this tailor" />
 
     <BottomActionBar
-      v-if="!isPremium"
+      v-if="!locked"
       label="Request this design"
       variant="primary"
       @click="requestThis"
     />
-    <BottomActionBar v-else label="Unlock with Premium" variant="gold" />
+    <BottomActionBar
+      v-else
+      label="Unlock with Premium"
+      variant="gold"
+      @click="router.push('/settings/subscription')"
+    />
   </template>
 
-  <!-- 404 fallback. The most common reason a design id 404s is that it's an
-       Premium-only design the viewer doesn't have access to (the
-       backend gates /designs/:id by subscription rather than returning a
-       locked-but-visible record). Surface a friendly upsell instead of a
-       dead-end "Design not found", and keep an escape hatch back to the
-       home feed. -->
   <template v-else>
     <TopBar title="Design" back-fallback="/client" />
     <section class="min-h-[55vh] flex flex-col items-center justify-center text-center px-8 py-10">
-      <span class="w-16 h-16 rounded-full bg-cui-accent/10 grid place-items-center mb-5">
-        <svg viewBox="0 0 24 24" class="w-8 h-8 fill-cui-accent" aria-hidden="true">
-          <polygon points="12 2 15 9 22 10 17 15 18 22 12 19 6 22 7 15 2 10 9 9 12 2" />
-        </svg>
-      </span>
-      <h1 class="font-display text-xl font-bold text-cui-ink">Premium design</h1>
+      <h1 class="font-display text-xl font-bold text-cui-ink">Design not found</h1>
       <p class="text-sm text-cui-mute mt-2 max-w-xs leading-relaxed">
-        This design is for Premium members. Subscribe to unlock the gallery and place a sew request
-        with the tailor.
+        It may have been removed by the tailor, or the link is out of date.
       </p>
-      <div class="mt-6 grid gap-2 w-full max-w-xs">
-        <RouterLink
-          to="/settings/subscription"
-          class="bg-cui-accent text-white text-sm font-bold py-2.5 rounded-btn hover:bg-cui-accent-deep transition-colors"
-        >
-          Try Premium
-        </RouterLink>
-        <RouterLink
-          to="/client"
-          class="text-xs text-cui-mute font-semibold py-2 hover:text-cui-ink"
-        >
-          Back to home
-        </RouterLink>
-      </div>
+      <RouterLink
+        to="/client"
+        class="mt-6 bg-cui-accent text-white text-sm font-bold py-2.5 px-6 rounded-btn hover:bg-cui-accent-deep transition-colors"
+      >
+        Back to home
+      </RouterLink>
     </section>
   </template>
 </template>

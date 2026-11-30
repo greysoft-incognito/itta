@@ -254,7 +254,7 @@ const roleLabel = computed(() => {
       class="w-[80%] py-2.5 rounded-btn text-center bg-cui-err text-white text-sm font-bold hover:bg-cui-err/90 transition-colors"
       :to="{ name: 'logout' }"
     >
-      Sign out
+      Log out
     </RouterLink>
     <AppLogo tone="dark" :height="40" />
     <div class="text-[10px] text-cui-mute text-center leading-relaxed">

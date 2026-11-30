@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Q&A, curated answers to the questions support actually gets, grouped
-// by topic, with an escape hatch into the Help center ticket flow for
+// by topic, with an escape hatch into the Help centre ticket flow for
 // anything not covered. Static content by design: it renders instantly
 // and works offline; the ticket system handles the long tail.
 import { ref } from 'vue';
@@ -141,7 +141,7 @@ function toggle(key: string) {
       to="/settings/support"
       class="inline-flex mt-3 px-5 py-2.5 rounded-full bg-cui-accent text-white text-sm font-bold hover:bg-cui-accent-deep transition-colors"
     >
-      Ask in the Help center
+      Ask in the Help centre
     </RouterLink>
   </section>
 

@@ -188,6 +188,12 @@ function openRow(row: DrawerRow) {
     // the next page in a book; tapping back on the group page slides it
     // off to reveal the drawer again. NotificationGroupPage is teleported
     // to body and stacks above the drawer.
+    if (auth.role === 'tailor' || auth.role === 'seller') {
+      // The group page is a client route; these roles have their own full list.
+      ui.closeNotifications();
+      void router.push(`/${auth.role}/notifications`);
+      return;
+    }
     void router.push(`/client/notifications/group/${encodeURIComponent(row.topic)}`);
     return;
   }
@@ -376,7 +382,7 @@ const NotifIcon = defineComponent({
               </ul>
             </section>
 
-            <div v-else-if="!items.length" class="text-center text-cui-mute text-sm py-12 px-6">
+            <div v-else-if="!visible.length" class="text-center text-cui-mute text-sm py-12 px-6">
               No notifications yet. We'll let you know when there's news on your orders, bids, or
               posts.
             </div>

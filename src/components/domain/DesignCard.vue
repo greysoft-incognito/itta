@@ -27,18 +27,16 @@ const imageSrc = computed(() => designImageFor(props.design));
       class="absolute inset-0 w-full h-full object-cover"
     />
 
-    <button
+    <span
       v-if="design.isPremium"
       class="absolute top-3 left-3 bg-cui-ink/75 px-2 py-0.5 rounded-md flex items-center gap-1 text-xs font-medium text-white z-10"
-      type="button"
-      @click.stop
     >
       <svg viewBox="0 0 24 24" class="w-2.5 h-2.5 stroke-white fill-none" stroke-width="2">
         <rect x="3" y="11" width="18" height="11" rx="2" />
         <path d="M7 11V7a5 5 0 0110 0v4" />
       </svg>
       PREMIUM
-    </button>
+    </span>
     <button
       v-if="showHeart"
       type="button"
