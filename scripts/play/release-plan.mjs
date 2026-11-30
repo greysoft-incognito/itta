@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Resolves the Android version name, version code and Play tracks for a release.
+ * Resolves the version name, build number, iOS marketing version and Play
+ * tracks for a release.
  *
  * Usage: node scripts/play/release-plan.mjs <version> <prerelease> <runNumber>
  *
@@ -35,6 +36,7 @@ export class ReleaseVersion {
     }
 
     this.name = match[0].replace(/^v/, '');
+    this.core = `${match[1]}.${match[2]}.${match[3]}`;
     this.prerelease = match[4] ?? null;
     this.channel = this.prerelease ? this.prerelease.split('.')[0].toLowerCase() : null;
   }
@@ -107,6 +109,7 @@ function main([version, prerelease, runNumber]) {
   const outputs = {
     version_name: release.name,
     version_code: new BuildNumber(packageJson).forRun(runNumber),
+    marketing_version: release.core,
     tracks: plan.tracks().join(','),
   };
 
