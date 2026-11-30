@@ -311,7 +311,8 @@ function viewTailor() {
     <section class="px-5 py-5 border-t border-cui-line bg-white">
       <h3 class="text-xs font-medium text-cui-mute tracking-wide mb-2">ABOUT THIS DESIGN</h3>
       <p class="text-sm text-cui-body leading-relaxed">
-        Curated piece from <strong class="text-cui-ink">{{ tailor?.name }}</strong
+        Curated piece from
+        <strong class="text-cui-ink">{{ tailor?.name || design.providerName }}</strong
         >. The design is fully bespoke, you'll be measured, fabric selected, and the cut adjusted to
         your body. Use this as a starting point or send the Fashion ID directly to any tailor.
       </p>
