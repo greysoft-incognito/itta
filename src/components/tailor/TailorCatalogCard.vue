@@ -39,9 +39,10 @@ function gateStyle(i: number): Record<string, string> {
   return { filter: `blur(${(i - 1) * 2}px)`, opacity: String(0.7 - (i - 2) * 0.15) };
 }
 
-// Designs beyond the four visible squares (the cover is the catalog's
-// face, not a countable preview).
-const moreCount = computed(() => Math.max(0, props.catalog.designCount - 4));
+// Photos the card has no room for. It shows five (the cover plus the four
+// squares); the last square carries a "+N" for the rest, which the catalog
+// page shows in full. The design count has its own label in the title block.
+const moreCount = computed(() => Math.max(0, swatches.value.filter(isImage).length - 5));
 </script>
 
 <template>

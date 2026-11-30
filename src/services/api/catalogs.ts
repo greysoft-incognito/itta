@@ -2,6 +2,13 @@ import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
 import type { Catalog, Tailor } from '@/types/domain';
 
+/**
+ * How many photos a catalog can carry. The listing card shows the first five
+ * (the cover plus four previews) and counts the rest on its last tile; the
+ * catalog page shows them all. The server sets no cap of its own.
+ */
+export const CATALOG_PHOTO_LIMIT = 12;
+
 export interface CreateCatalogInput {
   name: string;
   visibility?: 'public' | 'premium';
