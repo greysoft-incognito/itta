@@ -645,6 +645,8 @@ export interface MarketplaceOrder {
   status: MarketplaceOrderStatus;
   fulfilmentStatus: string;
   paymentReference: string | null;
+  /** The courier tracking number the seller entered when marking the order shipped. */
+  trackingNumber?: string | null;
   paidAt: string | null;
   shippedAt: string | null;
   deliveredAt: string | null;
