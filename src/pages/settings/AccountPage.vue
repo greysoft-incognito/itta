@@ -33,9 +33,12 @@ const { send: sendChangeEmail } = useRequest(
   (next: string, current: string) => accountApi.changeEmail(next, current),
   { immediate: false },
 );
-const { send: sendDeletion } = useRequest((pwd: string) => accountApi.requestDeletion(pwd), {
-  immediate: false,
-});
+const { send: sendDeletion, loading: deleting } = useRequest(
+  (pwd: string) => accountApi.requestDeletion(pwd),
+  {
+    immediate: false,
+  },
+);
 
 // ── Verification status ──
 const emailVerified = computed(() => Boolean(auth.authUser?.emailVerifiedAt));
@@ -166,6 +169,7 @@ async function confirmDisable2fa() {
 
 // ── Delete account (scheduled, 30-day grace) ──
 async function confirmDelete() {
+  if (deleting.value) return;
   if (!deletePassword.value) {
     ui.toast('Enter your password to confirm', 'error');
     return;
@@ -175,7 +179,7 @@ async function confirmDelete() {
     showDelete.value = false;
     deletePassword.value = '';
     ui.toast('Account deletion scheduled, you have 30 days to cancel', 'info');
-    await router.replace('/auth/logout');
+    await router.replace({ name: 'logout' });
   } catch (error) {
     toastUserError(ui, error, 'Could not schedule the deletion.', 'account:delete');
   }
@@ -255,7 +259,11 @@ async function confirmDelete() {
     </button>
   </section>
 
-  <AppBottomSheet v-model="showDelete" title="Delete your account?" sub="This can't be undone">
+  <AppBottomSheet
+    v-model="showDelete"
+    title="Delete your account?"
+    sub="You have 30 days to change your mind"
+  >
     <p class="text-sm text-cui-body leading-relaxed mb-4">
       Your profile, measurements, orders and saved items will be permanently removed after a 30-day
       grace period. Sign back in within 30 days to cancel.
@@ -267,8 +275,13 @@ async function confirmDelete() {
         label="Confirm your password"
         placeholder="••••••••"
       />
-      <button type="button" class="itta-btn bg-cui-err text-white" @click="confirmDelete">
-        Yes, delete my account
+      <button
+        type="button"
+        class="itta-btn bg-cui-err text-white disabled:opacity-60"
+        :disabled="deleting"
+        @click="confirmDelete"
+      >
+        {{ deleting ? 'Scheduling…' : 'Yes, delete my account' }}
       </button>
       <button type="button" class="itta-btn itta-btn-ghost" @click="showDelete = false">
         Keep my account
