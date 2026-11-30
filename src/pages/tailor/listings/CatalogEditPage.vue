@@ -110,9 +110,7 @@ function submit() {
             <template #sub>Anyone can browse and request these designs.</template>
           </TailorOptionCard>
           <TailorOptionCard :selected="visibility === 'premium'" @select="visibility = 'premium'">
-            <template #title>
-              Premium <span class="tui-chip tui-chip-accent ml-1 align-middle">Premium</span>
-            </template>
+            <template #title>Premium</template>
             <template #sub>
               Only Premium clients see full designs. Non-subscribers see blurred previews.
             </template>
