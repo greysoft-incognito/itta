@@ -182,10 +182,18 @@ async function cancelDirect(r: SewRequest): Promise<void> {
       :title="tab === 'active' ? 'No active requests yet' : 'Nothing in your completed list'"
       :body="
         tab === 'active'
-          ? 'Post a sew request and tailors will start bidding. Tap + below to start.'
-          : 'Requests you close move here. Reopen by posting a fresh request.'
+          ? 'Post a sew request and tailors will start bidding.'
+          : 'Requests you close move here. You can reopen one for bids from its menu.'
       "
-    />
+    >
+      <RouterLink
+        v-if="tab === 'active'"
+        to="/client/posts/new"
+        class="text-sm font-bold text-cui-accent"
+      >
+        Post a request →
+      </RouterLink>
+    </AppEmptyState>
 
     <section v-else class="bg-white">
       <RouterLink v-for="p in visible" :key="p.id" :to="`/client/posts/${p.id}`" class="block">
