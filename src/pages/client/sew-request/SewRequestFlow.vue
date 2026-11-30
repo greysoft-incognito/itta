@@ -835,7 +835,7 @@ function submit() {
             >From {{ providerName }}'s catalog, to agree with them directly</template
           >
           <template v-else-if="designKind === 'fashion-id'"
-            >Fashion ID: {{ designIdInput || ', ' }}</template
+            >Fashion ID: {{ designIdInput || 'not entered' }}</template
           >
           <template v-else-if="designKind === 'upload'"
             >{{ referencePhotos.length }} reference photo{{
@@ -843,7 +843,7 @@ function submit() {
             }}</template
           >
           <template v-else-if="designKind === 'description'">{{
-            designDescription || ', '
+            designDescription || 'No description yet'
           }}</template>
         </div>
       </div>

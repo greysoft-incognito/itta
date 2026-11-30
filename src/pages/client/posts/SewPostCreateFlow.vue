@@ -723,7 +723,9 @@ const budgetLabel = computed(() =>
         <div v-if="step === 5" class="grid gap-3">
           <div class="itta-card p-4">
             <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">DESCRIPTION</div>
-            <div class="text-sm text-cui-ink leading-relaxed">{{ body || ', ' }}</div>
+            <div class="text-sm text-cui-ink leading-relaxed">
+              {{ body || 'No description yet' }}
+            </div>
           </div>
           <div class="itta-card p-4">
             <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">TAGS</div>
