@@ -83,8 +83,9 @@ onSuccess(async ({ data }) => {
 // Simple password strength heuristic, lights up segments as criteria are met.
 const passwordStrength = computed(() => {
   const p = form.value.password;
-  let score = 0;
-  if (p.length >= 8) score++;
+  // Under the 8-character minimum nothing else counts.
+  if (p.length < 8) return 0;
+  let score = 1;
   if (/[A-Z]/.test(p) && /[a-z]/.test(p)) score++;
   if (/\d/.test(p)) score++;
   if (/[^A-Za-z0-9]/.test(p)) score++;
@@ -218,6 +219,7 @@ const strengthLabel = computed(() => {
             label="Password"
             placeholder="At least 8 characters"
             autocomplete="new-password"
+            minlength="8"
             required
           />
           <FormError field="password" :error="shownError" />
