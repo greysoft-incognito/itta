@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ZONES } from '@/data/measurement-zones';
 import { RouterLink } from 'vue-router';
 import NavCountBadge from '@/components/ui/NavCountBadge.vue';
 import IconHeart from '@/components/icons/IconHeart.vue';
@@ -16,8 +17,9 @@ const props = withDefaults(defineProps<Props>(), {
   measurementPct: 0,
 });
 
-// 6 standard measurement zones; show how many are still missing as a badge.
-const measurementsMissing = () => Math.max(0, 6 - Math.round((props.measurementPct / 100) * 6));
+/** Measurement zones still empty, shown as the Sizes badge. */
+const measurementsMissing = () =>
+  Math.max(0, ZONES.length - Math.round((props.measurementPct / 100) * ZONES.length));
 </script>
 
 <template>
