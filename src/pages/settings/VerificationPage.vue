@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // KYC hub. Shows current tier card + what each tier unlocks + CTA to upgrade.
+import { env } from '@/utils/system';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import TopBar from '@/components/layout/TopBar.vue';
 import KycWizardSheet from '@/components/domain/KycWizardSheet.vue';
@@ -148,6 +149,9 @@ const tier2Unlocks = [
   'Top-of-rail discovery boost',
   'Higher transaction limits',
 ];
+
+/** Test-data hints are for non-production builds only. */
+const showTestHints = env('VITE_APP_ENV') !== 'production';
 </script>
 
 <template>
@@ -317,11 +321,13 @@ const tier2Unlocks = [
     We use NIN and BVN only for identity / bank verification through licensed providers. Your data
     is encrypted at rest and never sold.
   </p>
-  <p class="px-5 pt-2 pb-10 text-[10px] text-cui-mute/80 leading-relaxed">
+  <p v-if="showTestHints" class="px-5 pt-2 text-[10px] text-cui-mute/80 leading-relaxed">
     <span class="font-bold">Demo only:</span>
     NINs starting with <code class="font-mono">0000</code> or BVNs starting with
     <code class="font-mono">20000</code> simulate a rejection for testing the failure flow.
   </p>
+
+  <div class="pb-10" />
 
   <KycWizardSheet v-model="showWizard" :tier="wizardTier" @updated="kyc = $event" />
 </template>
