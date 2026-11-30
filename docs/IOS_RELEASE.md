@@ -89,6 +89,14 @@ regenerated, update the secret.
 3. Download the `.p8` file (it can only be downloaded once) and note the key ID
    and the issuer ID shown above the list.
 
+## Xcode
+
+The job runs on GitHub's `macos-26` runner with the newest stable Xcode
+installed there. Apple sets a minimum SDK for uploads each spring (the iOS 27
+SDK, in Xcode 27, from April 2027). The archive step prints the SDK it used, so
+check it against Apple's current minimum when an upload warning mentions
+ITMS-90725.
+
 ## Signing
 
 The certificate is imported into a temporary keychain and the profile is
