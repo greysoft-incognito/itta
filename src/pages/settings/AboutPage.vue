@@ -35,7 +35,7 @@ function open(link: { to?: string }) {
     <p class="text-xs tracking-[2px] font-medium text-cui-accent-deep mt-1">
       FASHION. MEASURED. CONNECTED.
     </p>
-    <p class="text-sm text-cui-mute mt-3">Version 0.1.0 · Prototype build</p>
+    <p class="text-sm text-cui-mute mt-3">Version 0.1.0</p>
   </section>
 
   <section class="bg-white border-y border-cui-line">
