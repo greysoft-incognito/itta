@@ -1,7 +1,8 @@
 // Admin dashboard API (Phase 12).
 //
-// Reachable only on the admin host (the backend 404s `/admin/*` off-host); the
-// SPA additionally gates rendering on the caller's permissions. List methods
+// Reachable only on the admin host (the backend 404s `/admin/*` off-host), except
+// `/admin/me` and the read-only `/admin/metrics*` dashboard, which the mobile app
+// also opens. The SPA additionally gates rendering on the caller's permissions. List methods
 // return the paginated envelope (so `usePagination` selectors can read
 // `data`/`meta`); single-resource and action methods unwrap to the resource via
 // `transform`.
@@ -252,6 +253,13 @@ export interface AdminMetrics {
     suspended: number;
     clients: number;
     tailors: number;
+    sellers: number;
+  };
+  supply: {
+    activeRiders: number;
+    activeSubscriptions: number;
+    liveListings: number;
+    liveRentalItems: number;
   };
   sewOrders: {
     active: number;
@@ -273,6 +281,9 @@ export interface AdminMetrics {
     openReports: number;
     openTickets: number;
     activeDisputes: number;
+    pendingKyc: number;
+    unassignedDeliveries: number;
+    pendingPayouts: number;
   };
   recentActivity: Array<{
     action: string;
@@ -281,6 +292,39 @@ export interface AdminMetrics {
     targetId: string | null;
     createdAt: string;
   }>;
+}
+
+export type AdminMetricRange = '7d' | '30d' | '90d' | '12m';
+
+export type AdminMetricGroup = 'growth' | 'revenue' | 'orders' | 'catalog' | 'trust' | 'engagement';
+
+export type AdminMetricFormat = 'count' | 'naira' | 'rating';
+
+export interface AdminMetricSeries {
+  key: string;
+  label: string;
+  group: AdminMetricGroup;
+  format: AdminMetricFormat;
+  /** One value per bucket, aligned with `AdminMetricHistory.buckets`. */
+  points: number[];
+  total: number;
+  /** The same metric over the equally long window before this one. */
+  previous: number;
+}
+
+export interface AdminMetricHistory {
+  range: AdminMetricRange;
+  unit: 'day' | 'week' | 'month';
+  ranges: AdminMetricRange[];
+  /** Bucket start dates (YYYY-MM-DD, Lagos time). */
+  buckets: string[];
+  metrics: AdminMetricSeries[];
+}
+
+export interface AdminMetricBreakdown {
+  key: string;
+  label: string;
+  items: Array<{ label: string; value: number }>;
 }
 
 // ─── Domain shapes (only the fields the UI renders) ───────────────────────────
@@ -628,6 +672,20 @@ export const adminApi = {
     return alova.Get<AdminMetrics, ApiResponse<AdminMetrics>>('/admin/metrics', {
       transform: unwrap,
     });
+  },
+
+  metricSeries(range: AdminMetricRange) {
+    return alova.Get<AdminMetricHistory, ApiResponse<AdminMetricHistory>>('/admin/metrics/series', {
+      params: { range },
+      transform: unwrap,
+    });
+  },
+
+  metricBreakdowns() {
+    return alova.Get<AdminMetricBreakdown[], ApiResponse<AdminMetricBreakdown[]>>(
+      '/admin/metrics/breakdowns',
+      { transform: unwrap },
+    );
   },
 
   // ── Users ──
