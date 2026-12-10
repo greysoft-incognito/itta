@@ -1,6 +1,6 @@
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import type { Tailor, Review, PortfolioItem } from '@/types/domain';
+import type { Catalog, Tailor, Review, PortfolioItem } from '@/types/domain';
 
 export interface TailorFilters {
   specialism?: string;
@@ -57,6 +57,10 @@ export const tailorsApi = {
     alova.Get<PortfolioItem[], ApiResponse<PortfolioItem[]>>(`/tailors/${id}/portfolio`, {
       transform: (res) => res.data,
     }),
+
+  // GET /tailors/:id/catalogs, the tailor's catalogs by profile id (paginated).
+  catalogs: (id: string, params: PageParams = {}) =>
+    alova.Get<Paginated<Catalog>>(`/tailors/${id}/catalogs`, { params }),
 
   // PATCH /reviews/:orderReview/reply, ReviewController.reply. Was
   // `Review | null`; now throws RequestException on a missing/unauthorised
