@@ -558,6 +558,17 @@ export interface AdminRole {
   key: string;
   description: string | null;
   permissions: string[];
+  userCount: number;
+}
+
+/** A user holding a role, a permission override, or the legacy admin account role. */
+export interface AccessUser {
+  id: string;
+  name: string;
+  email: string | null;
+  legacyAdmin: boolean;
+  roles: string[];
+  overrides: Array<{ key: string; effect: 'grant' | 'deny' }>;
 }
 
 export interface AdminPermission {
@@ -933,7 +944,12 @@ export const adminApi = {
   roles() {
     return alova.Get<AdminRole[], ApiResponse<AdminRole[]>>('/admin/roles', {
       transform: unwrap,
+      cacheFor: 0,
     });
+  },
+
+  accessUsers(params: Params) {
+    return alova.Get<Paginated<AccessUser>>('/admin/access/users', { params, cacheFor: 0 });
   },
 
   createRole(body: { key: string; description?: string; permissions?: string[] }) {
