@@ -11,7 +11,7 @@ import VerifiedBadge from '@/components/domain/VerifiedBadge.vue';
 import ReportSheet from '@/components/domain/ReportSheet.vue';
 import NotFoundState from '@/components/ui/NotFoundState.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
-import { useRequest, useWatcher } from '@/services/alova';
+import { usePagination, useRequest, useWatcher } from '@/services/alova';
 import { tailorsApi } from '@/services/api/tailors';
 import { reportsApi } from '@/services/api/reports';
 import { blocksApi } from '@/services/api/blocks';
@@ -68,6 +68,23 @@ const { data: portfolioRaw } = useWatcher(
 // or when the viewer isn't a Client (Tailor/Seller browsing).
 const contentPref = computed(() => (auth.user as Client | null)?.contentGender ?? 'all');
 const portfolio = computed(() => filterByContentPref(portfolioRaw.value, contentPref.value));
+const {
+  data: catalogs,
+  total: catalogTotal,
+  isLastPage: catalogsLastPage,
+  fetching: catalogsFetching,
+  page: catalogPage,
+} = usePagination(
+  (page, pageSize) => tailorsApi.catalogs(tailorId.value as string, { page, perPage: pageSize }),
+  {
+    data: (r) => r.data,
+    total: (r) => r.meta.total,
+    append: true,
+    initialPageSize: 20,
+    immediate: false,
+    watchingStates: [tailorId],
+  },
+);
 const { data: reviews } = useWatcher(
   () => tailorsApi.reviews(tailorId.value as string),
   [tailorId],
@@ -347,7 +364,7 @@ async function shareProfile() {
       v-model="tab"
       :tabs="[
         { key: 'portfolio', label: 'Portfolio', badge: portfolio.length || null },
-        { key: 'catalogs', label: 'Catalogs', badge: (tailor.catalogs ?? []).length || null },
+        { key: 'catalogs', label: 'Catalogs', badge: catalogTotal || null },
         { key: 'reviews', label: 'Reviews', badge: reviews.length || null },
       ]"
     />
@@ -392,21 +409,26 @@ async function shareProfile() {
     <section v-if="tab === 'catalogs'" class="pb-32 bg-white">
       <div class="itta-section">
         <h2 class="itta-section-title">Design catalogs</h2>
-        <span class="itta-section-link">{{ (tailor.catalogs ?? []).length }} collections</span>
+        <span class="itta-section-link">{{ catalogTotal ?? 0 }} collections</span>
       </div>
       <div
-        v-if="(tailor.catalogs ?? []).length === 0"
+        v-if="!catalogsFetching && catalogs.length === 0"
         class="text-center text-cui-mute text-sm py-10"
       >
         No catalogs yet.
       </div>
       <div class="grid gap-2.5 px-5">
-        <CatalogCard
-          v-for="c in tailor.catalogs ?? []"
-          :key="c.id"
-          :catalog="c"
-          @click="openCatalog(c.id)"
-        />
+        <CatalogCard v-for="c in catalogs" :key="c.id" :catalog="c" @click="openCatalog(c.id)" />
+      </div>
+      <div v-if="!catalogsLastPage" class="flex justify-center pt-4">
+        <button
+          type="button"
+          class="text-sm font-medium text-cui-accent"
+          :disabled="catalogsFetching"
+          @click="catalogPage += 1"
+        >
+          {{ catalogsFetching ? 'Loading…' : 'Load more' }}
+        </button>
       </div>
     </section>
 

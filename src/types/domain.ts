@@ -205,7 +205,6 @@ export interface Tailor extends UserProfile {
   online?: boolean;
   /** On-time delivery reliability, 0–100. Docks effective rating when low. */
   reliabilityScore?: number;
-  catalogs?: Catalog[];
   /**
    * Server-projected KYC tier for public viewers. Mirrors the active-account
    * KYC tier from the auth side; clients can't see the full AccountKyc shape.
