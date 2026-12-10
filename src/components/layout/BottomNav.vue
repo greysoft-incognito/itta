@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, markRaw, type Component } from 'vue';
+import { computed, markRaw, ref, type Component } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
+import AdminProfileMenu from '@/components/admin/AdminProfileMenu.vue';
+import { useAdminStore } from '@/stores/admin';
 import IconNavHome from '@/components/icons/IconNavHome.vue';
 import IconNavPosts from '@/components/icons/IconNavPosts.vue';
 import IconNavMarket from '@/components/icons/IconNavMarket.vue';
@@ -73,6 +75,17 @@ const activeTo = computed(() => {
 function isActive(to: string): boolean {
   return activeTo.value === to;
 }
+
+const admin = useAdminStore();
+const menuOpen = ref(false);
+
+// For admins with dashboard access the Profile tab opens a menu instead of navigating.
+const menuTab = computed(() =>
+  admin.canViewDashboard
+    ? (props.items.find((item) => item.icon === 'profile' && item.to.endsWith('/profile'))?.to ??
+      null)
+    : null,
+);
 </script>
 
 <template>
@@ -90,17 +103,30 @@ function isActive(to: string): boolean {
          nav vanished instantly while the drawer hadn't yet reached the
          bottom-left corner. -->
     <nav class="itta-bottom-nav">
-      <RouterLink
-        v-for="item in items"
-        :key="item.to"
-        :to="item.to"
-        :class="['itta-bottom-tab relative', isActive(item.to) && 'on']"
-      >
-        <span class="itta-tab-pill">
-          <component :is="ICON_MAP[item.icon]" :size="22" :filled="isActive(item.to)" />
-        </span>
-        <span class="text-xs font-medium">{{ item.label }}</span>
-      </RouterLink>
+      <template v-for="item in items" :key="item.to">
+        <button
+          v-if="item.to === menuTab"
+          type="button"
+          :class="['itta-bottom-tab relative', (isActive(item.to) || menuOpen) && 'on']"
+          @click="menuOpen = true"
+        >
+          <span class="itta-tab-pill">
+            <component :is="ICON_MAP[item.icon]" :size="22" :filled="isActive(item.to)" />
+          </span>
+          <span class="text-xs font-medium">{{ item.label }}</span>
+        </button>
+        <RouterLink
+          v-else
+          :to="item.to"
+          :class="['itta-bottom-tab relative', isActive(item.to) && 'on']"
+        >
+          <span class="itta-tab-pill">
+            <component :is="ICON_MAP[item.icon]" :size="22" :filled="isActive(item.to)" />
+          </span>
+          <span class="text-xs font-medium">{{ item.label }}</span>
+        </RouterLink>
+      </template>
     </nav>
+    <AdminProfileMenu v-if="menuTab" v-model="menuOpen" :profile-to="menuTab" />
   </Teleport>
 </template>

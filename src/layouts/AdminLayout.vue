@@ -1,9 +1,10 @@
 <script setup lang="ts">
-// Admin shell: desktop-only, permission-aware sidebar + routed content. The
-// hard security boundary is the backend host gate (/admin/* 404s off-host); this
-// layout adds the desktop gate and shows only the nav the operator may use.
+// Admin shell: permission-aware sidebar + routed content on desktop. On mobile it
+// is a slim top bar around the dashboard alone; every other admin page stays
+// desktop-only. The backend host gate and permissions are the security boundary.
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { ADMIN_DESKTOP_WIDTH } from '@/router/admin';
 import { useAdminStore } from '@/stores/admin';
 import { useAuthStore } from '@/stores/auth';
 import {
@@ -18,12 +19,21 @@ const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 
-// Desktop-only gate (admin isn't built for mobile/tablet).
 const width = ref(window.innerWidth);
 const onResize = () => (width.value = window.innerWidth);
 onMounted(() => window.addEventListener('resize', onResize));
 onUnmounted(() => window.removeEventListener('resize', onResize));
-const isDesktop = computed(() => width.value >= 1024);
+const isDesktop = computed(() => width.value >= ADMIN_DESKTOP_WIDTH);
+
+const isDashboard = computed(() => route.name === 'admin.dashboard');
+
+function leave(): void {
+  if (window.history.state?.back) {
+    router.back();
+  } else {
+    void router.push('/');
+  }
+}
 
 type NavItem = AdminSection;
 type NavLink = Omit<NavItem, 'permission'>;
@@ -146,10 +156,40 @@ async function signOut() {
 </script>
 
 <template>
-  <div v-if="!isDesktop" class="min-h-screen grid place-items-center bg-warm px-8 text-center">
-    <div>
-      <div class="font-display text-2xl font-bold text-navy-1">Admin is desktop-only</div>
-      <p class="text-sm text-ink-3 mt-2">Open the admin dashboard on a larger screen.</p>
+  <div v-if="!isDesktop" class="min-h-screen bg-warm text-ink-1">
+    <header
+      class="sticky top-0 z-20 bg-navy-1 text-white flex items-center gap-3 px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]"
+    >
+      <button
+        class="w-9 h-9 grid place-items-center rounded-full bg-white/10"
+        aria-label="Back"
+        @click="leave"
+      >
+        <i class="ri-arrow-left-line text-lg" />
+      </button>
+      <div class="font-display text-lg font-bold">
+        I<span class="text-gold">TT</span>A
+        <span class="text-[10px] tracking-widest text-white/50 ml-1 align-middle">ADMIN</span>
+      </div>
+    </header>
+
+    <main v-if="isDashboard && admin.canViewDashboard" class="pb-[env(safe-area-inset-bottom)]">
+      <RouterView />
+    </main>
+    <div v-else class="grid place-items-center px-8 py-24 text-center">
+      <div>
+        <div class="font-display text-2xl font-bold text-navy-1">Desktop only</div>
+        <p class="text-sm text-ink-3 mt-2">
+          Only the dashboard is available on mobile. Open this page on a larger screen.
+        </p>
+        <RouterLink
+          v-if="admin.canViewDashboard"
+          to="/admin"
+          class="inline-block mt-4 text-sm font-bold text-navy-1 underline"
+        >
+          Go to the dashboard
+        </RouterLink>
+      </div>
     </div>
   </div>
 

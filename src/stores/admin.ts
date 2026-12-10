@@ -14,6 +14,8 @@ export const useAdminStore = defineStore('admin', () => {
 
   const isAdmin = computed(() => permissions.value.length > 0);
 
+  const canViewDashboard = computed(() => can('metrics.view'));
+
   function can(permission: string): boolean {
     return permissions.value.includes('*') || permissions.value.includes(permission);
   }
@@ -35,5 +37,5 @@ export const useAdminStore = defineStore('admin', () => {
     loaded.value = false;
   }
 
-  return { permissions, loaded, isAdmin, can, load, reset };
+  return { permissions, loaded, isAdmin, canViewDashboard, can, load, reset };
 });

@@ -2,21 +2,32 @@ import type { RouteRecordRaw } from 'vue-router';
 import { useAdminStore } from '@/stores/admin';
 import { visibleSystemSections } from '@/utils/admin-system';
 
+/** Below this width only the dashboard is available (the mobile app's admin view). */
+export const ADMIN_DESKTOP_WIDTH = 1024;
+
 /**
  * Admin dashboard routes. Host-restricted by the backend (the `/admin/*` API
- * 404s off the admin host), desktop-gated in `AdminLayout`, and entered only when
- * the caller has admin access (resolved from `/admin/me`). Each page is shown/
- * reachable based on the operator's permissions.
+ * 404s off the admin host, except `/admin/me` and the dashboard metrics), and
+ * entered only when the caller has admin access (resolved from `/admin/me`).
+ * Each page is shown/reachable based on the operator's permissions. On mobile
+ * only the dashboard opens, for operators who hold `metrics.view`.
  */
 export const adminRoutes: RouteRecordRaw = {
   path: '/admin',
   component: () => import('@/layouts/AdminLayout.vue'),
   meta: { requiresAuth: true },
-  beforeEnter: async () => {
+  beforeEnter: async (to) => {
     const admin = useAdminStore();
     await admin.load();
 
-    return admin.isAdmin ? true : '/';
+    if (!admin.isAdmin) return '/';
+
+    if (window.innerWidth < ADMIN_DESKTOP_WIDTH) {
+      if (!admin.canViewDashboard) return '/';
+      if (to.name !== 'admin.dashboard') return { name: 'admin.dashboard' };
+    }
+
+    return true;
   },
   children: [
     {
