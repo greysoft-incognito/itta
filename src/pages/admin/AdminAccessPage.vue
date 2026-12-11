@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useRequest } from '@/services/alova';
-import { adminApi, type UserAccess } from '@/services/api/admin';
+import { usePagination, useRequest } from '@/services/alova';
+import { adminApi, type AdminRole, type UserAccess } from '@/services/api/admin';
 import { useAdminAction } from '@/composables/useAdminAction';
 import { useAdminStore } from '@/stores/admin';
+import AdminPagination from '@/components/admin/AdminPagination.vue';
+import AdminRoleEditor from '@/components/admin/AdminRoleEditor.vue';
 import AdminUserPicker from '@/components/admin/AdminUserPicker.vue';
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 
@@ -12,11 +14,62 @@ const route = useRoute();
 const router = useRouter();
 const admin = useAdminStore();
 
-const { data: roles } = useRequest(() => adminApi.roles(), { immediate: true, initialData: [] });
+const { data: roles, send: reloadRoles } = useRequest(() => adminApi.roles(), {
+  immediate: true,
+  initialData: [],
+});
 const { data: permissions } = useRequest(() => adminApi.permissions(), {
   immediate: true,
   initialData: [],
 });
+
+// Users who already hold a role or a permission override.
+const userQuery = ref('');
+const roleFilter = ref('');
+
+const {
+  data: accessUsers,
+  loading: usersLoading,
+  page,
+  pageCount,
+  total,
+  pageSize,
+  fetching,
+  reload: reloadUsers,
+} = usePagination(
+  (page, pageSize) =>
+    adminApi.accessUsers({
+      page,
+      perPage: pageSize,
+      q: userQuery.value || undefined,
+      role: roleFilter.value || undefined,
+    }),
+  {
+    data: (res) => res.data,
+    total: (res) => res.meta.total,
+    initialPageSize: 15,
+    watchingStates: [userQuery, roleFilter],
+  },
+);
+
+function filterByRole(key: string): void {
+  roleFilter.value = roleFilter.value === key ? '' : key;
+}
+
+// Role editor: `null` role means a new one.
+const editorOpen = ref(false);
+const editingRole = ref<AdminRole | null>(null);
+
+function openEditor(role: AdminRole | null): void {
+  editingRole.value = role;
+  editorOpen.value = true;
+}
+
+function onRoleSaved(): void {
+  void reloadRoles();
+  reloadUsers();
+  refreshAccess();
+}
 
 // Per-user access lookup. The chosen user lives in `?user=` so the page can be
 // linked to (and survives a reload) with a user already selected.
@@ -55,6 +108,11 @@ watch(
   { immediate: true },
 );
 
+function selectUser(id: string): void {
+  userIdInput.value = id;
+  selectedUserId.value = id;
+}
+
 function lookup(): void {
   const id = userIdInput.value.trim();
 
@@ -75,16 +133,22 @@ function refreshAccess(): void {
   }
 }
 
+function afterAssignment(): void {
+  refreshAccess();
+  reloadUsers();
+  void reloadRoles();
+}
+
 const { run: assignRole } = useAdminAction(
   (payload: { userId: string; role: string }) => adminApi.assignRole(payload.userId, payload.role),
   'Role assigned',
-  refreshAccess,
+  afterAssignment,
 );
 
 const { run: revokeRole } = useAdminAction(
   (payload: { userId: string; role: string }) => adminApi.revokeRole(payload.userId, payload.role),
   'Role revoked',
-  refreshAccess,
+  afterAssignment,
 );
 
 // Granting is additive and cheap to undo. REVOKING can lock a colleague out
@@ -115,15 +179,123 @@ function confirmRevoke(): void {
 <template>
   <section class="grid max-w-4xl gap-8 px-8 py-6 mx-auto">
     <div>
-      <h1 class="mb-4 text-2xl font-bold font-display text-navy-1">Roles</h1>
+      <div class="flex items-center justify-between mb-4">
+        <h1 class="text-2xl font-bold font-display text-navy-1">Roles</h1>
+        <button
+          class="px-4 py-2 text-sm font-bold transition-colors bg-gold text-navy-1 rounded-btn hover:bg-gold/90"
+          @click="openEditor(null)"
+        >
+          + New role
+        </button>
+      </div>
       <div class="bg-white border divide-y border-line rounded-card divide-line">
-        <div v-for="r in roles" :key="r.id" class="px-4 py-3">
-          <div class="font-semibold text-ink-1">{{ r.key }}</div>
-          <div class="text-xs text-ink-3">{{ r.description ?? '' }}</div>
-          <div class="text-[11px] text-ink-3 mt-1 font-mono">{{ r.permissions.join(', ') }}</div>
+        <div v-for="r in roles" :key="r.id" class="flex items-start gap-4 px-4 py-3">
+          <div class="flex-1 min-w-0">
+            <div class="font-semibold text-ink-1">{{ r.key }}</div>
+            <div class="text-xs text-ink-3">{{ r.description ?? '' }}</div>
+            <div class="text-[11px] text-ink-3 mt-1 font-mono">{{ r.permissions.join(', ') }}</div>
+          </div>
+          <button
+            :class="[
+              'text-xs font-semibold px-2.5 py-1 rounded-md border whitespace-nowrap',
+              roleFilter === r.key
+                ? 'bg-gold/20 border-gold text-gold-dark'
+                : 'border-line text-ink-3',
+            ]"
+            :title="`Show users with ${r.key}`"
+            @click="filterByRole(r.key)"
+          >
+            {{ r.userCount }} {{ r.userCount === 1 ? 'user' : 'users' }}
+          </button>
+          <button class="text-xs font-bold text-navy-1" @click="openEditor(r)">Edit</button>
         </div>
         <div v-if="!roles.length" class="px-4 py-3 text-sm text-ink-3">No roles.</div>
       </div>
+    </div>
+
+    <div>
+      <h2 class="mb-3 text-lg font-bold font-display text-navy-1">Users with access</h2>
+      <div class="flex gap-3 mb-3">
+        <input
+          v-model="userQuery"
+          placeholder="Search name or email…"
+          class="flex-1 max-w-xs px-3 py-2 text-sm bg-white border border-line rounded-btn"
+        />
+        <select
+          v-model="roleFilter"
+          class="px-3 py-2 text-sm bg-white border border-line rounded-btn"
+        >
+          <option value="">All roles</option>
+          <option v-for="r in roles" :key="r.key" :value="r.key">{{ r.key }}</option>
+        </select>
+      </div>
+      <div class="overflow-hidden bg-white border border-line rounded-card">
+        <table class="w-full text-sm">
+          <thead class="bg-warm text-ink-3 text-[11px] uppercase tracking-wider">
+            <tr>
+              <th class="text-left px-4 py-2.5">User</th>
+              <th class="text-left px-4 py-2.5">Roles</th>
+              <th class="text-left px-4 py-2.5">Overrides</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            <tr
+              v-for="u in accessUsers"
+              :key="u.id"
+              :class="[
+                'cursor-pointer hover:bg-warm/40',
+                selectedUserId === u.id ? 'bg-warm/60' : '',
+              ]"
+              @click="selectUser(u.id)"
+            >
+              <td class="px-4 py-2.5">
+                <div class="font-semibold text-ink-1">{{ u.name }}</div>
+                <div class="text-xs text-ink-3">{{ u.email }}</div>
+              </td>
+              <td class="px-4 py-2.5">
+                <div class="flex flex-wrap gap-1">
+                  <span
+                    v-for="role in u.roles"
+                    :key="role"
+                    class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-gold/20 text-gold-dark"
+                  >
+                    {{ role }}
+                  </span>
+                  <span
+                    v-if="u.legacyAdmin"
+                    class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-navy-1/10 text-navy-1"
+                    title="Admin account role, treated as superadmin"
+                  >
+                    admin account
+                  </span>
+                </div>
+              </td>
+              <td class="px-4 py-2.5 text-[11px] font-mono">
+                <span
+                  v-for="o in u.overrides"
+                  :key="o.key"
+                  :class="['mr-2', o.effect === 'deny' ? 'text-coral' : 'text-teal']"
+                >
+                  {{ o.effect === 'deny' ? '−' : '+' }}{{ o.key }}
+                </span>
+                <span v-if="!u.overrides.length" class="text-ink-3">none</span>
+              </td>
+            </tr>
+            <tr v-if="!accessUsers.length && !usersLoading">
+              <td colspan="3" class="px-4 py-6 text-center text-ink-3">
+                No users with admin access.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <AdminPagination
+        v-model:page="page"
+        :page-count="pageCount"
+        :total="total"
+        :page-size="pageSize"
+        :disabled="fetching"
+      />
     </div>
 
     <div>
@@ -186,6 +358,13 @@ function confirmRevoke(): void {
       </div>
     </div>
   </section>
+
+  <AdminRoleEditor
+    v-model="editorOpen"
+    :role="editingRole"
+    :permissions="permissions"
+    @saved="onRoleSaved"
+  />
 
   <ConfirmSheet
     :model-value="pendingRevoke !== null"
