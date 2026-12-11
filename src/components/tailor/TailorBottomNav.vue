@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
+import AdminProfileMenu from '@/components/admin/AdminProfileMenu.vue';
+import { useAdminStore } from '@/stores/admin';
 import TIcon, { type TIconName } from '@/components/tailor/icons/TIcon.vue';
 import { markTabNav } from '@/components/tailor/tailorShell';
 
@@ -40,6 +42,11 @@ const activeTo = computed<string | null>(() => {
 function onTab(to: string) {
   if (to !== route.path) markTabNav();
 }
+
+const PROFILE_TAB = '/tailor/profile';
+
+const admin = useAdminStore();
+const menuOpen = ref(false);
 </script>
 
 <template>
@@ -48,18 +55,31 @@ function onTab(to: string) {
        rationale as the shared BottomNav. -->
   <Teleport to="body">
     <nav class="tui-nav" aria-label="Tailor navigation">
-      <RouterLink
-        v-for="t in TABS"
-        :key="t.to"
-        :to="t.to"
-        :class="['tui-tab', activeTo === t.to && 'on']"
-        @click="onTab(t.to)"
-      >
-        <span class="tui-tab-pill">
-          <TIcon :name="t.icon" :size="22" :stroke-width="activeTo === t.to ? 2 : 1.75" />
-        </span>
-        <span class="tui-tab-label">{{ t.label }}</span>
-      </RouterLink>
+      <template v-for="t in TABS" :key="t.to">
+        <button
+          v-if="t.to === PROFILE_TAB && admin.canViewDashboard"
+          type="button"
+          :class="['tui-tab', (activeTo === t.to || menuOpen) && 'on']"
+          @click="menuOpen = true"
+        >
+          <span class="tui-tab-pill">
+            <TIcon :name="t.icon" :size="22" :stroke-width="activeTo === t.to ? 2 : 1.75" />
+          </span>
+          <span class="tui-tab-label">{{ t.label }}</span>
+        </button>
+        <RouterLink
+          v-else
+          :to="t.to"
+          :class="['tui-tab', activeTo === t.to && 'on']"
+          @click="onTab(t.to)"
+        >
+          <span class="tui-tab-pill">
+            <TIcon :name="t.icon" :size="22" :stroke-width="activeTo === t.to ? 2 : 1.75" />
+          </span>
+          <span class="tui-tab-label">{{ t.label }}</span>
+        </RouterLink>
+      </template>
     </nav>
+    <AdminProfileMenu v-if="admin.canViewDashboard" v-model="menuOpen" :profile-to="PROFILE_TAB" />
   </Teleport>
 </template>

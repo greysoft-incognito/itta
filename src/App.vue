@@ -12,6 +12,7 @@ import ComingSoonDesktop from '@/components/layout/ComingSoonDesktop.vue';
 import NotificationsDrawer from '@/components/layout/NotificationsDrawer.vue';
 import SearchDrawer from '@/components/layout/SearchDrawer.vue';
 import MeasurementScanFlow from '@/measurement-scan/pages/ScanFlow.vue';
+import { useAdminStore } from '@/stores/admin';
 import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
 import { useUiStore } from '@/stores/ui';
@@ -33,6 +34,7 @@ if (showSplash.value) sessionStorage.setItem(SPLASH_KEY, '1');
 const auth = useAuthStore();
 const game = useGamificationStore();
 const cart = useCartStore();
+const admin = useAdminStore();
 const ui = useUiStore();
 const { notificationsOpen, searchOpen } = storeToRefs(ui);
 // Either drawer pushes the underlying page leftwards.
@@ -98,6 +100,16 @@ syncGamification();
 
 // Reconcile the persisted cart with the server on load and after login.
 if (auth.isAuthenticated) cart.hydrate();
+
+// Admin permissions decide whether the Profile tab offers the admin dashboard.
+watch(
+  () => auth.user?.id,
+  (id) => {
+    admin.reset();
+    if (id) void admin.load();
+  },
+  { immediate: true },
+);
 
 // And keep in sync on login / logout / role switch.
 watch(
