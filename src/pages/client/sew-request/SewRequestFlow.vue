@@ -24,8 +24,9 @@ import { completionPercent } from '@/utils/measurements';
 import { ZONES } from '@/data/measurement-zones';
 import { formatNaira } from '@/utils/format';
 import { toastUserError } from '@/utils/user-error';
-import { preferencesApi } from '@/services/api/preferences';
-import { DIASPORA_COUNTRIES, diasporaNoteLine } from '@/utils/diaspora';
+import CountrySelect from '@/components/ui/CountrySelect.vue';
+import { DEFAULT_COUNTRY } from '@/utils/countries';
+import { diasporaNoteLine } from '@/utils/diaspora';
 import { styleEventsApi } from '@/services/api/style-events';
 import { countdownParts, styleDayNoteLine } from '@/utils/style-event';
 import type { StyleEvent, StyleEventStyle } from '@/types/style-event';
@@ -57,11 +58,8 @@ const tailor = ref<Tailor | null>(null);
 // flow then skips the "what should we sew" step.
 const preselectedDesignId = ref<string | null>((route.query.design as string) || null);
 
-// Diaspora order: the client came from a Diaspora-market design, so the piece
-// ships abroad. They pick the destination country on step 3 and the tailor
-// quotes shipping against it; the budget stays in NGN. itta-api diaspora support, live since 2026-11-17.
-const isDiaspora = route.query.diaspora === '1';
-const shipCountry = ref('');
+const shipCountry = ref(DEFAULT_COUNTRY);
+const international = computed(() => shipCountry.value !== DEFAULT_COUNTRY);
 
 // Local orders: where the finished piece is delivered. Optional, but with it the
 // order the tailor creates comes with a delivery fee quoted to this address.
@@ -94,7 +92,7 @@ async function pickDeliveryAddress(id: string): Promise<void> {
   await loadDeliveryAddresses();
 }
 
-if (!isDiaspora) void loadDeliveryAddresses();
+void loadDeliveryAddresses();
 
 // Style Day order: the client came from an event style page, having picked
 // one of the tailors who joined. The style and its event price are fixed, so
@@ -172,18 +170,6 @@ onMounted(async () => {
     }
   }
   await measurements.load();
-  // Pre-fill the destination from the client's saved region when it is
-  // somewhere we ship to. Best-effort: they can always pick it by hand.
-  if (isDiaspora && !shipCountry.value) {
-    try {
-      const country = (await preferencesApi.get()).region.country;
-      if (!shipCountry.value && (DIASPORA_COUNTRIES as readonly string[]).includes(country)) {
-        shipCountry.value = country;
-      }
-    } catch {
-      /* no saved region, leave the picker empty */
-    }
-  }
 });
 
 // Seed measurementProfileId from the user's default once profiles are loaded
@@ -283,7 +269,6 @@ function canAdvance(): boolean {
   }
   if (step.value === 2) return !!fabricHandling.value;
   if (step.value === 3) {
-    if (isDiaspora && !shipCountry.value) return false;
     if (budgetKind.value === 'fixed') return Number(budgetAmount.value) > 0;
     return true;
   }
@@ -393,7 +378,7 @@ function submit() {
     fabricHandling: fabricHandling.value as FabricHandling,
     budget: budgetSpec.value,
     desiredDeliveryDate: deliveryDate.value || undefined,
-    deliveryAddressId: (!isDiaspora && deliveryAddressId.value) || undefined,
+    deliveryAddressId: (!international.value && deliveryAddressId.value) || undefined,
     notes: notes.value.trim() || undefined,
   };
   if (eventOrder.value) {
@@ -412,7 +397,7 @@ function submit() {
       .filter(Boolean)
       .join('\n\n');
   }
-  if (isDiaspora && shipCountry.value) {
+  if (international.value) {
     payload.shipping = { international: true, country: shipCountry.value };
     // The server ignores `shipping` on a server without diaspora support, so the destination also
     // goes in the notes: that is what the tailor can read today.
@@ -730,21 +715,11 @@ function submit() {
 
     <!-- Step 3 -->
     <div v-if="step === 3" class="grid gap-4">
-      <label v-if="isDiaspora" class="block">
+      <label class="block">
         <span class="block text-xs font-medium text-cui-body mb-1.5">Deliver to</span>
-        <select
-          v-model="shipCountry"
-          class="w-full bg-white border border-cui-line rounded-btn px-4 py-3 text-sm text-cui-ink focus:border-cui-accent focus:outline-none focus:ring-2 focus:ring-cui-accent/20"
-        >
-          <option value="" disabled>Choose a country</option>
-          <option v-for="c in DIASPORA_COUNTRIES" :key="c" :value="c">{{ c }}</option>
-        </select>
-        <span class="block text-xs text-cui-mute mt-1.5 leading-snug">
-          {{
-            shipCountry === 'Other'
-              ? 'Tell the tailor which country in the notes below.'
-              : 'The tailor adds shipping to this country when they quote.'
-          }}
+        <CountrySelect v-model="shipCountry" />
+        <span v-if="international" class="block text-xs text-cui-mute mt-1.5">
+          The tailor adds shipping to this country when they quote.
         </span>
       </label>
       <!-- Style Day: the price is the event's, not the client's to set. -->
@@ -877,7 +852,7 @@ function submit() {
         </div>
         <div v-if="notes" class="text-xs text-cui-body mt-2 leading-relaxed">{{ notes }}</div>
       </div>
-      <div v-if="!isDiaspora" class="itta-card p-4">
+      <div v-if="!international" class="itta-card p-4">
         <div class="flex items-center justify-between mb-2">
           <div class="text-xs font-medium text-cui-accent tracking-wider">DELIVER TO</div>
           <button
@@ -896,11 +871,11 @@ function submit() {
           No address yet. Add one so the tailor can include delivery in your order.
         </div>
       </div>
-      <div v-if="isDiaspora" class="itta-card p-4">
+      <div v-if="international" class="itta-card p-4">
         <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">DELIVERY</div>
         <div class="text-sm text-cui-ink">
           Shipped abroad to
-          {{ shipCountry === 'Other' ? 'the country in your notes' : shipCountry }}
+          {{ shipCountry }}
         </div>
         <div class="text-xs text-cui-mute mt-1 leading-snug">
           Your budget is for the outfit. The tailor will add international shipping in their quote.
@@ -992,7 +967,7 @@ function submit() {
   />
   <KycGateModal v-model="showKycGate" :required="1" action="place this order" />
   <AddressSelectSheet
-    v-if="!isDiaspora"
+    v-if="!international"
     v-model="showAddressSheet"
     confirm-label="Use this address"
     @select="pickDeliveryAddress"

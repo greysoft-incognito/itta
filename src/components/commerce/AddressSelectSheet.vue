@@ -1,7 +1,9 @@
 <script setup lang="ts">
 // Pick a delivery address (or add one). Emits the chosen address id; the parent
 // decides what happens next (checkout, or attaching it to a sew request).
-import { ref, watch } from 'vue';
+import CountrySelect from '@/components/ui/CountrySelect.vue';
+import { DEFAULT_COUNTRY, regionsFor } from '@/utils/countries';
+import { computed, ref, watch } from 'vue';
 import { useRequest } from '@/services/alova';
 import { addressesApi, type AddressInput } from '@/services/api/addresses';
 import { useUiStore } from '@/stores/ui';
@@ -38,6 +40,7 @@ interface AddressForm {
   phone: string;
   line1: string;
   city: string;
+  country: string;
   state: string;
   label: string;
 }
@@ -46,10 +49,16 @@ const blank = (): AddressForm => ({
   phone: '',
   line1: '',
   city: '',
+  country: DEFAULT_COUNTRY,
   state: '',
   label: 'Home',
 });
 const form = ref<AddressForm>(blank());
+const regions = computed(() => regionsFor(form.value.country));
+function selectCountry(country: string) {
+  form.value.country = country;
+  form.value.state = '';
+}
 
 // Load addresses each time the sheet opens; preselect the default.
 watch(
@@ -188,7 +197,21 @@ function confirm(): void {
         <AppInput v-model="form.line1" label="Street address" placeholder="House no, street" />
         <div class="grid grid-cols-2 gap-2.5">
           <AppInput v-model="form.city" label="City" />
-          <AppInput v-model="form.state" label="State" />
+          <label class="block text-sm"
+            >Country
+            <CountrySelect :model-value="form.country" @update:model-value="selectCountry" />
+          </label>
+          <label v-if="regions.length" class="block text-sm"
+            >State / province
+            <select
+              v-model="form.state"
+              class="w-full rounded-btn border border-cui-line bg-white px-4 py-3"
+            >
+              <option disabled value="">Select state or province</option>
+              <option v-for="name in regions" :key="name">{{ name }}</option>
+            </select>
+          </label>
+          <AppInput v-else v-model="form.state" label="State / region" />
         </div>
         <div class="flex gap-2">
           <AppButton variant="primary" class="flex-1" :disabled="creating" @click="saveNewAddress">

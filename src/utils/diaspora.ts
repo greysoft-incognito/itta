@@ -42,26 +42,6 @@ export function onlyDiaspora(designs: Design[], filter: SeasonFilter): Design[] 
 }
 
 /**
- * Destination countries offered on a diaspora sew request. A short list of
- * where most of the diaspora lives; "Other" lets the client name anywhere
- * else in the notes.
- */
-export const DIASPORA_COUNTRIES = [
-  'United Kingdom',
-  'United States',
-  'Canada',
-  'Ireland',
-  'Germany',
-  'France',
-  'Netherlands',
-  'Italy',
-  'United Arab Emirates',
-  'Australia',
-  'South Africa',
-  'Other',
-] as const;
-
-/**
  * The line prefixed to a diaspora request's notes. The structured `shipping`
  * field is dropped by the server on a server without diaspora support, so this is how the tailor
  * learns today that the piece is going abroad. Remove once `shipping` is
