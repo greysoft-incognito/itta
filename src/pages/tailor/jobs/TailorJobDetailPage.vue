@@ -158,8 +158,13 @@ const nextStageLabel = computed(() => {
  * the button would let the tailor mark a delivery that hasn't happened.
  */
 const canPostNextStage = computed(
-  () => !!nextStage.value && !(nextStage.value === 'delivered' && garmentRunLive.value),
+  () =>
+    order.value?.status === 'active' &&
+    !!nextStage.value &&
+    !(nextStage.value === 'delivered' && garmentRunLive.value),
 );
+/** The client has not paid yet, so the job cannot start. */
+const awaitingPayment = computed(() => order.value?.status === 'pending_payment');
 /** A draft run waiting on the tailor to say the piece is ready to collect. */
 const canRequestPickup = computed(
   () => nextStage.value === 'delivered' && !!garmentRun.value && !garmentRunLive.value,
@@ -312,6 +317,7 @@ const statusChip = computed<{ label: string; cls: string } | null>(() => {
   if (o.status === 'disputed') return { label: 'Disputed', cls: 'tui-chip-err' };
   if (o.status === 'completed') return { label: 'Completed', cls: 'tui-chip-ok' };
   if (o.status === 'cancelled') return { label: 'Cancelled', cls: 'tui-chip-neutral' };
+  if (o.status === 'pending_payment') return { label: 'Awaiting payment', cls: 'tui-chip-neutral' };
   const done = o.currentStage === 'delivered' || o.currentStage === 'review-rating';
   return {
     label: STAGE_LABEL[o.currentStage] ?? 'In progress',
@@ -441,6 +447,15 @@ const daysLeftText = computed(() => {
           >
             {{ requestingPickup ? 'Requesting…' : 'Request pickup' }}
           </button>
+        </div>
+
+        <div v-else-if="awaitingPayment" class="p-4">
+          <div class="tui-eyebrow">Waiting for payment</div>
+          <div class="tui-h2 mt-1">The client hasn't paid yet</div>
+          <div class="text-xs text-tui-body mt-1">
+            Start once they pay. You'll get a notification, and unpaid orders are cancelled after 72
+            hours.
+          </div>
         </div>
 
         <div v-else-if="canPostNextStage" class="p-4 flex items-center gap-3">
@@ -591,7 +606,7 @@ const daysLeftText = computed(() => {
       <h2 class="tui-h2 mb-4">Milestones</h2>
       <TailorMilestoneTimeline :milestones="order.milestones" :current-stage="order.currentStage" />
       <button
-        v-if="order.status === 'active'"
+        v-if="order.status === 'active' || awaitingPayment"
         type="button"
         class="mt-6 text-xs leading-4 font-semibold text-tui-err underline-offset-2 hover:underline disabled:opacity-50"
         :disabled="cancelling"
@@ -602,7 +617,7 @@ const daysLeftText = computed(() => {
     </section>
 
     <!-- ═══ Pinned bar, dispute is admin-mediated (no direct messaging) ═══ -->
-    <div v-if="order.status !== 'completed'" class="tui-action-bar">
+    <div v-if="order.status !== 'completed' && !awaitingPayment" class="tui-action-bar">
       <RouterLink
         :to="`/tailor/jobs/${order.id}/dispute`"
         class="tui-btn tui-btn-danger-soft tui-btn-md w-full"

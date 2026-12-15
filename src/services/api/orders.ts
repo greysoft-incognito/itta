@@ -17,6 +17,19 @@ export interface AdvanceMilestoneInput {
   photos?: string[];
 }
 
+export interface SewOrderPayInit {
+  reference: string;
+  accessCode: string;
+  authorizationUrl: string;
+  amount: number;
+}
+
+export interface SewOrderPayVerify {
+  paid: boolean;
+  orderStatus: OrderStatus | null;
+  providerStatus: string;
+}
+
 export const ordersApi = {
   // Orders the authenticated user participates in (as client or tailor).
   // The backend scopes by role; an optional `status` filter is supported.
@@ -43,8 +56,23 @@ export const ordersApi = {
       transform: (res) => res.data,
     }),
 
-  // PATCH /orders/:job/cancel, either participant cancels an ACTIVE order;
-  // the other side is notified.
+  // POST /orders/:job/pay, the client starts a Paystack charge for an order
+  // awaiting payment. The order starts on verify or the webhook, not here.
+  initPay: (orderId: string) =>
+    alova.Post<SewOrderPayInit, ApiResponse<SewOrderPayInit>>(`/orders/${orderId}/pay`, undefined, {
+      transform: (res) => res.data,
+    }),
+
+  // Confirm the charge after the inline popup succeeds.
+  verifyPay: (reference: string) =>
+    alova.Get<SewOrderPayVerify, ApiResponse<SewOrderPayVerify>>(`/payments/${reference}/verify`, {
+      name: 'orders:mutate',
+      transform: (res) => res.data,
+      cacheFor: 0,
+    }),
+
+  // PATCH /orders/:job/cancel, either participant cancels an active or unpaid
+  // order; the other side is notified.
   cancel: (orderId: string) =>
     alova.Patch<Order, ApiResponse<Order>>(`/orders/${orderId}/cancel`, undefined, {
       name: 'orders:mutate',

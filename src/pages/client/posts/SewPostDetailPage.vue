@@ -12,6 +12,7 @@ import SewPostActionsSheet, {
   type SewPostAction,
   type SewPostActionsState,
 } from '@/components/domain/SewPostActionsSheet.vue';
+import { useSewOrderPayment } from '@/composables/useSewOrderPayment';
 import { useRequest } from '@/services/alova';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { designsApi } from '@/services/api/designs';
@@ -164,6 +165,8 @@ function startAccept(bid: Bid) {
   showHardStop.value = true;
 }
 
+const { pay: payOrder } = useSewOrderPayment();
+
 const {
   send: sendAccept,
   onSuccess: onAcceptSuccess,
@@ -192,8 +195,15 @@ onAcceptSuccess(({ data: result }) => {
     forRole: 'client',
     key: `order-placed-${result.order.id}`,
   });
-  ui.toast(`Accepted ${result.bid.providerName}, order created`, 'success');
-  void router.push(`/client/orders/${result.order.id}`);
+  // The order starts once paid, so checkout opens straight away. Paid or
+  // not, the client lands on the order, which keeps a Pay button until then.
+  const orderPath = `/client/orders/${result.order.id}`;
+
+  ui.toast(`Accepted ${result.bid.providerName}. Pay to start your order.`, 'success');
+  void payOrder(result.order.id, {
+    onSettled: () => router.push(orderPath),
+    onAbort: () => router.push(orderPath),
+  });
 });
 onAcceptError(() => ui.toast('Could not accept the bid', 'error'));
 

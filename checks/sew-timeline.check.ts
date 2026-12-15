@@ -157,4 +157,23 @@ check(
   'real fabric steps must be present',
 );
 
+// 5. Payment is secured only once the client has paid.
+const paymentStep = (order: Order) =>
+  sewJobPhases(order, {})
+    .find((p) => p.key === 'request')!
+    .steps.find((st) => st.key === 'payment-secured')!;
+const unpaid = paymentStep({
+  ...baseOrder('request-accepted', ['request-accepted']),
+  status: 'pending_payment',
+  paidAt: null,
+});
+const paid = paymentStep({
+  ...baseOrder('request-accepted', ['request-accepted']),
+  paidAt: '2026-08-02T10:00:00Z',
+});
+console.log('\n5. Payment step');
+console.log(`    unpaid: ${unpaid.state}, paid: ${paid.state} at ${paid.at}`);
+check(unpaid.state === 'current', 'an unpaid order must show payment as the current step');
+check(paid.state === 'done' && paid.at === '2026-08-02T10:00:00Z', 'payment stamps from paidAt');
+
 console.log(ok ? '\nCHECK: PASS' : '\nCHECK: FAIL');

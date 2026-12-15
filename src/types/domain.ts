@@ -782,7 +782,8 @@ export interface Milestone {
   photos?: string[];
 }
 
-export type OrderStatus = 'active' | 'completed' | 'disputed' | 'cancelled';
+/** A sew order waits in `pending_payment` from acceptance until the client pays. */
+export type OrderStatus = 'pending_payment' | 'active' | 'completed' | 'disputed' | 'cancelled';
 
 // ─── Delivery / logistics ────────────────────────────────────────────────────
 //
@@ -1004,6 +1005,10 @@ export interface Order {
    */
   deliveryAddress?: Address | null;
   status: OrderStatus;
+  /** What the client pays to start the order: price plus delivery fee. */
+  amountDue?: number;
+  /** When the client paid; null while the order awaits payment. */
+  paidAt?: string | null;
   currentStage: MilestoneStage;
   /** Whether the client has already left a review (hides the review CTA). */
   reviewed?: boolean;
