@@ -34,15 +34,20 @@ const isDemo = computed(() => isDemoEmail(auth.authUser?.email));
 
 const orders = computed(() => (isDemo.value ? DEMO_TAILOR_ORDERS : (res.value?.data ?? [])));
 
+// Orders awaiting the client's payment sit in the Active tab.
+function tabOf(o: Order): Order['status'] {
+  return o.status === 'pending_payment' ? 'active' : o.status;
+}
+
 const counts = computed(() => ({
-  active: orders.value.filter((o) => o.status === 'active').length,
+  active: orders.value.filter((o) => tabOf(o) === 'active').length,
   completed: orders.value.filter((o) => o.status === 'completed').length,
   disputed: orders.value.filter((o) => o.status === 'disputed').length,
 }));
 
 const byTab = computed(() =>
   orders.value
-    .filter((o) => o.status === tab.value)
+    .filter((o) => tabOf(o) === tab.value)
     .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()),
 );
 
@@ -85,6 +90,7 @@ function chipFor(o: Order): { label: string; cls: string } {
   if (o.status === 'disputed') return { label: 'Disputed', cls: 'tui-chip-err' };
   if (o.status === 'completed') return { label: 'Completed', cls: 'tui-chip-ok' };
   if (o.status === 'cancelled') return { label: 'Cancelled', cls: 'tui-chip-neutral' };
+  if (o.status === 'pending_payment') return { label: 'Awaiting payment', cls: 'tui-chip-neutral' };
   const done = o.currentStage === 'delivered' || o.currentStage === 'review-rating';
   return {
     label: STAGE_LABEL[o.currentStage] ?? 'In progress',

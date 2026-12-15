@@ -215,16 +215,20 @@ export function sewJobPhases(order: Order, opts: SewPhaseOptions = {}): OrderPha
     };
   }
 
-  // Phase 1, Request & agreement. Payment is secured up-front when the
-  // bid/request is accepted, so both steps stamp from acceptance.
+  // Phase 1, Request & agreement. The order waits for the client's payment
+  // after acceptance; `paidAt` stamps it. Fixtures without the field count as
+  // paid unless they are still awaiting payment.
   const acceptedStep = milestoneStep('request-accepted', 'accepted', 'Request accepted');
+  const paid =
+    Boolean(order.paidAt) || (order.paidAt === undefined && order.status !== 'pending_payment');
   const requestSteps: PhaseStep[] = [
     acceptedStep,
     {
       key: 'payment-secured',
       label: 'Payment secured',
-      state: acceptedStep.state === 'done' ? 'done' : 'upcoming',
-      at: acceptedStep.state === 'done' ? order.startedAt : undefined,
+      state: paid ? 'done' : order.status === 'pending_payment' ? 'current' : 'upcoming',
+      at: paid ? (order.paidAt ?? order.startedAt) : undefined,
+      note: order.status === 'pending_payment' ? 'Waiting for your payment' : undefined,
     },
   ];
 

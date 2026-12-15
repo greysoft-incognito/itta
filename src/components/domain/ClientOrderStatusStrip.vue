@@ -18,9 +18,8 @@ withDefaults(defineProps<Props>(), {
 <template>
   <!-- AliExpress-style stage strip. Each tile routes to the orders page;
        users scan workflow state at a glance and tap into the right bucket.
-       Counts only render when non-zero. Sew orders don't have an
-       awaiting-payment stage (payment is up-front via Paystack at request
-       time), so the strip starts at "In progress". -->
+       Counts only render when non-zero. Orders awaiting payment count as
+       "In progress", like the orders hub buckets them. -->
   <section class="px-5 pt-5 pb-1 bg-white">
     <div class="flex items-center justify-between mb-2.5">
       <h2 class="text-sm font-bold text-cui-ink">My orders</h2>

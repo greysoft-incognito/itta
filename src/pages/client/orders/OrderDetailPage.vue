@@ -14,6 +14,7 @@ import { ordersApi } from '@/services/api/orders';
 import { extensionsApi } from '@/services/api/extensions';
 import { directSewRequestsApi } from '@/services/api/direct-sew-requests';
 import { useLiveRefresh } from '@/composables/useLiveRefresh';
+import { useSewOrderPayment } from '@/composables/useSewOrderPayment';
 import { sewJobPhases } from '@/utils/order-phases';
 import { shipmentsApi } from '@/services/api/shipments';
 import { useAuthStore } from '@/stores/auth';
@@ -183,6 +184,16 @@ function approveExtension(pushHardStop: boolean) {
   });
 }
 
+// An accepted order starts only once the client pays its price plus delivery.
+const awaitingPayment = computed(() => order.value?.status === 'pending_payment');
+const amountDue = computed(() => order.value?.amountDue ?? order.value?.price ?? 0);
+const { paying, pay } = useSewOrderPayment();
+
+function payNow() {
+  if (!order.value || paying.value) return;
+  void pay(order.value.id, { onSettled: () => reloadOrder() });
+}
+
 // CTA helpers for the BottomActionBar.
 const showReviewCta = computed(
   () =>
@@ -233,6 +244,8 @@ function denyExtension() {
 
 const statusLabel = computed((): string => {
   if (!order.value) return '';
+  if (order.value.status === 'pending_payment') return 'Awaiting payment';
+  if (order.value.status === 'cancelled') return 'Cancelled';
   switch (order.value.currentStage) {
     case 'request-accepted':
       return 'Accepted';
@@ -285,15 +298,29 @@ const statusLabel = computed((): string => {
         <div class="text-right">
           <div class="text-[10px] text-white/40 font-semibold tracking-wider">TOTAL</div>
           <div class="text-xl font-bold font-display text-white">
-            {{ formatNaira(order.price) }}
+            {{ formatNaira(amountDue) }}
           </div>
         </div>
       </div>
     </HeroShell>
 
+    <!-- Awaiting payment: the order starts once the client pays -->
+    <section v-if="awaitingPayment" class="px-5 py-4 bg-cui-warn/10 border-b border-cui-warn/25">
+      <div class="text-xs font-medium text-cui-warn tracking-wide mb-1">PAYMENT NEEDED</div>
+      <div class="text-sm text-cui-ink leading-snug">
+        {{ order.providerName }} accepted your request. Pay
+        <span class="font-bold">{{ formatNaira(amountDue) }}</span>
+        <template v-if="order.deliveryFee">
+          (including {{ formatNaira(order.deliveryFee) }} delivery)</template
+        >
+        to start the order. Itta holds it until you confirm delivery.
+      </div>
+      <div class="text-xs text-cui-body mt-1.5">Unpaid orders are cancelled after 72 hours.</div>
+    </section>
+
     <!-- Delivery deadline (flat tinted strip, edge-to-edge) -->
     <section
-      v-if="deadline && deadlineMeta"
+      v-if="deadline && deadlineMeta && !awaitingPayment"
       :class="[
         'px-5 py-3.5 flex items-center gap-3 border-y',
         deadlineMeta.tone === 'teal' && 'bg-cui-ok/10 border-cui-ok/25',
@@ -417,7 +444,17 @@ const statusLabel = computed((): string => {
     <!-- Sticky bottom actions: Message [tailor] + Confirm received / Write a review.
          Pill-bordered, compact, side-by-side. -->
     <BottomActionBar>
-      <div class="flex items-center justify-center gap-2">
+      <div v-if="awaitingPayment" class="flex items-center justify-center">
+        <button
+          type="button"
+          class="itta-btn itta-btn-primary w-full"
+          :disabled="paying"
+          @click="payNow"
+        >
+          {{ paying ? 'Opening payment…' : `Pay ${formatNaira(amountDue)}` }}
+        </button>
+      </div>
+      <div v-else-if="order.status !== 'cancelled'" class="flex items-center justify-center gap-2">
         <button
           v-if="order.status !== 'completed'"
           type="button"

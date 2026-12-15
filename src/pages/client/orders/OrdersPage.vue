@@ -135,6 +135,7 @@ const KIND_TONES: Record<Kind, string> = {
 };
 
 const TAILORING_TONES: Record<Order['status'], { label: string; tone: string }> = {
+  pending_payment: { label: 'pending payment', tone: 'bg-cui-panel text-cui-body' },
   active: { label: 'in progress', tone: 'bg-cui-warn/10 text-cui-warn' },
   completed: { label: 'completed', tone: 'bg-cui-ok/10 text-cui-ok' },
   disputed: { label: 'disputed', tone: 'bg-cui-err/10 text-cui-err' },
@@ -164,7 +165,7 @@ const RENTAL_TONES: Record<Rental['status'], { label: string; tone: string }> = 
   cancelled: { label: 'cancelled', tone: 'bg-cui-panel text-cui-mute' },
 };
 
-const TAILORING_ACTIVE = new Set<Order['status']>(['active', 'disputed']);
+const TAILORING_ACTIVE = new Set<Order['status']>(['pending_payment', 'active', 'disputed']);
 const SHOP_ACTIVE = new Set<MarketplaceOrder['status']>([
   'pending_payment',
   'paid',
@@ -220,12 +221,11 @@ const tailoringRows = computed<OrderRow[]>(() => {
     imageUrl: designImageFor({ id: o.id }),
     swatch: 'linear-gradient(135deg, #faf5ee, #d4c8b0)',
     status: TAILORING_TONES[o.status],
-    price: o.price,
+    price: o.amountDue ?? o.price,
     createdAt: o.startedAt,
     isActive: TAILORING_ACTIVE.has(o.status),
-    // Sew orders are paid up-front at accept; only a cancellation
-    // returns the money.
-    settled: o.status !== 'cancelled',
+    // A sew order is paid after acceptance; only a cancellation returns it.
+    settled: o.status !== 'pending_payment' && o.status !== 'cancelled',
     stage: tailoringBucket(o),
     href: `/client/orders/${o.id}`,
     milestones: o.milestones,

@@ -10,7 +10,11 @@ export interface TailorInboxItem {
   clientInitials: string;
   designSummary: string;
   fabricHandling: 'market-purchase' | 'own-fabric' | 'tailor-sources';
+  /** The client's fixed budget; 0 when they left it open. */
   budget: number;
+  /** The tailor must quote a price to accept: open budget, or shipped abroad. */
+  needsQuote?: boolean;
+  shipping?: { international: boolean; country: string } | null;
   desiredDeliveryDays: number;
   measurementProfileLabel: string;
   measurementCompletion: number;
@@ -41,10 +45,12 @@ export const tailorInboxApi = {
       transform: (res) => res.data,
     }),
 
-  accept: (id: string) =>
+  // The order it creates waits for the client's payment. `price` is required
+  // when the request `needsQuote`.
+  accept: (id: string, price?: number) =>
     alova.Patch<TailorInboxItem, ApiResponse<TailorInboxItem>>(
       `/tailor/inbox/${id}/accept`,
-      undefined,
+      price ? { price } : undefined,
       {
         name: INBOX_MUTATION,
         transform: (res) => res.data,

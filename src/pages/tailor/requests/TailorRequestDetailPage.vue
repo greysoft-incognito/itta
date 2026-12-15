@@ -46,9 +46,15 @@ const {
   send: doAccept,
   onSuccess: onAcceptSuccess,
   onError: onAcceptError,
-} = useRequest(() => tailorInboxApi.accept(id), {
+} = useRequest((price?: number) => tailorInboxApi.accept(id, price), {
   immediate: false,
 });
+
+// An open budget or a piece shipped abroad has no price yet, so the tailor
+// quotes one when accepting. It is what the client pays to start the order.
+const showQuote = ref(false);
+const quote = ref('');
+const quoteAmount = computed(() => Math.trunc(Number(quote.value.replace(/[^\d]/g, ''))) || 0);
 const {
   loading: declining,
   send: doDecline,
@@ -70,6 +76,7 @@ const {
 });
 
 const working = computed(() => accepting.value || declining.value || replying.value);
+const budgetLabel = computed(() => (item.value?.budget ? formatNaira(item.value.budget) : 'Open'));
 
 function trackResponse(itemId: string) {
   track('request-responded', {
@@ -81,11 +88,14 @@ function trackResponse(itemId: string) {
 onAcceptSuccess(({ data }) => {
   item.value = data;
   trackResponse(id);
-  ui.toast('Request accepted, Client notified', 'success');
+  showQuote.value = false;
+  ui.toast('Accepted. The order starts once the client pays.', 'success');
   // Jump straight to the new order's job page when we have it.
   void router.replace(data.orderId ? `/tailor/jobs/${data.orderId}` : '/tailor/jobs');
 });
-onAcceptError(() => ui.toast('Could not accept this request', 'error'));
+onAcceptError(({ error }) =>
+  toastUserError(ui, error, 'Could not accept this request.', 'tailor-request:accept'),
+);
 
 onDeclineSuccess(({ data }) => {
   item.value = data;
@@ -110,7 +120,19 @@ onReplyError(({ error }) =>
 
 function accept() {
   if (!item.value || working.value) return;
+
+  if (item.value.needsQuote) {
+    quote.value = item.value.budget ? String(item.value.budget) : '';
+    showQuote.value = true;
+
+    return;
+  }
+
   void doAccept();
+}
+function confirmQuote() {
+  if (!quoteAmount.value || working.value) return;
+  void doAccept(quoteAmount.value);
 }
 function decline() {
   if (!item.value || working.value) return;
@@ -193,7 +215,7 @@ const FABRIC_DETAIL: Record<TailorInboxItem['fabricHandling'], string> = {
       <div class="tui-panel-card grid grid-cols-2 divide-x divide-tui-line !p-0">
         <div class="p-4">
           <div class="tui-eyebrow">Budget</div>
-          <div class="tui-h1 tabular-nums mt-1">{{ formatNaira(item.budget) }}</div>
+          <div class="tui-h1 tabular-nums mt-1">{{ budgetLabel }}</div>
         </div>
         <div class="p-4">
           <div class="tui-eyebrow">Delivery</div>
@@ -321,7 +343,7 @@ const FABRIC_DETAIL: Record<TailorInboxItem['fabricHandling'], string> = {
           @click="accept"
         >
           <span v-if="accepting" class="tui-spin" />
-          <template v-else>Accept &amp; start order</template>
+          <template v-else>Accept request</template>
         </button>
       </div>
       <div v-else class="flex items-center gap-3">
@@ -365,6 +387,33 @@ const FABRIC_DETAIL: Record<TailorInboxItem['fabricHandling'], string> = {
       >
         <span v-if="replying" class="tui-spin" />
         <template v-else>Send to client</template>
+      </button>
+    </TailorSheet>
+
+    <!-- ═══ Quote sheet ═══ -->
+    <TailorSheet
+      v-model="showQuote"
+      title="Quote your price"
+      :sub="
+        item.shipping?.international
+          ? `Include shipping to ${item.shipping.country}. The client pays this to start the order.`
+          : 'The client pays this to start the order.'
+      "
+    >
+      <label class="block">
+        <span class="block text-xs leading-4 font-medium text-tui-body mb-2">Price (NGN)</span>
+        <span class="tui-input">
+          <input v-model="quote" type="text" inputmode="numeric" placeholder="45000" />
+        </span>
+      </label>
+      <button
+        type="button"
+        class="tui-btn tui-btn-primary tui-btn-lg w-full mt-4"
+        :disabled="!quoteAmount || accepting"
+        @click="confirmQuote"
+      >
+        <span v-if="accepting" class="tui-spin" />
+        <template v-else>Accept at {{ formatNaira(quoteAmount) }}</template>
       </button>
     </TailorSheet>
 
