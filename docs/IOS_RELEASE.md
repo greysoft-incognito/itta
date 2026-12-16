@@ -91,11 +91,11 @@ regenerated, update the secret.
 
 ## Xcode
 
-The job runs on GitHub's `macos-26` runner with the newest stable Xcode
-installed there. Apple sets a minimum SDK for uploads each spring (the iOS 27
-SDK, in Xcode 27, from April 2027). The archive step prints the SDK it used, so
-check it against Apple's current minimum when an upload warning mentions
-ITMS-90725.
+The job runs on GitHub's `xcode-27` runner (macOS 27) with the newest stable
+Xcode 27 installed there, so uploads are built with the iOS 27 SDK that Apple
+requires from April 2027. The archive step prints the SDK it used, so check it
+against Apple's current minimum when an upload warning mentions ITMS-90725, and
+move `runs-on` and `xcode-version` to the next Xcode image when Apple raises it.
 
 ## Signing
 
