@@ -1,15 +1,19 @@
 <script setup lang="ts">
+import { useBackDismiss } from '@/composables/useBackDismiss';
+
 interface Props {
   modelValue: boolean;
   title?: string;
   sub?: string;
 }
-defineProps<Props>();
+const props = defineProps<Props>();
 const emit = defineEmits<{ 'update:modelValue': [v: boolean] }>();
 
 function close() {
   emit('update:modelValue', false);
 }
+
+useBackDismiss(() => props.modelValue, close);
 </script>
 
 <template>

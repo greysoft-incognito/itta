@@ -33,6 +33,7 @@
     "@alova/adapter-axios": "^2.0.18",
     "@arkyc/widget": "^2.5.3",
     "@capacitor/android": "^8.5.1",
+    "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.5.1",
     "@capacitor/ios": "^8.5.2",
     "@capawesome/capacitor-app-update": "^8.1.1",

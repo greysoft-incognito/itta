@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import TIcon from '@/components/tailor/icons/TIcon.vue';
+import { useBackDismiss } from '@/composables/useBackDismiss';
 
 // Tui-skinned bottom sheet, same teleport/backdrop/slide mechanics as the
 // shared AppBottomSheet, forked per DS §5 so tailor surfaces never carry
@@ -9,12 +10,14 @@ interface Props {
   title?: string;
   sub?: string;
 }
-defineProps<Props>();
+const props = defineProps<Props>();
 const emit = defineEmits<{ 'update:modelValue': [v: boolean] }>();
 
 function close() {
   emit('update:modelValue', false);
 }
+
+useBackDismiss(() => props.modelValue, close);
 </script>
 
 <template>

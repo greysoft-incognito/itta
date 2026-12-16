@@ -4,6 +4,7 @@
 // plans page. Same look as KycGateModal.
 import { useRouter } from 'vue-router';
 import IconX from '@/components/icons/IconX.vue';
+import { useBackDismiss } from '@/composables/useBackDismiss';
 
 interface Props {
   modelValue: boolean;
@@ -18,6 +19,9 @@ const router = useRouter();
 function close() {
   emit('update:modelValue', false);
 }
+
+useBackDismiss(() => props.modelValue, close);
+
 function goPlans() {
   close();
   void router.push('/settings/subscription');

@@ -16,6 +16,7 @@ import { storeToRefs } from 'pinia';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import { useBodyScrollLock } from '@/composables/useBodyScrollLock';
 import { useUiStore } from '@/stores/ui';
+import { useBackDismiss } from '@/composables/useBackDismiss';
 
 const ui = useUiStore();
 const { searchOpen } = storeToRefs(ui);
@@ -89,6 +90,8 @@ function pickDiscover(label: string) {
 function close() {
   ui.closeSearch();
 }
+
+useBackDismiss(searchOpen, close);
 
 // Curated entry points. Each one becomes the submitted query, so the
 // labels are written as searches the user would actually type, not as

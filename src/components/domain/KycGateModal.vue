@@ -7,6 +7,7 @@ import IconX from '@/components/icons/IconX.vue';
 import { useAuthStore } from '@/stores/auth';
 import { tierLabel } from '@/services/api/kyc';
 import type { KycTier } from '@/types/domain';
+import { useBackDismiss } from '@/composables/useBackDismiss';
 
 interface Props {
   modelValue: boolean;
@@ -32,6 +33,9 @@ const currentTier = computed(() => auth.kyc?.tier ?? 0);
 function close() {
   emit('update:modelValue', false);
 }
+
+useBackDismiss(() => props.modelValue, close);
+
 function goVerify() {
   close();
   void router.push('/settings/verification');

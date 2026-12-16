@@ -6,6 +6,7 @@ import App from './App.vue';
 import router, { installAuthGuard } from './router';
 import { handleAuthExpiry } from '@/utils/user-error';
 import { StaleChunkRecovery } from '@/utils/stale-chunks';
+import { HardwareBack } from '@/services/hardware-back';
 
 import 'remixicon/fonts/remixicon.css';
 import './styles/index.css';
@@ -24,6 +25,7 @@ installAuthGuard(router);
 app.use(router);
 
 new StaleChunkRecovery(router).install();
+new HardwareBack(router).install();
 
 // Global error safety net, anything that escapes a component without
 // being handled (Vue render error, unawaited promise rejection, sync
