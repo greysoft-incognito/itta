@@ -5,6 +5,7 @@
 // browse the rest of the gallery, pinch-to-zoom (native), tap X or Esc to
 // close. Teleported to body so it sits above modals + bottom sheets.
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { useBackDismiss } from '@/composables/useBackDismiss';
 
 interface Props {
   modelValue: boolean;
@@ -21,6 +22,8 @@ const scroller = ref<HTMLElement | null>(null);
 function close() {
   emit('update:modelValue', false);
 }
+
+useBackDismiss(() => props.modelValue, close);
 
 function onScroll() {
   const el = scroller.value;

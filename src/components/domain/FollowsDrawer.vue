@@ -20,6 +20,7 @@ import { tailorsApi } from '@/services/api/tailors';
 import { clientsApi } from '@/services/api/clients';
 import { useBodyScrollLock } from '@/composables/useBodyScrollLock';
 import { useWishlistStore } from '@/stores/wishlist';
+import { useBackDismiss } from '@/composables/useBackDismiss';
 
 export type FollowsTab = 'following' | 'followers';
 
@@ -57,6 +58,8 @@ watch(
 function close() {
   emit('update:modelValue', false);
 }
+
+useBackDismiss(() => props.modelValue, close);
 
 // ── Following list (ids → hydrated rows) ────────────────────────────────
 const loading = ref(false);

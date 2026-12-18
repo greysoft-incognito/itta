@@ -13,6 +13,7 @@ import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
 import type { Notification } from '@/types/domain';
 import { defineComponent, h } from 'vue';
+import { useBackDismiss } from '@/composables/useBackDismiss';
 
 const router = useRouter();
 const ui = useUiStore();
@@ -239,6 +240,8 @@ watch(notificationsOpen, (next) => {
 function close() {
   ui.closeNotifications();
 }
+
+useBackDismiss(notificationsOpen, close);
 
 const NotifIcon = defineComponent({
   name: 'NotifIcon',

@@ -34,6 +34,7 @@ import { ZONES, ZONES_BY_GROUP, ZONE_BY_KEY, formatLength } from '@/data/measure
 import { validateValues } from '@/utils/measurement-validation';
 import type { MeasurementZone } from '@/types/domain';
 import { getProvider, type MeasurementEstimate, type EstimatorProgress } from '../provider';
+import { useBackDismiss } from '@/composables/useBackDismiss';
 
 const store = useMeasurementsStore();
 const ui = useUiStore();
@@ -89,6 +90,9 @@ function confirmLeave() {
   resetScanFlow();
   ui.closeScan();
 }
+
+useBackDismiss(scanOpen, close);
+useBackDismiss(showLeaveConfirm, () => (showLeaveConfirm.value = false));
 
 // ─── Step state ─────────────────────────────────────────────────────
 // Two visible steps: height, then scan + review on one surface. Step 2
