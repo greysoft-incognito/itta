@@ -17,7 +17,7 @@ import { useAuthStore } from '@/stores/auth';
 import { isDemoEmail, DEMO_TAILOR_ORDERS } from '@/utils/demo-account';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
-import { designImageFor } from '@/utils/images';
+import TailorJobThumb from '@/components/tailor/TailorJobThumb.vue';
 import type { MilestoneStage, Order } from '@/types/domain';
 
 type TabKey = 'active' | 'completed' | 'disputed';
@@ -259,14 +259,7 @@ usePageRefresh(() => reloadJobs());
       class="block px-5 py-4 border-b border-tui-line hover:bg-tui-panel transition-colors"
     >
       <div class="flex items-center gap-3">
-        <div class="w-14 h-14 rounded-xl bg-tui-panel overflow-hidden relative shrink-0">
-          <img
-            :src="designImageFor({ id: o.id })"
-            :alt="o.title"
-            loading="lazy"
-            class="absolute inset-0 w-full h-full object-cover"
-          />
-        </div>
+        <TailorJobThumb :order="o" class="w-14 h-14 rounded-xl" />
         <div class="flex-1 min-w-0">
           <div class="text-sm leading-5 font-semibold text-tui-ink truncate">{{ o.title }}</div>
           <div class="tui-cap tabular-nums mt-1">

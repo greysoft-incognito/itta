@@ -239,6 +239,12 @@ usePageRefresh(() => Promise.all([reloadRequest(), reloadCoverage()]));
     <!-- ═══ Brief ═══ -->
     <section class="px-5 mt-8">
       <h2 class="tui-h2">Brief</h2>
+      <img
+        v-if="item.design?.imageUrl"
+        :src="item.design.imageUrl"
+        :alt="item.designSummary"
+        class="mt-3 w-full max-h-80 rounded-2xl object-cover"
+      />
       <p class="tui-body-lg mt-3" style="color: var(--tui-ink)">{{ item.designSummary }}</p>
       <p v-if="item.notes" class="tui-body mt-3">{{ item.notes }}</p>
       <button

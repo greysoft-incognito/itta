@@ -17,7 +17,7 @@ import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
-import { designImageFor } from '@/utils/images';
+import TailorJobThumb from '@/components/tailor/TailorJobThumb.vue';
 import type { ExtensionRequest, MilestoneStage, Order, Shipment } from '@/types/domain';
 import { isServerGap, toastUserError } from '@/utils/user-error';
 import { shipmentsApi } from '@/services/api/shipments';
@@ -387,14 +387,7 @@ usePageRefresh(() =>
 
     <!-- ═══ Job identity ═══ -->
     <section class="px-5 pt-6 flex items-center gap-4">
-      <div class="w-16 h-16 rounded-2xl bg-tui-panel overflow-hidden relative shrink-0">
-        <img
-          :src="designImageFor({ id: order.id })"
-          :alt="order.title"
-          loading="lazy"
-          class="absolute inset-0 w-full h-full object-cover"
-        />
-      </div>
+      <TailorJobThumb :order="order" class="w-16 h-16 rounded-2xl" />
       <div class="min-w-0">
         <h1 class="tui-h1 truncate">{{ order.title }}</h1>
         <p class="tui-cap mt-1">Started {{ formatTimeAgo(order.startedAt) }}</p>

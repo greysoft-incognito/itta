@@ -11,6 +11,7 @@ import TailorPushedBack from '@/components/tailor/TailorPushedBack.vue';
 import TailorBidCard from '@/components/tailor/TailorBidCard.vue';
 import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
 import TailorMilestoneBar from '@/components/tailor/TailorMilestoneBar.vue';
+import TailorJobThumb from '@/components/tailor/TailorJobThumb.vue';
 import TIcon, { type TIconName } from '@/components/tailor/icons/TIcon.vue';
 import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
 import { ordersApi } from '@/services/api/orders';
@@ -21,7 +22,6 @@ import { catalogsApi } from '@/services/api/catalogs';
 import TailorSetupChecklist from '@/components/tailor/TailorSetupChecklist.vue';
 import { useAuthStore } from '@/stores/auth';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
-import { designImageFor } from '@/utils/images';
 import {
   isDemoEmail,
   DEMO_TAILOR_BALANCE_AVAILABLE,
@@ -165,10 +165,7 @@ usePageRefresh(() =>
       <h1 class="tui-display mt-6">{{ greeting }}, {{ firstName }}.</h1>
 
       <!-- Obsidian panel, THE money moment (one per screen, DS §3.2) -->
-      <RouterLink
-        to="/tailor/payouts"
-        class="tui-obsidian relative overflow-hidden block p-5 mt-6 hover:opacity-95 transition-opacity"
-      >
+      <div class="tui-obsidian relative overflow-hidden p-5 mt-6">
         <svg
           class="absolute top-3 inset-x-0 w-full h-1 text-white/10"
           aria-hidden="true"
@@ -176,28 +173,36 @@ usePageRefresh(() =>
         >
           <line x1="0" y1="2" x2="100%" y2="2" stroke="currentColor" stroke-dasharray="4 6" />
         </svg>
-        <div class="flex items-center justify-between">
-          <span class="tui-eyebrow">Available balance</span>
-          <span class="w-8 h-8 grid place-items-center rounded-full bg-white/10 text-white/80">
-            <TIcon name="chevron-right" :size="16" />
-          </span>
-        </div>
-        <div class="text-2xl leading-8 font-bold tabular-nums mt-2">
-          {{ formatNaira(earningsAvailable) }}
-        </div>
-        <div class="mt-4 pt-4 border-t border-white/10 flex items-center gap-6">
-          <div class="flex items-baseline gap-1.5">
+        <RouterLink to="/tailor/payouts" class="block hover:opacity-90 transition-opacity">
+          <div class="flex items-center justify-between">
+            <span class="tui-eyebrow">Available balance</span>
+            <span class="w-8 h-8 grid place-items-center rounded-full bg-white/10 text-white/80">
+              <TIcon name="chevron-right" :size="16" />
+            </span>
+          </div>
+          <div class="text-2xl leading-8 font-bold tabular-nums mt-2">
+            {{ formatNaira(earningsAvailable) }}
+          </div>
+        </RouterLink>
+        <div class="mt-4 border-t border-white/10 flex items-center gap-6 -mb-3">
+          <RouterLink
+            to="/tailor/jobs"
+            class="flex items-baseline gap-1.5 py-3 hover:opacity-90 transition-opacity"
+          >
             <span class="text-sm leading-5 font-semibold tabular-nums">{{ jobs.length }}</span>
             <span class="tui-cap">active jobs</span>
-          </div>
-          <div class="flex items-baseline gap-1.5">
+          </RouterLink>
+          <RouterLink
+            to="/tailor/requests"
+            class="flex items-baseline gap-1.5 py-3 hover:opacity-90 transition-opacity"
+          >
             <span class="text-sm leading-5 font-semibold tabular-nums">{{
               newRequests.length
             }}</span>
             <span class="tui-cap">new requests</span>
-          </div>
+          </RouterLink>
         </div>
-      </RouterLink>
+      </div>
     </div>
   </section>
 
@@ -323,14 +328,7 @@ usePageRefresh(() =>
         @click="router.push(`/tailor/jobs/${j.id}`)"
       >
         <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-xl bg-tui-panel overflow-hidden relative shrink-0">
-            <img
-              :src="designImageFor({ id: j.id })"
-              :alt="j.title"
-              loading="lazy"
-              class="absolute inset-0 w-full h-full object-cover"
-            />
-          </div>
+          <TailorJobThumb :order="j" class="w-12 h-12 rounded-xl" />
           <div class="min-w-0 flex-1">
             <div class="text-sm leading-5 font-semibold text-tui-ink truncate">{{ j.title }}</div>
             <div class="tui-cap tabular-nums">
