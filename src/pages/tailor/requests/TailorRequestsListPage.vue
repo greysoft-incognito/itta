@@ -8,6 +8,7 @@ import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
 import TailorPushedBack from '@/components/tailor/TailorPushedBack.vue';
 import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { useAuthStore } from '@/stores/auth';
 import { isDemoEmail, DEMO_TAILOR_INBOX } from '@/utils/demo-account';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
@@ -18,7 +19,11 @@ const router = useRouter();
 const tab = ref<TabKey>('all');
 const search = ref('');
 
-const { data: res, loading } = useRequest(() => tailorInboxApi.list({ perPage: 50 }), {
+const {
+  data: res,
+  loading,
+  send: reloadRequests,
+} = useRequest(() => tailorInboxApi.list({ perPage: 50 }), {
   immediate: true,
 });
 
@@ -84,6 +89,8 @@ const FABRIC_LABEL: Record<TailorInboxItem['fabricHandling'], string> = {
   'own-fabric': 'Client’s fabric',
   'tailor-sources': 'You source',
 };
+
+usePageRefresh(() => reloadRequests());
 </script>
 
 <template>

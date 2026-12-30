@@ -5,6 +5,7 @@ defineOptions({ name: 'SellerHomePage' });
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import IconBell from '@/components/icons/IconBell.vue';
@@ -27,7 +28,7 @@ const me = computed(() => auth.user as Seller | null);
 // Role-scoped unread: the server's /unread-count is per-USER (it would
 // count the client/tailor sides too, BACKEND_TODO §8.v). Derive from
 // the newest page of the list filtered to seller-role rows.
-const { data: latestNotifs } = useRequest(
+const { data: latestNotifs, send: reloadNotifs } = useRequest(
   () => notificationsApi.list(undefined, { page: 1, perPage: 50 }),
   { immediate: true, initialData: { data: [], meta: { total: 0 } } },
 );
@@ -36,24 +37,28 @@ const unread = computed(
     (latestNotifs.value?.data ?? []).filter((n) => !n.read && n.recipientRole === 'seller').length,
 );
 
-const { data: productsRes, loading: loadingProducts } = useRequest(
-  () => sellerProductsApi.list({ perPage: 6 }),
-  { immediate: true },
-);
+const {
+  data: productsRes,
+  loading: loadingProducts,
+  send: reloadProducts,
+} = useRequest(() => sellerProductsApi.list({ perPage: 6 }), { immediate: true });
 const products = computed(() => productsRes.value?.data ?? []);
 const liveCount = computed(() => productsRes.value?.meta?.total ?? products.value.length);
 
-const { data: ordersRes, loading: loadingOrders } = useRequest(
-  () => sellerOrdersApi.list({ perPage: 5 }),
-  { immediate: true },
-);
+const {
+  data: ordersRes,
+  loading: loadingOrders,
+  send: reloadOrders,
+} = useRequest(() => sellerOrdersApi.list({ perPage: 5 }), { immediate: true });
 const orders = computed(() => ordersRes.value?.data ?? []);
 const newOrders = computed(() => orders.value.filter((o) => o.status === 'paid').length);
 const inProgress = computed(
   () => orders.value.filter((o) => o.status === 'fulfilling' || o.status === 'shipped').length,
 );
 
-const { data: balance } = useRequest(() => sellerPayoutsApi.balance(), { immediate: true });
+const { data: balance, send: reloadBalance } = useRequest(() => sellerPayoutsApi.balance(), {
+  immediate: true,
+});
 const payable = computed(() => balance.value?.available ?? 0);
 
 const initials = computed(() =>
@@ -63,6 +68,10 @@ const initials = computed(() =>
     .slice(0, 2)
     .join('')
     .toUpperCase(),
+);
+
+usePageRefresh(() =>
+  Promise.all([reloadNotifs(), reloadProducts(), reloadOrders(), reloadBalance()]),
 );
 </script>
 

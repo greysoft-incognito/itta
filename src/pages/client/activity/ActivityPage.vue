@@ -5,6 +5,7 @@ import ActivityRow from '@/components/domain/ActivityRow.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import { usePagination } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import { activityApi } from '@/services/api/activity';
 
@@ -15,6 +16,7 @@ const {
   page,
   isLastPage,
   fetching,
+  reload,
 } = usePagination((page, pageSize) => activityApi.list({ page, perPage: pageSize }), {
   data: (r) => r.data,
   total: (r) => r.meta.total,
@@ -26,6 +28,8 @@ const canLoadMore = computed(() => !isLastPage.value && !fetching.value);
 const { sentinel } = useInfiniteScroll(() => {
   page.value += 1;
 }, canLoadMore);
+
+usePageRefresh(() => reload());
 </script>
 
 <template>
@@ -38,7 +42,7 @@ const { sentinel } = useInfiniteScroll(() => {
   </section>
 
   <section class="px-5 py-4 grid gap-2.5 bg-white">
-    <template v-if="loading">
+    <template v-if="loading && !events.length">
       <div
         v-for="i in 5"
         :key="i"

@@ -7,6 +7,7 @@ defineOptions({ name: 'TailorJobsListPage' });
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
 import TailorPushedBack from '@/components/tailor/TailorPushedBack.vue';
@@ -24,7 +25,11 @@ type TabKey = 'active' | 'completed' | 'disputed';
 const tab = ref<TabKey>('active');
 const search = ref('');
 
-const { data: res, loading } = useRequest(() => ordersApi.list({ perPage: 50 }), {
+const {
+  data: res,
+  loading,
+  send: reloadJobs,
+} = useRequest(() => ordersApi.list({ perPage: 50 }), {
   immediate: true,
 });
 
@@ -138,6 +143,8 @@ const EMPTY: Record<
     body: 'Jobs under dispute would show here, an empty list is a good list.',
   },
 };
+
+usePageRefresh(() => reloadJobs());
 </script>
 
 <template>

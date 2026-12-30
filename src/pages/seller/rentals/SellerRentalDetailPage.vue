@@ -8,6 +8,7 @@ defineOptions({ name: 'SellerRentalDetailPage' });
 import { computed, ref } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
@@ -23,7 +24,11 @@ const router = useRouter();
 const ui = useUiStore();
 
 const itemId = computed(() => route.params.id as string);
-const { data: item, loading } = useRequest(() => rentalsApi.sellerItem(itemId.value), {
+const {
+  data: item,
+  loading,
+  send: reloadItem,
+} = useRequest(() => rentalsApi.sellerItem(itemId.value), {
   immediate: true,
 });
 const { data: bookings, send: reloadBookings } = useRequest(
@@ -164,12 +169,14 @@ async function deleteItem() {
     deleting.value = false;
   }
 }
+
+usePageRefresh(() => Promise.all([reloadItem(), reloadBookings()]));
 </script>
 
 <template>
   <TopBar title="Rental item" back-fallback="/seller/rentals" />
 
-  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-ink-3">
+  <main v-if="loading && !item" class="min-h-[60vh] grid place-items-center text-ink-3">
     <div class="w-7 h-7 rounded-full border-2 border-line border-t-navy-1 animate-spin" />
   </main>
 

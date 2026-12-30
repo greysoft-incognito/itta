@@ -3,6 +3,7 @@ defineOptions({ name: 'TailorListingsPage' });
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
 import TailorPushedBack from '@/components/tailor/TailorPushedBack.vue';
@@ -28,14 +29,20 @@ const showCreate = ref(false);
 // filter by the auth user's id (NOT the profile id from `auth.user`).
 const providerId = computed(() => auth.authUser?.id ?? '');
 
-const { data: designsRes, loading: loadingDesigns } = useRequest(
-  () => designsApi.list({ providerId: providerId.value, perPage: 50 }),
-  { immediate: !!auth.authUser },
-);
-const { data: catalogsRes, loading: loadingCatalogs } = useRequest(
-  () => catalogsApi.list({ providerId: providerId.value, perPage: 50 }),
-  { immediate: !!auth.authUser },
-);
+const {
+  data: designsRes,
+  loading: loadingDesigns,
+  send: reloadDesigns,
+} = useRequest(() => designsApi.list({ providerId: providerId.value, perPage: 50 }), {
+  immediate: !!auth.authUser,
+});
+const {
+  data: catalogsRes,
+  loading: loadingCatalogs,
+  send: reloadCatalogs,
+} = useRequest(() => catalogsApi.list({ providerId: providerId.value, perPage: 50 }), {
+  immediate: !!auth.authUser,
+});
 
 // DEMO-ONLY: seed the shop window for the screenshot account (see
 // utils/demo-account). Loading is forced false so skeletons never cover
@@ -48,7 +55,11 @@ const allDesigns = computed(() =>
 const allCatalogs = computed(() =>
   isDemo.value ? DEMO_TAILOR_CATALOGS : (catalogsRes.value?.data ?? []),
 );
-const loading = computed(() => !isDemo.value && (loadingDesigns.value || loadingCatalogs.value));
+const loading = computed(
+  () =>
+    !isDemo.value &&
+    ((loadingDesigns.value && !designsRes.value) || (loadingCatalogs.value && !catalogsRes.value)),
+);
 
 // Archive/delete are frontend-local (no backend endpoints yet, see
 // stores/tailor-listings-local). Live lists drive every count; archived
@@ -122,6 +133,8 @@ const TABS = [
   { key: 'catalogs' as const, label: 'Catalogs' },
   { key: 'designs' as const, label: 'Designs' },
 ];
+
+usePageRefresh(() => Promise.all([reloadDesigns(), reloadCatalogs()]));
 </script>
 
 <template>

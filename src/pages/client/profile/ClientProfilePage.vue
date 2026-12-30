@@ -21,6 +21,7 @@ import { activityApi } from '@/services/api/activity';
 import { bidsApi } from '@/services/api/bids';
 import { designsApi } from '@/services/api/designs';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { useAuthStore } from '@/stores/auth';
 import { useWishlistStore } from '@/stores/wishlist';
 import { rentalsApi } from '@/services/api/rentals';
@@ -57,7 +58,7 @@ const measurements = useMeasurementsStore();
 const game = useGamificationStore();
 
 // Active-rentals count for the profile tile (bookings still in flight).
-const { data: myRentals } = useRequest(() => rentalsApi.mine(), {
+const { data: myRentals, send: reloadRentals } = useRequest(() => rentalsApi.mine(), {
   immediate: true,
   initialData: [],
 });
@@ -72,16 +73,19 @@ const activeRentalsCount = computed(() =>
 // Marketplace purchases, feeds the "My orders" strip counts so the
 // badges cover the same three kinds the /client/orders?status= filter
 // spans (tailoring + shop + rental).
-const { data: myPurchasesRes } = useRequest(() => marketplaceOrdersApi.mine({ perPage: 50 }), {
-  immediate: true,
-});
+const { data: myPurchasesRes, send: reloadPurchases } = useRequest(
+  () => marketplaceOrdersApi.mine({ perPage: 50 }),
+  {
+    immediate: true,
+  },
+);
 
 const myOrders = ref<Order[]>([]);
 const myPosts = ref<SewPost[]>([]);
 const recentActivity = ref<ActivityEvent[]>([]);
 
-onMounted(async () => {
-  await measurements.load();
+async function loadDashboard(force = false): Promise<void> {
+  await measurements.load(force);
   // DEMO-ONLY: seed orders + posts (counts only) and skip the live fetch.
   if (isDemo.value) {
     myOrders.value = DEMO_CLIENT_ORDERS;
@@ -98,12 +102,16 @@ onMounted(async () => {
   myOrders.value = allOrders.data;
   myPosts.value = posts.data;
   recentActivity.value = activity.data;
-});
+}
+onMounted(() => loadDashboard());
 
-const { data: shortlistedBids } = useRequest(() => bidsApi.shortlistedForClient(), {
-  immediate: true,
-  initialData: [],
-});
+const { data: shortlistedBids, send: reloadShortlist } = useRequest(
+  () => bidsApi.shortlistedForClient(),
+  {
+    immediate: true,
+    initialData: [],
+  },
+);
 
 // Trending designs feed the "Recommended for you" grid at the bottom of the
 // dashboard, mirrors AliExpress's "More to love" tail. Fall back to a
@@ -191,6 +199,10 @@ const streakDisplay = useCountUp(
 const claimableDisplay = useCountUp(
   () => (isDemo.value ? DEMO_CLIENT.claimable : (game.claimableCount ?? 0)),
   400,
+);
+
+usePageRefresh(() =>
+  Promise.all([loadDashboard(true), reloadRentals(), reloadPurchases(), reloadShortlist()]),
 );
 </script>
 

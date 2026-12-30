@@ -7,6 +7,7 @@ defineOptions({ name: 'MyRentalsPage' });
 import { computed, ref } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import BackButton from '@/components/layout/BackButton.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { rentalsApi } from '@/services/api/rentals';
@@ -48,6 +49,8 @@ const statusMeta: Record<RentalStatus, { label: string; tone: string }> = {
   overdue: { label: 'Overdue', tone: 'bg-cui-err text-white' },
   cancelled: { label: 'Cancelled', tone: 'bg-cui-panel text-cui-mute' },
 };
+
+usePageRefresh(() => reloadRentals());
 </script>
 
 <template>

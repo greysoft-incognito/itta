@@ -5,6 +5,7 @@
 defineOptions({ name: 'RiderEarningsPage' });
 import { onActivated, ref } from 'vue';
 import TopBar from '@/components/layout/TopBar.vue';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import { ridersApi, type RiderEarnings } from '@/services/api/riders';
@@ -51,6 +52,8 @@ function shortDate(iso?: string | null): string {
   if (!iso) return '';
   return new Date(iso).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' });
 }
+
+usePageRefresh(load);
 </script>
 
 <template>

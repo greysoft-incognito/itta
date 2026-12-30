@@ -11,6 +11,7 @@
 defineOptions({ name: 'RiderRunPage' });
 import { computed, onActivated, ref } from 'vue';
 import TopBar from '@/components/layout/TopBar.vue';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
 import AppButton from '@/components/ui/AppButton.vue';
@@ -127,6 +128,8 @@ async function submitProof(): Promise<void> {
 }
 
 const legLabel = computed(() => (run.value ? LEG_COPY[run.value.leg].label : 'Run'));
+
+usePageRefresh(load);
 </script>
 
 <template>

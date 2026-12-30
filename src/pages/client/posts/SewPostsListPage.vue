@@ -9,6 +9,7 @@ defineOptions({ name: 'SewPostsListPage' });
 import { computed, onActivated, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useRequest, usePagination } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { designsApi } from '@/services/api/designs';
@@ -51,7 +52,11 @@ onBeforeUnmount(() => {
 
 // Top picks, trending designs from the API. Image-led horizontal cards;
 // tap → design detail.
-const { data: trendingRes, loading: loadingTrending } = useRequest(() => designsApi.trending(), {
+const {
+  data: trendingRes,
+  loading: loadingTrending,
+  send: reloadTrending,
+} = useRequest(() => designsApi.trending(), {
   immediate: true,
 });
 
@@ -103,6 +108,8 @@ function createNew() {
 function goToSearch() {
   ui.openSearch();
 }
+
+usePageRefresh(() => Promise.all([reload(), reloadTrending()]));
 </script>
 
 <template>
@@ -203,7 +210,7 @@ function goToSearch() {
   <!-- Sew-post feed. Twitter-style: full-bleed cards, hairline
        separators, infinite scroll. -->
   <section class="bg-white pb-8">
-    <template v-if="loading">
+    <template v-if="loading && !posts.length">
       <SewPostCardSkeleton v-for="i in 3" :key="`p-sk-${i}`" variant="flat" />
     </template>
     <AppEmptyState

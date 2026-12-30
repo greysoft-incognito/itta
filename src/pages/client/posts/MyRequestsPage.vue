@@ -16,6 +16,7 @@ import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import SewPostCard from '@/components/domain/SewPostCard.vue';
 import SewPostCardSkeleton from '@/components/skeletons/SewPostCardSkeleton.vue';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { directSewRequestsApi } from '@/services/api/direct-sew-requests';
 import { useUiStore } from '@/stores/ui';
@@ -105,6 +106,8 @@ async function cancelDirect(r: SewRequest): Promise<void> {
     cancelling.value = null;
   }
 }
+
+usePageRefresh(() => Promise.all([reloadMine(), reloadDirect()]));
 </script>
 
 <template>

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
 import TailorSheet from '@/components/tailor/TailorSheet.vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
@@ -41,6 +42,7 @@ const {
   data: post,
   loading,
   error,
+  send: reloadPost,
 } = useRequest(() => sewPostsApi.detail(postId), {
   immediate: true,
 });
@@ -219,11 +221,13 @@ async function placeBid() {
 }
 
 void auth; // intentional, keeps store loaded for future user-context use
+
+usePageRefresh(() => Promise.all([reloadPost(), reloadBids()]));
 </script>
 
 <template>
   <!-- ═══ Loading, geometry-matched skeleton ═══ -->
-  <template v-if="loading">
+  <template v-if="loading && !post">
     <TailorTopBar title="" to="/tailor/sew-posts" />
     <div class="tui-skeleton aspect-[4/5] w-full !rounded-none" />
     <div class="px-5 py-5">

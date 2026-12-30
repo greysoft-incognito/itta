@@ -129,7 +129,7 @@ async function refreshAll(): Promise<void> {
     refreshFabrics(),
     refreshSewPosts(),
     refreshShortlist(),
-    measurements.load(),
+    measurements.load(true),
   ]);
 }
 const measurementsMissing = computed(() => {

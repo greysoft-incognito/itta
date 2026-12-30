@@ -4,6 +4,7 @@ defineOptions({ name: 'SellerOrdersListPage' });
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
@@ -13,7 +14,11 @@ import type { MarketplaceOrder, MarketplaceOrderStatus } from '@/types/domain';
 
 const tab = ref<'open' | 'shipped' | 'delivered'>('open');
 
-const { data: ordersRes, loading } = useRequest(() => sellerOrdersApi.list({ perPage: 50 }), {
+const {
+  data: ordersRes,
+  loading,
+  send: reloadOrders,
+} = useRequest(() => sellerOrdersApi.list({ perPage: 50 }), {
   immediate: true,
 });
 const orders = computed<MarketplaceOrder[]>(() => ordersRes.value?.data ?? []);
@@ -43,6 +48,8 @@ function buyerInitials(_o: MarketplaceOrder): string {
   // exposed, fall back to the order id tail.
   return 'B';
 }
+
+usePageRefresh(() => reloadOrders());
 </script>
 
 <template>

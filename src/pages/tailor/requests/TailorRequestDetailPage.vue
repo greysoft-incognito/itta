@@ -7,6 +7,7 @@ import TailorSheet from '@/components/tailor/TailorSheet.vue';
 import TIcon from '@/components/tailor/icons/TIcon.vue';
 import { tailorInboxApi, type TailorInboxItem } from '@/services/api/tailor-inbox';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { measurementsApi } from '@/services/api/measurements';
 import { ZONE_GROUP_LABELS } from '@/data/measurement-zones';
 import { useUiStore } from '@/stores/ui';
@@ -26,9 +27,12 @@ const id = route.params.id as string;
 // recorded, per region — but not the values. That is the deliberate line: it is
 // enough to judge whether the commission is workable, without handing the
 // client's profile to a tailor who may decline. Values arrive on accept.
-const { data: coverage } = useRequest(() => measurementsApi.coverageForRequest(id), {
-  immediate: true,
-});
+const { data: coverage, send: reloadCoverage } = useRequest(
+  () => measurementsApi.coverageForRequest(id),
+  {
+    immediate: true,
+  },
+);
 
 const coverageRows = computed(() =>
   (coverage.value?.coverage ?? []).map((row) => ({
@@ -37,7 +41,11 @@ const coverageRows = computed(() =>
   })),
 );
 
-const { data: item, loading } = useRequest(() => tailorInboxApi.detail(id), {
+const {
+  data: item,
+  loading,
+  send: reloadRequest,
+} = useRequest(() => tailorInboxApi.detail(id), {
   immediate: true,
 });
 
@@ -169,11 +177,13 @@ const FABRIC_DETAIL: Record<TailorInboxItem['fabricHandling'], string> = {
   'own-fabric': 'Client provides their own fabric',
   'tailor-sources': 'You source the fabric',
 };
+
+usePageRefresh(() => Promise.all([reloadRequest(), reloadCoverage()]));
 </script>
 
 <template>
   <!-- ═══ Loading, geometry-matched skeleton ═══ -->
-  <template v-if="loading">
+  <template v-if="loading && !item">
     <TailorTopBar title="" to="/tailor/requests" />
     <div class="px-5 py-6">
       <div class="flex items-center gap-4">

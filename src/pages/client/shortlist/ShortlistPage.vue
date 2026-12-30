@@ -9,6 +9,7 @@ import { useRouter } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { bidsApi } from '@/services/api/bids';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
@@ -22,14 +23,14 @@ interface Row {
 }
 
 // Shortlisted bids across all the client's own posts (bare Bid[]).
-const { data: bids } = useRequest(() => bidsApi.shortlistedForClient(), {
+const { data: bids, send: reloadBids } = useRequest(() => bidsApi.shortlistedForClient(), {
   immediate: true,
   initialData: [],
 });
 
 // Fetch the client's posts once so each bid's post can be resolved from a map
 // instead of issuing one detail request per bid (avoids N+1).
-const { data: posts } = useRequest(() => sewPostsApi.mine(), {
+const { data: posts, send: reloadPosts } = useRequest(() => sewPostsApi.mine(), {
   immediate: true,
   initialData: [],
 });
@@ -61,6 +62,8 @@ function openPost(postId: string) {
 function openRow(r: Row) {
   if (r.post) openPost(r.post.id);
 }
+
+usePageRefresh(() => Promise.all([reloadBids(), reloadPosts()]));
 </script>
 
 <template>

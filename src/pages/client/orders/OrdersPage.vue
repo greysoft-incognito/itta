@@ -21,6 +21,7 @@ import MilestoneTracker from '@/components/domain/MilestoneTracker.vue';
 import IconSearch from '@/components/icons/IconSearch.vue';
 import IconX from '@/components/icons/IconX.vue';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { useLiveRefresh } from '@/composables/useLiveRefresh';
 import { useAuthStore } from '@/stores/auth';
 import {
@@ -113,7 +114,9 @@ const {
 // re-entry and tab focus (no poll; the detail pages poll themselves).
 useLiveRefresh(() => Promise.all([reloadRentals(), reloadTailoring(), reloadShop()]));
 
-const loading = computed(() => loadingTailoring.value || loadingShop.value);
+const loading = computed(
+  () => (loadingTailoring.value && !tailoringRes.value) || (loadingShop.value && !shopRes.value),
+);
 
 // ─── Normalisation ─────────────────────────────────────────────────────
 // Each source maps to the same OrderRow shape so the list rendering is
@@ -392,6 +395,8 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'shop', label: 'Shop' },
   { key: 'rental', label: 'Rentals' },
 ];
+
+usePageRefresh(() => Promise.all([reloadRentals(), reloadTailoring(), reloadShop()]));
 </script>
 
 <template>

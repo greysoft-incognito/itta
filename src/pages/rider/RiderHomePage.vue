@@ -13,6 +13,7 @@ defineOptions({ name: 'RiderHomePage' });
 import { computed, onActivated, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import AppToggle from '@/components/ui/AppToggle.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
 import RiderRunCard from '@/components/rider/RiderRunCard.vue';
@@ -107,6 +108,8 @@ async function accept(run: Shipment): Promise<void> {
 }
 
 const firstName = computed(() => (auth.user?.name ?? 'there').split(' ')[0]);
+
+usePageRefresh(load);
 </script>
 
 <template>

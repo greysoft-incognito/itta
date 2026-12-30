@@ -14,6 +14,7 @@ import SewPostActionsSheet, {
 } from '@/components/domain/SewPostActionsSheet.vue';
 import { useSewOrderPayment } from '@/composables/useSewOrderPayment';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { sewPostsApi } from '@/services/api/sew-posts';
 import { designsApi } from '@/services/api/designs';
 import { bidsApi } from '@/services/api/bids';
@@ -342,10 +343,12 @@ function onActionTriggered(action: SewPostAction) {
       break;
   }
 }
+
+usePageRefresh(() => Promise.all([reloadPost(), reloadBids()]));
 </script>
 
 <template>
-  <SewPostDetailSkeleton v-if="loading" />
+  <SewPostDetailSkeleton v-if="loading && !post" />
 
   <template v-else-if="post">
     <!-- Header. Naked back arrow on the left, universal "Sew request"
