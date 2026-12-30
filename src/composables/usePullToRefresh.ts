@@ -5,6 +5,7 @@
 // releases past the threshold, holds the loader visible while the refresh
 // callback runs, then snaps back.
 
+import { invalidateCache } from 'alova';
 import { onBeforeUnmount, ref, type Ref } from 'vue';
 
 export interface UsePullToRefreshOptions {
@@ -25,7 +26,12 @@ export interface UsePullToRefreshOptions {
    * arms when the user has actually scrolled the inner region to 0.
    */
   getScrollTop?: () => number;
+  /** Extra gate checked when a touch starts. */
+  canPull?: () => boolean;
 }
+
+/** Finger travel, in px, that settles whether a touch is a pull or a sideways swipe. */
+const AXIS_SLOP = 2;
 
 export interface UsePullToRefreshHandle {
   pullDistance: Ref<number>;
@@ -44,7 +50,9 @@ export function usePullToRefresh(opts: UsePullToRefreshOptions): UsePullToRefres
   const maxPull = opts.maxPull ?? 120;
   const resistance = opts.resistance ?? 0.5;
 
+  let startX = 0;
   let startY = 0;
+  let isVertical = false;
   let isPulling = false;
   let attachedEl: HTMLElement | null = null;
 
@@ -53,11 +61,28 @@ export function usePullToRefresh(opts: UsePullToRefreshOptions): UsePullToRefres
     return (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
   }
 
+  /** True when the touch began in a nested region that still has room to scroll up. */
+  function startsInScrolledRegion(e: TouchEvent): boolean {
+    let node = e.target instanceof Element ? e.target : null;
+
+    while (node && node !== attachedEl) {
+      if (node.scrollTop > 0) return true;
+      node = node.parentElement;
+    }
+
+    return false;
+  }
+
   function onTouchStart(e: TouchEvent) {
-    if (isRefreshing.value || !atTop()) return;
+    if (isRefreshing.value || !atTop() || startsInScrolledRegion(e)) return;
+    if (opts.canPull && !opts.canPull()) return;
+
     const t = e.touches[0];
     if (!t) return;
+
+    startX = t.clientX;
     startY = t.clientY;
+    isVertical = false;
     isPulling = true;
   }
 
@@ -65,7 +90,18 @@ export function usePullToRefresh(opts: UsePullToRefreshOptions): UsePullToRefres
     if (!isPulling || isRefreshing.value) return;
     const t = e.touches[0];
     if (!t) return;
+    const dx = Math.abs(t.clientX - startX);
     const dy = t.clientY - startY;
+
+    if (!isVertical) {
+      if (Math.max(dx, Math.abs(dy)) <= AXIS_SLOP) return;
+      if (dx > Math.abs(dy)) {
+        isPulling = false;
+        return;
+      }
+      isVertical = true;
+    }
+
     if (dy <= 0) {
       // Finger moved up, abort pull, let the page scroll.
       pullDistance.value = 0;
@@ -73,9 +109,8 @@ export function usePullToRefresh(opts: UsePullToRefreshOptions): UsePullToRefres
       return;
     }
     pullDistance.value = Math.min(maxPull, dy * resistance);
-    // Prevent the native scroll bounce while pulling, but only after we've
-    // committed to the pull (some px of vertical movement past the start).
-    if (dy > 2 && e.cancelable) e.preventDefault();
+    // Prevent the native scroll bounce while pulling.
+    if (e.cancelable) e.preventDefault();
   }
 
   async function onTouchEnd() {
@@ -85,6 +120,8 @@ export function usePullToRefresh(opts: UsePullToRefreshOptions): UsePullToRefres
       isRefreshing.value = true;
       pullDistance.value = threshold;
       try {
+        // GET responses are cached for minutes, so clear them to reach the server.
+        await invalidateCache();
         await opts.onRefresh();
       } catch {
         // Swallow, caller's onRefresh is responsible for its own error UI.
