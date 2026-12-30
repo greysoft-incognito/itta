@@ -680,6 +680,25 @@ export interface DesignReference {
 
 export type FabricHandling = 'market-purchase' | 'own-fabric' | 'tailor-sources';
 
+/** The marketplace fabric picked for a sew request, as it was listed when picked. */
+export interface RequestFabric {
+  listingId: string;
+  name: string;
+  imageUrl: string | null;
+  unitPrice: number;
+  unit: string | null;
+  quantity: number;
+  variant: { id: string; label: string } | null;
+}
+
+/** The direct request an order came from, with the client's fabric purchase. */
+export interface OrderDirectRequest {
+  id: string;
+  fabricHandling: FabricHandling;
+  fabric: RequestFabric | null;
+  fabricOrder: { id: string; status: MarketplaceOrderStatus } | null;
+}
+
 export interface BudgetSpec {
   kind: 'fixed' | 'open';
   amount?: number;
@@ -693,6 +712,7 @@ export interface SewRequest {
   designReference: DesignReference;
   measurementProfileId: string;
   fabricHandling: FabricHandling;
+  fabric?: RequestFabric | null;
   budget: BudgetSpec;
   desiredDeliveryDate?: string; // ISO date
   notes?: string;
@@ -974,6 +994,8 @@ export interface Order {
   id: string;
   fashionId: FashionId;
   sewRequestId: string;
+  /** Set on the order detail when it came from a direct request. */
+  directRequest?: OrderDirectRequest | null;
   clientId: string;
   providerId: string;
   providerName: string;

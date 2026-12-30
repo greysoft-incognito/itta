@@ -18,6 +18,8 @@ export interface CreateDirectSewRequestInput {
   designReference: DesignReference;
   measurementProfileId?: string | null;
   fabricHandling: FabricHandling;
+  /** The marketplace fabric to buy, for `market-purchase`. */
+  fabric?: { listingId: string; quantity: number; variantId?: string };
   budget: BudgetSpec;
   desiredDeliveryDate?: string;
   /** One of the client's saved addresses; the tailor's order quotes delivery to it. */

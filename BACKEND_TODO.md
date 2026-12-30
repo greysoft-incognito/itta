@@ -536,11 +536,11 @@ only emits the coarse `fabric-received` and `delivered` milestones, so
 the intermediate steps are derived (they flip together when the next
 milestone lands). To make them real:
 
-1. **Denormalise `fabricHandling` onto `Order`** (from the SewRequest /
-   sew post at acceptance). Post-born orders have NO way to know the
-   fabric choice today — the frontend falls back to a generic "Fabric
-   being arranged" label. Field: `fabricHandling: 'market-purchase' |
-'own-fabric' | 'tailor-sources'`.
+1. **Fabric choice on post-born orders.** `GET /orders/:id` carries
+   `directRequest` (`fabricHandling`, the picked `fabric` and its
+   `fabricOrder`) for orders from a direct request. Orders born from a sew
+   post have no fabric choice, so the timeline shows a generic "Fabric being
+   arranged" label.
 2. **Material events** (extend `Order.milestones` or a parallel
    `materialEvents[]`, each `{ stage, at, note?, photos? }`):
    `fabric-ordered` (market purchase placed) · `fabric-shipped` (client

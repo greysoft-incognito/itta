@@ -19,6 +19,7 @@
 import type {
   DeliveryLeg,
   FabricHandling,
+  MarketplaceOrderStatus,
   MarketplaceOrder,
   Milestone,
   MilestoneStage,
@@ -174,9 +175,19 @@ const INSTANT_STAGES = new Set<MilestoneStage>([
   'delivered',
 ]);
 
+/** States of the "ordered" and "on its way" steps once the fabric is paid for. */
+const BOUGHT_FABRIC = new Map<MarketplaceOrderStatus | undefined, [PhaseState, PhaseState]>([
+  ['paid', ['done', 'upcoming']],
+  ['fulfilling', ['done', 'upcoming']],
+  ['shipped', ['done', 'current']],
+  ['delivered', ['done', 'done']],
+]);
+
 export interface SewPhaseOptions {
   /** The client's fabric choice (from the SewRequest). Unknown = generic labels. */
   fabricHandling?: FabricHandling;
+  /** Status of the client's marketplace order for the fabric, once placed. */
+  fabricOrderStatus?: MarketplaceOrderStatus;
   /** Where materials sit when the backend has no event yet:
    *  'preparing' (default) or 'in-transit' (fabric on its way to the tailor).
    *  Ignored once a real `fabric-to-tailor` shipment exists. */
@@ -257,17 +268,21 @@ export function sewJobPhases(order: Order, opts: SewPhaseOptions = {}): OrderPha
   // Which pre-step is live: without real events, the hint decides, the
   // last pre-step ('in-transit') or the first ('preparing').
   const liveIdx = opts.materialsHint === 'in-transit' ? preDefs.length - 1 : 0;
+  // A paid marketplace order is ordered; it is on its way once the seller ships.
+  const bought = BOUGHT_FABRIC.get(opts.fabricOrderStatus);
   const preSteps: PhaseStep[] = preDefs.map((d, i) => ({
     key: d.key,
     label: d.label,
     state: fabricDone
       ? 'done'
       : requestDone && active
-        ? i < liveIdx
-          ? 'done'
-          : i === liveIdx
-            ? 'current'
-            : 'upcoming'
+        ? bought
+          ? bought[i]
+          : i < liveIdx
+            ? 'done'
+            : i === liveIdx
+              ? 'current'
+              : 'upcoming'
         : 'upcoming',
   }));
   // With a real fabric run, drop the hint-driven 'fabric-transit' guess and
