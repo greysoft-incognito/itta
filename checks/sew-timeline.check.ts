@@ -176,4 +176,26 @@ console.log(`    unpaid: ${unpaid.state}, paid: ${paid.state} at ${paid.at}`);
 check(unpaid.state === 'current', 'an unpaid order must show payment as the current step');
 check(paid.state === 'done' && paid.at === '2026-08-02T10:00:00Z', 'payment stamps from paidAt');
 
+// 6. The fabric is ordered only once its marketplace purchase is paid.
+const fabricSteps = (fabricOrderStatus?: 'pending_payment' | 'paid' | 'shipped' | 'delivered') =>
+  sewJobPhases(
+    { ...baseOrder('request-accepted', ['request-accepted']), paidAt: '2026-08-02T10:00:00Z' },
+    { fabricHandling: 'market-purchase', fabricOrderStatus },
+  )
+    .find((p) => p.key === 'materials')!
+    .steps.slice(0, 2)
+    .map((st) => st.state)
+    .join(',');
+console.log('\n6. Marketplace fabric');
+for (const [status, expected] of [
+  [undefined, 'current,upcoming'],
+  ['pending_payment', 'current,upcoming'],
+  ['paid', 'done,upcoming'],
+  ['shipped', 'done,current'],
+  ['delivered', 'done,done'],
+] as const) {
+  console.log(`    ${status ?? 'not ordered'}: ${fabricSteps(status)}`);
+  check(fabricSteps(status) === expected, `${status} must read ${expected}`);
+}
+
 console.log(ok ? '\nCHECK: PASS' : '\nCHECK: FAIL');

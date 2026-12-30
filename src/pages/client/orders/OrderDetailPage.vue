@@ -7,13 +7,13 @@ import HeroShell from '@/components/layout/HeroShell.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import FashionIdChip from '@/components/ui/FashionIdChip.vue';
+import OrderFabricCard from '@/components/commerce/OrderFabricCard.vue';
 import OrderPhaseTimeline from '@/components/domain/OrderPhaseTimeline.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
 import IconStar from '@/components/icons/IconStar.vue';
 import { ordersApi } from '@/services/api/orders';
 import { extensionsApi } from '@/services/api/extensions';
-import { directSewRequestsApi } from '@/services/api/direct-sew-requests';
 import { useLiveRefresh } from '@/composables/useLiveRefresh';
 import { useSewOrderPayment } from '@/composables/useSewOrderPayment';
 import { sewJobPhases } from '@/utils/order-phases';
@@ -28,7 +28,7 @@ import {
 import { useUiStore } from '@/stores/ui';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
 import { orderDeadline, deadlineStateLabel } from '@/utils/deadline';
-import type { FabricHandling, Shipment } from '@/types/domain';
+import type { Shipment } from '@/types/domain';
 import { toastUserError } from '@/utils/user-error';
 
 const route = useRoute();
@@ -70,24 +70,6 @@ useLiveRefresh(() => (isDemoStub.value ? undefined : reloadOrder().catch(() => {
   pollWhen: () => !isDemoStub.value && order.value?.status === 'active',
 });
 
-// The client's fabric-handling choice shapes the Materials phase. It lives
-// on the SewRequest (direct commissions), best-effort fetch; post-born
-// orders 404 here and fall back to generic material labels. BACKEND_TODO
-// §8.r asks for fabricHandling denormalised onto Order.
-const fabricHandling = ref<FabricHandling | undefined>(undefined);
-watch(
-  () => order.value?.sewRequestId,
-  async (id) => {
-    if (!id || isDemoStub.value) return;
-    try {
-      fabricHandling.value = (await directSewRequestsApi.detail(id)).fabricHandling;
-    } catch {
-      fabricHandling.value = undefined;
-    }
-  },
-  { immediate: true },
-);
-
 // Phase → step projection of the order (same milestones data the old flat
 // tracker rendered, notes and photos ride along on their steps). The demo
 // stub carries its own fabric choice + materials position.
@@ -119,7 +101,11 @@ const phases = computed(() => {
     order.value,
     isDemoStub.value
       ? { fabricHandling: DEMO_ACTIVE_SEW_FABRIC, materialsHint: DEMO_ACTIVE_SEW_MATERIALS_HINT }
-      : { fabricHandling: fabricHandling.value, shipments: shipments.value },
+      : {
+          fabricHandling: order.value.directRequest?.fabricHandling,
+          fabricOrderStatus: order.value.directRequest?.fabricOrder?.status,
+          shipments: shipments.value,
+        },
   );
 });
 
@@ -197,6 +183,17 @@ function payNow() {
   if (!order.value || paying.value) return;
   void pay(order.value.id, { onSettled: () => reloadOrder() });
 }
+
+// The client buys marketplace fabric between paying and the tailor receiving it.
+const fabricRequest = computed(() => {
+  const request = order.value?.directRequest;
+
+  return request?.fabricHandling === 'market-purchase' &&
+    order.value?.status === 'active' &&
+    order.value.currentStage === 'request-accepted'
+    ? request
+    : null;
+});
 
 // CTA helpers for the BottomActionBar.
 const showReviewCta = computed(
@@ -325,6 +322,14 @@ usePageRefresh(() =>
       </div>
       <div class="text-xs text-cui-body mt-1.5">Unpaid orders are cancelled after 72 hours.</div>
     </section>
+
+    <OrderFabricCard
+      v-if="fabricRequest"
+      :request="fabricRequest"
+      :tailor-id="order.providerId"
+      :tailor-name="order.providerName"
+      @placed="reloadOrder"
+    />
 
     <!-- Delivery deadline (flat tinted strip, edge-to-edge) -->
     <section

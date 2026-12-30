@@ -7,6 +7,7 @@ import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
+import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import TailorDesignPicker from '@/components/domain/TailorDesignPicker.vue';
 import { designsApi } from '@/services/api/designs';
 import { tailorsApi } from '@/services/api/tailors';
@@ -21,6 +22,8 @@ import { isTierMet } from '@/services/api/kyc';
 import { useFashionIdLookup } from '@/composables/useFashionIdLookup';
 import KycGateModal from '@/components/domain/KycGateModal.vue';
 import AddressSelectSheet from '@/components/commerce/AddressSelectSheet.vue';
+import FabricPickerSheet from '@/components/commerce/FabricPickerSheet.vue';
+import FabricSummary from '@/components/commerce/FabricSummary.vue';
 import { addressesApi } from '@/services/api/addresses';
 import { completionPercent } from '@/utils/measurements';
 import { ZONES } from '@/data/measurement-zones';
@@ -39,6 +42,7 @@ import type {
   DesignReferenceKind,
   DesignReference,
   FabricHandling,
+  RequestFabric,
   BudgetSpec,
 } from '@/types/domain';
 
@@ -119,7 +123,9 @@ const {
   retry: retryIdLookup,
 } = useFashionIdLookup(designIdInput);
 const designDescription = ref('');
-const fabricHandling = ref<FabricHandling | null>('market-purchase');
+const fabricHandling = ref<FabricHandling | null>(null);
+const fabric = ref<RequestFabric | null>(null);
+const showFabricPicker = ref(false);
 const budgetKind = ref<'fixed' | 'open'>('fixed');
 const budgetAmount = ref<string>('45000');
 const deliveryDate = ref('');
@@ -250,7 +256,7 @@ const fabricOptions: Array<{
   {
     kind: 'market-purchase',
     title: 'Buy from marketplace',
-    sub: 'Browse fabrics and ship directly to tailor',
+    sub: 'Pick a fabric now, buy it once your order is paid',
     tone: 'bg-cui-accent/10',
     icon: 'cart',
   },
@@ -270,6 +276,12 @@ const fabricOptions: Array<{
   },
 ];
 
+/** Buying from the marketplace opens the picker until a fabric is chosen. */
+function pickFabricHandling(kind: FabricHandling) {
+  fabricHandling.value = kind;
+  if (kind === 'market-purchase' && !fabric.value) showFabricPicker.value = true;
+}
+
 function canAdvance(): boolean {
   if (step.value === 1) {
     if (!designKind.value) return false;
@@ -282,7 +294,9 @@ function canAdvance(): boolean {
     if (designKind.value === 'upload') return referencePhotos.value.length > 0;
     return !!selectedDesign.value;
   }
-  if (step.value === 2) return !!fabricHandling.value;
+  if (step.value === 2) {
+    return fabricHandling.value === 'market-purchase' ? !!fabric.value : !!fabricHandling.value;
+  }
   if (step.value === 3) {
     if (budgetKind.value === 'fixed') return Number(budgetAmount.value) > 0;
     return true;
@@ -389,6 +403,14 @@ function submit() {
     designReference: buildDesignReference(),
     measurementProfileId: measurementProfileId.value ?? undefined,
     fabricHandling: fabricHandling.value as FabricHandling,
+    fabric:
+      fabricHandling.value === 'market-purchase' && fabric.value
+        ? {
+            listingId: fabric.value.listingId,
+            quantity: fabric.value.quantity,
+            variantId: fabric.value.variant?.id,
+          }
+        : undefined,
     budget: budgetSpec.value,
     desiredDeliveryDate: deliveryDate.value || undefined,
     deliveryAddressId: (!international.value && deliveryAddressId.value) || undefined,
@@ -680,7 +702,7 @@ function submit() {
             ? 'border-cui-accent bg-cui-accent/5'
             : 'border-cui-line hover:border-cui-accent',
         ]"
-        @click="fabricHandling = opt.kind"
+        @click="pickFabricHandling(opt.kind)"
       >
         <div :class="['w-11 h-11 rounded-[14px] grid place-items-center flex-shrink-0', opt.tone]">
           <svg
@@ -730,6 +752,26 @@ function submit() {
           </svg>
         </span>
       </button>
+
+      <div v-if="fabricHandling === 'market-purchase'" class="itta-card p-4">
+        <FabricSummary v-if="fabric" :fabric="fabric">
+          <button
+            type="button"
+            class="text-sm font-bold text-cui-accent shrink-0"
+            @click="showFabricPicker = true"
+          >
+            Change
+          </button>
+        </FabricSummary>
+        <button
+          v-else
+          type="button"
+          class="itta-btn itta-btn-primary"
+          @click="showFabricPicker = true"
+        >
+          Browse fabrics
+        </button>
+      </div>
     </div>
 
     <!-- Step 3 -->
@@ -844,7 +886,14 @@ function submit() {
       </div>
       <div class="itta-card p-4">
         <div class="text-xs font-medium text-cui-accent tracking-wider mb-2">FABRIC</div>
-        <div class="text-sm text-cui-ink capitalize">
+        <template v-if="fabricHandling === 'market-purchase' && fabric">
+          <FabricSummary :fabric="fabric" />
+          <div class="text-xs text-cui-mute mt-2 leading-snug">
+            Not part of your budget. You buy it after {{ providerName }} accepts and you pay for the
+            order.
+          </div>
+        </template>
+        <div v-else class="text-sm text-cui-ink capitalize">
           {{ fabricHandling?.replace(/-/g, ' ') }}
         </div>
       </div>
@@ -984,6 +1033,7 @@ function submit() {
     :loading="submitting"
     @click="submit"
   />
+  <FabricPickerSheet v-model="showFabricPicker" @select="fabric = $event" />
   <KycGateModal v-model="showKycGate" :required="1" action="place this order" />
   <AddressSelectSheet
     v-if="!international"

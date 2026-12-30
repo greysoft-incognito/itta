@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
 import TailorSheet from '@/components/tailor/TailorSheet.vue';
@@ -13,6 +13,7 @@ import { ZONE_GROUP_LABELS } from '@/data/measurement-zones';
 import { useUiStore } from '@/stores/ui';
 import { useGamificationTracker } from '@/composables/useGamificationTracker';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
+import { fabricAmount } from '@/utils/request-fabric';
 import { toastUserError } from '@/utils/user-error';
 
 const ui = useUiStore();
@@ -275,6 +276,24 @@ usePageRefresh(() => Promise.all([reloadRequest(), reloadCoverage()]));
             </div>
           </div>
         </div>
+        <RouterLink
+          v-if="item.fabric"
+          :to="`/marketplace/${item.fabric.listingId}`"
+          class="tui-card flex items-center gap-3 !py-3"
+        >
+          <img
+            v-if="item.fabric.imageUrl"
+            :src="item.fabric.imageUrl"
+            alt=""
+            class="w-10 h-10 rounded-xl object-cover shrink-0"
+          />
+          <div class="min-w-0 flex-1">
+            <div class="text-sm leading-5 font-semibold text-tui-ink truncate">
+              {{ item.fabric.name }}
+            </div>
+            <div class="tui-cap">{{ fabricAmount(item.fabric) }}</div>
+          </div>
+        </RouterLink>
         <div class="tui-card flex items-center gap-3 !py-3">
           <span
             class="w-10 h-10 rounded-xl bg-tui-accent/5 grid place-items-center text-tui-accent shrink-0"
