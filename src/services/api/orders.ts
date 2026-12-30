@@ -33,12 +33,15 @@ export interface SewOrderPayVerify {
 export const ordersApi = {
   // Orders the authenticated user participates in (as client or tailor).
   // The backend scopes by role; an optional `status` filter is supported.
-  // Paginated, drive with `usePagination`.
+  // Paginated, drive with `usePagination`. Order reads are never cached: the
+  // other party changes them (payment, milestones) and the live refresh must
+  // see it.
   list: (params: { status?: OrderStatus } & PageParams = {}) =>
-    alova.Get<Paginated<Order>>('/orders', { params, hitSource: 'orders:mutate' }),
+    alova.Get<Paginated<Order>>('/orders', { params, hitSource: 'orders:mutate', cacheFor: 0 }),
   detail: (id: string) =>
     alova.Get<Order, ApiResponse<Order>>(`/orders/${id}`, {
       hitSource: 'orders:mutate',
+      cacheFor: 0,
       transform: (res) => res.data,
     }),
   // POST /orders/:job/reviews, ReviewController.create (client reviews a
