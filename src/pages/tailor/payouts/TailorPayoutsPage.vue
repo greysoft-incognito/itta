@@ -5,6 +5,7 @@
 // the profile strip all stay in sync.
 import { computed, ref } from 'vue';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { useBanks } from '@/composables/useBanks';
 import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
 import TailorSheet from '@/components/tailor/TailorSheet.vue';
@@ -173,6 +174,8 @@ const STATUS_CHIP: Record<string, { label: string; cls: string }> = {
 function chipFor(s: TailorWithdrawal['status']): { label: string; cls: string } {
   return STATUS_CHIP[s] ?? { label: s.charAt(0).toUpperCase() + s.slice(1), cls: 'tui-chip-warn' };
 }
+
+usePageRefresh(refresh);
 </script>
 
 <template>

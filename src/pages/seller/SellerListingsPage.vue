@@ -6,6 +6,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import ConfirmSheet from '@/components/ui/ConfirmSheet.vue';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import AppSkeleton from '@/components/ui/AppSkeleton.vue';
@@ -81,6 +82,8 @@ async function runDelist(id: string) {
 function openCreate() {
   void router.push('/seller/products/new');
 }
+
+usePageRefresh(() => refresh());
 </script>
 
 <template>

@@ -3,6 +3,7 @@ defineOptions({ name: 'TailorHomePage' });
 import { computed } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import AppAvatar from '@/components/ui/AppAvatar.vue';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import TailorBell from '@/components/tailor/TailorBell.vue';
@@ -35,27 +36,35 @@ const auth = useAuthStore();
 // Bounded/incidental dashboard fetches (Pattern S): one bound `useRequest`
 // each, all firing in parallel on mount. Paginated lists unwrap via a
 // computed over `res.value?.data`; `preview` already returns a bare array.
-const { data: inboxRes, loading: loadingInbox } = useRequest(
-  () => tailorInboxApi.list({ perPage: 20 }),
-  { immediate: true },
-);
-const { data: jobsRes, loading: loadingJobs } = useRequest(
-  () => ordersApi.list({ status: 'active', perPage: 20 }),
-  { immediate: true },
-);
-const { data: posts, loading: loadingPosts } = useRequest(() => sewPostsApi.preview(3), {
+const {
+  data: inboxRes,
+  loading: loadingInbox,
+  send: reloadInbox,
+} = useRequest(() => tailorInboxApi.list({ perPage: 20 }), { immediate: true });
+const {
+  data: jobsRes,
+  loading: loadingJobs,
+  send: reloadJobs,
+} = useRequest(() => ordersApi.list({ status: 'active', perPage: 20 }), { immediate: true });
+const {
+  data: posts,
+  loading: loadingPosts,
+  send: reloadPosts,
+} = useRequest(() => sewPostsApi.preview(3), {
   immediate: true,
   initialData: [] as SewPost[],
 });
-const { data: balance } = useRequest(() => tailorPayoutsApi.balance(), { immediate: true });
+const { data: balance, send: reloadBalance } = useRequest(() => tailorPayoutsApi.balance(), {
+  immediate: true,
+});
 
 // Setup-checklist inputs. Counts only — perPage 1 keeps these cheap; we just
 // need to know whether the tailor has published anything at all.
-const { data: myDesigns } = useRequest(
+const { data: myDesigns, send: reloadDesigns } = useRequest(
   () => designsApi.list({ providerId: auth.authUser?.id, perPage: 1 }),
   { immediate: true },
 );
-const { data: myCatalogs } = useRequest(
+const { data: myCatalogs, send: reloadCatalogs } = useRequest(
   () => catalogsApi.list({ providerId: auth.authUser?.id, perPage: 1 }),
   { immediate: true },
 );
@@ -93,6 +102,17 @@ const QUICK_ACTIONS: { label: string; to: string; icon: TIconName }[] = [
   { label: 'Payouts', to: '/tailor/payouts', icon: 'wallet' },
   { label: 'Reviews', to: '/tailor/reviews', icon: 'star' },
 ];
+
+usePageRefresh(() =>
+  Promise.all([
+    reloadInbox(),
+    reloadJobs(),
+    reloadPosts(),
+    reloadBalance(),
+    reloadDesigns(),
+    reloadCatalogs(),
+  ]),
+);
 </script>
 
 <template>

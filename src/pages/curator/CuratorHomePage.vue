@@ -5,6 +5,7 @@ defineOptions({ name: 'CuratorHomePage' });
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import AppLogo from '@/components/ui/AppLogo.vue';
 import { curatorApi } from '@/services/api/curator';
 import { useAuthStore } from '@/stores/auth';
@@ -14,10 +15,15 @@ import type { Curator, CuratorSubmission } from '@/types/domain';
 const auth = useAuthStore();
 const me = computed(() => auth.user as Curator | null);
 
-const { data: stats } = useRequest(() => curatorApi.stats(), { immediate: true });
-const { data: recentRes } = useRequest(() => curatorApi.listSubmissions({ perPage: 5 }), {
+const { data: stats, send: reloadStats } = useRequest(() => curatorApi.stats(), {
   immediate: true,
 });
+const { data: recentRes, send: reloadRecent } = useRequest(
+  () => curatorApi.listSubmissions({ perPage: 5 }),
+  {
+    immediate: true,
+  },
+);
 const recent = computed<CuratorSubmission[]>(() => recentRes.value?.data ?? []);
 
 function statusTone(s: CuratorSubmission['status']): string {
@@ -25,6 +31,8 @@ function statusTone(s: CuratorSubmission['status']): string {
   if (s === 'rejected') return 'bg-coral-light text-coral';
   return 'bg-gold-light text-gold-dark';
 }
+
+usePageRefresh(() => Promise.all([reloadStats(), reloadRecent()]));
 </script>
 
 <template>

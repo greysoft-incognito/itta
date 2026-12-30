@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { useRoute, useRouter } from 'vue-router';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
@@ -96,16 +97,19 @@ watch(
 // those steps are omitted rather than faked. Background read, so a failure
 // stays silent and the timeline simply falls back.
 const shipments = ref<Shipment[]>([]);
+async function loadShipments(): Promise<void> {
+  const id = order.value?.id;
+  if (!id || isDemoStub.value) return;
+
+  try {
+    shipments.value = await shipmentsApi.forOrder(id);
+  } catch {
+    shipments.value = [];
+  }
+}
 watch(
   () => order.value?.id,
-  async (id) => {
-    if (!id || isDemoStub.value) return;
-    try {
-      shipments.value = await shipmentsApi.forOrder(id);
-    } catch {
-      shipments.value = [];
-    }
-  },
+  () => void loadShipments(),
   { immediate: true },
 );
 
@@ -263,10 +267,14 @@ const statusLabel = computed((): string => {
       return '';
   }
 });
+
+usePageRefresh(() =>
+  isDemoStub.value ? undefined : Promise.all([reloadOrder(), loadShipments()]),
+);
 </script>
 
 <template>
-  <DetailPageSkeleton v-if="loading" />
+  <DetailPageSkeleton v-if="loading && !order" />
 
   <template v-else-if="order">
     <HeroShell

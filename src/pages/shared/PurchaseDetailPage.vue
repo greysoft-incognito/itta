@@ -3,6 +3,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { marketplaceOrdersApi } from '@/services/api/marketplaceOrders';
 import { useAuthStore } from '@/stores/auth';
 import { isDemoEmail, DEMO_ACTIVE_PURCHASE } from '@/utils/demo-account';
@@ -133,6 +134,8 @@ async function cancelOrder(): Promise<void> {
 // Phase → step projection (Payment → Fulfilment → Shipping → Delivered,
 // plus Refund when one exists), replaces the old flat 3-dot list.
 const phases = computed(() => (order.value ? purchasePhases(order.value) : []));
+
+usePageRefresh(() => (isDemoStub.value ? undefined : reloadOrder()));
 </script>
 
 <template>
@@ -145,16 +148,14 @@ const phases = computed(() => (order.value ? purchasePhases(order.value) : []));
   </HeroShell>
 
   <main class="px-5 py-4 bg-white">
-    <div v-if="loading" class="grid gap-3">
+    <div v-if="loading && !order" class="grid gap-3">
       <AppSkeleton w="w-full" h="h-16" rounded="lg" />
       <AppSkeleton w="w-full" h="h-32" rounded="lg" />
       <AppSkeleton w="w-2/3" h="h-4" class="mt-2" />
       <AppSkeleton w="w-1/2" h="h-3" />
       <AppSkeleton w="w-1/3" h="h-3" />
     </div>
-    <div v-else-if="error || !order" class="text-cui-mute text-sm py-10 text-center">
-      Order not found.
-    </div>
+    <div v-else-if="!order" class="text-cui-mute text-sm py-10 text-center">Order not found.</div>
 
     <div v-else class="grid gap-4">
       <!-- Awaiting payment -->

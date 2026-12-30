@@ -10,6 +10,7 @@ import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
 import TIcon, { type TIconName } from '@/components/tailor/icons/TIcon.vue';
 import { notificationsApi } from '@/services/api/notifications';
 import { usePagination, useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 import { formatTimeAgo } from '@/utils/format';
 import { useUiStore } from '@/stores/ui';
@@ -179,6 +180,8 @@ const ICON_FOR: Partial<Record<Notification['kind'], TIconName>> = {
   message: 'chat',
   system: 'info',
 };
+
+usePageRefresh(() => reload());
 </script>
 
 <template>

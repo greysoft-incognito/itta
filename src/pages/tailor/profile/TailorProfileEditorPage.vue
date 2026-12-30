@@ -16,6 +16,7 @@ import CoinChip from '@/components/gamification/CoinChip.vue';
 import { tailorsApi } from '@/services/api/tailors';
 import { tailorPayoutsApi } from '@/services/api/tailor-payouts';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { reliabilityLabel, effectiveRating } from '@/utils/deadline';
 import { discoveryScore, discoveryInputFor, visibilityTier } from '@/utils/discovery';
 import { useAuthStore } from '@/stores/auth';
@@ -30,10 +31,14 @@ const game = useGamificationStore();
 
 const me = computed(() => auth.user as Tailor | null);
 
-const { data: balance } = useRequest(() => tailorPayoutsApi.balance(), { immediate: true });
+const { data: balance, send: reloadBalance } = useRequest(() => tailorPayoutsApi.balance(), {
+  immediate: true,
+});
 
 // Dashboard counts, computed server-side.
-const { data: stats } = useRequest(() => tailorsApi.myStats(), { immediate: true });
+const { data: stats, send: reloadStats } = useRequest(() => tailorsApi.myStats(), {
+  immediate: true,
+});
 
 // Performance
 const reliability = computed(() => {
@@ -120,6 +125,8 @@ const QUEUES = computed<
     icon: 'hanger',
   },
 ]);
+
+usePageRefresh(() => Promise.all([reloadBalance(), reloadStats()]));
 </script>
 
 <template>

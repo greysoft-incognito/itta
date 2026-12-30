@@ -14,6 +14,8 @@
 // Errors still propagate to the global handler in main.ts.
 import { onErrorCaptured, reactive, ref, watch, type ComponentPublicInstance } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
+import PagePullRefresh from '@/components/layout/PagePullRefresh.vue';
+import { activePageRefresh } from '@/composables/usePageRefresh';
 import { copyToClipboard } from '@/utils/clipboard';
 
 const route = useRoute();
@@ -126,4 +128,9 @@ async function copyDetails() {
       <component :is="Component" :key="pageKey(slotRoute.fullPath)" />
     </KeepAlive>
   </RouterView>
+  <PagePullRefresh
+    v-if="activePageRefresh && !failed"
+    :key="activePageRefresh.id"
+    :on-refresh="activePageRefresh.run"
+  />
 </template>

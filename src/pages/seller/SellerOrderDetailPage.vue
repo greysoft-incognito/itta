@@ -8,6 +8,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
@@ -172,6 +173,8 @@ function goDispute() {
   if (!order.value) return;
   void router.push(`/seller/orders/${order.value.id}/dispute`);
 }
+
+usePageRefresh(() => Promise.all([refresh(), loadShipments()]));
 </script>
 
 <template>

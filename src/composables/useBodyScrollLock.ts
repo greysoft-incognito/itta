@@ -46,6 +46,11 @@ function releaseLock() {
   }
 }
 
+/** True while any overlay holds the page scroll. */
+export function isBodyScrollLocked(): boolean {
+  return lockCount > 0;
+}
+
 /**
  * Freeze the page behind an overlay while `open` is truthy. Handles
  * unmount-while-open (releases automatically) and overlapping overlays

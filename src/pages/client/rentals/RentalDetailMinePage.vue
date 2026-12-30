@@ -8,6 +8,7 @@ defineOptions({ name: 'RentalDetailMinePage' });
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import BackButton from '@/components/layout/BackButton.vue';
 import FashionIdChip from '@/components/ui/FashionIdChip.vue';
 import BottomActionBar from '@/components/layout/BottomActionBar.vue';
@@ -292,10 +293,14 @@ const depositRefunded = computed(() => {
   if (rental.value.damageClaim) return rental.value.deposit - rental.value.damageClaim.amount;
   return rental.value.deposit;
 });
+
+usePageRefresh(() =>
+  isDemoStub.value ? undefined : Promise.all([reloadBooking(), loadShipments()]),
+);
 </script>
 
 <template>
-  <main v-if="loading" class="min-h-[60vh] grid place-items-center text-cui-mute">
+  <main v-if="loading && !rental" class="min-h-[60vh] grid place-items-center text-cui-mute">
     <div class="w-7 h-7 rounded-full border-2 border-cui-line border-t-cui-accent animate-spin" />
   </main>
 

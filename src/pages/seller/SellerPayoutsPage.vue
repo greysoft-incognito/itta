@@ -4,6 +4,7 @@
 defineOptions({ name: 'SellerPayoutsPage' });
 import { computed, ref } from 'vue';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { useBanks } from '@/composables/useBanks';
 import HeroShell from '@/components/layout/HeroShell.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
@@ -141,6 +142,8 @@ function statusTone(s: SellerWithdrawal['status']): string {
   if (s === 'failed') return 'bg-coral-light text-coral';
   return 'bg-gold-light text-gold-dark';
 }
+
+usePageRefresh(refresh);
 </script>
 
 <template>

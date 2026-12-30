@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { useRoute, RouterLink } from 'vue-router';
 import TailorTopBar from '@/components/tailor/TailorTopBar.vue';
 import TailorSheet from '@/components/tailor/TailorSheet.vue';
@@ -26,7 +27,11 @@ const ui = useUiStore();
 const { track } = useGamificationTracker();
 
 const route = useRoute();
-const { data: order, loading } = useRequest(() => ordersApi.detail(route.params.id as string), {
+const {
+  data: order,
+  loading,
+  send: reloadOrder,
+} = useRequest(() => ordersApi.detail(route.params.id as string), {
   immediate: true,
 });
 
@@ -37,6 +42,7 @@ const measurementsUnavailable = ref<string | null>(null);
 const {
   data: measurements,
   loading: measurementsLoading,
+  send: reloadMeasurements,
   onError: onMeasurementsError,
 } = useRequest(() => measurementsApi.forOrder(route.params.id as string), { immediate: true });
 
@@ -342,11 +348,16 @@ const daysLeftText = computed(() => {
       ? 'Due today'
       : `${d.daysLeft}d left`;
 });
+
+// A measurements refusal is already shown on the page as a reason.
+usePageRefresh(() =>
+  Promise.all([reloadOrder(), loadShipments(), reloadMeasurements().catch(() => undefined)]),
+);
 </script>
 
 <template>
   <!-- ═══ Loading, geometry-matched skeleton ═══ -->
-  <template v-if="loading">
+  <template v-if="loading && !order">
     <TailorTopBar title="" to="/tailor/jobs" />
     <div class="px-5 py-6">
       <div class="flex items-center gap-4">

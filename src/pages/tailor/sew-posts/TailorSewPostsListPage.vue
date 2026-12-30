@@ -6,6 +6,7 @@ import TailorHeroTicks from '@/components/tailor/TailorHeroTicks.vue';
 import TailorBidCard from '@/components/tailor/TailorBidCard.vue';
 import { sewPostsApi, type SewPostFilters } from '@/services/api/sew-posts';
 import { usePagination } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
 
 const router = useRouter();
@@ -20,6 +21,7 @@ const {
   page,
   isLastPage,
   fetching,
+  reload,
 } = usePagination(
   (page, pageSize) => sewPostsApi.list({ budgetKind: tab.value, page, perPage: pageSize }),
   {
@@ -62,6 +64,8 @@ const FILTERS: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
   { key: 'fixed', label: 'Budget set' },
   { key: 'open', label: 'Open bid' },
 ];
+
+const { refreshing } = usePageRefresh(() => reload());
 </script>
 
 <template>
@@ -115,7 +119,7 @@ const FILTERS: { key: NonNullable<SewPostFilters['budgetKind']>; label: string }
 
   <!-- ═══ Feed ═══ -->
   <section class="px-5 pt-4 pb-8 space-y-3">
-    <template v-if="loading">
+    <template v-if="loading && !refreshing">
       <div v-for="i in 3" :key="`sk-${i}`" class="tui-card">
         <div class="flex items-center gap-3">
           <div class="tui-skeleton w-9 h-9 rounded-full" />

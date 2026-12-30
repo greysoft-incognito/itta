@@ -5,6 +5,7 @@ defineOptions({ name: 'CuratorLibraryPage' });
 import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -36,6 +37,8 @@ function statusTone(s: CuratorSubmission['status']): string {
   if (s === 'rejected') return 'bg-coral-light text-coral';
   return 'bg-gold-light text-gold-dark';
 }
+
+usePageRefresh(() => refresh());
 </script>
 
 <template>

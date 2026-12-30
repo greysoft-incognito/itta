@@ -6,6 +6,7 @@ import { computed, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { invalidateCache } from 'alova';
 import { alova, useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import DetailPageSkeleton from '@/components/skeletons/DetailPageSkeleton.vue';
@@ -23,7 +24,11 @@ const ui = useUiStore();
 
 const id = computed(() => route.params.id as string);
 
-const { data: submission, loading } = useRequest(() => curatorApi.submissionDetail(id.value), {
+const {
+  data: submission,
+  loading,
+  send: reloadSubmission,
+} = useRequest(() => curatorApi.submissionDetail(id.value), {
   immediate: true,
 });
 
@@ -68,6 +73,8 @@ function statusTone(s: CuratorSubmission['status']): string {
   if (s === 'rejected') return 'bg-coral-light text-coral';
   return 'bg-gold-light text-gold-dark';
 }
+
+usePageRefresh(() => reloadSubmission());
 </script>
 
 <template>

@@ -7,6 +7,7 @@ defineOptions({ name: 'SellerRentalsListPage' });
 import { computed, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { useRequest } from '@/services/alova';
+import { usePageRefresh } from '@/composables/usePageRefresh';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
 import { rentalsApi } from '@/services/api/rentals';
@@ -15,11 +16,11 @@ import type { Rental, RentalItem, RentalStatus } from '@/types/domain';
 
 const router = useRouter();
 
-const { data: myItems } = useRequest(() => rentalsApi.sellerItems(), {
+const { data: myItems, send: reloadItems } = useRequest(() => rentalsApi.sellerItems(), {
   immediate: true,
   initialData: [] as RentalItem[],
 });
-const { data: incoming } = useRequest(() => rentalsApi.sellerBookings(), {
+const { data: incoming, send: reloadIncoming } = useRequest(() => rentalsApi.sellerBookings(), {
   immediate: true,
   initialData: [] as Rental[],
 });
@@ -51,6 +52,8 @@ function openCreate() {
 function bookingsCountFor(itemId: string): number {
   return incoming.value.filter((r) => r.itemId === itemId && isActive(r)).length;
 }
+
+usePageRefresh(() => Promise.all([reloadItems(), reloadIncoming()]));
 </script>
 
 <template>
