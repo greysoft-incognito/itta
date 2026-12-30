@@ -7,6 +7,7 @@ import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
+import PhotoUploader from '@/components/ui/PhotoUploader.vue';
 import { tailorsApi } from '@/services/api/tailors';
 import {
   directSewRequestsApi,
