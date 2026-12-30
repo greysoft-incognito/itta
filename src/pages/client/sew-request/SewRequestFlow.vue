@@ -7,6 +7,8 @@ import BottomActionBar from '@/components/layout/BottomActionBar.vue';
 import FullScreenStep from '@/components/layout/FullScreenStep.vue';
 import AppInput from '@/components/ui/AppInput.vue';
 import AppBottomSheet from '@/components/ui/AppBottomSheet.vue';
+import TailorDesignPicker from '@/components/domain/TailorDesignPicker.vue';
+import { designsApi } from '@/services/api/designs';
 import { tailorsApi } from '@/services/api/tailors';
 import {
   directSewRequestsApi,
@@ -32,6 +34,7 @@ import { countdownParts, styleDayNoteLine } from '@/utils/style-event';
 import type { StyleEvent, StyleEventStyle } from '@/types/style-event';
 import type { FashionId } from '@/types/domain';
 import type {
+  Design,
   Tailor,
   DesignReferenceKind,
   DesignReference,
@@ -57,6 +60,8 @@ const tailor = ref<Tailor | null>(null);
 // A design can be pre-selected (from a design page's "Request this design"); the
 // flow then skips the "what should we sew" step.
 const preselectedDesignId = ref<string | null>((route.query.design as string) || null);
+// The design to sew, picked in step 1 or loaded from the pre-selected id.
+const selectedDesign = ref<Design | null>(null);
 
 const shipCountry = ref(DEFAULT_COUNTRY);
 const international = computed(() => shipCountry.value !== DEFAULT_COUNTRY);
@@ -153,6 +158,7 @@ onMounted(async () => {
   if (preselectedDesignId.value) {
     designKind.value = 'catalog';
     step.value = 2;
+    void loadPreselectedDesign(preselectedDesignId.value);
   }
   // A Style Day order fixes the style and the price before the flow starts.
   if (isEventOrder) {
@@ -171,6 +177,15 @@ onMounted(async () => {
   }
   await measurements.load();
 });
+
+/** Load the pre-selected design's name for the review step; the id alone is enough to send. */
+async function loadPreselectedDesign(id: string): Promise<void> {
+  try {
+    selectedDesign.value = await designsApi.detail(id);
+  } catch (error) {
+    console.error('[itta:sew-request:design]', error);
+  }
+}
 
 // Seed measurementProfileId from the user's default once profiles are loaded
 watch(
@@ -265,7 +280,7 @@ function canAdvance(): boolean {
     // Choosing the photo path and sending nothing is the empty reference
     // this flow used to submit silently.
     if (designKind.value === 'upload') return referencePhotos.value.length > 0;
-    return true;
+    return !!selectedDesign.value;
   }
   if (step.value === 2) return !!fabricHandling.value;
   if (step.value === 3) {
@@ -325,10 +340,7 @@ function buildDesignReference(): DesignReference {
     case 'description':
       return { kind: 'description', description: designDescription.value.trim() };
     case 'upload':
-      // Send the uploaded media ids where we have them, falling back to the
-      // urls. Persisting these against the request is BACKEND_TODO §8.u —
-      // until that lands the tailor may not see them, which is why the
-      // review copy below no longer promises that they will.
+      // Send the uploaded media ids where we have them, falling back to the urls.
       return {
         kind: 'upload',
         photos: referencePhotoRefs.value.length
@@ -337,9 +349,10 @@ function buildDesignReference(): DesignReference {
       };
     case 'catalog':
     default:
-      return preselectedDesignId.value
-        ? { kind: 'catalog', designId: preselectedDesignId.value }
-        : { kind: 'catalog' };
+      return {
+        kind: 'catalog',
+        designId: selectedDesign.value?.id ?? preselectedDesignId.value ?? undefined,
+      };
   }
 }
 
@@ -358,7 +371,7 @@ onCreateSuccess(() => {
   ui.toast(`Request sent to ${providerName.value}`, 'success');
   // Land on the list that now shows it. Dropping the user on the home page
   // left a just-submitted request with nowhere to be seen.
-  void router.replace('/client/my-requests');
+  void router.replace('/client/my-requests?tab=direct');
 });
 onCreateError(({ error }) =>
   toastUserError(ui, error, 'Could not send your sew request.', 'sew-request:create'),
@@ -507,6 +520,12 @@ function submit() {
           </svg>
         </span>
       </button>
+
+      <TailorDesignPicker
+        v-if="designKind === 'catalog' && tailor"
+        v-model="selectedDesign"
+        :tailor-id="tailor.id"
+      />
 
       <template v-if="designKind === 'fashion-id'">
         <AppInput
@@ -807,9 +826,9 @@ function submit() {
           <template v-if="eventOrder"
             >{{ eventOrder.event.title }}: {{ eventOrder.style.title }}</template
           >
-          <template v-else-if="designKind === 'catalog'"
-            >From {{ providerName }}'s catalog, to agree with them directly</template
-          >
+          <template v-else-if="designKind === 'catalog'">{{
+            selectedDesign?.title ?? `From ${providerName}'s catalog`
+          }}</template>
           <template v-else-if="designKind === 'fashion-id'"
             >Fashion ID: {{ designIdInput || 'not entered' }}</template
           >

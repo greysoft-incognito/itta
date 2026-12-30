@@ -37,7 +37,7 @@ import { daysBetween } from '@/utils/rentals';
 import { tailoringBucket, shopBucket, rentalBucket } from '@/utils/order-buckets';
 import type { OrderStageBucket } from '@/utils/order-buckets';
 import { formatNaira, formatTimeAgo } from '@/utils/format';
-import { designImageFor, marketImageFor } from '@/utils/images';
+import { marketImageFor } from '@/utils/images';
 import type { Order, MarketplaceOrder, Rental, Milestone, MilestoneStage } from '@/types/domain';
 
 type Kind = 'tailoring' | 'shop' | 'rental';
@@ -219,9 +219,7 @@ const tailoringRows = computed<OrderRow[]>(() => {
     kind: 'tailoring',
     title: o.title,
     subtitle: o.providerName,
-    // Tailoring orders don't carry a hero image; use a deterministic
-    // design-shaped seed so each row gets a unique-looking thumb.
-    imageUrl: designImageFor({ id: o.id }),
+    imageUrl: o.imageUrl ?? undefined,
     swatch: 'linear-gradient(135deg, #faf5ee, #d4c8b0)',
     status: TAILORING_TONES[o.status],
     price: o.amountDue ?? o.price,

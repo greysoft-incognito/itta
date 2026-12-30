@@ -18,6 +18,7 @@ import PullToRefresh from '@/components/ui/PullToRefresh.vue';
 import { notificationsApi } from '@/services/api/notifications';
 import { usePagination, useRequest } from '@/services/alova';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
+import { resolveActivityHref } from '@/utils/activity-href';
 import { formatTimeAgo } from '@/utils/format';
 import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
@@ -130,12 +131,12 @@ onMarkReadSuccess(({ args }) => {
 onMarkReadError(() => ui.toast('Could not mark that notification as read', 'error'));
 
 function openItem(n: Notification) {
-  const navigated = !!n.href;
-  void doMarkRead(n.id, navigated);
-  if (navigated) {
+  const href = resolveActivityHref(n.href, n.recipientRole ?? auth.role);
+  void doMarkRead(n.id, !!href);
+  if (href) {
     // Follow the link, but slide this page out first so the transition
     // matches the drawer's idiom.
-    void back(n.href!);
+    void back(href);
   }
 }
 

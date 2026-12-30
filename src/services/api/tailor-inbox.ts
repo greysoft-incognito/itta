@@ -1,6 +1,6 @@
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import type { FashionId } from '@/types/domain';
+import type { FashionId, RequestedDesign } from '@/types/domain';
 
 export interface TailorInboxItem {
   id: string;
@@ -9,6 +9,7 @@ export interface TailorInboxItem {
   clientName: string;
   clientInitials: string;
   designSummary: string;
+  design?: RequestedDesign | null;
   fabricHandling: 'market-purchase' | 'own-fabric' | 'tailor-sources';
   /** The client's fixed budget; 0 when they left it open. */
   budget: number;

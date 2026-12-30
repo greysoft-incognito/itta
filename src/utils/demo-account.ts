@@ -13,6 +13,7 @@
 // Mirrors the throwaway pattern of utils/demo-visuals.ts.
 // ─────────────────────────────────────────────────────────────────────────
 
+import { designImageFor } from '@/utils/images';
 import type {
   Catalog,
   Client,
@@ -191,6 +192,9 @@ function job(
     tailorAvatarInitials: 'DA',
     tailorAvatar: null,
     title,
+    get imageUrl() {
+      return designImageFor({ id: this.id });
+    },
     price,
     status: 'active',
     currentStage: stage,
@@ -213,11 +217,10 @@ export const DEMO_TAILOR_JOBS: Order[] = [
 // "earned" line (sum = ₦707,000). Ids offset by 20 to avoid clashing with
 // the active demo-job ids above.
 function doneJob(i: number, title: string, price: number, startedDaysAgo: number): Order {
-  return {
-    ...job(i + 20, title, price, 'review-rating', startedDaysAgo),
-    status: 'completed',
+  return Object.assign(job(i + 20, title, price, 'review-rating', startedDaysAgo), {
+    status: 'completed' as const,
     reviewed: true,
-  };
+  });
 }
 
 const DEMO_TAILOR_COMPLETED: Order[] = [
@@ -600,6 +603,9 @@ export const DEMO_ACTIVE_SEW_ORDER: Order = {
   tailorAvatarInitials: 'TD',
   tailorAvatar: null,
   title: 'Burgundy Senator Suit',
+  get imageUrl() {
+    return designImageFor({ id: this.id });
+  },
   price: 85_000,
   status: 'active',
   currentStage: 'request-accepted',
