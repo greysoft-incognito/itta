@@ -12,6 +12,7 @@ import { notificationsApi } from '@/services/api/notifications';
 import { usePagination, useRequest } from '@/services/alova';
 import { usePageRefresh } from '@/composables/usePageRefresh';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
+import { resolveActivityHref } from '@/utils/activity-href';
 import { formatTimeAgo } from '@/utils/format';
 import { useUiStore } from '@/stores/ui';
 import type { Notification } from '@/types/domain';
@@ -64,9 +65,9 @@ onMarkReadSuccess(({ args }) => {
 onMarkReadError(() => ui.toast('Could not mark that notification as read', 'error'));
 
 function open(n: Notification) {
-  const navigated = !!n.href;
-  void doMarkRead(n.id, navigated);
-  if (navigated) void router.push(n.href!);
+  const href = resolveActivityHref(n.href, 'tailor');
+  void doMarkRead(n.id, !!href);
+  if (href) void router.push(href);
 }
 
 // The API scopes the stream and read-all to the active profile (§8.v), so the

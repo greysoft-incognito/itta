@@ -678,6 +678,13 @@ export interface DesignReference {
   description?: string;
 }
 
+/** What a sew request asks for, resolved server-side to a name and picture. */
+export interface RequestedDesign {
+  id: string | null;
+  title: string | null;
+  imageUrl: string | null;
+}
+
 export type FabricHandling = 'market-purchase' | 'own-fabric' | 'tailor-sources';
 
 /** The marketplace fabric picked for a sew request, as it was listed when picked. */
@@ -708,8 +715,15 @@ export interface SewRequest {
   id: string;
   fashionId: FashionId;
   clientId: string;
+  /** The tailor's user id; link to the tailor with `tailorId`. */
   providerId: string;
+  /** The tailor's profile id (`/tailors/:id`). */
+  tailorId?: string | null;
+  tailorName?: string | null;
+  /** The order created when the tailor accepted. */
+  orderId?: string | null;
   designReference: DesignReference;
+  design?: RequestedDesign | null;
   measurementProfileId: string;
   fabricHandling: FabricHandling;
   fabric?: RequestFabric | null;
@@ -1003,6 +1017,8 @@ export interface Order {
   /** Tailor's avatar URL (server-hydrated); null when unset, fall back to initials. */
   tailorAvatar?: string | null;
   title: string;
+  /** Picture of the requested piece; null when the request carried none. */
+  imageUrl?: string | null;
   price: number;
   /**
    * Delivery for the `garment-to-client` run, quoted and LOCKED at bid

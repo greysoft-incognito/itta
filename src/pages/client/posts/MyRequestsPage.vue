@@ -9,7 +9,7 @@
 //     here because a direct request has no detail page of its own.
 defineOptions({ name: 'MyRequestsPage' });
 import { computed, onActivated, ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRoute } from 'vue-router';
 import TopBar from '@/components/layout/TopBar.vue';
 import AppTabs from '@/components/ui/AppTabs.vue';
 import AppEmptyState from '@/components/ui/AppEmptyState.vue';
@@ -25,7 +25,15 @@ import { formatNaira } from '@/utils/format';
 import type { SewPost, SewRequest } from '@/types/domain';
 
 const ui = useUiStore();
+const route = useRoute();
 const tab = ref<'active' | 'direct' | 'completed'>('active');
+
+/** `?tab=direct` opens the direct requests (notification links use it). */
+function openLinkedTab(): void {
+  if (route.query.tab === 'direct') tab.value = 'direct';
+}
+
+openLinkedTab();
 
 const {
   data: postsRes,
@@ -40,6 +48,7 @@ const {
 // "did my new post go live / did a post close", and it's small enough
 // that an extra fetch is free.
 onActivated(() => {
+  openLinkedTab();
   void reloadMine();
   void reloadDirect();
 });
@@ -77,6 +86,8 @@ const DIRECT_STATUS: Record<SewRequest['status'], { label: string; tone: string 
 
 /** What the client asked to be sewn, in as many words as we actually have. */
 function designSummary(r: SewRequest): string {
+  if (r.design?.title) return r.design.title;
+
   const d = r.designReference;
   if (d.description) return d.description;
   if (d.fashionId) return `Style ${d.fashionId}`;
@@ -138,10 +149,17 @@ usePageRefresh(() => Promise.all([reloadMine(), reloadDirect()]));
     <section v-else class="bg-white">
       <article v-for="r in directRequests" :key="r.id" class="px-5 py-4 border-b border-cui-line">
         <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
+          <img
+            v-if="r.design?.imageUrl"
+            :src="r.design.imageUrl"
+            :alt="designSummary(r)"
+            loading="lazy"
+            class="w-12 h-12 rounded-lg object-cover bg-cui-panel shrink-0"
+          />
+          <div class="min-w-0 flex-1">
             <div class="text-sm font-bold text-cui-ink truncate">{{ designSummary(r) }}</div>
             <div class="text-xs text-cui-body mt-0.5">
-              {{ budgetLabel(r) }}
+              <template v-if="r.tailorName">{{ r.tailorName }} · </template>{{ budgetLabel(r) }}
               <span class="text-cui-mute"> · {{ r.fashionId }}</span>
             </div>
           </div>
@@ -156,7 +174,18 @@ usePageRefresh(() => Promise.all([reloadMine(), reloadDirect()]));
         </div>
 
         <div class="flex items-center gap-3 mt-2.5">
-          <RouterLink :to="`/tailors/${r.providerId}`" class="text-xs font-bold text-cui-accent">
+          <RouterLink
+            v-if="r.orderId"
+            :to="`/client/orders/${r.orderId}`"
+            class="text-xs font-bold text-cui-accent"
+          >
+            View order
+          </RouterLink>
+          <RouterLink
+            v-if="r.tailorId"
+            :to="`/tailors/${r.tailorId}`"
+            class="text-xs font-bold text-cui-accent"
+          >
             View tailor
           </RouterLink>
           <button

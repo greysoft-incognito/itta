@@ -488,43 +488,11 @@ alphanumeric (2–8 chars observed). Please confirm/decide:
    frontend pattern (`[A-Z0-9]{2,8}`, case-insensitive input) stays
    exact.
 
-### 8.u Tailor inbox needs the design reference (new — 2026-07-10)
+### 8.u Tailor's reply never reaches the client
 
-When a client attaches a design by Fashion ID to a direct sew request,
-the tailor's inbox payload (`TailorInboxItem`) only carries a
-`designSummary` string — the structured `designReference` (kind +
-fashionId/designId/photos/description) never reaches the tailor UI, so
-it can't render the resolved style chip the client saw when composing.
-Add `designReference: DesignReference` to the inbox item (and the
-request detail payload); the frontend already has the resolve+preview
-machinery to render it.
-
-**Widened 2026-08-22 — this is not just a missing chip. Auditing the
-direct-request seam found the whole channel loses what it collects:**
-
-1. **Reference photos were never collected at all.** The client picks
-   "Upload reference photos", the review screen said "(to be uploaded
-   next)" — and there was no next step. `buildDesignReference()` returned
-   `{ kind: 'upload' }` with no photos. FIXED frontend-side: the flow now
-   uploads them and sends `designReference.photos` (media ids). **The
-   backend must persist them on the request and expose them on the inbox
-   item**, or a client's reference pictures still die at the boundary.
-2. **The catalog path still has no design.** Choosing a catalog without a
-   preselected design submits `{ kind: 'catalog' }` with no `designId`, and
-   the copy used to say "will choose during chat" — but pre-acceptance chat
-   is explicitly not supported anywhere in the product. Copy corrected to
-   say they'll agree it directly. If this path is meant to be usable, it
-   needs either a catalog picker in the flow or a real pre-acceptance
-   channel — a product decision, not a bug fix.
-3. **The tailor's reply reaches nobody.** `PATCH /tailor/inbox/:id/reply`
-   stores `replyMessage` and the tailor UI used to toast "Questions sent to
-   the client". `SewRequest` has NO reply field and the client has no
-   surface for it, so the message is recorded and shown back to the tailor
-   only. Copy corrected to "Questions saved to this request".
-   **Needed:** surface the tailor's reply on the client's `SewRequest`
-   (e.g. `providerReply` + `providerRepliedAt`) so the Direct tab can show
-   it, and notify the client. Without this, the one pre-acceptance
-   communication channel in the product is one-way into a void.
+`PATCH /tailor/inbox/:id/reply` stores `replyMessage` and notifies the client,
+but `SewRequest` has no reply field, so the Direct tab can't show the question.
+**Needed:** `providerReply` + `providerRepliedAt` on the client's `SewRequest`.
 
 ### 8.r Order timeline events — materials & dispatch (new — 2026-07-09)
 

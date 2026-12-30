@@ -1,6 +1,6 @@
 import { alova } from '@/services/alova';
 import type { ApiResponse, Paginated, PageParams } from '@/services/alova';
-import type { Catalog, Tailor, Review, PortfolioItem } from '@/types/domain';
+import type { Catalog, Design, Tailor, Review, PortfolioItem } from '@/types/domain';
 
 export interface TailorFilters {
   specialism?: string;
@@ -57,6 +57,10 @@ export const tailorsApi = {
     alova.Get<PortfolioItem[], ApiResponse<PortfolioItem[]>>(`/tailors/${id}/portfolio`, {
       transform: (res) => res.data,
     }),
+
+  // GET /tailors/:id/designs, the tailor's published designs by profile id (paginated).
+  designs: (id: string, params: PageParams = {}) =>
+    alova.Get<Paginated<Design>>(`/tailors/${id}/designs`, { params }),
 
   // GET /tailors/:id/catalogs, the tailor's catalogs by profile id (paginated).
   catalogs: (id: string, params: PageParams = {}) =>

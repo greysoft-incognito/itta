@@ -7,6 +7,7 @@ import PullToRefresh from '@/components/ui/PullToRefresh.vue';
 import { notificationsApi } from '@/services/api/notifications';
 import { usePagination, useRequest } from '@/services/alova';
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll';
+import { resolveActivityHref } from '@/utils/activity-href';
 import { formatTimeAgo } from '@/utils/format';
 import { useBodyScrollLock } from '@/composables/useBodyScrollLock';
 import { useUiStore } from '@/stores/ui';
@@ -98,11 +99,11 @@ async function markAll() {
 }
 
 function open(n: Notification) {
-  const navigated = !!n.href;
-  void doMarkRead(n.id, navigated);
-  if (navigated) {
+  const href = resolveActivityHref(n.href, n.recipientRole ?? auth.role);
+  void doMarkRead(n.id, !!href);
+  if (href) {
     ui.closeNotifications();
-    void router.push(n.href!);
+    void router.push(href);
   }
 }
 
