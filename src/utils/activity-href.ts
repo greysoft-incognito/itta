@@ -25,11 +25,9 @@ export function resolveActivityHref(
     case 'sew-posts':
       return role === 'tailor' ? `/tailor/sew-posts/${id}` : `/client/posts/${id}`;
     case 'requests':
-      // Tailors have a per-request inbox detail. Clients have no detail page
-      // for a direct request, but they DO have the list now (the "Direct" tab
-      // on My requests) — this used to return undefined and render the row
-      // dead, which was the same dead end the list was built to close.
-      return role === 'tailor' ? `/tailor/requests/${id}` : '/client/my-requests';
+      // Tailors have a per-request inbox detail; clients follow a direct
+      // request from the "Direct" tab of My requests.
+      return role === 'tailor' ? `/tailor/requests/${id}` : '/client/my-requests?tab=direct';
     case 'rentals':
       // `/rentals/:id` is the PUBLIC browse page for an item. A notification
       // about a rental is about the BOOKING, so send each side to their own
